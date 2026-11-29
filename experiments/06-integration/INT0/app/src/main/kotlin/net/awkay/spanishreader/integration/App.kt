@@ -1,0 +1,98 @@
+package net.awkay.spanishreader.integration
+
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+
+@Composable
+fun ReaderHuiderApp(viewModel: AppViewModel) {
+    val context = LocalContext.current
+    val fileLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri != null) viewModel.importTxt(uri)
+    }
+    TerraBentoTheme {
+        Surface(modifier = Modifier.fillMaxSize().background(ReaderColors.paper)) {
+            Box(Modifier.fillMaxSize()) {
+                when (val screen = viewModel.screen) {
+                    Screen.Library -> LibraryScreen(
+                        viewModel = viewModel,
+                        onOpen = viewModel::openDocument,
+                        onPaste = viewModel::showImport,
+                        onFile = { fileLauncher.launch(arrayOf("text/plain")) },
+                        onHistory = viewModel::showHistory,
+                        onSettings = viewModel::showSettings,
+                    )
+                    Screen.Import -> ImportScreen(
+                        busy = viewModel.busy,
+                        onBack = viewModel::showLibrary,
+                        onSave = viewModel::importText,
+                    )
+                    Screen.History -> HistoryScreen(
+                        items = viewModel.history,
+                        onBack = viewModel::showLibrary,
+                    )
+                    Screen.Settings -> SettingsScreen(
+                        keyConfigured = viewModel.keyConfigured,
+                        busy = viewModel.busy,
+                        onBack = viewModel::showLibrary,
+                        onSave = viewModel::saveKey,
+                        onDelete = viewModel::deleteKey,
+                    )
+                    is Screen.Reader -> {
+                        val controller = viewModel.reader
+                        if (controller == null) {
+                            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                Text("Document is not loaded")
+                            }
+                        } else {
+                            ReaderScreen(
+                                controller = controller,
+                                onBack = viewModel::showLibrary,
+                                onSettings = viewModel::showSettings,
+                            )
+                        }
+                    }
+                }
+                if (viewModel.busy) {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(color = ReaderColors.burntOrange)
+                    }
+                }
+                viewModel.message?.let { message ->
+                    AlertDialog(
+                        onDismissRequest = viewModel::clearMessage,
+                        title = { Text("Reader Huider") },
+                        text = { Text(message) },
+                        confirmButton = {
+                            TextButton(onClick = viewModel::clearMessage) { Text("OK") }
+                        },
+                    )
+                }
+            }
+        }
+    }
+    // ReaderScreen owns its back handling so it can save the current anchor first.
+    if (viewModel.screen != Screen.Library && viewModel.screen !is Screen.Reader) {
+        BackHandler { viewModel.showLibrary() }
+    }
+}

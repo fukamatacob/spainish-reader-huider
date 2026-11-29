@@ -1,0 +1,1055 @@
+{
+  "source_commit": "43a24c0e6efe805853d991ab8bf94a011b1fa7ac",
+  "files": [
+    {
+      "path": ".githooks/pre-push",
+      "mode": "100755",
+      "source_blob_sha1": "ccd0a95e634eddc8afe1a4c19510a653c37a1b8e",
+      "bytes": 745
+    },
+    {
+      "path": ".gitignore",
+      "mode": "100644",
+      "source_blob_sha1": "b7f421b6e6c8fd70f41eaa110dbc1038be515123",
+      "bytes": 1013
+    },
+    {
+      "path": "AGENTS.md",
+      "mode": "100644",
+      "source_blob_sha1": "c4a1b09bf926e1598e9b97178cb1ced4adec2b02",
+      "bytes": 6171
+    },
+    {
+      "path": "CLAUDE.md",
+      "mode": "100644",
+      "source_blob_sha1": "da60c9ec037996e89ed3f227ff8852d4afbfe200",
+      "bytes": 432
+    },
+    {
+      "path": "SPEC.md",
+      "mode": "100644",
+      "source_blob_sha1": "be7b2814e23af3826521cb60ea66be871aa0ba43",
+      "bytes": 168463
+    },
+    {
+      "path": "docs/ARCHITECTURE.md",
+      "mode": "100644",
+      "source_blob_sha1": "a7a0a288f074cd78dd38265bd68d1d672eb72832",
+      "bytes": 7755
+    },
+    {
+      "path": "docs/DESIGN_SYSTEM.md",
+      "mode": "100644",
+      "source_blob_sha1": "9dc56e53c02774e83f6af049efca044055f27922",
+      "bytes": 13526
+    },
+    {
+      "path": "docs/DEVELOPMENT_WORKFLOW.md",
+      "mode": "100644",
+      "source_blob_sha1": "665346ad900175f567394ffe01edfdfcb4f07482",
+      "bytes": 17040
+    },
+    {
+      "path": "docs/POC_PLAN.md",
+      "mode": "100644",
+      "source_blob_sha1": "853b1772a4f4db9c77c88de7fe627d9fb903dff1",
+      "bytes": 19979
+    },
+    {
+      "path": "docs/PROJECT_STATE.md",
+      "mode": "100644",
+      "source_blob_sha1": "9d5b8caa00454025fc54f7b7ce6cbed0d9e2a280",
+      "bytes": 11334
+    },
+    {
+      "path": "docs/ROADMAP-POC07-WSD.md",
+      "mode": "100644",
+      "source_blob_sha1": "18e3960e6786f2206a222fdf1cf54d531a59ca0c",
+      "bytes": 7490
+    },
+    {
+      "path": "docs/TECHNICAL_AUDIT.md",
+      "mode": "100644",
+      "source_blob_sha1": "525016c5cf6d13612c6443a708041cfa3a20abe0",
+      "bytes": 55987
+    },
+    {
+      "path": "docs/TECHNICAL_DECISIONS.md",
+      "mode": "100644",
+      "source_blob_sha1": "baa10505088a3aae0f2ac8410f15447ddc549027",
+      "bytes": 6520
+    },
+    {
+      "path": "docs/audits/AUDIT-01-report.md",
+      "mode": "100644",
+      "source_blob_sha1": "6af60fefef85e7f532bc5d37f437eb46a8f9127b",
+      "bytes": 43818
+    },
+    {
+      "path": "docs/prompts/01-donor-build.md",
+      "mode": "100644",
+      "source_blob_sha1": "116d57cbef0720b2c65d936ddc83747136c526a5",
+      "bytes": 5394
+    },
+    {
+      "path": "docs/prompts/02-dictionary.md",
+      "mode": "100644",
+      "source_blob_sha1": "aa5362e71d397754a9c00bbed4a7f833d9568ef5",
+      "bytes": 5966
+    },
+    {
+      "path": "docs/prompts/03-contextual-nlp.md",
+      "mode": "100644",
+      "source_blob_sha1": "f2e442780b1970d45e9da77b0a14f7e1de1b2b00",
+      "bytes": 5902
+    },
+    {
+      "path": "docs/prompts/04-reader.md",
+      "mode": "100644",
+      "source_blob_sha1": "7e3e693cffb6c9b30c113a0511aa5f4b7b2c622c",
+      "bytes": 5912
+    },
+    {
+      "path": "docs/prompts/05-integrations.md",
+      "mode": "100644",
+      "source_blob_sha1": "99d76d231e1842119f038906767e0a2df70fd697",
+      "bytes": 6453
+    },
+    {
+      "path": "docs/templates/HANDOFF.md",
+      "mode": "100644",
+      "source_blob_sha1": "fed95becafa3bcc277ce5dd866bff7dcac740adc",
+      "bytes": 3188
+    },
+    {
+      "path": "docs/templates/REVIEW.md",
+      "mode": "100644",
+      "source_blob_sha1": "1ec8712512f95a29890a06392d99c3ffbad4af19",
+      "bytes": 2339
+    },
+    {
+      "path": "docs/templates/TASK.md",
+      "mode": "100644",
+      "source_blob_sha1": "bcc637b6d9e30ea9c79d12e21d3eb5984d7c0d2c",
+      "bytes": 2543
+    },
+    {
+      "path": "experiments/06-integration/INT0/.gitignore",
+      "mode": "100644",
+      "source_blob_sha1": "53fe3218cc9ab0ed53b7484276dc49d4dffc72dd",
+      "bytes": 96
+    },
+    {
+      "path": "experiments/06-integration/INT0/ARCHITECTURE.md",
+      "mode": "100644",
+      "source_blob_sha1": "8730b0db45a599f16f3d5d89fd0f908b176f4aca",
+      "bytes": 18125
+    },
+    {
+      "path": "experiments/06-integration/INT0/BACKLOG.md",
+      "mode": "100644",
+      "source_blob_sha1": "a9a2bf3e0c7d5fdc150c2b9da8af2ffcc18eba60",
+      "bytes": 5007
+    },
+    {
+      "path": "experiments/06-integration/INT0/CHECKPOINT-A.md",
+      "mode": "100644",
+      "source_blob_sha1": "c72dea65e3ab8b121300993cbd3bc667f60436cd",
+      "bytes": 11266
+    },
+    {
+      "path": "experiments/06-integration/INT0/CHECKPOINT-B-D.md",
+      "mode": "100644",
+      "source_blob_sha1": "6553a1cae21a0a2653c9bcb31381e4fc04967e91",
+      "bytes": 15646
+    },
+    {
+      "path": "experiments/06-integration/INT0/PROVENANCE.md",
+      "mode": "100644",
+      "source_blob_sha1": "696f61037b147ce03aa351fe6f6ec9e5963cacb6",
+      "bytes": 7039
+    },
+    {
+      "path": "experiments/06-integration/INT0/README.md",
+      "mode": "100644",
+      "source_blob_sha1": "e618cb4bb7ba131998a06b8b7452767141ccae19",
+      "bytes": 5035
+    },
+    {
+      "path": "experiments/06-integration/INT0/REPORT.md",
+      "mode": "100644",
+      "source_blob_sha1": "3fab3ce0458cd96faebb2cde32d2bfa0df2bc31a",
+      "bytes": 20546
+    },
+    {
+      "path": "experiments/06-integration/INT0/REVIEW-INT0-A-R9.md",
+      "mode": "100644",
+      "source_blob_sha1": "7b6032d1c5e136f24acb58d843153375495e96c2",
+      "bytes": 1665
+    },
+    {
+      "path": "experiments/06-integration/INT0/S25-CHECKLIST.md",
+      "mode": "100644",
+      "source_blob_sha1": "2cb85b2303cc060e92f40bff87e7fbf49b4c491d",
+      "bytes": 12708
+    },
+    {
+      "path": "experiments/06-integration/INT0/USER-DB-CONTRACT.md",
+      "mode": "100644",
+      "source_blob_sha1": "3e8e11f07ef8c35f45740f24459b52d837aa5af5",
+      "bytes": 48054
+    },
+    {
+      "path": "experiments/06-integration/INT0/app/build.gradle.kts",
+      "mode": "100644",
+      "source_blob_sha1": "20d50e8101a2e831ab4f2d956a33f43ad245a506",
+      "bytes": 2577
+    },
+    {
+      "path": "experiments/06-integration/INT0/app/proguard-rules.pro",
+      "mode": "100644",
+      "source_blob_sha1": "ab98782890faa272753ca8366b00e792e6cbf627",
+      "bytes": 64
+    },
+    {
+      "path": "experiments/06-integration/INT0/app/src/androidTest/kotlin/net/awkay/spanishreader/integration/ImportValidationTest.kt",
+      "mode": "100644",
+      "source_blob_sha1": "abe760a5263a479ea2b0c82af4ac85128f617fec",
+      "bytes": 1061
+    },
+    {
+      "path": "experiments/06-integration/INT0/app/src/androidTest/kotlin/net/awkay/spanishreader/integration/IntegrationFlowTest.kt",
+      "mode": "100644",
+      "source_blob_sha1": "6c191fca019c384d8a288a9043d28d80062f4a10",
+      "bytes": 6614
+    },
+    {
+      "path": "experiments/06-integration/INT0/app/src/androidTest/kotlin/net/awkay/spanishreader/integration/ReaderControllerTest.kt",
+      "mode": "100644",
+      "source_blob_sha1": "c1fc57acd8f2dcae9653f6b2eea018ef0812ceb7",
+      "bytes": 27516
+    },
+    {
+      "path": "experiments/06-integration/INT0/app/src/androidTest/kotlin/net/awkay/spanishreader/integration/RealPackReaderPathTest.kt",
+      "mode": "100644",
+      "source_blob_sha1": "36bba97c65d8078d97f9e2e2516eb9408e81329c",
+      "bytes": 9321
+    },
+    {
+      "path": "experiments/06-integration/INT0/app/src/main/AndroidManifest.xml",
+      "mode": "100644",
+      "source_blob_sha1": "6d2c37353be6ccf62f34cdece94c6155e38de3fc",
+      "bytes": 882
+    },
+    {
+      "path": "experiments/06-integration/INT0/app/src/main/kotlin/net/awkay/spanishreader/integration/App.kt",
+      "mode": "100644",
+      "source_blob_sha1": "2ff4490d08ed8594e841fe3343c45ad058b5db29",
+      "bytes": 4375
+    },
+    {
+      "path": "experiments/06-integration/INT0/app/src/main/kotlin/net/awkay/spanishreader/integration/AppContainer.kt",
+      "mode": "100644",
+      "source_blob_sha1": "47735f61407713e20b8dc0834e383215131a5855",
+      "bytes": 3518
+    },
+    {
+      "path": "experiments/06-integration/INT0/app/src/main/kotlin/net/awkay/spanishreader/integration/AppViewModel.kt",
+      "mode": "100644",
+      "source_blob_sha1": "215c7187488f8ce89966a13f33a6173d9c1a045f",
+      "bytes": 9828
+    },
+    {
+      "path": "experiments/06-integration/INT0/app/src/main/kotlin/net/awkay/spanishreader/integration/HistoryScreen.kt",
+      "mode": "100644",
+      "source_blob_sha1": "a5ff3d163d6dfa84f7fa089da046dd3235b84b61",
+      "bytes": 3728
+    },
+    {
+      "path": "experiments/06-integration/INT0/app/src/main/kotlin/net/awkay/spanishreader/integration/ImportScreen.kt",
+      "mode": "100644",
+      "source_blob_sha1": "0f432c28c417866ca98405dfccdca04ffedbc8ec",
+      "bytes": 4285
+    },
+    {
+      "path": "experiments/06-integration/INT0/app/src/main/kotlin/net/awkay/spanishreader/integration/IntegrationApplication.kt",
+      "mode": "100644",
+      "source_blob_sha1": "b73d3b0909ab84462e6d8c5ef226e81b0b00781e",
+      "bytes": 382
+    },
+    {
+      "path": "experiments/06-integration/INT0/app/src/main/kotlin/net/awkay/spanishreader/integration/LibraryScreen.kt",
+      "mode": "100644",
+      "source_blob_sha1": "8c8525df9281a5e40f34617a6edcd988248fb798",
+      "bytes": 9191
+    },
+    {
+      "path": "experiments/06-integration/INT0/app/src/main/kotlin/net/awkay/spanishreader/integration/LlmCoordinator.kt",
+      "mode": "100644",
+      "source_blob_sha1": "dba0dff2b2be104a106661db678cefe4ce43dee5",
+      "bytes": 5573
+    },
+    {
+      "path": "experiments/06-integration/INT0/app/src/main/kotlin/net/awkay/spanishreader/integration/LlmErrorPresenter.kt",
+      "mode": "100644",
+      "source_blob_sha1": "2236de443d0aa5ac1012f87c687f9e1289a1612a",
+      "bytes": 1154
+    },
+    {
+      "path": "experiments/06-integration/INT0/app/src/main/kotlin/net/awkay/spanishreader/integration/MainActivity.kt",
+      "mode": "100644",
+      "source_blob_sha1": "7608317720fd85531e2e6fef2f2bb9bb3c38599c",
+      "bytes": 478
+    },
+    {
+      "path": "experiments/06-integration/INT0/app/src/main/kotlin/net/awkay/spanishreader/integration/NetworkStatus.kt",
+      "mode": "100644",
+      "source_blob_sha1": "49ed9a5457f8d8fa2392069e1340e8f1b3ddcea9",
+      "bytes": 2533
+    },
+    {
+      "path": "experiments/06-integration/INT0/app/src/main/kotlin/net/awkay/spanishreader/integration/OfflinePolicy.kt",
+      "mode": "100644",
+      "source_blob_sha1": "7d05a431c1f181dd924de81e51a196aaae83f2ea",
+      "bytes": 1144
+    },
+    {
+      "path": "experiments/06-integration/INT0/app/src/main/kotlin/net/awkay/spanishreader/integration/ReaderController.kt",
+      "mode": "100644",
+      "source_blob_sha1": "c0d01538987f673334e3e72a55d84a4013a0d363",
+      "bytes": 29277
+    },
+    {
+      "path": "experiments/06-integration/INT0/app/src/main/kotlin/net/awkay/spanishreader/integration/ReaderModels.kt",
+      "mode": "100644",
+      "source_blob_sha1": "f50e0bff7cb79aae4099ba8bcc6a04fed1672c06",
+      "bytes": 6028
+    },
+    {
+      "path": "experiments/06-integration/INT0/app/src/main/kotlin/net/awkay/spanishreader/integration/ReaderScreen.kt",
+      "mode": "100644",
+      "source_blob_sha1": "2e0547dadfb4855f8286790d5eec2947be6d5c4b",
+      "bytes": 34977
+    },
+    {
+      "path": "experiments/06-integration/INT0/app/src/main/kotlin/net/awkay/spanishreader/integration/ReaderSupport.kt",
+      "mode": "100644",
+      "source_blob_sha1": "47a107d0dc577c11989103812784c46bb2868f6d",
+      "bytes": 1638
+    },
+    {
+      "path": "experiments/06-integration/INT0/app/src/main/kotlin/net/awkay/spanishreader/integration/SettingsScreen.kt",
+      "mode": "100644",
+      "source_blob_sha1": "c97ff1229af107666ed08fe06f84cf523f29db3c",
+      "bytes": 3994
+    },
+    {
+      "path": "experiments/06-integration/INT0/app/src/main/kotlin/net/awkay/spanishreader/integration/TerraBentoTheme.kt",
+      "mode": "100644",
+      "source_blob_sha1": "7b7359680456b87a825240b761ea2535c81bdc59",
+      "bytes": 3113
+    },
+    {
+      "path": "experiments/06-integration/INT0/app/src/main/res/values/themes.xml",
+      "mode": "100644",
+      "source_blob_sha1": "325c4c51fc9b49a2c197275d76b09c0cd1b8ca89",
+      "bytes": 433
+    },
+    {
+      "path": "experiments/06-integration/INT0/app/src/test/kotlin/net/awkay/spanishreader/integration/LlmErrorPresenterTest.kt",
+      "mode": "100644",
+      "source_blob_sha1": "c6e9d8bfa273be5701e6d2b32dc93e4e1ad5a5b4",
+      "bytes": 1723
+    },
+    {
+      "path": "experiments/06-integration/INT0/app/src/test/kotlin/net/awkay/spanishreader/integration/OfflinePolicyTest.kt",
+      "mode": "100644",
+      "source_blob_sha1": "ae0fcc05d5173997afe75767d8d042d35ad1bb94",
+      "bytes": 1540
+    },
+    {
+      "path": "experiments/06-integration/INT0/app/src/test/kotlin/net/awkay/spanishreader/integration/ReaderModelsTest.kt",
+      "mode": "100644",
+      "source_blob_sha1": "5436bccb0b28a88b5643ff45092eb52e80a3244a",
+      "bytes": 2451
+    },
+    {
+      "path": "experiments/06-integration/INT0/app/src/test/kotlin/net/awkay/spanishreader/integration/ReaderSupportTest.kt",
+      "mode": "100644",
+      "source_blob_sha1": "cc5a602adb862ec3ac3ff4fad30ecda9cfa2850c",
+      "bytes": 1315
+    },
+    {
+      "path": "experiments/06-integration/INT0/build.gradle.kts",
+      "mode": "100644",
+      "source_blob_sha1": "aab7aae9088d93c021668552cb6395779d5a32fe",
+      "bytes": 207
+    },
+    {
+      "path": "experiments/06-integration/INT0/core/build.gradle.kts",
+      "mode": "100644",
+      "source_blob_sha1": "a5a6604c396c58afa0b30a94fd660bd6756f34de",
+      "bytes": 5217
+    },
+    {
+      "path": "experiments/06-integration/INT0/core/src/androidTest/kotlin/net/awkay/spanishreader/integration/core/UserRepositoryTest.kt",
+      "mode": "100644",
+      "source_blob_sha1": "64d90647f421463f477053bc0b3fa8b276b56c2f",
+      "bytes": 16299
+    },
+    {
+      "path": "experiments/06-integration/INT0/core/src/main/AndroidManifest.xml",
+      "mode": "100644",
+      "source_blob_sha1": "94cbbcfc396aca20240417158bac4d52ba4e1a14",
+      "bytes": 72
+    },
+    {
+      "path": "experiments/06-integration/INT0/core/src/main/assets/.gitignore",
+      "mode": "100644",
+      "source_blob_sha1": "5d3935b9ce582f92bfda25ed76d3b5096f31cf9c",
+      "bytes": 153
+    },
+    {
+      "path": "experiments/06-integration/INT0/core/src/main/assets/schemas/1.sql",
+      "mode": "100644",
+      "source_blob_sha1": "fa7d9ec1ff2d0a9da7227b3d682e3f4f699418cc",
+      "bytes": 13703
+    },
+    {
+      "path": "experiments/06-integration/INT0/core/src/main/kotlin/net/awkay/spanishreader/integration/core/dictionary/DictionaryLookup.kt",
+      "mode": "100644",
+      "source_blob_sha1": "fee555d608f67592694e5b7b79bade67f98ad2cc",
+      "bytes": 3754
+    },
+    {
+      "path": "experiments/06-integration/INT0/core/src/main/kotlin/net/awkay/spanishreader/integration/core/dictionary/LocalLookup.kt",
+      "mode": "100644",
+      "source_blob_sha1": "682badedcd024c8b07bb81779d80b79aec0b9b8f",
+      "bytes": 1737
+    },
+    {
+      "path": "experiments/06-integration/INT0/core/src/main/kotlin/net/awkay/spanishreader/integration/core/language/ContextualSenseSelector.kt",
+      "mode": "100644",
+      "source_blob_sha1": "bd78ccff744434d4c3a68dec6c10df6b3cf45b1c",
+      "bytes": 24097
+    },
+    {
+      "path": "experiments/06-integration/INT0/core/src/main/kotlin/net/awkay/spanishreader/integration/core/language/DelimitedExpressionIndex.kt",
+      "mode": "100644",
+      "source_blob_sha1": "2ed387df19b2158fa92e4c0644b429283e547c38",
+      "bytes": 2666
+    },
+    {
+      "path": "experiments/06-integration/INT0/core/src/main/kotlin/net/awkay/spanishreader/integration/core/language/DelimitedLanguagePack.kt",
+      "mode": "100644",
+      "source_blob_sha1": "7617fecc6ea0f39d701124045f637a7fa5e17b05",
+      "bytes": 4640
+    },
+    {
+      "path": "experiments/06-integration/INT0/core/src/main/kotlin/net/awkay/spanishreader/integration/core/language/ExpressionIndex.kt",
+      "mode": "100644",
+      "source_blob_sha1": "a532fd2365cb611d0f029fd9146f4b3447908c4d",
+      "bytes": 4112
+    },
+    {
+      "path": "experiments/06-integration/INT0/core/src/main/kotlin/net/awkay/spanishreader/integration/core/language/FormIndex.kt",
+      "mode": "100644",
+      "source_blob_sha1": "75eb0a7507cc54f83345b9d800485231b76b92ec",
+      "bytes": 2681
+    },
+    {
+      "path": "experiments/06-integration/INT0/core/src/main/kotlin/net/awkay/spanishreader/integration/core/language/LanguageDiagnostics.kt",
+      "mode": "100644",
+      "source_blob_sha1": "54425e5c2a7705ac04065bfb975f3d7512b06567",
+      "bytes": 1605
+    },
+    {
+      "path": "experiments/06-integration/INT0/core/src/main/kotlin/net/awkay/spanishreader/integration/core/language/LanguageModels.kt",
+      "mode": "100644",
+      "source_blob_sha1": "f83955ce274ae4a06678c5c5e439c7e23c14a670",
+      "bytes": 4544
+    },
+    {
+      "path": "experiments/06-integration/INT0/core/src/main/kotlin/net/awkay/spanishreader/integration/core/language/SimpleContextRanker.kt",
+      "mode": "100644",
+      "source_blob_sha1": "195d57eb70018033c05f7cb024f701f08e5bb8df",
+      "bytes": 25124
+    },
+    {
+      "path": "experiments/06-integration/INT0/core/src/main/kotlin/net/awkay/spanishreader/integration/core/model/CanonicalHash.kt",
+      "mode": "100644",
+      "source_blob_sha1": "92c3068a584f1180efc8efe10aa8d8d4dc9e5e36",
+      "bytes": 1948
+    },
+    {
+      "path": "experiments/06-integration/INT0/core/src/main/kotlin/net/awkay/spanishreader/integration/core/model/SpanishNormalizer.kt",
+      "mode": "100644",
+      "source_blob_sha1": "02cd13fe2b6e8e09fd5f78e4b42e32f9f2ed14cf",
+      "bytes": 1017
+    },
+    {
+      "path": "experiments/06-integration/INT0/core/src/main/kotlin/net/awkay/spanishreader/integration/core/reader/ContextClipper.kt",
+      "mode": "100644",
+      "source_blob_sha1": "2269dd919e6724e376cf34503c4ca6b09d21cd05",
+      "bytes": 2936
+    },
+    {
+      "path": "experiments/06-integration/INT0/core/src/main/kotlin/net/awkay/spanishreader/integration/core/reader/ReaderTokenizer.kt",
+      "mode": "100644",
+      "source_blob_sha1": "81310c3786f46cefe951ce6cab5277d6c3d3316f",
+      "bytes": 1860
+    },
+    {
+      "path": "experiments/06-integration/INT0/core/src/main/kotlin/net/awkay/spanishreader/integration/core/reader/SentenceSegmenter.kt",
+      "mode": "100644",
+      "source_blob_sha1": "d308f1d1208dbe5772f1b381b14580e4b2d1d6f6",
+      "bytes": 1707
+    },
+    {
+      "path": "experiments/06-integration/INT0/core/src/main/kotlin/net/awkay/spanishreader/integration/core/userdb/UserDatabase.kt",
+      "mode": "100644",
+      "source_blob_sha1": "02ca4fd4ef2d33ee6c119f0e799786ab4d181e56",
+      "bytes": 2146
+    },
+    {
+      "path": "experiments/06-integration/INT0/core/src/main/kotlin/net/awkay/spanishreader/integration/core/userdb/UserDbModels.kt",
+      "mode": "100644",
+      "source_blob_sha1": "103e6da502c03beb20ffaf5047e9ef8ce010677b",
+      "bytes": 4368
+    },
+    {
+      "path": "experiments/06-integration/INT0/core/src/main/kotlin/net/awkay/spanishreader/integration/core/userdb/UserRepository.kt",
+      "mode": "100644",
+      "source_blob_sha1": "6e3892aa6d28be60512373f1462249c570deeedf",
+      "bytes": 50485
+    },
+    {
+      "path": "experiments/06-integration/INT0/core/src/main/kotlin/net/awkay/spanishreader/poc05a/document/DocumentAssembler.kt",
+      "mode": "100644",
+      "source_blob_sha1": "4b289d094f7e80a36b118ef05f2139e6713438e5",
+      "bytes": 7301
+    },
+    {
+      "path": "experiments/06-integration/INT0/core/src/main/kotlin/net/awkay/spanishreader/poc05a/document/DocumentModel.kt",
+      "mode": "100644",
+      "source_blob_sha1": "c84280992679d8813edf02c34110ff7f8923a745",
+      "bytes": 7240
+    },
+    {
+      "path": "experiments/06-integration/INT0/core/src/main/kotlin/net/awkay/spanishreader/poc05a/document/TextDecoder.kt",
+      "mode": "100644",
+      "source_blob_sha1": "c16d87100a297ee893bd3231a5043e776884d402",
+      "bytes": 5130
+    },
+    {
+      "path": "experiments/06-integration/INT0/core/src/main/kotlin/net/awkay/spanishreader/poc05a/document/TxtImporter.kt",
+      "mode": "100644",
+      "source_blob_sha1": "4ddd8627f13a6ecd8b4bc1a21d28635cc65f70e6",
+      "bytes": 4573
+    },
+    {
+      "path": "experiments/06-integration/INT0/core/src/test/kotlin/net/awkay/spanishreader/integration/core/ReaderCoreTest.kt",
+      "mode": "100644",
+      "source_blob_sha1": "ede5bf6f7fedd6e79f2da07999907f5c42dc724f",
+      "bytes": 3935
+    },
+    {
+      "path": "experiments/06-integration/INT0/core/src/test/kotlin/net/awkay/spanishreader/integration/core/language/LanguageCoreDiagnosticsTest.kt",
+      "mode": "100644",
+      "source_blob_sha1": "e2ecf06dde6d9d1cd99a6c33fdefccd2a2df0d81",
+      "bytes": 7596
+    },
+    {
+      "path": "experiments/06-integration/INT0/core/src/test/kotlin/net/awkay/spanishreader/integration/core/language/LocalLanguageCoreTest.kt",
+      "mode": "100644",
+      "source_blob_sha1": "622f7574cc3248ccb8cb5cacd1657fd675c8b7cf",
+      "bytes": 17171
+    },
+    {
+      "path": "experiments/06-integration/INT0/core/src/test/kotlin/net/awkay/spanishreader/linguistic/LinguisticBatchRunner.kt",
+      "mode": "100644",
+      "source_blob_sha1": "328d0a09d428fbf06758b8eddd947bf671bbe2b2",
+      "bytes": 23120
+    },
+    {
+      "path": "experiments/06-integration/INT0/core/src/test/kotlin/net/awkay/spanishreader/linguistic/LinguisticBatchRunnerTest.kt",
+      "mode": "100644",
+      "source_blob_sha1": "62d1795c62f9f781b9a1d1f8fd145d730e300505",
+      "bytes": 10884
+    },
+    {
+      "path": "experiments/06-integration/INT0/core/src/test/kotlin/net/awkay/spanishreader/linguistic/LinguisticScorer.kt",
+      "mode": "100644",
+      "source_blob_sha1": "266ff5d9bfb9d5be1d4b7d83e2987863e5ded995",
+      "bytes": 49932
+    },
+    {
+      "path": "experiments/06-integration/INT0/core/src/test/kotlin/net/awkay/spanishreader/linguistic/LinguisticScorerTest.kt",
+      "mode": "100644",
+      "source_blob_sha1": "b6c6d4101d3b7d45888bb81aa26af38674d424ec",
+      "bytes": 43749
+    },
+    {
+      "path": "experiments/06-integration/INT0/core/src/test/kotlin/net/awkay/spanishreader/poc05a/document/TxtImporterTest.kt",
+      "mode": "100644",
+      "source_blob_sha1": "bde6ef9e0346b744293103e5d9585979b7b92b71",
+      "bytes": 3481
+    },
+    {
+      "path": "experiments/06-integration/INT0/dictionary-fixture/build_fixture.py",
+      "mode": "100644",
+      "source_blob_sha1": "65d0f06d6d03969b937d01a974880a29c035b837",
+      "bytes": 3467
+    },
+    {
+      "path": "experiments/06-integration/INT0/dictionary-fixture/manifest.json",
+      "mode": "100644",
+      "source_blob_sha1": "f12525d88b2f6fff7b1e9c7eec88ff4a411d0436",
+      "bytes": 441
+    },
+    {
+      "path": "experiments/06-integration/INT0/dictionary-fixture/negative.tsv",
+      "mode": "100644",
+      "source_blob_sha1": "5d10afd85277bb2a08deaa1e57c26f56626c0678",
+      "bytes": 89
+    },
+    {
+      "path": "experiments/06-integration/INT0/dictionary-fixture/words.tsv",
+      "mode": "100644",
+      "source_blob_sha1": "4c3e4a7fd33ca1aff1d05c7e0a32baffb9fbebd5",
+      "bytes": 4003
+    },
+    {
+      "path": "experiments/06-integration/INT0/gradle.properties",
+      "mode": "100644",
+      "source_blob_sha1": "1d8b2f137dcb1953dee0e041739e62910965c3bf",
+      "bytes": 133
+    },
+    {
+      "path": "experiments/06-integration/INT0/gradle/wrapper/gradle-wrapper.jar",
+      "mode": "100644",
+      "source_blob_sha1": "1b33c55baabb587c669f562ae36f953de2481846",
+      "bytes": 43764
+    },
+    {
+      "path": "experiments/06-integration/INT0/gradle/wrapper/gradle-wrapper.properties",
+      "mode": "100644",
+      "source_blob_sha1": "299848b169a22558a9fb039672ec6920642b9e0e",
+      "bytes": 252
+    },
+    {
+      "path": "experiments/06-integration/INT0/gradlew",
+      "mode": "100755",
+      "source_blob_sha1": "23d15a9367071145e9c79bb4ddf879d1fbe78b5d",
+      "bytes": 8733
+    },
+    {
+      "path": "experiments/06-integration/INT0/llm/build.gradle.kts",
+      "mode": "100644",
+      "source_blob_sha1": "3c48d7d186cf7d3776ecdf6215e9a155a8ebe5bf",
+      "bytes": 1243
+    },
+    {
+      "path": "experiments/06-integration/INT0/llm/src/main/AndroidManifest.xml",
+      "mode": "100644",
+      "source_blob_sha1": "fbb2ef8380df607cdf94c72a1d30ee491932d94b",
+      "bytes": 149
+    },
+    {
+      "path": "experiments/06-integration/INT0/llm/src/main/kotlin/net/awkay/spanishreader/poc05d/llm/LlmClient.kt",
+      "mode": "100644",
+      "source_blob_sha1": "ec0e29fe0462023e3f264b8cb45799cf1614b298",
+      "bytes": 13263
+    },
+    {
+      "path": "experiments/06-integration/INT0/llm/src/main/kotlin/net/awkay/spanishreader/poc05d/llm/LlmHttp.kt",
+      "mode": "100644",
+      "source_blob_sha1": "eee4494c6f536a17da9b6d7d8667e8b46a64232a",
+      "bytes": 9254
+    },
+    {
+      "path": "experiments/06-integration/INT0/llm/src/main/kotlin/net/awkay/spanishreader/poc05d/llm/LlmModels.kt",
+      "mode": "100644",
+      "source_blob_sha1": "6f45af8db947925067124613707abc7962d1608c",
+      "bytes": 12675
+    },
+    {
+      "path": "experiments/06-integration/INT0/llm/src/main/kotlin/net/awkay/spanishreader/poc05d/llm/LlmPrompt.kt",
+      "mode": "100644",
+      "source_blob_sha1": "135516dfceb4f6cd824f4e61745b4267f6e7d9c1",
+      "bytes": 6308
+    },
+    {
+      "path": "experiments/06-integration/INT0/llm/src/main/kotlin/net/awkay/spanishreader/poc05d/llm/LlmProvider.kt",
+      "mode": "100644",
+      "source_blob_sha1": "c20baaeda12b357f1949d527b000deb6047136a5",
+      "bytes": 6731
+    },
+    {
+      "path": "experiments/06-integration/INT0/llm/src/main/kotlin/net/awkay/spanishreader/poc05d/llm/LlmResponseParser.kt",
+      "mode": "100644",
+      "source_blob_sha1": "8104c736c4ba7318b92a684e6a08954c3239a2b1",
+      "bytes": 20452
+    },
+    {
+      "path": "experiments/06-integration/INT0/llm/src/main/kotlin/net/awkay/spanishreader/poc05d/llm/LlmService.kt",
+      "mode": "100644",
+      "source_blob_sha1": "1d0a2ac7f0596669180997327ee5f19e9b0b1b57",
+      "bytes": 6287
+    },
+    {
+      "path": "experiments/06-integration/INT0/llm/src/test/kotlin/net/awkay/spanishreader/poc05d/llm/LlmMockContractTest.kt",
+      "mode": "100644",
+      "source_blob_sha1": "22c67a5462c59b2df3a115aeba36139440c1e6c7",
+      "bytes": 3187
+    },
+    {
+      "path": "experiments/06-integration/INT0/llm/src/test/kotlin/net/awkay/spanishreader/poc05d/llm/LlmTestSupport.kt",
+      "mode": "100644",
+      "source_blob_sha1": "b2d984ff3324342dad3061b790cf47cd14d1d85d",
+      "bytes": 5570
+    },
+    {
+      "path": "experiments/06-integration/INT0/schemas/1.sql",
+      "mode": "100644",
+      "source_blob_sha1": "fa7d9ec1ff2d0a9da7227b3d682e3f4f699418cc",
+      "bytes": 13703
+    },
+    {
+      "path": "experiments/06-integration/INT0/secure/build.gradle.kts",
+      "mode": "100644",
+      "source_blob_sha1": "9534d866b5d93016f2483b21558824a8e18d768f",
+      "bytes": 1333
+    },
+    {
+      "path": "experiments/06-integration/INT0/secure/src/androidTest/kotlin/net/awkay/spanishreader/poc05e/secure/AndroidKeystoreSecretStoreTest.kt",
+      "mode": "100644",
+      "source_blob_sha1": "b04d0d286501a7abed9e099357a3e3ad9dd958ce",
+      "bytes": 8490
+    },
+    {
+      "path": "experiments/06-integration/INT0/secure/src/main/AndroidManifest.xml",
+      "mode": "100644",
+      "source_blob_sha1": "94cbbcfc396aca20240417158bac4d52ba4e1a14",
+      "bytes": 72
+    },
+    {
+      "path": "experiments/06-integration/INT0/secure/src/main/kotlin/net/awkay/spanishreader/poc05e/core/SecretEnvelope.kt",
+      "mode": "100644",
+      "source_blob_sha1": "47a57b4b70f3de981269d31f48b1c714368f1546",
+      "bytes": 12743
+    },
+    {
+      "path": "experiments/06-integration/INT0/secure/src/main/kotlin/net/awkay/spanishreader/poc05e/secure/AndroidKeystoreSecretStore.kt",
+      "mode": "100644",
+      "source_blob_sha1": "553da24b33668a0466e325854d0d5032e7827a2a",
+      "bytes": 11936
+    },
+    {
+      "path": "experiments/06-integration/INT0/secure/src/main/kotlin/net/awkay/spanishreader/poc05e/secure/KeystoreCredentialProvider.kt",
+      "mode": "100644",
+      "source_blob_sha1": "ec489a34de06434ddfbd1a179fe5f9ff502e2b7a",
+      "bytes": 18310
+    },
+    {
+      "path": "experiments/06-integration/INT0/secure/src/test/kotlin/net/awkay/spanishreader/poc05e/secure/KeystoreCredentialProviderTest.kt",
+      "mode": "100644",
+      "source_blob_sha1": "5921ffd5a80de11c495772962689286f3ab98b3f",
+      "bytes": 7373
+    },
+    {
+      "path": "experiments/06-integration/INT0/secure/src/test/kotlin/net/awkay/spanishreader/poc05e/secure/SecureLlmSessionTest.kt",
+      "mode": "100644",
+      "source_blob_sha1": "66c5c68edde22cffaa9ce3904e6c4f9d823abbb6",
+      "bytes": 19107
+    },
+    {
+      "path": "experiments/06-integration/INT0/settings.gradle.kts",
+      "mode": "100644",
+      "source_blob_sha1": "ca34b8686d06cd1ca58f6d2d60d1f20e53c1737f",
+      "bytes": 336
+    },
+    {
+      "path": "experiments/06-integration/INT0/third-party/Apache-2.0.txt",
+      "mode": "100644",
+      "source_blob_sha1": "d645695673349e3947e8e5ae42332d0ac3164cd7",
+      "bytes": 11358
+    },
+    {
+      "path": "experiments/06-integration/INT0/third-party/NOTICES-05D.md",
+      "mode": "100644",
+      "source_blob_sha1": "307b99228faeed23e27ddc919d9a1b8acb7b3255",
+      "bytes": 1623
+    },
+    {
+      "path": "experiments/06-integration/INT0/third-party/NOTICES-05E.md",
+      "mode": "100644",
+      "source_blob_sha1": "e96dee6169b75486ed925f72f49d62409e8f2c1c",
+      "bytes": 1657
+    },
+    {
+      "path": "experiments/06-integration/INT1/ACCEPTANCE.md",
+      "mode": "100644",
+      "source_blob_sha1": "ff1831b338789852e8270762a4b72125907d1e3a",
+      "bytes": 7618
+    },
+    {
+      "path": "experiments/06-integration/INT1/ARCHITECTURE.md",
+      "mode": "100644",
+      "source_blob_sha1": "0db37364aa78a5bd8e6fe21bb4752fa97f2ff614",
+      "bytes": 10048
+    },
+    {
+      "path": "experiments/06-integration/INT1/BACKLOG-ENGLISH-PACK.md",
+      "mode": "100644",
+      "source_blob_sha1": "8908818b4cdfc07d517e1c6eee73fef901daf00b",
+      "bytes": 4748
+    },
+    {
+      "path": "experiments/06-integration/INT1/CHECKPOINT-A.md",
+      "mode": "100644",
+      "source_blob_sha1": "9f51a92b8f069140e838ed15a7ebeb34d88c027b",
+      "bytes": 6031
+    },
+    {
+      "path": "experiments/06-integration/INT1/CHECKPOINT-B.md",
+      "mode": "100644",
+      "source_blob_sha1": "61733828a72bb4528d178e782a07f979e02f6895",
+      "bytes": 5186
+    },
+    {
+      "path": "experiments/06-integration/INT1/CHECKPOINT-B2.md",
+      "mode": "100644",
+      "source_blob_sha1": "0b18f695eb7f7d56fa95fc51a05f5aec28c67882",
+      "bytes": 2761
+    },
+    {
+      "path": "experiments/06-integration/INT1/CHECKPOINT-C-EN.md",
+      "mode": "100644",
+      "source_blob_sha1": "1060096c005529c23ee7081fefedaec46592ac7b",
+      "bytes": 7437
+    },
+    {
+      "path": "experiments/06-integration/INT1/CHECKPOINT-C.md",
+      "mode": "100644",
+      "source_blob_sha1": "2f38c7ffdda008e0d2e60f8c3122379a865af904",
+      "bytes": 4389
+    },
+    {
+      "path": "experiments/06-integration/INT1/CORPUS-EN.md",
+      "mode": "100644",
+      "source_blob_sha1": "028d51dad4f7e7cfc707ae24ea46740502ad2025",
+      "bytes": 1561
+    },
+    {
+      "path": "experiments/06-integration/INT1/CORPUS.md",
+      "mode": "100644",
+      "source_blob_sha1": "51e2fb6a7abc9685c81f1367794c65b46ae83b37",
+      "bytes": 5368
+    },
+    {
+      "path": "experiments/06-integration/INT1/COVERAGE-PROBE.md",
+      "mode": "100644",
+      "source_blob_sha1": "4b81867ded52c883f38461182f34c153cdacdb3c",
+      "bytes": 6315
+    },
+    {
+      "path": "experiments/06-integration/INT1/D-BUILD.md",
+      "mode": "100644",
+      "source_blob_sha1": "576cfd2255b89315e7ede3648b5d3384d15f6dac",
+      "bytes": 12176
+    },
+    {
+      "path": "experiments/06-integration/INT1/D-PREP.md",
+      "mode": "100644",
+      "source_blob_sha1": "9ce57591e37c0cd0116a6396ce629d34a21b520d",
+      "bytes": 3482
+    },
+    {
+      "path": "experiments/06-integration/INT1/D-TEST-0.3.0.md",
+      "mode": "100644",
+      "source_blob_sha1": "0aa0ba8942dbf78a3ffe58cc5f38331d7ac4dc4c",
+      "bytes": 4361
+    },
+    {
+      "path": "experiments/06-integration/INT1/D-TEST-0.3.1.md",
+      "mode": "100644",
+      "source_blob_sha1": "e60682e69867d09a5e61fa0069de5f0629fbcb2e",
+      "bytes": 15327
+    },
+    {
+      "path": "experiments/06-integration/INT1/ENGLISH-AUDIT.md",
+      "mode": "100644",
+      "source_blob_sha1": "c949e0c9bea7777b7711deef53525084b7eaa0bc",
+      "bytes": 11024
+    },
+    {
+      "path": "experiments/06-integration/INT1/ENGLISH-PACK.md",
+      "mode": "100644",
+      "source_blob_sha1": "275d3dfb52ed3740375230b424486b6e11b4eca1",
+      "bytes": 3441
+    },
+    {
+      "path": "experiments/06-integration/INT1/FIX-PLAN.md",
+      "mode": "100644",
+      "source_blob_sha1": "30715960f74f91b69148dfc94ca52730f22fda95",
+      "bytes": 5583
+    },
+    {
+      "path": "experiments/06-integration/INT1/FIX-RESULT.md",
+      "mode": "100644",
+      "source_blob_sha1": "3f7dd4ee9ac7eb8d9f50cec87cc1875922027e0a",
+      "bytes": 5960
+    },
+    {
+      "path": "experiments/06-integration/INT1/HOLDOUT-2-C.md",
+      "mode": "100644",
+      "source_blob_sha1": "1a5c1310698372b3fa75ccd197b5090a65fc703c",
+      "bytes": 2665
+    },
+    {
+      "path": "experiments/06-integration/INT1/HOLDOUT.md",
+      "mode": "100644",
+      "source_blob_sha1": "6ff9236d0d611d52047e90c43b389ca9bb6116d4",
+      "bytes": 1298
+    },
+    {
+      "path": "experiments/06-integration/INT1/LANGUAGE-DIRECTION-CORRECTION.md",
+      "mode": "100644",
+      "source_blob_sha1": "4e23adc93af18c1d1032c42f1a89a44c0f209d97",
+      "bytes": 8863
+    },
+    {
+      "path": "experiments/06-integration/INT1/PACK-SELECTION.md",
+      "mode": "100644",
+      "source_blob_sha1": "b615413d07f8099dbc7085e51544bab958751162",
+      "bytes": 3993
+    },
+    {
+      "path": "experiments/06-integration/INT1/PROVISIONAL-PACK.md",
+      "mode": "100644",
+      "source_blob_sha1": "5d82c2a3e31b1fb20021ab15769e65bfeb85bc6f",
+      "bytes": 3228
+    },
+    {
+      "path": "experiments/06-integration/INT1/RCA-DTEST-0.3.0.md",
+      "mode": "100644",
+      "source_blob_sha1": "bcec37c059207cc55b99379cb6f04d28edc415a7",
+      "bytes": 9755
+    },
+    {
+      "path": "experiments/06-integration/INT1/README.md",
+      "mode": "100644",
+      "source_blob_sha1": "3fbdd387a2bf71724abd047ce0f0a2f3422fcc2e",
+      "bytes": 6630
+    },
+    {
+      "path": "experiments/06-integration/INT1/SCOPE-0.3.2.md",
+      "mode": "100644",
+      "source_blob_sha1": "6e81747302b74e56976e07b83ec008e108bf4d44",
+      "bytes": 9734
+    },
+    {
+      "path": "experiments/06-integration/INT1/SOURCES.md",
+      "mode": "100644",
+      "source_blob_sha1": "703cf1e88b85b1ee63ff219da128ceb3ca1e7233",
+      "bytes": 6348
+    },
+    {
+      "path": "experiments/06-integration/INT1/TEST-COUNT-AUDIT.md",
+      "mode": "100644",
+      "source_blob_sha1": "c7296160809b8de5a92ec1ff01dcdd51644e7ed9",
+      "bytes": 4330
+    },
+    {
+      "path": "experiments/06-integration/INT1/TEST-EVIDENCE-0.3.1.md",
+      "mode": "100644",
+      "source_blob_sha1": "0363d3225cea205d8b74615c45593f92e4f122d8",
+      "bytes": 3338
+    },
+    {
+      "path": "experiments/06-integration/INT1/VINO-DIAGNOSIS.md",
+      "mode": "100644",
+      "source_blob_sha1": "ecf329c3ac0b9302ef1327917a1d80c885958064",
+      "bytes": 5054
+    },
+    {
+      "path": "experiments/06-integration/INT1/WORD-CARD.md",
+      "mode": "100644",
+      "source_blob_sha1": "848e1d44abfbeb4f864a3b27b68aa65e2a1b0306",
+      "bytes": 9523
+    },
+    {
+      "path": "experiments/06-integration/INT1/archive/.gitignore",
+      "mode": "100644",
+      "source_blob_sha1": "41b5e31e71dc29d43b54f91f2ca06544fde0de2d",
+      "bytes": 14
+    },
+    {
+      "path": "experiments/06-integration/INT1/archive/README.md",
+      "mode": "100644",
+      "source_blob_sha1": "3e94db029dd9726940595e847dd03fa51e8cf9b4",
+      "bytes": 385
+    },
+    {
+      "path": "experiments/06-integration/INT1/research/build_english_pack.py",
+      "mode": "100755",
+      "source_blob_sha1": "1ba9ea7e0e95c93a4204c12fcc79f0c75028b78e",
+      "bytes": 18522
+    },
+    {
+      "path": "experiments/06-integration/INT1/research/build_provisional_pack.py",
+      "mode": "100755",
+      "source_blob_sha1": "c6e984ac55214335c0bb4144741ab4283b05c79c",
+      "bytes": 8052
+    },
+    {
+      "path": "experiments/06-integration/INT1/research/coverage.py",
+      "mode": "100644",
+      "source_blob_sha1": "4ae01a72ebafbda2a5cd16e6f4c54fd00ef36818",
+      "bytes": 3569
+    },
+    {
+      "path": "experiments/06-integration/INT1/research/coverage_probe.py",
+      "mode": "100755",
+      "source_blob_sha1": "b73575c3f861e58cc4ecaa08e8296f08ebd302cb",
+      "bytes": 9048
+    },
+    {
+      "path": "experiments/06-integration/INT1/research/english_audit.py",
+      "mode": "100755",
+      "source_blob_sha1": "de0973168e93d538d6178eb6886f5f46950a46c2",
+      "bytes": 10527
+    },
+    {
+      "path": "experiments/06-integration/LINGUISTIC-HARNESS/GITHUB-SYNC-PLAN.md",
+      "mode": "100644",
+      "source_blob_sha1": "d6f67a9fe01ff4e1d9f4fa3348b0189d0889a76f",
+      "bytes": 5254
+    },
+    {
+      "path": "experiments/06-integration/LINGUISTIC-HARNESS/GOLD-CONTRACT.md",
+      "mode": "100644",
+      "source_blob_sha1": "e11c34026065f1a204e96280d65cc94001bfc52a",
+      "bytes": 11477
+    },
+    {
+      "path": "experiments/06-integration/LINGUISTIC-HARNESS/HOLDOUT-PROTOCOL.md",
+      "mode": "100644",
+      "source_blob_sha1": "e89154845fca3b1c026597f8f9eaf021bd9b97f7",
+      "bytes": 6845
+    },
+    {
+      "path": "experiments/06-integration/LINGUISTIC-HARNESS/README.md",
+      "mode": "100644",
+      "source_blob_sha1": "0570968db2d47de45362146322744de204370c30",
+      "bytes": 12765
+    },
+    {
+      "path": "tools/verify_private_snapshot.py",
+      "mode": "100755",
+      "source_blob_sha1": "3b8131efced8a505fa1c118125581842c251b72e",
+      "bytes": 5267
+    }
+  ]
+}

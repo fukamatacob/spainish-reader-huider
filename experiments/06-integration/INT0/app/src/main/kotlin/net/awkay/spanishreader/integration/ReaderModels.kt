@@ -1,0 +1,161 @@
+package net.awkay.spanishreader.integration
+
+import androidx.compose.ui.geometry.Rect
+import net.awkay.spanishreader.integration.core.reader.ReaderToken
+import net.awkay.spanishreader.integration.core.reader.ReaderTokenizer
+import net.awkay.spanishreader.poc05a.document.Document
+
+data class ReaderParagraph(
+    val index: Int,
+    val blockId: String,
+    val text: String,
+)
+
+data class ReaderDocument(
+    val title: String,
+    val paragraphs: List<ReaderParagraph>,
+    val tokens: List<ReaderToken>,
+) {
+    private val tokensByParagraph: Map<Int, List<ReaderToken>> = tokens.groupBy { it.blockIndex }
+
+    fun tokensIn(paragraphIndex: Int): List<ReaderToken> =
+        tokensByParagraph[paragraphIndex].orEmpty()
+
+    /**
+     * Returns only a token whose own UTF-16 range contains [charOffset]. Whitespace and
+     * punctuation must not snap to a nearby word; the Reader may additionally accept
+     * offset - 1 only when the tap is inside that glyph's layout box.
+     */
+    fun tokenAt(paragraphIndex: Int, charOffset: Int): ReaderToken? =
+        tokensIn(paragraphIndex).firstOrNull { charOffset in it.startUtf16 until it.endUtf16 }
+
+    fun paragraphForBlock(blockId: String): Int? =
+        paragraphs.firstOrNull { it.blockId == blockId }?.index
+
+    companion object {
+        fun from(document: Document): ReaderDocument {
+            val paragraphs = mutableListOf<ReaderParagraph>()
+            val tokens = mutableListOf<ReaderToken>()
+            document.chapters.flatMap { it.blocks }.forEachIndexed { index, block ->
+                paragraphs += ReaderParagraph(index, block.id, block.text)
+                ReaderTokenizer.tokenize(index, block.text).forEach { token ->
+                    tokens += token.copy(index = tokens.size)
+                }
+            }
+            return ReaderDocument(document.title, paragraphs, tokens)
+        }
+    }
+}
+
+data class ReaderSettings(
+    val fontSizeSp: Float = 20f,
+    val serif: Boolean = true,
+)
+
+/** True only when the three rectangles share one positive-area region. */
+fun hasPositiveJointIntersection(a: Rect, b: Rect, c: Rect): Boolean {
+    val left = maxOf(a.left, b.left, c.left)
+    val right = minOf(a.right, b.right, c.right)
+    val top = maxOf(a.top, b.top, c.top)
+    val bottom = minOf(a.bottom, b.bottom, c.bottom)
+    return right > left && bottom > top
+}
+
+data class ReadingAnchor(
+    val paragraphIndex: Int,
+    val blockId: String,
+    val offsetInBlockUtf16: Int,
+)
+
+data class ParagraphScrollTarget(
+    val index: Int,
+    /** The viewport is in this paragraph, so the caller should use its line for scrollY. */
+    val within: Boolean,
+    /** The viewport is in a gap and this target's last line is the nearest text above. */
+    val atEnd: Boolean,
+)
+
+/**
+ * Resolves the paragraph adjacent to the top edge of the Reader viewport. A viewport
+ * can sit in the gap between paragraphs, above the first one, or in the bottom spacer;
+ * none of those cases may silently fall back to the first block at offset zero.
+ *
+ * When the viewport is in a gap, the nearest paragraph boundary wins. Choosing the
+ * preceding paragraph's last line avoids the observed "next paragraph jumps to the
+ * top" shift when the previous line was still visible at the top of the screen.
+ */
+fun paragraphTargetAtScroll(
+    paragraphs: List<ReaderParagraph>,
+    topOf: (Int) -> Float?,
+    heightOf: (Int) -> Float?,
+    scrollY: Float,
+): ParagraphScrollTarget? {
+    for (paragraph in paragraphs) {
+        val top = topOf(paragraph.index) ?: continue
+        val height = heightOf(paragraph.index) ?: continue
+        if (scrollY >= top && scrollY <= top + height) {
+            return ParagraphScrollTarget(paragraph.index, within = true, atEnd = false)
+        }
+    }
+
+    val next = paragraphs.firstOrNull { paragraph ->
+        val top = topOf(paragraph.index) ?: return@firstOrNull false
+        top > scrollY
+    }
+    val previous = paragraphs.lastOrNull { paragraph ->
+        val top = topOf(paragraph.index) ?: return@lastOrNull false
+        val height = heightOf(paragraph.index) ?: return@lastOrNull false
+        top + height <= scrollY
+    }
+    if (next == null && previous == null) return paragraphs.firstOrNull()
+        ?.let { ParagraphScrollTarget(it.index, within = false, atEnd = false) }
+    if (next == null) {
+        return previous?.let { ParagraphScrollTarget(it.index, within = false, atEnd = true) }
+    }
+    if (previous == null) {
+        return ParagraphScrollTarget(next.index, within = false, atEnd = false)
+    }
+    val previousBottom = (topOf(previous.index) ?: 0f) + (heightOf(previous.index) ?: 0f)
+    val nextTop = topOf(next.index) ?: 0f
+    return if (scrollY - previousBottom <= nextTop - scrollY) {
+        ParagraphScrollTarget(previous.index, within = false, atEnd = true)
+    } else {
+        ParagraphScrollTarget(next.index, within = false, atEnd = false)
+    }
+}
+
+data class TranslationEntry(
+    val lemma: String,
+    val partOfSpeech: String,
+    val primary: String,
+    val alternatives: List<String>,
+    val candidates: List<net.awkay.spanishreader.integration.core.dictionary.LocalDictionaryCandidate> = emptyList(),
+)
+
+sealed interface LookupUi {
+    data object Idle : LookupUi
+    data class Loading(val key: String) : LookupUi
+    data class Success(
+        val entry: TranslationEntry,
+        val fromCache: Boolean,
+        val sessionId: String,
+        val displayVersion: Int,
+    ) : LookupUi
+    data class Multiple(
+        val entry: TranslationEntry,
+        val fromCache: Boolean,
+        val sessionId: String,
+        val displayVersion: Int,
+    ) : LookupUi
+    data class Missing(val key: String) : LookupUi
+    data class Failure(val message: String) : LookupUi
+}
+
+enum class AiAction { CLARIFY, TRANSLATE }
+
+sealed interface AiUi {
+    data object Idle : AiUi
+    data object Loading : AiUi
+    data class Success(val clarification: String, val alternatives: List<String>) : AiUi
+    data class Error(val message: String, val action: AiAction) : AiUi
+}

@@ -1,0 +1,53 @@
+# Local configuration and secrets — never commit
+local.properties
+.env
+.env.*
+*.keystore
+*.jks
+*.p12
+*.pem
+*.key
+id_rsa
+id_ed25519
+
+# Build output and IDE state
+.gradle/
+**/.gradle/
+build/
+**/build/
+*.apk
+*.aab
+*.apk.idsig
+*.iml
+.idea/
+.DS_Store
+
+# Local artifacts and caches
+/artifacts/
+/main/.cache/
+/worktrees/*/build/
+
+# Language resources with unresolved licences / provenance
+int1-english-pack.tsv
+int1-english-expressions.tsv
+int1-english-forms.tsv
+int0-dictionary-v1.db
+*.sqlite
+*.sqlite3
+*.db
+
+# Corpora, holdouts and user/owner text
+experiments/06-integration/INT1/corpus.tsv
+experiments/06-integration/INT1/corpus-en.tsv
+experiments/06-integration/INT1/holdout.tsv
+experiments/06-integration/INT1/holdout-en.tsv
+experiments/06-integration/INT1/holdout-en-2.tsv
+experiments/06-integration/INT1/research/fixtures/
+experiments/06-integration/LINGUISTIC-HARNESS/samples/
+**/*.epub
+
+# Test output, screenshots and diagnostic logs
+experiments/**/results/
+experiments/**/screenshots/
+**/test-results/
+*.log

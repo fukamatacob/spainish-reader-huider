@@ -1,0 +1,156 @@
+package net.awkay.spanishreader.integration
+
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+
+class IntegrationFlowTest {
+    @get:Rule
+    val compose = createAndroidComposeRule<MainActivity>()
+
+    @Test
+    fun pasteSampleOpenReaderLookupAndCard() {
+        compose.onNodeWithText("Paste text").performClick()
+        compose.onNodeWithText("Use sample text").performClick()
+        compose.onNodeWithText("Save and read").performClick()
+
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("reader-paragraph-0").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("reader-paragraph-0").performTouchInput {
+            click(Offset(20f, 20f))
+        }
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("quick-popover").fetchSemanticsNodes().isNotEmpty() ||
+                compose.onAllNodesWithTag("full-card").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("quick-popover").assertExists()
+        compose.onNodeWithText("More").performClick()
+        compose.onNodeWithTag("full-card").assertExists()
+        compose.onNodeWithText("Word card").assertExists()
+    }
+
+    @Test
+    fun outsideTapClosesQuickPopoverAndKeepsReader() {
+        openSampleReader()
+        compose.onNodeWithTag("reader-paragraph-0").performTouchInput { click(Offset(20f, 20f)) }
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("quick-popover").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("reader-root").performTouchInput {
+            click(Offset(width / 2f, 120f))
+        }
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("quick-popover").fetchSemanticsNodes().isEmpty()
+        }
+        compose.onNodeWithTag("reader-paragraph-0").assertExists()
+    }
+
+    @Test
+    fun backClosesQuickPopoverWithoutLeavingReader() {
+        openSampleReader()
+        compose.onNodeWithTag("reader-paragraph-0").performTouchInput { click(Offset(20f, 20f)) }
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("quick-popover").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        compose.waitForIdle()
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("quick-popover").fetchSemanticsNodes().isEmpty()
+        }
+        compose.onNodeWithTag("reader-paragraph-0").assertExists()
+    }
+
+    @Test
+    fun xClosesFullWordCardAndKeepsReader() {
+        openSampleReader()
+        compose.onNodeWithTag("reader-paragraph-0").performTouchInput { click(Offset(20f, 20f)) }
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("quick-popover").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithText("More").performClick()
+        compose.onNodeWithTag("full-card").assertExists()
+        compose.onNodeWithContentDescription("Close card").performClick()
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("full-card").fetchSemanticsNodes().isEmpty()
+        }
+        compose.onNodeWithTag("reader-paragraph-0").assertExists()
+    }
+
+    @Test
+    fun outsideTapClosesFullWordCardAndKeepsReader() {
+        openSampleReader()
+        compose.onNodeWithTag("reader-paragraph-0").performTouchInput { click(Offset(20f, 20f)) }
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("quick-popover").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithText("More").performClick()
+        compose.onNodeWithTag("full-card").assertExists()
+        compose.onNodeWithTag("reader-root").performTouchInput {
+            click(Offset(width / 2f, 120f))
+        }
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("full-card").fetchSemanticsNodes().isEmpty()
+        }
+        compose.onNodeWithTag("reader-paragraph-0").assertExists()
+    }
+
+    @Test
+    fun backClosesFullWordCardAndKeepsReader() {
+        openSampleReader()
+        compose.onNodeWithTag("reader-paragraph-0").performTouchInput { click(Offset(20f, 20f)) }
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("quick-popover").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithText("More").performClick()
+        compose.onNodeWithTag("full-card").assertExists()
+        compose.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        compose.waitForIdle()
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("full-card").fetchSemanticsNodes().isEmpty()
+        }
+        compose.onNodeWithTag("reader-paragraph-0").assertExists()
+    }
+
+    private fun openSampleReader() {
+        repeat(4) {
+            if (compose.onAllNodesWithText("Paste text").fetchSemanticsNodes().isNotEmpty()) {
+                compose.onNodeWithText("Paste text").performClick()
+                compose.onNodeWithText("Use sample text").performClick()
+                compose.onNodeWithText("Save and read").performClick()
+                compose.waitUntil(10_000) {
+                    compose.onAllNodesWithTag("reader-paragraph-0").fetchSemanticsNodes().isNotEmpty()
+                }
+                return
+            }
+            compose.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+            compose.waitForIdle()
+        }
+        error("Library was not reached")
+    }
+
+    @Test
+    fun keyDraftIsNotRestoredAfterActivityRecreation() {
+        compose.onNodeWithContentDescription("Settings").performClick()
+        compose.onNodeWithTag("deepseek-key-field").performTextInput("dummy-not-a-key")
+        compose.activityRule.scenario.recreate()
+        compose.waitForIdle()
+        val text = compose.onNodeWithTag("deepseek-key-field")
+            .fetchSemanticsNode()
+            .config[SemanticsProperties.EditableText]
+            .text
+        assertEquals("", text)
+    }
+}

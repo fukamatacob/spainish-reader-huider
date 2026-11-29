@@ -1,0 +1,1050 @@
+package net.awkay.spanishreader.integration.core.userdb
+
+import android.content.ContentValues
+import android.content.Context
+import android.database.Cursor
+import android.database.sqlite.SQLiteConstraintException
+import android.database.sqlite.SQLiteDatabase
+import net.awkay.spanishreader.integration.core.dictionary.LocalDictionaryCandidate
+import net.awkay.spanishreader.integration.core.dictionary.LexicalIdentity
+import net.awkay.spanishreader.integration.core.model.CanonicalHash
+import net.awkay.spanishreader.integration.core.model.SpanishNormalizer
+import net.awkay.spanishreader.integration.core.reader.ContextClipper
+import net.awkay.spanishreader.integration.core.reader.SentenceSegmenter
+import net.awkay.spanishreader.poc05a.document.Block
+import net.awkay.spanishreader.poc05a.document.BlockType
+import net.awkay.spanishreader.poc05a.document.Chapter
+import net.awkay.spanishreader.poc05a.document.Document
+import net.awkay.spanishreader.poc05a.document.DocumentSource
+import net.awkay.spanishreader.poc05a.document.EncodingKind
+import net.awkay.spanishreader.poc05a.document.SourceKind
+import java.io.Closeable
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
+import kotlin.math.min
+
+/**
+ * SQLite user-data repository implementing the Checkpoint A contract. It never writes
+ * to the dictionary asset and never stores an LLM answer as learning history.
+ *
+ * Large text values are read in bounded chunks. Android's default CursorWindow is
+ * 2 MiB; a single SELECT of a 2,400,000-byte source or block would make the Library or
+ * Reader fail after an otherwise accepted import.
+ */
+class UserRepository(
+    context: Context,
+    private val database: UserDatabase = UserDatabase(context),
+) : Closeable {
+    private val db: SQLiteDatabase get() = database.writableDatabase
+
+    private val lifetimeLock = Any()
+    private var processLifetimeOrdinal = 0
+    private val progressLocks = ConcurrentHashMap<String, ReentrantLock>()
+
+    private fun <T> withProgressLock(documentId: String, block: () -> T): T =
+        progressLocks.getOrPut(documentId) { ReentrantLock() }.withLock(block)
+
+    fun importDocument(document: Document, sourceKind: DocumentSourceKind, now: Long = System.currentTimeMillis()): String {
+        require(!document.sourceText.contains('\u0000')) { "NUL is not supported in text documents" }
+        require(document.chapters.flatMap { it.blocks }.none { it.text.contains('\u0000') }) {
+            "NUL is not supported in text documents"
+        }
+        val contentHash = CanonicalHash.document(
+            DOCUMENT_MODEL_VERSION,
+            DOCUMENT_BLOCKS_REVISION,
+            document.sourceText,
+        )
+        findActiveDocumentByHash(contentHash)?.let { return it }
+        val id = UUID.randomUUID().toString()
+        val wordCount = document.content.split(Regex("\\s+")).count { it.isNotBlank() }
+        db.beginTransaction()
+        try {
+            db.insertOrThrow("documents", null, ContentValues().apply {
+                put("id", id)
+                put("title", document.title)
+                put("source_kind", sourceKind.name)
+                put("source_name", document.source.name)
+                put("source_text", document.sourceText)
+                put("content_hash", contentHash)
+                put("document_model_version", DOCUMENT_MODEL_VERSION)
+                put("blocks_revision", DOCUMENT_BLOCKS_REVISION)
+                put("encoding", document.encoding.name)
+                put("had_bom", if (document.hadBom) 1 else 0)
+                put("ambiguous_encoding", if (document.ambiguousEncoding) 1 else 0)
+                put("word_count", wordCount)
+                put("created_at", now)
+                put("updated_at", now)
+            })
+            document.chapters.flatMap { chapter -> chapter.blocks.map { chapter.index to it } }
+                .forEach { (chapterIndex, block) ->
+                    db.insertOrThrow("document_blocks", null, ContentValues().apply {
+                        put("document_id", id)
+                        put("block_id", block.id)
+                        put("ordinal", block.index)
+                        put("chapter_index", chapterIndex)
+                        put("block_type", block.type.name)
+                        put("text", block.text)
+                        put("block_text_hash", CanonicalHash.block(block.text))
+                        put("source_start_utf16", block.sourceStartUtf16)
+                        put("source_end_utf16", block.sourceEndUtf16)
+                        put("document_start_utf16", block.documentStartUtf16)
+                        put("document_end_utf16", block.documentEndUtf16)
+                    })
+                }
+            db.setTransactionSuccessful()
+            return id
+        } catch (error: SQLiteConstraintException) {
+            // A concurrent identical import won the unique active-content index.
+            findActiveDocumentByHash(contentHash)?.let { return it }
+            throw error
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    fun listLibrary(): List<LibraryItem> {
+        val documents = mutableListOf<StoredDocument>()
+        db.rawQuery(
+            "SELECT $DOCUMENT_METADATA_COLUMNS FROM documents " +
+                "WHERE deleted_at IS NULL ORDER BY COALESCE(last_opened_at, created_at) DESC",
+            null,
+        ).use { cursor ->
+            while (cursor.moveToNext()) documents += readDocument(cursor, sourceText = null)
+        }
+        return documents.map { LibraryItem(it, loadProgress(it.id)) }
+    }
+
+    fun loadDocument(documentId: String): Pair<StoredDocument, List<StoredBlock>>? {
+        val metadata = loadDocumentMetadata(documentId) ?: return null
+        val sourceText = readTextChunked(
+            table = "documents",
+            where = "id = ?",
+            args = arrayOf(documentId),
+            column = "source_text",
+        )
+        return metadata.copy(sourceText = sourceText) to loadBlocks(documentId)
+    }
+
+    fun toDocument(document: StoredDocument, blocks: List<StoredBlock>): Document {
+        val content = blocks.joinToString("\n\n") { it.text }
+        val modelBlocks = blocks.map { stored ->
+            Block(
+                id = stored.blockId,
+                chapterIndex = stored.chapterIndex,
+                index = stored.ordinal,
+                type = runCatching { BlockType.valueOf(stored.blockType) }.getOrDefault(BlockType.PARAGRAPH),
+                text = stored.text,
+                sourceStartUtf16 = stored.sourceStartUtf16,
+                sourceEndUtf16 = stored.sourceEndUtf16,
+                documentStartUtf16 = stored.documentStartUtf16,
+                documentEndUtf16 = stored.documentEndUtf16,
+            )
+        }
+        val chapter = Chapter(
+            id = "chapter-0",
+            index = 0,
+            title = document.title,
+            blocks = modelBlocks,
+            contentStartUtf16 = 0,
+            contentEndUtf16 = content.length,
+        )
+        return Document(
+            title = document.title,
+            source = DocumentSource(
+                name = document.sourceName ?: document.title,
+                kind = if (document.sourceKind == DocumentSourceKind.TXT) SourceKind.TEXT else SourceKind.TEXT,
+                mimeType = "text/plain",
+            ),
+            // Metadata-only rows have no source text. The Reader only consumes blocks,
+            // so a deterministic reconstruction is sufficient there; import always
+            // writes and hashes the original source text.
+            sourceText = document.sourceText ?: content,
+            content = content,
+            chapters = listOf(chapter),
+            encoding = runCatching { EncodingKind.valueOf(document.encoding) }.getOrDefault(EncodingKind.UTF_8),
+            hadBom = document.hadBom,
+            ambiguousEncoding = document.ambiguousEncoding,
+            warnings = emptyList(),
+        )
+    }
+
+    fun touchDocument(documentId: String, now: Long = System.currentTimeMillis()) {
+        db.update("documents", ContentValues().apply { put("last_opened_at", now) }, "id = ?", arrayOf(documentId))
+    }
+
+    /**
+     * Allocates a distinct ordinal for every Reader instance. The persisted value is not
+     * enough when two Reader instances overlap in one process, so the process-local
+     * high-water mark is also consulted.
+     */
+    fun beginReaderLifetime(documentId: String): Int = synchronized(lifetimeLock) {
+        val persisted = withProgressLock(documentId) {
+            db.rawQuery(
+                "SELECT reader_lifetime_ordinal FROM reading_progress WHERE document_id = ?",
+                arrayOf(documentId),
+            ).use { cursor -> if (cursor.moveToFirst()) cursor.getInt(0) else 0 }
+        }
+        val next = maxOf(persisted, processLifetimeOrdinal) + 1
+        processLifetimeOrdinal = next
+        next
+    }
+
+    fun loadProgress(documentId: String): ReadingProgressRecord? = withProgressLock(documentId) {
+        db.rawQuery("SELECT * FROM reading_progress WHERE document_id = ?", arrayOf(documentId)).use { cursor ->
+            if (!cursor.moveToFirst()) null else readProgress(cursor)
+        }
+    }
+
+    fun restoreProgress(documentId: String): ProgressRestore = withProgressLock(documentId) {
+        val progress = loadProgress(documentId) ?: return@withProgressLock ProgressRestore.None
+        val document = loadDocumentMetadata(documentId) ?: return@withProgressLock ProgressRestore.None
+        val blocks = loadBlocks(documentId)
+        val block = blocks.firstOrNull { it.blockId == progress.anchorBlockId }
+            ?: return@withProgressLock ProgressRestore.Fallback(
+                blocks.firstOrNull()?.blockId ?: return@withProgressLock ProgressRestore.None,
+            )
+        val versionMatches = progress.contentHash == document.contentHash &&
+            progress.documentModelVersion == document.documentModelVersion &&
+            progress.blocksRevision == document.blocksRevision
+        if (!versionMatches) return@withProgressLock ProgressRestore.Rebased(block.blockId)
+        if (!validOffset(block.text, progress.anchorOffsetUtf16)) {
+            return@withProgressLock ProgressRestore.SafePosition(block.blockId)
+        }
+        ProgressRestore.Valid(progress)
+    }
+
+    fun saveProgress(
+        documentId: String,
+        blockId: String,
+        offsetUtf16: Int,
+        lifetimeOrdinal: Int,
+        activitySeq: Int,
+        now: Long = System.currentTimeMillis(),
+    ) = withProgressLock(documentId) {
+        saveProgressLocked(documentId, blockId, offsetUtf16, lifetimeOrdinal, activitySeq, now)
+    }
+
+    private fun saveProgressLocked(
+        documentId: String,
+        blockId: String,
+        offsetUtf16: Int,
+        lifetimeOrdinal: Int,
+        activitySeq: Int,
+        now: Long,
+    ) {
+        val document = loadDocumentMetadata(documentId) ?: throw IllegalArgumentException("unknown document")
+        val block = loadBlockMetadata(documentId, blockId)
+            ?: throw IllegalArgumentException("unknown block")
+        val blockText = readTextChunked(
+            table = "document_blocks",
+            where = "document_id = ? AND block_id = ?",
+            args = arrayOf(documentId, blockId),
+            column = "text",
+        )
+        require(!blockText.contains('\u0000')) { "stored block contains unsupported NUL" }
+        if (!validOffset(blockText, offsetUtf16)) throw IllegalArgumentException("invalid UTF-16 anchor")
+        val maxEnd = db.rawQuery(
+            "SELECT COALESCE(MAX(document_end_utf16), 1) FROM document_blocks WHERE document_id = ?",
+            arrayOf(documentId),
+        ).use { cursor -> if (cursor.moveToFirst()) cursor.getInt(0).coerceAtLeast(1) else 1 }
+        val permille = ((block.documentStartUtf16 + offsetUtf16).toLong() * 1000 / maxEnd)
+            .coerceIn(0, 1000).toInt()
+        val values = ContentValues().apply {
+            put("document_id", documentId)
+            put("anchor_block_id", blockId)
+            put("anchor_offset_utf16", offsetUtf16)
+            put("content_hash", document.contentHash)
+            put("document_model_version", document.documentModelVersion)
+            put("blocks_revision", document.blocksRevision)
+            put("reader_lifetime_ordinal", lifetimeOrdinal)
+            put("activity_seq", activitySeq)
+            put("progress_permille", permille)
+            put("anchor_status", "VALID")
+            put("updated_at", now)
+        }
+        db.beginTransaction()
+        try {
+            val current = loadProgress(documentId)
+            if (current == null) {
+                db.insertOrThrow("reading_progress", null, values)
+            } else {
+                val newer = lifetimeOrdinal > current.readerLifetimeOrdinal ||
+                    (lifetimeOrdinal == current.readerLifetimeOrdinal && activitySeq > current.activitySeq)
+                if (newer) db.update("reading_progress", values, "document_id = ?", arrayOf(documentId))
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    /**
+     * Records only an already displayed local result. The caller must have consumed the
+     * visibility admission and must pass the frozen candidate snapshot.
+     *
+     * The existing-session check and the insert run in one transaction. A retry compares
+     * every frozen display field, not merely the payload digest.
+     */
+    fun recordDisplayedLookup(ack: LookupAcknowledgement): String {
+        require(ack.contextSentence.isNotEmpty()) { "context sentence is empty" }
+        require(ack.contextSentence.length <= 4000) { "context sentence too long" }
+        val blockText = readTextChunked(
+            table = "document_blocks",
+            where = "document_id = ? AND block_id = ?",
+            args = arrayOf(ack.documentId, ack.blockId),
+            column = "text",
+        )
+        val block = loadBlockMetadata(ack.documentId, ack.blockId)
+            ?: throw IllegalArgumentException("unknown block")
+        require(block.blockTextHash == ack.blockTextHash) { "block changed" }
+        require(!blockText.contains('\u0000')) { "stored block contains unsupported NUL" }
+        require(ack.tokenStartUtf16 in 0..blockText.length)
+        require(ack.tokenEndUtf16 in ack.tokenStartUtf16..blockText.length)
+        require(ack.tokenEndUtf16 > ack.tokenStartUtf16) { "empty token slice" }
+        require(isCodePointBoundary(blockText, ack.tokenStartUtf16)) { "token start splits a surrogate pair" }
+        require(isCodePointBoundary(blockText, ack.tokenEndUtf16)) { "token end splits a surrogate pair" }
+        require(blockText.substring(ack.tokenStartUtf16, ack.tokenEndUtf16) == ack.surfaceForm) {
+            "surface form does not match the token slice"
+        }
+        require(ack.normalizedForm == SpanishNormalizer.normalize(ack.surfaceForm)) {
+            "normalized form does not match the surface form"
+        }
+        val sentence = SentenceSegmenter.boundsAt(blockText, ack.tokenStartUtf16, ack.tokenEndUtf16)
+        val relativeStart = ack.tokenStartUtf16 - sentence.startUtf16
+        val relativeEnd = ack.tokenEndUtf16 - sentence.startUtf16
+        require(relativeStart >= 0 && relativeEnd <= sentence.text.length) {
+            "token is outside the sentence snapshot"
+        }
+        val expectedContext = ContextClipper.clip(sentence.text, relativeStart, relativeEnd)
+        require(expectedContext != null && expectedContext == ack.contextSentence) {
+            "context sentence does not match the selected occurrence"
+        }
+        if (ack.displayResolution == LookupResolution.RESOLVED) {
+            require(ack.candidates.size == 1) { "resolved result must have one candidate" }
+        } else {
+            require(ack.candidates.size >= 2) { "ambiguous result must have at least two candidates" }
+        }
+        val sortedCandidates = ack.candidates.sortedBy { it.candidate.rank }
+        require(sortedCandidates.map { it.candidate.candidateKey }.toSet().size == sortedCandidates.size) {
+            "duplicate candidate key"
+        }
+        require(sortedCandidates.map { it.candidate.rank }.toSet().size == sortedCandidates.size) {
+            "duplicate candidate rank"
+        }
+        sortedCandidates.forEach { candidateSnapshot ->
+            require(candidateSnapshot.candidate.dictionaryVersion == ack.dictionaryVersion) {
+                "candidate dictionary version differs from the event"
+            }
+            require(candidateSnapshot.lexicalUnitId == LexicalIdentity.unitId(candidateSnapshot.candidate)) {
+                "candidate lexical unit identity mismatch"
+            }
+        }
+        val snapshot = ack.copy(candidates = sortedCandidates)
+        val expected = snapshot.toStoredSnapshot(snapshot.displayPayloadHash())
+        var constraint: SQLiteConstraintException? = null
+        repeat(2) {
+            try {
+                return recordDisplayedLookupOnce(snapshot, expected)
+            } catch (error: SQLiteConstraintException) {
+                // A concurrent caller may have committed the same session. Compare the
+                // complete frozen row rather than silently accepting a digest match.
+                val existing = readEventSnapshot(snapshot.sessionId)
+                if (existing != null) {
+                    require(existing == expected) { "session already has a different display payload" }
+                    return snapshot.sessionId
+                }
+                constraint = error
+            }
+        }
+        throw constraint ?: IllegalStateException("lookup recording failed")
+    }
+
+    private fun recordDisplayedLookupOnce(
+        snapshot: LookupAcknowledgement,
+        expected: StoredEventSnapshot,
+    ): String {
+        db.beginTransaction()
+        try {
+            val existing = readEventSnapshot(snapshot.sessionId)
+            if (existing != null) {
+                require(existing == expected) { "session already has a different display payload" }
+                db.setTransactionSuccessful()
+                return snapshot.sessionId
+            }
+            val occurrenceKey = CanonicalHash.occurrence(
+                snapshot.documentId, snapshot.blockId, snapshot.tokenStartUtf16,
+                snapshot.tokenEndUtf16, snapshot.normalizedForm, snapshot.blockTextHash,
+            )
+            val units = expected.candidates.associateWith { stored ->
+                val candidate = snapshot.candidates.first { it.candidate.rank == stored.rank }.candidate
+                ensureLexicalUnit(candidate, snapshot.occurredAt)
+            }
+            val directUnit = if (snapshot.displayResolution == LookupResolution.RESOLVED) {
+                units.getValue(expected.candidates.single())
+            } else null
+            val eventValues = ContentValues().apply {
+                put("id", snapshot.sessionId)
+                put("document_id", snapshot.documentId)
+                put("block_id", snapshot.blockId)
+                put("block_text_hash", snapshot.blockTextHash)
+                put("occurrence_key", occurrenceKey)
+                put("token_start_utf16", snapshot.tokenStartUtf16)
+                put("token_end_utf16", snapshot.tokenEndUtf16)
+                put("surface_form", snapshot.surfaceForm)
+                put("normalized_form", snapshot.normalizedForm)
+                put("context_sentence", snapshot.contextSentence)
+                put("display_payload_hash", expected.displayPayloadHash)
+                put("display_committed", 0)
+                put("display_resolution", snapshot.displayResolution.name)
+                put("display_lexical_unit_id", directUnit)
+                put("candidate_count", expected.candidates.size)
+                put("resolution", snapshot.displayResolution.name)
+                put("resolution_source", if (directUnit != null) LookupResolutionSource.DIRECT.name else null)
+                put("lexical_unit_id", directUnit)
+                put("dictionary_version", snapshot.dictionaryVersion)
+                put("result_source", snapshot.resultSource.name)
+                put("trigger", snapshot.trigger.name)
+                put("occurred_at", snapshot.occurredAt)
+            }
+            db.insertOrThrow("lookup_events", null, eventValues)
+            expected.candidates.forEach { stored ->
+                db.insertOrThrow("lookup_candidates", null, ContentValues().apply {
+                    put("event_id", snapshot.sessionId)
+                    put("candidate_key", stored.candidateKey)
+                    put("rank", stored.rank)
+                    put("lexeme_uid", stored.lexemeUid)
+                    put("sense_uid", stored.senseUid)
+                    put("form_uid", stored.formUid)
+                    put("lexical_unit_id", stored.lexicalUnitId)
+                    put("lemma", stored.lemma)
+                    put("pos", stored.pos)
+                    put("upos", stored.upos)
+                    put("gloss", stored.gloss)
+                    put("dictionary_version", stored.dictionaryVersion)
+                })
+            }
+            val candidateCount = db.rawQuery(
+                "SELECT COUNT(*) FROM lookup_candidates WHERE event_id = ?",
+                arrayOf(snapshot.sessionId),
+            ).use { cursor -> if (cursor.moveToFirst()) cursor.getInt(0) else 0 }
+            require(candidateCount == expected.candidateCount) { "candidate row count mismatch" }
+            val versionMismatch = db.rawQuery(
+                "SELECT COUNT(*) FROM lookup_candidates " +
+                    "WHERE event_id = ? AND (dictionary_version <> ? OR lexical_unit_id IS NULL)",
+                arrayOf(snapshot.sessionId, snapshot.dictionaryVersion),
+            ).use { cursor -> if (cursor.moveToFirst()) cursor.getInt(0) else 0 }
+            require(versionMismatch == 0) { "candidate version or lexical unit mismatch" }
+            if (directUnit != null) {
+                val directMismatch = db.rawQuery(
+                    "SELECT COUNT(*) FROM lookup_candidates " +
+                        "WHERE event_id = ? AND lexical_unit_id = ?",
+                    arrayOf(snapshot.sessionId, directUnit),
+                ).use { cursor -> if (cursor.moveToFirst()) cursor.getInt(0) else 0 }
+                require(directMismatch == 1) { "direct display unit mismatch" }
+            }
+            val finalized = db.update(
+                "lookup_events",
+                ContentValues().apply { put("display_committed", 1) },
+                "id = ? AND display_committed = 0",
+                arrayOf(snapshot.sessionId),
+            )
+            require(finalized == 1) { "lookup event finalization failed" }
+            directUnit?.let { unitId ->
+                db.insertWithOnConflict(
+                    "saved_words", null,
+                    ContentValues().apply {
+                        put("lexical_unit_id", unitId)
+                        put("status", SavedWordStatus.AUTO_TRACKED.name)
+                        put("created_at", snapshot.occurredAt)
+                        put("updated_at", snapshot.occurredAt)
+                    },
+                    SQLiteDatabase.CONFLICT_IGNORE,
+                )
+            }
+            db.setTransactionSuccessful()
+            return snapshot.sessionId
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    fun promoteCandidate(eventId: String, candidateKey: String, now: Long = System.currentTimeMillis()) {
+        db.beginTransaction()
+        try {
+            val event = db.rawQuery(
+                "SELECT display_committed, display_resolution, resolution, selected_candidate_key, dictionary_version " +
+                    "FROM lookup_events WHERE id = ?",
+                arrayOf(eventId),
+            ).use { cursor ->
+                if (!cursor.moveToFirst()) null else EventPromotionState(
+                    displayCommitted = cursor.getInt(0),
+                    displayResolution = cursor.getString(1),
+                    resolution = cursor.getString(2),
+                    selectedCandidateKey = cursor.getNullableString(3),
+                    dictionaryVersion = cursor.getString(4),
+                )
+            }
+            require(event != null) { "unknown lookup event" }
+            require(event.displayCommitted == 1) { "lookup event is not committed" }
+            if (event.resolution == LookupResolution.RESOLVED.name) {
+                require(event.selectedCandidateKey == candidateKey) {
+                    "lookup event was already resolved with a different candidate"
+                }
+                db.setTransactionSuccessful()
+                return
+            }
+            require(event.displayResolution == LookupResolution.AMBIGUOUS.name &&
+                event.resolution == LookupResolution.AMBIGUOUS.name) { "event is not promotable" }
+            val unitId = db.rawQuery(
+                "SELECT lexical_unit_id FROM lookup_candidates " +
+                    "WHERE event_id = ? AND candidate_key = ? AND dictionary_version = ?",
+                arrayOf(eventId, candidateKey, event.dictionaryVersion),
+            ).use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
+                ?: throw IllegalArgumentException("candidate not found in event")
+            val updated = db.update(
+                "lookup_events",
+                ContentValues().apply {
+                    put("resolution", LookupResolution.RESOLVED.name)
+                    put("resolution_source", LookupResolutionSource.USER_SELECTED.name)
+                    put("lexical_unit_id", unitId)
+                    put("selected_candidate_key", candidateKey)
+                    put("selected_at", now)
+                },
+                "id = ? AND display_committed = 1 AND resolution = ?",
+                arrayOf(eventId, LookupResolution.AMBIGUOUS.name),
+            )
+            require(updated == 1) { "candidate promotion lost a concurrent race" }
+            db.insertWithOnConflict(
+                "saved_words", null,
+                ContentValues().apply {
+                    put("lexical_unit_id", unitId)
+                    put("status", SavedWordStatus.AUTO_TRACKED.name)
+                    put("created_at", now)
+                    put("updated_at", now)
+                },
+                SQLiteDatabase.CONFLICT_IGNORE,
+            )
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    fun highlights(documentId: String): List<HighlightOccurrence> {
+        val result = mutableListOf<HighlightOccurrence>()
+        db.rawQuery(
+            """SELECT block_id, token_start_utf16, token_end_utf16
+               FROM lookup_events
+               WHERE document_id = ? AND display_committed = 1 AND resolution = 'RESOLVED'
+               ORDER BY occurred_at""",
+            arrayOf(documentId),
+        ).use { cursor ->
+            while (cursor.moveToNext()) {
+                result += HighlightOccurrence(cursor.getString(0), cursor.getInt(1), cursor.getInt(2))
+            }
+        }
+        return result
+    }
+
+    fun history(limit: Int = 100): List<LookupEventRecord> {
+        val result = mutableListOf<LookupEventRecord>()
+        db.rawQuery(
+            """SELECT e.id, e.document_id, d.title, e.surface_form, e.resolution, e.occurred_at,
+                      l.lemma, l.gloss_snapshot,
+                      (SELECT GROUP_CONCAT(c.gloss, ' · ') FROM lookup_candidates c
+                       WHERE c.event_id = e.id ORDER BY c.rank)
+               FROM lookup_events e
+               JOIN documents d ON d.id = e.document_id
+               LEFT JOIN lexical_units l ON l.id = e.lexical_unit_id
+               WHERE e.display_committed = 1
+               ORDER BY e.occurred_at DESC LIMIT ?""",
+            arrayOf(limit.toString()),
+        ).use { cursor ->
+            while (cursor.moveToNext()) {
+                val resolution = runCatching { LookupResolution.valueOf(cursor.getString(4)) }
+                    .getOrDefault(LookupResolution.AMBIGUOUS)
+                val individualGloss = cursor.getNullableString(7)
+                val candidateGlosses = cursor.getNullableString(8)
+                result += LookupEventRecord(
+                    id = cursor.getString(0),
+                    documentId = cursor.getString(1),
+                    documentTitle = cursor.getString(2),
+                    surfaceForm = cursor.getString(3),
+                    lemma = cursor.getNullableString(6),
+                    gloss = individualGloss ?: candidateGlosses,
+                    resolution = resolution,
+                    occurredAt = cursor.getLong(5),
+                )
+            }
+        }
+        return result
+    }
+
+    private fun ensureLexicalUnit(candidate: LocalDictionaryCandidate, now: Long): String {
+        val identity = LexicalIdentity.forCandidate(candidate)
+        val id = LexicalIdentity.unitId(candidate)
+        val existing = db.rawQuery(
+            "SELECT identity_key, unit_kind, lemma, normalized_lemma, upos, pos, " +
+                "dictionary_lexeme_uid, dictionary_sense_uid, dictionary_form_uid, " +
+                "dictionary_version, gloss_snapshot, display_form FROM lexical_units WHERE id = ?",
+            arrayOf(id),
+        ).use { cursor ->
+            if (!cursor.moveToFirst()) null else LexicalUnitIdentity(
+                identityKey = cursor.getString(0),
+                unitKind = cursor.getString(1),
+                lemma = cursor.getString(2),
+                normalizedLemma = cursor.getString(3),
+                upos = cursor.getString(4),
+                pos = cursor.getString(5),
+                lexemeUid = cursor.getString(6),
+                senseUid = cursor.getString(7),
+                formUid = cursor.getString(8),
+                dictionaryVersion = cursor.getString(9),
+                gloss = cursor.getString(10),
+                displayForm = cursor.getString(11),
+            )
+        }
+        val expected = LexicalUnitIdentity(
+            identityKey = identity,
+            unitKind = "LEXEME_SENSE",
+            lemma = candidate.lemma,
+            normalizedLemma = candidate.normalizedLemma,
+            upos = candidate.upos,
+            pos = candidate.pos,
+            lexemeUid = candidate.lexemeUid,
+            senseUid = candidate.senseUid,
+            formUid = candidate.formUid,
+            dictionaryVersion = candidate.dictionaryVersion,
+            gloss = candidate.gloss,
+            displayForm = candidate.lemma,
+        )
+        if (existing != null) {
+            require(existing == expected) { "lexical unit identity has conflicting snapshots" }
+            return id
+        }
+        db.insertOrThrow("lexical_units", null, ContentValues().apply {
+            put("id", id)
+            put("identity_key", identity)
+            put("unit_kind", "LEXEME_SENSE")
+            put("lemma", candidate.lemma)
+            put("normalized_lemma", candidate.normalizedLemma)
+            put("upos", candidate.upos)
+            put("pos", candidate.pos)
+            put("dictionary_lexeme_uid", candidate.lexemeUid)
+            put("dictionary_sense_uid", candidate.senseUid)
+            put("dictionary_form_uid", candidate.formUid)
+            put("dictionary_version", candidate.dictionaryVersion)
+            put("gloss_snapshot", candidate.gloss)
+            put("display_form", candidate.lemma)
+            put("created_at", now)
+            put("updated_at", now)
+        })
+        return id
+    }
+
+    private fun findActiveDocumentByHash(hash: String): String? =
+        db.rawQuery(
+            "SELECT id FROM documents WHERE content_hash = ? AND deleted_at IS NULL LIMIT 1",
+            arrayOf(hash),
+        ).use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
+
+    private fun loadDocumentMetadata(documentId: String): StoredDocument? =
+        db.rawQuery(
+            "SELECT $DOCUMENT_METADATA_COLUMNS FROM documents WHERE id = ?",
+            arrayOf(documentId),
+        ).use { cursor -> if (!cursor.moveToFirst()) null else readDocument(cursor, sourceText = null) }
+
+    private fun loadBlockMetadata(documentId: String, blockId: String): BlockMetadata? =
+        db.rawQuery(
+            "SELECT document_id, block_id, ordinal, chapter_index, block_type, " +
+                "block_text_hash, source_start_utf16, source_end_utf16, " +
+                "document_start_utf16, document_end_utf16, length(text) AS text_length " +
+                "FROM document_blocks WHERE document_id = ? AND block_id = ?",
+            arrayOf(documentId, blockId),
+        ).use { cursor -> if (cursor.moveToFirst()) cursor.toBlockMetadata() else null }
+
+    private fun loadBlockMetadataPage(
+        documentId: String,
+        afterOrdinal: Int,
+        limit: Int,
+    ): List<BlockMetadata> {
+        val blocks = mutableListOf<BlockMetadata>()
+        db.rawQuery(
+            "SELECT document_id, block_id, ordinal, chapter_index, block_type, " +
+                "block_text_hash, source_start_utf16, source_end_utf16, " +
+                "document_start_utf16, document_end_utf16, length(text) AS text_length " +
+                "FROM document_blocks WHERE document_id = ? AND ordinal > ? " +
+                "ORDER BY ordinal LIMIT ?",
+            arrayOf(documentId, afterOrdinal.toString(), limit.toString()),
+        ).use { cursor ->
+            while (cursor.moveToNext()) blocks += cursor.toBlockMetadata()
+        }
+        return blocks
+    }
+
+    private fun Cursor.toBlockMetadata(): BlockMetadata = BlockMetadata(
+        documentId = getString(getColumnIndexOrThrow("document_id")),
+        blockId = getString(getColumnIndexOrThrow("block_id")),
+        ordinal = getInt(getColumnIndexOrThrow("ordinal")),
+        chapterIndex = getInt(getColumnIndexOrThrow("chapter_index")),
+        blockType = getString(getColumnIndexOrThrow("block_type")),
+        blockTextHash = getString(getColumnIndexOrThrow("block_text_hash")),
+        sourceStartUtf16 = getInt(getColumnIndexOrThrow("source_start_utf16")),
+        sourceEndUtf16 = getInt(getColumnIndexOrThrow("source_end_utf16")),
+        documentStartUtf16 = getInt(getColumnIndexOrThrow("document_start_utf16")),
+        documentEndUtf16 = getInt(getColumnIndexOrThrow("document_end_utf16")),
+        textLength = getInt(getColumnIndexOrThrow("text_length")),
+    )
+
+    private fun loadBlocks(documentId: String): List<StoredBlock> {
+        val blocks = mutableListOf<StoredBlock>()
+        var afterOrdinal = -1
+        while (true) {
+            val page = loadBlockMetadataPage(documentId, afterOrdinal, BLOCK_METADATA_PAGE)
+            if (page.isEmpty()) break
+            val texts = loadBlockTexts(documentId, page)
+            page.forEach { block ->
+                blocks += StoredBlock(
+                    documentId = block.documentId,
+                    blockId = block.blockId,
+                    ordinal = block.ordinal,
+                    chapterIndex = block.chapterIndex,
+                    blockType = block.blockType,
+                    text = texts[block.blockId] ?: "",
+                    blockTextHash = block.blockTextHash,
+                    sourceStartUtf16 = block.sourceStartUtf16,
+                    sourceEndUtf16 = block.sourceEndUtf16,
+                    documentStartUtf16 = block.documentStartUtf16,
+                    documentEndUtf16 = block.documentEndUtf16,
+                )
+            }
+            afterOrdinal = page.last().ordinal
+            if (page.size < BLOCK_METADATA_PAGE) break
+        }
+        return blocks
+    }
+
+    /**
+     * Fetches block text in batches whose cumulative character count is below the
+     * CursorWindow limit. A single oversized block is fetched in bounded chunks.
+     */
+    private fun loadBlockTexts(documentId: String, metadata: List<BlockMetadata>): Map<String, String> {
+        val result = HashMap<String, String>(metadata.size)
+        var index = 0
+        while (index < metadata.size) {
+            val first = metadata[index]
+            if (first.textLength > TEXT_CHUNK_CHARS) {
+                result[first.blockId] = readTextChunked(
+                    table = "document_blocks",
+                    where = "document_id = ? AND block_id = ?",
+                    args = arrayOf(documentId, first.blockId),
+                    column = "text",
+                )
+                index += 1
+                continue
+            }
+            var end = index
+            var chars = 0
+            while (end < metadata.size && end - index < BLOCK_BATCH_ROWS) {
+                val next = metadata[end]
+                if (next.textLength > TEXT_CHUNK_CHARS) break
+                if (end > index && chars + next.textLength > TEXT_BATCH_CHARS) break
+                chars += next.textLength
+                end += 1
+            }
+            if (end == index) end = index + 1
+            val batch = metadata.subList(index, end)
+            val placeholders = batch.joinToString(",") { "?" }
+            val args = ArrayList<String>(batch.size + 1)
+            args += documentId
+            batch.forEach { args += it.ordinal.toString() }
+            db.rawQuery(
+                "SELECT block_id, text, instr(text, char(0)) AS has_nul FROM document_blocks " +
+                    "WHERE document_id = ? AND ordinal IN ($placeholders)",
+                args.toTypedArray(),
+            ).use { cursor ->
+                while (cursor.moveToNext()) {
+                    if (cursor.getInt(2) > 0) {
+                        throw IllegalStateException("Stored text contains an unsupported NUL; row preserved")
+                    }
+                    result[cursor.getString(0)] = cursor.getString(1)
+                }
+            }
+            index = end
+        }
+        return result
+    }
+
+    private fun readTextChunked(table: String, where: String, args: Array<String>, column: String): String {
+        // SQLite TEXT length/substr stop at an embedded NUL. Detect it before
+        // reconstructing the value, otherwise a pre-fix or externally edited row
+        // would silently lose everything after the NUL.
+        val hasNul = db.rawQuery(
+            "SELECT instr($column, char(0)) FROM $table WHERE $where",
+            args,
+        ).use { cursor ->
+            cursor.moveToFirst() && !cursor.isNull(0) && cursor.getInt(0) > 0
+        }
+        if (hasNul) throw IllegalStateException("Stored text contains an unsupported NUL; row preserved")
+        val charCount = db.rawQuery(
+            "SELECT length($column) FROM $table WHERE $where",
+            args,
+        ).use { cursor ->
+            if (!cursor.moveToFirst() || cursor.isNull(0)) 0 else cursor.getInt(0)
+        }
+        if (charCount <= 0) return ""
+        val builder = StringBuilder(charCount)
+        var startChar = 1
+        while (startChar <= charCount) {
+            val take = min(TEXT_CHUNK_CHARS, charCount - startChar + 1)
+            // The SQL has the substr placeholders before the WHERE placeholders.
+            val chunkArgs = arrayOf(startChar.toString(), take.toString()) + args
+            val chunk = db.rawQuery(
+                "SELECT substr($column, ?, ?) FROM $table WHERE $where",
+                chunkArgs,
+            ).use { cursor ->
+                if (!cursor.moveToFirst() || cursor.isNull(0)) "" else cursor.getString(0)
+            }
+            builder.append(chunk)
+            startChar += take
+        }
+        return builder.toString()
+    }
+
+    private fun readEventSnapshot(sessionId: String): StoredEventSnapshot? {
+        val event = db.rawQuery(
+            "SELECT id, document_id, block_id, block_text_hash, token_start_utf16, token_end_utf16, " +
+                "surface_form, normalized_form, context_sentence, display_payload_hash, " +
+                "display_committed, display_resolution, display_lexical_unit_id, candidate_count, " +
+                "dictionary_version, result_source, trigger, occurred_at " +
+                "FROM lookup_events WHERE id = ?",
+            arrayOf(sessionId),
+        ).use { cursor ->
+            if (!cursor.moveToFirst()) null else StoredEventSnapshot(
+                sessionId = cursor.getString(0),
+                documentId = cursor.getString(1),
+                blockId = cursor.getString(2),
+                blockTextHash = cursor.getString(3),
+                tokenStartUtf16 = cursor.getInt(4),
+                tokenEndUtf16 = cursor.getInt(5),
+                surfaceForm = cursor.getString(6),
+                normalizedForm = cursor.getString(7),
+                contextSentence = cursor.getString(8),
+                displayPayloadHash = cursor.getString(9),
+                displayCommitted = cursor.getInt(10),
+                displayResolution = cursor.getString(11),
+                displayLexicalUnitId = cursor.getNullableString(12),
+                candidateCount = cursor.getInt(13),
+                dictionaryVersion = cursor.getString(14),
+                resultSource = cursor.getString(15),
+                trigger = cursor.getString(16),
+                occurredAt = cursor.getLong(17),
+                candidates = emptyList(),
+            )
+        } ?: return null
+        val candidates = mutableListOf<StoredCandidateSnapshot>()
+        db.rawQuery(
+            "SELECT candidate_key, rank, lexeme_uid, sense_uid, form_uid, lexical_unit_id, " +
+                "lemma, pos, upos, gloss, dictionary_version " +
+                "FROM lookup_candidates WHERE event_id = ? ORDER BY rank",
+            arrayOf(sessionId),
+        ).use { cursor ->
+            while (cursor.moveToNext()) {
+                candidates += StoredCandidateSnapshot(
+                    candidateKey = cursor.getString(0),
+                    rank = cursor.getInt(1),
+                    lexemeUid = cursor.getString(2),
+                    senseUid = cursor.getString(3),
+                    formUid = cursor.getString(4),
+                    lexicalUnitId = cursor.getNullableString(5),
+                    lemma = cursor.getString(6),
+                    pos = cursor.getString(7),
+                    upos = cursor.getString(8),
+                    gloss = cursor.getString(9),
+                    dictionaryVersion = cursor.getString(10),
+                )
+            }
+        }
+        return event.copy(candidates = candidates)
+    }
+
+    private fun readDocument(cursor: Cursor, sourceText: String?): StoredDocument = StoredDocument(
+        id = cursor.getString(cursor.getColumnIndexOrThrow("id")),
+        title = cursor.getString(cursor.getColumnIndexOrThrow("title")),
+        sourceKind = DocumentSourceKind.valueOf(cursor.getString(cursor.getColumnIndexOrThrow("source_kind"))),
+        sourceName = cursor.getNullableString(cursor.getColumnIndexOrThrow("source_name")),
+        sourceText = sourceText,
+        contentHash = cursor.getString(cursor.getColumnIndexOrThrow("content_hash")),
+        documentModelVersion = cursor.getString(cursor.getColumnIndexOrThrow("document_model_version")),
+        blocksRevision = cursor.getInt(cursor.getColumnIndexOrThrow("blocks_revision")),
+        encoding = cursor.getString(cursor.getColumnIndexOrThrow("encoding")),
+        hadBom = cursor.getInt(cursor.getColumnIndexOrThrow("had_bom")) != 0,
+        ambiguousEncoding = cursor.getInt(cursor.getColumnIndexOrThrow("ambiguous_encoding")) != 0,
+        wordCount = cursor.getInt(cursor.getColumnIndexOrThrow("word_count")),
+        createdAt = cursor.getLong(cursor.getColumnIndexOrThrow("created_at")),
+        updatedAt = cursor.getLong(cursor.getColumnIndexOrThrow("updated_at")),
+        lastOpenedAt = cursor.getNullableLong(cursor.getColumnIndexOrThrow("last_opened_at")),
+        deletedAt = cursor.getNullableLong(cursor.getColumnIndexOrThrow("deleted_at")),
+    )
+
+    private fun readProgress(cursor: Cursor): ReadingProgressRecord = ReadingProgressRecord(
+        documentId = cursor.getString(cursor.getColumnIndexOrThrow("document_id")),
+        anchorBlockId = cursor.getString(cursor.getColumnIndexOrThrow("anchor_block_id")),
+        anchorOffsetUtf16 = cursor.getInt(cursor.getColumnIndexOrThrow("anchor_offset_utf16")),
+        contentHash = cursor.getString(cursor.getColumnIndexOrThrow("content_hash")),
+        documentModelVersion = cursor.getString(cursor.getColumnIndexOrThrow("document_model_version")),
+        blocksRevision = cursor.getInt(cursor.getColumnIndexOrThrow("blocks_revision")),
+        readerLifetimeOrdinal = cursor.getInt(cursor.getColumnIndexOrThrow("reader_lifetime_ordinal")),
+        activitySeq = cursor.getInt(cursor.getColumnIndexOrThrow("activity_seq")),
+        progressPermille = cursor.getInt(cursor.getColumnIndexOrThrow("progress_permille")),
+        anchorStatus = cursor.getString(cursor.getColumnIndexOrThrow("anchor_status")),
+        updatedAt = cursor.getLong(cursor.getColumnIndexOrThrow("updated_at")),
+    )
+
+    private fun validOffset(text: String, offset: Int): Boolean =
+        offset in 0..text.length && isCodePointBoundary(text, offset)
+
+    private fun isCodePointBoundary(text: String, offset: Int): Boolean {
+        if (offset !in 0..text.length) return false
+        if (offset in 1 until text.length &&
+            Character.isLowSurrogate(text[offset]) && Character.isHighSurrogate(text[offset - 1])
+        ) return false
+        return true
+    }
+
+    override fun close() = database.close()
+
+    private data class BlockMetadata(
+        val documentId: String,
+        val blockId: String,
+        val ordinal: Int,
+        val chapterIndex: Int,
+        val blockType: String,
+        val blockTextHash: String,
+        val sourceStartUtf16: Int,
+        val sourceEndUtf16: Int,
+        val documentStartUtf16: Int,
+        val documentEndUtf16: Int,
+        val textLength: Int,
+    )
+
+    private data class LexicalUnitIdentity(
+        val identityKey: String,
+        val unitKind: String,
+        val lemma: String,
+        val normalizedLemma: String,
+        val upos: String,
+        val pos: String,
+        val lexemeUid: String,
+        val senseUid: String,
+        val formUid: String,
+        val dictionaryVersion: String,
+        val gloss: String,
+        val displayForm: String,
+    )
+
+    private data class EventPromotionState(
+        val displayCommitted: Int,
+        val displayResolution: String,
+        val resolution: String,
+        val selectedCandidateKey: String?,
+        val dictionaryVersion: String,
+    )
+
+    private data class StoredCandidateSnapshot(
+        val candidateKey: String,
+        val rank: Int,
+        val lexemeUid: String,
+        val senseUid: String,
+        val formUid: String,
+        val lexicalUnitId: String?,
+        val lemma: String,
+        val pos: String,
+        val upos: String,
+        val gloss: String,
+        val dictionaryVersion: String,
+    )
+
+    private data class StoredEventSnapshot(
+        val sessionId: String,
+        val documentId: String,
+        val blockId: String,
+        val blockTextHash: String,
+        val tokenStartUtf16: Int,
+        val tokenEndUtf16: Int,
+        val surfaceForm: String,
+        val normalizedForm: String,
+        val contextSentence: String,
+        val displayPayloadHash: String,
+        val displayCommitted: Int,
+        val displayResolution: String,
+        val displayLexicalUnitId: String?,
+        val candidateCount: Int,
+        val dictionaryVersion: String,
+        val resultSource: String,
+        val trigger: String,
+        val occurredAt: Long,
+        val candidates: List<StoredCandidateSnapshot>,
+    )
+
+    private fun LookupAcknowledgement.toStoredSnapshot(displayHash: String): StoredEventSnapshot {
+        val ordered = candidates.sortedBy { it.candidate.rank }
+        return StoredEventSnapshot(
+            sessionId = sessionId,
+            documentId = documentId,
+            blockId = blockId,
+            blockTextHash = blockTextHash,
+            tokenStartUtf16 = tokenStartUtf16,
+            tokenEndUtf16 = tokenEndUtf16,
+            surfaceForm = surfaceForm,
+            normalizedForm = normalizedForm,
+            contextSentence = contextSentence,
+            displayPayloadHash = displayHash,
+            displayCommitted = 1,
+            displayResolution = displayResolution.name,
+            displayLexicalUnitId = if (displayResolution == LookupResolution.RESOLVED) {
+                ordered.single().lexicalUnitId
+            } else null,
+            candidateCount = ordered.size,
+            dictionaryVersion = dictionaryVersion,
+            resultSource = resultSource.name,
+            trigger = trigger.name,
+            occurredAt = occurredAt,
+            candidates = ordered.map { candidateSnapshot ->
+                val candidate = candidateSnapshot.candidate
+                StoredCandidateSnapshot(
+                    candidateKey = candidate.candidateKey,
+                    rank = candidate.rank,
+                    lexemeUid = candidate.lexemeUid,
+                    senseUid = candidate.senseUid,
+                    formUid = candidate.formUid,
+                    lexicalUnitId = candidateSnapshot.lexicalUnitId,
+                    lemma = candidate.lemma,
+                    pos = candidate.pos,
+                    upos = candidate.upos,
+                    gloss = candidate.gloss,
+                    dictionaryVersion = candidate.dictionaryVersion,
+                )
+            },
+        )
+    }
+
+    private companion object {
+        const val DOCUMENT_METADATA_COLUMNS =
+            "id, title, source_kind, source_name, content_hash, document_model_version, " +
+                "blocks_revision, encoding, had_bom, ambiguous_encoding, word_count, " +
+                "created_at, updated_at, last_opened_at, deleted_at"
+
+        // CursorWindow is 2 MiB by default. These limits keep each window well below it
+        // even for four-byte UTF-8 characters.
+        const val TEXT_CHUNK_CHARS = 200_000
+        const val TEXT_BATCH_CHARS = 200_000
+        const val BLOCK_BATCH_ROWS = 500
+        const val BLOCK_METADATA_PAGE = 500
+    }
+}
+
+private fun Cursor.getNullableString(index: Int): String? = if (isNull(index)) null else getString(index)
+private fun Cursor.getNullableLong(index: Int): Long? = if (isNull(index)) null else getLong(index)

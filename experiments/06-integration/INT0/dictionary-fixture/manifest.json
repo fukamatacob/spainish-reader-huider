@@ -1,0 +1,12 @@
+{
+  "dictionary_version": "int0-dict-v1",
+  "fixture_version": "cc0-fixture-v1",
+  "license": "CC0-1.0",
+  "source": "original hand-authored INT0 fixture; no Kaikki/Doozan/Wiktionary rows",
+  "normalizer": "nfc-lower-v1",
+  "rows": 59,
+  "bytes": 36864,
+  "sha256": "8f4df65303d601e9f99b111985f82e455c25ca1bf4392b19776b4bbb8efdd15a",
+  "positive_fixture": "words.tsv",
+  "negative_fixture": "negative.tsv (guagua is intentionally absent)"
+}

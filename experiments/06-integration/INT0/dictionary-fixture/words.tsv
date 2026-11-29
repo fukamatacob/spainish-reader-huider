@@ -1,0 +1,60 @@
+form_uid	form	lemma	pos	upos	lexeme_uid	sense_uid	gloss
+fx-el-el	El	el	article	DET	lex-el	sense-el-el	the
+fx-el-la	La	el	article	DET	lex-el	sense-el-el	the
+fx-nino	nino	niño	noun	NOUN	lex-nino	sense-nino-child	child
+fx-nino-accent	niño	niño	noun	NOUN	lex-nino	sense-nino-child	child
+fx-comer-comio	comió	comer	verb	VERB	lex-comer	sense-comer-eat	ate (preterite of comer)
+fx-uno-una	una	uno	article	DET	lex-uno	sense-uno-a	a / an
+fx-manzana	manzana	manzana	noun	NOUN	lex-manzana	sense-manzana-apple	apple
+fx-en	en	en	preposition	ADP	lex-en	sense-en-in	in / on
+fx-mercado	mercado	mercado	noun	NOUN	lex-mercado	sense-mercado-market	market
+fx-vino-noun	vino	vino	noun	NOUN	lex-vino	sense-vino-wine	wine
+fx-vino-venir	vino	venir	verb	VERB	lex-venir	sense-venir-come	came (preterite of venir)
+fx-estar-estaba	estaba	estar	verb	VERB	lex-estar	sense-estar-be	was (imperfect of estar)
+fx-frio	frío	frío	adjective	ADJ	lex-frio	sense-frio-cold	cold
+fx-ayer	ayer	ayer	adverb	ADV	lex-ayer	sense-ayer-yesterday	yesterday
+fx-ser-fui	fui	ser	verb	VERB	lex-ser	sense-ser-be	was (preterite of ser)
+fx-ir-fui	fui	ir	verb	VERB	lex-ir	sense-ir-go	went (preterite of ir)
+fx-a-al	al	a	preposition	ADP	lex-a	sense-a-to	to the
+fx-banco-bank	banco	banco	noun	NOUN	lex-banco	sense-banco-bank	bank (financial institution)
+fx-banco-bench	banco	banco	noun	NOUN	lex-banco	sense-banco-bench	bench (seat)
+fx-llegar-llego	llegó	llegar	verb	VERB	lex-llegar	sense-llegar-arrive	arrived
+fx-tarde	tarde	tarde	adverb	ADV	lex-tarde	sense-tarde-late	late
+fx-ventana	ventana	ventana	noun	NOUN	lex-ventana	sense-ventana-window	window
+fx-yo	yo	yo	pronoun	PRON	lex-yo	sense-yo-i	I
+fx-tu	tú	tú	pronoun	PRON	lex-tu	sense-tu-you	you
+fx-el-pron	él	él	pronoun	PRON	lex-el-pron	sense-el-he	he
+fx-ella	ella	ella	pronoun	PRON	lex-ella	sense-ella-she	she
+fx-nosotros	nosotros	nosotros	pronoun	PRON	lex-nosotros	sense-nosotros-we	we
+fx-ellos	ellos	ellos	pronoun	PRON	lex-ellos	sense-ellos-they	they
+fx-soy	soy	ser	verb	VERB	lex-ser	sense-ser-be	I am
+fx-eres	eres	ser	verb	VERB	lex-ser	sense-ser-be	you are
+fx-es	es	ser	verb	VERB	lex-ser	sense-ser-be	is
+fx-somos	somos	ser	verb	VERB	lex-ser	sense-ser-be	we are
+fx-son	son	ser	verb	VERB	lex-ser	sense-ser-be	they are
+fx-tengo	tengo	tener	verb	VERB	lex-tener	sense-tener-have	I have
+fx-tienes	tienes	tener	verb	VERB	lex-tener	sense-tener-have	you have
+fx-tiene	tiene	tener	verb	VERB	lex-tener	sense-tener-have	has
+fx-tenemos	tenemos	tener	verb	VERB	lex-tener	sense-tener-have	we have
+fx-tienen	tienen	tener	verb	VERB	lex-tener	sense-tener-have	they have
+fx-hacer-hice	hice	hacer	verb	VERB	lex-hacer	sense-hacer-do	I did / made
+fx-hacer-hizo	hizo	hacer	verb	VERB	lex-hacer	sense-hacer-do	did / made
+fx-decir-digo	digo	decir	verb	VERB	lex-decir	sense-decir-say	I say
+fx-decir-dice	dice	decir	verb	VERB	lex-decir	sense-decir-say	says
+fx-vivir-vivo	vivo	vivir	verb	VERB	lex-vivir	sense-vivir-live	I live
+fx-leer-leo	leo	leer	verb	VERB	lex-leer	sense-leer-read	I read
+fx-libro	libro	libro	noun	NOUN	lex-libro	sense-libro-book	book
+fx-casa	casa	casa	noun	NOUN	lex-casa	sense-casa-house	house
+fx-agua	agua	agua	noun	NOUN	lex-agua	sense-agua-water	water
+fx-pan	pan	pan	noun	NOUN	lex-pan	sense-pan-bread	bread
+fx-cafe	café	café	noun	NOUN	lex-cafe	sense-cafe-coffee	coffee
+fx-amigo	amigo	amigo	noun	NOUN	lex-amigo	sense-amigo-friend	friend
+fx-familia	familia	familia	noun	NOUN	lex-familia	sense-familia-family	family
+fx-ciudad	ciudad	ciudad	noun	NOUN	lex-ciudad	sense-ciudad-city	city
+fx-escuela	escuela	escuela	noun	NOUN	lex-escuela	sense-escuela-school	school
+fx-trabajo	trabajo	trabajo	noun	NOUN	lex-trabajo	sense-trabajo-work	work
+fx-dia	día	día	noun	NOUN	lex-dia	sense-dia-day	day
+fx-noche	noche	noche	noun	NOUN	lex-noche	sense-noche-night	night
+fx-manana	mañana	mañana	noun	NOUN	lex-manana	sense-manana-morning	morning / tomorrow
+fx-gracias	gracias	gracias	interjection	INTJ	lex-gracias	sense-gracias-thanks	thank you
+fx-por-favor	por	favor	expression	X	lex-por-favor	sense-por-favor-please	please
