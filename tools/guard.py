@@ -246,6 +246,18 @@ def verify_guard(policy: dict) -> None:
     actual = hashlib.sha256(guard_path.read_bytes()).hexdigest()
     if actual != policy["guard_sha256"]:
         raise GuardError("guard executable hash does not match policy")
+    sidecar = Path(str(guard_path) + ".sha256")
+    if sidecar.is_symlink():
+        raise GuardError("guard sidecar is a symlink")
+    if sidecar.is_file():
+        try:
+            expected = sidecar.read_text(encoding="utf-8").split()[0].lower()
+        except (OSError, IndexError) as error:
+            raise GuardError(f"cannot read guard sidecar: {error}") from error
+        if not re.fullmatch(r"[0-9a-f]{64}", expected):
+            raise GuardError("guard sidecar has an invalid hash")
+        if expected != actual:
+            raise GuardError("guard sidecar hash mismatch")
 
 
 def check_path(path: str, policy: dict, commit: str) -> str:

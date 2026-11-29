@@ -136,6 +136,20 @@ class GuardTest(unittest.TestCase):
         local, remote = self.branch_ref()
         self.assert_rejected([(local, self.base, remote, ZERO)])
 
+    def test_guard_sidecar_mismatch_fails(self) -> None:
+        copied = self.root / "guard.py"
+        shutil.copy2(TOOL, copied)
+        Path(str(copied) + ".sha256").write_text("0" * 64 + "  guard.py\n", encoding="utf-8")
+        self.write_policy(guard_sha=hashlib.sha256(copied.read_bytes()).hexdigest())
+        result = subprocess.run(
+            [sys.executable, str(copied), "--policy", str(self.policy), "--rev", "HEAD"],
+            cwd=self.repo,
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
+        self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+
     def test_remote_transport_validation(self) -> None:
         local, remote = self.branch_ref()
         invalid = [

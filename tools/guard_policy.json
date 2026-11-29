@@ -203,7 +203,7 @@
     "tools/test_guard.py": "python",
     "tools/verify_private_snapshot.py": "python"
   },
-  "guard_sha256": "b54ab78ee14af6aa14e1fa91bb0a62ba67f31e71336aad9aacae5fba2e6848cf",
+  "guard_sha256": "c480c42fd48ed161eb4b4d43358c3b4bb2011bd8a4fa08122c63bead4d676c22",
   "root_only_paths": {
     "tools/verify_private_snapshot.py": "6575ece21a541efad3d35e6561246473910a3d43"
   },
