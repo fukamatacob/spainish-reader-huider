@@ -98,6 +98,11 @@ class GuardTest(unittest.TestCase):
         local, remote = self.branch_ref()
         self.assert_rejected([(local, head, remote, ZERO)])
 
+    def test_unknown_kotlin_path_is_rejected(self) -> None:
+        head = self.commit("new source path", {"core/extra.kt": "package x\n"})
+        local, remote = self.branch_ref()
+        self.assert_rejected([(local, head, remote, ZERO)])
+
     def test_csv_user_text_inside_app(self) -> None:
         head = self.commit("bad csv", {"app/user.csv": "text\n"})
         local, remote = self.branch_ref()
