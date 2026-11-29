@@ -32,11 +32,12 @@ checkpoint-документами и выполненными тестами.
 - English Pack — внутренний ресурс с неразрешёнными лицензиями/provenance;
   распространение APK/пакета заблокировано отдельно.
 - Приватный GitHub-репозиторий `fukamatacob/spainish-reader-huider-dev`
-  создан 29.11.2026, visibility **PRIVATE**, исходники ещё **не push-ены**.
-  Публичный репозиторий не изменялся. Первый push разрешён только после
-  независимого snapshot review и только в ветку `review/bootstrap-*`; прямой
-  push в `main` запрещён до review. Перенос старых данных, APK, словарей,
-  пользовательских текстов и полной истории в приватный репозиторий запрещён.
+  создан 29.11.2026, visibility **PRIVATE**. Первый checkpoint
+  `6575ece` (tree `bbe60a1`) отправлен в `review/bootstrap-43a24c0` и
+  независимо проверен; GitHub сделал эту ветку default, `main` не создана.
+  Публичный репозиторий не изменялся. Следующие push запрещены до ACCEPTED
+  Guard v2. Перенос старых данных, APK, словарей, пользовательских текстов и
+  полной истории в приватный репозиторий запрещён.
 - Канонический development clone: `worktrees/private-dev`, создан от
   approved remote root `6575ece`; старые коммиты не присоединены. Guard v2
   (exact allowlist + проверка всех новых коммитов/refs) ожидает независимого
@@ -138,10 +139,12 @@ APK и English Pack не входят в Git. 0.3.1 — внутренний т�
 
 ## Следующие gates
 
-1. **Private snapshot R1 review:** проверить delta документации, `.gitignore`
-   и pre-push allowlist guard; до ACCEPTED push не выполнять.
-2. **First private push:** только `review/bootstrap-<source-sha-short>` после
-   ACCEPTED; затем проверить remote visibility, SHA, tree и default branch.
+1. **Guard v2 review:** проверить exact policy, history/object checks,
+   negative tests, Actions check и canonical history; до ACCEPTED push не
+   выполнять.
+2. **Canonical checkpoint push:** после ACCEPTED отправить проверенный
+   `worktrees/private-dev` checkpoint в private `review/*` или `task/*`;
+   проверить remote visibility, SHA, tree, refs и default branch.
 3. **Device acceptance 0.3.1:** физический D-test без технических регрессий
    (History, highlight, формы, offline, Reader/position, обновление).
 4. **Engineering Validation Complete:** Device acceptance + независимое code
