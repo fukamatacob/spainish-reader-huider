@@ -100,6 +100,23 @@ Limits:
 - The workflow and policy live in the pushed tree; a compromised branch can
   change them. Independent review remains required.
 
+### GitHub Free server-side limits
+
+For a private repository owned by a personal GitHub Free account, branch
+protection rules/rulesets and required status checks are not available/enforced;
+GitHub documents protected branches for public Free repositories and for
+private repositories on Pro/Team/Enterprise. Therefore:
+
+- a failing Actions workflow is advisory without branch protection;
+- required reviewers, code owners and required checks cannot be relied on on
+  Free private repositories;
+- `review/bootstrap-*` and later `main` are not server-protected today;
+- Guard v2, independent review and the repository's deployment procedure are
+  the current controls, with server protection deferred until an approved plan
+  change or organization setup.
+
+No GitHub Pro purchase is initiated by this task.
+
 ## 5. Review and push gate
 
 1. Freeze the canonical clone source checkpoint SHA.
