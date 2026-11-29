@@ -1,9 +1,12 @@
 # Фактическая архитектура
 
-Обновлено: 29 ноября 2026 г. (POST-AUDIT-01).
+Обновлено: 30 ноября 2026 г. (LANG-ARCH-AUDIT-01).
 Документ описывает **работающий локальный код** INT1 и его проверенные
 границы. Исторические `INT1/ARCHITECTURE.md` (Russian/SQLite draft) и
-`TECHNICAL_AUDIT.md` (донор) не заменяют этот документ.
+`TECHNICAL_AUDIT.md` (донор) не заменяют этот документ. Текущий
+`SimpleContextRanker`/`ContextualSenseSelector` — **исторический baseline**, не
+принятая продуктовая архитектура; подробный аудит:
+[LANG-ARCH-AUDIT-01](audits/LANG-ARCH-AUDIT-01.md).
 
 ## 1. Модули
 
@@ -22,14 +25,18 @@ data/cache/User DB и отсутствие обязательного backend. �
 
 ```text
 TXT/paste
-  → Document Model / blocks / tokens
+  → Document Model / blocks
+  → ReaderTokenizer + SpanishNormalizer (UTF-16 block offsets)
   → ReaderController focus session
   → LocalLanguageCore.analyze(WordTarget)
       → expression index (longest match)
-      → exact form lookup
+      → exact form lookup (DelimitedLanguagePack)
       → source-backed form index fallback (form → lemma/POS)
-      → target-language candidates
-      → ContextualSenseSelector + conservative fallback
+      → target-language candidates (translation filter)
+      → SimpleContextRanker
+          → explicit word-specific rules
+          → ContextualSenseSelector
+          → determiner / frequency / primary-sense fallbacks
       → Resolved / Ambiguous / Missing / Error
   → TranslationEntry / quick popover / full Word Card / More
   → LookupAcknowledgement (only when the card row is actually visible)
@@ -37,11 +44,35 @@ TXT/paste
   → history projection / learning highlight
 ```
 
+Порядок приоритета: expression index → word-specific `when` branches →
+`ContextualSenseSelector` → determiner/frequency/single-group fallbacks. Это
+эвристика на source metadata и соседних словах, не trained WSD и не
+morphological analyzer.
+
 `Resolved` с alternatives означает выбранный primary + alternatives для
 карточки. В History для direct `RESOLVED` пишется **один** primary candidate;
 alternatives не считаются просмотренными значениями. Для `Ambiguous` событие
 хранит набор кандидатов; explicit promotion записывает фактически выбранный
 кандидат.
+
+### 2.1 Компоненты Language Core
+
+| Функция | Файл / метод | Источник |
+|---|---|---|
+| Токенизация и UTF-16 offsets | `core/.../reader/ReaderTokenizer.kt` `tokenize`, `ReaderModels.kt` `ReaderDocument.from` | paragraph text |
+| Нормализация | `core/.../model/SpanishNormalizer.kt` `normalize` | surface form; NFC + lowercase, accents kept |
+| Границы предложения/контекста | `SentenceSegmenter.boundsAt`, `ContextClipper.clip` | block text |
+| Exact/folded/lemma lookup | `DelimitedLanguagePack.candidates`, `candidatesForLemma` | `int1-english-pack.tsv` (ignored) |
+| Form→lemma/POS | `DelimitedFormIndex.lookup` | `int1-english-forms.tsv` (ignored) |
+| Expressions | `LongestMatchExpressionIndex.match`, `expressionHeads` | `int1-english-expressions.tsv` (ignored) |
+| Word-specific rules | `SimpleContextRanker.rank`, `when (normalized)` lines 52–231 | pack candidates + sentence cues |
+| General selector | `ContextualSenseSelector.rank` | neighbour candidates, POS, source sense/frequency |
+| Result facade | `LocalLanguageCore.analyze` | expression/exact/form-index/ranker |
+| Card/History mapping | `ReaderController.lookupWithLanguageCore`, `toLookupResult`, `toEntry`, `toAcknowledgement` | `WordAnalysis` → local candidate/acknowledgement |
+| Persistence/highlight | `UserRepository.recordDisplayedLookup`, `promoteCandidate`, `highlights` | User DB v1 |
+
+Полная таблица с ограничениями и тестами — в
+[LANG-ARCH-AUDIT-01](audits/LANG-ARCH-AUDIT-01.md).
 
 ## 3. Language Pack и form index
 
@@ -55,7 +86,14 @@ alternatives не считаются просмотренными значени
 
 Assets **ignored by Git**; лицензии/provenance не разрешены. `AppContainer`
 загружает их, если они присутствуют; без них Language Core не получает реальный
-English pack, а real-data тесты пропускаются через `assumeTrue`.
+English pack, а real-data Android tests нельзя считать выполненными в чистом
+checkout без внешних ресурсов.
+
+Известное ограничение: `AppContainer` перехватывает ошибки expressions/form
+index через `getOrDefault(empty)`/`getOrNull()`, поэтому отсутствующий или
+повреждённый обязательный ресурс может дать reduced-coverage core без явного
+состояния ошибки. Это зафиксировано как residual в `INT1/SCOPE-0.3.2.md` и не
+исправляется в этом аудите.
 
 `DelimitedLanguagePack` хранит exact-form map и lazy lemma map.
 `DelimitedFormIndex` — один form-sorted `Array<String>` + binary search; это
@@ -76,8 +114,9 @@ English pack, а real-data тесты пропускаются через `assum
 - saved words.
 
 History query читает только `display_committed = 1`; highlight — committed
-`RESOLVED` events. История не должна содержать LookupEvent, который не был
-показан. P1/P2 изменения 0.3.1 не добавляют миграцию и не меняют v1 contract.
+`RESOLVED` **и** `AMBIGUOUS` events, сгруппированные по `occurrence_key`.
+История не должна содержать LookupEvent, который не был показан. P1/P2
+изменения 0.3.1 не добавляют миграцию и не меняют v1 contract.
 
 Reader UI: `LazyColumn`, quick popover, full card, outside/Back/X dismissal,
 reading position, highlight. `ReaderController` сериализует admitted History
@@ -99,33 +138,44 @@ error после успешной записи.
 
 ## 6. Тесты и evidence levels
 
-Фактический прогон 29.11.2026:
+Исторический полный прогон 30.11.2026 на `4772bb5` (real pack + Android):
 
 | Модуль | JVM | Android |
 |---|---:|---:|
-| `:core` | 47 | 17 |
-| `:app` | 16 | 26 |
+| `:core` | 86 | 21 |
+| `:app` | 19 | 39 |
 | `:llm` | 3 | — |
 | `:secure` | 29 | 11 |
-| **Итого** | **95** | **54** |
+| **Итого** | **137** | **71** |
 
-Все 149 прошли на `reader-poc01-s25` AVD, Android 16. Это техническая проверка
+Все 208 прошли на `reader-poc01-s25` AVD, Android 16. Это техническая проверка
 интеграции и контрактов, не product acceptance. English evaluation-тесты
 частично только печатают метрики; real-data тесты требуют ignored assets.
 Physical S25 Plus D-test, live API, API 26 и лицензии остаются отдельными
 уровнями проверки.
 
-См. `INT1/TEST-EVIDENCE-0.3.1.md` и `INT1/D-TEST-0.3.1.md`.
+В LANG-ARCH-AUDIT-01 на `6f8a65c` без ignored assets перезапущены
+`:core:testDebugUnitTest` **86/86** и `:app:testDebugUnitTest` **19/19**.
+Это regression/contract evidence, не языковое качество.
+
+См. `INT1/TEST-EVIDENCE-0.3.1.md`, `INT1/D-TEST-0.3.1.md` и
+[LANG-ARCH-AUDIT-01](audits/LANG-ARCH-AUDIT-01.md).
 
 ## 7. Что не реализовано / не подтверждено
 
 - Нет trained WSD-модели, Stanza/AMuSE/embeddings или PoC 07 runtime.
-- PoC 03 contextual NLP не интегрирован; текущий selector — rule-based.
+- PoC 03 contextual NLP не интегрирован; текущий selector — rule-based и
+  содержит word-specific ветки, замороженные как historical baseline.
+- PoC 02/03 audit выполнен; ни один готовый engine не выбран. Сравнительное
+  исследование готовых технологий должно предшествовать PoC 07 и выбору
+  архитектуры.
 - Нет полного/лицензионно очищенного English Pack; текущий пакет —
   corpus-targeted internal subset.
 - Нет независимого human-reviewed корпуса, blinded holdout или подтверждения
-  семантической точности 635 Resolved.
+  семантической точности 635 Resolved. Former disclosed holdouts — regression,
+  не independent.
 - Нет физического S25 Plus результата 0.3.1; нет live DeepSeek проверки.
+  Физический телефон не используется для массовой лингвистической оценки.
 - API 26 migration/initialization и реальные peak memory/latency на телефоне не
   подтверждены.
 
@@ -138,3 +188,5 @@ Physical S25 Plus D-test, live API, API 26 и лицензии остаются 
 - [INT1/README.md](../experiments/06-integration/INT1/README.md) — INT1 status.
 - [INT1/PACK-SELECTION.md](../experiments/06-integration/INT1/PACK-SELECTION.md)
   — происхождение и bias пака.
+- [LANG-ARCH-AUDIT-01](audits/LANG-ARCH-AUDIT-01.md) — фактический аудит
+  Language Core, word-specific правил, PoC 02/03 и известных ограничений.

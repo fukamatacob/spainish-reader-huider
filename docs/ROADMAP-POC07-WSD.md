@@ -1,11 +1,38 @@
 # Roadmap proposal — PoC 07: Offline Contextual WSD Benchmark
 
-**Status:** approved as a documentation roadmap by ChatGPT; **not started**.
-The physical INT1 0.3.0 D-test report now exists (DEVICE TESTED — PARTIAL), so
-the gate for starting the separate research work is satisfied; no PoC work has
-been run. `docs/POC_PLAN.md` remains unchanged for now.
+**Status:** documentation roadmap only; **not started**. LANG-ARCH-AUDIT-01 is
+ready for independent architecture review. No technology has been selected and
+no PoC 07 work has been run. `docs/POC_PLAN.md` remains unchanged for now.
 **Scope:** documentation only. No libraries added, no app/Language Core changes,
 no PoC 02 changes, no paid live requests.
+
+## Prerequisite audit — LANG-ARCH-AUDIT-01
+
+The current `SimpleContextRanker`/`ContextualSenseSelector` was audited at
+`6f8a65c` and is frozen as the historical comparison baseline. It is rule-based,
+contains word-specific branches that overlap known regression sentences, and has
+no trained WSD/morphology/dependency model.
+
+PoC 02/03 were recovered from local historical branches:
+
+- PoC 02 `7696d52…`: 2.16 GB SQLite baseline, provisional synthetic 347-token
+  corpus, normal top-1 UPOS 89.04%; licences unresolved.
+- PoC 03 `52aeaa8…`: OpenNLP 2.5.4 (Apache-2.0) on Mac and Android emulator
+  after a local `XmlUtil` patch; UDPipe 1.3.1 (MPL-2.0) on Mac only, Spanish GSD
+  model CC BY-NC-SA 4.0; hybrid POS gains on 347 synthetic tokens; no final
+  engine.
+
+Decisions carried into any future research:
+
+- word-specific WSD development is frozen;
+- off-the-shelf technologies are evaluated before choosing an architecture;
+- PoC 02/03 audit precedes PoC 07;
+- former disclosed holdouts are regression only; independent holdout/gold remain
+  outside executor access;
+- physical phones are not used for mass linguistic evaluation;
+- no technology is selected before comparative measurements.
+
+See [LANG-ARCH-AUDIT-01](audits/LANG-ARCH-AUDIT-01.md).
 
 ## Number check
 
@@ -112,6 +139,10 @@ arbitrary text. Ordinary-text `Resolved` increased 596 → 635, but there is **n
 independent semantic review of those 635 translations**; Resolved is not
 accuracy. The benchmark is the mechanism for deciding whether the selector is
 good enough or should be replaced/hybridised.
+
+As of LANG-ARCH-AUDIT-01, the selector is the frozen historical baseline. Do not
+add new word-specific rules or tune it on the new comparison set before the
+off-the-shelf comparison is reported.
 
 ## Known WSD inputs from the physical D-test
 

@@ -1,6 +1,6 @@
 # Текущее состояние Spanish Reader
 
-Обновлено: 30 ноября 2026 г. (PUBLIC-REPO-SYNC-01).
+Обновлено: 30 ноября 2026 г. (LANG-ARCH-AUDIT-01).
 
 Предыдущие записи сохранены в Git-истории. Это индекс фактического состояния, а
 не переписывание исторических результатов и не product acceptance.
@@ -13,12 +13,17 @@
   `https://github.com/fukamatacob/spainish-reader-huider`.
 - Публичный `main` на момент миграции: `7bc85d2a94e4fff2b53b1439523ade6391170071`
   (старая, несвязанная история; не изменялась).
-- Новая рабочая ветка публичного репозитория:
-  `work/public-repo-sync-01`. Точный head фиксируется в отчёте задачи и в
-  remote после push.
+- Публичная рабочая ветка миграции: `work/public-repo-sync-01` — независимо
+  **ACCEPTED**.
+- Текущая audit-ветка: `audit/language-core-01` от
+  `6f8a65c6fedc7f62b65ab9bacdf73ff89c1d1928`. Точный head фиксируется в отчёте
+  задачи и в remote после push.
 - Приватный `fukamatacob/spainish-reader-huider-dev` сохранён как исторический;
   PRIVATE-GUARD и checkpoint-синхронизация больше не развиваются.
 - 0.3.2 **не начата**. Никакая тестовая APK не объявляется принятой.
+- Текущий `SimpleContextRanker`/`ContextualSenseSelector` — исторический
+  baseline; word-specific WSD заморожен до сравнительного исследования готовых
+  технологий.
 
 ## Текущий исходный checkpoint
 
@@ -29,7 +34,9 @@
 | Parent | `f73220a1f541e1f433d7b6e5ec0d93389114cc77` |
 | Branch | `build/ux-031-ux1` |
 | Worktree | `ReaderHuider/worktrees/ux-device-build-01` |
-| Public working branch | `work/public-repo-sync-01` |
+| Public working branch | `work/public-repo-sync-01` (ACCEPTED) |
+| Audit baseline | `6f8a65c6fedc7f62b65ab9bacdf73ff89c1d1928` / tree `e7d4ebd…` |
+| Audit branch / worktree | `audit/language-core-01` / `worktrees/audit-language-core-01` |
 
 `4772bb5` — build metadata commit для тестовой APK `0.3.1-ux1-int1`
 (`versionCode 5`). Source/build metadata приняты; независимая приёмка APK
@@ -46,8 +53,9 @@
 | Старая APK 0.3.1 | **NOT ACCEPTED** | `d92f01b2...f9871e`, versionCode 4; физический D-test pending/not performed |
 | INT1 | **DEVICE TESTED — PARTIAL** | Old 0.3.1 D-test не завершён; product/APK review отсутствует |
 | 0.3.2 | **NOT STARTED** | Scope-документ существует; реализация не начиналась |
-| PoC 07 (WSD) | **DOCUMENTED ONLY** | Roadmap; отдельное назначение, не начат |
-| Public repo migration | **READY FOR INDEPENDENT REVIEW** | PUBLIC-REPO-SYNC-01; main не изменён |
+| PoC 07 (WSD) | **DOCUMENTED ONLY / NOT STARTED** | Roadmap; PoC 02/03 audit должен предшествовать запуску |
+| Public repo migration | **ACCEPTED** | PUBLIC-REPO-SYNC-01; main не изменён |
+| Language Core audit | **READY FOR INDEPENDENT ARCHITECTURE REVIEW** | LANG-ARCH-AUDIT-01; baseline `6f8a65c`; код не изменялся |
 
 ## Последний технический прогон
 
@@ -61,7 +69,12 @@ Android:  core 21, app 39, secure 11              = 71
 
 `app` включает `ReaderControllerTest` 26, `RealPackReaderPathTest` 4,
 `IntegrationFlowTest` 7, `ImportValidationTest` 2. Это технический результат,
-не product acceptance. После docs-only миграции тесты не перезапускались.
+не product acceptance.
+
+В LANG-ARCH-AUDIT-01 на `6f8a65c` без ignored assets перезапущены
+`:core:testDebugUnitTest` **86/86** и `:app:testDebugUnitTest` **19/19**
+(105/105). Это selector/contract regression, не языковое качество. Real-pack
+Android tests в audit checkout не перезапускались.
 
 ## Что реализовано
 
@@ -78,6 +91,11 @@ Android:  core 21, app 39, secure 11              = 71
 UX R1 исправления: AMBIGUOUS highlight, выбор кандидата в bubble, session-bound
 selection, доступ к FullCard через `More`, прокручиваемый длинный AI-ответ,
 offline preflight без Loading/HTTP.
+
+Language Core audit: текущий селектор использует expression/exact/folded lookup,
+form-index fallback, word-specific правила и `ContextualSenseSelector`; это
+rule-based historical baseline. Аудит: [LANG-ARCH-AUDIT-01](audits/LANG-ARCH-AUDIT-01.md).
+Ни один готовый NLP/WSD engine не выбран.
 
 Архитектура: [docs/ARCHITECTURE.md](ARCHITECTURE.md). Старые документы
 `experiments/06-integration/INT1/ARCHITECTURE.md` и `ACCEPTANCE.md` —
@@ -100,8 +118,8 @@ APK, English Pack, expressions, form index, dictionary DB, пользовате�
 ## GitHub и публикация
 
 - `main` публичного репозитория не перезаписывался и не force-push-ился.
-- Новая рабочая ветка публикуется отдельно от `main`; default branch не
-  меняется.
+- Текущая audit-ветка `audit/language-core-01` публикуется отдельно от `main`;
+  default branch не меняется.
 - Публичный `main` и новая история **несвязаны**. Автоматический merge
   запрещён; смена default branch/слияние — решение владельца.
 - Приватный репозиторий сохранён; он не является основным рабочим remote.
@@ -128,21 +146,36 @@ APK, English Pack, expressions, form index, dictionary DB, пользовате�
   acceptance отсутствует.
 - Публичный `main` содержит старую историю; решение о default branch, merge или
   замене main ещё не принято.
+- Текущий Language Core содержит word-specific ветки, совпадающие с известными
+  regression-примерами; generalization и WSD-качество не доказаны. Word-specific
+  развитие заморожено.
+- PoC 02/03 — исторические PARTIAL/NEEDS MORE EVIDENCE; их метрики получены на
+  provisional synthetic corpus и не являются независимым подтверждением.
+- Готовые NLP/WSD-технологии ещё не сравнивались в новом едином эксперименте;
+  архитектура не выбрана. Former disclosed holdouts — только regression;
+  independent holdout/gold недоступен исполнителю.
+- Физический телефон не используется для массовой лингвистической оценки.
 
 ## Следующие gates
 
-1. **Independent public sync review:** проверить содержимое, историю, absence
-   APK/словарей/holdout/секретов и неизменность public main.
-2. **APK binary review:** передать бинарник согласованным каналом; до этого
+1. **Independent architecture review:** проверить LANG-ARCH-AUDIT-01, текущий
+   baseline, word-specific rules, PoC 02/03 evidence и отсутствие скрытых
+   language/data изменений.
+2. **Off-the-shelf research:** отдельная задача на сравнительное исследование
+   готовых NLP/WSD-технологий на одинаковых входах, denominator и licence-
+   проверке; без выбора архитектуры до результатов.
+3. **PoC 07:** только после review аудита и отдельного назначения; не начинать
+   сейчас.
+4. **APK binary review:** передать бинарник согласованным каналом; до этого
    APK acceptance **BLOCKED**.
-3. **Physical D-test:** владелец отдельно проверяет согласованные UX-сценарии
-   на S25 Plus; device acceptance не заявляется.
-4. **Public main / default branch:** владелец выбирает merge/replace/default
+5. **Physical D-test:** владелец отдельно проверяет согласованные UX-сценарии
+   на S25 Plus; device acceptance не заявляется и не используется для массовой
+   лингвистической оценки.
+6. **Public main / default branch:** владелец выбирает merge/replace/default
    branch; force-push в main запрещён.
-5. **Distribution:** отдельное решение по лицензиям/provenance English Pack.
-6. **Language quality:** независимый корпус, human review и blind holdout вне
+7. **Distribution:** отдельное решение по лицензиям/provenance English Pack.
+8. **Language quality:** независимый корпус, human review и blind holdout вне
    доступа OpenCode.
-7. **PoC 07:** только после отдельного назначения; не начинать в рамках INT1.
 
 ## Обновление записи
 

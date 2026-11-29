@@ -57,6 +57,59 @@
 Лицензии/provenance English Pack не разрешены. Публичный `main` имеет старую
 историю; merge/default branch требует отдельного решения владельца.
 
+## LANG-ARCH-AUDIT-01 — 30.11.2026
+
+**Основание:** стратегия лингвистического движка, утверждённая владельцем
+29.11.2026. Это аудит существующего кода и исторических PoC, не реализация
+нового алгоритма.
+
+**Baseline:** `6f8a65c6fedc7f62b65ab9bacdf73ff89c1d1928` / tree
+`e7d4ebdb4f503f8524df94b8041b1871fe2ebfee`, ветка
+`audit/language-core-01`. Kotlin-код, алгоритмы, User DB schema, словари,
+модели и зависимости не менялись.
+
+**Фактические выводы:**
+
+- Текущий Language Core — rule-based pipeline: токенизация, exact/folded TSV
+  lookup, source-backed form→lemma/POS fallback, expressions, затем
+  `SimpleContextRanker` и `ContextualSenseSelector`.
+- `SimpleContextRanker` содержит word-specific ветки для `banco`, `como/cómo`,
+  `bajo`, `llama`, `fui`, `guagua`, `no`, `tranquilo`, `ventana`, `abuela`,
+  `quejas`, `sí`, `ya`, `por`, `muy`, `hay`, `nada`, `nadie`, `ni`,
+  `mientras`, `mucho`, `a`. Они имеют приоритет над общим селектором.
+- `LocalLanguageCoreTest` проверяет многие из этих веток на тех же
+  предложениях, которые задают cues; это regression harness, не независимое
+  доказательство WSD-качества. Часть веток (`quejas`, `sí`, `ya`, `por`,
+  `muy`, `hay`, `nada`, `nadie`, `ni`, `mientras`, `mucho`, `a`) не имеет
+  прямого текущего unit-теста.
+- English Pack — corpus-targeted subset: 18,291 forms, 80,244 meaning rows,
+  9,023 expressions; dev/holdout target words включены в selection. Candidate
+  recall на этих наборах замкнут и потенциально завышен.
+- PoC 02 (`7696d52…`, tree `84d5a22…`): локальная SQLite DB 2,159,194,112 B,
+  SHA-256 `07bf8e49…aedc9`; 347-token provisional synthetic corpus; normal
+  top-1 UPOS 89.04%, holdout lemma 85.19%; источники Kaikki/Wiktionary +
+  Doozan, лицензии не разрешены; public/DB не распространять.
+- PoC 03 (`52aeaa8…`, tree `091b1d2…`): OpenNLP 2.5.4 (Apache-2.0) на Mac и
+  Android emulator после `XmlUtil` patch; UDPipe 1.3.1 (MPL-2.0) на Mac,
+  Spanish GSD model CC BY-NC-SA 4.0; Android UDPipe не собран. Hybrid POS
+  улучшает 347-token synthetic corpus, но окончательный engine не выбран.
+- Исторические holdout-наборы (`holdout-en.tsv`, `holdout-en-2.tsv`) —
+  former disclosed/agent-draft, теперь regression; independent holdout/gold
+  отсутствует и недоступен исполнителю.
+
+**Обязательные решения:**
+
+1. Дальнейшее развитие word-specific WSD заморожено.
+2. Существующий селектор — исторический baseline для сравнения.
+3. Готовые NLP/WSD-технологии исследуются до выбора новой архитектуры.
+4. PoC 02/03 audit предшествует PoC 07; PoC 07 не начат.
+5. Бывшие раскрытые holdout-наборы относятся к regression.
+6. Независимый holdout/gold недоступен исполнителю.
+7. Физический телефон не используется для массовой лингвистической оценки.
+8. Никакая готовая технология не выбрана до сравнительных измерений.
+
+Подробный отчёт: [LANG-ARCH-AUDIT-01](audits/LANG-ARCH-AUDIT-01.md).
+
 ## Исходная запись 27.11.2026
 
 | ID | Вопрос | Исходное направление | Статус проверки | Решение |
@@ -75,8 +128,8 @@
 
 Это локальные checkpoints и evidence, а не финальное принятие. Решение владельца
 по каждому пункту отдельно не зафиксировано. Таблица ниже фиксирует состояние
-на 29.11.2026, до UX-D R1, UX-DEVICE-BUILD-01 и PUBLIC-REPO-SYNC-01; актуальные
-статусы — в разделе PUBLIC-REPO-SYNC-01 выше.
+на 29.11.2026, до UX-D R1, UX-DEVICE-BUILD-01, PUBLIC-REPO-SYNC-01 и
+LANG-ARCH-AUDIT-01; актуальные статусы — в разделах выше.
 
 | ID | Фактический статус | Evidence | Ограничение / следующее действие |
 |---|---|---|---|
