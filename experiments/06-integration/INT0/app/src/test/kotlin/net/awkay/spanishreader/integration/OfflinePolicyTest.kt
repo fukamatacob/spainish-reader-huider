@@ -65,6 +65,12 @@ class OfflinePolicyTest {
     }
 
     @Test
+    fun offlineDoesNotMaskArbitraryHttpErrors() {
+        val http = LlmError.Http(503, "service unavailable", retryable = true)
+        assertEquals(http, NetworkFailurePolicy.normalize(http, networkAvailable = false))
+    }
+
+    @Test
     fun reachableNetworkKeepsTheReachabilityClassification() {
         val dns = LlmError.Network("host resolution failed")
         assertEquals(dns, NetworkFailurePolicy.normalize(dns, networkAvailable = true))
