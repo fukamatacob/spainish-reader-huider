@@ -36,11 +36,12 @@ phone testing does not require a Mac copy, only the local scripts do.
 ## Install
 
 ```sh
+export READER_HUIDER_ROOT="${READER_HUIDER_ROOT:?set to the ReaderHuider project root}"
 export ANDROID_HOME='<local Android SDK>'
 export PATH="$ANDROID_HOME/platform-tools:$PATH"
 adb devices -l
 adb install -r \
-  '${READER_HUIDER_ROOT}/worktrees/integration-00-vertical-slice/experiments/06-integration/INT0/device-smoke/reader-huider-int0-2e64f912.apk'
+  "${READER_HUIDER_ROOT}/worktrees/integration-00-vertical-slice/experiments/06-integration/INT0/device-smoke/reader-huider-int0-2e64f912.apk"
 adb shell am start -W -n net.awkay.spanishreader.integration/.MainActivity
 
 # Or, for the prepared package (refuses emulators and verifies the APK hash):

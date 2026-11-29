@@ -1,26 +1,19 @@
 #!/bin/sh
-# Mandatory pre-push guard for the private development snapshot.
-# Install once per clone: git config core.hooksPath .githooks
+# Fail-closed pre-push guard. Install with: sh tools/install_guard.sh
+# Local hooks are not a server-side guarantee; --no-verify bypasses this hook.
 set -eu
 
 root=$(git rev-parse --show-toplevel)
 cd "$root"
 
-if [ ! -f tools/verify_private_snapshot.py ]; then
-    echo "pre-push: tools/verify_private_snapshot.py is missing" >&2
+policy="$root/.git/reader-huider-guard/policy.json"
+if [ ! -f "$policy" ]; then
+    echo "pre-push: guard policy is not installed; run: sh tools/install_guard.sh" >&2
     exit 1
 fi
 
-checked=0
-while IFS=' ' read -r local_ref local_sha remote_ref remote_sha; do
-    [ -n "${local_sha:-}" ] || continue
-    case "$local_sha" in
-        0000000000000000000000000000000000000000) continue ;;
-    esac
-    python3 tools/verify_private_snapshot.py --tree "$local_sha" || exit 1
-    checked=$((checked + 1))
-done
-
-if [ "$checked" -eq 0 ]; then
-    python3 tools/verify_private_snapshot.py --tree HEAD
-fi
+exec python3 "$root/tools/guard.py" \
+    --policy "$policy" \
+    --push \
+    --remote-name "$1" \
+    --remote-url "$2"

@@ -18,8 +18,17 @@ build/
 *.apk
 *.aab
 *.apk.idsig
+*.zip
+*.tar
+*.gz
+*.7z
+*.rar
+*.csv
+*.xlsx
 *.iml
 .idea/
+__pycache__/
+*.pyc
 .DS_Store
 
 # Local artifacts and caches

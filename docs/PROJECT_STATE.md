@@ -37,6 +37,10 @@ checkpoint-документами и выполненными тестами.
   независимого snapshot review и только в ветку `review/bootstrap-*`; прямой
   push в `main` запрещён до review. Перенос старых данных, APK, словарей,
   пользовательских текстов и полной истории в приватный репозиторий запрещён.
+- Канонический development clone: `worktrees/private-dev`, создан от
+  approved remote root `6575ece`; старые коммиты не присоединены. Guard v2
+  (exact allowlist + проверка всех новых коммитов/refs) ожидает независимого
+  review; следующие push до ACCEPTED запрещены.
 
 ## Очередь и фактические checkpoints
 
