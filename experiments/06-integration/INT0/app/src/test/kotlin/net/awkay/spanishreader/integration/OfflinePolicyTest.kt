@@ -3,9 +3,38 @@ package net.awkay.spanishreader.integration
 import net.awkay.spanishreader.poc05d.llm.LlmError
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class OfflinePolicyTest {
+    @Test
+    fun unknownOrUnvalidatedNetworkIsNotTreatedAsOnline() {
+        assertTrue(
+            NetworkStatus.Snapshot(false, false, false, false, false, false, unknown = false)
+                .hasValidatedInternet.not(),
+        )
+        assertTrue(
+            NetworkStatus.Snapshot(true, true, false, false, false, false, unknown = true)
+                .hasValidatedInternet.not(),
+        )
+        assertTrue(
+            NetworkStatus.Snapshot(true, false, true, false, false, false, unknown = false)
+                .hasValidatedInternet.not(),
+        )
+    }
+
+    @Test
+    fun validatedVpnIsOnlineButUnvalidatedVpnIsNot() {
+        assertTrue(
+            NetworkStatus.Snapshot(true, true, false, false, false, true, unknown = false)
+                .hasValidatedInternet,
+        )
+        assertTrue(
+            NetworkStatus.Snapshot(true, false, false, false, false, true, unknown = false)
+                .hasValidatedInternet.not(),
+        )
+    }
+
     @Test
     fun onlineRequestsPassThePreflight() {
         assertNull(OfflinePolicy.failure(networkAvailable = true, hasKey = true))

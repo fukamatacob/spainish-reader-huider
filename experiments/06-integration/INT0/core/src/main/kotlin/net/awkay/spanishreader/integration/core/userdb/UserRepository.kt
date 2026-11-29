@@ -532,13 +532,21 @@ class UserRepository(
         }
     }
 
+    /**
+     * A committed local display is a learning highlight even when the local
+     * result is ambiguous. Ambiguity must not be promoted to a resolved lexical
+     * unit just to make the occurrence visible. Repeated lookups of the same
+     * occurrence share one highlight.
+     */
     fun highlights(documentId: String): List<HighlightOccurrence> {
         val result = mutableListOf<HighlightOccurrence>()
         db.rawQuery(
             """SELECT block_id, token_start_utf16, token_end_utf16
                FROM lookup_events
-               WHERE document_id = ? AND display_committed = 1 AND resolution = 'RESOLVED'
-               ORDER BY occurred_at""",
+               WHERE document_id = ? AND display_committed = 1
+                 AND resolution IN ('RESOLVED', 'AMBIGUOUS')
+               GROUP BY occurrence_key
+               ORDER BY block_id, token_start_utf16, token_end_utf16""",
             arrayOf(documentId),
         ).use { cursor ->
             while (cursor.moveToNext()) {

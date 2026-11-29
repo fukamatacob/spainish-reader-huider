@@ -1,6 +1,22 @@
 package net.awkay.spanishreader.integration
 
 import android.content.Context
+import android.content.ContextWrapper
+import android.provider.Settings
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.CoroutineScope
@@ -26,12 +42,17 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assume
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class ReaderControllerTest {
+    @get:Rule
+    val composeRule = createComposeRule()
+
     private lateinit var context: Context
     private lateinit var database: UserDatabase
     private lateinit var repository: UserRepository
@@ -359,7 +380,7 @@ class ReaderControllerTest {
     }
 
     @Test
-    fun ambiguousWithoutSelectionHasNoHighlightAndPromotionCreatesOne() = runBlocking {
+    fun ambiguousCommittedLookupCreatesHighlightAndPromotionKeepsIt() = runBlocking {
         val dictionary = DictionaryInstaller.open(context)
         val llm = LlmCoordinator(context)
         val id = importSample()
@@ -395,8 +416,10 @@ class ReaderControllerTest {
             controller.acknowledgeDisplayed(multiple.sessionId, multiple.displayVersion)
             waitFor { repository.history().size == 1 }
             assertEquals(LookupResolution.AMBIGUOUS, repository.history().single().resolution)
-            delay(100)
-            assertEquals(0, controller.highlights.size)
+            waitFor { controller.highlights.size == 1 }
+            val beforePromotion = controller.highlights.single()
+            assertEquals(comio.startUtf16, beforePromotion.tokenStartUtf16)
+            assertEquals(comio.endUtf16, beforePromotion.tokenEndUtf16)
             // Promote the second candidate, not the displayed first, so the
             // stored event proves the actually selected meaning is recorded.
             controller.selectCandidate(multiple.entry.candidates.last())
@@ -404,7 +427,11 @@ class ReaderControllerTest {
                 repository.history().single().resolution == LookupResolution.RESOLVED
             }
             assertEquals("to have lunch", repository.history().single().gloss)
-            waitFor { controller.highlights.isNotEmpty() }
+            waitFor { controller.highlights.size == 1 }
+            val afterPromotion = controller.highlights.single()
+            assertEquals(beforePromotion.blockId, afterPromotion.blockId)
+            assertEquals(beforePromotion.tokenStartUtf16, afterPromotion.tokenStartUtf16)
+            assertEquals(beforePromotion.tokenEndUtf16, afterPromotion.tokenEndUtf16)
         } finally {
             controller.close()
             llm.close()
@@ -567,6 +594,235 @@ class ReaderControllerTest {
     }
 
     @Test
+    fun offlineClarifyDoesNotEnterLoadingOrCreateHistory() = runBlocking {
+        val dictionary = DictionaryInstaller.open(context)
+        val offlineLlm = LlmCoordinator(context) { false }
+        offlineLlm.saveKey("sk-test-offline-only")
+        val id = importSample()
+        val controller = ReaderController(id, repository, dictionary, offlineLlm, scope)
+        try {
+            controller.load()
+            val comio = controller.readerDocument!!.tokens.first { it.normalized == "comió" }
+            controller.onTokenTap(comio, 1L, 500L)
+            waitFor { controller.lookup is LookupUi.Success }
+            controller.openCard()
+            controller.clarify()
+            assertTrue("offline preflight must not enter Loading", controller.ai !is AiUi.Loading)
+            waitFor { controller.ai is AiUi.Error }
+            val error = controller.ai as AiUi.Error
+            assertTrue(error.message.contains("internet", ignoreCase = true))
+            assertEquals(0, repository.history().size)
+            assertEquals(0, controller.highlights.size)
+        } finally {
+            offlineLlm.deleteKey()
+            controller.close()
+            offlineLlm.close()
+            dictionary.close()
+        }
+    }
+
+    @Test
+    fun localErrorDoesNotCreateHighlight() = runBlocking {
+        val dictionary = DictionaryInstaller.open(context)
+        val llm = LlmCoordinator(context)
+        val id = importSample()
+        val core = object : LanguageCore {
+            override val version = "test-local-error"
+            override suspend fun analyze(target: WordTarget): WordAnalysis =
+                error("local core failed")
+        }
+        val controller = ReaderController(id, repository, dictionary, llm, scope, core)
+        try {
+            controller.load()
+            val comio = controller.readerDocument!!.tokens.first { it.normalized == "comió" }
+            controller.onTokenTap(comio, 1L, 500L)
+            waitFor { controller.lookup is LookupUi.Failure }
+            delay(100)
+            assertEquals(0, repository.history().size)
+            assertEquals(0, controller.highlights.size)
+        } finally {
+            controller.close()
+            llm.close()
+            dictionary.close()
+        }
+    }
+
+    @Test
+    fun bubbleShowsThreeSelectableMeaningsAndFullCardScrollsToFooter() = runBlocking {
+        val dictionary = DictionaryInstaller.open(context)
+        val llm = LlmCoordinator(context)
+        val id = importSample()
+        val core = manyCandidateCore()
+        val controller = ReaderController(id, repository, dictionary, llm, scope, core)
+        try {
+            controller.load()
+            val comio = controller.readerDocument!!.tokens.first { it.normalized == "comió" }
+            composeRule.setContent {
+                val density = LocalDensity.current
+                CompositionLocalProvider(
+                    LocalDensity provides Density(density.density, fontScale = 1.5f),
+                ) {
+                    ReaderScreen(controller, onBack = {}, onSettings = {})
+                }
+            }
+            composeRule.runOnIdle { controller.onTokenTap(comio, 1L, 500L) }
+            composeRule.waitUntil(5_000) { controller.lookup is LookupUi.Multiple }
+            composeRule.waitForIdle()
+
+            composeRule.onNodeWithTag("quick-popover").assertExists()
+            composeRule.onAllNodesWithTag("bubble-candidate-0").assertCountEquals(1)
+            composeRule.onAllNodesWithTag("bubble-candidate-1").assertCountEquals(1)
+            composeRule.onAllNodesWithTag("bubble-candidate-2").assertCountEquals(1)
+            composeRule.onNodeWithTag("bubble-candidate-3").assertDoesNotExist()
+            composeRule.onNodeWithTag("bubble-more").assertExists()
+            val bubbleHeight = composeRule.onNodeWithTag("quick-popover")
+                .getUnclippedBoundsInRoot().let { it.bottom - it.top }
+            assertTrue("bubble height should stay bounded, was $bubbleHeight", bubbleHeight <= 600.dp)
+
+            composeRule.onNodeWithTag("bubble-candidate-1").performClick()
+            composeRule.waitUntil(5_000) {
+                repository.history().singleOrNull()?.resolution == LookupResolution.RESOLVED
+            }
+            val source = database.readableDatabase.rawQuery(
+                "SELECT resolution_source FROM lookup_events LIMIT 1",
+                null,
+            ).use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
+            assertEquals("USER_SELECTED", source)
+            Unit
+        } finally {
+            controller.close()
+            llm.close()
+            dictionary.close()
+        }
+    }
+
+    @Test
+    fun fullCardWithManyMeaningsScrollsToFooterAndCloses() = runBlocking {
+        val dictionary = DictionaryInstaller.open(context)
+        val llm = LlmCoordinator(context)
+        val id = importSample()
+        val controller = ReaderController(id, repository, dictionary, llm, scope, manyCandidateCore())
+        try {
+            controller.load()
+            val comio = controller.readerDocument!!.tokens.first { it.normalized == "comió" }
+            composeRule.setContent {
+                val density = LocalDensity.current
+                CompositionLocalProvider(
+                    LocalDensity provides Density(density.density, fontScale = 1.5f),
+                ) {
+                    ReaderScreen(controller, onBack = {}, onSettings = {})
+                }
+            }
+            composeRule.runOnIdle { controller.onTokenTap(comio, 1L, 500L) }
+            composeRule.waitUntil(5_000) { controller.lookup is LookupUi.Multiple }
+            composeRule.onNodeWithTag("bubble-more").performClick()
+            composeRule.waitUntil(5_000) {
+                composeRule.onAllNodesWithTag("full-card").fetchSemanticsNodes().isNotEmpty()
+            }
+            composeRule.onNodeWithTag("full-card-footer").assertIsDisplayed()
+            composeRule.onNodeWithTag("full-card-body")
+                .performScrollToNode(hasTestTag("full-card-candidate-14"))
+            composeRule.onNodeWithTag("full-card-candidate-14").assertIsDisplayed()
+            composeRule.onNodeWithTag("full-card-footer").assertIsDisplayed()
+            composeRule.onNodeWithContentDescription("Close card").performClick()
+            composeRule.waitUntil(5_000) {
+                composeRule.onAllNodesWithTag("full-card").fetchSemanticsNodes().isEmpty()
+            }
+            Unit
+        } finally {
+            controller.close()
+            llm.close()
+            dictionary.close()
+        }
+    }
+
+    @Test
+    fun staleBubbleSelectionFromReplacedSessionDoesNotRecord() = runBlocking {
+        val dictionary = DictionaryInstaller.open(context)
+        val llm = LlmCoordinator(context)
+        val id = importSample()
+        val controller = ReaderController(id, repository, dictionary, llm, scope)
+        try {
+            controller.load()
+            val document = controller.readerDocument!!
+            val vino = document.tokens.first { it.normalized == "vino" }
+            val comio = document.tokens.first { it.normalized == "comió" }
+            controller.onTokenTap(vino, 1L, 500L)
+            waitFor { controller.lookup is LookupUi.Multiple }
+            val oldCandidate = (controller.lookup as LookupUi.Multiple).entry.candidates.first()
+            controller.onTokenTap(comio, 2L, 500L)
+            waitFor { controller.lookup is LookupUi.Success }
+            controller.selectCandidate(oldCandidate)
+            delay(200)
+            assertTrue("stale selection must not write history", repository.history().isEmpty())
+            assertTrue(controller.highlights.isEmpty())
+        } finally {
+            controller.close()
+            llm.close()
+            dictionary.close()
+        }
+    }
+
+    @Test
+    fun offlineTranslateSentenceKeepsItsSeparateAction() = runBlocking {
+        val dictionary = DictionaryInstaller.open(context)
+        val offlineLlm = LlmCoordinator(context) { false }
+        offlineLlm.saveKey("sk-test-offline-only")
+        val id = importSample()
+        val controller = ReaderController(id, repository, dictionary, offlineLlm, scope)
+        try {
+            controller.load()
+            val comio = controller.readerDocument!!.tokens.first { it.normalized == "comió" }
+            controller.onTokenTap(comio, 1L, 500L)
+            waitFor { controller.lookup is LookupUi.Success }
+            controller.openCard()
+            controller.translateSentence()
+            assertTrue(controller.ai !is AiUi.Loading)
+            waitFor { controller.ai is AiUi.Error }
+            val error = controller.ai as AiUi.Error
+            assertEquals(AiAction.TRANSLATE, error.action)
+            assertTrue(error.message.contains("internet", ignoreCase = true))
+            assertEquals(0, repository.history().size)
+        } finally {
+            offlineLlm.deleteKey()
+            controller.close()
+            offlineLlm.close()
+            dictionary.close()
+        }
+    }
+
+    @Test
+    fun networkStatusPermissionFailureAndMissingServiceFailClosed() {
+        val denied = object : ContextWrapper(context) {
+            override fun getSystemService(name: String): Any? {
+                if (name == Context.CONNECTIVITY_SERVICE) throw SecurityException("denied")
+                return super.getSystemService(name)
+            }
+        }
+        val deniedSnapshot = NetworkStatus.snapshot(denied)
+        assertFalse(deniedSnapshot.hasValidatedInternet)
+        assertTrue(deniedSnapshot.unknown)
+        assertEquals("SecurityException", deniedSnapshot.error)
+
+        val missing = object : ContextWrapper(context) {
+            override fun getSystemService(name: String): Any? =
+                if (name == Context.CONNECTIVITY_SERVICE) null else super.getSystemService(name)
+        }
+        val missingSnapshot = NetworkStatus.snapshot(missing)
+        assertFalse(missingSnapshot.hasValidatedInternet)
+        assertTrue(missingSnapshot.unknown)
+        assertEquals("ConnectivityManager unavailable", missingSnapshot.error)
+    }
+
+    @Test
+    fun airplaneModeSnapshotIsOfflineWhenEmulatorIsInAirplaneMode() {
+        val airplane = Settings.Global.getInt(context.contentResolver, Settings.Global.AIRPLANE_MODE_ON, 0) == 1
+        Assume.assumeTrue("airplane mode is not enabled on this device", airplane)
+        val snapshot = NetworkStatus.snapshot(context)
+        assertFalse("airplane mode must not report validated internet: ${snapshot.forLog()}", snapshot.hasValidatedInternet)
+    }
+
+    @Test
     fun missingKeyReturnsExplicitConfigurationErrorAndKeepsItsAction() = runBlocking {
         val dictionary = DictionaryInstaller.open(context)
         val llm = LlmCoordinator(context)
@@ -605,10 +861,36 @@ class ReaderControllerTest {
             controller.acknowledgeDisplayed("anything", 0)
             delay(250)
             assertEquals(0, repository.history().size)
+            assertEquals(0, controller.highlights.size)
         } finally {
             controller.close()
             llm.close()
             dictionary.close()
+        }
+    }
+
+    private fun manyCandidateCore(): LanguageCore {
+        val meanings = (1..15).map { index ->
+            LexicalMeaning(
+                meaningId = "comer:$index",
+                form = "comió",
+                lemma = "comer",
+                pos = "VERB",
+                upos = "VERB",
+                translation = "meaning $index",
+                sourceId = "test",
+                sourceVersion = "1",
+                licenseId = "test-only",
+            )
+        }
+        return object : LanguageCore {
+            override val version = "test-many-candidates"
+            override suspend fun analyze(target: WordTarget): WordAnalysis =
+                if (target.normalizedForm == "comió") {
+                    WordAnalysis.Ambiguous(target, meanings)
+                } else {
+                    WordAnalysis.Missing(target, MissingReason.NO_FORM)
+                }
         }
     }
 

@@ -52,6 +52,7 @@ class LlmCoordinator(
 
     /** Pure preflight used by the card before it shows a loading state. */
     suspend fun preflightError(): LlmError? {
+        logNetworkSnapshot()
         if (networkAvailable()) return null
         return OfflinePolicy.failure(networkAvailable = false, hasKey = hasKey())
     }

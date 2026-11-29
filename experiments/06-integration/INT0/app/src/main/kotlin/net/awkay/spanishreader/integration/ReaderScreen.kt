@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
@@ -23,6 +24,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -509,18 +512,40 @@ private fun QuickPopover(
         border = androidx.compose.foundation.BorderStroke(1.dp, ReaderColors.outline),
     ) {
         Column(Modifier.padding(12.dp)) {
-            TranslationBody(
-                lookup = lookup,
-                viewport = viewport,
-                ancestor = popupScreenBounds,
-                coordinateOffset = popupOrigin,
-                onVisible = { sessionId, version ->
-                    controller.acknowledgeDisplayed(sessionId, version)
-                },
-            )
-            TextButton(onClick = onDetails, modifier = Modifier.align(Alignment.End)) {
-                Text("More", color = ReaderColors.burntOrange)
-                Icon(Icons.Default.ExpandMore, contentDescription = "Show full card", tint = ReaderColors.burntOrange)
+            Column(
+                modifier = Modifier
+                    .heightIn(max = 360.dp)
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                TranslationBody(
+                    lookup = lookup,
+                    viewport = viewport,
+                    ancestor = popupScreenBounds,
+                    coordinateOffset = popupOrigin,
+                    onVisible = { sessionId, version ->
+                        controller.acknowledgeDisplayed(sessionId, version)
+                    },
+                    onSelect = { candidate ->
+                        lookup.sessionIdentity()?.let { identity ->
+                            controller.acknowledgeDisplayed(identity.first, identity.second)
+                        }
+                        controller.selectCandidate(candidate)
+                    },
+                )
+            }
+            val multiple = lookup as? LookupUi.Multiple
+            val hiddenCount = multiple?.entry?.candidates?.size?.minus(3)?.coerceAtLeast(0) ?: 0
+            if (lookup !is LookupUi.Multiple || hiddenCount > 0) {
+                TextButton(
+                    onClick = onDetails,
+                    modifier = Modifier.align(Alignment.End).testTag("bubble-more"),
+                ) {
+                    Text(
+                        if (hiddenCount > 0) "More ($hiddenCount in full card)" else "More",
+                        color = ReaderColors.burntOrange,
+                    )
+                    Icon(Icons.Default.ExpandMore, contentDescription = "Show full card", tint = ReaderColors.burntOrange)
+                }
             }
         }
     }
@@ -533,6 +558,7 @@ private fun TranslationBody(
     ancestor: Rect,
     coordinateOffset: Offset,
     onVisible: (String, Int) -> Unit,
+    onSelect: (net.awkay.spanishreader.integration.core.dictionary.LocalDictionaryCandidate) -> Unit,
 ) {
     val identity = lookup.sessionIdentity()
     when (lookup) {
@@ -561,7 +587,7 @@ private fun TranslationBody(
         }
         is LookupUi.Multiple -> {
             Text("Several possible meanings", style = MaterialTheme.typography.bodyMedium)
-            lookup.entry.candidates.forEachIndexed { index, candidate ->
+            lookup.entry.candidates.take(3).forEachIndexed { index, candidate ->
                 val visibility = if (index == 0 && identity != null) {
                     candidateVisibilityModifier(viewport, ancestor, identity, coordinateOffset) {
                         onVisible(identity.first, identity.second)
@@ -569,11 +595,18 @@ private fun TranslationBody(
                 } else {
                     Modifier
                 }
-                Text(
-                    "${candidate.lemma} · ${candidate.upos}: ${candidate.gloss}",
-                    style = MaterialTheme.typography.labelMedium,
-                    modifier = Modifier.fillMaxWidth().then(visibility),
-                )
+                TextButton(
+                    onClick = { onSelect(candidate) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .then(visibility)
+                        .testTag("bubble-candidate-$index"),
+                ) {
+                    Text(
+                        "${candidate.lemma} · ${candidate.upos}: ${candidate.gloss}",
+                        style = MaterialTheme.typography.labelMedium,
+                    )
+                }
             }
         }
         is LookupUi.Missing -> Text("English translation not found.", style = MaterialTheme.typography.bodyMedium)
@@ -596,7 +629,7 @@ private fun FullCard(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
-                .fillMaxHeight(0.72f)
+                .fillMaxHeight(0.82f)
                 .padding(12.dp)
                 .navigationBarsPadding()
                 .pointerInput(Unit) { detectTapGestures { } }
@@ -615,33 +648,46 @@ private fun FullCard(
                     }
                 }
                 Text(selection.text, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.padding(vertical = 8.dp))
-                CardBody(controller, viewport, cardBounds)
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState())
+                        .testTag("full-card-body"),
+                ) {
+                    CardBody(controller, viewport, cardBounds)
+                }
                 Spacer(Modifier.height(12.dp))
-                when (val ai = controller.ai) {
-                    AiUi.Idle -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = { controller.clarify() }) { Text("Clarify with AI") }
-                        OutlinedButton(onClick = { controller.translateSentence() }) { Text("Translate sentence") }
-                    }
-                    AiUi.Loading -> Row(verticalAlignment = Alignment.CenterVertically) {
-                        CircularProgressIndicator(Modifier.width(16.dp).height(16.dp), strokeWidth = 2.dp)
-                        Spacer(Modifier.width(8.dp))
-                        Text("Talking to DeepSeek…")
-                    }
-                    is AiUi.Error -> {
-                        Text(ai.message, color = ReaderColors.error)
-                        TextButton(
-                            onClick = {
-                                if (ai.action == AiAction.CLARIFY) controller.clarify()
-                                else controller.translateSentence()
-                            },
-                        ) {
-                            Text(if (ai.action == AiAction.CLARIFY) "Retry clarify" else "Retry translation")
+                Column(Modifier.testTag("full-card-footer")) {
+                    when (val ai = controller.ai) {
+                        AiUi.Idle -> Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedButton(onClick = { controller.clarify() }) { Text("Clarify with AI") }
+                            OutlinedButton(onClick = { controller.translateSentence() }) { Text("Translate sentence") }
                         }
-                    }
-                    is AiUi.Success -> {
-                        Text(ai.clarification, style = MaterialTheme.typography.bodyLarge)
-                        if (ai.alternatives.isNotEmpty()) {
-                            Text("Alternatives: ${ai.alternatives.joinToString(" · ")}", style = MaterialTheme.typography.labelMedium)
+                        AiUi.Loading -> Row(verticalAlignment = Alignment.CenterVertically) {
+                            CircularProgressIndicator(Modifier.width(16.dp).height(16.dp), strokeWidth = 2.dp)
+                            Spacer(Modifier.width(8.dp))
+                            Text("Talking to DeepSeek…")
+                        }
+                        is AiUi.Error -> {
+                            Text(ai.message, color = ReaderColors.error)
+                            TextButton(
+                                onClick = {
+                                    if (ai.action == AiAction.CLARIFY) controller.clarify()
+                                    else controller.translateSentence()
+                                },
+                            ) {
+                                Text(if (ai.action == AiAction.CLARIFY) "Retry clarify" else "Retry translation")
+                            }
+                        }
+                        is AiUi.Success -> {
+                            Text(ai.clarification, style = MaterialTheme.typography.bodyLarge)
+                            if (ai.alternatives.isNotEmpty()) {
+                                Text(
+                                    "Alternatives: ${ai.alternatives.joinToString(" · ")}",
+                                    style = MaterialTheme.typography.labelMedium,
+                                )
+                            }
                         }
                     }
                 }
@@ -691,7 +737,7 @@ private fun CardBody(controller: ReaderController, viewport: Rect, ancestor: Rec
                 }
                 TextButton(
                     onClick = { controller.selectCandidate(candidate) },
-                    modifier = Modifier.fillMaxWidth().then(visibility),
+                    modifier = Modifier.fillMaxWidth().then(visibility).testTag("full-card-candidate-$index"),
                 ) {
                     Text("${candidate.lemma} · ${candidate.upos}: ${candidate.gloss}")
                 }

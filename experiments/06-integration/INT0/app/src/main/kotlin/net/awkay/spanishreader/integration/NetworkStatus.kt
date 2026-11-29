@@ -20,18 +20,23 @@ object NetworkStatus {
         val ethernet: Boolean,
         val vpn: Boolean,
         val unknown: Boolean,
+        val error: String? = null,
     ) {
         val hasValidatedInternet: Boolean
-            get() = available && validated
+            get() = available && validated && !unknown
 
         fun forLog(): String =
             "available=$available validated=$validated wifi=$wifi cellular=$cellular " +
-                "ethernet=$ethernet vpn=$vpn unknown=$unknown"
+                "ethernet=$ethernet vpn=$vpn unknown=$unknown " +
+                "error=${error ?: "none"}"
     }
 
     fun snapshot(context: Context): Snapshot = runCatching {
         val manager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
-            ?: return@runCatching Snapshot(true, true, false, false, false, false, unknown = true)
+            ?: return@runCatching Snapshot(
+                false, false, false, false, false, false, unknown = true,
+                error = "ConnectivityManager unavailable",
+            )
         val network = manager.activeNetwork
             ?: return@runCatching Snapshot(false, false, false, false, false, false, unknown = false)
         val capabilities = manager.getNetworkCapabilities(network)
@@ -45,10 +50,14 @@ object NetworkStatus {
             vpn = capabilities.hasTransport(NetworkCapabilities.TRANSPORT_VPN),
             unknown = false,
         )
-    }.getOrElse {
-        // Do not turn a platform/permission failure into a permanent offline
-        // blocker. The request can still fail with a clear connection message.
-        Snapshot(true, true, false, false, false, false, unknown = true)
+    }.getOrElse { error ->
+        // Fail closed: an unknown platform/permission state must not produce an
+        // HTTP attempt and a misleading Loading state. Keep a sanitized reason
+        // for diagnostics; do not include user text.
+        Snapshot(
+            false, false, false, false, false, false, unknown = true,
+            error = error::class.simpleName,
+        )
     }
 
     fun hasValidatedInternet(context: Context): Boolean = snapshot(context).hasValidatedInternet

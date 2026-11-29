@@ -103,6 +103,8 @@ class UserRepositoryTest {
         assertEquals("comió", repository.history().single().surfaceForm)
         assertEquals(LookupResolution.RESOLVED, repository.history().single().resolution)
         assertEquals(1, count("SELECT COUNT(*) FROM saved_words WHERE status='AUTO_TRACKED'"))
+        assertEquals(1, repository.highlights(id).size)
+        assertEquals(tokenStart, repository.highlights(id).single().tokenStartUtf16)
         dictionary.close()
     }
 
@@ -120,9 +122,101 @@ class UserRepositoryTest {
         )
         val eventId = repository.recordDisplayedLookup(ack)
         assertEquals(LookupResolution.AMBIGUOUS, repository.history().single().resolution)
+        assertEquals(1, repository.highlights(id).size)
+        assertEquals(0, count("SELECT COUNT(*) FROM saved_words"))
         repository.promoteCandidate(eventId, result.candidates.first().candidateKey)
         assertEquals(LookupResolution.RESOLVED, repository.history().single().resolution)
         assertEquals(1, count("SELECT COUNT(*) FROM saved_words"))
+        assertEquals(1, repository.highlights(id).size)
+        dictionary.close()
+    }
+
+    @Test
+    fun ambiguousCommittedLookupCreatesHighlightWithoutSavedWord() {
+        val id = importSample()
+        val dictionary = DictionaryInstaller.open(context)
+        val result = dictionary.lookup("vino")
+        assertEquals(2, result.candidates.size)
+        val block = repository.loadDocument(id)!!.second.first()
+        val start = block.text.indexOf("vino")
+        val ack = acknowledgement(
+            id, block.blockId, block.text, start, start + 4,
+            "vino", "vino", result,
+        )
+        repository.recordDisplayedLookup(ack)
+        assertEquals(LookupResolution.AMBIGUOUS, repository.history().single().resolution)
+        val highlight = repository.highlights(id).single()
+        assertEquals(block.blockId, highlight.blockId)
+        assertEquals(start, highlight.tokenStartUtf16)
+        assertEquals(start + 4, highlight.tokenEndUtf16)
+        assertEquals(0, count("SELECT COUNT(*) FROM saved_words"))
+        dictionary.close()
+    }
+
+    @Test
+    fun repeatedLookupOfSameOccurrenceHasOneHighlight() {
+        val id = importSample()
+        val dictionary = DictionaryInstaller.open(context)
+        val result = dictionary.lookup("vino")
+        val block = repository.loadDocument(id)!!.second.first()
+        val start = block.text.indexOf("vino")
+        val ack = acknowledgement(
+            id, block.blockId, block.text, start, start + 4,
+            "vino", "vino", result,
+        )
+        repository.recordDisplayedLookup(ack)
+        repository.recordDisplayedLookup(ack.copy(sessionId = "session-repeat", occurredAt = 3000))
+        assertEquals(2, repository.history().size)
+        assertEquals(1, repository.highlights(id).size)
+        dictionary.close()
+    }
+
+    @Test
+    fun highlightIsScopedToDocumentAndOccurrence() {
+        val text = "vino ayer. vino hoy."
+        val document = (TxtImporter.importText(text, "repeat.txt") as ImportResult.Success).document
+        val id = repository.importDocument(document, DocumentSourceKind.PASTE, now = 1000)
+        val dictionary = DictionaryInstaller.open(context)
+        val result = dictionary.lookup("vino")
+        val block = repository.loadDocument(id)!!.second.single()
+        val first = block.text.indexOf("vino")
+        val ack = acknowledgement(
+            id, block.blockId, block.text, first, first + 4,
+            "vino", "vino", result,
+        )
+        repository.recordDisplayedLookup(ack)
+        val highlight = repository.highlights(id).single()
+        assertEquals(first, highlight.tokenStartUtf16)
+        assertEquals(first + 4, highlight.tokenEndUtf16)
+        assertEquals(1, repository.highlights(id).size)
+
+        val otherId = repository.importDocument(
+            (TxtImporter.importText("El vino llegó.", "other.txt") as ImportResult.Success).document,
+            DocumentSourceKind.PASTE,
+            now = 2000,
+        )
+        assertEquals(0, repository.highlights(otherId).size)
+        dictionary.close()
+    }
+
+    @Test
+    fun ambiguousHighlightSurvivesRepositoryReopen() {
+        val id = importSample()
+        val dictionary = DictionaryInstaller.open(context)
+        val result = dictionary.lookup("vino")
+        val block = repository.loadDocument(id)!!.second.first()
+        val start = block.text.indexOf("vino")
+        val ack = acknowledgement(
+            id, block.blockId, block.text, start, start + 4,
+            "vino", "vino", result,
+        )
+        repository.recordDisplayedLookup(ack)
+        repository.close()
+        database = UserDatabase(context, DB)
+        repository = UserRepository(context, database)
+        val restored = repository.highlights(id).single()
+        assertEquals(start, restored.tokenStartUtf16)
+        assertEquals(LookupResolution.AMBIGUOUS, repository.history().single().resolution)
         dictionary.close()
     }
 
