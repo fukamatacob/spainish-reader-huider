@@ -527,25 +527,26 @@ private fun QuickPopover(
                     },
                     onSelect = { candidate ->
                         lookup.sessionIdentity()?.let { identity ->
-                            controller.acknowledgeDisplayed(identity.first, identity.second)
+                            controller.selectCandidate(
+                                identity.first,
+                                identity.second,
+                                candidate.candidateKey,
+                            )
                         }
-                        controller.selectCandidate(candidate)
                     },
                 )
             }
             val multiple = lookup as? LookupUi.Multiple
             val hiddenCount = multiple?.entry?.candidates?.size?.minus(3)?.coerceAtLeast(0) ?: 0
-            if (lookup !is LookupUi.Multiple || hiddenCount > 0) {
-                TextButton(
-                    onClick = onDetails,
-                    modifier = Modifier.align(Alignment.End).testTag("bubble-more"),
-                ) {
-                    Text(
-                        if (hiddenCount > 0) "More ($hiddenCount in full card)" else "More",
-                        color = ReaderColors.burntOrange,
-                    )
-                    Icon(Icons.Default.ExpandMore, contentDescription = "Show full card", tint = ReaderColors.burntOrange)
-                }
+            TextButton(
+                onClick = onDetails,
+                modifier = Modifier.align(Alignment.End).testTag("bubble-more"),
+            ) {
+                Text(
+                    if (hiddenCount > 0) "More ($hiddenCount in full card)" else "More",
+                    color = ReaderColors.burntOrange,
+                )
+                Icon(Icons.Default.ExpandMore, contentDescription = "Show full card", tint = ReaderColors.burntOrange)
             }
         }
     }
@@ -656,6 +657,11 @@ private fun FullCard(
                         .testTag("full-card-body"),
                 ) {
                     CardBody(controller, viewport, cardBounds)
+                    val ai = controller.ai
+                    if (ai is AiUi.Success) {
+                        Spacer(Modifier.height(12.dp))
+                        AiSuccessContent(ai)
+                    }
                 }
                 Spacer(Modifier.height(12.dp))
                 Column(Modifier.testTag("full-card-footer")) {
@@ -680,15 +686,7 @@ private fun FullCard(
                                 Text(if (ai.action == AiAction.CLARIFY) "Retry clarify" else "Retry translation")
                             }
                         }
-                        is AiUi.Success -> {
-                            Text(ai.clarification, style = MaterialTheme.typography.bodyLarge)
-                            if (ai.alternatives.isNotEmpty()) {
-                                Text(
-                                    "Alternatives: ${ai.alternatives.joinToString(" · ")}",
-                                    style = MaterialTheme.typography.labelMedium,
-                                )
-                            }
-                        }
+                        is AiUi.Success -> Unit
                     }
                     TextButton(
                         onClick = onClose,
@@ -699,6 +697,22 @@ private fun FullCard(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun AiSuccessContent(ai: AiUi.Success) {
+    Text(
+        ai.clarification,
+        style = MaterialTheme.typography.bodyLarge,
+        modifier = Modifier.testTag("full-card-ai-answer"),
+    )
+    if (ai.alternatives.isNotEmpty()) {
+        Text(
+            "Alternatives: ${ai.alternatives.joinToString(" · ")}",
+            style = MaterialTheme.typography.labelMedium,
+            modifier = Modifier.testTag("full-card-ai-alternatives"),
+        )
     }
 }
 
@@ -742,7 +756,11 @@ private fun CardBody(controller: ReaderController, viewport: Rect, ancestor: Rec
                     Modifier
                 }
                 TextButton(
-                    onClick = { controller.selectCandidate(candidate) },
+                    onClick = {
+                        identity?.let {
+                            controller.selectCandidate(it.first, it.second, candidate.candidateKey)
+                        }
+                    },
                     modifier = Modifier.fillMaxWidth().then(visibility).testTag("full-card-candidate-$index"),
                 ) {
                     Text("${candidate.lemma} · ${candidate.upos}: ${candidate.gloss}")

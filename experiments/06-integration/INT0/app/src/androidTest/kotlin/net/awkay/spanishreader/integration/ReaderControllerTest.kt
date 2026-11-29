@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.ContextWrapper
 import android.provider.Settings
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.MutableState
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -90,7 +91,11 @@ class ReaderControllerTest {
             controller.onTokenTap(vino, 1L, 500L)
             waitFor { controller.lookup is LookupUi.Multiple }
             val vinoLookup = controller.lookup as LookupUi.Multiple
-            controller.selectCandidate(vinoLookup.entry.candidates.first())
+            controller.selectCandidate(
+                vinoLookup.sessionId,
+                vinoLookup.displayVersion,
+                vinoLookup.entry.candidates.first().candidateKey,
+            )
             controller.acknowledgeDisplayed("wrong-session", vinoLookup.displayVersion)
             delay(250)
             assertEquals(0, repository.history().size)
@@ -100,7 +105,11 @@ class ReaderControllerTest {
             val vinoEvent = repository.history().single()
             assertEquals("vino", vinoEvent.surfaceForm)
 
-            controller.selectCandidate(vinoLookup.entry.candidates.first())
+            controller.selectCandidate(
+                vinoLookup.sessionId,
+                vinoLookup.displayVersion,
+                vinoLookup.entry.candidates.first().candidateKey,
+            )
             controller.onTokenTap(comio, 2L, 500L)
             waitFor { controller.lookup is LookupUi.Success }
             waitFor {
@@ -423,7 +432,11 @@ class ReaderControllerTest {
             assertEquals(comio.endUtf16, beforePromotion.tokenEndUtf16)
             // Promote the second candidate, not the displayed first, so the
             // stored event proves the actually selected meaning is recorded.
-            controller.selectCandidate(multiple.entry.candidates.last())
+            controller.selectCandidate(
+                multiple.sessionId,
+                multiple.displayVersion,
+                multiple.entry.candidates.last().candidateKey,
+            )
             waitFor {
                 repository.history().single().resolution == LookupResolution.RESOLVED
             }
@@ -595,6 +608,64 @@ class ReaderControllerTest {
     }
 
     @Test
+    fun oldOccurrenceCandidateCannotPromoteCurrentOccurrenceWithSameKey() = runBlocking {
+        val dictionary = DictionaryInstaller.open(context)
+        val llm = LlmCoordinator(context)
+        val text = "Bebimos vino tinto. El vino llegó."
+        val document = (TxtImporter.importText(text, "two-vinos.txt") as ImportResult.Success).document
+        val id = repository.importDocument(document, DocumentSourceKind.PASTE, now = 1000)
+        val controller = ReaderController(id, repository, dictionary, llm, scope)
+        try {
+            controller.load()
+            val vinos = controller.readerDocument!!.tokens.filter { it.normalized == "vino" }
+            assertEquals(2, vinos.size)
+
+            controller.onTokenTap(vinos[0], 1L, 500L)
+            waitFor { controller.lookup is LookupUi.Multiple }
+            val firstLookup = controller.lookup as LookupUi.Multiple
+            val sharedKey = firstLookup.entry.candidates.first().candidateKey
+
+            controller.onTokenTap(vinos[1], 2L, 500L)
+            waitFor { controller.lookup is LookupUi.Multiple }
+            val secondLookup = controller.lookup as LookupUi.Multiple
+            assertTrue(secondLookup.sessionId != firstLookup.sessionId)
+            assertEquals(sharedKey, secondLookup.entry.candidates.first().candidateKey)
+
+            controller.acknowledgeDisplayed(secondLookup.sessionId, secondLookup.displayVersion)
+            waitFor { repository.history().size == 1 }
+            assertEquals(LookupResolution.AMBIGUOUS, repository.history().single().resolution)
+
+            controller.selectCandidate(
+                firstLookup.sessionId,
+                firstLookup.displayVersion,
+                sharedKey,
+            )
+            delay(200)
+            assertEquals(1, repository.history().size)
+            assertEquals(LookupResolution.AMBIGUOUS, repository.history().single().resolution)
+            assertEquals(0, database.readableDatabase.rawQuery(
+                "SELECT COUNT(*) FROM lookup_events WHERE resolution_source='USER_SELECTED'",
+                null,
+            ).use { cursor -> if (cursor.moveToFirst()) cursor.getInt(0) else -1 })
+
+            controller.selectCandidate(
+                secondLookup.sessionId,
+                secondLookup.displayVersion,
+                sharedKey,
+            )
+            waitFor { repository.history().single().resolution == LookupResolution.RESOLVED }
+            assertEquals(1, database.readableDatabase.rawQuery(
+                "SELECT COUNT(*) FROM lookup_events WHERE resolution_source='USER_SELECTED'",
+                null,
+            ).use { cursor -> if (cursor.moveToFirst()) cursor.getInt(0) else -1 })
+        } finally {
+            controller.close()
+            llm.close()
+            dictionary.close()
+        }
+    }
+
+    @Test
     fun offlineClarifyDoesNotEnterLoadingOrCreateHistory() = runBlocking {
         val dictionary = DictionaryInstaller.open(context)
         val offlineLlm = LlmCoordinator(context) { false }
@@ -653,7 +724,7 @@ class ReaderControllerTest {
         val dictionary = DictionaryInstaller.open(context)
         val llm = LlmCoordinator(context)
         val id = importSample()
-        val core = manyCandidateCore()
+        val core = candidateCore()
         val controller = ReaderController(id, repository, dictionary, llm, scope, core)
         try {
             controller.load()
@@ -698,11 +769,86 @@ class ReaderControllerTest {
     }
 
     @Test
+    fun twoCandidateBubbleStillOffersFullCard() = runBlocking {
+        val dictionary = DictionaryInstaller.open(context)
+        val llm = LlmCoordinator(context)
+        val id = importSample()
+        val controller = ReaderController(id, repository, dictionary, llm, scope, candidateCore(2))
+        try {
+            controller.load()
+            val comio = controller.readerDocument!!.tokens.first { it.normalized == "comió" }
+            composeRule.setContent { ReaderScreen(controller, onBack = {}, onSettings = {}) }
+            composeRule.runOnIdle { controller.onTokenTap(comio, 1L, 500L) }
+            composeRule.waitUntil(5_000) { controller.lookup is LookupUi.Multiple }
+            composeRule.onNodeWithTag("bubble-candidate-0").assertExists()
+            composeRule.onNodeWithTag("bubble-candidate-1").assertExists()
+            composeRule.onNodeWithTag("bubble-candidate-2").assertDoesNotExist()
+            composeRule.onNodeWithTag("bubble-more").assertExists()
+            composeRule.onNodeWithTag("bubble-more").performClick()
+            composeRule.waitUntil(5_000) {
+                composeRule.onAllNodesWithTag("full-card").fetchSemanticsNodes().isNotEmpty()
+            }
+            composeRule.onNodeWithText("Word card").assertExists()
+            Unit
+        } finally {
+            controller.close()
+            llm.close()
+            dictionary.close()
+        }
+    }
+
+    @Test
+    fun longAiSuccessScrollsInBodyAndKeepsFooterAndCloseReachable() = runBlocking {
+        val dictionary = DictionaryInstaller.open(context)
+        val llm = LlmCoordinator(context)
+        val id = importSample()
+        val controller = ReaderController(id, repository, dictionary, llm, scope, candidateCore(2))
+        try {
+            controller.load()
+            val comio = controller.readerDocument!!.tokens.first { it.normalized == "comió" }
+            composeRule.setContent {
+                val density = LocalDensity.current
+                CompositionLocalProvider(
+                    LocalDensity provides Density(density.density, fontScale = 1.5f),
+                ) {
+                    ReaderScreen(controller, onBack = {}, onSettings = {})
+                }
+            }
+            composeRule.runOnIdle { controller.onTokenTap(comio, 1L, 500L) }
+            composeRule.waitUntil(5_000) { controller.lookup is LookupUi.Multiple }
+            composeRule.onNodeWithTag("bubble-more").performClick()
+            composeRule.waitUntil(5_000) {
+                composeRule.onAllNodesWithTag("full-card").fetchSemanticsNodes().isNotEmpty()
+            }
+            val longAnswer = "DeepSeek answer ".repeat(188)
+            composeRule.runOnIdle { setAi(controller, AiUi.Success(longAnswer, emptyList())) }
+            composeRule.waitForIdle()
+            composeRule.onNodeWithTag("full-card-ai-answer").assertExists()
+            composeRule.onNodeWithTag("full-card-body")
+                .performScrollToNode(hasTestTag("full-card-ai-answer"))
+            composeRule.onNodeWithTag("full-card-footer").assertIsDisplayed()
+            composeRule.onNodeWithText("Close").assertIsDisplayed()
+            val card = composeRule.onNodeWithTag("full-card").getUnclippedBoundsInRoot()
+            val root = composeRule.onNodeWithTag("reader-root").getUnclippedBoundsInRoot()
+            assertTrue("card must stay inside viewport", card.top >= root.top && card.bottom <= root.bottom)
+            composeRule.onNodeWithText("Close").performClick()
+            composeRule.waitUntil(5_000) {
+                composeRule.onAllNodesWithTag("full-card").fetchSemanticsNodes().isEmpty()
+            }
+            Unit
+        } finally {
+            controller.close()
+            llm.close()
+            dictionary.close()
+        }
+    }
+
+    @Test
     fun fullCardWithManyMeaningsScrollsToFooterAndCloses() = runBlocking {
         val dictionary = DictionaryInstaller.open(context)
         val llm = LlmCoordinator(context)
         val id = importSample()
-        val controller = ReaderController(id, repository, dictionary, llm, scope, manyCandidateCore())
+        val controller = ReaderController(id, repository, dictionary, llm, scope, candidateCore())
         try {
             controller.load()
             val comio = controller.readerDocument!!.tokens.first { it.normalized == "comió" }
@@ -751,13 +897,27 @@ class ReaderControllerTest {
             val comio = document.tokens.first { it.normalized == "comió" }
             controller.onTokenTap(vino, 1L, 500L)
             waitFor { controller.lookup is LookupUi.Multiple }
-            val oldCandidate = (controller.lookup as LookupUi.Multiple).entry.candidates.first()
+            val oldLookup = controller.lookup as LookupUi.Multiple
+            val oldCandidate = oldLookup.entry.candidates.first()
             controller.onTokenTap(comio, 2L, 500L)
             waitFor { controller.lookup is LookupUi.Success }
-            controller.selectCandidate(oldCandidate)
+            val current = controller.lookup as LookupUi.Success
+            controller.acknowledgeDisplayed(current.sessionId, current.displayVersion)
+            waitFor { repository.history().size == 1 }
+            controller.selectCandidate(
+                oldLookup.sessionId,
+                oldLookup.displayVersion,
+                oldCandidate.candidateKey,
+            )
             delay(200)
-            assertTrue("stale selection must not write history", repository.history().isEmpty())
-            assertTrue(controller.highlights.isEmpty())
+            assertEquals(1, repository.history().size)
+            assertEquals(
+                0,
+                database.readableDatabase.rawQuery(
+                    "SELECT COUNT(*) FROM lookup_events WHERE resolution_source='USER_SELECTED'",
+                    null,
+                ).use { cursor -> if (cursor.moveToFirst()) cursor.getInt(0) else -1 },
+            )
         } finally {
             controller.close()
             llm.close()
@@ -871,8 +1031,15 @@ class ReaderControllerTest {
         }
     }
 
-    private fun manyCandidateCore(): LanguageCore {
-        val meanings = (1..15).map { index ->
+    @Suppress("UNCHECKED_CAST")
+    private fun setAi(controller: ReaderController, value: AiUi) {
+        val field = ReaderController::class.java.getDeclaredField("ai\$delegate")
+        field.isAccessible = true
+        (field.get(controller) as MutableState<AiUi>).value = value
+    }
+
+    private fun candidateCore(count: Int = 15): LanguageCore {
+        val meanings = (1..count).map { index ->
             LexicalMeaning(
                 meaningId = "comer:$index",
                 form = "comió",

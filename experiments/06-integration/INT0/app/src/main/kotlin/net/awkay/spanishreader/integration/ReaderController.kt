@@ -294,12 +294,13 @@ class ReaderController(
         return true
     }
 
-    fun selectCandidate(candidate: LocalDictionaryCandidate) {
+    fun selectCandidate(sessionId: String, displayVersion: Int, candidateKey: String) {
         val session = activeSession ?: return
+        if (session.id != sessionId || session.displayVersion != displayVersion) return
         if (session.closed) return
         val ack = session.acknowledgement ?: return
         val candidateSnapshot = ack.candidates.firstOrNull {
-            it.candidate.candidateKey == candidate.candidateKey
+            it.candidate.candidateKey == candidateKey
         } ?: return
         // Selection is not a substitute for the first-ranked row visibility check.
         // The row layout callback must have admitted the frozen payload already.
