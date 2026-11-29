@@ -13,6 +13,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.Density
@@ -720,6 +721,7 @@ class ReaderControllerTest {
                 composeRule.onAllNodesWithTag("full-card").fetchSemanticsNodes().isNotEmpty()
             }
             composeRule.onNodeWithTag("full-card-footer").assertIsDisplayed()
+            composeRule.onNodeWithText("Close").assertIsDisplayed()
             composeRule.onNodeWithTag("full-card-body")
                 .performScrollToNode(hasTestTag("full-card-candidate-14"))
             composeRule.onNodeWithTag("full-card-candidate-14").assertIsDisplayed()

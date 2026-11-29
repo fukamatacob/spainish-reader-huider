@@ -690,6 +690,12 @@ private fun FullCard(
                             }
                         }
                     }
+                    TextButton(
+                        onClick = onClose,
+                        modifier = Modifier.align(Alignment.End),
+                    ) {
+                        Text("Close")
+                    }
                 }
             }
         }
