@@ -31,16 +31,11 @@ Source: [results/holdout2-audit.txt](results/holdout2-audit.txt) and
 
 ## Remaining ambiguous items
 
-- `H2-03` `banco` in “Nos sentamos en un banco del jardín.” — the narrow bench
-  rule requires `parque`/`senté`/`madera`; `jardín` is not covered.
-- `H2-04` `banco` in “Trabajo en un banco del centro.” — the bank rule requires
-  money/office cues; “trabajo en un banco” is not covered.
-- `H2-05` `llama` in “La llama de la vela se apagó.” — the flame rule requires
-  `fuego`/`llama del`/`alta`/`baja`; `vela`/`apagó` is not covered.
-
-These are conservative Ambiguous results, not wrong card meanings. They show the
-remaining generalisation limit of the small context-rule set. The rule was **not**
-extended after seeing them.
+Three items remain ambiguous. Their exact sentences and labels are withheld here
+because the historical holdout set is not published; the machine-readable TSV is
+ignored by Git. These were conservative Ambiguous results, not wrong card
+meanings. They show the remaining generalisation limit of the small
+context-rule set. The rule was **not** extended after seeing them.
 
 ## Old holdout (diagnostic only)
 

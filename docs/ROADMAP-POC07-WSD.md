@@ -141,5 +141,7 @@ measurement, in
 
 - No PoC execution in this documentation change.
 - No PoC 02 modification or new dictionary.
-- No paid live requests, external publication, push/merge or Codex R4.
+- No paid live requests, external publication of APK/pack/holdout, merge
+  to main or Codex R4. Source commit/push in the working branch follows the
+  public workflow.
 - No changes to the 0.3.0 APK or its current D-test.
