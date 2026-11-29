@@ -1,6 +1,6 @@
 # GitHub synchronization plan — private development remote
 
-**Status:** private bootstrap checkpoint pushed once. Guard v2 is under
+**Status:** private bootstrap checkpoint pushed once. Guard v2.1 is under
 independent review; **no further push is authorized**.
 
 The canonical development clone is `worktrees/private-dev`, created from the
@@ -22,11 +22,11 @@ approved remote root `6575ece`; it has no old project history.
 | Frozen APK SHA-256 | `d92f01b251c9761395b0a5faf24343095fe73e4876587cfb1e972b72a2f9871e` |
 | First source push | performed once and independently verified |
 | Old Git history | **not imported** |
-| Guard v2 | implemented locally, awaiting independent review; no push |
+| Guard v2.1 | implemented locally, awaiting independent review; no push |
 
 R3.1 source review is accepted. Snapshot R1 was accepted and pushed as the
-single private root. Its guard v1 had P1/P2 defects; Guard v2 replaces it
-locally and remains **BLOCKED pending review**.
+single private root. Its guard v1 had P1/P2 defects; Guard v2.1 replaces the
+local guard and remains **BLOCKED pending review**.
 
 ## 2. Owner authorization
 
@@ -62,21 +62,22 @@ The following must never enter the private repository:
 
 Explicit allowlist, not “everything not ignored”, is the only accepted model.
 
-## 4. Pre-push guard v2
+## 4. Pre-push guard v2.1
 
-`.gitignore` is necessary but insufficient: `git add -f` can bypass it. Guard v2
-uses an exact path/type policy and checks the Git objects that become newly
+`.gitignore` is necessary but insufficient: `git add -f` can bypass it. Guard
+v2.1 uses an exact path/type policy and checks the Git objects that become newly
 reachable, not only the final tree.
 
 Components:
 
-- `tools/guard_policy.json` — exact file allowlist plus allowed refs, tag
-  prefixes and remote URL; new paths require a reviewed policy update;
+- `tools/guard_policy.json` — exact file allowlist, refs, tags, HTTPS/SSH-only
+  remote, approved JAR blob pin, and root-only historical path;
 - `tools/guard.py` — `--push` checks all newly reachable commits from every
   pushed ref; `--rev` checks all reachable history for CI;
-- `.githooks/pre-push` — reads the installed trusted policy copy;
-- `tools/install_guard.sh` — installs the hook and copies the policy into
-  `.git/reader-huider-guard/` with a SHA-256 sidecar;
+- `.githooks/pre-push` — uses `git rev-parse --git-path` so linked worktrees
+  work, and requires the installed policy/guard SHA-256 sidecars;
+- `tools/install_guard.sh` — copies the policy and guard into the Git-path
+  directory, writes both SHA-256 sidecars, and installs the hook;
 - `.github/workflows/private-guard.yml` — independent Actions check for push and
   pull requests.
 
@@ -86,11 +87,14 @@ Install locally:
 sh tools/install_guard.sh
 ```
 
-The hook fails closed if the installed policy is missing or its hash changes.
-It rejects unknown paths, unknown types, forbidden extensions/names, dictionary
-and corpus data, APKs, results, screenshots, logs, secrets and non-commit tags.
-It checks every commit added by branch creation/update and every commit
-reachable from a new tag.
+The hook fails closed if either sidecar is missing or wrong, if the policy is
+unreadable/corrupt, or if the executable guard hash no longer matches the
+policy. It rejects unknown paths/types, forbidden extensions/names, dictionary
+and corpus data, APKs/results/logs/secrets, non-commit tags, `http://`,
+`git://`, `file://`, userinfo and non-approved hosts. The Gradle wrapper JAR is
+pinned to Git blob `1b33c55baabb587c669f562ae36f953de2481846`.
+`tools/verify_private_snapshot.py` is permitted only in approved root
+`6575ece`, never in a new commit.
 
 Limits:
 
@@ -99,6 +103,9 @@ Limits:
 - GitHub Actions without branch protection reports but does not block a push.
 - The workflow and policy live in the pushed tree; a compromised branch can
   change them. Independent review remains required.
+- The owner can modify policy and checksum and has local access to `.git`;
+  there is no cryptographic protection against that. The guard protects against
+  accidental or unapproved content, not against a malicious owner.
 
 ### GitHub Free server-side limits
 
@@ -111,7 +118,7 @@ private repositories on Pro/Team/Enterprise. Therefore:
 - required reviewers, code owners and required checks cannot be relied on on
   Free private repositories;
 - `review/bootstrap-*` and later `main` are not server-protected today;
-- Guard v2, independent review and the repository's deployment procedure are
+- Guard v2.1, independent review and the repository's deployment procedure are
   the current controls, with server protection deferred until an approved plan
   change or organization setup.
 
@@ -120,9 +127,9 @@ No GitHub Pro purchase is initiated by this task.
 ## 5. Review and push gate
 
 1. Freeze the canonical clone source checkpoint SHA.
-2. Run Guard v2 over the full history and run `tools/test_guard.py`.
-3. Produce a delta and manifest for independent review.
-4. Obtain independent **ACCEPTED** for Guard v2.
+2. Run Guard v2.1 over the full history and run `tools/test_guard.py`.
+3. Produce a bundle and checksum manifest for independent review.
+4. Obtain independent **ACCEPTED** for Guard v2.1.
 5. Only then push a checkpoint to a reviewed private `review/*` or `task/*`
    branch.
 6. Verify remote visibility, SHA, tree, ref list and absence of forbidden

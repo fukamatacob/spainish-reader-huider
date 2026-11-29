@@ -39,9 +39,10 @@ checkpoint-документами и выполненными тестами.
   Guard v2. Перенос старых данных, APK, словарей, пользовательских текстов и
   полной истории в приватный репозиторий запрещён.
 - Канонический development clone: `worktrees/private-dev`, создан от
-  approved remote root `6575ece`; старые коммиты не присоединены. Guard v2
-  (exact allowlist + проверка всех новых коммитов/refs) ожидает независимого
-  review; следующие push до ACCEPTED запрещены.
+  approved remote root `6575ece`; старые коммиты не присоединены. Guard v2.1
+  (exact allowlist, sidecar/guard integrity, HTTPS/SSH-only, linked-worktree
+  path, проверка всех новых коммитов/refs) ожидает независимого review;
+  следующие push до ACCEPTED запрещены.
 
 ## Очередь и фактические checkpoints
 
@@ -139,9 +140,9 @@ APK и English Pack не входят в Git. 0.3.1 — внутренний т�
 
 ## Следующие gates
 
-1. **Guard v2 review:** проверить exact policy, history/object checks,
-   negative tests, Actions check и canonical history; до ACCEPTED push не
-   выполнять.
+1. **Guard v2.1 review:** проверить exact policy, sidecar/guard integrity,
+   transport, worktree path, history/object checks, negative tests, Actions
+   check и canonical history; до ACCEPTED push не выполнять.
 2. **Canonical checkpoint push:** после ACCEPTED отправить проверенный
    `worktrees/private-dev` checkpoint в private `review/*` или `task/*`;
    проверить remote visibility, SHA, tree, refs и default branch.

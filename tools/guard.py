@@ -18,6 +18,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import urlsplit
 
 HEX_RE = re.compile(r"^[0-9a-f]{40,64}$")
 ZERO_RE = re.compile(r"^0{40,64}$")
@@ -155,24 +156,66 @@ def is_denied(path: str) -> str | None:
 
 
 def canonical_remote(url: str) -> str:
-    value = url.strip().rstrip("/")
-    if value.endswith(".git"):
-        value = value[:-4]
+    value = url.strip()
+    if not value:
+        raise GuardError("empty remote URL")
     if value.startswith("git@"):
-        value = value[4:].replace(":", "/", 1)
-    elif value.startswith("ssh://git@"):
-        value = value[len("ssh://git@") :]
-    elif value.startswith("https://") or value.startswith("http://"):
-        value = value.split("://", 1)[1]
-    return value
+        user_host, path = value.split(":", 1)
+        if user_host != "git@github.com" or not path or path.startswith("/"):
+            raise GuardError("unsupported Git-over-SSH remote")
+        path = path.lstrip("/")
+    elif value.startswith("ssh://"):
+        parsed = urlsplit(value)
+        if (
+            parsed.scheme != "ssh"
+            or parsed.username != "git"
+            or parsed.password is not None
+            or parsed.hostname != "github.com"
+            or parsed.port not in (None, 22)
+            or parsed.query
+            or parsed.fragment
+        ):
+            raise GuardError("unsupported SSH remote")
+        path = parsed.path.lstrip("/")
+    elif value.startswith("https://"):
+        parsed = urlsplit(value)
+        if (
+            parsed.scheme != "https"
+            or parsed.username is not None
+            or parsed.password is not None
+            or parsed.hostname != "github.com"
+            or parsed.port not in (None, 443)
+            or parsed.query
+            or parsed.fragment
+        ):
+            raise GuardError("unsupported HTTPS remote")
+        path = parsed.path.lstrip("/")
+    else:
+        raise GuardError("only HTTPS and Git-over-SSH remotes are allowed")
+    path = path.rstrip("/")
+    if path.endswith(".git"):
+        path = path[:-4]
+    if not path or ".." in path.split("/"):
+        raise GuardError("invalid remote path")
+    return "github.com/" + path
 
 
-def load_policy(path: Path) -> dict:
-    if not path.is_file():
-        raise GuardError(f"policy missing: {path}")
-    sidecar = path.with_suffix(path.suffix + ".sha256")
-    if sidecar.is_file():
-        expected = sidecar.read_text(encoding="utf-8").split()[0].lower()
+def load_policy(path: Path, require_sidecar: bool) -> dict:
+    if path.is_symlink() or not path.is_file():
+        raise GuardError(f"policy missing or not a regular file: {path}")
+    sidecar = Path(str(path) + ".sha256")
+    if sidecar.is_symlink():
+        raise GuardError("policy sidecar is a symlink")
+    if not sidecar.is_file():
+        if require_sidecar:
+            raise GuardError("installed policy SHA-256 sidecar is required")
+    else:
+        try:
+            expected = sidecar.read_text(encoding="utf-8").split()[0].lower()
+        except (OSError, IndexError) as error:
+            raise GuardError(f"cannot read policy sidecar: {error}") from error
+        if not re.fullmatch(r"[0-9a-f]{64}", expected):
+            raise GuardError("policy sidecar has an invalid hash")
         actual = hashlib.sha256(path.read_bytes()).hexdigest()
         if expected != actual:
             raise GuardError("installed policy hash mismatch")
@@ -190,13 +233,28 @@ def load_policy(path: Path) -> dict:
             raise GuardError(f"policy field {key} missing")
     if not isinstance(policy.get("allowed_remote_urls"), list):
         raise GuardError("policy field allowed_remote_urls missing")
+    guard_sha = policy.get("guard_sha256")
+    if not isinstance(guard_sha, str) or not re.fullmatch(r"[0-9a-f]{64}", guard_sha):
+        raise GuardError("policy guard_sha256 is missing or invalid")
     return policy
 
 
-def check_path(path: str, policy: dict) -> str:
+def verify_guard(policy: dict) -> None:
+    guard_path = Path(__file__).resolve()
+    if guard_path.is_symlink() or not guard_path.is_file():
+        raise GuardError("guard executable is missing")
+    actual = hashlib.sha256(guard_path.read_bytes()).hexdigest()
+    if actual != policy["guard_sha256"]:
+        raise GuardError("guard executable hash does not match policy")
+
+
+def check_path(path: str, policy: dict, commit: str) -> str:
     denied = is_denied(path)
     if denied:
         raise GuardError(f"{path}: {denied}")
+    root_only = policy.get("root_only_paths", {})
+    if path in root_only and commit != root_only[path]:
+        raise GuardError(f"{path}: historical path is allowed only in approved root commit")
     expected = policy["files"].get(path)
     if expected is None:
         raise GuardError(f"{path}: not in explicit allowlist")
@@ -254,7 +312,10 @@ def check_commit(commit: str, policy: dict, blob_cache: set[str]) -> int:
             raise GuardError(f"{path}: symlink or submodule is forbidden")
         if object_type != "blob":
             raise GuardError(f"{path}: non-blob tree entry is forbidden")
-        file_type = check_path(path, policy)
+        file_type = check_path(path, policy, commit)
+        pins = policy.get("blob_sha1_pins", {})
+        if path in pins and object_sha != pins[path]:
+            raise GuardError(f"{path}: Git blob SHA-1 does not match approved pin")
         check_blob(object_sha, path, file_type, policy, blob_cache)
         checked += 1
     message = git_text("show", "-s", "--format=%B", commit)
@@ -345,7 +406,8 @@ def main() -> int:
     args = parser.parse_args()
 
     try:
-        policy = load_policy(Path(args.policy))
+        policy = load_policy(Path(args.policy), require_sidecar=args.push)
+        verify_guard(policy)
         if args.push:
             if not args.remote_url:
                 raise GuardError("push mode requires --remote-url")

@@ -202,5 +202,12 @@
     "tools/install_guard.sh": "shell",
     "tools/test_guard.py": "python",
     "tools/verify_private_snapshot.py": "python"
+  },
+  "guard_sha256": "b54ab78ee14af6aa14e1fa91bb0a62ba67f31e71336aad9aacae5fba2e6848cf",
+  "root_only_paths": {
+    "tools/verify_private_snapshot.py": "6575ece21a541efad3d35e6561246473910a3d43"
+  },
+  "blob_sha1_pins": {
+    "experiments/06-integration/INT0/gradle/wrapper/gradle-wrapper.jar": "1b33c55baabb587c669f562ae36f953de2481846"
   }
 }
