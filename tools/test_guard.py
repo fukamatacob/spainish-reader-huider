@@ -172,6 +172,15 @@ class GuardTest(unittest.TestCase):
     def test_no_refs_fails_closed(self) -> None:
         self.assert_rejected([])
 
+    def test_public_remote_url_rejected(self) -> None:
+        head = self.commit("safe", {"README.md": "safe\n"})
+        local, remote = self.branch_ref()
+        result = self.push(
+            [(local, head, remote, ZERO)],
+            remote_url="https://github.com/fukamatacob/spainish-reader-huider.git",
+        )
+        self.assertEqual(1, result.returncode, result.stdout + result.stderr)
+
     def test_secret_like_content(self) -> None:
         head = self.commit("secret", {"README.md": "sk-" + "a" * 24 + "\n"})
         local, remote = self.branch_ref()
