@@ -1,8 +1,13 @@
 # INT1 0.3.2 — scope and gates (documentation only)
 
-**Status:** planning only. **0.3.2 is not started and must not be built before
-the physical D-test of 0.3.1 is reported.**
+**Status:** planning only. **0.3.2 is not started.**
 **Date:** 2026-11-29
+
+> **30.11.2026:** a separate UX test build `0.3.1-ux1-int1` (`4772bb5`,
+> versionCode 5) exists for the accepted UX R1 fixes. It is not 0.3.2 and is
+> **not accepted**; independent APK review is blocked by the missing binary.
+> The old `0.3.1-int1` APK below remains the historical device-test artifact.
+
 **0.3.1 APK:** code checkpoint `62ffc75`, SHA-256
 `d92f01b251c9761395b0a5faf24343095fe73e4876587cfb1e972b72a2f9871e`
 **Patch candidates accepted for integration conditionally:**
@@ -222,4 +227,6 @@ the 0.3.2 build gate.
 - No WSD validation or new word-specific heuristics.
 - No Resolved correction or History v1 rewrite in 0.3.2.
 - No index optimization without physical measurements.
-- No push/merge/rebase/reset, publication, paid live requests or PoC 07 work.
+- No merge/rebase/reset, publication of data/APK, paid live requests or PoC 07
+  work in this planning step. Source commits/pushes follow the current public
+  workflow in `docs/DEVELOPMENT_WORKFLOW.md`.

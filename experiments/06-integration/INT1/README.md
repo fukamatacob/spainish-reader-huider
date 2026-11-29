@@ -1,12 +1,21 @@
 # INT1 — offline Spanish → English Language Core
 
-**Status:** 0.3.1 internal build ready; physical S25 Plus D-test **AUTHORIZED,
-PENDING**. INT1 remains **DEVICE TESTED — PARTIAL** and is **not** Engineering
-Validation Complete. No push/merge. PoC 02 variant A was not modified.
+**Status:** historical record for the old 0.3.1 APK built from `62ffc75`.
+Physical S25 Plus D-test for that APK remains unperformed. INT1 remains
+**DEVICE TESTED — PARTIAL** and is **not** Engineering Validation Complete.
+The frozen APK was not pushed; the current public workflow is defined in
+[docs/DEVELOPMENT_WORKFLOW.md](../../../docs/DEVELOPMENT_WORKFLOW.md). PoC 02
+variant A was not modified.
 **Direction:** Spanish → English per [SPEC v0.22](../../../SPEC.md). The
 Russian-primary experiment is archived and is not a current requirement.
 
-## Current checkpoint
+> **Current UX test build is separate.** `0.3.1-ux1-int1` (`4772bb5`,
+> versionCode 5) is an internal test APK and is **not accepted**. Independent
+> APK review is **BLOCKED** because the binary was not supplied; the physical
+> S25 Plus D-test was not performed. See `docs/PROJECT_STATE.md`. The old
+> `0.3.1-int1` APK below is also not accepted.
+
+## Historical checkpoint (old 0.3.1 APK)
 
 | Field | Value |
 |---|---|
@@ -20,9 +29,10 @@ Russian-primary experiment is archived and is not a current requirement.
 | versionCode / versionName | `4` / `0.3.1-int1` |
 | Size | 26,215,690 bytes |
 
-The APK corresponds to code `62ffc75`; later changes are documentation only.
-0.3.0 is `DEVICE TESTED — PARTIAL` on S25 Plus; 0.3.1 has not completed its
-physical D-test.
+This old APK corresponds to code `62ffc75`. Later UX code and the separate
+`0.3.1-ux1-int1` test build are not part of this old APK. 0.3.0 is
+`DEVICE TESTED — PARTIAL` on S25 Plus; the old 0.3.1 has not completed its
+physical D-test and was not accepted.
 
 ## What is implemented
 

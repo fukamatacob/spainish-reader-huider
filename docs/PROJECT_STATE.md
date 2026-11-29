@@ -1,166 +1,154 @@
 # Текущее состояние Spanish Reader
 
-Обновлено: 29 ноября 2026 г. (PRIVATE-GITHUB-BOOTSTRAP R1).
-Предыдущая запись от 27 ноября сохранена в Git-истории; это не переписывание
-исторических результатов, а синхронизация индекса с фактическим кодом,
-checkpoint-документами и выполненными тестами.
+Обновлено: 30 ноября 2026 г. (PUBLIC-REPO-SYNC-01).
+
+Предыдущие записи сохранены в Git-истории. Это индекс фактического состояния, а
+не переписывание исторических результатов и не product acceptance.
 
 ## Кратко
 
-- Продуктовое направление: **Spanish → English**, SPEC v0.22. Русский
-  эксперимент INT1 остаётся архивом и не является текущим требованием.
-- Активная работа: **INT1**, worktree
-  `worktrees/int1-language-core`, ветка `task/int1-language-core`.
-- Замороженный APK 0.3.1 собран с checkpoint `62ffc75`; APK не
-  пересобирался. Последний проверенный source checkpoint production/harness:
-  `2448da9` (LINGUISTIC-HARNESS R3.1 **ACCEPTED** по source review). Snapshot
-  R1 documentation/infra changes идут отдельно; их точный SHA фиксируется в
-  `SNAPSHOT-MANIFEST.json` приватного bootstrap.
-- R3.1 source review принят; independent benchmark по-прежнему **BLOCKED**:
-  нет verified/reviewed gold, mapping и blind holdout.
-- Внутренний APK: `reader-huider-en-0.3.1-int1-dprep.apk`, versionCode `4`,
-  versionName `0.3.1-int1`, SHA-256
-  `d92f01b251c9761395b0a5faf24343095fe73e4876587cfb1e972b72a2f9871e`.
-- 0.3.0 физически проверена на S25 Plus частично (`DEVICE TESTED — PARTIAL`).
-  0.3.1 разрешена к физическому D-test, но результат ещё не получен; статус
-  **pending**. INT1 **не завершён**. Scope 0.3.2 согласован, сборка 0.3.2
-  **не начиналась**.
-- APK-era тесты в прогоне 29.11: **95 JVM + 54 Android = 149/149 PASS**.
-  R3.1 harness/core прогон 29.11: **100/100 PASS** (0 failed, 0 skipped).
-  Это технические результаты тестов, не подтверждение продуктовых требований.
-- PoC 07 (WSD) одобрен только как documentation roadmap и **не начат**.
-- English Pack — внутренний ресурс с неразрешёнными лицензиями/provenance;
-  распространение APK/пакета заблокировано отдельно.
-- Приватный GitHub-репозиторий `fukamatacob/spainish-reader-huider-dev`
-  создан 29.11.2026, visibility **PRIVATE**. Первый checkpoint
-  `6575ece` (tree `bbe60a1`) отправлен в `review/bootstrap-43a24c0` и
-  независимо проверен; GitHub сделал эту ветку default, `main` не создана.
-  Публичный репозиторий не изменялся. Следующие push запрещены до ACCEPTED
-  Guard v2. Перенос старых данных, APK, словарей, пользовательских текстов и
-  полной истории в приватный репозиторий запрещён.
-- Канонический development clone: `worktrees/private-dev`, создан от
-  approved remote root `6575ece`; старые коммиты не присоединены. Guard v2.1
-  (exact allowlist, sidecar/guard integrity, HTTPS/SSH-only, linked-worktree
-  path, проверка всех новых коммитов/refs) ожидает независимого review;
-  следующие push до ACCEPTED запрещены.
+- Направление: **Spanish → English**, SPEC v0.22. Русский эксперимент INT1
+  остаётся архивом, не текущим требованием.
+- Канонический публичный репозиторий:
+  `https://github.com/fukamatacob/spainish-reader-huider`.
+- Публичный `main` на момент миграции: `7bc85d2a94e4fff2b53b1439523ade6391170071`
+  (старая, несвязанная история; не изменялась).
+- Новая рабочая ветка публичного репозитория:
+  `work/public-repo-sync-01`. Точный head фиксируется в отчёте задачи и в
+  remote после push.
+- Приватный `fukamatacob/spainish-reader-huider-dev` сохранён как исторический;
+  PRIVATE-GUARD и checkpoint-синхронизация больше не развиваются.
+- 0.3.2 **не начата**. Никакая тестовая APK не объявляется принятой.
 
-## Очередь и фактические checkpoints
+## Текущий исходный checkpoint
 
-| ID | Фактическое состояние | Доказательство |
+| Поле | Значение |
+|---|---|
+| Source HEAD | `4772bb5204bc44c4683f6ee1ad5e17e1ee5cca58` |
+| Source tree | `62b30d20837655baeefffcc29c885bdd1e131462` |
+| Parent | `f73220a1f541e1f433d7b6e5ec0d93389114cc77` |
+| Branch | `build/ux-031-ux1` |
+| Worktree | `ReaderHuider/worktrees/ux-device-build-01` |
+| Public working branch | `work/public-repo-sync-01` |
+
+`4772bb5` — build metadata commit для тестовой APK `0.3.1-ux1-int1`
+(`versionCode 5`). Source/build metadata приняты; независимая приёмка APK
+**BLOCKED**, потому что бинарник не был передан reviewer. Физический D-test
+владельца не выполнялся.
+
+## Статусы
+
+| Область | Фактический статус | Evidence / ограничение |
 |---|---|---|
-| PoC 01 | Локальный checkpoint донора, не опубликован и не является общим принятым результатом | ветка `poc/01-donor-build`, `cac94de` |
-| PoC 02 | Локальный checkpoint словаря; variant A используется read-only, данные не в Git | ветка `poc/02-dictionary`, `7696d52`; `experiments/02-dictionary/` |
-| PoC 03 | Локальный эксперимент contextual NLP; в INT1 не интегрирован | ветка `poc/03-contextual-nlp`, `52aeaa8` |
-| PoC 04 | Локальный Reader/geometry harness; не слит с INT1 | ветка `poc/04-reader`, `56f2b17` |
-| PoC 05 | Интеграции A–E; локальный checkpoint вошёл в INT0/INT1 | ветка `poc/05-integrations`, `00d11dc` |
-| INT0 | Вертикальный срез V3; `DEVICE TESTED — PARTIAL`; независимый R4 был BLOCKED по квоте | ветка `task/integration-00-vertical-slice`, `dcf9ec8`; `INT0/CHECKPOINT-B-D.md` |
-| INT1 | 0.3.1 собран; P1/P2 исправлены; физический D-test pending; R3.1 harness source review ACCEPTED, product/APK review отсутствует | APK checkpoint `62ffc75`; R3.1 source `2448da9`; `INT1/D-TEST-0.3.1.md` |
-| PoC 07 | Documentation roadmap approved; **not started** | `docs/ROADMAP-POC07-WSD.md` |
+| UX-D 0.3.1 R1 | Source review **ACCEPTED** | `f73220a`, tree `a4fe049`; 164 checks в R1 |
+| UX-DEVICE-BUILD-01 | Source/build metadata **ACCEPTED** | `4772bb5`; APK `0.3.1-ux1-int1` |
+| Тестовая APK `0.3.1-ux1-int1` | **NOT ACCEPTED** | Independent APK review **BLOCKED**: binary not supplied; physical D-test not run |
+| Старая APK 0.3.1 | **NOT ACCEPTED** | `d92f01b2...f9871e`, versionCode 4; физический D-test pending/not performed |
+| INT1 | **DEVICE TESTED — PARTIAL** | Old 0.3.1 D-test не завершён; product/APK review отсутствует |
+| 0.3.2 | **NOT STARTED** | Scope-документ существует; реализация не начиналась |
+| PoC 07 (WSD) | **DOCUMENTED ONLY** | Roadmap; отдельное назначение, не начат |
+| Public repo migration | **READY FOR INDEPENDENT REVIEW** | PUBLIC-REPO-SYNC-01; main не изменён |
 
-Локальные PoC-ветки не опубликованы. Текущий INT1 HEAD содержит `poc/05` и
-`integration-00`, но не последние коммиты `poc/01`–`poc/04`; это отдельные
-эксперименты, а не потерянная работа.
+## Последний технический прогон
 
-## Что фактически реализовано
+На `4772bb5`, emulator `reader-poc01-s25` / Android 16, airplane mode:
+
+```text
+JVM:      core 86, app 19, llm 3, secure 29       = 137
+Android:  core 21, app 39, secure 11              = 71
+Итого:    208 tests, 0 failed, 0 skipped
+```
+
+`app` включает `ReaderControllerTest` 26, `RealPackReaderPathTest` 4,
+`IntegrationFlowTest` 7, `ImportValidationTest` 2. Это технический результат,
+не product acceptance. После docs-only миграции тесты не перезапускались.
+
+## Что реализовано
 
 Модули: `:core`, `:app`, `:llm`, `:secure`.
 
 - `:core` — Language Core, TSV English Pack, expressions, source-backed
   form→lemma/POS index, `WordAnalysis(Resolved | Ambiguous | Missing | Error)`,
-  rule-based `ContextualSenseSelector`, User DB v1, Reader domain;
-- `:app` — Compose Reader, popover/Word Card, History, learning highlight,
-  reading progress, offline preflight для explicit DeepSeek;
-- `:llm` — DeepSeek client и mock contract;
+  rule-based contextual selector, User DB v1, Reader domain.
+- `:app` — Compose Reader, quick popover/Word Card, History, learning highlight,
+  reading progress, offline preflight для explicit DeepSeek.
+- `:llm` — DeepSeek client и mock contract.
 - `:secure` — Android Keystore и secure LLM session.
 
-Фактическая архитектура и границы описаны в
-[docs/ARCHITECTURE.md](ARCHITECTURE.md). Исторические русские
-`INT1/ARCHITECTURE.md` и `INT1/ACCEPTANCE.md` не являются действующим English
-contract.
+UX R1 исправления: AMBIGUOUS highlight, выбор кандидата в bubble, session-bound
+selection, доступ к FullCard через `More`, прокручиваемый длинный AI-ответ,
+offline preflight без Loading/HTTP.
 
-## APK и происхождение
+Архитектура: [docs/ARCHITECTURE.md](ARCHITECTURE.md). Старые документы
+`experiments/06-integration/INT1/ARCHITECTURE.md` и `ACCEPTANCE.md` —
+исторические, не действующий English contract.
 
-| Поле | Значение |
-|---|---|
-| Path | `ReaderHuider/artifacts/INT1/reader-huider-en-0.3.1-int1-dprep.apk` |
-| SHA-256 | `d92f01b251c9761395b0a5faf24343095fe73e4876587cfb1e972b72a2f9871e` |
-| versionCode / versionName | `4` / `0.3.1-int1` |
-| Size | 26,215,690 bytes |
-| Build | `:app:assembleDebug`, debug signer |
-| Code checkpoint | `62ffc75` |
-| Source after build | only documentation (`458306c` and later POST-AUDIT edits) |
+## APK и данные
 
-APK и English Pack не входят в Git. 0.3.1 — внутренний тестовый билд, не
-распространяемый артефакт.
+| Поле | Старая 0.3.1 | UX test build |
+|---|---|---|
+| Path (local, not in Git) | `ReaderHuider/artifacts/INT1/reader-huider-en-0.3.1-int1-dprep.apk` | `ReaderHuider/artifacts/UX-DEVICE-BUILD-01/reader-huider-en-0.3.1-ux1-int1-dprep.apk` |
+| SHA-256 | `d92f01b251c9761395b0a5faf24343095fe73e4876587cfb1e972b72a2f9871e` | `36ffeb99e39314d2851fe7fd453d386cf09948c586e0071e41479b5bb5c19847` |
+| versionCode / versionName | `4` / `0.3.1-int1` | `5` / `0.3.1-ux1-int1` |
+| Status | not accepted; D-test pending | not accepted; independent APK review blocked |
 
-## Тесты и доказательства
+APK, English Pack, expressions, form index, dictionary DB, пользовательские
+тексты, screenshots, logs и test XML не входят в Git. English Pack — внутренний
+ресурс с неразрешёнными лицензиями/provenance; распространение запрещено до
+отдельного решения.
 
-Фактический прогон 29.11.2026 на AVD `reader-poc01-s25`, Android 16:
+## GitHub и публикация
 
-| Модуль | JVM | Android |
-|---|---:|---:|
-| `:core` | 47 | 17 |
-| `:app` | 16 | 26 |
-| `:llm` | 3 | — |
-| `:secure` | 29 | 11 |
-| **Итого** | **95** | **54** |
-
-Все 149 прошли. Детали и ограничения:
-[INT1/TEST-EVIDENCE-0.3.1.md](../experiments/06-integration/INT1/TEST-EVIDENCE-0.3.1.md).
-
-Важно: 149/149 не означает готовность продукта. Часть English Pack evaluation
-тестов только печатает Correct/Wrong/Ambiguous/Missing без assertions; без
-внешних данных core даёт 13 skipped + 34 executed, причём один executed-тест
-делает ранний `return`. Итого 14 core-тестов не проверяют реальные внешние
-данные. Ordinary-text
-0.3.1: `635 Resolved / 257 Ambiguous / 3 Missing`, при этом 635 Resolved — не
-доказательство правильности 635 переводов.
+- `main` публичного репозитория не перезаписывался и не force-push-ился.
+- Новая рабочая ветка публикуется отдельно от `main`; default branch не
+  меняется.
+- Публичный `main` и новая история **несвязаны**. Автоматический merge
+  запрещён; смена default branch/слияние — решение владельца.
+- Приватный репозиторий сохранён; он не является основным рабочим remote.
+- Старые guard/snapshot-механизмы удалены из актуального tip; в истории Git
+  они остаются как исторические артефакты. Новые guard-механизмы не создаются.
+- В публичную ветку не входят APK, внешние словари/пакеты, blind holdout/gold,
+  персональные тексты, секреты и старые PoC-ветки, не входящие в проверенную
+  историю.
 
 ## Известные ограничения
 
 - Нет независимого human-reviewed лингвистического корпуса и blinded holdout;
-  English labels — agent drafts. 257/895 (~29%) Ambiguous остаются ограничением
-  для утверждений о качестве.
-- English C targets не были независимо pre-registered; их нельзя выдавать за
-  заранее утверждённый acceptance contract.
-- Лицензии/provenance English Pack не разрешены; APK/данные нельзя
-  распространять до отдельного решения.
+  English labels — agent drafts. Blind holdout/gold находятся вне доступа
+  OpenCode.
+- 257/895 (~29%) Ambiguous и 635 Resolved — outcome counts, не доказательство
+  правильности переводов.
+- English C targets не были независимо pre-registered.
+- Лицензии/provenance English Pack не разрешены; APK/данные не распространять.
 - INT1 product/APK не имеет независимого code review; принят только R3.1
-  source review harness/scorer. INT0 R4 остался BLOCKED.
-- R3.1 independent benchmark BLOCKED: нет verified/reviewed gold, source-anchor
-  mapping и blind holdout.
-- 0.3.1 физически не проверена; live DeepSeek, API 26 и реальные измерения на
-  S25 Plus не подтверждены.
-- Приватный GitHub создан, но первый source push ещё не выполнен; default
-  branch и защита `main` не считаются настроенными до фактического создания
-  ветки.
-- `docs/PROJECT_STATE.md` и `docs/TECHNICAL_DECISIONS.md` до POST-AUDIT-01 были
-  устаревшими; эта запись исправляет состояние, но не заменяет независимую
-  проверку.
+  source review harness/scorer и UX R1 source review.
+- Старая 0.3.1 физически не проверена; live DeepSeek, API 26 и реальные
+  измерения на S25 Plus не подтверждены.
+- Тестовая APK `0.3.1-ux1-int1` не передана независимому reviewer; binary
+  acceptance отсутствует.
+- Публичный `main` содержит старую историю; решение о default branch, merge или
+  замене main ещё не принято.
 
 ## Следующие gates
 
-1. **Guard v2.1 review:** проверить exact policy, sidecar/guard integrity,
-   transport, worktree path, history/object checks, negative tests, Actions
-   check и canonical history; до ACCEPTED push не выполнять.
-2. **Canonical checkpoint push:** после ACCEPTED отправить проверенный
-   `worktrees/private-dev` checkpoint в private `review/*` или `task/*`;
-   проверить remote visibility, SHA, tree, refs и default branch.
-3. **Device acceptance 0.3.1:** физический D-test без технических регрессий
-   (History, highlight, формы, offline, Reader/position, обновление).
-4. **Engineering Validation Complete:** Device acceptance + независимое code
-   review без блокирующих замечаний + документы и проверяемые evidence
-   приведены в соответствие с кодом.
+1. **Independent public sync review:** проверить содержимое, историю, absence
+   APK/словарей/holdout/секретов и неизменность public main.
+2. **APK binary review:** передать бинарник согласованным каналом; до этого
+   APK acceptance **BLOCKED**.
+3. **Physical D-test:** владелец отдельно проверяет согласованные UX-сценарии
+   на S25 Plus; device acceptance не заявляется.
+4. **Public main / default branch:** владелец выбирает merge/replace/default
+   branch; force-push в main запрещён.
 5. **Distribution:** отдельное решение по лицензиям/provenance English Pack.
-6. **Language quality:** независимый лингвистический корпус и человеческая
-   разметка; до этого — только provisional/PoC 07.
-7. **PoC 07:** отдельное назначение; не начинать в рамках INT1.
+6. **Language quality:** независимый корпус, human review и blind holdout вне
+   доступа OpenCode.
+7. **PoC 07:** только после отдельного назначения; не начинать в рамках INT1.
 
 ## Обновление записи
 
-При handoff/review записывать дату, задачу, harness/модель, worktree, ветку,
-проверенный SHA, dirty/clean, артефакты, ссылки на evidence, блокеры и
-следующее действие. Не копировать секреты, личные тексты, содержимое чатов и
-большие данные. Состояние `main`, локальных веток и remote различать. При
-противоречии факты кода/тестов и утверждённая SPEC выше исторического отчёта;
-расхождение фиксировать, а не исправлять молча.
+При handoff/review записывай дату, задачу, harness/модель, worktree, ветку,
+проверенный SHA, dirty/clean, артефакты, ссылки на evidence, блокеры и следующее
+действие. Не копируй секреты, личные тексты, содержимое чатов и большие данные.
+Состояние `main`, локальных веток и remote различай. При противоречии факты
+кода/тестов и утверждённая SPEC выше исторического отчёта; расхождение
+фиксируй, а не исправляй молча.

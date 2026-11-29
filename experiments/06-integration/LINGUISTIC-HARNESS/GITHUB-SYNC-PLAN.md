@@ -1,168 +1,96 @@
-# GitHub synchronization plan — private development remote
+# GitHub workflow — public repository
 
-**Status:** private bootstrap checkpoint pushed once. Guard v2.1 is under
-independent review; **no further push is authorized**.
+**Status:** canonical public workflow. This document supersedes the old private
+snapshot/Guard plan.
 
-The canonical development clone is `worktrees/private-dev`, created from the
-approved remote root `6575ece`; it has no old project history.
-
-## 1. Actual state
+## 1. Canonical repository
 
 | Item | Value |
 |---|---|
-| Public repository | `https://github.com/fukamatacob/spainish-reader-huider` — unchanged |
-| Private development repository | `https://github.com/fukamatacob/spainish-reader-huider-dev` |
-| Private visibility | `private=true`, verified via GitHub API |
-| Private repository contents | one branch, one commit, 176 files |
-| Default branch | `review/bootstrap-43a24c0` (set by GitHub on first push; `main` does not exist) |
-| First private checkpoint | `6575ece21a541efad3d35e6561246473910a3d43` / tree `bbe60a1437914d9375d5a07c1d73f97e28fbe917` |
-| Last reviewed code checkpoint | `2448da9482eb4806258e1375c0d98c0eee046120` (R3.1 source review ACCEPTED) |
-| R1 source checkpoint | documentation/infra commits after `2448da9`; exact SHA is recorded in `SNAPSHOT-MANIFEST.json` to avoid a self-referential commit |
-| Frozen APK 0.3.1 build checkpoint | `62ffc75` |
-| Frozen APK SHA-256 | `d92f01b251c9761395b0a5faf24343095fe73e4876587cfb1e972b72a2f9871e` |
-| First source push | performed once and independently verified |
-| Old Git history | **not imported** |
-| Guard v2.1 | implemented locally, awaiting independent review; no push |
+| Public repository | `https://github.com/fukamatacob/spainish-reader-huider` |
+| Public `main` at migration | `7bc85d2a94e4fff2b53b1439523ade6391170071` |
+| Public main tree | `f5289d9f7cf54cf7f50e1c79baf5e1d43a1675b9` |
+| Private repository | `fukamatacob/spainish-reader-huider-dev` — retained as historical, not the primary remote |
+| Migration working branch | `work/public-repo-sync-01` |
+| Migration base | `4772bb5204bc44c4683f6ee1ad5e17e1ee5cca58` / tree `62b30d20837655baeefffcc29c885bdd1e131462` |
 
-R3.1 source review is accepted. Snapshot R1 was accepted and pushed as the
-single private root. Its guard v1 had P1/P2 defects; Guard v2.1 replaces the
-local guard and remains **BLOCKED pending review**.
+The public `main` is older, unrelated history. It was not force-pushed or
+rewritten. The migration branch is published separately. Merging the unrelated
+histories, changing the default branch or replacing `main` requires an explicit
+owner decision.
 
-## 2. Owner authorization
+## 2. Standard workflow
 
-The owner authorized, only within this scope:
+- One writer per branch/worktree.
+- After each iteration: make a logical commit and push it to the working branch
+  in the public repository.
+- Push does not mean ACCEPTED, review approval or merge.
+- The owner approves merge to `main`, default-branch changes and GitHub settings.
+- Do not force-push, destructive-reset or automatically resolve conflicts.
+- Do not merge unrelated histories automatically.
+- Update documentation in the same iteration as the code or process change.
+- No new infrastructure task without product justification.
 
-- creating the private GitHub repository;
-- synchronizing reviewed source, tests and approved documentation;
-- checkpoint pushes to private review/task branches after the snapshot content
-  is checked and independently accepted.
+Example:
 
-The owner did **not** authorize:
+```bash
+git status --short --branch
+git fetch https://github.com/fukamatacob/spainish-reader-huider.git
+git push https://github.com/fukamatacob/spainish-reader-huider.git \
+  HEAD:refs/heads/work/<task>-<slug>
+```
 
-- publishing the private repository or changing the public repository;
-- transferring APKs/AABs, English Pack, expressions, form index, real dictionary
-  databases, EPUB/user texts, old corpus/holdout data, screenshots or logs;
-- transferring `.env`, `local.properties`, keystores, keys, tokens or secrets;
-- importing the old Git history;
-- force-pushes, destructive resets or automatic conflict resolution.
+## 3. What may be published
 
-## 3. Data and history ban
+Allowed:
 
-The following must never enter the private repository:
+- source code, tests, build scripts and documentation;
+- small original test fixtures with clear provenance and licence;
+- reviewed manifests/checksums that do not expose protected data.
+
+Not allowed:
 
 - APK/AAB and build outputs;
 - `int1-english-pack.tsv`, `int1-english-expressions.tsv`,
-  `int1-english-forms.tsv`, `int0-dictionary-v1.db` and any real dictionary DB;
+  `int1-english-forms.tsv`, `int0-dictionary-v1.db` and other dictionary DBs;
 - EPUB files and owner/user text fixtures;
-- INT1 corpus/holdout TSV files and LINGUISTIC-HARNESS samples derived from
-  them;
+- INT1 corpus/holdout TSV files, LINGUISTIC-HARNESS samples and any gold data;
+- blind holdout inputs or labels;
 - screenshots, images, test-result XML, diagnostic logs and live-request data;
-- `.env`, `local.properties`, keystore/private keys and credentials;
-- `.git` from the old project or its history.
+- `.env`, `local.properties`, keystore/private keys, tokens and credentials;
+- the old project `.git` history.
 
-Explicit allowlist, not “everything not ignored”, is the only accepted model.
+The English Pack is an internal resource with unresolved licences/provenance.
+Its presence in a local build does not authorize publishing it. The project
+source code itself is not blocked merely because the external pack cannot be
+published.
 
-## 4. Pre-push guard v2.1
+Blind holdout and gold are outside OpenCode access. Do not search for, read or
+publish them.
 
-`.gitignore` is necessary but insufficient: `git add -f` can bypass it. Guard
-v2.1 uses an exact path/type policy and checks the Git objects that become newly
-reachable, not only the final tree.
+## 4. History and release gates
 
-Components:
+- The published history is the verified current source history, not the old
+  unrelated public `main` history and not the old PoC branches.
+- Every published commit must be scanned for secrets, credentials, personal
+  data, APK/dictionary assets, holdout/gold and licence-unconfirmed data.
+- A public push of source is allowed after that scan. APK distribution remains a
+  separate owner decision.
+- The private repository is retained as an historical archive; no new
+  checkpoint-sync or private-guard mechanism is developed.
+- The obsolete private guard/snapshot files are removed from the current tip;
+  historical commits retain them for audit only.
 
-- `tools/guard_policy.json` — exact file allowlist, refs, tags, HTTPS/SSH-only
-  remote, approved JAR blob pin, and root-only historical path;
-- `tools/guard.py` — `--push` checks all newly reachable commits from every
-  pushed ref; `--rev` checks all reachable history for CI;
-- `.githooks/pre-push` — uses `git rev-parse --git-path` so linked worktrees
-  work, and requires the installed policy/guard SHA-256 sidecars;
-- `tools/install_guard.sh` — copies the policy and guard into the Git-path
-  directory, writes both SHA-256 sidecars, and installs the hook;
-- `.github/workflows/private-guard.yml` — independent Actions check for push and
-  pull requests.
+## 5. Historical private phase
 
-Install locally:
+The earlier private bootstrap (`review/bootstrap-43a24c0`,
+`review/guard-v2.1-f285f10`, `review/ux-031-r1-f73220a`) and Guard v2.1 are
+historical. They are not the current workflow and must not be reinstalled or
+extended. Their exact commits remain available for audit in Git history.
 
-```bash
-sh tools/install_guard.sh
-```
+## 6. Current next action
 
-The hook fails closed if either sidecar is missing or wrong, if the policy is
-unreadable/corrupt, or if the executable guard hash no longer matches the
-policy. It rejects unknown paths/types, forbidden extensions/names, dictionary
-and corpus data, APKs/results/logs/secrets, non-commit tags, `http://`,
-`git://`, `file://`, userinfo and non-approved hosts. The Gradle wrapper JAR is
-pinned to Git blob `1b33c55baabb587c669f562ae36f953de2481846`.
-`tools/verify_private_snapshot.py` is permitted only in approved root
-`6575ece`, never in a new commit.
-
-Limits:
-
-- `git push --no-verify` bypasses the local hook. The hook is not a security
-  boundary.
-- GitHub Actions without branch protection reports but does not block a push.
-- The workflow and policy live in the pushed tree; a compromised branch can
-  change them. Independent review remains required.
-- The owner can modify policy and checksum and has local access to `.git`;
-  there is no cryptographic protection against that. The guard protects against
-  accidental or unapproved content, not against a malicious owner.
-
-### GitHub Free server-side limits
-
-For a private repository owned by a personal GitHub Free account, branch
-protection rules/rulesets and required status checks are not available/enforced;
-GitHub documents protected branches for public Free repositories and for
-private repositories on Pro/Team/Enterprise. Therefore:
-
-- a failing Actions workflow is advisory without branch protection;
-- required reviewers, code owners and required checks cannot be relied on on
-  Free private repositories;
-- `review/bootstrap-*` and later `main` are not server-protected today;
-- Guard v2.1, independent review and the repository's deployment procedure are
-  the current controls, with server protection deferred until an approved plan
-  change or organization setup.
-
-No GitHub Pro purchase is initiated by this task.
-
-## 5. Review and push gate
-
-1. Freeze the canonical clone source checkpoint SHA.
-2. Run Guard v2.1 over the full history and run `tools/test_guard.py`.
-3. Produce a bundle and checksum manifest for independent review.
-4. Obtain independent **ACCEPTED** for Guard v2.1.
-5. Only then push a checkpoint to a reviewed private `review/*` or `task/*`
-   branch.
-6. Verify remote visibility, SHA, tree, ref list and absence of forbidden
-   objects.
-7. Do not assume `main` exists or is protected; it must be created and
-   protected in a separate step after Guard v2.
-
-No direct push to private `main` is allowed. The public repository is not
-synchronized automatically.
-
-## 6. Checkpoint workflow after bootstrap
-
-- One writer per branch/worktree.
-- Each checkpoint records the exact source SHA, tests, artifact/resource hashes
-  outside Git and review status.
-- Private `main` receives only reviewed checkpoints.
-- `PROJECT_STATE.md` and current docs are synchronized with the reviewed
-  checkpoint.
-- Physical D-test builds and review bundles remain local/secure artifacts;
-  GitHub is not the APK/Pack distribution channel.
-- No force push, merge, rebase or reset is part of this workflow.
-
-## 7. Verification before every push
-
-- `git status --ignored` shows only expected local caches.
-- `sh tools/install_guard.sh` has installed the current policy.
-- `.githooks/pre-push` checks every pushed ref and newly reachable commit.
-- `tools/test_guard.py` passes.
-- No APK/AAB/DB/EPUB/user text/corpus/screenshot/log/secret path is present.
-- Remote visibility is still PRIVATE.
-- The pushed SHA, tree and new objects match the reviewed delta.
-
-## 8. Current next action
-
-Review Guard v2 policy, tests and canonical-history proof. **Do not push** until
-the independent Guard review returns ACCEPTED.
+Complete PUBLIC-REPO-SYNC-01 and obtain independent review of the published
+branch, its history audit and the unchanged public `main`. Do not change the
+default branch, merge histories or publish APK/pack/holdout data without a
+separate owner decision.

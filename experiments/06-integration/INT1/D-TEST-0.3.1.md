@@ -1,10 +1,17 @@
 # INT1 0.3.1 — P1/P2 fix build and engineering acceptance
 
-**Status:** internal build ready; emulator engineering validation **PASS**.
-Physical Samsung S25 Plus D-test: **AUTHORIZED, PENDING**. INT1 remains
-**DEVICE TESTED — PARTIAL** until the phone report; it is **not** closed as
-Engineering Validation Complete.
-No push/merge. PoC 02 was not modified.
+**Status:** historical record for the old `0.3.1-int1` APK built from `62ffc75`;
+emulator engineering validation **PASS**. Physical Samsung S25 Plus D-test:
+**NOT PERFORMED**. INT1 remains **DEVICE TESTED — PARTIAL** until the phone
+report; it is **not** closed as Engineering Validation Complete.
+The old APK was not pushed and is **not accepted**. The current public Git
+workflow is in [docs/DEVELOPMENT_WORKFLOW.md](../../../docs/DEVELOPMENT_WORKFLOW.md).
+PoC 02 was not modified.
+
+> The later UX test build `0.3.1-ux1-int1` (`4772bb5`, versionCode 5) is also
+> **not accepted**: independent APK review is **BLOCKED** by the missing binary,
+> and its physical D-test was not performed. This document does not accept
+> either APK.
 
 **APK:** `ReaderHuider/artifacts/INT1/reader-huider-en-0.3.1-int1-dprep.apk`
 **SHA-256:** `d92f01b251c9761395b0a5faf24343095fe73e4876587cfb1e972b72a2f9871e`

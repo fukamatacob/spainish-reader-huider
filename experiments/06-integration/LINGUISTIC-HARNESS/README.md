@@ -269,4 +269,5 @@ the Android SDK (as configured for the project).
 - `GOLD-CONTRACT.md` — proposed layer/display/sense-identity/annotation
   contract.
 - `HOLDOUT-PROTOCOL.md` — blind evaluation procedure.
-- `GITHUB-SYNC-PLAN.md` — private synchronization proposal (not executed).
+- `GITHUB-SYNC-PLAN.md` — current public-repository workflow (supersedes the
+  historical private synchronization plan).
