@@ -11,8 +11,8 @@ android {
         applicationId = "net.awkay.spanishreader.integration"
         minSdk = 26
         targetSdk = 36
-        versionCode = 4
-        versionName = "0.3.1-int1"
+        versionCode = 5
+        versionName = "0.3.1-ux1-int1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
