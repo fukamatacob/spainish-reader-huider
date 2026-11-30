@@ -1,4 +1,10 @@
 {
+  "archive": {
+    "bytes": 19772134,
+    "filename": "MWE-SOURCE-UNIT-01.zip",
+    "publication": "local-only",
+    "sha256": "c20f5be6c51c6144660d7f879f407c741ec3f4c0e6637c556c04f396fa1e2366"
+  },
   "database_sha256": "07bf8e49d6d8169877adc12de90af53d80174acad615fc761844c2d2811aedc9",
   "input": {
     "projection_sha256": "8652dc300ff19472afa9ea39f645472b5ce67dd7e0122c734c6f0f9cd1b2170d",
@@ -79,6 +85,14 @@
     }
   },
   "public_evidence_files": {
+    "evidence/archive-hashes.json": {
+      "bytes": 708,
+      "sha256": "08194b199e101ffa2a49f490cdf2cfca4b4618d100144f560f62ed14c07baf5e"
+    },
+    "evidence/artifact-hashes.json": {
+      "bytes": 4826,
+      "sha256": "c461aa9d05311a9aff95753693eda798b93544e24cdb634d5c6636c7f62c1075"
+    },
     "evidence/dictionary-provenance.json": {
       "bytes": 4200,
       "sha256": "ff8689cd7921f7d0582462ca43a0786b5afa9ef238ce3e444764fb3d63cd6ad6"

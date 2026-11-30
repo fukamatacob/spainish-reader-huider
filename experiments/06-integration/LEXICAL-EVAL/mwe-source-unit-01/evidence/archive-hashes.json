@@ -1,0 +1,15 @@
+{
+  "archive": {
+    "bytes": 19772134,
+    "filename": "MWE-SOURCE-UNIT-01.zip",
+    "publication": "local-only",
+    "sha256": "c20f5be6c51c6144660d7f879f407c741ec3f4c0e6637c556c04f396fa1e2366"
+  },
+  "base_commit": "0e148bdc80c9ad2f74916a877682333b2f9d7577",
+  "database_sha256": "07bf8e49d6d8169877adc12de90af53d80174acad615fc761844c2d2811aedc9",
+  "input_projection_sha256": "8652dc300ff19472afa9ea39f645472b5ce67dd7e0122c734c6f0f9cd1b2170d",
+  "note": "ZIP contains sentence-bearing and dictionary-derived evidence and is excluded from public Git.",
+  "public_checkpoint": "b9104240cad14f2d53bcd1e611e4aec36fc309ac",
+  "schema_version": "mwe-source-archive-hashes-v1",
+  "task": "MWE-SOURCE-UNIT-01"
+}
