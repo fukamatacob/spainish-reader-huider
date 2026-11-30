@@ -1,0 +1,136 @@
+{
+  "candidate": "dynamic-int8-per-channel-matmul",
+  "checker": "PASS",
+  "config": {
+    "alternatives_tried": 0,
+    "calibration_dataset": null,
+    "layer_exclusions": [],
+    "op_types_to_quantize": [
+      "MatMul"
+    ],
+    "per_channel": true,
+    "quantizer": "onnxruntime.quantization.quantize_dynamic",
+    "reduce_range": false,
+    "weight_type": "QInt8"
+  },
+  "embeddings": [
+    {
+      "bytes": 367248384,
+      "data_type": "FLOAT",
+      "dims": [
+        119547,
+        768
+      ],
+      "name": "model.embeddings.word_embeddings.weight"
+    },
+    {
+      "bytes": 1572864,
+      "data_type": "FLOAT",
+      "dims": [
+        512,
+        768
+      ],
+      "name": "model.embeddings.position_embeddings.weight"
+    },
+    {
+      "bytes": 6144,
+      "data_type": "FLOAT",
+      "dims": [
+        2,
+        768
+      ],
+      "name": "model.embeddings.token_type_embeddings.weight"
+    },
+    {
+      "bytes": 3072,
+      "data_type": "FLOAT",
+      "dims": [
+        768
+      ],
+      "name": "model.embeddings.LayerNorm.weight"
+    },
+    {
+      "bytes": 3072,
+      "data_type": "FLOAT",
+      "dims": [
+        768
+      ],
+      "name": "model.embeddings.LayerNorm.bias"
+    }
+  ],
+  "graph": {
+    "fp32_initializer_bytes": 595645440,
+    "fp32_initializers": {
+      "by_data_type": {
+        "FLOAT": {
+          "bytes": 595645440,
+          "count": 133
+        }
+      },
+      "count": 133,
+      "total_bytes": 595645440
+    },
+    "int8_initializer_bytes": 425776128,
+    "int8_initializers": {
+      "by_data_type": {
+        "FLOAT": {
+          "bytes": 369153024,
+          "count": 133
+        },
+        "INT8": {
+          "bytes": 56623104,
+          "count": 96
+        }
+      },
+      "count": 229,
+      "total_bytes": 425776128
+    },
+    "nodes": 1026,
+    "op_counts": {
+      "Add": 82,
+      "Cast": 67,
+      "Concat": 33,
+      "Constant": 250,
+      "ConstantOfShape": 1,
+      "Div": 16,
+      "DynamicQuantizeLinear": 32,
+      "Equal": 1,
+      "Erf": 8,
+      "Expand": 1,
+      "Gather": 70,
+      "LayerNormalization": 17,
+      "MatMul": 16,
+      "MatMulInteger": 48,
+      "Mul": 129,
+      "Reshape": 33,
+      "Shape": 76,
+      "Slice": 9,
+      "Softmax": 8,
+      "Sqrt": 24,
+      "Sub": 1,
+      "Transpose": 32,
+      "Unsqueeze": 70,
+      "Where": 2
+    },
+    "quantized_ops": {
+      "DynamicQuantizeLinear": 32,
+      "MatMulInteger": 48
+    }
+  },
+  "model": {
+    "bytes": 426358088,
+    "sha256": "41c0e6ffd8386b746c900a971f04b172b64b922e503e6bfaf19d0a35ebc2594c"
+  },
+  "notes": [
+    "Exactly one candidate was created; no alternative quantization configuration was tried.",
+    "No calibration dataset was used.",
+    "Embedding Gather weights are not MatMul and remain in their source type."
+  ],
+  "schema_version": "aligner-compact-onnx-int8-public-v1",
+  "source": {
+    "bytes": 595820435,
+    "sha256": "21dac1f68fb5792c6767c9dbefe0a8443680b53451c61fa5e5b1c2241a3453f7"
+  },
+  "status": "QUANTIZED",
+  "task": "ALIGNER-COMPACT-01"
+}

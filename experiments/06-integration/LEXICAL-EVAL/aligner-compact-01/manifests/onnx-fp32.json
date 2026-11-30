@@ -1,0 +1,95 @@
+{
+  "checker": "PASS",
+  "graph": {
+    "inputs": [
+      {
+        "elem_type": 7,
+        "name": "input_ids",
+        "shape": [
+          "batch",
+          "sequence"
+        ]
+      },
+      {
+        "elem_type": 7,
+        "name": "attention_mask",
+        "shape": [
+          "batch",
+          "sequence"
+        ]
+      },
+      {
+        "elem_type": 7,
+        "name": "token_type_ids",
+        "shape": [
+          "batch",
+          "sequence"
+        ]
+      }
+    ],
+    "nodes": 850,
+    "op_counts": {
+      "Add": 82,
+      "Cast": 19,
+      "Concat": 33,
+      "Constant": 250,
+      "ConstantOfShape": 1,
+      "Div": 16,
+      "Equal": 1,
+      "Erf": 8,
+      "Expand": 1,
+      "Gather": 70,
+      "LayerNormalization": 17,
+      "MatMul": 64,
+      "Mul": 33,
+      "Reshape": 33,
+      "Shape": 76,
+      "Slice": 9,
+      "Softmax": 8,
+      "Sqrt": 24,
+      "Sub": 1,
+      "Transpose": 32,
+      "Unsqueeze": 70,
+      "Where": 2
+    },
+    "outputs": [
+      {
+        "elem_type": 1,
+        "name": "hidden_state_8",
+        "shape": [
+          "batch",
+          "sequence",
+          768
+        ]
+      }
+    ]
+  },
+  "model": {
+    "bytes": 595820435,
+    "sha256": "21dac1f68fb5792c6767c9dbefe0a8443680b53451c61fa5e5b1c2241a3453f7"
+  },
+  "opset": 17,
+  "runtime": {
+    "onnx": "1.16.2",
+    "onnxruntime": "1.19.2",
+    "torch": "2.2.2"
+  },
+  "sample_check": {
+    "case_id": "GEN-0001",
+    "exact_equal": false,
+    "input_shape": [
+      2,
+      27
+    ],
+    "max_abs_diff": 1.519918441772461e-05,
+    "mean_abs_diff": 1.0558059720108164e-06,
+    "output_shape": [
+      2,
+      27,
+      768
+    ]
+  },
+  "schema_version": "aligner-compact-onnx-fp32-public-v1",
+  "status": "EXPORTED",
+  "task": "ALIGNER-COMPACT-01"
+}

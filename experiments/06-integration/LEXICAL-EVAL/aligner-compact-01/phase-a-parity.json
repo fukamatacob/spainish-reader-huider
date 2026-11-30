@@ -1,0 +1,32 @@
+{
+  "accepted_extraction_parity": "400/400",
+  "accepted_pair_parity": "200/200",
+  "cases": 100,
+  "failures": {
+    "accepted_pair_mismatches": [],
+    "accepted_prediction_mismatches": [],
+    "input_mismatches": [],
+    "pair_mismatches": [],
+    "prediction_mismatches": [],
+    "shape_mismatches": [],
+    "truncation_flags": []
+  },
+  "full_vs_truncated_extraction_parity": "400/400",
+  "full_vs_truncated_pair_parity": "200/200",
+  "input_bundle_sha256": "f95b602f15870436ac5995044963b34117129acc51ba5d65638dc6d5ba7b891b",
+  "input_identity": "PASS",
+  "pairs_compared": 200,
+  "phase": "A",
+  "predictions_compared": 400,
+  "schema_version": "aligner-compact-phase-a-v1",
+  "status": "PASS",
+  "task": "ALIGNER-COMPACT-01",
+  "tensor_comparison": {
+    "cases": 100,
+    "exact_cases": 100,
+    "max_abs_diff": 0.0,
+    "note": "floating-point comparison only; parity acceptance uses exact pairs and extraction",
+    "shape_mismatches": 0
+  },
+  "truncated_cases": 0
+}

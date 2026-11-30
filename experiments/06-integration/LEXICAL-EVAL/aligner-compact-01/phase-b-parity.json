@@ -1,0 +1,30 @@
+{
+  "accepted_extraction_parity": "400/400",
+  "accepted_pair_parity": "200/200",
+  "cases": 100,
+  "failures": {
+    "accepted_pair_mismatches": [],
+    "accepted_prediction_mismatches": [],
+    "input_mismatches": [],
+    "pair_mismatches": [],
+    "prediction_mismatches": [],
+    "shape_mismatches": []
+  },
+  "input_identity": "PASS",
+  "onnx_vs_pytorch_extraction_parity": "400/400",
+  "onnx_vs_pytorch_pair_parity": "200/200",
+  "opset": 17,
+  "pairs_compared": 200,
+  "phase": "B",
+  "predictions_compared": 400,
+  "schema_version": "aligner-compact-phase-b-v1",
+  "status": "PASS",
+  "task": "ALIGNER-COMPACT-01",
+  "tensor_comparison": {
+    "cases": 100,
+    "exact_cases": 0,
+    "max_abs_diff": 1.52587890625e-05,
+    "note": "FP32 tensor differences are reported separately; acceptance uses exact pairs and extraction",
+    "shape_mismatches": 0
+  }
+}

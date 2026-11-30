@@ -1,0 +1,10 @@
+.venv/
+.venv-onnx/
+local-artifacts/
+logs/
+__pycache__/
+*.pyc
+*.onnx
+*.safetensors
+.model-cache/
+handoff/

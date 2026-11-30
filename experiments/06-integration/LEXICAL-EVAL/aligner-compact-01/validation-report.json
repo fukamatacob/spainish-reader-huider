@@ -1,0 +1,86 @@
+{
+  "cases": 100,
+  "configurations": [
+    "full",
+    "truncated",
+    "onnx_fp32",
+    "onnx_int8"
+  ],
+  "errors": [],
+  "input_bundle_sha256": "f95b602f15870436ac5995044963b34117129acc51ba5d65638dc6d5ba7b891b",
+  "int8": {
+    "candidate": "dynamic-int8-per-channel-matmul",
+    "cases_with_any_difference": 40,
+    "pair_differences": 50,
+    "prediction_differences": 5
+  },
+  "model_artifacts": {
+    "full_weights_sha256": "876f584f15ebf14887dec17539c114bb99a032e96b9e72507a51c41e205337fc",
+    "onnx_fp32_sha256": "21dac1f68fb5792c6767c9dbefe0a8443680b53451c61fa5e5b1c2241a3453f7",
+    "onnx_int8_sha256": "41c0e6ffd8386b746c900a971f04b172b64b922e503e6bfaf19d0a35ebc2594c",
+    "truncated_manifest_sha256": "796144753171c839be382349a9319ee12c9f961eee97db0fed0b7bb5c8bd6de9"
+  },
+  "phase_a": {
+    "extractions": "400/400",
+    "pairs": "200/200",
+    "status": "PASS",
+    "tensor_exact_cases": 100
+  },
+  "phase_b": {
+    "extractions": "400/400",
+    "max_abs_diff": 1.52587890625e-05,
+    "pairs": "200/200",
+    "status": "PASS",
+    "tensor_exact_cases": 0
+  },
+  "prediction_records": {
+    "full": 400,
+    "onnx_fp32": 400,
+    "onnx_int8": 400,
+    "truncated": 400
+  },
+  "prediction_status_counts": {
+    "full-argmax-tap-ABSTAIN": 20,
+    "full-argmax-tap-OK": 80,
+    "full-argmax-u_longest-ABSTAIN": 10,
+    "full-argmax-u_longest-OK": 90,
+    "full-itermax-tap-ABSTAIN": 11,
+    "full-itermax-tap-OK": 89,
+    "full-itermax-u_longest-ABSTAIN": 6,
+    "full-itermax-u_longest-OK": 94,
+    "onnx_fp32-argmax-tap-ABSTAIN": 20,
+    "onnx_fp32-argmax-tap-OK": 80,
+    "onnx_fp32-argmax-u_longest-ABSTAIN": 10,
+    "onnx_fp32-argmax-u_longest-OK": 90,
+    "onnx_fp32-itermax-tap-ABSTAIN": 11,
+    "onnx_fp32-itermax-tap-OK": 89,
+    "onnx_fp32-itermax-u_longest-ABSTAIN": 6,
+    "onnx_fp32-itermax-u_longest-OK": 94,
+    "onnx_int8-argmax-tap-ABSTAIN": 18,
+    "onnx_int8-argmax-tap-OK": 82,
+    "onnx_int8-argmax-u_longest-ABSTAIN": 9,
+    "onnx_int8-argmax-u_longest-OK": 91,
+    "onnx_int8-itermax-tap-ABSTAIN": 12,
+    "onnx_int8-itermax-tap-OK": 88,
+    "onnx_int8-itermax-u_longest-ABSTAIN": 7,
+    "onnx_int8-itermax-u_longest-OK": 93,
+    "truncated-argmax-tap-ABSTAIN": 20,
+    "truncated-argmax-tap-OK": 80,
+    "truncated-argmax-u_longest-ABSTAIN": 10,
+    "truncated-argmax-u_longest-OK": 90,
+    "truncated-itermax-tap-ABSTAIN": 11,
+    "truncated-itermax-tap-OK": 89,
+    "truncated-itermax-u_longest-ABSTAIN": 6,
+    "truncated-itermax-u_longest-OK": 94
+  },
+  "repeat_comparison": "IDENTICAL",
+  "resource_configurations": [
+    "full",
+    "onnx_fp32",
+    "onnx_int8",
+    "truncated"
+  ],
+  "schema_version": "aligner-compact-validation-v1",
+  "status": "PASS",
+  "task": "ALIGNER-COMPACT-01"
+}

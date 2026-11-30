@@ -1,0 +1,90 @@
+{
+  "derived": {
+    "bundle_bytes": 598618601,
+    "hidden_states_index": 8,
+    "pooler": "removed (not used by SimAlign)",
+    "removed_encoder_layers": [
+      8,
+      9,
+      10,
+      11
+    ],
+    "removed_parameter_count": 28351488,
+    "retained_encoder_layers": 8,
+    "retained_layer_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "retained_parameter_bytes": 595645440,
+    "retained_parameter_count": 148911360,
+    "tensor_identity": "exact torch.equal for every retained tensor, before and after save/reload",
+    "tensors_compared": 133,
+    "weights_file_bytes": 595660392,
+    "weights_sha256": "2f6fba92f1fc9b98fa2ebb69f3c40a241fce0d56e4d25d8f6c26f12060113b05"
+  },
+  "layer_mapping": {
+    "bert_encoder_source": "./.venv-onnx/lib/python3.11/site-packages/transformers/models/bert/modeling_bert.py",
+    "bert_model_source": "./.venv-onnx/lib/python3.11/site-packages/transformers/models/bert/modeling_bert.py",
+    "meaning": "transformers 4.44.2 BertEncoder appends the embedding output before the first layer and the output after each layer. hidden_states[0] is the embedding output; hidden_states[8] is the output after encoder layer 7, so exactly 8 encoder layers (0..7) are required.",
+    "source_lines": {
+      "bert_encoder_forward": [
+        "        hidden_states: torch.Tensor,",
+        "        encoder_hidden_states: Optional[torch.FloatTensor] = None,",
+        "        output_hidden_states: Optional[bool] = False,",
+        "        all_hidden_states = () if output_hidden_states else None",
+        "        for i, layer_module in enumerate(self.layer):",
+        "            if output_hidden_states:",
+        "                all_hidden_states = all_hidden_states + (hidden_states,)",
+        "                    layer_module.__call__,",
+        "                    hidden_states,",
+        "                    encoder_hidden_states,",
+        "                layer_outputs = layer_module(",
+        "                    hidden_states,",
+        "                    encoder_hidden_states,",
+        "            hidden_states = layer_outputs[0]",
+        "        if output_hidden_states:",
+        "            all_hidden_states = all_hidden_states + (hidden_states,)",
+        "                    hidden_states,",
+        "                    all_hidden_states,",
+        "            last_hidden_state=hidden_states,",
+        "            hidden_states=all_hidden_states,"
+      ],
+      "bert_model_forward": [
+        "        encoder_hidden_states: Optional[torch.Tensor] = None,",
+        "        output_hidden_states: Optional[bool] = None,",
+        "        encoder_hidden_states  (`torch.FloatTensor` of shape `(batch_size, sequence_length, hidden_size)`, *optional*):",
+        "        output_hidden_states = (",
+        "            output_hidden_states if output_hidden_states is not None else self.config.output_hidden_states",
+        "        if self.config.is_decoder and encoder_hidden_states is not None:",
+        "            encoder_batch_size, encoder_sequence_length, _ = encoder_hidden_states.size()",
+        "        encoder_outputs = self.encoder(",
+        "            encoder_hidden_states=encoder_hidden_states,",
+        "            output_hidden_states=output_hidden_states,",
+        "        sequence_output = encoder_outputs[0]",
+        "            return (sequence_output, pooled_output) + encoder_outputs[1:]",
+        "            past_key_values=encoder_outputs.past_key_values,",
+        "            hidden_states=encoder_outputs.hidden_states,",
+        "            attentions=encoder_outputs.attentions,",
+        "            cross_attentions=encoder_outputs.cross_attentions,"
+      ]
+    },
+    "transformers_version": "4.44.2"
+  },
+  "schema_version": "aligner-compact-truncated-model-public-v1",
+  "source": {
+    "hidden_layers": 12,
+    "hidden_size": 768,
+    "repo_id": "google-bert/bert-base-multilingual-cased",
+    "revision": "3f076fdb1ab68d5b2880cb87a0886f315b8146f8",
+    "vocab_size": 119547,
+    "weights_bytes": 714290682,
+    "weights_sha256": "876f584f15ebf14887dec17539c114bb99a032e96b9e72507a51c41e205337fc"
+  },
+  "task": "ALIGNER-COMPACT-01"
+}

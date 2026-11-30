@@ -1,0 +1,32 @@
+{
+  "generalization_01_b_archive_sha256": "686ea1d727c865993dcb9a785c59b209d460e9c895e0b82ce080f0ebb3e8e2e8",
+  "input_bundle_sha256": "f95b602f15870436ac5995044963b34117129acc51ba5d65638dc6d5ba7b891b",
+  "input_projection_sha256": "8652dc300ff19472afa9ea39f645472b5ce67dd7e0122c734c6f0f9cd1b2170d",
+  "mt_only_sha256": "597930444f1dd237074b18d28813de4c74e248f54fdfe080c09a6cf8ea07435b",
+  "mwe02_r2_archive": {
+    "expected_sha256": "96187d424a55b732b4e72ab4b3841e4ab4ca49228e1abbdb1ee563231d158782",
+    "found_in_this_checkout": false,
+    "note": "The archive itself was not present. Input identity was established from the explicitly specified policy manifest, U-LONGEST, MT-only and projection hashes."
+  },
+  "policies": [
+    "tap",
+    "u_longest"
+  ],
+  "records": 100,
+  "reference": {
+    "mbert_revision": "3f076fdb1ab68d5b2880cb87a0886f315b8146f8",
+    "model_evidence_sha256": "368428a98d07787bd736a8fc490ceba27eace038c01699cc86acb4685641f684",
+    "model_weights_sha256": "876f584f15ebf14887dec17539c114bb99a032e96b9e72507a51c41e205337fc",
+    "requirements_lock_sha256": "6909eebfeb098155ccf8e23803b4603a4274ff6ddcc167e61ed1a7f4bc76defe",
+    "simalign_adapter_sha256": "a10e84234ead87e09cee6a2d879d1149e9bc3f3f7a407690b01324cd721e5603",
+    "simalign_core_sha256": "cae79b3120b5dc0e2490993cb8d633549187f3d057bf90f411046900a548d080",
+    "simalign_reference_commit": "993103065936721fb641ab5bf52dd601677c9b40",
+    "simalign_upstream_commit": "ca1932a3655e54880f6f92b73c59100c171c31da",
+    "simalign_upstream_tree": "5f99f17bc68db5d525e960644f6457c21e00f14b"
+  },
+  "schema_version": "aligner-compact-input-public-v1",
+  "source_policy_manifest_sha256": "b1618374db9b2633732b92205ddd5a620064c0630885b7e5f74ad2be796db113",
+  "task": "ALIGNER-COMPACT-01",
+  "u_longest_predictions_sha256": "1aadd14c569abdf674319e586c4534da470f281388bdd7b669766645e6b37b82",
+  "unique_case_ids": 100
+}

@@ -1,0 +1,81 @@
+{
+  "adapter": {
+    "bytes": 34449,
+    "path": "worktrees/simalign-desktop-01/experiments/06-integration/LEXICAL-EVAL/simalign-desktop-01/simalign_adapter.py",
+    "sha256": "a10e84234ead87e09cee6a2d879d1149e9bc3f3f7a407690b01324cd721e5603"
+  },
+  "core": {
+    "bytes": 10056,
+    "path": "worktrees/simalign-desktop-01/experiments/06-integration/LEXICAL-EVAL/simalign-desktop-01/simalign_core.py",
+    "sha256": "cae79b3120b5dc0e2490993cb8d633549187f3d057bf90f411046900a548d080"
+  },
+  "mbert": {
+    "files": {
+      "config.json": {
+        "bytes": 625,
+        "path": "worktrees/simalign-desktop-01/experiments/06-integration/LEXICAL-EVAL/simalign-desktop-01/.model-cache/bert-base-multilingual-cased/config.json",
+        "sha256": "4d10c2021c6b5fbe8b70698abc6ccc6691dc28d1bae9732f7fa1087782feba7e"
+      },
+      "model.safetensors": {
+        "bytes": 714290682,
+        "path": "worktrees/simalign-desktop-01/experiments/06-integration/LEXICAL-EVAL/simalign-desktop-01/.model-cache/bert-base-multilingual-cased/model.safetensors",
+        "sha256": "876f584f15ebf14887dec17539c114bb99a032e96b9e72507a51c41e205337fc"
+      },
+      "tokenizer.json": {
+        "bytes": 1961828,
+        "path": "worktrees/simalign-desktop-01/experiments/06-integration/LEXICAL-EVAL/simalign-desktop-01/.model-cache/bert-base-multilingual-cased/tokenizer.json",
+        "sha256": "f4a4d5bf7301717e261fafbe26e1eb967f6ba4cb3ae0ab7a29f4642ec229f386"
+      },
+      "tokenizer_config.json": {
+        "bytes": 49,
+        "path": "worktrees/simalign-desktop-01/experiments/06-integration/LEXICAL-EVAL/simalign-desktop-01/.model-cache/bert-base-multilingual-cased/tokenizer_config.json",
+        "sha256": "0f6d13e6f4da6f9e24f22ada6bc3be571123d858d7c0c05a8a7cd55a9c23c2e8"
+      },
+      "vocab.txt": {
+        "bytes": 995526,
+        "path": "worktrees/simalign-desktop-01/experiments/06-integration/LEXICAL-EVAL/simalign-desktop-01/.model-cache/bert-base-multilingual-cased/vocab.txt",
+        "sha256": "fe0fda7c425b48c516fc8f160d594c8022a0808447475c1a7c6d6479763f310c"
+      }
+    },
+    "repo_id": "google-bert/bert-base-multilingual-cased",
+    "revision": "3f076fdb1ab68d5b2880cb87a0886f315b8146f8",
+    "weights_bytes": 714290682,
+    "weights_sha256": "876f584f15ebf14887dec17539c114bb99a032e96b9e72507a51c41e205337fc"
+  },
+  "model_evidence": {
+    "bytes": 4496,
+    "path": "worktrees/simalign-desktop-01/experiments/06-integration/LEXICAL-EVAL/simalign-desktop-01/model-evidence.json",
+    "sha256": "368428a98d07787bd736a8fc490ceba27eace038c01699cc86acb4685641f684"
+  },
+  "protocol": {
+    "bytes": 6485,
+    "path": "worktrees/simalign-desktop-01/experiments/06-integration/LEXICAL-EVAL/simalign-desktop-01/protocol.json",
+    "sha256": "dc13a6af27edc212dc70a31235f10732634fae6fbef5ce39782b21427def774c"
+  },
+  "requirements_lock": {
+    "bytes": 698,
+    "path": "worktrees/simalign-desktop-01/experiments/06-integration/LEXICAL-EVAL/simalign-desktop-01/requirements.lock",
+    "sha256": "6909eebfeb098155ccf8e23803b4603a4274ff6ddcc167e61ed1a7f4bc76defe"
+  },
+  "schema_version": "aligner-compact-reference-identity-v1",
+  "simalign_upstream": {
+    "dirty": true,
+    "expected_head": "ca1932a3655e54880f6f92b73c59100c171c31da",
+    "expected_tree": "5f99f17bc68db5d525e960644f6457c21e00f14b",
+    "head": "ca1932a3655e54880f6f92b73c59100c171c31da",
+    "path": "worktrees/simalign-desktop-01/experiments/06-integration/LEXICAL-EVAL/simalign-desktop-01/.simalign-src",
+    "source_dirty": false,
+    "tree": "5f99f17bc68db5d525e960644f6457c21e00f14b"
+  },
+  "simalign_worktree": {
+    "branch": "research/simalign-desktop-01",
+    "dirty": false,
+    "expected_head": "993103065936721fb641ab5bf52dd601677c9b40",
+    "head": "993103065936721fb641ab5bf52dd601677c9b40",
+    "path": "worktrees/simalign-desktop-01",
+    "source_dirty": false,
+    "tree": "18baa536e5c72169f544c952bcfd8d480e0779d7"
+  },
+  "status": "PASS",
+  "task": "ALIGNER-COMPACT-01"
+}

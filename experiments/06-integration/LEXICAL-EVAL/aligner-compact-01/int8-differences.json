@@ -1,0 +1,542 @@
+{
+  "cases": 100,
+  "cases_with_any_difference": 40,
+  "field_change_counts": {
+    "abstention_reason": 5,
+    "linked_target_indices": 5,
+    "pairs": 50,
+    "primary_translation": 5,
+    "retained_target_indices": 5,
+    "status": 5,
+    "target_en_span": 5
+  },
+  "pair_difference_details": [
+    {
+      "case_id": "GEN-0003",
+      "fp32_pair_count": 33,
+      "fp32_pairs_sha256": "9d76c86e62c0fe31388eff5a299403515e9955ab97f3962dbc9d33be9c478525",
+      "int8_pair_count": 32,
+      "int8_pairs_sha256": "77244811f980d25720f392a940bca24f7c6c535955728e70a7bdd63c1cb097a7",
+      "method": "argmax",
+      "same_pair_count": 32
+    },
+    {
+      "case_id": "GEN-0004",
+      "fp32_pair_count": 36,
+      "fp32_pairs_sha256": "ef6c0555627f0e711435dc6d00f220d330590c782a66c7907291b634a2217171",
+      "int8_pair_count": 35,
+      "int8_pairs_sha256": "63e4fc7a58bda2ca346607dbd28214614a6b80f71061185fbb98503327aa648a",
+      "method": "itermax",
+      "same_pair_count": 35
+    },
+    {
+      "case_id": "GEN-0006",
+      "fp32_pair_count": 39,
+      "fp32_pairs_sha256": "96b6eba0d005af7eead9406fbdcfe1d746236c02c87114ff1f75fbab77c7b8fd",
+      "int8_pair_count": 38,
+      "int8_pairs_sha256": "ff85ef5f0c1fca0603362296bff4e83d1c1ce97792e1037387c9201dcbb4c6e2",
+      "method": "itermax",
+      "same_pair_count": 38
+    },
+    {
+      "case_id": "GEN-0009",
+      "fp32_pair_count": 38,
+      "fp32_pairs_sha256": "c34925bc3158e324149c1952c8cfae1e883991a979a5672638d4de757c1c43a5",
+      "int8_pair_count": 37,
+      "int8_pairs_sha256": "616fb4a50b8642c6586c79eba6df099a85877218c9546eee283cc135ee626cf1",
+      "method": "itermax",
+      "same_pair_count": 37
+    },
+    {
+      "case_id": "GEN-0011",
+      "fp32_pair_count": 32,
+      "fp32_pairs_sha256": "1908798286e4fdfc2f0c63f1619dca3f02a08b3bcdbb766174782930cd9a4b57",
+      "int8_pair_count": 31,
+      "int8_pairs_sha256": "d736bca7e49ef0deda39223fa638b8aa1b1c61fcdb9604fc5a6b172ad29dc034",
+      "method": "argmax",
+      "same_pair_count": 31
+    },
+    {
+      "case_id": "GEN-0012",
+      "fp32_pair_count": 26,
+      "fp32_pairs_sha256": "2c1d21cf285e1a0eea9c3ab4be736b2dcac0ca9504abb8912c1dae0f5f1f568e",
+      "int8_pair_count": 26,
+      "int8_pairs_sha256": "439d32decad95e832b187f48259e18d1dffa479fd2aaf2ef79371dd3f3431b46",
+      "method": "argmax",
+      "same_pair_count": 25
+    },
+    {
+      "case_id": "GEN-0012",
+      "fp32_pair_count": 32,
+      "fp32_pairs_sha256": "dfb0ad422133efb19a5930a22fe169238805206182af32ac78d7d3927f258e69",
+      "int8_pair_count": 32,
+      "int8_pairs_sha256": "e298da8d46574dcf11b3167c825f5c9268f60d5c8c691b00995e90279d65bb33",
+      "method": "itermax",
+      "same_pair_count": 31
+    },
+    {
+      "case_id": "GEN-0017",
+      "fp32_pair_count": 23,
+      "fp32_pairs_sha256": "17b4798208d3c8f2a014f635b8188382f38778ab0d4e156f569a8b3eca51ba0b",
+      "int8_pair_count": 24,
+      "int8_pairs_sha256": "217359766f27dbae8c530d40948876d815ec6ccd943d66331a1f73bebaad42ff",
+      "method": "itermax",
+      "same_pair_count": 23
+    },
+    {
+      "case_id": "GEN-0018",
+      "fp32_pair_count": 13,
+      "fp32_pairs_sha256": "cc62004744e6d1997bcc3f82366807d82c023d1c5f85727540c7318cf59e4bdb",
+      "int8_pair_count": 12,
+      "int8_pairs_sha256": "2bac79d2600663b21a82942050bdd04b517bd879e2efc6d1a3a9aaf4d3f7dd51",
+      "method": "itermax",
+      "same_pair_count": 12
+    },
+    {
+      "case_id": "GEN-0019",
+      "fp32_pair_count": 22,
+      "fp32_pairs_sha256": "5b6ff71699f9b12d78adf4e53ffeed0db6ed7153600d9bb5771ab7f557dec4ad",
+      "int8_pair_count": 23,
+      "int8_pairs_sha256": "20f92daad2c386635dce4f786beccccd07a2cff693afa248a29e1892dd69ac50",
+      "method": "argmax",
+      "same_pair_count": 22
+    },
+    {
+      "case_id": "GEN-0021",
+      "fp32_pair_count": 25,
+      "fp32_pairs_sha256": "4ccd7a7429905fc852ebc83b334aa61d93620a0dabf15699eeba89498492c4b5",
+      "int8_pair_count": 25,
+      "int8_pairs_sha256": "9badb28bd98fa0d6edc8c1e3fb67b9d16f4781e37433fb1747242fe2a668a5af",
+      "method": "itermax",
+      "same_pair_count": 24
+    },
+    {
+      "case_id": "GEN-0022",
+      "fp32_pair_count": 4,
+      "fp32_pairs_sha256": "478c1ae15e398acf5111808c6a2172932b83f75463b16e50cfb445e950baca23",
+      "int8_pair_count": 5,
+      "int8_pairs_sha256": "0dcb6ae7926fc1815d9b5bac24b3b98fa4a7a923fe2a794201e0fb0d212cfc53",
+      "method": "argmax",
+      "same_pair_count": 4
+    },
+    {
+      "case_id": "GEN-0025",
+      "fp32_pair_count": 25,
+      "fp32_pairs_sha256": "3c7f43d8a5de30d5eef24d787acfddcd277b2c7955887441c1a37943a7327de9",
+      "int8_pair_count": 24,
+      "int8_pairs_sha256": "97751773f08d4173c5ecb5ac84ccde5f44df71fa2b6ede55fcf72328c57321fc",
+      "method": "argmax",
+      "same_pair_count": 24
+    },
+    {
+      "case_id": "GEN-0025",
+      "fp32_pair_count": 29,
+      "fp32_pairs_sha256": "d0476d6da9a53f689249ba928f553dbc1308d729133aa4a213ff00c33c4964f1",
+      "int8_pair_count": 26,
+      "int8_pairs_sha256": "2a86dd86b3f7762bd2d668e78d689e782038a9a11c1df0ddf5f9177df2c759fd",
+      "method": "itermax",
+      "same_pair_count": 26
+    },
+    {
+      "case_id": "GEN-0028",
+      "fp32_pair_count": 20,
+      "fp32_pairs_sha256": "499e97d994208c23dab1924a236473eb9f293d67b611e5752bb9317042b1a4ca",
+      "int8_pair_count": 19,
+      "int8_pairs_sha256": "c4b2939cafb47d260cbc76bd3a349bd637f87869735442cba30e1d1e3fe7bd4c",
+      "method": "argmax",
+      "same_pair_count": 19
+    },
+    {
+      "case_id": "GEN-0030",
+      "fp32_pair_count": 22,
+      "fp32_pairs_sha256": "b1a662c4c1453934a6b5dfb41f5ae5803104382bef4f017f6114ec578c875225",
+      "int8_pair_count": 21,
+      "int8_pairs_sha256": "c66f387030aac6624b5265b0aab6f5bbe7ed34c00a14ae291c841268809a3a4e",
+      "method": "argmax",
+      "same_pair_count": 20
+    },
+    {
+      "case_id": "GEN-0030",
+      "fp32_pair_count": 30,
+      "fp32_pairs_sha256": "7327b154d8491bf56c3aada021b295607db222471099f5ff5a9e86c058795595",
+      "int8_pair_count": 28,
+      "int8_pairs_sha256": "74b1d6b2e23f5b0b278b3b86ba538a890800ba4f42d395a7eb5aa64382c02b21",
+      "method": "itermax",
+      "same_pair_count": 26
+    },
+    {
+      "case_id": "GEN-0037",
+      "fp32_pair_count": 31,
+      "fp32_pairs_sha256": "ad64ebc03e3ac431906b8903e525651061ccc0deb695e2c892f3f0e5770d7abc",
+      "int8_pair_count": 32,
+      "int8_pairs_sha256": "b42680d0d774edd7479c3fc9fd14bcce882730bcc7c6343d3802e1d19fa13d84",
+      "method": "itermax",
+      "same_pair_count": 31
+    },
+    {
+      "case_id": "GEN-0040",
+      "fp32_pair_count": 27,
+      "fp32_pairs_sha256": "15acbf05e31784bbdb030e6fdaec32d00096cff16d07bbff7e4a9f4dd0715cf1",
+      "int8_pair_count": 26,
+      "int8_pairs_sha256": "c0e1230b0fae5a1a817e5b64d1419ca6620fe05a0d39d17ed276859b6e173f89",
+      "method": "itermax",
+      "same_pair_count": 26
+    },
+    {
+      "case_id": "GEN-0041",
+      "fp32_pair_count": 31,
+      "fp32_pairs_sha256": "70ec6a35d07233496125f285cff5ae90e3c5a153b00faaf7e3c88e78ee51315e",
+      "int8_pair_count": 32,
+      "int8_pairs_sha256": "afe0fa2bb89a5432294ac667651d8571016f1fb004ddc83e0f0371dec50362c2",
+      "method": "argmax",
+      "same_pair_count": 31
+    },
+    {
+      "case_id": "GEN-0041",
+      "fp32_pair_count": 33,
+      "fp32_pairs_sha256": "4d50eb4883f6543c6e8c63290a90a38506d3ac60549cb209763451c252dda6c4",
+      "int8_pair_count": 34,
+      "int8_pairs_sha256": "4960034a17896c5372328726161f8a2b1634e146695a2ff0e839cd59840e983b",
+      "method": "itermax",
+      "same_pair_count": 33
+    },
+    {
+      "case_id": "GEN-0042",
+      "fp32_pair_count": 27,
+      "fp32_pairs_sha256": "e147f13724acf08269f6bed95d608dc1784ed6c402f2c9325a27760edc268415",
+      "int8_pair_count": 27,
+      "int8_pairs_sha256": "8c29f2fa89f3f52e8a287a64772d4bdbce4bcb632bf7deef1731e40a84d2c89c",
+      "method": "itermax",
+      "same_pair_count": 26
+    },
+    {
+      "case_id": "GEN-0047",
+      "fp32_pair_count": 29,
+      "fp32_pairs_sha256": "9196464f18eb61530eb7ff66b39634f9adfccdf6204865889c71d692075a76a2",
+      "int8_pair_count": 30,
+      "int8_pairs_sha256": "625702f6c6f500ea898560c27f964cf85625c9f7ee087f8757effdd2ca707196",
+      "method": "itermax",
+      "same_pair_count": 29
+    },
+    {
+      "case_id": "GEN-0050",
+      "fp32_pair_count": 23,
+      "fp32_pairs_sha256": "65a232df3cd37d8802fb3d90fc7ae908db516263463bdc88c9799c98eb128b33",
+      "int8_pair_count": 24,
+      "int8_pairs_sha256": "240d4559b86dc4283b3a2f1ad184667027f056d85db3326f7c8e5dcd19db2e32",
+      "method": "argmax",
+      "same_pair_count": 23
+    },
+    {
+      "case_id": "GEN-0050",
+      "fp32_pair_count": 30,
+      "fp32_pairs_sha256": "3d3632a4b4ef9ff1322707fa758c6e3158d85fb7978d9bfcb9d44580b0aa5f6f",
+      "int8_pair_count": 31,
+      "int8_pairs_sha256": "6599f6b9921c96004fa7d5858d9a0b137d1770140acfa2685c31565b840d2dce",
+      "method": "itermax",
+      "same_pair_count": 30
+    },
+    {
+      "case_id": "GEN-0051",
+      "fp32_pair_count": 23,
+      "fp32_pairs_sha256": "cbf691953d1896254318e9b9ee202ca4604c0935f2aa18d8213fd3e716fb54cb",
+      "int8_pair_count": 22,
+      "int8_pairs_sha256": "b7c8de25df0fafc88babe83aa329e27323f57d02a5bfcced5655598b9be5632c",
+      "method": "argmax",
+      "same_pair_count": 21
+    },
+    {
+      "case_id": "GEN-0051",
+      "fp32_pair_count": 24,
+      "fp32_pairs_sha256": "c2cf6a63ecb70b4db3e6bdcf14af7f1cb82fcbbdbbd63ba02003fad07dfb85ca",
+      "int8_pair_count": 25,
+      "int8_pairs_sha256": "b0af0d0686e09e9969d83d751f0dfec67063ae90907451b0979bb78eaf6a85e3",
+      "method": "itermax",
+      "same_pair_count": 23
+    },
+    {
+      "case_id": "GEN-0053",
+      "fp32_pair_count": 26,
+      "fp32_pairs_sha256": "2671b54c5a7bae2b5292a475d0bb6f9643caed92c9cdc1ee449b6b731c9f9133",
+      "int8_pair_count": 26,
+      "int8_pairs_sha256": "699409d72a6b5e197cd0fd66e531aeab56884853f405e19481101a0b767b7705",
+      "method": "argmax",
+      "same_pair_count": 25
+    },
+    {
+      "case_id": "GEN-0054",
+      "fp32_pair_count": 29,
+      "fp32_pairs_sha256": "191b474d0bf0a76975383500bb14a6a94848a0cf0c02aa85d1b1bde02949923a",
+      "int8_pair_count": 28,
+      "int8_pairs_sha256": "560f273ec394ad890aaac1c6778d021a2f758bbbb7ea58961351d679a45c9588",
+      "method": "itermax",
+      "same_pair_count": 28
+    },
+    {
+      "case_id": "GEN-0056",
+      "fp32_pair_count": 10,
+      "fp32_pairs_sha256": "3759510008956ef75f96a53f0e7f47c2013cd03520258e6fba86d75ab88d3210",
+      "int8_pair_count": 10,
+      "int8_pairs_sha256": "4c71f3f9121ab66ee1b339ab5b2cf8e7b5a47e12434d99f716594e9650d68b7b",
+      "method": "argmax",
+      "same_pair_count": 9
+    },
+    {
+      "case_id": "GEN-0060",
+      "fp32_pair_count": 19,
+      "fp32_pairs_sha256": "eae958eea97b21912f422db6863a085e554349a4e612f324d95198f608b98c64",
+      "int8_pair_count": 19,
+      "int8_pairs_sha256": "db07867dd88d87a0fa1bb78f74e4709555b149d5ffb2de8bd1fadaba14006b90",
+      "method": "argmax",
+      "same_pair_count": 18
+    },
+    {
+      "case_id": "GEN-0060",
+      "fp32_pair_count": 22,
+      "fp32_pairs_sha256": "0c40879684876ba96aa490209b18b2fee1cb5d9d72659d67a8dc99453265cee6",
+      "int8_pair_count": 22,
+      "int8_pairs_sha256": "03646d28c5ce7a687a313784662e809c82828518a7d96633c866ff7e1e944bf2",
+      "method": "itermax",
+      "same_pair_count": 21
+    },
+    {
+      "case_id": "GEN-0063",
+      "fp32_pair_count": 31,
+      "fp32_pairs_sha256": "137bd0f4f5ec936f886bf9b6414c907e8fbaae47c34e03e8b37a9044ccbe4e48",
+      "int8_pair_count": 32,
+      "int8_pairs_sha256": "3639a668fdb3fb073bc472e869638861aa4f779db005083fff04061f90bdcf1b",
+      "method": "argmax",
+      "same_pair_count": 31
+    },
+    {
+      "case_id": "GEN-0063",
+      "fp32_pair_count": 37,
+      "fp32_pairs_sha256": "3c35d78d85c138cb774a4a815828c98e7349fc565cdce8db86d806af6d2eaf64",
+      "int8_pair_count": 38,
+      "int8_pairs_sha256": "13f9055cfdf73581732c4b0ddf27fe00910fe0f788578e183d96c82d8e5b30db",
+      "method": "itermax",
+      "same_pair_count": 37
+    },
+    {
+      "case_id": "GEN-0067",
+      "fp32_pair_count": 21,
+      "fp32_pairs_sha256": "be0636508fae0078a55dc174c8d650ac276195e3e4a3d4f6e0ea4049d64cd790",
+      "int8_pair_count": 20,
+      "int8_pairs_sha256": "f0055fc0b8ae40bd82eef6354a1c93787f8a8d4f3909fa963fc37e943640e8ae",
+      "method": "itermax",
+      "same_pair_count": 20
+    },
+    {
+      "case_id": "GEN-0073",
+      "fp32_pair_count": 29,
+      "fp32_pairs_sha256": "b79ebb2d8f8b60a130527ef904ec1b8356c0054c64626b0de675a116deece240",
+      "int8_pair_count": 29,
+      "int8_pairs_sha256": "0b55f7c9432118e87133249ee89171843cb3227a62283db2a3c22e1b238b5312",
+      "method": "itermax",
+      "same_pair_count": 28
+    },
+    {
+      "case_id": "GEN-0074",
+      "fp32_pair_count": 24,
+      "fp32_pairs_sha256": "da75a975ce1d9b6a5ed081d3ccff881be664167e17dcd7283a53c8b5729de796",
+      "int8_pair_count": 23,
+      "int8_pairs_sha256": "43706b5c3d02c65a7c237bbbf4661514ab4fa8c40f2c4984d8fb17b6a074820a",
+      "method": "argmax",
+      "same_pair_count": 23
+    },
+    {
+      "case_id": "GEN-0077",
+      "fp32_pair_count": 21,
+      "fp32_pairs_sha256": "40651304046eba58c5d140151e7660b3118ca97c5ff84ce7b710cdd52eb53e95",
+      "int8_pair_count": 21,
+      "int8_pairs_sha256": "7d41bb1a75963a9172f980c06d8ae6de06facf84bcf9746065aad6b6ebb232cc",
+      "method": "itermax",
+      "same_pair_count": 20
+    },
+    {
+      "case_id": "GEN-0078",
+      "fp32_pair_count": 23,
+      "fp32_pairs_sha256": "59b2e24f082dd91ca3a3a10964767e67c1a684d778aedf7f37045d9639c79511",
+      "int8_pair_count": 23,
+      "int8_pairs_sha256": "d9e2d63057df4d24351cc84c8559343bb3832ca34cbc4606eb8caf93acd3a4f8",
+      "method": "itermax",
+      "same_pair_count": 22
+    },
+    {
+      "case_id": "GEN-0083",
+      "fp32_pair_count": 12,
+      "fp32_pairs_sha256": "93596c148e7c9a554818c20efe3bb35b481998db17466149c658a4ee4b116cfb",
+      "int8_pair_count": 11,
+      "int8_pairs_sha256": "89b02c815b79f356ad41afb603d78f8dbe4d42f4ffffbfe7fd5b95e02ed3df57",
+      "method": "itermax",
+      "same_pair_count": 11
+    },
+    {
+      "case_id": "GEN-0091",
+      "fp32_pair_count": 37,
+      "fp32_pairs_sha256": "9040c851ca7fa0e4185e738dd26f8b593778285847688de01d2b2d8543ed420d",
+      "int8_pair_count": 38,
+      "int8_pairs_sha256": "115fa4de7574870d8410b3a484e16179ed80a4674a4a617f1bd7c0d4d658c620",
+      "method": "itermax",
+      "same_pair_count": 37
+    },
+    {
+      "case_id": "GEN-0097",
+      "fp32_pair_count": 26,
+      "fp32_pairs_sha256": "6e615e11588b488aa04ffa65514e8d4be03869d5a12253d58a95049c4f04b451",
+      "int8_pair_count": 25,
+      "int8_pairs_sha256": "f654a3b81565a9d8e1899774f6ad1c942816b4a8b8e0c13981727ddffead03de",
+      "method": "argmax",
+      "same_pair_count": 23
+    },
+    {
+      "case_id": "GEN-0097",
+      "fp32_pair_count": 30,
+      "fp32_pairs_sha256": "ec36fbd1b3591e9b73dad983a59bbe1eba24943fb2d6effb5ef894be564a24c7",
+      "int8_pair_count": 30,
+      "int8_pairs_sha256": "a9dff6c6bf1379d7cac2fcecbd0c54571ff07209235dcb51371ec4ec1af988ab",
+      "method": "itermax",
+      "same_pair_count": 27
+    },
+    {
+      "case_id": "GEN-0099",
+      "fp32_pair_count": 32,
+      "fp32_pairs_sha256": "30002cae88ec374eb080a4a613fe6c62a8e929bbf56a6db26e431079a4c3d270",
+      "int8_pair_count": 31,
+      "int8_pairs_sha256": "745bf76082fe41e4b7e95806152884cbde86a5ccb730f1ad8dfacd37fe52edcf",
+      "method": "itermax",
+      "same_pair_count": 30
+    },
+    {
+      "case_id": "GEN-0103",
+      "fp32_pair_count": 34,
+      "fp32_pairs_sha256": "015d3b08bc42ef516b12da6a417a195ffc40f518b7fccb47fabf64439b8b7a92",
+      "int8_pair_count": 35,
+      "int8_pairs_sha256": "85aeb94516cc213626726045d0b5be8d0e5949bd882915792c0b88d64c8570b2",
+      "method": "itermax",
+      "same_pair_count": 34
+    },
+    {
+      "case_id": "GEN-0107",
+      "fp32_pair_count": 35,
+      "fp32_pairs_sha256": "e27500d29d1ab67349f8d0a9e0ea03d57266d131e5e946c2a0037bf64165c98e",
+      "int8_pair_count": 34,
+      "int8_pairs_sha256": "3bb53946908043824d638ba8660814666276e41bf7676494c88def813b8fee66",
+      "method": "itermax",
+      "same_pair_count": 33
+    },
+    {
+      "case_id": "GEN-0109",
+      "fp32_pair_count": 23,
+      "fp32_pairs_sha256": "95b16ee9b93103a70a593e8e7f87ad737c899c8b0c6db277e6793e3427442c9a",
+      "int8_pair_count": 24,
+      "int8_pairs_sha256": "5661f0c8b1b26ae4ae9021cf2d1eae532b2c10bf22f6b7c67ee93792d1282c76",
+      "method": "itermax",
+      "same_pair_count": 23
+    },
+    {
+      "case_id": "GEN-0117",
+      "fp32_pair_count": 35,
+      "fp32_pairs_sha256": "1214ed94fc72be0ab3c46461cc8936b47ab438df1173e92e95246f0a8b7db2f8",
+      "int8_pair_count": 36,
+      "int8_pairs_sha256": "d1d1a71d8589f051842c0ae0da6459e43a10f96d4995d1ff491e9126c14eeb17",
+      "method": "itermax",
+      "same_pair_count": 34
+    },
+    {
+      "case_id": "GEN-0119",
+      "fp32_pair_count": 25,
+      "fp32_pairs_sha256": "7f85c7854dc22cd8b1c0f8d4bee399bf8a395ce2130abdb4d54d827ad3cc14ca",
+      "int8_pair_count": 25,
+      "int8_pairs_sha256": "1ccd0ad383b43c564a61faa4a544058dcd7d4c0bc2a9cca83b3a1d8dd30d4e1a",
+      "method": "argmax",
+      "same_pair_count": 24
+    },
+    {
+      "case_id": "GEN-0119",
+      "fp32_pair_count": 28,
+      "fp32_pairs_sha256": "b50f85707be5151b34a885790b539b38acdcfe1b83b4583135d2dcf7865403bb",
+      "int8_pair_count": 28,
+      "int8_pairs_sha256": "7566e65d04bf02881795cd7db910873ed57faf0daca25627459febee3c226526",
+      "method": "itermax",
+      "same_pair_count": 27
+    }
+  ],
+  "pair_differences": 50,
+  "pairs_compared": 200,
+  "phase": "C",
+  "policy": "differences are descriptive; no linguistic correctness labels",
+  "prediction_difference_details": "local-only: local-artifacts/int8-differences.jsonl",
+  "prediction_difference_index": [
+    {
+      "case_id": "GEN-0012",
+      "changed_fields": [
+        "status",
+        "target_en_span",
+        "primary_translation",
+        "abstention_reason",
+        "linked_target_indices",
+        "retained_target_indices"
+      ],
+      "method": "itermax",
+      "policy": "tap"
+    },
+    {
+      "case_id": "GEN-0012",
+      "changed_fields": [
+        "status",
+        "target_en_span",
+        "primary_translation",
+        "abstention_reason",
+        "linked_target_indices",
+        "retained_target_indices"
+      ],
+      "method": "itermax",
+      "policy": "u_longest"
+    },
+    {
+      "case_id": "GEN-0019",
+      "changed_fields": [
+        "status",
+        "target_en_span",
+        "primary_translation",
+        "abstention_reason",
+        "linked_target_indices",
+        "retained_target_indices"
+      ],
+      "method": "argmax",
+      "policy": "tap"
+    },
+    {
+      "case_id": "GEN-0019",
+      "changed_fields": [
+        "status",
+        "target_en_span",
+        "primary_translation",
+        "abstention_reason",
+        "linked_target_indices",
+        "retained_target_indices"
+      ],
+      "method": "argmax",
+      "policy": "u_longest"
+    },
+    {
+      "case_id": "GEN-0097",
+      "changed_fields": [
+        "status",
+        "target_en_span",
+        "primary_translation",
+        "abstention_reason",
+        "linked_target_indices",
+        "retained_target_indices"
+      ],
+      "method": "argmax",
+      "policy": "tap"
+    }
+  ],
+  "prediction_differences": 5,
+  "predictions_compared": 400,
+  "schema_version": "aligner-compact-int8-differences-v1",
+  "status": "RECORDED",
+  "task": "ALIGNER-COMPACT-01"
+}
