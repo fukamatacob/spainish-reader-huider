@@ -9,6 +9,14 @@
       "sha256": "e6dba1f79c781d71f2b357dcdec0de0f80b3d0b89a42a1300781cc0ac7f8f45e"
     },
     "desktop_baseline": "1f865ef2ce824f31abf2c929e941ced1cc32a3cd",
+    "implementation_diff": {
+      "deletions": 1,
+      "files_changed": 46,
+      "from": "1f865ef2ce824f31abf2c929e941ced1cc32a3cd",
+      "insertions": 5583,
+      "production_code_changed": false,
+      "to": "267b41ad535ae003198f119892aed2a9eb9c965a"
+    },
     "negative_fixture_apk_106": {
       "bytes": 1009193822,
       "path": "/Users/gregorymatasov/Open Code Projects/ReaderHuider/artifacts/ANDROID-FEASIBILITY-01/reader-huider-android-functional-verification-parity107.apk",

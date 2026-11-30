@@ -19,6 +19,7 @@ recorded separately and is **not** functional evidence.
 | Current owner diagnostic APK | SHA-256 `e6dba1f79c781d71f2b357dcdec0de0f80b3d0b89a42a1300781cc0ac7f8f45e`; 1,009,151,812 bytes; arm64-only packaging, same app/native code |
 | Functional verification APK (104 cases) | SHA-256 `ceebecaae103c54e58255aa435c83020ac79432e3d773e68fe333f79c2cfc7ab`; 1,009,193,616 bytes |
 | Malformed-input probe APK (106 cases) | SHA-256 `216190783e77c8a76c33eb50a57fe9dd37dc3318dab0e03e8c1a0023821ebac9`; 1,009,193,822 bytes |
+| Implementation diff | `1f865ef..267b41a`: 46 files, 5,583 insertions, 1 deletion; all new `experiments/.../ANDROID-FEASIBILITY-01/` files plus `docs/PROJECT_STATE.md`; no production code |
 
 The owner-reported APK and the verification APKs are **not** the same artifact.
 The verification APKs use the same implementation code and differ only in the
