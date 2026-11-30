@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:reader-huider:lexical-eval:dev-input:v1",
+  "title": "Lexical evaluation development input v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "case_id",
+    "dataset",
+    "language",
+    "sentence",
+    "target",
+    "token_start_utf16",
+    "token_end_utf16",
+    "span_kind",
+    "categories",
+    "checks",
+    "sentence_ref",
+    "source"
+  ],
+  "properties": {
+    "schema_version": { "const": "lexical-eval-dev-input-v1" },
+    "case_id": { "type": "string", "pattern": "^LEF-[0-9]{4}$" },
+    "dataset": { "const": "lexical-eval-dev-v1" },
+    "language": { "const": "es" },
+    "sentence": { "type": "string", "minLength": 1 },
+    "target": { "type": "string", "minLength": 1 },
+    "token_start_utf16": { "type": "integer", "minimum": 0 },
+    "token_end_utf16": { "type": "integer", "minimum": 1 },
+    "span_kind": { "enum": ["single_word", "mwe"] },
+    "categories": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "content_word",
+          "mwe",
+          "accented",
+          "capitalized",
+          "dialogue",
+          "punctuation_adjacent"
+        ]
+      }
+    },
+    "checks": {
+      "type": "array",
+      "minItems": 2,
+      "uniqueItems": true,
+      "items": { "enum": ["translation", "alignment", "mwe"] }
+    },
+    "sentence_ref": { "type": "string", "minLength": 1 },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_id",
+        "chapter",
+        "chapter_title",
+        "url",
+        "revision_id",
+        "license",
+        "license_url"
+      ],
+      "properties": {
+        "source_id": { "const": "sombrero-1874-wikisource" },
+        "chapter": { "type": "string", "minLength": 1 },
+        "chapter_title": { "type": "string", "minLength": 1 },
+        "url": { "type": "string", "format": "uri" },
+        "revision_id": { "type": "integer", "minimum": 1 },
+        "license": { "type": "string", "minLength": 1 },
+        "license_url": { "type": "string", "format": "uri" }
+      }
+    }
+  }
+}

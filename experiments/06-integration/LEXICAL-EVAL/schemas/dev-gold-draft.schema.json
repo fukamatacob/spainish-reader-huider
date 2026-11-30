@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:reader-huider:lexical-eval:dev-gold-draft:v1",
+  "title": "Lexical evaluation development gold draft v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "case_id",
+    "dataset",
+    "review_status",
+    "translation_acceptable",
+    "alignment",
+    "mwe"
+  ],
+  "properties": {
+    "schema_version": { "const": "lexical-eval-dev-gold-draft-v1" },
+    "case_id": { "type": "string", "pattern": "^LEF-[0-9]{4}$" },
+    "dataset": { "const": "lexical-eval-dev-v1" },
+    "review_status": { "const": "UNREVIEWED" },
+    "translation_acceptable": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "alignment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "expected_surface",
+        "expected_start_utf16",
+        "expected_end_utf16",
+        "review_status"
+      ],
+      "properties": {
+        "expected_surface": { "type": "string", "minLength": 1 },
+        "expected_start_utf16": { "type": "integer", "minimum": 0 },
+        "expected_end_utf16": { "type": "integer", "minimum": 1 },
+        "review_status": { "const": "UNREVIEWED" }
+      }
+    },
+    "mwe": { "type": "boolean" },
+    "notes": { "type": "string" }
+  }
+}

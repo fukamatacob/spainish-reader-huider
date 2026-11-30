@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:reader-huider:lexical-eval:predictions:v1",
+  "title": "Lexical evaluation prediction v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "case_id",
+    "experiment_id",
+    "engine",
+    "input",
+    "raw_output",
+    "extracted",
+    "status",
+    "error",
+    "latency_ms",
+    "memory",
+    "alignment"
+  ],
+  "properties": {
+    "schema_version": { "const": "lexical-eval-prediction-v1" },
+    "case_id": { "type": "string", "pattern": "^LEF-[0-9]{4}$" },
+    "experiment_id": {
+      "enum": ["DICT-XS-DESKTOP-01", "BERGAMOT-DESKTOP-01"]
+    },
+    "engine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "revision", "runtime", "model_sha256", "config_sha256"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "revision": { "type": "string", "minLength": 1 },
+        "runtime": { "type": "string", "minLength": 1 },
+        "model_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "config_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dataset", "input_sha256", "case_sha256"],
+      "properties": {
+        "dataset": { "const": "lexical-eval-dev-v1" },
+        "input_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "case_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "raw_output": {
+      "oneOf": [
+        { "type": "string" },
+        { "type": "object" },
+        { "type": "array" },
+        { "type": "null" }
+      ]
+    },
+    "extracted": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["primary", "alternatives"],
+      "properties": {
+        "primary": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/extractedValue" }
+          ]
+        },
+        "alternatives": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/extractedValue" }
+        }
+      }
+    },
+    "status": {
+      "enum": ["OK", "ABSTAIN", "NO_DIRECT_TRANSLATION", "ERROR", "INVALID"]
+    },
+    "error": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["code", "message"],
+          "properties": {
+            "code": { "type": "string", "minLength": 1 },
+            "message": { "type": "string", "minLength": 1 }
+          }
+        }
+      ]
+    },
+    "latency_ms": { "type": "number", "minimum": 0 },
+    "memory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["peak_rss_kb"],
+      "properties": {
+        "peak_rss_kb": { "type": "integer", "minimum": 0 },
+        "peak_vm_kb": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "alignment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["method", "status"],
+      "properties": {
+        "method": { "type": "string", "minLength": 1 },
+        "status": {
+          "enum": ["EXACT", "PARTIAL", "MISSING", "NOT_APPLICABLE", "UNSCORED"]
+        }
+      }
+    }
+  },
+  "$defs": {
+    "extractedValue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["translation", "span", "score"],
+      "properties": {
+        "translation": { "type": "string", "minLength": 1 },
+        "span": {
+          "oneOf": [
+            { "type": "null" },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["start_utf16", "end_utf16"],
+              "properties": {
+                "start_utf16": { "type": "integer", "minimum": 0 },
+                "end_utf16": { "type": "integer", "minimum": 1 }
+              }
+            }
+          ]
+        },
+        "score": { "type": ["number", "null"] }
+      }
+    }
+  }
+}
