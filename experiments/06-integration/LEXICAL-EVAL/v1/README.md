@@ -2,7 +2,7 @@
 
 > **HISTORICAL — CHANGES REQUESTED.** This is development v1, preserved for
 > audit. It is superseded by [`../v2/`](../v2/). Do not use v1 for new
-> experiments. Its files and hashes are unchanged.
+> experiments. Its data, gold, schemas and manifest are unchanged.
 
 **Status:** HISTORICAL — CHANGES REQUESTED
 **Task:** LEXICAL-EVAL-FREEZE-01
