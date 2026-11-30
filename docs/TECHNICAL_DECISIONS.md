@@ -401,3 +401,23 @@ Public HEAD `70dbf630d9b7a1bfe2843a45280c898815fe3061`, tree `249db827e991e68e9b
 ### ALIGNER-COMPACT-01 — original HANDOFF-R1 closure, 30.11.2026
 
 8/8 archives, 856/856 original inventory entries, aggregate index, archive sizes/hashes and ZIP CRC independently verified. Inventory SHA-256 `49619f3435ba3bd246a33a9da739d9ba1b6b76b72b39a2097498e091c85a32c0`. INT8 run2 archive SHA-256 `bf085eaef6b24b77a5585481eee2f8b4be4a79f24279e87ede1c4de35bad8f6a`. Independent re-extraction 3,200/3,200; all four actual functional repeats identical, all saved arrays repeat identically but target capture invalid in 800/800 NPZ. Frozen scores unchanged (INT8 ArgMax LONGEST 80/98; selective 80/89). Previous partial-handoff limitation resolved, not the capture defect. HANDOFF-R1 CLOSED; ALIGNER-COMPACT-01 remains CHANGES REQUESTED. Existing EVIDENCE-R1 authorization effective; no additional research or architecture change. Model weights not independently inspected. Prior partial review entries retained as history.
+
+### ALIGNER-COMPACT-01-EVIDENCE-R1 — independent artifact acceptance, 30.11.2026
+
+Corrected archive SHA-256 `cc732c188c7744561544f6fe74a267f1d210f73f81470ab805d37c208d38ecc6`; three part hashes and ZIP CRC verified. Original manifest 865/865 entries checked against existing original archives/reports; corrected manifest 868/868 checked (856 run files + 12 reports). Actual supplied patch applied cleanly to the five original modified files, whose Git blob hashes match the public baseline. All 11 resulting files byte-identical to packaged corrected sources/reports; Python parsed. Only capture/validation/repeat/check tooling changes, not inference algorithm. Corrected source/target counts, masks, FP32 dtype, finite values, actual token IDs and frozen BPE maps checked. All 800 genuine paired vectors rechecked, zero shared prefixes; original source arrays exactly unchanged; all 1,600 alignment sets independently replayed from vectors using cosine similarity, mutual ArgMax and upstream IterMax(max_count=2, alpha=.9) BPE-to-word maps. 3,200 functional predictions identical to originals; frozen scoring reproduced. Both sides exact for layer truncation, ONNX FP32 max abs differences source 1.52587890625e-05, target 1.33514404296875e-05; no functional mismatch; all four corrected repeat pairs exact. Three actual capture/save tests independently executed via isolated original function/class definitions; 14/14 full suite reported, not rerun (missing Transformers/ONNX dependencies). Physical weight files not supplied; model identity is verified recorded hashes only. Actual original packaged container b7c2af0... not supplied as one ZIP, original member bytes checked independently via prior 8 archives. **ACCEPTED AS DEVELOPMENT EVIDENCE**; EVIDENCE-R1 corrected Git SHA pending (local uncommitted patch). Prior CHANGES REQUESTED resolved on artifact level. No further inference needed. Administrative commit only, no dependent task until checkpoint verified. INT8 ArgMax + LONGEST retained for further decision, Native cheap comparator; no product/Android acceptance; no generalization beyond dev sample.
+
+Reviewed post-patch Git blobs (expected exact checkpoint contents):
+
+| File | Git blob SHA |
+|---|---|
+| EVIDENCE-R1.json | `20369597517fccc13c6ca80230cb30de69e29e8f` |
+| EVIDENCE-R1.md | `d8be5c7551bd0d75aaa63ee3f6bd21a80e22933f` |
+| build_evidence_manifests.py | `9c80cbf647efe25e28c8e37d6ba00b1308c145e3` |
+| compact_aligner.py | `b7b615c7f5272997155e470b07893156dde6a97e` |
+| compare_evidence_r1.py | `f22ad619d51fd733a96219e15fa3bf3c51d9c5ce` |
+| compare_phase_a.py | `517104423d18c620ab64d431946d0e0979d9dbb` |
+| compare_phase_b.py | `68f62c2c6047c48e30a0ffc9ee324a69a53b5e28` |
+| compare_repeat.py | `6b689dd987b5d284fb35d612116f26e61419f2de` |
+| test_compact.py | `c2abfaa139f6a49c6217bac812acda94cd9f3f41` |
+| validate_evidence_r1.py | `8fe479732a02cf2db51de240dc183b97c0c7ab03` |
+| verify_evidence_models.py | `595272c0cff01067905d824e45e74620e9a94aae` |
