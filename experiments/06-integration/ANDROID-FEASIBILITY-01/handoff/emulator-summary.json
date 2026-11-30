@@ -1,0 +1,445 @@
+{
+  "apk": {
+    "apk_bytes": 1066173723,
+    "apk_path_on_device": "/data/app/~~UfJy9AZjeck1fC5CvQC4-A==/net.awkay.spanishreader.diagnostic-7qEEKVu92diSxpCoxm3C5g==/base.apk",
+    "apk_sha256": "44ff12f24132f300f4ee5afc78f42a478782f91727a033ada7d95f6222b560a7",
+    "application_id": "net.awkay.spanishreader.diagnostic",
+    "bergamot_upstream": "9271618ebbdc5d21ac4dc4df9e72beb7ce644774",
+    "native_library_sha256": "ccd6def474fd245f1dbf5b32f1eda00c4613071ecb47d11392c70e061f2da8c6",
+    "source_baseline": "1f865ef2ce824f31abf2c929e941ced1cc32a3cd",
+    "version_code": 1,
+    "version_name": "0.1.0-android-feasibility-01"
+  },
+  "configurations": {
+    "A": {
+      "cold_sessions": [
+        {
+          "first_tap_to_result_ms": 154,
+          "init_ms": 927,
+          "load": {
+            "asset_ensure_ms": 747,
+            "configuration": "A",
+            "inventory_load_ms": 70,
+            "native_init_ms": 109,
+            "native_model_load_ms": 88.986,
+            "native_peak_rss_kb_at_load": 206432,
+            "onnx_file_bytes": -1,
+            "onnx_init_ms": 0,
+            "onnx_sha256": null,
+            "total_init_ms": 927
+          },
+          "pid": 6139,
+          "session_id": "cold-A-a0f40813-18f3-446c-b288-a8852a708770"
+        },
+        {
+          "first_tap_to_result_ms": 213,
+          "init_ms": 597,
+          "load": {
+            "asset_ensure_ms": 2,
+            "configuration": "A",
+            "inventory_load_ms": 285,
+            "native_init_ms": 308,
+            "native_model_load_ms": 275.278,
+            "native_peak_rss_kb_at_load": 202440,
+            "onnx_file_bytes": -1,
+            "onnx_init_ms": 0,
+            "onnx_sha256": null,
+            "total_init_ms": 597
+          },
+          "pid": 6624,
+          "session_id": "cold-A-bca3b869-7cc6-4533-a0bd-673f974855b4"
+        },
+        {
+          "first_tap_to_result_ms": 171,
+          "init_ms": 420,
+          "load": {
+            "asset_ensure_ms": 2,
+            "configuration": "A",
+            "inventory_load_ms": 226,
+            "native_init_ms": 191,
+            "native_model_load_ms": 185.05,
+            "native_peak_rss_kb_at_load": 202644,
+            "onnx_file_bytes": -1,
+            "onnx_init_ms": 0,
+            "onnx_sha256": null,
+            "total_init_ms": 420
+          },
+          "pid": 6682,
+          "session_id": "cold-A-3db1401d-4e56-4ef0-b685-4dd98797207d"
+        }
+      ],
+      "parity": {
+        "cases": 17,
+        "failed": 0,
+        "passed": 17
+      },
+      "reading": {
+        "elapsed_ms": 600319,
+        "errors": 0,
+        "frame_stats": {
+          "frame_metrics_available": true,
+          "frames": 35603,
+          "jank_over_16_67_ms": 298,
+          "jank_over_33_33_ms": 298,
+          "jank_over_50_ms": 19,
+          "max_frame_ms": 266.667,
+          "mean_frame_ms": 16.853,
+          "p50_frame_ms": 16.667,
+          "p95_frame_ms": 16.667,
+          "p99_frame_ms": 16.667
+        },
+        "taps": 46
+      },
+      "warm": {
+        "cases": 30,
+        "timing": {
+          "bergamot_ms": {
+            "count": 30,
+            "max": 119,
+            "mean": 56.0,
+            "min": 15,
+            "p50": 52.0,
+            "p95": 116.0
+          },
+          "count": 30,
+          "extraction_ms": {
+            "count": 30,
+            "max": 0,
+            "mean": 0.0,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0
+          },
+          "percentile_method": "nearest-rank",
+          "selection_ms": {
+            "count": 30,
+            "max": 0,
+            "mean": 0.0,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0
+          },
+          "simalign_ms": {
+            "count": 30,
+            "max": 0,
+            "mean": 0.0,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0
+          },
+          "status_counts": {
+            "ABSTAIN": 1,
+            "OK": 29
+          },
+          "total_ms": {
+            "count": 30,
+            "max": 126,
+            "mean": 57.6,
+            "min": 15,
+            "p50": 53.0,
+            "p95": 122.0
+          }
+        }
+      }
+    },
+    "B-FP32": {
+      "cold_sessions": [
+        {
+          "first_tap_to_result_ms": 193,
+          "init_ms": 4931,
+          "load": {
+            "asset_ensure_ms": 9,
+            "configuration": "B-FP32",
+            "inventory_load_ms": 133,
+            "native_init_ms": 482,
+            "native_model_load_ms": 461.918,
+            "native_peak_rss_kb_at_load": 205600,
+            "onnx_file_bytes": 595820435,
+            "onnx_init_ms": 4304,
+            "onnx_sha256": "21dac1f68fb5792c6767c9dbefe0a8443680b53451c61fa5e5b1c2241a3453f7",
+            "total_init_ms": 4931
+          },
+          "pid": 7355,
+          "session_id": "cold-B-FP32-a96be052-1ef6-477f-9a67-4416f3858c38"
+        },
+        {
+          "first_tap_to_result_ms": 187,
+          "init_ms": 2494,
+          "load": {
+            "asset_ensure_ms": 20,
+            "configuration": "B-FP32",
+            "inventory_load_ms": 289,
+            "native_init_ms": 303,
+            "native_model_load_ms": 270.895,
+            "native_peak_rss_kb_at_load": 201596,
+            "onnx_file_bytes": 595820435,
+            "onnx_init_ms": 1880,
+            "onnx_sha256": "21dac1f68fb5792c6767c9dbefe0a8443680b53451c61fa5e5b1c2241a3453f7",
+            "total_init_ms": 2494
+          },
+          "pid": 7891,
+          "session_id": "cold-B-FP32-207a7ebd-ebbf-4eee-a5a1-0870b9b4954e"
+        },
+        {
+          "first_tap_to_result_ms": 182,
+          "init_ms": 1527,
+          "load": {
+            "asset_ensure_ms": 3,
+            "configuration": "B-FP32",
+            "inventory_load_ms": 259,
+            "native_init_ms": 116,
+            "native_model_load_ms": 109.454,
+            "native_peak_rss_kb_at_load": 202120,
+            "onnx_file_bytes": 595820435,
+            "onnx_init_ms": 1149,
+            "onnx_sha256": "21dac1f68fb5792c6767c9dbefe0a8443680b53451c61fa5e5b1c2241a3453f7",
+            "total_init_ms": 1527
+          },
+          "pid": 7957,
+          "session_id": "cold-B-FP32-6cb58bf1-1eab-46cf-af8a-7a2bed719cfd"
+        }
+      ],
+      "parity": {
+        "cases": 17,
+        "failed": 0,
+        "passed": 17
+      },
+      "reading": {
+        "elapsed_ms": 600239,
+        "errors": 0,
+        "frame_stats": {
+          "frame_metrics_available": true,
+          "frames": 35659,
+          "jank_over_16_67_ms": 274,
+          "jank_over_33_33_ms": 274,
+          "jank_over_50_ms": 6,
+          "max_frame_ms": 233.333,
+          "mean_frame_ms": 16.826,
+          "p50_frame_ms": 16.667,
+          "p95_frame_ms": 16.667,
+          "p99_frame_ms": 16.667
+        },
+        "taps": 52
+      },
+      "warm": {
+        "cases": 30,
+        "timing": {
+          "bergamot_ms": {
+            "count": 30,
+            "max": 89,
+            "mean": 38.9,
+            "min": 16,
+            "p50": 35.0,
+            "p95": 66.0
+          },
+          "count": 30,
+          "extraction_ms": {
+            "count": 30,
+            "max": 0,
+            "mean": 0.0,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0
+          },
+          "percentile_method": "nearest-rank",
+          "selection_ms": {
+            "count": 30,
+            "max": 0,
+            "mean": 0.0,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0
+          },
+          "simalign_ms": {
+            "count": 30,
+            "max": 437,
+            "mean": 112.6,
+            "min": 45,
+            "p50": 99.0,
+            "p95": 247.0
+          },
+          "status_counts": {
+            "ABSTAIN": 1,
+            "OK": 29
+          },
+          "total_ms": {
+            "count": 30,
+            "max": 509,
+            "mean": 153.4,
+            "min": 68,
+            "p50": 131.0,
+            "p95": 337.0
+          }
+        }
+      }
+    },
+    "B-INT8": {
+      "cold_sessions": [
+        {
+          "first_tap_to_result_ms": 205,
+          "init_ms": 4320,
+          "load": {
+            "asset_ensure_ms": 20,
+            "configuration": "B-INT8",
+            "inventory_load_ms": 143,
+            "native_init_ms": 249,
+            "native_model_load_ms": 222.291,
+            "native_peak_rss_kb_at_load": 205764,
+            "onnx_file_bytes": 426358088,
+            "onnx_init_ms": 3906,
+            "onnx_sha256": "41c0e6ffd8386b746c900a971f04b172b64b922e503e6bfaf19d0a35ebc2594c",
+            "total_init_ms": 4320
+          },
+          "pid": 6744,
+          "session_id": "cold-B-INT8-816f9c3c-5ae5-4b19-a7a7-b1e602bfd834"
+        },
+        {
+          "first_tap_to_result_ms": 173,
+          "init_ms": 2056,
+          "load": {
+            "asset_ensure_ms": 31,
+            "configuration": "B-INT8",
+            "inventory_load_ms": 265,
+            "native_init_ms": 426,
+            "native_model_load_ms": 342.786,
+            "native_peak_rss_kb_at_load": 201892,
+            "onnx_file_bytes": 426358088,
+            "onnx_init_ms": 1332,
+            "onnx_sha256": "41c0e6ffd8386b746c900a971f04b172b64b922e503e6bfaf19d0a35ebc2594c",
+            "total_init_ms": 2056
+          },
+          "pid": 7207,
+          "session_id": "cold-B-INT8-d6047a97-f310-429a-9dc0-4312bf02010e"
+        },
+        {
+          "first_tap_to_result_ms": 171,
+          "init_ms": 1299,
+          "load": {
+            "asset_ensure_ms": 33,
+            "configuration": "B-INT8",
+            "inventory_load_ms": 198,
+            "native_init_ms": 163,
+            "native_model_load_ms": 150.143,
+            "native_peak_rss_kb_at_load": 203320,
+            "onnx_file_bytes": 426358088,
+            "onnx_init_ms": 904,
+            "onnx_sha256": "41c0e6ffd8386b746c900a971f04b172b64b922e503e6bfaf19d0a35ebc2594c",
+            "total_init_ms": 1299
+          },
+          "pid": 7288,
+          "session_id": "cold-B-INT8-c867349e-19cc-4b30-8175-d01bf119f730"
+        }
+      ],
+      "parity": {
+        "cases": 17,
+        "failed": 0,
+        "passed": 17
+      },
+      "reading": {
+        "elapsed_ms": 600177,
+        "errors": 0,
+        "frame_stats": {
+          "frame_metrics_available": true,
+          "frames": 35642,
+          "jank_over_16_67_ms": 290,
+          "jank_over_33_33_ms": 290,
+          "jank_over_50_ms": 9,
+          "max_frame_ms": 283.333,
+          "mean_frame_ms": 16.834,
+          "p50_frame_ms": 16.667,
+          "p95_frame_ms": 16.667,
+          "p99_frame_ms": 16.667
+        },
+        "taps": 52
+      },
+      "warm": {
+        "cases": 30,
+        "timing": {
+          "bergamot_ms": {
+            "count": 30,
+            "max": 106,
+            "mean": 42.0,
+            "min": 16,
+            "p50": 38.0,
+            "p95": 69.0
+          },
+          "count": 30,
+          "extraction_ms": {
+            "count": 30,
+            "max": 0,
+            "mean": 0.0,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0
+          },
+          "percentile_method": "nearest-rank",
+          "selection_ms": {
+            "count": 30,
+            "max": 0,
+            "mean": 0.0,
+            "min": 0,
+            "p50": 0.0,
+            "p95": 0.0
+          },
+          "simalign_ms": {
+            "count": 30,
+            "max": 209,
+            "mean": 58.8,
+            "min": 22,
+            "p50": 43.0,
+            "p95": 192.0
+          },
+          "status_counts": {
+            "ABSTAIN": 1,
+            "OK": 29
+          },
+          "total_ms": {
+            "count": 30,
+            "max": 300,
+            "mean": 102.3,
+            "min": 52,
+            "p50": 83.0,
+            "p95": 280.0
+          }
+        }
+      }
+    }
+  },
+  "diagnostics": {
+    "battery_level_min_pct": 100,
+    "battery_temp_max_c": 25,
+    "frame_sessions": 3,
+    "peak_rss_max_kb": 1272104,
+    "pss_max_kb": 1140670,
+    "thermal_status_last": 0
+  },
+  "emulator": true,
+  "export": {
+    "path": "handoff/ANDROID-FEASIBILITY-01-EMULATOR-EXPORT.zip",
+    "sha256": "97f301731944402ca9ed4bf61a04cf9fb9842875f23f0c35c6413fae3bcf868e"
+  },
+  "install_sizes": {
+    "apk_bytes": 1066173723,
+    "bergamot_model_bytes": 31561787,
+    "bergamot_shortlist_bytes": 4636248,
+    "bergamot_vocab_bytes": 816054,
+    "inventory_bytes": 1611747,
+    "simalign_fp32_onnx_bytes": 595820435,
+    "simalign_int8_onnx_bytes": -1,
+    "simalign_vocab_bytes": 995526
+  },
+  "physical_device_result": false,
+  "protocol": {
+    "cold_session_definition": "separate process, one model initialization, one first tap; Activity recreation is not a cold run",
+    "cold_sessions_per_configuration": 3,
+    "emulator_results_are_not_physical_device_results": true,
+    "percentile_method": "nearest-rank",
+    "physical_device_result": false,
+    "reading_minutes": 10,
+    "timing_clock": "SystemClock.elapsedRealtimeNanos (monotonic)",
+    "warm_cache": "disabled; models resident; no translation or alignment result cache",
+    "warm_cases": 30
+  },
+  "schema_version": "android-diagnostic-emulator-summary-v1",
+  "task": "ANDROID-FEASIBILITY-01"
+}

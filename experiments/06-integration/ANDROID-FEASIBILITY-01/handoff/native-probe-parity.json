@@ -1,0 +1,148 @@
+{
+  "all_a_extraction_equal": true,
+  "all_tokens_equal": true,
+  "all_translation_equal": true,
+  "cases": [
+    {
+      "a_extraction_equal": true,
+      "alignment_max_abs_diff": 0.000499,
+      "case_id": "GEN-0001",
+      "source_tokens_equal": true,
+      "target_tokens_equal": true,
+      "translation_equal": true
+    },
+    {
+      "a_extraction_equal": true,
+      "alignment_max_abs_diff": 0.123,
+      "case_id": "GEN-0009",
+      "source_tokens_equal": true,
+      "target_tokens_equal": true,
+      "translation_equal": true
+    },
+    {
+      "a_extraction_equal": true,
+      "alignment_max_abs_diff": 0.005,
+      "case_id": "GEN-0017",
+      "source_tokens_equal": true,
+      "target_tokens_equal": true,
+      "translation_equal": true
+    },
+    {
+      "a_extraction_equal": true,
+      "alignment_max_abs_diff": 0.0,
+      "case_id": "GEN-0025",
+      "source_tokens_equal": true,
+      "target_tokens_equal": true,
+      "translation_equal": true
+    },
+    {
+      "a_extraction_equal": true,
+      "alignment_max_abs_diff": 0.0,
+      "case_id": "GEN-0033",
+      "source_tokens_equal": true,
+      "target_tokens_equal": true,
+      "translation_equal": true
+    },
+    {
+      "a_extraction_equal": true,
+      "alignment_max_abs_diff": 0.0,
+      "case_id": "GEN-0041",
+      "source_tokens_equal": true,
+      "target_tokens_equal": true,
+      "translation_equal": true
+    },
+    {
+      "a_extraction_equal": true,
+      "alignment_max_abs_diff": 0.0,
+      "case_id": "GEN-0049",
+      "source_tokens_equal": true,
+      "target_tokens_equal": true,
+      "translation_equal": true
+    },
+    {
+      "a_extraction_equal": true,
+      "alignment_max_abs_diff": 0.0,
+      "case_id": "GEN-0057",
+      "source_tokens_equal": true,
+      "target_tokens_equal": true,
+      "translation_equal": true
+    },
+    {
+      "a_extraction_equal": true,
+      "alignment_max_abs_diff": 0.0,
+      "case_id": "GEN-0065",
+      "source_tokens_equal": true,
+      "target_tokens_equal": true,
+      "translation_equal": true
+    },
+    {
+      "a_extraction_equal": true,
+      "alignment_max_abs_diff": 0.0,
+      "case_id": "GEN-0073",
+      "source_tokens_equal": true,
+      "target_tokens_equal": true,
+      "translation_equal": true
+    },
+    {
+      "a_extraction_equal": true,
+      "alignment_max_abs_diff": 0.113,
+      "case_id": "GEN-0081",
+      "source_tokens_equal": true,
+      "target_tokens_equal": true,
+      "translation_equal": true
+    },
+    {
+      "a_extraction_equal": true,
+      "alignment_max_abs_diff": 0.0,
+      "case_id": "GEN-0097",
+      "source_tokens_equal": true,
+      "target_tokens_equal": true,
+      "translation_equal": true
+    },
+    {
+      "a_extraction_equal": true,
+      "alignment_max_abs_diff": 0.029,
+      "case_id": "GEN-0113",
+      "source_tokens_equal": true,
+      "target_tokens_equal": true,
+      "translation_equal": true
+    },
+    {
+      "a_extraction_equal": true,
+      "alignment_max_abs_diff": 0.0,
+      "case_id": "SYN-001",
+      "source_tokens_equal": true,
+      "target_tokens_equal": true,
+      "translation_equal": true
+    },
+    {
+      "a_extraction_equal": true,
+      "alignment_max_abs_diff": 0.0,
+      "case_id": "SYN-002",
+      "source_tokens_equal": true,
+      "target_tokens_equal": true,
+      "translation_equal": true
+    },
+    {
+      "a_extraction_equal": true,
+      "alignment_max_abs_diff": 0.0,
+      "case_id": "SYN-003",
+      "source_tokens_equal": true,
+      "target_tokens_equal": true,
+      "translation_equal": true
+    },
+    {
+      "a_extraction_equal": true,
+      "alignment_max_abs_diff": 0.0,
+      "case_id": "SYN-004",
+      "source_tokens_equal": true,
+      "target_tokens_equal": true,
+      "translation_equal": true
+    }
+  ],
+  "device": "emulator-5554 arm64-v8a API 36",
+  "note": "Soft-alignment floating-point values can differ between the macOS desktop build and the Android arm64 build; A extraction is identical on all 17 cases.",
+  "probe": "bergamot_probe_android, upstream 9271618e",
+  "schema_version": "android-native-probe-parity-v1",
+  "task": "ANDROID-FEASIBILITY-01"
+}
