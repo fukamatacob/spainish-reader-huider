@@ -1,0 +1,586 @@
+package net.awkay.spanishreader.diagnostic;
+
+import android.content.Context;
+import android.os.SystemClock;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * One diagnostic configuration at a time. Models are resident between
+ * requests; there is no translation or alignment result cache.
+ */
+final class Pipeline implements AutoCloseable {
+    interface Progress {
+        void onProgress(String message);
+    }
+
+    static final class LoadInfo {
+        final Config config;
+        final long totalInitMs;
+        final long assetMs;
+        final long nativeInitMs;
+        final long onnxInitMs;
+        final long inventoryMs;
+        final double nativeModelLoadMs;
+        final long nativePeakRssKbAtLoad;
+        final long onnxFileBytes;
+        final String onnxSha256;
+
+        LoadInfo(Config config, long totalInitMs, long assetMs, long nativeInitMs, long onnxInitMs,
+                 long inventoryMs, double nativeModelLoadMs, long nativePeakRssKbAtLoad,
+                 long onnxFileBytes, String onnxSha256) {
+            this.config = config;
+            this.totalInitMs = totalInitMs;
+            this.assetMs = assetMs;
+            this.nativeInitMs = nativeInitMs;
+            this.onnxInitMs = onnxInitMs;
+            this.inventoryMs = inventoryMs;
+            this.nativeModelLoadMs = nativeModelLoadMs;
+            this.nativePeakRssKbAtLoad = nativePeakRssKbAtLoad;
+            this.onnxFileBytes = onnxFileBytes;
+            this.onnxSha256 = onnxSha256;
+        }
+
+        String toJson() {
+            return "{"
+                    + "\"configuration\":" + Json.quote(config.label)
+                    + ",\"total_init_ms\":" + totalInitMs
+                    + ",\"asset_ensure_ms\":" + assetMs
+                    + ",\"native_init_ms\":" + nativeInitMs
+                    + ",\"onnx_init_ms\":" + onnxInitMs
+                    + ",\"inventory_load_ms\":" + inventoryMs
+                    + ",\"native_model_load_ms\":" + Metrics.fmt(nativeModelLoadMs)
+                    + ",\"native_peak_rss_kb_at_load\":" + nativePeakRssKbAtLoad
+                    + ",\"onnx_file_bytes\":" + onnxFileBytes
+                    + ",\"onnx_sha256\":" + Json.quote(onnxSha256)
+                    + "}";
+        }
+    }
+
+    static final class Span {
+        final String surface;
+        final int start;
+        final int end;
+
+        Span(String surface, int start, int end) {
+            this.surface = surface;
+            this.start = start;
+            this.end = end;
+        }
+
+        String json() {
+            return "{\"surface\":" + Json.quote(surface) + ",\"start\":" + start + ",\"end\":" + end + "}";
+        }
+
+        String textJson() {
+            return "{\"surface\":" + Json.quote(surface) + ",\"start_utf16\":" + start
+                    + ",\"end_utf16\":" + end + "}";
+        }
+    }
+
+    static final class Candidate {
+        String status = "ERROR";
+        Span span;
+        String primary;
+        String reason;
+        String error;
+        int[][] pairs;
+
+        String json() {
+            return "{"
+                    + "\"status\":" + Json.quote(status)
+                    + ",\"target_en_span\":" + (span == null ? "null" : span.json())
+                    + ",\"primary_translation\":" + Json.quote(primary)
+                    + ",\"abstention_reason\":" + Json.quote(reason)
+                    + ",\"error\":" + (error == null ? "null" : "{\"message\":" + Json.quote(error) + "}")
+                    + (pairs == null ? "" : ",\"pairs\":" + pairsJson(pairs))
+                    + "}";
+        }
+    }
+
+    static final class CaseResult {
+        String caseId;
+        String phase;
+        String sentence;
+        Span tap;
+        UInventory.Selection selection;
+        String mt;
+        String mtSha;
+        Candidate a = new Candidate();
+        Candidate b;
+        boolean usesAlign;
+        String status;
+        String error;
+        long selectionMs;
+        long bergamotMs;
+        long simalignPrepMs;
+        long simalignMs;
+        long extractionMs;
+        long totalMs;
+        String[] sourceBpe = new String[0];
+        String[] targetBpe = new String[0];
+
+        String measurementJson(String configLabel, String sessionId, String processSessionId, int pid) {
+            return "{"
+                    + "\"phase\":" + Json.quote(phase)
+                    + ",\"configuration\":" + Json.quote(configLabel)
+                    + ",\"session_id\":" + Json.quote(sessionId)
+                    + ",\"process_session_id\":" + Json.quote(processSessionId)
+                    + ",\"pid\":" + pid
+                    + ",\"case_id\":" + Json.quote(caseId)
+                    + ",\"status\":" + Json.quote(status)
+                    + ",\"selected_span\":" + (selection == null ? "null" : selectionJson(selection))
+                    + ",\"mt_sha256\":" + Json.quote(mtSha)
+                    + ",\"timing\":{"
+                    + "\"selection_ms\":" + selectionMs
+                    + ",\"bergamot_ms\":" + bergamotMs
+                    + ",\"simalign_prep_ms\":" + simalignPrepMs
+                    + ",\"simalign_ms\":" + simalignMs
+                    + ",\"extraction_ms\":" + extractionMs
+                    + ",\"total_ms\":" + totalMs
+                    + "}"
+                    + ",\"error\":" + (error == null ? "null" : Json.quote(error))
+                    + "}";
+        }
+
+        String resultJson(String configLabel, String sessionId) {
+            return "{"
+                    + "\"phase\":" + Json.quote(phase)
+                    + ",\"configuration\":" + Json.quote(configLabel)
+                    + ",\"session_id\":" + Json.quote(sessionId)
+                    + ",\"case_id\":" + Json.quote(caseId)
+                    + ",\"sentence\":" + Json.quote(sentence)
+                    + ",\"sentence_sha256\":" + Json.quote(Json.sha256(sentence))
+                    + ",\"tap\":" + (tap == null ? "null" : tap.json())
+                    + ",\"source_selection\":" + (selection == null ? "null" : selectionJson(selection))
+                    + ",\"machine_translation\":" + Json.quote(mt)
+                    + ",\"mt_sha256\":" + Json.quote(mtSha)
+                    + ",\"candidates\":{\"A\":" + a.json() + (b == null ? "" : ",\"B\":" + b.json()) + "}"
+                    + ",\"source_bpe\":" + stringArray(sourceBpe)
+                    + ",\"target_bpe\":" + stringArray(targetBpe)
+                    + ",\"status\":" + Json.quote(status)
+                    + ",\"error\":" + (error == null ? "null" : Json.quote(error))
+                    + "}";
+        }
+    }
+
+    private final Context context;
+    private final ModelAssets assets;
+    private final UInventory inventory = new UInventory();
+    private Config loadedConfig;
+    private SimAlign simAlign;
+    private LoadInfo loadInfo;
+    private boolean inventoryLoaded;
+    private boolean nativeLoaded;
+
+    Pipeline(Context context, ModelAssets assets) {
+        this.context = context.getApplicationContext();
+        this.assets = assets;
+    }
+
+    synchronized LoadInfo ensureLoaded(Config config, Progress progress) throws Exception {
+        if (loadedConfig == config && loadInfo != null) return loadInfo;
+        closeInternal();
+        long totalStart = SystemClock.elapsedRealtimeNanos();
+
+        if (progress != null) progress.onProgress("Verifying and copying model assets");
+        long assetStart = SystemClock.elapsedRealtimeNanos();
+        assets.ensureBergamot((message, bytes, total) -> {
+            if (progress != null) progress.onProgress(message + (total > 0
+                    ? " " + (bytes * 100 / total) + "%" : ""));
+        });
+        long assetMs = elapsedMs(assetStart);
+
+        long inventoryStart = SystemClock.elapsedRealtimeNanos();
+        if (!inventoryLoaded) {
+            assets.ensureInventory(null);
+            try (FileInputStream in = new FileInputStream(assets.inventoryFile())) {
+                inventory.load(in);
+            }
+            inventoryLoaded = true;
+        }
+        long inventoryMs = elapsedMs(inventoryStart);
+
+        if (progress != null) progress.onProgress("Initializing Bergamot native model");
+        long nativeStart = SystemClock.elapsedRealtimeNanos();
+        String initJson = NativeBergamot.nativeInit(assets.configFile().getAbsolutePath());
+        long nativeMs = elapsedMs(nativeStart);
+        JSONObject nativeInfo = new JSONObject(initJson);
+        if (nativeInfo.has("error")) {
+            throw new IllegalStateException("Bergamot init failed: " + nativeInfo.optString("error"));
+        }
+        nativeLoaded = true;
+
+        long onnxMs = 0;
+        long onnxBytes = -1;
+        String onnxSha = null;
+        if (config.usesSimAlign) {
+            if (progress != null) progress.onProgress("Verifying and copying " + config.label + " ONNX model");
+            long onnxStart = SystemClock.elapsedRealtimeNanos();
+            assets.ensureSimAlign(config, (message, bytes, total) -> {
+                if (progress != null) progress.onProgress(message + (total > 0
+                        ? " " + (bytes * 100 / total) + "%" : ""));
+            });
+            File onnx = assets.simalignOnnx(config);
+            onnxBytes = onnx.length();
+            onnxSha = Json.sha256(onnx);
+            if (!config.onnxSha256.equals(onnxSha)) {
+                throw new IllegalStateException("ONNX hash mismatch: " + onnxSha);
+            }
+            simAlign = new SimAlign(onnx, assets.simalignVocab(), 8);
+            onnxMs = elapsedMs(onnxStart);
+        }
+
+        loadedConfig = config;
+        loadInfo = new LoadInfo(config, elapsedMs(totalStart), assetMs, nativeMs, onnxMs, inventoryMs,
+                nativeInfo.optDouble("model_load_ms", -1),
+                nativeInfo.optLong("peak_rss_kb_at_load", -1),
+                onnxBytes, onnxSha);
+        return loadInfo;
+    }
+
+    synchronized LoadInfo loadInfo() {
+        return loadInfo;
+    }
+
+    synchronized Config loadedConfig() {
+        return loadedConfig;
+    }
+
+    synchronized CaseResult process(String phase, String caseId, String sentence, int tapStart, int tapEnd) {
+        CaseResult result = new CaseResult();
+        result.phase = phase;
+        result.caseId = caseId;
+        result.sentence = sentence;
+        result.tap = new Span(sentence.substring(tapStart, tapEnd), tapStart, tapEnd);
+        long totalStart = SystemClock.elapsedRealtimeNanos();
+        try {
+            List<Tokenizer.Token> sourceTokens = Tokenizer.tokenize(sentence);
+            long selectionStart = SystemClock.elapsedRealtimeNanos();
+            result.selection = inventory.select(sentence, sourceTokens, tapStart, tapEnd);
+            result.selectionMs = elapsedMs(selectionStart);
+
+            long bergamotStart = SystemClock.elapsedRealtimeNanos();
+            JSONObject nativeResult = new JSONObject(NativeBergamot.nativeTranslate(sentence));
+            result.bergamotMs = elapsedMs(bergamotStart);
+            if (nativeResult.has("error")) {
+                throw new IllegalStateException("Bergamot translation failed: " + nativeResult.optString("error"));
+            }
+            result.mt = nativeResult.getString("translation");
+            result.mtSha = Json.sha256(result.mt);
+            List<NativeToken> nativeSource = parseNativeTokens(nativeResult.getJSONArray("source_tokens"),
+                    nativeResult.getString("source_text"));
+            List<NativeToken> nativeTarget = parseNativeTokens(nativeResult.getJSONArray("target_tokens"),
+                    result.mt);
+            JSONArray alignments = nativeResult.getJSONArray("alignments");
+
+            result.a = extractNative(result.selection, nativeSource, nativeTarget, alignments, result.mt);
+            if (loadedConfig != null && loadedConfig.usesSimAlign) {
+                result.usesAlign = true;
+                result.b = new Candidate();
+                List<String> sourceWords = new ArrayList<>();
+                for (Tokenizer.Token token : sourceTokens) sourceWords.add(token.surface);
+                List<Tokenizer.Token> targetTokens = Tokenizer.tokenize(result.mt);
+                List<String> targetWords = new ArrayList<>();
+                for (Tokenizer.Token token : targetTokens) targetWords.add(token.surface);
+                long prepStart = SystemClock.elapsedRealtimeNanos();
+                int[] sourceIndices = SimAlign.overlappingSourceIndices(sourceTokens,
+                        result.selection.start, result.selection.end);
+                boolean anyLexical = false;
+                for (int index : sourceIndices) anyLexical |= sourceTokens.get(index).lexical;
+                result.simalignPrepMs = elapsedMs(prepStart);
+                if (sourceIndices.length == 0) {
+                    result.b.status = "ABSTAIN";
+                    result.b.reason = "NO_SOURCE_TOKEN_OVERLAP";
+                } else if (!anyLexical) {
+                    result.b.status = "ABSTAIN";
+                    result.b.reason = "NO_LEXICAL_SOURCE_TOKEN";
+                } else {
+                    long alignStart = SystemClock.elapsedRealtimeNanos();
+                    SimAlign.Result aligned = simAlign.align(sourceWords, targetWords);
+                    result.simalignMs = elapsedMs(alignStart);
+                    result.sourceBpe = aligned.sourceBpe.toArray(new String[0]);
+                    result.targetBpe = aligned.targetBpe.toArray(new String[0]);
+                    long extractionStart = SystemClock.elapsedRealtimeNanos();
+                    SimAlign.Extraction extraction = SimAlign.extractTargetSpan(result.mt, targetTokens,
+                            aligned.pairs, sourceWords.size(), sourceIndices);
+                    result.extractionMs = elapsedMs(extractionStart);
+                    result.b.pairs = aligned.pairs;
+                    if ("OK".equals(extraction.status)) {
+                        result.b.status = "OK";
+                        result.b.span = new Span(extraction.surface, extraction.start, extraction.end);
+                        result.b.primary = extraction.surface;
+                    } else {
+                        result.b.status = "ABSTAIN";
+                        result.b.reason = extraction.reason;
+                    }
+                }
+            }
+            result.status = "OK".equals(result.a.status)
+                    || (result.b != null && "OK".equals(result.b.status)) ? "OK" : "ABSTAIN";
+        } catch (Throwable error) {
+            android.util.Log.e("DiagnosticPipeline", "process failed", error);
+            result.status = "ERROR";
+            result.error = error.getClass().getSimpleName() + ": " + error.getMessage();
+            result.a.status = "ERROR";
+            result.a.error = result.error;
+            if (result.b != null) {
+                result.b.status = "ERROR";
+                result.b.error = result.error;
+            }
+        }
+        result.totalMs = elapsedMs(totalStart);
+        return result;
+    }
+
+    private Candidate extractNative(UInventory.Selection selection, List<NativeToken> source,
+                                    List<NativeToken> target, JSONArray alignments, String targetText) {
+        Candidate candidate = new Candidate();
+        String sentence = null;
+        int byteStart = 0;
+        int byteEnd = 0;
+        // Native tokens carry UTF-8 byte offsets. Compute the selected span in
+        // the same coordinate system from the UTF-16 span.
+        int selectedByteStart = -1;
+        int selectedByteEnd = -1;
+        if (source.isEmpty()) {
+            candidate.status = "ABSTAIN";
+            candidate.reason = "NO_SOURCE_TOKEN_OVERLAP";
+            return candidate;
+        }
+        sentence = source.get(0).sentenceText;
+        selectedByteStart = source.get(0).utf16ToByte(selection.start);
+        selectedByteEnd = source.get(0).utf16ToByte(selection.end);
+
+        List<NativeToken> selected = new ArrayList<>();
+        for (NativeToken token : source) {
+            if (token.begin < selectedByteEnd && token.end > selectedByteStart) selected.add(token);
+        }
+        if (selected.isEmpty()) {
+            candidate.status = "ABSTAIN";
+            candidate.reason = "NO_SOURCE_TOKEN_OVERLAP";
+            return candidate;
+        }
+        Set<Integer> sentenceIndexes = new HashSet<>();
+        for (NativeToken token : selected) sentenceIndexes.add(token.sentence);
+        if (sentenceIndexes.size() != 1) {
+            candidate.status = "ABSTAIN";
+            candidate.reason = "MULTI_SENTENCE_SPAN";
+            return candidate;
+        }
+        int sentenceIndex = sentenceIndexes.iterator().next();
+        Set<Integer> selectedWords = new HashSet<>();
+        for (NativeToken token : selected) if (token.sentence == sentenceIndex) selectedWords.add(token.word);
+        List<NativeToken> targetSentence = new ArrayList<>();
+        for (NativeToken token : target) if (token.sentence == sentenceIndex) targetSentence.add(token);
+        if (alignments.length() <= sentenceIndex) {
+            candidate.status = "ERROR";
+            candidate.error = "ALIGNMENT_SHAPE_MISMATCH";
+            return candidate;
+        }
+        JSONArray matrix = alignments.optJSONArray(sentenceIndex);
+        if (matrix == null || matrix.length() != targetSentence.size()) {
+            candidate.status = "ERROR";
+            candidate.error = "ALIGNMENT_SHAPE_MISMATCH";
+            return candidate;
+        }
+        int sourceCount = 0;
+        for (NativeToken token : source) if (token.sentence == sentenceIndex) sourceCount++;
+        for (int i = 0; i < matrix.length(); i++) {
+            JSONArray row = matrix.optJSONArray(i);
+            if (row == null || row.length() != sourceCount) {
+                candidate.status = "ERROR";
+                candidate.error = "ALIGNMENT_SHAPE_MISMATCH";
+                return candidate;
+            }
+        }
+        List<NativeToken> candidates = new ArrayList<>();
+        for (int i = 0; i < targetSentence.size(); i++) {
+            NativeToken token = targetSentence.get(i);
+            if (token.surface.trim().isEmpty()) continue;
+            JSONArray row = matrix.optJSONArray(i);
+            int argmax = 0;
+            for (int j = 1; j < row.length(); j++) {
+                if (row.optDouble(j, 0) > row.optDouble(argmax, 0)) argmax = j;
+            }
+            if (selectedWords.contains(argmax)) candidates.add(token);
+        }
+        if (candidates.isEmpty()) {
+            candidate.status = "ABSTAIN";
+            candidate.reason = "NO_ALIGNED_TARGET_TOKEN";
+            return candidate;
+        }
+        int begin = Integer.MAX_VALUE;
+        int end = Integer.MIN_VALUE;
+        for (NativeToken token : candidates) {
+            begin = Math.min(begin, token.begin);
+            end = Math.max(end, token.end);
+        }
+        byte[] targetBytes = targetText.getBytes(StandardCharsets.UTF_8);
+        while (begin < end && isAsciiWhitespace(targetBytes[begin])) begin++;
+        while (end > begin && isAsciiWhitespace(targetBytes[end - 1])) end--;
+        if (begin >= end) {
+            candidate.status = "ABSTAIN";
+            candidate.reason = "EMPTY_TARGET_SPAN";
+            return candidate;
+        }
+        String surface = new String(targetBytes, begin, end - begin, StandardCharsets.UTF_8);
+        int startUtf16 = utf8OffsetToUtf16(targetText, begin);
+        int endUtf16 = utf8OffsetToUtf16(targetText, end);
+        candidate.status = "OK";
+        candidate.span = new Span(surface, startUtf16, endUtf16);
+        candidate.primary = surface;
+        return candidate;
+    }
+
+    private static boolean isAsciiWhitespace(byte value) {
+        return value == ' ' || value == '\t' || value == '\n' || value == '\r'
+                || value == 0x0b || value == 0x0c;
+    }
+
+    private static int utf8OffsetToUtf16(String text, int byteOffset) {
+        int bytes = 0;
+        for (int i = 0; i < text.length(); ) {
+            int cp = text.codePointAt(i);
+            int count = Character.charCount(cp);
+            if (bytes == byteOffset) return i;
+            bytes += new String(Character.toChars(cp)).getBytes(StandardCharsets.UTF_8).length;
+            i += count;
+        }
+        if (bytes == byteOffset) return text.length();
+        throw new IllegalArgumentException("byte offset is not a UTF-8 boundary: " + byteOffset);
+    }
+
+    private static List<NativeToken> parseNativeTokens(JSONArray array, String sentence) throws Exception {
+        Utf8Map map = new Utf8Map(sentence);
+        List<NativeToken> tokens = new ArrayList<>();
+        for (int i = 0; i < array.length(); i++) {
+            JSONObject item = array.getJSONObject(i);
+            tokens.add(new NativeToken(sentence, map, item.getInt("sentence"), item.getInt("word"),
+                    item.getInt("begin"), item.getInt("end"), item.getString("surface")));
+        }
+        return tokens;
+    }
+
+    private static final class Utf8Map {
+        final int[] byteToUtf16;
+
+        Utf8Map(String text) {
+            byte[] bytes = text.getBytes(StandardCharsets.UTF_8);
+            byteToUtf16 = new int[bytes.length + 1];
+            java.util.Arrays.fill(byteToUtf16, -1);
+            int byteOffset = 0;
+            byteToUtf16[0] = 0;
+            for (int i = 0; i < text.length(); ) {
+                int cp = text.codePointAt(i);
+                int count = Character.charCount(cp);
+                byteOffset += new String(Character.toChars(cp)).getBytes(StandardCharsets.UTF_8).length;
+                byteToUtf16[byteOffset] = i + count;
+                i += count;
+            }
+        }
+
+        int utf16ToByte(int offset) {
+            for (int i = 0; i < byteToUtf16.length; i++) {
+                if (byteToUtf16[i] == offset) return i;
+            }
+            throw new IllegalArgumentException("UTF-16 offset is not a UTF-8 boundary: " + offset);
+        }
+
+        int byteToUtf16(int offset) {
+            if (offset < 0 || offset >= byteToUtf16.length || byteToUtf16[offset] < 0) {
+                throw new IllegalArgumentException("byte offset is not a UTF-8 boundary: " + offset);
+            }
+            return byteToUtf16[offset];
+        }
+    }
+
+    private static final class NativeToken {
+        final String sentenceText;
+        final Utf8Map map;
+        final int sentence;
+        final int word;
+        final int begin;
+        final int end;
+        final String surface;
+
+        NativeToken(String sentenceText, Utf8Map map, int sentence, int word, int begin, int end,
+                    String surface) {
+            this.sentenceText = sentenceText;
+            this.map = map;
+            this.sentence = sentence;
+            this.word = word;
+            this.begin = begin;
+            this.end = end;
+            this.surface = surface;
+        }
+
+        int utf16ToByte(int offset) {
+            return map.utf16ToByte(offset);
+        }
+    }
+
+    private static long elapsedMs(long startNanos) {
+        return (SystemClock.elapsedRealtimeNanos() - startNanos) / 1_000_000L;
+    }
+
+    static String selectionJson(UInventory.Selection selection) {
+        return "{"
+                + "\"status\":" + Json.quote(selection.status)
+                + ",\"selected_span\":{\"surface\":" + Json.quote(selection.surface)
+                + ",\"start_utf16\":" + selection.start + ",\"end_utf16\":" + selection.end + "}"
+                + ",\"selected_is_tap\":" + selection.selectedIsTap
+                + ",\"candidate_status\":" + Json.quote(selection.candidateStatus)
+                + ",\"candidate_count\":" + selection.candidateCount
+                + ",\"selector\":\"u_longest\""
+                + "}";
+    }
+
+    static String pairsJson(int[][] pairs) {
+        StringBuilder out = new StringBuilder("[");
+        for (int i = 0; i < pairs.length; i++) {
+            if (i > 0) out.append(',');
+            out.append('[').append(pairs[i][0]).append(',').append(pairs[i][1]).append(']');
+        }
+        return out.append(']').toString();
+    }
+
+    static String stringArray(String[] values) {
+        StringBuilder out = new StringBuilder("[");
+        for (int i = 0; i < values.length; i++) {
+            if (i > 0) out.append(',');
+            out.append(Json.quote(values[i]));
+        }
+        return out.append(']').toString();
+    }
+
+    synchronized void closeInternal() {
+        if (simAlign != null) {
+            simAlign.close();
+            simAlign = null;
+        }
+        if (nativeLoaded) {
+            NativeBergamot.nativeClose();
+            nativeLoaded = false;
+        }
+        loadedConfig = null;
+    }
+
+    @Override
+    public void close() {
+        closeInternal();
+    }
+}

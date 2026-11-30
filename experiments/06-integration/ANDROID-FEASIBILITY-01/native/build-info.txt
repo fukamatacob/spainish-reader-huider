@@ -1,0 +1,85 @@
+ANDROID-FEASIBILITY-01 native build provenance
+================================================
+
+Baseline source HEAD: 1f865ef2ce824f31abf2c929e941ced1cc32a3cd
+Baseline tree:        650907361f9c7087a57546fd5794f86f73da46e6
+
+Bergamot upstream:    9271618ebbdc5d21ac4dc4df9e72beb7ce644774
+Submodules (pinned):
+  2781d735d4a10dca876d61be587afdab2726293c  3rd_party/marian-dev
+  9ec1128c7aac3d069a4ec2bd1dfc7f57c6526d1c  3rd_party/pybind11
+  a311f9865ade34db1e8e080e6cc146f55dafb067  3rd_party/ssplit-cpp
+  a04432d7921bfa1dd62bc2e5cdca46b226f256de  bergamot-translator-tests
+  2d950b3bfa7ebfbe7a97ecb44b1cc4da5ac1d6f0  3rd_party/marian-dev/src/3rd_party/ruy
+  ae41b7740d7006596bb9257e83340b2620db9d00  3rd_party/marian-dev/src/3rd_party/sentencepiece
+  d0793d86aea9036a5bc77b9ca7791dff024168ca  3rd_party/marian-dev/src/3rd_party/simd_utils
+
+Android toolchain:
+  NDK:   28.2.13676358 (r28c)
+  CMake: 3.31.6 (Android SDK)
+  ABI:   arm64-v8a
+  Platform: android-28
+  STL:   c++_shared
+  Build: Release, Ninja
+
+CMake flags:
+  BUILD_ARCH=armv8-a
+  USE_STATIC_LIBS=ON
+  USE_SENTENCEPIECE=ON
+  USE_MKL=OFF
+  USE_APPLE_ACCELERATE=OFF
+  USE_RUY=ON
+  USE_RUY_SGEMM=ON
+  USE_SIMD_UTILS=ON
+  USE_INTGEMM=OFF
+  COMPILE_CUDA=OFF
+  COMPILE_TESTS=OFF
+  COMPILE_PYTHON=OFF
+  COMPILE_SERVER=OFF
+  COMPILE_LIBRARY_ONLY=ON
+  SSPLIT_USE_INTERNAL_PCRE2=ON
+  COMPILE_WITHOUT_EXCEPTIONS=OFF
+
+Patches:
+  0001-add-probe-target.patch
+  0002-marian-build-compat.patch
+  0003-sentencepiece-build-compat.patch
+  0004-android-app-cmake.patch
+  0005-android-exception-callstack.patch
+
+Libraries:
+  build-android-native/libbergamot_android.so (pre-strip):
+    SHA-256 88fc78a4c8afed0e839da63e9635095dc4be66ba0679fa2525af64d5590390d8
+    bytes   17107896
+  APK lib/arm64-v8a/libbergamot_android.so (stripped by AGP):
+    SHA-256 ccd6def474fd245f1dbf5b32f1eda00c4613071ecb47d11392c70e061f2da8c6
+    bytes   9321784
+  APK lib/arm64-v8a/libc++_shared.so:
+    SHA-256 cd61762848882a16c8244c964a6f396c0caa0b440588a210ce9cc4ab0e6d9f0c
+  APK lib/arm64-v8a/libonnxruntime.so:
+    SHA-256 3fc3e79539f06f67360a810e60eb5c513db5febc16f7bc71e5d9e8ce39e3d775
+  APK lib/arm64-v8a/libonnxruntime4j_jni.so:
+    SHA-256 adcaf5e11ff65ad7b54725b2869118568b14ce2f3596d1b6f082ed0c774f2539
+
+Loader dependencies of libbergamot_android.so:
+  liblog.so libandroid.so libdl.so libm.so libc++_shared.so libc.so
+
+16 KB page-size check (extracted APK library):
+  LOAD ... Align 0x4000
+  LOAD ... Align 0x4000
+  LOAD ... Align 0x4000
+
+APK:
+  path    artifacts/ANDROID-FEASIBILITY-01/reader-huider-android-diagnostic-0.1.0-android-feasibility-01.apk
+  bytes   1066173723
+  SHA-256 44ff12f24132f300f4ee5afc78f42a478782f91727a033ada7d95f6222b560a7
+
+Notes:
+- The pre-strip and APK-stripped library hashes differ because AGP strips
+  debug symbols during packaging. Both are recorded.
+- A repeated link can change the ELF build-id even with identical sources and
+  flags; the recorded hashes identify the tested build. Semantic provenance is
+  the pinned revisions, patch stack and flags above.
+- No translation model, tokenizer, alignment algorithm or extraction rule was
+  changed. The patches are build/Android compatibility only, except the accepted
+  probe executable target.

@@ -1,0 +1,20 @@
+# Local model/data assets: not public, not committed
+app/src/main/assets/models/
+app/src/main/assets/inventory/u_inventory.txt
+app/src/main/assets/cases/parity.json
+app/src/main/assets/cases/warm30.json
+app/src/main/jniLibs/
+reference/parity-reference.json
+reference/vectors-*/
+reference/*.jsonl
+reference/build_parity_reference.py
+
+# Build and local artifacts
+app/build/
+build/
+.gradle/
+local-artifacts/
+handoff/*.zip
+handoff/export/
+*.log
+*.apk

@@ -1,6 +1,6 @@
 # Текущее состояние Spanish Reader
 
-Обновлено: 30 ноября 2026 г. (Roadmap v2; LEXICAL-EVAL-FREEZE-01-R2; код не изменён).
+Обновлено: 30 ноября 2026 г. (Roadmap v2; LEXICAL-EVAL-FREEZE-01-R2; ANDROID-FEASIBILITY-01 first handoff; production-код не изменён).
 
 Предыдущие записи сохранены в Git-истории. Это индекс фактического состояния, а
 не переписывание исторических результатов и не product acceptance.
@@ -28,6 +28,45 @@
 - Текущий `SimpleContextRanker`/`ContextualSenseSelector` — исторический
   baseline; word-specific WSD заморожен до сравнительного исследования готовых
   технологий.
+
+## ANDROID-FEASIBILITY-01 — диагностическая APK
+
+| Поле | Значение |
+|---|---|
+| Статус | **FIRST HANDOFF — ожидает независимого review; physical D-test не начат** |
+| Baseline | `1f865ef2ce824f31abf2c929e941ced1cc32a3cd` / tree `650907361f9c7087a57546fd5794f86f73da46e6` |
+| Branch / worktree | `research/android-feasibility-01` / `worktrees/android-feasibility-01` |
+| App ID | `net.awkay.spanishreader.diagnostic` (не production) |
+| APK | `artifacts/ANDROID-FEASIBILITY-01/reader-huider-android-diagnostic-0.1.0-android-feasibility-01.apk`; SHA-256 `44ff12f24132f300f4ee5afc78f42a478782f91727a033ada7d95f6222b560a7` |
+| Baseline protocol | Owner-adjusted ANDROID-FEASIBILITY-01 (2026-11-30), plus PSS/peak-RSS/installed-size and self-restart addendum |
+| Native | Bergamot `9271618ebbdc5d21ac4dc4df9e72beb7ce644774`; NDK `28.2.13676358`; CMake `3.31.6`; arm64-v8a, 16 KB-page aligned |
+| Configurations | A = Native + U-LONGEST; B-INT8 = + SimAlign INT8; B-FP32 = + SimAlign FP32 |
+| Emulator export | `experiments/06-integration/ANDROID-FEASIBILITY-01/handoff/ANDROID-FEASIBILITY-01-EMULATOR-EXPORT.zip`; SHA-256 `97f301731944402ca9ed4bf61a04cf9fb9842875f23f0c35c6413fae3bcf868e` |
+
+Emulator verification (ARM64 API 36, `emulator-5554`): three process-cold
+sessions, one 30-case warm run, one 17-case parity run and one 10-minute reading
+session per configuration.
+
+- Parity: **51/51 functional** (17/17 for each configuration); B-INT8 raw
+  word-pair arrays matched 16/17, B-FP32 17/17, A uses native matrix extraction.
+  The single B-INT8 raw-pair difference (`GEN-0097`) does not change status,
+  selected span or primary translation.
+- Warm p50/p95 total: A 53/122 ms; B-INT8 83/280 ms; B-FP32 131/337 ms.
+- Cold init (first process / subsequent processes): A 927/597/420 ms;
+  B-INT8 4320/2056/1299 ms; B-FP32 4931/2494/1527 ms. These are process-cold,
+  not filesystem-cold, and are not physical-device results.
+- Reading: A 46 taps / 0 errors; B-INT8 52 / 0; B-FP32 52 / 0; each 600 s.
+  PSS/`VmHWM`, frame/jank, thermal and battery indicators are in the export;
+  unavailable values are marked unavailable.
+- APK install/export/restart persistence/offline behavior verified on the
+  emulator. The APK is local-only and is not published.
+
+Technical constraints: the APK is ~1.0 GB because it embeds both accepted ONNX
+models; the `cmdline-tools/latest` SDK directory was repaired minimally after a
+`ClassNotFoundException`; no production app, model weights, tokenizer,
+extraction algorithm or Android app integration was changed. Owner physical
+testing on Galaxy S25 Plus is **not** authorized until independent review of
+this first handoff.
 
 ## Текущий исходный checkpoint
 
@@ -110,6 +149,7 @@ Reader, User DB and WSD were not changed. R1 remains **BLOCKED** and decoupled.
 | Lexical eval v2 | **ACCEPTED FOR SMOKE; R2 CONTRACT READY FOR REVIEW** | LEXICAL-EVAL-FREEZE-01-R2; data checkpoint `c9eefae`; 109 single + 11 MWE; 115 tap-only + 5 given-span; gold `UNREVIEWED` |
 | Prediction contract v3 | **READY FOR INDEPENDENT R2 REVIEW** | prediction/scoring split; predicted English spans preserved; 32 tests; input/gold unchanged |
 | Lexical eval v1 | **HISTORICAL / CHANGES REQUESTED** | LEXICAL-EVAL-FREEZE-01 checkpoint `57eb430`; preserved unchanged under `v1/`; not for new experiments |
+| ANDROID-FEASIBILITY-01 | **FIRST HANDOFF — REVIEW REQUIRED** | Diagnostic APK built; emulator parity 51/51; physical S25 Plus testing not started |
 
 ## Последний технический прогон
 

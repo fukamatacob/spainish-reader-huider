@@ -1,0 +1,55 @@
+cmake_minimum_required(VERSION 3.22)
+project(bergamot_android CXX C)
+
+# The upstream tree is pinned at 9271618ebbdc5d21ac4dc4df9e72beb7ce644774.
+# Only Android build compatibility flags and the JNI target are added here.
+if(NOT DEFINED BERGAMOT_SOURCE)
+  message(FATAL_ERROR "BERGAMOT_SOURCE is required")
+endif()
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+
+set(BUILD_ARCH "armv8-a" CACHE STRING "" FORCE)
+set(COMPILE_LIBRARY_ONLY ON CACHE BOOL "" FORCE)
+set(COMPILE_TESTS OFF CACHE BOOL "" FORCE)
+set(COMPILE_UNIT_TESTS OFF CACHE BOOL "" FORCE)
+set(COMPILE_CUDA OFF CACHE BOOL "" FORCE)
+set(COMPILE_SERVER OFF CACHE BOOL "" FORCE)
+set(COMPILE_PYTHON OFF CACHE BOOL "" FORCE)
+set(USE_STATIC_LIBS ON CACHE BOOL "" FORCE)
+set(USE_SENTENCEPIECE ON CACHE BOOL "" FORCE)
+set(USE_MKL OFF CACHE BOOL "" FORCE)
+set(USE_APPLE_ACCELERATE OFF CACHE BOOL "" FORCE)
+set(USE_CUDNN OFF CACHE BOOL "" FORCE)
+set(USE_NCCL OFF CACHE BOOL "" FORCE)
+set(USE_MPI OFF CACHE BOOL "" FORCE)
+set(USE_FBGEMM OFF CACHE BOOL "" FORCE)
+set(USE_INTGEMM OFF CACHE BOOL "" FORCE)
+set(USE_RUY ON CACHE BOOL "" FORCE)
+set(USE_RUY_SGEMM ON CACHE BOOL "" FORCE)
+set(USE_SIMD_UTILS ON CACHE BOOL "" FORCE)
+set(SSPLIT_USE_INTERNAL_PCRE2 ON CACHE BOOL "" FORCE)
+set(SSPLIT_COMPILE_LIBRARY_ONLY ON CACHE BOOL "" FORCE)
+set(SPM_USE_BUILTIN_PROTOBUF ON CACHE BOOL "" FORCE)
+set(COMPILE_WITHOUT_EXCEPTIONS OFF CACHE BOOL "" FORCE)
+set(USE_THREADS ON CACHE BOOL "" FORCE)
+set(GIT_SUBMODULE OFF CACHE BOOL "" FORCE)
+
+add_subdirectory("${BERGAMOT_SOURCE}" "${CMAKE_BINARY_DIR}/bergamot" EXCLUDE_FROM_ALL)
+
+add_executable(bergamot_probe_android "${BERGAMOT_PROBE_SOURCE}")
+target_link_libraries(bergamot_probe_android PRIVATE bergamot-translator)
+
+add_library(bergamot_android SHARED bergamot_jni.cpp)
+target_link_libraries(bergamot_android PRIVATE bergamot-translator)
+find_library(ANDROID_LOG_LIBRARY log)
+if(ANDROID_LOG_LIBRARY)
+  target_link_libraries(bergamot_android PRIVATE ${ANDROID_LOG_LIBRARY})
+endif()
+
+# 16 KB page-size compatibility for Android 15+ devices.
+if(ANDROID_ABI STREQUAL "arm64-v8a")
+  target_link_options(bergamot_android PRIVATE "-Wl,-z,max-page-size=16384")
+endif()
