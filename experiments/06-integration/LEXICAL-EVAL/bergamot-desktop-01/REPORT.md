@@ -10,6 +10,7 @@
 **Input SHA-256:** `55745bd11ce77c4159ac5ec80e54ef6848baedd35bdb69965c42f31d718b3725`
 **Base:** `daf9b2b7e34b357b6c679514012f121025a2b23b`
 **Branch:** `research/bergamot-desktop-01`
+**Checkpoint commit:** `685887d9277e436981f7eb95a9cee70823ca034c` / tree `e2c3b305ac44bdf43f2ba975eb0996c6626646f7`
 
 ## 1. Scope
 
