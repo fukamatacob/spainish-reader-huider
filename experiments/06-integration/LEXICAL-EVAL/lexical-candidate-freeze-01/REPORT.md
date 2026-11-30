@@ -1,6 +1,6 @@
 # LEXICAL-CANDIDATE-FREEZE-01 — Phase 0 report
 
-**Status:** COMPLETE — READY FOR INDEPENDENT PHASE 0 REVIEW
+**Status:** COMPLETE — READY FOR INDEPENDENT R1 REVIEW
 **Date:** 2026-11-30
 **Branch:** `research/lexical-candidate-freeze-01`
 **Worktree:** `lexical-candidate-freeze-01`
@@ -77,7 +77,7 @@ preserve `code` and `message`; ABSTAIN records preserve a non-empty reason.
 
 The local freeze spec contains explicit paths. The public hash-only manifest is
 `manifests/freeze-identities.json` (SHA-256
-`7fec809086b84393d3b95c1060eb78fe59f3f5ae1ab13a2a0a72e26fa5864627`).
+`0e84dc78c90698f31e110b34d90214ea0dc3f6e82fa50b802f16640065493b42`).
 Preflight verified 13 assets and a bundle of **567,113,573 bytes**.
 
 | Role | Bytes | SHA-256 |
@@ -100,8 +100,9 @@ Public code identities in the freeze manifest:
 
 | File | SHA-256 |
 |---|---|
-| `candidate_runner.py` | `6f118a4cd6acef95a948e795771b735c4e66838301ee0f6d73621d66d78530f0` |
-| `adapters.py` | `3ef6f3f0bb5b8dfe02c5b5d4cfdf26bdbe83801f984657d670d7ca82914e8b79` |
+| `candidate_runner.py` | `a1b726577a3d3456b67728fd10d6545d0fbdd05862c5016c336157fc5b9fd05e` |
+| `adapters.py` | `acc7a0099b2a40d56f6bcd2c53da162ec18688eb69a576f19eebaf6764bfd538` |
+| `model_guards.py` | `ce88e55f344da9e3c65858e4953baed2bedc43d47e48b6c11d0c052c06d1476d` |
 | `compact_aligner.py` | `5d4661784e39f62d0b72db16b44b07d1663e7d55e36f8d1c96f1eb430ca5b972` |
 | `compact_common.py` | `0a3e4c3b7ce73f5fd8d2d1b779dc7bb0763d97a7a541b3f11a8d190e8d9df229` |
 | `run_bergamot.py` | `15042fb756cb5d49c17be0862c3b15c03786d9f2b2c25d28d3d3441e9a330ec1` |
@@ -120,7 +121,7 @@ Tests (no neural imports, no model calls):
 python3.11 -m unittest test_candidate_runner.py -v
 ```
 
-Result: **13/13 PASS**. Coverage:
+Result: **25/25 PASS**. Coverage:
 
 - arbitrary counts and arbitrary case IDs;
 - UTF-16 offsets, combining marks and surrogate boundaries;
@@ -144,7 +145,9 @@ python3 candidate_runner.py preflight \
 Exit code 0; 4 synthetic cases; input SHA-256
 `0c7b689bedaf0aed74ed9db200d825405aea3eda0b3c42979bca31fa6faf5787`;
 freeze bundle 567,113,573 bytes; local freeze spec SHA-256
-`44b10850ab8563da36ce38b9bbeaa190c68597f87bcfbec40d15e8fd294d69c1`.
+`8e2f55ede876fd74b1d2580dd5ce5ff13501ffebe27e6ef3a17d4d20014d2266`;
+local freeze manifest SHA-256
+`5317d41a007147cd01676736d3c52c27d1aef01faf4ed2b6ec6dbf176b95a393`.
 
 No `run` command was executed. No Bergamot, SimAlign, ONNX, mBERT, U-inventory
 selection or model loading occurred.
@@ -165,7 +168,32 @@ python3 candidate_runner.py run --input /external/input.jsonl \
   --freeze-spec /external/freeze-spec.json --out /external/run
 ```
 
-## 7. Known limitations
+## 7. R1 corrections
+
+- **F01:** trusted, reviewed hashes now live only in
+  `manifests/freeze-identities.json`; the local v2 freeze spec contains paths
+  only. A changed asset plus changed local hash/bytes is rejected before any
+  backend factory is called.
+- **F02:** accepted source files, external SimAlign upstream modules, and code
+  origins are verified against the trusted code map; runtime locks are checked
+  for exact installed versions; tokenizer files must share one directory,
+  match trusted hashes and contain no unverified tokenizer-affecting extras.
+- **F03:** compact-aligner guards cover non-empty BPE, 512-token length, no
+  silent truncation, lexical overlap, input/mask dimensions and BPE-to-input
+  correspondence. Actual inputs, masks, BPE mappings and raw pairs are retained
+  in candidate evidence.
+- **F04:** boolean offsets are rejected; a boundary after a completed combining
+  sequence is accepted; empty/bool/out-of-range target spans become per-candidate
+  errors without aborting the case; selection statuses and tap containment are
+  checked; control/reserved case IDs are rejected; output paths cannot overlap
+  input/assets; Bergamot config rendering is verified to change only authorized
+  asset path lines.
+
+No MWE selection, inventory data, model weights/config or alignment/extraction
+algorithm was changed. All original tests still pass, and the new negative
+tests reproduce each corrected failure.
+
+## 8. Known limitations
 
 - Phase 0 did not execute the neural path; Candidate A/B adapters are wired but
   end-to-end parity is deferred to the coordinator's Phase 1 GO.
@@ -173,16 +201,16 @@ python3 candidate_runner.py run --input /external/input.jsonl \
   The public manifest is hash-only; the example spec uses placeholders.
 - The runner treats assets as read-only (opens them for reading only) but does
   not change filesystem permissions.
-- The accepted Bergamot config contains relative asset paths resolved by the
-  accepted `run_bergamot` working directory; a different config must preserve
-  the same model/vocab/shortlist identities.
+- The runner derives a Bergamot config with explicit asset paths from the
+  accepted config; only the authorized model/vocab/shortlist path lines may
+  change. The accepted config hash and the derived config hash are recorded.
 - INT8 SimAlign is the accepted candidate model; no FP32 runtime comparison is
   part of this runner.
 - No blind inputs, gold, scoring thresholds or evaluator isolation are
   included. Those are technical-lead/reviewer decisions.
 - The synthetic fixture and preflight outputs are local-only and not committed.
 
-## 8. Publication scan
+## 9. Publication scan
 
 Public: orchestration code, synthetic tests, README/REPORT, hash-only freeze
 identities and placeholder freeze spec. Local-only: real asset paths, U

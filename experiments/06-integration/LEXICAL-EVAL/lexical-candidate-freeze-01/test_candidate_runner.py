@@ -10,7 +10,9 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
+import adapters
 from candidate_runner import (
     REQUIRED_ASSETS,
     AssetError,
@@ -24,11 +26,15 @@ from candidate_runner import (
     evaluate,
     load_freeze_spec,
     load_input,
+    load_trusted_identities,
     preflight,
     sha256_text,
+    validate_output_location,
     validate_tap,
+    validate_target_span,
     verify_freeze,
 )
+from model_guards import validate_bpe_lengths, validate_model_input_arrays
 
 BASE = Path(__file__).resolve().parent
 
@@ -40,17 +46,22 @@ def write_jsonl(path: Path, rows: list[dict]) -> None:
     )
 
 
-def make_spec(directory: Path) -> tuple[Path, dict]:
+def make_spec(directory: Path) -> tuple[Path, Path, dict, dict]:
     assets = {}
+    identities = []
     for index, role in enumerate(REQUIRED_ASSETS):
         path = directory / f"{role}.bin"
         data = f"{role}:{index}\n".encode("utf-8")
         path.write_bytes(data)
-        assets[role] = {"path": path.name, "sha256": __import__("hashlib").sha256(data).hexdigest(), "bytes": len(data)}
-    spec = {"schema_version": "lexical-candidate-freeze-spec-v1", "assets": assets}
+        digest = __import__("hashlib").sha256(data).hexdigest()
+        assets[role] = {"path": path.name}
+        identities.append({"role": role, "sha256": digest, "bytes": len(data)})
+    spec = {"schema_version": "lexical-candidate-freeze-spec-v2", "assets": assets}
     spec_path = directory / "freeze-spec.json"
     spec_path.write_text(json.dumps(spec, sort_keys=True, indent=2) + "\n", encoding="utf-8")
-    return spec_path, spec
+    identities_path = directory / "identities.json"
+    identities_path.write_text(json.dumps({"schema_version": "lexical-candidate-freeze-public-v1", "assets": identities, "code": {}}, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+    return spec_path, identities_path, spec, {"assets": {item["role"]: item for item in identities}, "code": {}, "source": str(identities_path)}
 
 
 def row(case_id: str = "CASE-1", sentence: str = "El gato duerme.", surface: str = "gato") -> InputRow:
@@ -152,6 +163,14 @@ class InputTests(unittest.TestCase):
             with self.assertRaises(InputError):
                 load_input(path)
 
+    def test_control_and_reserved_case_ids_fail(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "input.jsonl"
+            for case_id in ("__WARMUP__", "A\tB", "A\nB", "A\x00B"):
+                write_jsonl(path, [{"case_id": case_id, "sentence": "El gato duerme.", "tap": {"surface": "gato", "start_utf16": 3, "end_utf16": 7}}])
+                with self.assertRaises(InputError):
+                    load_input(path)
+
     def test_utf16_surrogate_and_combining_boundaries(self) -> None:
         sentence = "A😀B"
         with self.assertRaises(InputError):
@@ -160,6 +179,9 @@ class InputTests(unittest.TestCase):
         with self.assertRaises(InputError):
             validate_tap(sentence, {"surface": "\u0303", "start_utf16": 1, "end_utf16": 2})
         validate_tap("El niño.", {"surface": "niño", "start_utf16": 3, "end_utf16": 7})
+        validate_tap("a\u0303b", {"surface": "b", "start_utf16": 2, "end_utf16": 3})
+        with self.assertRaises(InputError):
+            validate_tap("x", {"surface": "x", "start_utf16": True, "end_utf16": 1})
 
 
 class ConfigRenderTests(unittest.TestCase):
@@ -194,32 +216,58 @@ class ConfigRenderTests(unittest.TestCase):
 class AssetTests(unittest.TestCase):
     def test_freeze_verification_and_relative_paths(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
-            spec_path, _ = make_spec(Path(directory))
+            spec_path, identities_path, _, identities = make_spec(Path(directory))
             spec = load_freeze_spec(spec_path)
-            manifest = verify_freeze(spec)
+            manifest = verify_freeze(spec, identities)
             self.assertEqual(manifest["bundle_bytes"], sum(item["bytes"] for item in manifest["bundle_inventory"]))
             self.assertTrue(all(item["runner_access"] == "read-only" for item in manifest["assets"].values()))
 
     def test_missing_and_mismatched_assets_fail_closed(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
-            spec_path, spec = make_spec(Path(directory))
+            spec_path, identities_path, spec, identities = make_spec(Path(directory))
             (Path(directory) / spec["assets"]["u_inventory"]["path"]).unlink()
             with self.assertRaises(AssetError):
-                verify_freeze(load_freeze_spec(spec_path))
-            spec_path, spec = make_spec(Path(directory))
+                verify_freeze(load_freeze_spec(spec_path), identities)
+            spec_path, identities_path, spec, identities = make_spec(Path(directory))
             (Path(directory) / spec["assets"]["u_inventory"]["path"]).write_bytes(b"changed")
             with self.assertRaises(AssetError):
-                verify_freeze(load_freeze_spec(spec_path))
+                verify_freeze(load_freeze_spec(spec_path), identities)
+
+    def test_simultaneous_asset_and_local_spec_substitution_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            spec_path, identities_path, spec, identities = make_spec(Path(directory))
+            target = Path(directory) / spec["assets"]["u_inventory"]["path"]
+            target.write_bytes(b"substituted asset with untrusted caller hash")
+            spec["assets"]["u_inventory"]["sha256"] = "f" * 64
+            spec["assets"]["u_inventory"]["bytes"] = target.stat().st_size
+            spec_path.write_text(json.dumps(spec), encoding="utf-8")
+            with self.assertRaises(AssetError):
+                load_freeze_spec(spec_path)
+            spec_path, identities_path, spec, identities = make_spec(Path(directory))
+            target = Path(directory) / spec["assets"]["u_inventory"]["path"]
+            target.write_bytes(b"substituted asset")
+            with self.assertRaises(AssetError):
+                verify_freeze(load_freeze_spec(spec_path), identities)
+
+    def test_substitution_fails_before_backend_factory(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            spec_path, identities_path, spec, identities = make_spec(Path(directory))
+            (Path(directory) / spec["assets"]["simalign_onnx"]["path"]).write_bytes(b"substituted")
+            input_path = Path(directory) / "input.jsonl"
+            write_jsonl(input_path, [{"case_id": "P", "sentence": "El gato duerme.", "tap": {"surface": "gato", "start_utf16": 3, "end_utf16": 7}}])
+            with patch.object(adapters, "production_backends", side_effect=AssertionError("backend initialized")):
+                with self.assertRaises(AssetError):
+                    preflight(input_path, spec_path, Path(directory) / "out", identities_path)
 
     def test_missing_role_or_unknown_field_fails(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
-            spec_path, spec = make_spec(Path(directory))
+            spec_path, identities_path, spec, identities = make_spec(Path(directory))
             del spec["assets"]["u_inventory"]
             spec_path.write_text(json.dumps(spec), encoding="utf-8")
             with self.assertRaises(AssetError):
                 load_freeze_spec(spec_path)
-            spec_path, spec = make_spec(Path(directory))
-            spec["assets"]["u_inventory"]["extra"] = True
+            spec_path, identities_path, spec, identities = make_spec(Path(directory))
+            spec["assets"]["u_inventory"]["sha256"] = "0" * 64
             spec_path.write_text(json.dumps(spec), encoding="utf-8")
             with self.assertRaises(AssetError):
                 load_freeze_spec(spec_path)
@@ -319,12 +367,144 @@ class RunnerTests(unittest.TestCase):
 
     def test_preflight_does_not_need_backends(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
-            spec_path, _ = make_spec(Path(directory))
+            spec_path, identities_path, _, _ = make_spec(Path(directory))
             input_path = Path(directory) / "input.jsonl"
             write_jsonl(input_path, [{"case_id": "P", "sentence": "El gato duerme.", "tap": {"surface": "gato", "start_utf16": 3, "end_utf16": 7}}])
-            result = preflight(input_path, spec_path, Path(directory) / "out")
+            result = preflight(input_path, spec_path, Path(directory) / "out", identities_path)
             self.assertEqual(result["input"]["records"], 1)
             self.assertTrue((Path(directory) / "out/freeze-manifest.json").exists())
+
+
+class TargetContractTests(unittest.TestCase):
+    def test_empty_bool_and_out_of_range_target_spans(self) -> None:
+        with self.assertRaises(Exception):
+            validate_target_span("The cat", {"surface": "", "start": 4, "end": 4})
+        with self.assertRaises(Exception):
+            validate_target_span("The cat", {"surface": "cat", "start": True, "end": 7})
+        with self.assertRaises(Exception):
+            validate_target_span("The cat", {"surface": "cat", "start": 4, "end": 999})
+        self.assertEqual(validate_target_span("The cat", {"surface": "cat", "start": 4, "end": 7})["surface"], "cat")
+
+    def test_malformed_target_is_per_candidate_error(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            def native_bad(item, selected, translation):
+                return CandidateResult("OK", {"surface": "cat", "start": 999, "end": 1000}, "cat", None, {"mt_sha256": translation.sha256})
+            backends = Backends(
+                select_span=FakeSelector(),
+                translate_batch=FakeTranslator(),
+                native_extract=native_bad,
+                argmax_extract=lambda item, selected, translation: fake_result(item, selected, translation),
+            )
+            evaluate([row("H")], "input-sha", backends, Path(directory), {"schema_version": "x"})
+            record = json.loads((Path(directory) / "predictions.jsonl").read_text(encoding="utf-8"))
+            self.assertEqual(record["status"], "ERROR")
+            self.assertEqual(record["candidates"]["A"]["status"], "ERROR")
+            self.assertEqual(record["candidates"]["B"]["status"], "OK")
+            self.assertEqual(record["candidates"]["A"]["error"]["code"], "INVALID_TARGET_SPAN")
+
+
+class ModelGuardTests(unittest.TestCase):
+    def test_valid_and_invalid_model_input_arrays(self) -> None:
+        ids = [[101, 1, 2, 102, 0], [101, 3, 4, 5, 102]]
+        masks = [[1, 1, 1, 1, 0], [1, 1, 1, 1, 1]]
+        types = [[0, 0, 0, 0, 0], [0, 0, 0, 0, 0]]
+        evidence = validate_model_input_arrays(ids, masks, types, 2, 3)
+        self.assertEqual(evidence["sequence_length"], 5)
+        self.assertFalse(evidence["truncated"])
+        with self.assertRaises(Exception):
+            validate_bpe_lengths([], ["a"])
+        with self.assertRaises(Exception):
+            validate_bpe_lengths(["a"] * 511, ["b"])
+        with self.assertRaises(Exception):
+            validate_model_input_arrays(ids, [[1, 1, 1, 0, 0], masks[1]], types, 2, 3)
+        with self.assertRaises(Exception):
+            validate_model_input_arrays(ids[:1], masks, types, 2, 3)
+        with self.assertRaises(Exception):
+            validate_model_input_arrays(ids, masks, types, 2, 2)
+
+
+class DependencyTests(unittest.TestCase):
+    def test_code_identity_fails_closed(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "accepted.py"
+            path.write_text("value = 1\n", encoding="utf-8")
+            expected = __import__("hashlib").sha256(path.read_bytes()).hexdigest()
+            with patch.dict(adapters.CODE_PATHS, {"accepted.py": path}, clear=True):
+                self.assertEqual(adapters.verify_accepted_code({"accepted.py": expected}), {"accepted.py": str(path)})
+                with self.assertRaises(Exception):
+                    adapters.verify_accepted_code({"accepted.py": "0" * 64})
+                with self.assertRaises(Exception):
+                    adapters.verify_accepted_code({})
+
+    def test_module_origin_mismatch_fails(self) -> None:
+        from types import SimpleNamespace
+
+        with tempfile.TemporaryDirectory() as directory:
+            expected = Path(directory) / "expected.py"
+            actual = Path(directory) / "actual.py"
+            expected.write_text("x = 1\n", encoding="utf-8")
+            actual.write_text("x = 1\n", encoding="utf-8")
+            module = SimpleNamespace(__name__="synthetic", __file__=str(expected))
+            adapters.assert_module_origin(module, expected)
+            with self.assertRaises(Exception):
+                adapters.assert_module_origin(module, actual)
+
+    def test_runtime_lock_exact_versions(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            lock = Path(directory) / "requirements.lock"
+            lock.write_text("PyYAML==6.0.4\nnumpy==1.26.4\n", encoding="utf-8")
+            with patch("adapters.importlib.metadata.version", side_effect=lambda name: {"PyYAML": "6.0.4", "numpy": "1.26.4"}[name]):
+                verified = adapters.verify_runtime_dependencies([lock])
+            self.assertEqual(verified["pyyaml"], "6.0.4")
+            with patch("adapters.importlib.metadata.version", side_effect=lambda name: "0"):
+                with self.assertRaises(Exception):
+                    adapters.verify_runtime_dependencies([lock])
+
+    def test_tokenizer_bundle_paths_and_sensitive_extras(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            tokenizer = base / "tokenizer.json"
+            config = base / "tokenizer_config.json"
+            vocab = base / "vocab.txt"
+            tokenizer.write_text("{}", encoding="utf-8")
+            config.write_text("{}", encoding="utf-8")
+            vocab.write_text("a\n", encoding="utf-8")
+            self.assertEqual(adapters.verify_tokenizer_bundle(tokenizer, config, vocab), base.resolve())
+            other = base / "other"
+            other.mkdir()
+            (other / "tokenizer.json").write_text("{}", encoding="utf-8")
+            with self.assertRaises(Exception):
+                adapters.verify_tokenizer_bundle(other / "tokenizer.json", config, vocab)
+            (base / "added_tokens.json").write_text("{}", encoding="utf-8")
+            with self.assertRaises(Exception):
+                adapters.verify_tokenizer_bundle(tokenizer, config, vocab)
+
+    def test_config_render_rejects_unauthorized_changes(self) -> None:
+        source = "models:\n  - old/model\nvocabs:\n  - old/vocab\n  - old/vocab\nshortlist:\n  - old/short\n  - false\nbeam-size: 1\n"
+        rendered = source.replace("old/model", "/assets/model").replace("old/vocab", "/assets/vocab").replace("old/short", "/assets/short")
+        adapters.verify_config_render(source, rendered, Path("/assets/model"), Path("/assets/vocab"), Path("/assets/short"))
+        with self.assertRaises(Exception):
+            adapters.verify_config_render(source, rendered.replace("beam-size: 1", "beam-size: 2"), Path("/assets/model"), Path("/assets/vocab"), Path("/assets/short"))
+
+
+class OutputGuardTests(unittest.TestCase):
+    def test_output_must_not_overlap_input_or_assets(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            input_path = base / "input.jsonl"
+            input_path.write_text("{}\n", encoding="utf-8")
+            asset = base / "assets" / "model.bin"
+            asset.parent.mkdir()
+            asset.write_bytes(b"x")
+            with self.assertRaises(Exception):
+                validate_output_location(input_path, input_path, [asset])
+            with self.assertRaises(Exception):
+                validate_output_location(base, input_path, [asset])
+            with self.assertRaises(Exception):
+                validate_output_location(asset.parent, input_path, [asset])
+            with self.assertRaises(Exception):
+                validate_output_location(asset, input_path, [asset])
+            validate_output_location(base / "out", input_path, [asset])
 
 
 if __name__ == "__main__":

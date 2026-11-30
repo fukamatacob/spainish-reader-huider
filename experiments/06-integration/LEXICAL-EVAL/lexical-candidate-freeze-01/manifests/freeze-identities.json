@@ -68,13 +68,17 @@
   ],
   "bundle_bytes": 567113573,
   "code": {
-    "adapters.py": "3ef6f3f0bb5b8dfe02c5b5d4cfdf26bdbe83801f984657d670d7ca82914e8b79",
-    "candidate_runner.py": "6f118a4cd6acef95a948e795771b735c4e66838301ee0f6d73621d66d78530f0",
+    "__init__.py": "a2d8ea062d744f20fffa194a33f0a8f562c7ebe87f980029427654c66bdc70da",
+    "adapters.py": "acc7a0099b2a40d56f6bcd2c53da162ec18688eb69a576f19eebaf6764bfd538",
+    "candidate_runner.py": "a1b726577a3d3456b67728fd10d6545d0fbdd05862c5016c336157fc5b9fd05e",
     "compact_aligner.py": "5d4661784e39f62d0b72db16b44b07d1663e7d55e36f8d1c96f1eb430ca5b972",
     "compact_common.py": "0a3e4c3b7ce73f5fd8d2d1b779dc7bb0763d97a7a541b3f11a8d190e8d9df229",
+    "model_guards.py": "ce88e55f344da9e3c65858e4953baed2bedc43d47e48b6c11d0c052c06d1476d",
     "mwe_core.py": "aea27ce7a3e492edda2b3e5acc17a45ae9135f9440c8aed2a391f2e13c4fe002",
     "run_bergamot.py": "15042fb756cb5d49c17be0862c3b15c03786d9f2b2c25d28d3d3441e9a330ec1",
-    "simalign_core.py": "cae79b3120b5dc0e2490993cb8d633549187f3d057bf90f411046900a548d080"
+    "simalign.py": "eb8532acd7e0ed44ceab0a321d386cea379d1a248300a8828e9f1d158e4d7089",
+    "simalign_core.py": "cae79b3120b5dc0e2490993cb8d633549187f3d057bf90f411046900a548d080",
+    "utils.py": "07c8254be1eb371fb7391b7ef3163a7a925e3165de80df831983b3bf0aa44a3c"
   },
   "freeze_spec_sha256": "44b10850ab8563da36ce38b9bbeaa190c68597f87bcfbec40d15e8fd294d69c1",
   "note": "Paths are local-only; this public manifest contains identities only.",

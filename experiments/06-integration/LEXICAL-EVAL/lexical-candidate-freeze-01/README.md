@@ -1,9 +1,10 @@
-# LEXICAL-CANDIDATE-FREEZE-01 — Phase 0
+# LEXICAL-CANDIDATE-FREEZE-01 — Phase 0 / R1
 
-**Status:** COMPLETE — READY FOR INDEPENDENT PHASE 0 REVIEW
+**Status:** COMPLETE — READY FOR INDEPENDENT R1 REVIEW
 
-Phase 0 adds only the orchestration layer, freeze validation and synthetic
-tests. No neural inference was run.
+Phase 0 adds the orchestration layer, freeze validation and synthetic tests;
+R1 hardens trusted identities, accepted-code/runtime verification, model-input
+guards and strict input/output contracts. No neural inference was run.
 
 - Base branch: `research/lexical-candidate-freeze-01`
 - Base HEAD: `97af91bf35e88bf40cfc1958b29fe93e86cddaf8`
@@ -84,7 +85,7 @@ the SimAlign tokenizer files/config, and the two dependency locks. Use
 python3.11 -m unittest test_candidate_runner.py -v
 ```
 
-13 synthetic tests cover arbitrary count/IDs, UTF-16 offsets and boundaries,
+25 synthetic tests cover arbitrary count/IDs, UTF-16 offsets and boundaries,
 duplicate/malformed input, missing/mismatched assets, tap containment, result
 completeness, ABSTAIN/ERROR behavior and shared MT identity. No neural module
 is imported by the test path.

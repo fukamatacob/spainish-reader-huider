@@ -21,7 +21,8 @@ from pathlib import Path
 from typing import Any, Callable, Iterable
 
 SCHEMA_VERSION = "lexical-candidate-freeze-run-v1"
-FREEZE_SCHEMA = "lexical-candidate-freeze-spec-v1"
+FREEZE_SCHEMA = "lexical-candidate-freeze-spec-v2"
+TRUSTED_IDENTITIES_PATH = Path(__file__).resolve().parent / "manifests/freeze-identities.json"
 CANDIDATE_A = "bergamot_native_u_longest"
 CANDIDATE_B = "bergamot_simalign_int8_argmax_u_longest"
 REQUIRED_ASSETS = (
@@ -127,8 +128,8 @@ def validate_tap(sentence: str, tap: Any, label: str = "tap") -> dict[str, Any]:
     end = tap["end_utf16"]
     if not isinstance(surface, str) or not surface:
         raise InputError(f"{label}.surface must be a non-empty string")
-    if not isinstance(start, int) or not isinstance(end, int):
-        raise InputError(f"{label} offsets must be integers")
+    if type(start) is not int or type(end) is not int:
+        raise InputError(f"{label} offsets must be integers (booleans are not allowed)")
     if start < 0 or end <= start:
         raise InputError(f"{label} has an invalid range")
     actual = utf16_slice(sentence, start, end)
@@ -139,8 +140,6 @@ def validate_tap(sentence: str, tap: Any, label: str = "tap") -> dict[str, Any]:
     cp_to_u16, u16_to_cp = _utf16_tables(sentence)
     start_cp = u16_to_cp[start]
     end_cp = u16_to_cp[end]
-    if start_cp > 0 and unicodedata.category(sentence[start_cp - 1]) in COMBINING:
-        raise InputError(f"{label} starts inside a combining sequence")
     if end_cp < len(sentence) and unicodedata.category(sentence[end_cp]) in COMBINING:
         raise InputError(f"{label} ends inside a combining sequence")
     return {"surface": surface, "start_utf16": start, "end_utf16": end}
@@ -188,6 +187,7 @@ class Backends:
     translate_batch: Callable[[list[tuple[InputRow, SpanSelection]]], dict[str, Translation]]
     native_extract: Callable[[InputRow, SpanSelection, Translation], CandidateResult]
     argmax_extract: Callable[[InputRow, SpanSelection, Translation], CandidateResult]
+    identity: dict[str, Any] = field(default_factory=dict)
 
 
 def load_input(path: Path) -> tuple[list[InputRow], str]:
@@ -206,6 +206,7 @@ def load_input(path: Path) -> tuple[list[InputRow], str]:
         raise InputError(f"{path}: blank JSONL line")
     rows: list[InputRow] = []
     seen: set[str] = set()
+    reserved = {"__WARMUP__"}
     for number, line in enumerate(lines, start=1):
         try:
             value = json.loads(line)
@@ -221,6 +222,10 @@ def load_input(path: Path) -> tuple[list[InputRow], str]:
             raise InputError(f"{path}:{number}: case_id must be a non-empty string")
         if case_id in seen:
             raise InputError(f"{path}:{number}: duplicate case_id {case_id!r}")
+        if case_id in reserved:
+            raise InputError(f"{path}:{number}: reserved case_id {case_id!r}")
+        if any(ord(char) < 32 or ord(char) == 127 for char in case_id):
+            raise InputError(f"{path}:{number}: case_id contains control characters")
         if not isinstance(sentence, str) or not sentence.strip():
             raise InputError(f"{path}:{number}: sentence must be a non-empty string")
         tap = validate_tap(sentence, value["tap"], f"{case_id}/tap")
@@ -235,6 +240,33 @@ def load_input(path: Path) -> tuple[list[InputRow], str]:
             )
         )
     return rows, file_sha
+
+
+def load_trusted_identities(path: Path = TRUSTED_IDENTITIES_PATH) -> dict[str, Any]:
+    """Load the reviewed, hash-only identity manifest (never caller hashes)."""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    raw_assets = data.get("assets")
+    if not isinstance(raw_assets, list):
+        raise AssetError("trusted identities must contain an assets list")
+    assets = {}
+    for item in raw_assets:
+        if not isinstance(item, dict) or set(item) != {"role", "bytes", "sha256"}:
+            raise AssetError("trusted identity entries must contain role, bytes, sha256")
+        role = item["role"]
+        if role not in REQUIRED_ASSETS or role in assets:
+            raise AssetError(f"unexpected or duplicate trusted role {role!r}")
+        if not isinstance(item["bytes"], int) or item["bytes"] < 0:
+            raise AssetError(f"{role}: invalid trusted bytes")
+        if not isinstance(item["sha256"], str) or len(item["sha256"]) != 64:
+            raise AssetError(f"{role}: invalid trusted sha256")
+        assets[role] = {"bytes": item["bytes"], "sha256": item["sha256"].lower()}
+    missing = [role for role in REQUIRED_ASSETS if role not in assets]
+    if missing:
+        raise AssetError(f"trusted identities missing roles: {', '.join(missing)}")
+    code = data.get("code")
+    if not isinstance(code, dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in code.items()):
+        raise AssetError("trusted identities must contain a code hash map")
+    return {"assets": assets, "code": dict(code), "source": str(path)}
 
 
 def load_freeze_spec(path: Path) -> dict[str, Any]:
@@ -252,22 +284,12 @@ def load_freeze_spec(path: Path) -> dict[str, Any]:
         raise AssetError(f"freeze spec has unknown assets: {', '.join(extra)}")
     resolved = {}
     for role, item in assets.items():
-        if not isinstance(item, dict):
-            raise AssetError(f"{role}: must be an object")
-        if set(item) != {"path", "sha256", "bytes"}:
-            raise AssetError(f"{role}: must contain exactly path, sha256, bytes")
+        if not isinstance(item, dict) or set(item) != {"path"}:
+            raise AssetError(f"{role}: path-only entry required; caller hashes are not trusted")
         raw_path = Path(item["path"])
         if not raw_path.is_absolute():
             raw_path = path.parent / raw_path
-        if not isinstance(item["sha256"], str) or len(item["sha256"]) != 64:
-            raise AssetError(f"{role}: sha256 must be 64 hex characters")
-        if not isinstance(item["bytes"], int) or item["bytes"] < 0:
-            raise AssetError(f"{role}: bytes must be a non-negative integer")
-        resolved[role] = {
-            "path": raw_path,
-            "sha256": item["sha256"].lower(),
-            "bytes": item["bytes"],
-        }
+        resolved[role] = raw_path
     return {
         "schema_version": FREEZE_SCHEMA,
         "task": "LEXICAL-CANDIDATE-FREEZE-01",
@@ -276,21 +298,25 @@ def load_freeze_spec(path: Path) -> dict[str, Any]:
     }
 
 
-def verify_freeze(spec: dict[str, Any]) -> dict[str, Any]:
+def verify_freeze(
+    spec: dict[str, Any], identities: dict[str, Any] | None = None
+) -> dict[str, Any]:
+    identities = identities or load_trusted_identities()
+    trusted_assets = identities["assets"]
     assets = {}
     errors = []
     for role in REQUIRED_ASSETS:
-        item = spec["assets"][role]
-        path = item["path"]
+        path = spec["assets"][role]
+        trusted = trusted_assets[role]
         if not path.is_file():
             errors.append(f"{role}: missing {path}")
             continue
         actual_bytes = path.stat().st_size
         actual_sha = sha256_file(path)
-        if actual_bytes != item["bytes"]:
-            errors.append(f"{role}: bytes {actual_bytes} != {item['bytes']}")
-        if actual_sha != item["sha256"]:
-            errors.append(f"{role}: sha256 {actual_sha} != {item['sha256']}")
+        if actual_bytes != trusted["bytes"]:
+            errors.append(f"{role}: bytes {actual_bytes} != trusted {trusted['bytes']}")
+        if actual_sha != trusted["sha256"]:
+            errors.append(f"{role}: sha256 {actual_sha} != trusted {trusted['sha256']}")
         assets[role] = {
             "path": str(path),
             "bytes": actual_bytes,
@@ -298,17 +324,20 @@ def verify_freeze(spec: dict[str, Any]) -> dict[str, Any]:
             "runner_access": "read-only",
         }
     if errors:
-        raise AssetError("asset identity mismatch:\n" + "\n".join(errors))
-    return {
-        "schema_version": "lexical-candidate-freeze-manifest-v1",
+        raise AssetError("asset identity mismatch against trusted manifest:\n" + "\n".join(errors))
+    manifest = {
+        "schema_version": "lexical-candidate-freeze-manifest-v2",
         "task": "LEXICAL-CANDIDATE-FREEZE-01",
         "assets": assets,
+        "trusted_identities_sha256": sha256_file(Path(identities["source"])),
+        "trusted_code": identities["code"],
         "bundle_inventory": [
             {"role": role, "bytes": assets[role]["bytes"], "sha256": assets[role]["sha256"]}
             for role in REQUIRED_ASSETS
         ],
         "bundle_bytes": sum(assets[role]["bytes"] for role in REQUIRED_ASSETS),
     }
+    return manifest
 
 
 def code_hashes(paths: Iterable[Path]) -> dict[str, str]:
@@ -337,9 +366,12 @@ def enrich_freeze_manifest(manifest: dict[str, Any], spec_path: Path) -> dict[st
         base.parent / "aligner-compact-01/compact_aligner.py",
         base.parent / "aligner-compact-01/compact_common.py",
         base.parent / "simalign-desktop-01/simalign_core.py",
+        base.parents[4] / "simalign-desktop-01/experiments/06-integration/LEXICAL-EVAL/simalign-desktop-01/.simalign-src/simalign/__init__.py",
+        base.parents[4] / "simalign-desktop-01/experiments/06-integration/LEXICAL-EVAL/simalign-desktop-01/.simalign-src/simalign/simalign.py",
+        base.parents[4] / "simalign-desktop-01/experiments/06-integration/LEXICAL-EVAL/simalign-desktop-01/.simalign-src/simalign/utils.py",
     ]
     manifest["freeze_spec_sha256"] = sha256_file(spec_path)
-    manifest["code"] = code_hashes([base / "candidate_runner.py", base / "adapters.py", *accepted])
+    manifest["code"] = code_hashes([base / "candidate_runner.py", base / "adapters.py", base / "model_guards.py", *accepted])
     manifest["runtime"] = {
         "python": sys.version.split()[0],
         "platform": platform.platform(),
@@ -354,6 +386,16 @@ def validate_selection(row: InputRow, selection: SpanSelection) -> None:
         raise SelectionError(f"unknown selection status {selection.status!r}")
     if selection.candidate_status not in {"NO_CANDIDATE", "UNIQUE", "MULTIPLE"}:
         raise SelectionError(f"unknown candidate status {selection.candidate_status!r}")
+    expected = {
+        "TAP_ONLY": ("NO_CANDIDATE", True),
+        "EXPRESSION_SELECTED": ("UNIQUE", False),
+        "AMBIGUOUS": ("MULTIPLE", True),
+    }
+    expected_candidate, expected_is_tap = expected[selection.status]
+    if selection.candidate_status != expected_candidate:
+        raise SelectionError("candidate status does not match selection status")
+    if selection.selected_is_tap != expected_is_tap:
+        raise SelectionError("selected_is_tap does not match selection status")
     if not isinstance(selection.selected_span, dict) or set(selection.selected_span) != {
         "surface",
         "start_utf16",
@@ -377,6 +419,25 @@ def validate_translation(row: InputRow, translation: Translation | None) -> Tran
     if translation.sha256 != actual:
         raise CandidateError("translation sha256 mismatch")
     return translation
+
+
+def validate_target_span(text: str, span: Any) -> dict[str, Any]:
+    if not isinstance(span, dict) or set(span) != {"surface", "start", "end"}:
+        raise CandidateError("target span must contain exactly surface, start, end")
+    surface = span["surface"]
+    start = span["start"]
+    end = span["end"]
+    if not isinstance(surface, str) or not surface:
+        raise CandidateError("target span surface must be a non-empty string")
+    if type(start) is not int or type(end) is not int:
+        raise CandidateError("target span offsets must be integers")
+    if start < 0 or end <= start:
+        raise CandidateError("target span has an invalid range")
+    if end > utf16_len(text):
+        raise CandidateError("target span is outside the machine translation")
+    if utf16_slice(text, start, end) != surface:
+        raise CandidateError("target span does not match the machine translation")
+    return {"surface": surface, "start": start, "end": end}
 
 
 def normalize_candidate(
@@ -407,7 +468,19 @@ def normalize_candidate(
             "evidence": result.evidence,
             "mt_sha256": mt_sha256,
         }
-    evidence = dict(result.evidence)
+    try:
+        evidence = dict(result.evidence)
+    except Exception as exc:  # noqa: BLE001
+        return {
+            "method": name,
+            "status": "ERROR",
+            "target_en_span": None,
+            "primary_translation": None,
+            "abstention_reason": None,
+            "error": {"code": "INVALID_EVIDENCE", "message": f"{type(exc).__name__}: {exc}"},
+            "evidence": {},
+            "mt_sha256": mt_sha256,
+        }
     evidence_mt = evidence.pop("mt_sha256", mt_sha256)
     if evidence_mt != mt_sha256:
         return {
@@ -421,26 +494,16 @@ def normalize_candidate(
             "mt_sha256": evidence_mt,
         }
     if result.status == "OK":
-        span = result.target_en_span
-        if not isinstance(span, dict) or set(span) != {"surface", "start", "end"}:
+        try:
+            span = validate_target_span(mt_text, result.target_en_span)
+        except Exception as exc:  # noqa: BLE001 - per-candidate error, never abort the case
             return {
                 "method": name,
                 "status": "ERROR",
                 "target_en_span": None,
                 "primary_translation": None,
                 "abstention_reason": None,
-                "error": {"code": "INVALID_TARGET_SPAN", "message": "OK candidate has invalid target span"},
-                "evidence": evidence,
-                "mt_sha256": mt_sha256,
-            }
-        if utf16_slice(mt_text, span["start"], span["end"]) != span["surface"]:
-            return {
-                "method": name,
-                "status": "ERROR",
-                "target_en_span": None,
-                "primary_translation": None,
-                "abstention_reason": None,
-                "error": {"code": "INVALID_TARGET_SPAN", "message": "target span does not match MT"},
+                "error": {"code": "INVALID_TARGET_SPAN", "message": str(exc)},
                 "evidence": evidence,
                 "mt_sha256": mt_sha256,
             }
@@ -673,6 +736,7 @@ def evaluate(
         "case_ids_sha256": sha256_bytes(canonical_json([row.case_id for row in rows])),
         "freeze_manifest": freeze_manifest,
         "code_sha256": code_hashes([Path(__file__).resolve(), Path(__file__).resolve().parent / "adapters.py"]),
+        "backend_identity": backends.identity,
         "outputs": {
             "predictions": {"bytes": predictions_path.stat().st_size, "sha256": sha256_file(predictions_path)},
             "raw_evidence": {"bytes": raw_path.stat().st_size, "sha256": sha256_file(raw_path)},
@@ -691,10 +755,44 @@ def evaluate(
     return manifest
 
 
-def preflight(input_path: Path, freeze_spec_path: Path, output_dir: Path) -> dict[str, Any]:
+def _is_relative_to(path: Path, parent: Path) -> bool:
+    try:
+        path.relative_to(parent)
+        return True
+    except ValueError:
+        return False
+
+
+def validate_output_location(output_dir: Path, input_path: Path, assets: Iterable[Path]) -> None:
+    out = output_dir.resolve()
+    source = input_path.resolve()
+    if out == source or _is_relative_to(source, out):
+        raise CandidateError("output path would overlap the input file")
+    for asset in assets:
+        asset = asset.resolve()
+        if out == asset:
+            raise CandidateError(f"output path equals a frozen asset: {asset}")
+        if out == asset.parent:
+            raise CandidateError(f"output path equals a frozen asset directory: {asset.parent}")
+        if _is_relative_to(asset, out):
+            raise CandidateError(f"output path is an ancestor of a frozen asset: {asset}")
+
+
+def preflight(
+    input_path: Path,
+    freeze_spec_path: Path,
+    output_dir: Path,
+    identities_path: Path = TRUSTED_IDENTITIES_PATH,
+) -> dict[str, Any]:
     rows, input_sha = load_input(input_path)
     spec = load_freeze_spec(freeze_spec_path)
-    freeze_manifest = enrich_freeze_manifest(verify_freeze(spec), freeze_spec_path)
+    validate_output_location(output_dir, input_path, spec["assets"].values())
+    identities = load_trusted_identities(identities_path)
+    if identities.get("code"):
+        from adapters import verify_accepted_code
+
+        verify_accepted_code(identities["code"])
+    freeze_manifest = enrich_freeze_manifest(verify_freeze(spec, identities), freeze_spec_path)
     output_dir.mkdir(parents=True, exist_ok=True)
     (output_dir / "freeze-manifest.json").write_text(
         json.dumps(freeze_manifest, ensure_ascii=False, sort_keys=True, indent=2) + "\n",
@@ -736,9 +834,11 @@ def main(argv: list[str] | None = None) -> int:
 
         rows, input_sha = load_input(args.input)
         spec = load_freeze_spec(args.freeze_spec)
-        freeze_manifest = enrich_freeze_manifest(verify_freeze(spec), args.freeze_spec)
+        validate_output_location(args.out, args.input, spec["assets"].values())
+        identities = load_trusted_identities()
+        freeze_manifest = enrich_freeze_manifest(verify_freeze(spec, identities), args.freeze_spec)
         args.out.mkdir(parents=True, exist_ok=True)
-        backends = production_backends(spec, args.out)
+        backends = production_backends(spec, args.out, identities["code"], identities["assets"])
         manifest = evaluate(rows, input_sha, backends, args.out, freeze_manifest)
         print(json.dumps({"status": "RUN_COMPLETE", "cases": manifest["cases"], "status_counts": manifest["status_counts"]}, sort_keys=True))
         return 0
