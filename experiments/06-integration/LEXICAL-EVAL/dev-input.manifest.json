@@ -1,7 +1,7 @@
 {
   "schema_version": "lexical-eval-freeze-v1",
   "dataset": "lexical-eval-dev-v1",
-  "frozen_at": "2026-11-30T00:07:50Z",
+  "frozen_at": "2026-11-30T00:10:03Z",
   "case_count": 120,
   "single_word_count": 110,
   "mwe_count": 10,
@@ -11,7 +11,7 @@
   "gold_schema_sha256": "84c55732f199804b3e9178b69169492fc75e9e87264c4b4707558b9682f2c2d4",
   "predictions_schema_sha256": "d6b7377fc5ffcc328cb8f069ab960114a250a3f8256b3fd2173f171bf91ca08b",
   "provenance_sha256": "bee6577855a33168d5a5e6eb3b8951b78d20e98caeea3bc2292a46fc7c46cdd8",
-  "validator_sha256": "7cd797eb73a94ace0a575a34b1d7e7967482778287b8f2b0d9878c9e28914575",
+  "validator_sha256": "2bf3137baead996d939f9e5f2b0339368b3394481b7b00510a2e0d8595438ae7",
   "gold_status": "UNREVIEWED",
   "notes": [
     "Freeze v1. Any change to cases, offsets, source selection or gold requires a new dataset version and separate decision.",

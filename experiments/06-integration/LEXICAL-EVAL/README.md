@@ -20,12 +20,12 @@ and this is **not** a blind holdout.
 |---|---|
 | `dev-input.jsonl` | `d6af69dd9ecb7d201142583f3c2169c6e64056007969bfb31424511d7000f320` |
 | `dev-gold-draft.jsonl` | `cd30259983e77fd3082ff7d7dc4e76f56424a0cded867f86e2a8c6b42f8a0ded` |
-| `dev-input.manifest.json` | `37cdb348b1a140041b3e79e97bdc2be2eacc6874f8243c4a6aab213d5b694b20` |
+| `dev-input.manifest.json` | `7d16cf82d7e7eb6a492a1ed18295db902422dd87065166894fe20a80b1e31c46` |
 | `schemas/dev-input.schema.json` | `c2d83dfe528101761546b081a941864dfed019bb0f34d67d55b2cbd4250da6eb` |
 | `schemas/dev-gold-draft.schema.json` | `84c55732f199804b3e9178b69169492fc75e9e87264c4b4707558b9682f2c2d4` |
 | `schemas/predictions.schema.json` | `d6b7377fc5ffcc328cb8f069ab960114a250a3f8256b3fd2173f171bf91ca08b` |
 | `provenance.json` | `bee6577855a33168d5a5e6eb3b8951b78d20e98caeea3bc2292a46fc7c46cdd8` |
-| `tools/validate_dev_set.py` | `7cd797eb73a94ace0a575a34b1d7e7967482778287b8f2b0d9878c9e28914575` |
+| `tools/validate_dev_set.py` | `2bf3137baead996d939f9e5f2b0339368b3394481b7b00510a2e0d8595438ae7` |
 
 Freeze v1 is immutable. Any change to cases, offsets, source selection or gold
 requires a new dataset version and a separate decision.

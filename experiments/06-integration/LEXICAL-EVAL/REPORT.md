@@ -150,7 +150,7 @@ OK
 input=... cases=120 single=110 mwe=10
 input_sha256=d6af69dd9ecb7d201142583f3c2169c6e64056007969bfb31424511d7000f320
 gold_sha256=cd30259983e77fd3082ff7d7dc4e76f56424a0cded867f86e2a8c6b42f8a0ded
-manifest_sha256=37cdb348b1a140041b3e79e97bdc2be2eacc6874f8243c4a6aab213d5b694b20
+manifest_sha256=7d16cf82d7e7eb6a492a1ed18295db902422dd87065166894fe20a80b1e31c46
 offset_selftest=PASS
 ```
 
@@ -179,7 +179,7 @@ slices, wrong target and a leading combining mark.
   polysemous (for example `mundo` = “everyone” in LEF-0114, `mujer` =
   “wife” vs “woman”, `Historia` = “history” vs `historia` = “story”);
 - every alignment has `review_status: UNREVIEWED`;
-- `translation_acceptable` provides several acceptable English equivalents;
+- `translation_acceptable` provides one or more context-specific acceptable English equivalents (several where the occurrence is polysemous);
 - alignment expected surface/offsets are copied from the frozen input;
 - no `verified` status is claimed.
 

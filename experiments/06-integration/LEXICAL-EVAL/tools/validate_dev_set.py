@@ -45,15 +45,19 @@ def sha256(path: pathlib.Path) -> str:
 
 
 def well_formed_utf16(value: str) -> bool:
-    for index, character in enumerate(value):
-        code = ord(character)
+    index = 0
+    while index < len(value):
+        code = ord(value[index])
         if 0xD800 <= code <= 0xDBFF:
             if index + 1 >= len(value):
                 return False
             if not 0xDC00 <= ord(value[index + 1]) <= 0xDFFF:
                 return False
-        elif 0xDC00 <= code <= 0xDFFF:
+            index += 2
+            continue
+        if 0xDC00 <= code <= 0xDFFF:
             return False
+        index += 1
     return True
 
 
@@ -215,6 +219,12 @@ def selftest() -> list[str]:
         ok = not result
         if ok != expected_ok:
             errors.append(f"selftest failed for {sentence!r}/{target!r}/{start}..{end}: {result}")
+    if not well_formed_utf16("\ud83d\ude42"):
+        errors.append("selftest failed: explicit surrogate pair rejected")
+    if well_formed_utf16("\ud83d"):
+        errors.append("selftest failed: lone high surrogate accepted")
+    if well_formed_utf16("\ude42"):
+        errors.append("selftest failed: lone low surrogate accepted")
     return errors
 
 
