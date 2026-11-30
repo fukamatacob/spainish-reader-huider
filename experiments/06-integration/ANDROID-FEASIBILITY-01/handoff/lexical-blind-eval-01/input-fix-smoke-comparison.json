@@ -1,0 +1,200 @@
+{
+  "accepted_android_source": "FV-FIX accepted 104-case records",
+  "all_pass": true,
+  "input_file": {
+    "bytes": 444,
+    "cases": 4,
+    "path": "synthetic-input-only.jsonl",
+    "sha256": "0c7b689bedaf0aed74ed9db200d825405aea3eda0b3c42979bca31fa6faf5787"
+  },
+  "mapping": {
+    "A": "A",
+    "B-FP32": "C",
+    "B-INT8": "B"
+  },
+  "note": "Input-only file has no expected outputs, references, labels or gold.",
+  "records": [
+    {
+      "case_id": "SYN-001",
+      "checks": {
+        "candidate": true,
+        "machine_translation": true,
+        "mt_sha256": true,
+        "selection": true,
+        "sentence": true,
+        "sentence_sha256": true,
+        "tap": true
+      },
+      "configuration": "A",
+      "evaluation_candidate": "A",
+      "pass": true
+    },
+    {
+      "case_id": "SYN-002",
+      "checks": {
+        "candidate": true,
+        "machine_translation": true,
+        "mt_sha256": true,
+        "selection": true,
+        "sentence": true,
+        "sentence_sha256": true,
+        "tap": true
+      },
+      "configuration": "A",
+      "evaluation_candidate": "A",
+      "pass": true
+    },
+    {
+      "case_id": "SYN-003",
+      "checks": {
+        "candidate": true,
+        "machine_translation": true,
+        "mt_sha256": true,
+        "selection": true,
+        "sentence": true,
+        "sentence_sha256": true,
+        "tap": true
+      },
+      "configuration": "A",
+      "evaluation_candidate": "A",
+      "pass": true
+    },
+    {
+      "case_id": "SYN-004",
+      "checks": {
+        "candidate": true,
+        "machine_translation": true,
+        "mt_sha256": true,
+        "selection": true,
+        "sentence": true,
+        "sentence_sha256": true,
+        "tap": true
+      },
+      "configuration": "A",
+      "evaluation_candidate": "A",
+      "pass": true
+    },
+    {
+      "case_id": "SYN-001",
+      "checks": {
+        "candidate": true,
+        "machine_translation": true,
+        "mt_sha256": true,
+        "selection": true,
+        "sentence": true,
+        "sentence_sha256": true,
+        "tap": true
+      },
+      "configuration": "B-INT8",
+      "evaluation_candidate": "B",
+      "pass": true
+    },
+    {
+      "case_id": "SYN-002",
+      "checks": {
+        "candidate": true,
+        "machine_translation": true,
+        "mt_sha256": true,
+        "selection": true,
+        "sentence": true,
+        "sentence_sha256": true,
+        "tap": true
+      },
+      "configuration": "B-INT8",
+      "evaluation_candidate": "B",
+      "pass": true
+    },
+    {
+      "case_id": "SYN-003",
+      "checks": {
+        "candidate": true,
+        "machine_translation": true,
+        "mt_sha256": true,
+        "selection": true,
+        "sentence": true,
+        "sentence_sha256": true,
+        "tap": true
+      },
+      "configuration": "B-INT8",
+      "evaluation_candidate": "B",
+      "pass": true
+    },
+    {
+      "case_id": "SYN-004",
+      "checks": {
+        "candidate": true,
+        "machine_translation": true,
+        "mt_sha256": true,
+        "selection": true,
+        "sentence": true,
+        "sentence_sha256": true,
+        "tap": true
+      },
+      "configuration": "B-INT8",
+      "evaluation_candidate": "B",
+      "pass": true
+    },
+    {
+      "case_id": "SYN-001",
+      "checks": {
+        "candidate": true,
+        "machine_translation": true,
+        "mt_sha256": true,
+        "selection": true,
+        "sentence": true,
+        "sentence_sha256": true,
+        "tap": true
+      },
+      "configuration": "B-FP32",
+      "evaluation_candidate": "C",
+      "pass": true
+    },
+    {
+      "case_id": "SYN-002",
+      "checks": {
+        "candidate": true,
+        "machine_translation": true,
+        "mt_sha256": true,
+        "selection": true,
+        "sentence": true,
+        "sentence_sha256": true,
+        "tap": true
+      },
+      "configuration": "B-FP32",
+      "evaluation_candidate": "C",
+      "pass": true
+    },
+    {
+      "case_id": "SYN-003",
+      "checks": {
+        "candidate": true,
+        "machine_translation": true,
+        "mt_sha256": true,
+        "selection": true,
+        "sentence": true,
+        "sentence_sha256": true,
+        "tap": true
+      },
+      "configuration": "B-FP32",
+      "evaluation_candidate": "C",
+      "pass": true
+    },
+    {
+      "case_id": "SYN-004",
+      "checks": {
+        "candidate": true,
+        "machine_translation": true,
+        "mt_sha256": true,
+        "selection": true,
+        "sentence": true,
+        "sentence_sha256": true,
+        "tap": true
+      },
+      "configuration": "B-FP32",
+      "evaluation_candidate": "C",
+      "pass": true
+    }
+  ],
+  "schema_version": "android-input-fix-synthetic-smoke-v1",
+  "task": "LEXICAL-BLIND-EVAL-01-INPUT-FIX-01"
+}

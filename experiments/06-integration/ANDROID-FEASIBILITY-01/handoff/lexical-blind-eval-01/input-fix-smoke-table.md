@@ -1,4 +1,4 @@
-# Input-only synthetic smoke
+# INPUT-FIX-01 synthetic smoke
 
 Input SHA-256: `0c7b689bedaf0aed74ed9db200d825405aea3eda0b3c42979bca31fa6faf5787`; 4 cases.
 
@@ -17,4 +17,4 @@ Input SHA-256: `0c7b689bedaf0aed74ed9db200d825405aea3eda0b3c42979bca31fa6faf5787
 | B-FP32 | C | SYN-003 | OK | OK | OK | OK | PASS |
 | B-FP32 | C | SYN-004 | OK | OK | OK | OK | PASS |
 
-All 12 records match the accepted Android records: **YES**.
+All 12 records match accepted Android: **YES**.

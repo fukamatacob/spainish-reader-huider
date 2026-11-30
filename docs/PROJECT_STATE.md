@@ -150,6 +150,32 @@ superseded by the technical lead's cancellation and are not functional evidence.
 - No blind dataset, gold, extra inference, tuning, candidate selection or
   performance testing was performed.
 
+### LEXICAL-BLIND-EVAL-01 INPUT-FIX-01 (2026-12-01)
+
+- Review base `08c470f01d9a285e1ebc4f38790c6b5f5913c19a`; input-only runner base
+  `75a7cf27ca824a72653a606e0b0f5832163c0c5a`.
+- Input-fix commit `2cd640810fa6f1552f3e43ba5aae07af2b2d54cb` / tree
+  `ef9e28c6e01ce96797dcb67bfebf010862ac1b1f`; 2 files, +190/−43.
+- Frozen input-fix APK SHA-256
+  `ba5797798b5b4824a2b3cd88d91d8a46f0a43ede19332a295f7eeef7c855f3a7`.
+- The complete input file is validated before `ensureLoaded`/inference: strict
+  standard UTF-8, exact keys/types, non-blank unique IDs, UTF-16 bounds and
+  surrogate boundaries, exact tap surface, original-byte SHA-256. Any error
+  rejects the whole batch with line diagnostics and zero inference.
+- Candidate error counting uses `candidates.A` for A and `candidates.B` for
+  B-INT8/B-FP32; top-level status is not used.
+- Targeted invalid batches (surface, blank/duplicate ID, type, extra key,
+  UTF-16 range, invalid UTF-8, surrogate split) were rejected with no
+  measurements/results or model assets created. One targeted over-limit B-INT8
+  case had top OK, Native A OK, SimAlign B ERROR, session errors=1.
+- Four synthetic cases × A/B/C: 12/12 matched accepted Android records; export
+  ZIP SHA-256 `1892eb16e77d0015736259b7f041066ba10bf57f2ef6ee4ee9ce8f41eb62c2f0`.
+- `Export.java` inventory source hash corrected to
+  `89f8da5a74a997662dc0c6ac55519bc68329afe6b094b269321c9e54ea05e8ae`.
+- Evaluator docs require clean install, private input/gold outside development
+  access, and full export sent directly to the independent evaluator/lead.
+- No 104/114 reruns, blind/gold access, performance testing or production changes.
+
 Technical constraints: the APK is ~1.0 GB because it embeds both accepted ONNX
 models; the `cmdline-tools/latest` SDK directory was repaired minimally after a
 `ClassNotFoundException`; no production app, model weights, tokenizer,
@@ -239,7 +265,7 @@ Reader, User DB and WSD were not changed. R1 remains **BLOCKED** and decoupled.
 | Prediction contract v3 | **READY FOR INDEPENDENT R2 REVIEW** | prediction/scoring split; predicted English spans preserved; 32 tests; input/gold unchanged |
 | Lexical eval v1 | **HISTORICAL / CHANGES REQUESTED** | LEXICAL-EVAL-FREEZE-01 checkpoint `57eb430`; preserved unchanged under `v1/`; not for new experiments |
 | ANDROID-FEASIBILITY-01 | **ACCEPTED** | FV-FIX-01 accepted; fix commit `a8a2854`; 104-case post-fix predictions identical to accepted Android; negative/edge suite complete; owner performance acceptance separate |
-| LEXICAL-BLIND-EVAL-01 | **EXECUTION READY — REVIEW REQUIRED** | Frozen input-only runner `75a7cf2`; APK `7b28cf9c…`; 4-case synthetic smoke 12/12 matched; no blind/gold access |
+| LEXICAL-BLIND-EVAL-01 | **INPUT-FIX-01 HANDOFF — REVIEW REQUIRED** | Input-fix `2cd6408`; APK `ba579779…`; 4-case smoke 12/12; strict batch validation and candidate-level error counting verified |
 
 ## Последний технический прогон
 
