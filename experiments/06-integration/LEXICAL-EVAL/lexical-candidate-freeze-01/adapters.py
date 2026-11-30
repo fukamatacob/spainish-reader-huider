@@ -280,18 +280,20 @@ class BergamotTranslator:
 
         assert_module_origin(run_bergamot, CODE_PATHS["run_bergamot.py"])
         self._run = run_bergamot
-        self._probe = probe_path
-        self._accepted_config = config_path
-        self._work = work_dir
+        # The accepted probe runs with a different child cwd.  Resolve every
+        # path that crosses that subprocess boundary before rendering config.
+        self._probe = probe_path.resolve()
+        self._accepted_config = config_path.resolve()
+        self._work = work_dir.resolve()
         self._work.mkdir(parents=True, exist_ok=True)
         self._config = render_bergamot_config(
-            config_path,
+            self._accepted_config,
             self._work / "config.yml",
-            model_path,
-            vocab_path,
-            shortlist_path,
+            model_path.resolve(),
+            vocab_path.resolve(),
+            shortlist_path.resolve(),
         )
-        self.accepted_config_sha256 = sha256_bytes(config_path.read_bytes())
+        self.accepted_config_sha256 = sha256_bytes(self._accepted_config.read_bytes())
         self.rendered_config_sha256 = sha256_bytes(self._config.read_bytes())
 
     def __call__(self, cases: list[tuple[InputRow, SpanSelection]]) -> dict[str, Translation]:

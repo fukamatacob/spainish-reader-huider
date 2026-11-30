@@ -7,6 +7,7 @@ No neural model, tokenizer, ONNX runtime or inventory is loaded here.
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -312,6 +313,72 @@ class OriginContractTests(unittest.TestCase):
         changed["simalign_core.py"] = "0" * 64
         with self.assertRaises(Exception):
             verify_accepted_code(changed)
+
+
+class RelativePathRegressionTests(unittest.TestCase):
+    def test_bergamot_paths_are_resolved_before_rendering(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory).resolve()
+            source = base / "config.yml"
+            source.write_text(
+                "models:\n  - old/model\nvocabs:\n  - old/vocab\n  - old/vocab\nshortlist:\n  - old/shortlist\n  - false\nbeam-size: 1\n",
+                encoding="utf-8",
+            )
+            model = base / "model.bin"; model.write_bytes(b"model")
+            vocab = base / "vocab.spm"; vocab.write_bytes(b"vocab")
+            shortlist = base / "shortlist.bin"; shortlist.write_bytes(b"shortlist")
+            probe = base / "probe"; probe.write_bytes(b"probe")
+            work = base / "work"
+            relative_probe = Path(os.path.relpath(probe, BASE))
+            relative_work = Path(os.path.relpath(work, BASE))
+            translator = adapters.BergamotTranslator(
+                relative_probe, source, relative_work, model, vocab, shortlist
+            )
+            self.assertTrue(translator._probe.is_absolute())
+            self.assertTrue(translator._work.is_absolute())
+            self.assertTrue(translator._config.is_absolute())
+            self.assertEqual(translator._probe, probe.resolve())
+            self.assertEqual(translator._work, work.resolve())
+            self.assertEqual(translator._config, (work / "config.yml").resolve())
+
+
+class CliExitTests(unittest.TestCase):
+    def test_completed_error_returns_one_and_preserves_artifacts(self) -> None:
+        from candidate_cli import main
+        from candidate_contracts import Backends
+
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory).resolve()
+            spec_path, identities_path, _, _ = make_spec(base)
+            input_path = base / "input.jsonl"
+            write_jsonl(input_path, [{"case_id": "ERR-1", "sentence": "El gato duerme.", "tap": {"surface": "gato", "start_utf16": 3, "end_utf16": 7}}])
+            out = base / "out"
+            def factory(spec, output_dir, identities):
+                return Backends(
+                    select_span=lambda row: SpanSelection("TAP_ONLY", row.tap, True, "NO_CANDIDATE", 0),
+                    translate_batch=lambda cases: {row.case_id: Translation("The cat sleeps.", sha256_text("The cat sleeps."), {"mt_sha256": sha256_text("The cat sleeps.")}) for row, _ in cases},
+                    native_extract=lambda row, selected, translation: CandidateResult("ERROR", None, None, None, {"mt_sha256": translation.sha256}, {"code": "FAKE", "message": "error"}),
+                    argmax_extract=lambda row, selected, translation: fake_result(row, selected, translation),
+                )
+            rc = main(["run", "--input", str(input_path), "--freeze-spec", str(spec_path), "--out", str(out)], backend_factory=factory, identities_path=identities_path)
+            self.assertEqual(rc, 1)
+            self.assertTrue((out / "predictions.jsonl").exists())
+            self.assertTrue((out / "raw-evidence.jsonl").exists())
+            self.assertTrue((out / "run-manifest.json").exists())
+
+    def test_init_failure_returns_two(self) -> None:
+        from candidate_cli import main
+
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            spec_path, identities_path, _, _ = make_spec(base)
+            rc = main([
+                "preflight",
+                "--input", str(base / "missing.jsonl"),
+                "--freeze-spec", str(spec_path),
+                "--out", str(base / "out"),
+            ], identities_path=identities_path)
+            self.assertEqual(rc, 2)
 
 
 class InputTests(unittest.TestCase):

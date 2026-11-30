@@ -84,9 +84,12 @@ def main(
             "cases": manifest["cases"],
             "status_counts": manifest["status_counts"],
         }, sort_keys=True))
-        return 0
+        return 0 if not manifest["status_counts"].get("ERROR", 0) else 1
     except CandidateError as exc:
         print(f"BLOCKED: {exc}", file=sys.stderr)
+        return 2
+    except Exception as exc:  # noqa: BLE001 - init/preflight failure must be code 2
+        print(f"BLOCKED: {type(exc).__name__}: {exc}", file=sys.stderr)
         return 2
 
 
