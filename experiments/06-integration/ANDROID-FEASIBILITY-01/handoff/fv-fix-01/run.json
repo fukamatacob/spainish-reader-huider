@@ -1,0 +1,71 @@
+{
+  "apk_104": {
+    "bytes": 1018456661,
+    "path": "artifacts/ANDROID-FEASIBILITY-01/reader-huider-android-fvfix-parity104.apk",
+    "sha256": "dbecbfbd5abcab67b03779b4b2131b9efc3163f15ecc39f5fb0b19499a407d0e"
+  },
+  "apk_edge": {
+    "bytes": 1018456661,
+    "path": "artifacts/ANDROID-FEASIBILITY-01/reader-huider-android-fvfix-edge114.apk",
+    "sha256": "b80084f3c7344da5b3f23e5ff309dbe7c779f2512922d6b90281e83f17e16a1c"
+  },
+  "base_head": "a1a4bc427408fcdf75a3162a3e3ebb293cc4d5ef",
+  "contract_fixes": [
+    "input/UTF-16 validation before substring",
+    "every enabled candidate initialized before failure",
+    "candidate ERROR clears stale fields",
+    "SimAlign failure preserves Native candidate",
+    "parity harness continues after failures",
+    "JNI standard UTF-8 and strict surrogate handling",
+    "source_text equality check",
+    "inventory projection and manifest verification",
+    "ICU full Unicode casefold after NFC",
+    "build script pinned revision/submodule checks and path fix"
+  ],
+  "diff": {
+    "deletions": 110,
+    "files": 10,
+    "insertions": 444
+  },
+  "fix": "FV-FIX-01",
+  "fix_commit": "a8a285450961f74fe14c7660842ec13f34abb6ae",
+  "fix_tree": "0eac0e441b11dec03db2af19cc7517e22f815603",
+  "known_limitations": [
+    "For B/C over-limit input, top-level status can remain OK when Native A is OK while B is explicit ERROR; candidates are independent.",
+    "B/C SimAlign drops a supplementary character inside the selected source span on EDGE-SUPP-INSIDE; A retains it.",
+    "No Android instrumentation test sources.",
+    "Emulator-only functional evidence; owner performance acceptance separate."
+  ],
+  "models": {
+    "bergamot_model_sha256": "4aed7734152ae0045d1a69ae49c86cfda18f53c61f90e95e1d1de1c7c7c3b033",
+    "bergamot_shortlist_sha256": "e2610211d3b9577d012638fe7e7e74ed7b4b708ce96b9e792e67c282a6492daa",
+    "bergamot_vocab_sha256": "5ae254fa9b15aa182e70fd2a6186b1333c63a29a48043a9224c6aa4fcac058ad",
+    "inventory_projection_sha256": "3f5f94e3faca733fa25f7d586c461cdec842fca2f434d68192ce1532c0c4a18e",
+    "inventory_sequences": 92365,
+    "inventory_source_bytes": 91212903,
+    "inventory_source_sha256": "89f8da5a74a997662dc0c6ac55519bc68329afe6b094b269321c9e54ea05e8ae",
+    "simalign_fp32_sha256": "21dac1f68fb5792c6767c9dbefe0a8443680b53451c61fa5e5b1c2241a3453f7",
+    "simalign_int8_sha256": "41c0e6ffd8386b746c900a971f04b172b64b922e503e6bfaf19d0a35ebc2594c",
+    "simalign_tokenizer_config_sha256": "0f6d13e6f4da6f9e24f22ada6bc3be571123d858d7c0c05a8a7cd55a9c23c2e8",
+    "simalign_tokenizer_sha256": "f4a4d5bf7301717e261fafbe26e1eb967f6ba4cb3ae0ab7a29f4642ec229f386",
+    "simalign_vocab_sha256": "fe0fda7c425b48c516fc8f160d594c8022a0808447475c1a7c6d6479763f310c"
+  },
+  "owner_reported_apk": {
+    "role": "practical-performance acceptance only; not functional evidence",
+    "sha256": "44ff12f24132f300f4ee5afc78f42a478782f91727a033ada7d95f6222b560a7"
+  },
+  "protocol": {
+    "base_cases": 104,
+    "configurations": [
+      "A",
+      "B-INT8",
+      "B-FP32"
+    ],
+    "edge_negative_cases": 10,
+    "no_performance_benchmarks": true,
+    "owner_acceptance_is_not_functional_evidence": true,
+    "postfix_vs_accepted_android": "0/312 differences"
+  },
+  "schema_version": "android-fvfix-run-v1",
+  "task": "ANDROID-FEASIBILITY-01"
+}

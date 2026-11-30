@@ -1,0 +1,42 @@
+test_freeze_verification_and_relative_paths (test_candidate_runner.AssetTests.test_freeze_verification_and_relative_paths) ... ok
+test_missing_and_mismatched_assets_fail_closed (test_candidate_runner.AssetTests.test_missing_and_mismatched_assets_fail_closed) ... ok
+test_missing_role_or_unknown_field_fails (test_candidate_runner.AssetTests.test_missing_role_or_unknown_field_fails) ... ok
+test_public_identity_has_no_local_spec_hash (test_candidate_runner.AssetTests.test_public_identity_has_no_local_spec_hash) ... ok
+test_simultaneous_asset_and_local_spec_substitution_fails (test_candidate_runner.AssetTests.test_simultaneous_asset_and_local_spec_substitution_fails) ... ok
+test_substitution_fails_before_backend_factory (test_candidate_runner.AssetTests.test_substitution_fails_before_backend_factory) ... ok
+test_completed_error_returns_one_and_preserves_artifacts (test_candidate_runner.CliExitTests.test_completed_error_returns_one_and_preserves_artifacts) ... ok
+test_init_failure_returns_two (test_candidate_runner.CliExitTests.test_init_failure_returns_two) ... BLOCKED: FileNotFoundError: [Errno 2] No such file or directory: '/var/folders/zn/y7d8scrn5cn6wk6tcqknxw240000gn/T/tmplyls2tu3/missing.jsonl'
+ok
+test_shared_result_class_and_subprocess_cli (test_candidate_runner.CliIdentityTests.test_shared_result_class_and_subprocess_cli) ... ok
+test_asset_paths_are_replaced_without_changing_other_settings (test_candidate_runner.ConfigRenderTests.test_asset_paths_are_replaced_without_changing_other_settings) ... ok
+test_actual_model_config_identity (test_candidate_runner.DependencyTests.test_actual_model_config_identity) ... ok
+test_code_identity_fails_closed (test_candidate_runner.DependencyTests.test_code_identity_fails_closed) ... ok
+test_config_render_rejects_unauthorized_changes (test_candidate_runner.DependencyTests.test_config_render_rejects_unauthorized_changes) ... ok
+test_module_origin_mismatch_fails (test_candidate_runner.DependencyTests.test_module_origin_mismatch_fails) ... ok
+test_runtime_lock_exact_versions (test_candidate_runner.DependencyTests.test_runtime_lock_exact_versions) ... ok
+test_tokenizer_bundle_paths_and_sensitive_extras (test_candidate_runner.DependencyTests.test_tokenizer_bundle_paths_and_sensitive_extras) ... ok
+test_arbitrary_count_is_not_hardcoded (test_candidate_runner.InputTests.test_arbitrary_count_is_not_hardcoded) ... ok
+test_arbitrary_ids_and_utf16_offsets (test_candidate_runner.InputTests.test_arbitrary_ids_and_utf16_offsets) ... ok
+test_control_and_reserved_case_ids_fail (test_candidate_runner.InputTests.test_control_and_reserved_case_ids_fail) ... ok
+test_duplicate_and_malformed_inputs_fail (test_candidate_runner.InputTests.test_duplicate_and_malformed_inputs_fail) ... ok
+test_utf16_surrogate_and_combining_boundaries (test_candidate_runner.InputTests.test_utf16_surrogate_and_combining_boundaries) ... ok
+test_valid_and_invalid_model_input_arrays (test_candidate_runner.ModelGuardTests.test_valid_and_invalid_model_input_arrays) ... ok
+test_session_spy_blocks_invalid_inputs_before_run (test_candidate_runner.OnnxGuardTests.test_session_spy_blocks_invalid_inputs_before_run) ... ok
+test_normative_simalign_core_origin_contract (test_candidate_runner.OriginContractTests.test_normative_simalign_core_origin_contract) ... ok
+test_output_must_not_overlap_input_or_assets (test_candidate_runner.OutputGuardTests.test_output_must_not_overlap_input_or_assets) ... ok
+test_preflight_rejects_existing_output_before_write (test_candidate_runner.OutputGuardTests.test_preflight_rejects_existing_output_before_write) ... ok
+test_bergamot_paths_are_resolved_before_rendering (test_candidate_runner.RelativePathRegressionTests.test_bergamot_paths_are_resolved_before_rendering) ... ok
+test_abstain_and_error_behavior (test_candidate_runner.RunnerTests.test_abstain_and_error_behavior) ... ok
+test_preflight_does_not_need_backends (test_candidate_runner.RunnerTests.test_preflight_does_not_need_backends) ... ok
+test_result_completeness_and_shared_mt (test_candidate_runner.RunnerTests.test_result_completeness_and_shared_mt) ... ok
+test_selection_tap_containment_failure_is_preserved (test_candidate_runner.RunnerTests.test_selection_tap_containment_failure_is_preserved) ... ok
+test_shared_mt_mismatch_is_rejected (test_candidate_runner.RunnerTests.test_shared_mt_mismatch_is_rejected) ... ok
+test_empty_bool_and_out_of_range_target_spans (test_candidate_runner.TargetContractTests.test_empty_bool_and_out_of_range_target_spans) ... ok
+test_malformed_target_is_per_candidate_error (test_candidate_runner.TargetContractTests.test_malformed_target_is_per_candidate_error) ... ok
+test_accepted_select_longest_states (test_candidate_runner.ULongestContractTests.test_accepted_select_longest_states) ... ok
+
+----------------------------------------------------------------------
+Ran 35 tests in 1.047s
+
+OK
+{"cases": 1, "status": "RUN_COMPLETE", "status_counts": {"ERROR": 1}}

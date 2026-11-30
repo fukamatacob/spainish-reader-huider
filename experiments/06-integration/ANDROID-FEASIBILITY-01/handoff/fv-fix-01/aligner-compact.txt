@@ -1,0 +1,19 @@
+test_bundle_identity (test_compact.InputTests.test_bundle_identity) ... ok
+test_int8_manifest (test_compact.ManifestTests.test_int8_manifest) ... ok
+test_layer_mapping (test_compact.ManifestTests.test_layer_mapping) ... ok
+test_layer_mapping_behavior (test_compact.ManifestTests.test_layer_mapping_behavior) ... ok
+test_onnx_fp32_manifest (test_compact.ManifestTests.test_onnx_fp32_manifest) ... ok
+test_corrected_repeat_vector_sets (test_compact.OutputTests.test_corrected_repeat_vector_sets) ... ok
+test_corrected_vectors_are_genuine_sides (test_compact.OutputTests.test_corrected_vectors_are_genuine_sides) ... ok
+test_int8_difference_counts (test_compact.OutputTests.test_int8_difference_counts) ... ok
+test_no_silent_truncation (test_compact.OutputTests.test_no_silent_truncation) ... ok
+test_prediction_schema_and_spans (test_compact.OutputTests.test_prediction_schema_and_spans) ... ok
+test_repeat_comparison (test_compact.OutputTests.test_repeat_comparison) ... ok
+test_capture_rejects_wrong_batch_or_mask (test_compact.VectorCaptureTests.test_capture_rejects_wrong_batch_or_mask) ... ok
+test_capture_uses_distinct_batch_rows_and_lengths (test_compact.VectorCaptureTests.test_capture_uses_distinct_batch_rows_and_lengths) ... ok
+test_saved_npz_contains_both_batch_rows (test_compact.VectorCaptureTests.test_saved_npz_contains_both_batch_rows) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.604s
+
+OK

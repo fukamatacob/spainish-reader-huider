@@ -1,0 +1,16 @@
+{
+  "accepted_results": {
+    "path": "/private/var/folders/zn/y7d8scrn5cn6wk6tcqknxw240000gn/T/opencode/verification/run/results.jsonl",
+    "rows": 312,
+    "sha256": "ed4d0acf86fd09968657a1686c442cd21a3504d05430d88b0446734ce26377e4"
+  },
+  "difference_count": 0,
+  "differences": [],
+  "postfix_results": {
+    "path": "/private/var/folders/zn/y7d8scrn5cn6wk6tcqknxw240000gn/T/opencode/fvfix/run/results.jsonl",
+    "rows": 312,
+    "sha256": "aa42db4bfe5bc1ca0e8938648b91736ee90f06915a4014ebe23f167f46da9adf"
+  },
+  "schema_version": "android-fvfix-postfix-vs-accepted-android-v1",
+  "status": "IDENTICAL"
+}

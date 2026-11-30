@@ -1,0 +1,20 @@
+test_case_and_accent (test_mwe_source.CandidateTests.test_case_and_accent) ... ok
+test_duplicate_entries (test_mwe_source.CandidateTests.test_duplicate_entries) ... ok
+test_equal_length_ambiguous (test_mwe_source.CandidateTests.test_equal_length_ambiguous) ... ok
+test_false_substring (test_mwe_source.CandidateTests.test_false_substring) ... ok
+test_function_word_tap (test_mwe_source.CandidateTests.test_function_word_tap) ... ok
+test_nested_and_overlapping (test_mwe_source.CandidateTests.test_nested_and_overlapping) ... ok
+test_no_candidate_and_tap_only (test_mwe_source.CandidateTests.test_no_candidate_and_tap_only) ... ok
+test_punctuation_break (test_mwe_source.CandidateTests.test_punctuation_break) ... ok
+test_repeated_occurrences (test_mwe_source.CandidateTests.test_repeated_occurrences) ... ok
+test_supplementary_code_point (test_mwe_source.CandidateTests.test_supplementary_code_point) ... ok
+test_tap_first_middle_last (test_mwe_source.CandidateTests.test_tap_first_middle_last) ... ok
+test_changed_input_hash_rejected (test_mwe_source.InputTests.test_changed_input_hash_rejected) ... ok
+test_malformed_span_rejected (test_mwe_source.TokenizerTests.test_malformed_span_rejected) ... ok
+test_offsets_accents_and_supplementary (test_mwe_source.TokenizerTests.test_offsets_accents_and_supplementary) ... ok
+test_punctuation_and_apostrophe (test_mwe_source.TokenizerTests.test_punctuation_and_apostrophe) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.002s
+
+OK

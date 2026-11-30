@@ -1,0 +1,12 @@
+{
+  "schema_version": "android-diagnostic-inventory-projection-v1",
+  "source": "inventory-U.json",
+  "source_sha256": "89f8da5a74a997662dc0c6ac55519bc68329afe6b094b269321c9e54ea05e8ae",
+  "source_bytes": 91212903,
+  "sequences": 92365,
+  "max_tokens": 16,
+  "format": "sorted normalized token sequences, one per line",
+  "normalization": "Unicode NFC + Python str.casefold; single ASCII space separator",
+  "algorithm": "sorted unique token sequence projection; no language-specific rules",
+  "sha256": "3f5f94e3faca733fa25f7d586c461cdec842fca2f434d68192ce1532c0c4a18e"
+}

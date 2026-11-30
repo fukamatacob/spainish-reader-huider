@@ -88,6 +88,42 @@ superseded by the technical lead's cancellation and are not functional evidence.
 - Owner acceptance is practical-performance acceptance only, recorded by the
   technical lead, not independently verified and not functional evidence.
 
+### FV-FIX-01 (2026-12-01)
+
+- Review base: `a1a4bc427408fcdf75a3162a3e3ebb293cc4d5ef`.
+- Android implementation fix commit: `a8a285450961f74fe14c7660842ec13f34abb6ae`
+  / tree `0eac0e441b11dec03db2af19cc7517e22f815603`.
+- Post-fix APK (104 cases): SHA-256
+  `dbecbfbd5abcab67b03779b4b2131b9efc3163f15ecc39f5fb0b19499a407d0e`;
+  edge/negative APK (114 cases): SHA-256
+  `b80084f3c7344da5b3f23e5ff309dbe7c779f2512922d6b90281e83f17e16a1c`.
+- Error contract: input/UTF-16 validation before substring; explicit A/B
+  candidates initialized before early failure; candidate-level ERROR cleared of
+  stale span/primary/reason; Native survives SimAlign failure; parity harness
+  continues after failures. `VERIFY-HARNESS-NPE-01` closed.
+- JNI: standard UTF-8 conversion (not Modified UTF-8), strict surrogate
+  handling, explicit `source_text` equality check; supplementary/combining
+  tests pass.
+- Identity: mobile U-inventory projection SHA-256
+  `3f5f94e3faca733fa25f7d586c461cdec842fca2f434d68192ce1532c0c4a18e` from
+  accepted `inventory-U.json` SHA-256
+  `89f8da5a74a997662dc0c6ac55519bc68329afe6b094b269321c9e54ea05e8ae`
+  (the earlier `07bf…` field was the 2.1 GB source DB, not the inventory JSON).
+  The app verifies projection and manifest before use; `reference/project_inventory.py`
+  reproduces it deterministically.
+- Normalization: Android ICU full Unicode casefold after NFC, replacing the
+  incomplete toLowerCase/replacement approximation.
+- Build: `build_android.sh` path/SDK resolution fixed; pinned top-level commit and
+  recorded submodule gitlinks are verified before building.
+- Verification: 104-case A/B/C post-fix predictions are **identical** to the
+  accepted current Android predictions (312/312 rows; 0 differences). Desktop
+  parity remains A 102/104, B-INT8 103/104, B-FP32 103/104 with the known
+  platform differences. Negative/edge suite 114 cases x 3 completed; no harness
+  NPE; empty/invalid/surrogate-split inputs ERROR; B/C over-limit BPE fail
+  closed while A stays OK; valid request after rejection OK.
+- No performance testing added. Owner practical-performance acceptance remains
+  separate and is not functional evidence.
+
 Technical constraints: the APK is ~1.0 GB because it embeds both accepted ONNX
 models; the `cmdline-tools/latest` SDK directory was repaired minimally after a
 `ClassNotFoundException`; no production app, model weights, tokenizer,
@@ -176,7 +212,7 @@ Reader, User DB and WSD were not changed. R1 remains **BLOCKED** and decoupled.
 | Lexical eval v2 | **ACCEPTED FOR SMOKE; R2 CONTRACT READY FOR REVIEW** | LEXICAL-EVAL-FREEZE-01-R2; data checkpoint `c9eefae`; 109 single + 11 MWE; 115 tap-only + 5 given-span; gold `UNREVIEWED` |
 | Prediction contract v3 | **READY FOR INDEPENDENT R2 REVIEW** | prediction/scoring split; predicted English spans preserved; 32 tests; input/gold unchanged |
 | Lexical eval v1 | **HISTORICAL / CHANGES REQUESTED** | LEXICAL-EVAL-FREEZE-01 checkpoint `57eb430`; preserved unchanged under `v1/`; not for new experiments |
-| ANDROID-FEASIBILITY-01 | **FUNCTIONAL VERIFICATION HANDOFF — REVIEW REQUIRED** | Android code `267b41a`; 104-case Android parity 102/104 A, 103/104 B/C; differences reported; owner performance acceptance separate |
+| ANDROID-FEASIBILITY-01 | **FV-FIX-01 HANDOFF — REVIEW REQUIRED** | Fix commit `a8a2854`; 104-case post-fix predictions identical to accepted Android; negative/edge suite complete; owner performance acceptance separate |
 
 ## Последний технический прогон
 

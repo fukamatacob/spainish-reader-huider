@@ -1,0 +1,1139 @@
+{
+  "harness_errors": 0,
+  "records": {
+    "EDGE-COMBINING": {
+      "A": {
+        "a": {
+          "abstention_reason": null,
+          "error": null,
+          "primary_translation": "child",
+          "status": "OK",
+          "target_en_span": {
+            "end": 9,
+            "start": 4,
+            "surface": "child"
+          }
+        },
+        "b": null,
+        "machine_translation_length": 16,
+        "source_selection": {
+          "candidate_count": 0,
+          "candidate_status": "NO_CANDIDATE",
+          "selected_is_tap": true,
+          "selected_span": {
+            "end_utf16": 8,
+            "start_utf16": 3,
+            "surface": "niño"
+          },
+          "selector": "u_longest",
+          "status": "TAP_ONLY"
+        },
+        "top_status": "OK"
+      },
+      "B-FP32": {
+        "a": {
+          "abstention_reason": null,
+          "error": null,
+          "primary_translation": "child",
+          "status": "OK",
+          "target_en_span": {
+            "end": 9,
+            "start": 4,
+            "surface": "child"
+          }
+        },
+        "b": {
+          "abstention_reason": null,
+          "error": null,
+          "pairs": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              3,
+              3
+            ]
+          ],
+          "primary_translation": "child",
+          "status": "OK",
+          "target_en_span": {
+            "end": 9,
+            "start": 4,
+            "surface": "child"
+          }
+        },
+        "machine_translation_length": 16,
+        "source_selection": {
+          "candidate_count": 0,
+          "candidate_status": "NO_CANDIDATE",
+          "selected_is_tap": true,
+          "selected_span": {
+            "end_utf16": 8,
+            "start_utf16": 3,
+            "surface": "niño"
+          },
+          "selector": "u_longest",
+          "status": "TAP_ONLY"
+        },
+        "top_status": "OK"
+      },
+      "B-INT8": {
+        "a": {
+          "abstention_reason": null,
+          "error": null,
+          "primary_translation": "child",
+          "status": "OK",
+          "target_en_span": {
+            "end": 9,
+            "start": 4,
+            "surface": "child"
+          }
+        },
+        "b": {
+          "abstention_reason": null,
+          "error": null,
+          "pairs": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              3,
+              3
+            ]
+          ],
+          "primary_translation": "child",
+          "status": "OK",
+          "target_en_span": {
+            "end": 9,
+            "start": 4,
+            "surface": "child"
+          }
+        },
+        "machine_translation_length": 16,
+        "source_selection": {
+          "candidate_count": 0,
+          "candidate_status": "NO_CANDIDATE",
+          "selected_is_tap": true,
+          "selected_span": {
+            "end_utf16": 8,
+            "start_utf16": 3,
+            "surface": "niño"
+          },
+          "selector": "u_longest",
+          "status": "TAP_ONLY"
+        },
+        "top_status": "OK"
+      }
+    },
+    "EDGE-SUPP-AFTER": {
+      "A": {
+        "a": {
+          "abstention_reason": null,
+          "error": null,
+          "primary_translation": "child",
+          "status": "OK",
+          "target_en_span": {
+            "end": 9,
+            "start": 4,
+            "surface": "child"
+          }
+        },
+        "b": null,
+        "machine_translation_length": 23,
+        "source_selection": {
+          "candidate_count": 0,
+          "candidate_status": "NO_CANDIDATE",
+          "selected_is_tap": true,
+          "selected_span": {
+            "end_utf16": 7,
+            "start_utf16": 3,
+            "surface": "niño"
+          },
+          "selector": "u_longest",
+          "status": "TAP_ONLY"
+        },
+        "top_status": "OK"
+      },
+      "B-FP32": {
+        "a": {
+          "abstention_reason": null,
+          "error": null,
+          "primary_translation": "child",
+          "status": "OK",
+          "target_en_span": {
+            "end": 9,
+            "start": 4,
+            "surface": "child"
+          }
+        },
+        "b": {
+          "abstention_reason": null,
+          "error": null,
+          "pairs": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              5
+            ]
+          ],
+          "primary_translation": "child",
+          "status": "OK",
+          "target_en_span": {
+            "end": 9,
+            "start": 4,
+            "surface": "child"
+          }
+        },
+        "machine_translation_length": 23,
+        "source_selection": {
+          "candidate_count": 0,
+          "candidate_status": "NO_CANDIDATE",
+          "selected_is_tap": true,
+          "selected_span": {
+            "end_utf16": 7,
+            "start_utf16": 3,
+            "surface": "niño"
+          },
+          "selector": "u_longest",
+          "status": "TAP_ONLY"
+        },
+        "top_status": "OK"
+      },
+      "B-INT8": {
+        "a": {
+          "abstention_reason": null,
+          "error": null,
+          "primary_translation": "child",
+          "status": "OK",
+          "target_en_span": {
+            "end": 9,
+            "start": 4,
+            "surface": "child"
+          }
+        },
+        "b": {
+          "abstention_reason": null,
+          "error": null,
+          "pairs": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              5
+            ]
+          ],
+          "primary_translation": "child",
+          "status": "OK",
+          "target_en_span": {
+            "end": 9,
+            "start": 4,
+            "surface": "child"
+          }
+        },
+        "machine_translation_length": 23,
+        "source_selection": {
+          "candidate_count": 0,
+          "candidate_status": "NO_CANDIDATE",
+          "selected_is_tap": true,
+          "selected_span": {
+            "end_utf16": 7,
+            "start_utf16": 3,
+            "surface": "niño"
+          },
+          "selector": "u_longest",
+          "status": "TAP_ONLY"
+        },
+        "top_status": "OK"
+      }
+    },
+    "EDGE-SUPP-BEFORE": {
+      "A": {
+        "a": {
+          "abstention_reason": null,
+          "error": null,
+          "primary_translation": "child",
+          "status": "OK",
+          "target_en_span": {
+            "end": 12,
+            "start": 7,
+            "surface": "child"
+          }
+        },
+        "b": null,
+        "machine_translation_length": 23,
+        "source_selection": {
+          "candidate_count": 0,
+          "candidate_status": "NO_CANDIDATE",
+          "selected_is_tap": true,
+          "selected_span": {
+            "end_utf16": 10,
+            "start_utf16": 6,
+            "surface": "niño"
+          },
+          "selector": "u_longest",
+          "status": "TAP_ONLY"
+        },
+        "top_status": "OK"
+      },
+      "B-FP32": {
+        "a": {
+          "abstention_reason": null,
+          "error": null,
+          "primary_translation": "child",
+          "status": "OK",
+          "target_en_span": {
+            "end": 12,
+            "start": 7,
+            "surface": "child"
+          }
+        },
+        "b": {
+          "abstention_reason": null,
+          "error": null,
+          "pairs": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              5
+            ]
+          ],
+          "primary_translation": "child",
+          "status": "OK",
+          "target_en_span": {
+            "end": 12,
+            "start": 7,
+            "surface": "child"
+          }
+        },
+        "machine_translation_length": 23,
+        "source_selection": {
+          "candidate_count": 0,
+          "candidate_status": "NO_CANDIDATE",
+          "selected_is_tap": true,
+          "selected_span": {
+            "end_utf16": 10,
+            "start_utf16": 6,
+            "surface": "niño"
+          },
+          "selector": "u_longest",
+          "status": "TAP_ONLY"
+        },
+        "top_status": "OK"
+      },
+      "B-INT8": {
+        "a": {
+          "abstention_reason": null,
+          "error": null,
+          "primary_translation": "child",
+          "status": "OK",
+          "target_en_span": {
+            "end": 12,
+            "start": 7,
+            "surface": "child"
+          }
+        },
+        "b": {
+          "abstention_reason": null,
+          "error": null,
+          "pairs": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              5
+            ]
+          ],
+          "primary_translation": "child",
+          "status": "OK",
+          "target_en_span": {
+            "end": 12,
+            "start": 7,
+            "surface": "child"
+          }
+        },
+        "machine_translation_length": 23,
+        "source_selection": {
+          "candidate_count": 0,
+          "candidate_status": "NO_CANDIDATE",
+          "selected_is_tap": true,
+          "selected_span": {
+            "end_utf16": 10,
+            "start_utf16": 6,
+            "surface": "niño"
+          },
+          "selector": "u_longest",
+          "status": "TAP_ONLY"
+        },
+        "top_status": "OK"
+      }
+    },
+    "EDGE-SUPP-INSIDE": {
+      "A": {
+        "a": {
+          "abstention_reason": null,
+          "error": null,
+          "primary_translation": "child 😀",
+          "status": "OK",
+          "target_en_span": {
+            "end": 12,
+            "start": 4,
+            "surface": "child 😀"
+          }
+        },
+        "b": null,
+        "machine_translation_length": 23,
+        "source_selection": {
+          "candidate_count": 0,
+          "candidate_status": "NO_CANDIDATE",
+          "selected_is_tap": true,
+          "selected_span": {
+            "end_utf16": 10,
+            "start_utf16": 3,
+            "surface": "niño 😀"
+          },
+          "selector": "u_longest",
+          "status": "TAP_ONLY"
+        },
+        "top_status": "OK"
+      },
+      "B-FP32": {
+        "a": {
+          "abstention_reason": null,
+          "error": null,
+          "primary_translation": "child 😀",
+          "status": "OK",
+          "target_en_span": {
+            "end": 12,
+            "start": 4,
+            "surface": "child 😀"
+          }
+        },
+        "b": {
+          "abstention_reason": null,
+          "error": null,
+          "pairs": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              5
+            ]
+          ],
+          "primary_translation": "child",
+          "status": "OK",
+          "target_en_span": {
+            "end": 9,
+            "start": 4,
+            "surface": "child"
+          }
+        },
+        "machine_translation_length": 23,
+        "source_selection": {
+          "candidate_count": 0,
+          "candidate_status": "NO_CANDIDATE",
+          "selected_is_tap": true,
+          "selected_span": {
+            "end_utf16": 10,
+            "start_utf16": 3,
+            "surface": "niño 😀"
+          },
+          "selector": "u_longest",
+          "status": "TAP_ONLY"
+        },
+        "top_status": "OK"
+      },
+      "B-INT8": {
+        "a": {
+          "abstention_reason": null,
+          "error": null,
+          "primary_translation": "child 😀",
+          "status": "OK",
+          "target_en_span": {
+            "end": 12,
+            "start": 4,
+            "surface": "child 😀"
+          }
+        },
+        "b": {
+          "abstention_reason": null,
+          "error": null,
+          "pairs": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              5,
+              5
+            ]
+          ],
+          "primary_translation": "child",
+          "status": "OK",
+          "target_en_span": {
+            "end": 9,
+            "start": 4,
+            "surface": "child"
+          }
+        },
+        "machine_translation_length": 23,
+        "source_selection": {
+          "candidate_count": 0,
+          "candidate_status": "NO_CANDIDATE",
+          "selected_is_tap": true,
+          "selected_span": {
+            "end_utf16": 10,
+            "start_utf16": 3,
+            "surface": "niño 😀"
+          },
+          "selector": "u_longest",
+          "status": "TAP_ONLY"
+        },
+        "top_status": "OK"
+      }
+    },
+    "EDGE-VALID-AFTER-REJECT": {
+      "A": {
+        "a": {
+          "abstention_reason": null,
+          "error": null,
+          "primary_translation": "child",
+          "status": "OK",
+          "target_en_span": {
+            "end": 9,
+            "start": 4,
+            "surface": "child"
+          }
+        },
+        "b": null,
+        "machine_translation_length": 21,
+        "source_selection": {
+          "candidate_count": 0,
+          "candidate_status": "NO_CANDIDATE",
+          "selected_is_tap": true,
+          "selected_span": {
+            "end_utf16": 7,
+            "start_utf16": 3,
+            "surface": "niño"
+          },
+          "selector": "u_longest",
+          "status": "TAP_ONLY"
+        },
+        "top_status": "OK"
+      },
+      "B-FP32": {
+        "a": {
+          "abstention_reason": null,
+          "error": null,
+          "primary_translation": "child",
+          "status": "OK",
+          "target_en_span": {
+            "end": 9,
+            "start": 4,
+            "surface": "child"
+          }
+        },
+        "b": {
+          "abstention_reason": null,
+          "error": null,
+          "pairs": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              4,
+              4
+            ]
+          ],
+          "primary_translation": "child",
+          "status": "OK",
+          "target_en_span": {
+            "end": 9,
+            "start": 4,
+            "surface": "child"
+          }
+        },
+        "machine_translation_length": 21,
+        "source_selection": {
+          "candidate_count": 0,
+          "candidate_status": "NO_CANDIDATE",
+          "selected_is_tap": true,
+          "selected_span": {
+            "end_utf16": 7,
+            "start_utf16": 3,
+            "surface": "niño"
+          },
+          "selector": "u_longest",
+          "status": "TAP_ONLY"
+        },
+        "top_status": "OK"
+      },
+      "B-INT8": {
+        "a": {
+          "abstention_reason": null,
+          "error": null,
+          "primary_translation": "child",
+          "status": "OK",
+          "target_en_span": {
+            "end": 9,
+            "start": 4,
+            "surface": "child"
+          }
+        },
+        "b": {
+          "abstention_reason": null,
+          "error": null,
+          "pairs": [
+            [
+              0,
+              0
+            ],
+            [
+              1,
+              1
+            ],
+            [
+              2,
+              2
+            ],
+            [
+              3,
+              3
+            ],
+            [
+              4,
+              4
+            ]
+          ],
+          "primary_translation": "child",
+          "status": "OK",
+          "target_en_span": {
+            "end": 9,
+            "start": 4,
+            "surface": "child"
+          }
+        },
+        "machine_translation_length": 21,
+        "source_selection": {
+          "candidate_count": 0,
+          "candidate_status": "NO_CANDIDATE",
+          "selected_is_tap": true,
+          "selected_span": {
+            "end_utf16": 7,
+            "start_utf16": 3,
+            "surface": "niño"
+          },
+          "selector": "u_longest",
+          "status": "TAP_ONLY"
+        },
+        "top_status": "OK"
+      }
+    },
+    "NEG-EMPTY": {
+      "A": {
+        "a": {
+          "abstention_reason": null,
+          "error": {
+            "message": "IllegalArgumentException: input text is empty"
+          },
+          "primary_translation": null,
+          "status": "ERROR",
+          "target_en_span": null
+        },
+        "b": null,
+        "machine_translation_length": 0,
+        "source_selection": null,
+        "top_status": "ERROR"
+      },
+      "B-FP32": {
+        "a": {
+          "abstention_reason": null,
+          "error": {
+            "message": "IllegalArgumentException: input text is empty"
+          },
+          "primary_translation": null,
+          "status": "ERROR",
+          "target_en_span": null
+        },
+        "b": {
+          "abstention_reason": null,
+          "error": {
+            "message": "IllegalArgumentException: input text is empty"
+          },
+          "primary_translation": null,
+          "status": "ERROR",
+          "target_en_span": null
+        },
+        "machine_translation_length": 0,
+        "source_selection": null,
+        "top_status": "ERROR"
+      },
+      "B-INT8": {
+        "a": {
+          "abstention_reason": null,
+          "error": {
+            "message": "IllegalArgumentException: input text is empty"
+          },
+          "primary_translation": null,
+          "status": "ERROR",
+          "target_en_span": null
+        },
+        "b": {
+          "abstention_reason": null,
+          "error": {
+            "message": "IllegalArgumentException: input text is empty"
+          },
+          "primary_translation": null,
+          "status": "ERROR",
+          "target_en_span": null
+        },
+        "machine_translation_length": 0,
+        "source_selection": null,
+        "top_status": "ERROR"
+      }
+    },
+    "NEG-LONG": {
+      "A": {
+        "a": {
+          "abstention_reason": null,
+          "error": null,
+          "primary_translation": "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word",
+          "status": "OK",
+          "target_en_span": {
+            "end": 514,
+            "start": 0,
+            "surface": "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word"
+          }
+        },
+        "b": null,
+        "machine_translation_length": 2511,
+        "source_selection": {
+          "candidate_count": 0,
+          "candidate_status": "NO_CANDIDATE",
+          "selected_is_tap": true,
+          "selected_span": {
+            "end_utf16": 7,
+            "start_utf16": 0,
+            "surface": "palabra"
+          },
+          "selector": "u_longest",
+          "status": "TAP_ONLY"
+        },
+        "top_status": "OK"
+      },
+      "B-FP32": {
+        "a": {
+          "abstention_reason": null,
+          "error": null,
+          "primary_translation": "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word",
+          "status": "OK",
+          "target_en_span": {
+            "end": 514,
+            "start": 0,
+            "surface": "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word"
+          }
+        },
+        "b": {
+          "abstention_reason": null,
+          "error": {
+            "message": "IllegalArgumentException: BPE sequence exceeds 512"
+          },
+          "primary_translation": null,
+          "status": "ERROR",
+          "target_en_span": null
+        },
+        "machine_translation_length": 2511,
+        "source_selection": {
+          "candidate_count": 0,
+          "candidate_status": "NO_CANDIDATE",
+          "selected_is_tap": true,
+          "selected_span": {
+            "end_utf16": 7,
+            "start_utf16": 0,
+            "surface": "palabra"
+          },
+          "selector": "u_longest",
+          "status": "TAP_ONLY"
+        },
+        "top_status": "OK"
+      },
+      "B-INT8": {
+        "a": {
+          "abstention_reason": null,
+          "error": null,
+          "primary_translation": "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word",
+          "status": "OK",
+          "target_en_span": {
+            "end": 514,
+            "start": 0,
+            "surface": "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word"
+          }
+        },
+        "b": {
+          "abstention_reason": null,
+          "error": {
+            "message": "IllegalArgumentException: BPE sequence exceeds 512"
+          },
+          "primary_translation": null,
+          "status": "ERROR",
+          "target_en_span": null
+        },
+        "machine_translation_length": 2511,
+        "source_selection": {
+          "candidate_count": 0,
+          "candidate_status": "NO_CANDIDATE",
+          "selected_is_tap": true,
+          "selected_span": {
+            "end_utf16": 7,
+            "start_utf16": 0,
+            "surface": "palabra"
+          },
+          "selector": "u_longest",
+          "status": "TAP_ONLY"
+        },
+        "top_status": "OK"
+      }
+    },
+    "NEG-SPLIT-SURROGATE": {
+      "A": {
+        "a": {
+          "abstention_reason": null,
+          "error": {
+            "message": "IllegalArgumentException: tap range splits a UTF-16 surrogate pair"
+          },
+          "primary_translation": null,
+          "status": "ERROR",
+          "target_en_span": null
+        },
+        "b": null,
+        "machine_translation_length": 0,
+        "source_selection": null,
+        "top_status": "ERROR"
+      },
+      "B-FP32": {
+        "a": {
+          "abstention_reason": null,
+          "error": {
+            "message": "IllegalArgumentException: tap range splits a UTF-16 surrogate pair"
+          },
+          "primary_translation": null,
+          "status": "ERROR",
+          "target_en_span": null
+        },
+        "b": {
+          "abstention_reason": null,
+          "error": {
+            "message": "IllegalArgumentException: tap range splits a UTF-16 surrogate pair"
+          },
+          "primary_translation": null,
+          "status": "ERROR",
+          "target_en_span": null
+        },
+        "machine_translation_length": 0,
+        "source_selection": null,
+        "top_status": "ERROR"
+      },
+      "B-INT8": {
+        "a": {
+          "abstention_reason": null,
+          "error": {
+            "message": "IllegalArgumentException: tap range splits a UTF-16 surrogate pair"
+          },
+          "primary_translation": null,
+          "status": "ERROR",
+          "target_en_span": null
+        },
+        "b": {
+          "abstention_reason": null,
+          "error": {
+            "message": "IllegalArgumentException: tap range splits a UTF-16 surrogate pair"
+          },
+          "primary_translation": null,
+          "status": "ERROR",
+          "target_en_span": null
+        },
+        "machine_translation_length": 0,
+        "source_selection": null,
+        "top_status": "ERROR"
+      }
+    },
+    "NEG-TAP-NEG": {
+      "A": {
+        "a": {
+          "abstention_reason": null,
+          "error": {
+            "message": "IllegalArgumentException: tap range is outside the UTF-16 text: -1..4 of 17"
+          },
+          "primary_translation": null,
+          "status": "ERROR",
+          "target_en_span": null
+        },
+        "b": null,
+        "machine_translation_length": 0,
+        "source_selection": null,
+        "top_status": "ERROR"
+      },
+      "B-FP32": {
+        "a": {
+          "abstention_reason": null,
+          "error": {
+            "message": "IllegalArgumentException: tap range is outside the UTF-16 text: -1..4 of 17"
+          },
+          "primary_translation": null,
+          "status": "ERROR",
+          "target_en_span": null
+        },
+        "b": {
+          "abstention_reason": null,
+          "error": {
+            "message": "IllegalArgumentException: tap range is outside the UTF-16 text: -1..4 of 17"
+          },
+          "primary_translation": null,
+          "status": "ERROR",
+          "target_en_span": null
+        },
+        "machine_translation_length": 0,
+        "source_selection": null,
+        "top_status": "ERROR"
+      },
+      "B-INT8": {
+        "a": {
+          "abstention_reason": null,
+          "error": {
+            "message": "IllegalArgumentException: tap range is outside the UTF-16 text: -1..4 of 17"
+          },
+          "primary_translation": null,
+          "status": "ERROR",
+          "target_en_span": null
+        },
+        "b": {
+          "abstention_reason": null,
+          "error": {
+            "message": "IllegalArgumentException: tap range is outside the UTF-16 text: -1..4 of 17"
+          },
+          "primary_translation": null,
+          "status": "ERROR",
+          "target_en_span": null
+        },
+        "machine_translation_length": 0,
+        "source_selection": null,
+        "top_status": "ERROR"
+      }
+    },
+    "NEG-TAP-OOB": {
+      "A": {
+        "a": {
+          "abstention_reason": null,
+          "error": {
+            "message": "IllegalArgumentException: tap range is outside the UTF-16 text: 3..100 of 17"
+          },
+          "primary_translation": null,
+          "status": "ERROR",
+          "target_en_span": null
+        },
+        "b": null,
+        "machine_translation_length": 0,
+        "source_selection": null,
+        "top_status": "ERROR"
+      },
+      "B-FP32": {
+        "a": {
+          "abstention_reason": null,
+          "error": {
+            "message": "IllegalArgumentException: tap range is outside the UTF-16 text: 3..100 of 17"
+          },
+          "primary_translation": null,
+          "status": "ERROR",
+          "target_en_span": null
+        },
+        "b": {
+          "abstention_reason": null,
+          "error": {
+            "message": "IllegalArgumentException: tap range is outside the UTF-16 text: 3..100 of 17"
+          },
+          "primary_translation": null,
+          "status": "ERROR",
+          "target_en_span": null
+        },
+        "machine_translation_length": 0,
+        "source_selection": null,
+        "top_status": "ERROR"
+      },
+      "B-INT8": {
+        "a": {
+          "abstention_reason": null,
+          "error": {
+            "message": "IllegalArgumentException: tap range is outside the UTF-16 text: 3..100 of 17"
+          },
+          "primary_translation": null,
+          "status": "ERROR",
+          "target_en_span": null
+        },
+        "b": {
+          "abstention_reason": null,
+          "error": {
+            "message": "IllegalArgumentException: tap range is outside the UTF-16 text: 3..100 of 17"
+          },
+          "primary_translation": null,
+          "status": "ERROR",
+          "target_en_span": null
+        },
+        "machine_translation_length": 0,
+        "source_selection": null,
+        "top_status": "ERROR"
+      }
+    }
+  },
+  "results": 342,
+  "schema_version": "android-fvfix-negative-edge-v1",
+  "sessions": [
+    {
+      "cases": 114,
+      "configuration": "A",
+      "error": null,
+      "status": "complete"
+    },
+    {
+      "cases": 114,
+      "configuration": "B-INT8",
+      "error": null,
+      "status": "complete"
+    },
+    {
+      "cases": 114,
+      "configuration": "B-FP32",
+      "error": null,
+      "status": "complete"
+    }
+  ]
+}

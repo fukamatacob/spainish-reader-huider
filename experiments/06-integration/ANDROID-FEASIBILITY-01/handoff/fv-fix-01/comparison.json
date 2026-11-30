@@ -1,0 +1,165 @@
+{
+  "base_review": "a1a4bc427408fcdf75a3162a3e3ebb293cc4d5ef",
+  "configurations": {
+    "A": {
+      "difference_cases": [
+        "GEN-0023",
+        "GEN-0045",
+        "GEN-0069"
+      ],
+      "functional_parity": 102,
+      "mt_parity": 102,
+      "ok_coverage": 0.9326923076923077,
+      "pairs_compared": null,
+      "pairs_equal": null,
+      "selection_parity": 104,
+      "status_counts": {
+        "ABSTAIN": 7,
+        "OK": 97
+      },
+      "total": 104
+    },
+    "B-FP32": {
+      "difference_cases": [
+        "GEN-0023",
+        "GEN-0069"
+      ],
+      "functional_parity": 103,
+      "mt_parity": 102,
+      "ok_coverage": 0.8942307692307693,
+      "pairs_compared": 104,
+      "pairs_equal": 103,
+      "selection_parity": 104,
+      "status_counts": {
+        "ABSTAIN": 11,
+        "OK": 93
+      },
+      "total": 104
+    },
+    "B-INT8": {
+      "difference_cases": [
+        "GEN-0012",
+        "GEN-0023",
+        "GEN-0028",
+        "GEN-0030",
+        "GEN-0050",
+        "GEN-0056",
+        "GEN-0069",
+        "GEN-0076",
+        "GEN-0097",
+        "GEN-0119"
+      ],
+      "functional_parity": 103,
+      "mt_parity": 102,
+      "ok_coverage": 0.9038461538461539,
+      "pairs_compared": 104,
+      "pairs_equal": 95,
+      "selection_parity": 104,
+      "status_counts": {
+        "ABSTAIN": 10,
+        "OK": 94
+      },
+      "total": 104
+    }
+  },
+  "fix_commit": "a8a285450961f74fe14c7660842ec13f34abb6ae",
+  "note": "Post-fix 104-case comparison; OK coverage is arithmetic, not linguistic correctness.",
+  "pairwise_android": {
+    "A_vs_B-FP32": {
+      "abstention_differences": 12,
+      "cases": [
+        "GEN-0003",
+        "GEN-0007",
+        "GEN-0008",
+        "GEN-0009",
+        "GEN-0010",
+        "GEN-0012",
+        "GEN-0015",
+        "GEN-0017",
+        "GEN-0019",
+        "GEN-0025",
+        "GEN-0026",
+        "GEN-0027",
+        "GEN-0029",
+        "GEN-0036",
+        "GEN-0039",
+        "GEN-0044",
+        "GEN-0051",
+        "GEN-0054",
+        "GEN-0055",
+        "GEN-0059",
+        "GEN-0060",
+        "GEN-0063",
+        "GEN-0064",
+        "GEN-0066",
+        "GEN-0067",
+        "GEN-0068",
+        "GEN-0069",
+        "GEN-0072",
+        "GEN-0074",
+        "GEN-0075",
+        "GEN-0077",
+        "GEN-0079",
+        "GEN-0087",
+        "GEN-0097",
+        "GEN-0119",
+        "SYN-004"
+      ],
+      "prediction_differences": 36,
+      "span_differences": 36
+    },
+    "A_vs_B-INT8": {
+      "abstention_differences": 11,
+      "cases": [
+        "GEN-0003",
+        "GEN-0007",
+        "GEN-0008",
+        "GEN-0009",
+        "GEN-0010",
+        "GEN-0012",
+        "GEN-0015",
+        "GEN-0017",
+        "GEN-0025",
+        "GEN-0026",
+        "GEN-0027",
+        "GEN-0029",
+        "GEN-0036",
+        "GEN-0039",
+        "GEN-0044",
+        "GEN-0051",
+        "GEN-0054",
+        "GEN-0055",
+        "GEN-0059",
+        "GEN-0060",
+        "GEN-0063",
+        "GEN-0064",
+        "GEN-0066",
+        "GEN-0067",
+        "GEN-0068",
+        "GEN-0069",
+        "GEN-0072",
+        "GEN-0074",
+        "GEN-0075",
+        "GEN-0077",
+        "GEN-0079",
+        "GEN-0087",
+        "GEN-0097",
+        "GEN-0119",
+        "SYN-004"
+      ],
+      "prediction_differences": 35,
+      "span_differences": 35
+    },
+    "B-INT8_vs_B-FP32": {
+      "abstention_differences": 1,
+      "cases": [
+        "GEN-0019"
+      ],
+      "prediction_differences": 1,
+      "span_differences": 1
+    }
+  },
+  "schema_version": "android-fvfix-comparison-v1",
+  "task": "ANDROID-FEASIBILITY-01",
+  "total_cases": 104
+}
