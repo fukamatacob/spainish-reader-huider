@@ -52,11 +52,12 @@
 |---|---|
 | Task | LEXICAL-EVAL-FREEZE-01 |
 | Dataset | `lexical-eval-dev-v1` |
-| Data checkpoint | `2acc8712b8753a7af9ee2f498be3038b67f4da1a` / tree `fb8c3a92937830dd8b549a81f8129a236df99bdb` |
+| Data checkpoint | `5eeb70e3090d5b0c4a274f343cad6f2ae031d279` / tree `5a77085844c00e1a35b82f80e0963f0d2171fb79` |
+| Initial freeze | `2acc8712b8753a7af9ee2f498be3038b67f4da1a` / tree `fb8c3a92937830dd8b549a81f8129a236df99bdb` |
 | Cases | 120 target occurrences: 110 single-word, 10 MWE; 97 unique sentences |
 | Input SHA-256 | `d6af69dd9ecb7d201142583f3c2169c6e64056007969bfb31424511d7000f320` |
 | Gold draft | `cd30259983e77fd3082ff7d7dc4e76f56424a0cded867f86e2a8c6b42f8a0ded`; status **UNREVIEWED** |
-| Freeze manifest | `37cdb348b1a140041b3e79e97bdc2be2eacc6874f8243c4a6aab213d5b694b20` |
+| Freeze manifest | `7d16cf82d7e7eb6a492a1ed18295db902422dd87065166894fe20a80b1e31c46` |
 | Source | Pedro Antonio de Alarcón, *El sombrero de tres picos* (1874), Spanish Wikisource; public-domain work, transcription CC BY-SA 4.0 |
 | Status | **READY FOR INDEPENDENT LEXICAL EVAL REVIEW** |
 
@@ -85,7 +86,7 @@ Language Core, Reader, User DB и WSD не изменялись.
 | PoC 07 (WSD) | **DOCUMENTED ONLY / NOT STARTED** | Roadmap; PoC 02/03 audit должен предшествовать запуску |
 | Public repo migration | **ACCEPTED** | PUBLIC-REPO-SYNC-01; main не изменён |
 | Language Core audit | **READY FOR INDEPENDENT ARCHITECTURE REVIEW** | LANG-ARCH-AUDIT-01; baseline `6f8a65c`; код не изменялся; R1 publication **BLOCKED** по licence/derived data |
-| Lexical eval development input | **READY FOR INDEPENDENT LEXICAL EVAL REVIEW** | LEXICAL-EVAL-FREEZE-01; data checkpoint `2acc871`; input `d6af69d…`; gold `UNREVIEWED`; моделей не запускали |
+| Lexical eval development input | **READY FOR INDEPENDENT LEXICAL EVAL REVIEW** | LEXICAL-EVAL-FREEZE-01; data checkpoint `5eeb70e`; input `d6af69d…`; gold `UNREVIEWED`; моделей не запускали |
 
 ## Последний технический прогон
 

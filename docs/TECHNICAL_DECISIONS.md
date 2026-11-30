@@ -144,11 +144,13 @@ gold draft и единым форматом результатов.
 - Freeze hashes: input
   `d6af69dd9ecb7d201142583f3c2169c6e64056007969bfb31424511d7000f320`,
   gold `cd30259983e77fd3082ff7d7dc4e76f56424a0cded867f86e2a8c6b42f8a0ded`,
-  manifest `37cdb348b1a140041b3e79e97bdc2be2eacc6874f8243c4a6aab213d5b694b20`.
+  manifest `7d16cf82d7e7eb6a492a1ed18295db902422dd87065166894fe20a80b1e31c46`.
   Любое изменение cases/offsets/source selection/gold требует нового version ID
   и отдельного решения.
-- Data checkpoint: `2acc8712b8753a7af9ee2f498be3038b67f4da1a` / tree
-  `fb8c3a92937830dd8b549a81f8129a236df99bdb`.
+- Initial freeze checkpoint: `2acc8712b8753a7af9ee2f498be3038b67f4da1a`
+  / tree `fb8c3a92937830dd8b549a81f8129a236df99bdb`.
+- Validator-hardening checkpoint: `5eeb70e3090d5b0c4a274f343cad6f2ae031d279`
+  / tree `5a77085844c00e1a35b82f80e0963f0d2171fb79`.
 
 **Ограничения:** dict-xs, Bergamot и иные модели не запускались; Language Core,
 Reader, User DB и WSD не изменялись. Набор не сбалансирован по senses/POS и не
