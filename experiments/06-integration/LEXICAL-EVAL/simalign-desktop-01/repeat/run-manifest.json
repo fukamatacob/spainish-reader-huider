@@ -1,0 +1,189 @@
+{
+  "artifacts_sha256": {
+    "alignment-case-metadata.json": "965238a1227421e3337b06a1c6ebdd7ef98c9166157990ef75a02e20bc224cd6",
+    "alignment-input.jsonl": "8f69d2588934a03b043baca6bde476a091917f3d8391b8db3ad0a921a411c49a",
+    "alignment-input.manifest.json": "e871af68782b46b62fa847e4168c7d9b59851af70ca8b7c5451fcdcc05bd05c1",
+    "model-evidence.json": "368428a98d07787bd736a8fc490ceba27eace038c01699cc86acb4685641f684",
+    "model-inputs.jsonl": "ac4759e01e13a09fdd3f6eb684dea41d9fe5dda7f9e6fd79267ffb17efcbc8bf",
+    "mt-verification.json": "6bdf87db502803659b93101b8ef8d3387077edf07e73be0d6b0df89268336be5",
+    "predictions-argmax.jsonl": "6409dad0dce3e044efa72abdb9e5c709f61578cd7a4a38391a97d7be1c993c2b",
+    "predictions-itermax.jsonl": "b0240344818225f152bd2855ed376a513259bc54043f706fc7a6337c6197843f",
+    "protocol.json": "dc13a6af27edc212dc70a31235f10732634fae6fbef5ce39782b21427def774c",
+    "raw-alignments.jsonl": "c0464ae839b1a7754d2e0c85a4471a65ad74033cdd216c1a69e9827eef9327cd",
+    "repeat-comparison.json": "c8f654b4f91fe5304e9d268f1daf7a1f96bada8a4f31716ae79aa3ba5342d723",
+    "requirements.lock": "6909eebfeb098155ccf8e23803b4603a4274ff6ddcc167e61ed1a7f4bc76defe",
+    "simalign_adapter.py": "a10e84234ead87e09cee6a2d879d1149e9bc3f3f7a407690b01324cd721e5603",
+    "simalign_core.py": "cae79b3120b5dc0e2490993cb8d633549187f3d057bf90f411046900a548d080",
+    "summary.json": "7d499cc5e15c5499ec19048d524b836324e30d83f8ce5328917926fc7e64bc3e",
+    "test_simalign.py": "fd1fa38ecb2fcc96a7098788b3a3a170ab6a5341176ac91d9c67c4193de2212b",
+    "validate_predictions.py": "eab146ea9a15b2600d017972f8f9a180c1b62b25e725b5b903b361954edab0bc"
+  },
+  "cold_init_ms": 1292.853,
+  "command": "/Users/gregorymatasov/Open Code Projects/ReaderHuider/worktrees/simalign-desktop-01/experiments/06-integration/LEXICAL-EVAL/simalign-desktop-01/.venv/bin/python simalign_adapter.py --out-dir repeat --run-label repeat --warmup",
+  "cwd": "/Users/gregorymatasov/Open Code Projects/ReaderHuider/worktrees/simalign-desktop-01/experiments/06-integration/LEXICAL-EVAL/simalign-desktop-01",
+  "experiment_id": "SIMALIGN-DESKTOP-01",
+  "finished_at_utc": "2026-11-30T07:47:04.667486Z",
+  "git": {
+    "base_commit": "0fb5b289960ed2b9a7792ce4523491af9a8844c9",
+    "branch": "research/simalign-desktop-01",
+    "head_at_run": "0fb5b289960ed2b9a7792ce4523491af9a8844c9",
+    "status_porcelain_before_run": [
+      "?? experiments/06-integration/LEXICAL-EVAL/simalign-desktop-01/"
+    ]
+  },
+  "hashes": {
+    "alignment_input_sha256": "8f69d2588934a03b043baca6bde476a091917f3d8391b8db3ad0a921a411c49a",
+    "bergamot_html_sha256": "39f497c489add2e1a5f2eb174aa408069f025a1e464df8c848949de9a7a1f2c3",
+    "dev_input_sha256": "55745bd11ce77c4159ac5ec80e54ef6848baedd35bdb69965c42f31d718b3725",
+    "prediction_files": {
+      "predictions-argmax.jsonl": "27041d57936445a7b517d82548d4eff7a9d9341943f9abe0d68066218f5141dc",
+      "predictions-itermax.jsonl": "0d9d37742b81ee74f457708bd2e22c72bc621a137471f061cb0acbc37fa1a5bd"
+    },
+    "protocol_sha256": "dc13a6af27edc212dc70a31235f10732634fae6fbef5ce39782b21427def774c"
+  },
+  "host": {
+    "cpu_count": 8,
+    "machine": "arm64",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "python": "3.11.14",
+    "torch": "2.2.2",
+    "torch_threads": 8
+  },
+  "methods": {
+    "SIMALIGN-ARGMAX-01": {
+      "abstention_reasons": {
+        "NO_ALIGNED_TARGET_TOKEN": 11
+      },
+      "alignment_joint_ms": {
+        "count": 120,
+        "max": 309.946,
+        "mean": 187.34355833333333,
+        "min": 48.578,
+        "p50": 180.429,
+        "p95": 289.536
+      },
+      "attempted": 120,
+      "emitted": 120,
+      "latency_ms": {
+        "count": 120,
+        "max": 320.676,
+        "mean": 191.794875,
+        "min": 49.512,
+        "p50": 184.503,
+        "p95": 298.127
+      },
+      "lexical_extraction_ms": {
+        "count": 120,
+        "max": 1.924,
+        "mean": 0.10154166666666667,
+        "min": 0.008,
+        "p50": 0.075,
+        "p95": 0.167
+      },
+      "method": "simalign_argmax",
+      "preprocessing_ms": {
+        "count": 120,
+        "max": 20.684,
+        "mean": 4.292433333333333,
+        "min": 0.594,
+        "p50": 3.482,
+        "p95": 10.917
+      },
+      "semantic_sha256": "b5ac6ef329aa2471d412460b32fdd685d9dfda62ad4ba6dc2162ad65bf3b3cba",
+      "status_counts": {
+        "ABSTAIN": 11,
+        "ERROR": 0,
+        "INVALID": 0,
+        "OK": 109
+      },
+      "unique_case_ids": 120
+    },
+    "SIMALIGN-ITERMAX-01": {
+      "abstention_reasons": {
+        "DISCONTIGUOUS_TARGET_ALIGNMENT": 1,
+        "NO_ALIGNED_TARGET_TOKEN": 6
+      },
+      "alignment_joint_ms": {
+        "count": 120,
+        "max": 309.946,
+        "mean": 187.34355833333333,
+        "min": 48.578,
+        "p50": 180.429,
+        "p95": 289.536
+      },
+      "attempted": 120,
+      "emitted": 120,
+      "latency_ms": {
+        "count": 120,
+        "max": 320.948,
+        "mean": 192.07504166666666,
+        "min": 49.785,
+        "p50": 184.658,
+        "p95": 298.256
+      },
+      "lexical_extraction_ms": {
+        "count": 120,
+        "max": 3.157,
+        "mean": 0.105425,
+        "min": 0.006,
+        "p50": 0.054,
+        "p95": 0.133
+      },
+      "method": "simalign_itermax",
+      "preprocessing_ms": {
+        "count": 120,
+        "max": 20.684,
+        "mean": 4.292433333333333,
+        "min": 0.594,
+        "p50": 3.482,
+        "p95": 10.917
+      },
+      "semantic_sha256": "b6e0daa05176b7b9f784fd2770932f8b65e0b6db535b29d015950a0713cbe2e4",
+      "status_counts": {
+        "ABSTAIN": 7,
+        "ERROR": 0,
+        "INVALID": 0,
+        "OK": 113
+      },
+      "unique_case_ids": 120
+    }
+  },
+  "model": {
+    "compatibility_patches": [],
+    "loading": "SentenceAligner(model=PINNED_LOCAL_MBERT_SNAPSHOT, token_type='bpe', matching_methods='ai', distortion=0.0, device='cpu', layer=8)",
+    "model_dir": "/Users/gregorymatasov/Open Code Projects/ReaderHuider/worktrees/simalign-desktop-01/experiments/06-integration/LEXICAL-EVAL/simalign-desktop-01/.model-cache/bert-base-multilingual-cased",
+    "repo_id": "google-bert/bert-base-multilingual-cased",
+    "revision": "3f076fdb1ab68d5b2880cb87a0886f315b8146f8",
+    "weights_bytes": 714290682,
+    "weights_sha256": "876f584f15ebf14887dec17539c114bb99a032e96b9e72507a51c41e205337fc"
+  },
+  "peak_rss_kb": 730576,
+  "records": {
+    "attempted": 120,
+    "emitted": 120,
+    "selected_case_ids": null,
+    "unique_case_ids": 120
+  },
+  "repeat_comparison": {
+    "differences": 0,
+    "path": "repeat-comparison.json",
+    "semantic_equal": true,
+    "status": "IDENTICAL"
+  },
+  "run_label": "repeat",
+  "schema_version": "simalign-run-manifest-v1",
+  "started_at_utc": "2026-11-30T07:46:39.660116Z",
+  "timing_note": "warm per-case latency includes shared joint alignment; preprocessing, joint alignment and extraction are reported separately",
+  "validation_evidence": {
+    "records_per_method": 120,
+    "schema": "simalign-predictions-v1.schema.json",
+    "schema_scope": "local extension only; not the shared lexical-eval-prediction-v3 schema",
+    "status": "PASS",
+    "unit_test_evidence": "tests.txt",
+    "unit_tests": 19,
+    "validator": "validate_predictions.py",
+    "validator_sha256": "eab146ea9a15b2600d017972f8f9a180c1b62b25e725b5b903b361954edab0bc"
+  },
+  "validation_status": "OK (gold-free local validator; all records; sidecars checked)",
+  "warmup_ms": 566.407
+}

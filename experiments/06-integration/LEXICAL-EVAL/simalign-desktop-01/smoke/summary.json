@@ -1,0 +1,140 @@
+{
+  "alignment_input_sha256": "8f69d2588934a03b043baca6bde476a091917f3d8391b8db3ad0a921a411c49a",
+  "cold_init_ms": 1551.625,
+  "experiment_id": "SIMALIGN-DESKTOP-01",
+  "failures": [],
+  "finished_at_utc": "2026-11-30T07:46:02.769992Z",
+  "methods": {
+    "SIMALIGN-ARGMAX-01": {
+      "abstention_reasons": {},
+      "alignment_joint_ms": {
+        "count": 5,
+        "max": 272.522,
+        "mean": 178.4548,
+        "min": 77.718,
+        "p50": 194.229,
+        "p95": 272.522
+      },
+      "attempted": 5,
+      "emitted": 5,
+      "latency_ms": {
+        "count": 5,
+        "max": 280.815,
+        "mean": 186.7346,
+        "min": 81.773,
+        "p50": 208.583,
+        "p95": 280.815
+      },
+      "lexical_extraction_ms": {
+        "count": 5,
+        "max": 13.252,
+        "mean": 2.733,
+        "min": 0.039,
+        "p50": 0.118,
+        "p95": 13.252
+      },
+      "method": "simalign_argmax",
+      "preprocessing_ms": {
+        "count": 5,
+        "max": 13.153,
+        "mean": 5.4684,
+        "min": 1.019,
+        "p50": 3.765,
+        "p95": 13.153
+      },
+      "semantic_sha256": "8bc37536382e37107ebaff6398db173b1b33c0e6cebe27f48db529ac1dc6d514",
+      "status_counts": {
+        "ABSTAIN": 0,
+        "ERROR": 0,
+        "INVALID": 0,
+        "OK": 5
+      },
+      "unique_case_ids": 5
+    },
+    "SIMALIGN-ITERMAX-01": {
+      "abstention_reasons": {},
+      "alignment_joint_ms": {
+        "count": 5,
+        "max": 272.522,
+        "mean": 178.4548,
+        "min": 77.718,
+        "p50": 194.229,
+        "p95": 272.522
+      },
+      "attempted": 5,
+      "emitted": 5,
+      "latency_ms": {
+        "count": 5,
+        "max": 281.107,
+        "mean": 187.0926,
+        "min": 82.306,
+        "p50": 209.033,
+        "p95": 281.107
+      },
+      "lexical_extraction_ms": {
+        "count": 5,
+        "max": 0.218,
+        "mean": 0.0942,
+        "min": 0.024,
+        "p50": 0.07,
+        "p95": 0.218
+      },
+      "method": "simalign_itermax",
+      "preprocessing_ms": {
+        "count": 5,
+        "max": 13.153,
+        "mean": 5.4684,
+        "min": 1.019,
+        "p50": 3.765,
+        "p95": 13.153
+      },
+      "semantic_sha256": "30cf8c0fe28d8a11ff08a2553bd9be132ec1432161ce0175640e4493b57bed43",
+      "status_counts": {
+        "ABSTAIN": 0,
+        "ERROR": 0,
+        "INVALID": 0,
+        "OK": 5
+      },
+      "unique_case_ids": 5
+    }
+  },
+  "model_load_ms": 277.61,
+  "model_size": {
+    "files": {
+      ".gitattributes": 445,
+      "README.md": 7104,
+      "config.json": 625,
+      "model.safetensors": 714290682,
+      "tokenizer.json": 1961828,
+      "tokenizer_config.json": 49,
+      "vocab.txt": 995526
+    },
+    "total_bytes": 717256259,
+    "weights_bytes": 714290682
+  },
+  "notes": [
+    "Both methods are returned by one get_word_aligns call; alignment_joint_ms is shared and must not be reported as two independent inference times.",
+    "MT text and SHA-256 are copied from frozen Bergamot evidence; Bergamot was not rerun.",
+    "No gold, prior extracted spans, prior alignment matrices or prior statuses were read by the adapter.",
+    "Statuses are prediction outcomes, not accuracy."
+  ],
+  "peak_rss_kb": 720272,
+  "prediction_file_sha256": {
+    "predictions-argmax.jsonl": "941a5835e3b8eb3df27ff152823ba5c615fbc388afe2172570d7e5f7de89ba01",
+    "predictions-itermax.jsonl": "c3b3fa783360e444cd0e78532e02b510a04f1a844d23d1c662897d1766a8f7e5"
+  },
+  "protocol_sha256": "dc13a6af27edc212dc70a31235f10732634fae6fbef5ce39782b21427def774c",
+  "records": 5,
+  "run_label": "smoke",
+  "schema_version": "simalign-run-summary-v1",
+  "selected_case_ids": [
+    "LEF-0001",
+    "LEF-0004",
+    "LEF-0005",
+    "LEF-0011",
+    "LEF-0114"
+  ],
+  "started_at_utc": "2026-11-30T07:45:59.602211Z",
+  "total_elapsed_ms": 3167.258,
+  "warmup_ms": 674.002
+}

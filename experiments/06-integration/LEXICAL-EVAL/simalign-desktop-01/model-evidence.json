@@ -1,0 +1,113 @@
+{
+  "experiment_id": "SIMALIGN-DESKTOP-01",
+  "generated_at_utc": "2026-11-30T07:47:14.226113Z",
+  "hashes": {
+    "protocol_sha256": "dc13a6af27edc212dc70a31235f10732634fae6fbef5ce39782b21427def774c",
+    "requirements_lock_sha256": "6909eebfeb098155ccf8e23803b4603a4274ff6ddcc167e61ed1a7f4bc76defe"
+  },
+  "loading_verification": {
+    "note": "Local snapshot loaded via AutoConfig/AutoModel/AutoTokenizer; actual upstream inference ran; no compatibility patch.",
+    "smoke_command": ".venv/bin/python simalign_adapter.py --out-dir smoke --run-label smoke --case-ids LEF-0001,LEF-0004,LEF-0005,LEF-0011,LEF-0114 --warmup",
+    "smoke_records_per_method": 5,
+    "status": "verified by smoke"
+  },
+  "model": {
+    "device": "cpu",
+    "distortion": 0.0,
+    "dtype": "float32",
+    "files": [
+      {
+        "bytes": 445,
+        "path": ".gitattributes",
+        "sha256": "98c91dabef4df27b2fc7c8454d220aba47476f73593cbd034d961fe4927304c1"
+      },
+      {
+        "bytes": 7104,
+        "path": "README.md",
+        "sha256": "f68ac58055880eebf82c52b1371528e7a254027211257e9100f574baf9d1b517"
+      },
+      {
+        "bytes": 625,
+        "path": "config.json",
+        "sha256": "4d10c2021c6b5fbe8b70698abc6ccc6691dc28d1bae9732f7fa1087782feba7e"
+      },
+      {
+        "bytes": 714290682,
+        "path": "model.safetensors",
+        "sha256": "876f584f15ebf14887dec17539c114bb99a032e96b9e72507a51c41e205337fc"
+      },
+      {
+        "bytes": 1961828,
+        "path": "tokenizer.json",
+        "sha256": "f4a4d5bf7301717e261fafbe26e1eb967f6ba4cb3ae0ab7a29f4642ec229f386"
+      },
+      {
+        "bytes": 49,
+        "path": "tokenizer_config.json",
+        "sha256": "0f6d13e6f4da6f9e24f22ada6bc3be571123d858d7c0c05a8a7cd55a9c23c2e8"
+      },
+      {
+        "bytes": 995526,
+        "path": "vocab.txt",
+        "sha256": "fe0fda7c425b48c516fc8f160d594c8022a0808447475c1a7c6d6479763f310c"
+      }
+    ],
+    "layer": 8,
+    "license": "apache-2.0 (model card; no separate LICENSE file in snapshot)",
+    "license_evidence": {
+      "apache_license_text": {
+        "path": "licenses/APACHE-2.0.txt",
+        "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+        "source": "https://www.apache.org/licenses/LICENSE-2.0.txt"
+      },
+      "model_card": {
+        "field": "license: apache-2.0",
+        "path": "licenses/BERT-BASE-MULTILINGUAL-CASED-README.md",
+        "sha256": "f68ac58055880eebf82c52b1371528e7a254027211257e9100f574baf9d1b517"
+      },
+      "note": "The HF snapshot has no separate LICENSE file; the model card declares apache-2.0."
+    },
+    "matching_methods": "ai",
+    "repo_id": "google-bert/bert-base-multilingual-cased",
+    "revision": "3f076fdb1ab68d5b2880cb87a0886f315b8146f8",
+    "snapshot_dir": "/Users/gregorymatasov/Open Code Projects/ReaderHuider/worktrees/simalign-desktop-01/experiments/06-integration/LEXICAL-EVAL/simalign-desktop-01/.model-cache/bert-base-multilingual-cased",
+    "token_type": "bpe",
+    "torch_interop_threads": 1,
+    "torch_threads": 8,
+    "total_bundle_bytes": 717256259,
+    "weights_bytes": 714290682,
+    "weights_sha256": "876f584f15ebf14887dec17539c114bb99a032e96b9e72507a51c41e205337fc"
+  },
+  "notes": [
+    "Weights, the model cache and the virtual environment are not committed.",
+    "The model revision is the HF commit resolved before first inference.",
+    "This is desktop reference evidence, not a product integration or accuracy result."
+  ],
+  "runtime": {
+    "cpu_count": 8,
+    "jsonschema": "4.23.0",
+    "machine": "arm64",
+    "numpy": "1.26.4",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "python": "3.11.14",
+    "regex": "2.5.147",
+    "scikit_learn": "1.5.2",
+    "scipy": "1.13.1",
+    "torch": "2.2.2",
+    "transformers": "4.44.2"
+  },
+  "schema_version": "simalign-model-evidence-v1",
+  "upstream": {
+    "commit": "ca1932a3655e54880f6f92b73c59100c171c31da",
+    "compatibility_patches": [],
+    "license": "MIT",
+    "license_file": {
+      "path": "licenses/SIMALIGN-MIT.txt",
+      "sha256": "cd87ea4869c7771206b6acbc5a63b3dc94307f8f250ee1289056b70183161bad"
+    },
+    "loading": "SentenceAligner(model=PINNED_LOCAL_MBERT_SNAPSHOT, token_type='bpe', matching_methods='ai', distortion=0.0, device='cpu', layer=8)",
+    "package": "simalign @ git+https://github.com/cisnlp/simalign.git@ca1932a3655e54880f6f92b73c59100c171c31da",
+    "repository": "https://github.com/cisnlp/simalign",
+    "tree": "5f99f17bc68db5d525e960644f6457c21e00f14b"
+  }
+}

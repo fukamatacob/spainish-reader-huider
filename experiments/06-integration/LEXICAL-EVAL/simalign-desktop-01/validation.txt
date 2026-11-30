@@ -1,0 +1,1 @@
+{"alignment_input_sha256": "8f69d2588934a03b043baca6bde476a091917f3d8391b8db3ad0a921a411c49a", "methods": ["SIMALIGN-ARGMAX-01", "SIMALIGN-ITERMAX-01"], "records_per_method": 120, "sidecars": "checked", "status": "OK"}

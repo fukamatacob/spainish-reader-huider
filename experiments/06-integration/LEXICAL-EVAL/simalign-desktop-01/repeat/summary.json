@@ -1,0 +1,139 @@
+{
+  "alignment_input_sha256": "8f69d2588934a03b043baca6bde476a091917f3d8391b8db3ad0a921a411c49a",
+  "cold_init_ms": 1292.853,
+  "experiment_id": "SIMALIGN-DESKTOP-01",
+  "failures": [],
+  "finished_at_utc": "2026-11-30T07:47:04.667486Z",
+  "methods": {
+    "SIMALIGN-ARGMAX-01": {
+      "abstention_reasons": {
+        "NO_ALIGNED_TARGET_TOKEN": 11
+      },
+      "alignment_joint_ms": {
+        "count": 120,
+        "max": 309.946,
+        "mean": 187.34355833333333,
+        "min": 48.578,
+        "p50": 180.429,
+        "p95": 289.536
+      },
+      "attempted": 120,
+      "emitted": 120,
+      "latency_ms": {
+        "count": 120,
+        "max": 320.676,
+        "mean": 191.794875,
+        "min": 49.512,
+        "p50": 184.503,
+        "p95": 298.127
+      },
+      "lexical_extraction_ms": {
+        "count": 120,
+        "max": 1.924,
+        "mean": 0.10154166666666667,
+        "min": 0.008,
+        "p50": 0.075,
+        "p95": 0.167
+      },
+      "method": "simalign_argmax",
+      "preprocessing_ms": {
+        "count": 120,
+        "max": 20.684,
+        "mean": 4.292433333333333,
+        "min": 0.594,
+        "p50": 3.482,
+        "p95": 10.917
+      },
+      "semantic_sha256": "b5ac6ef329aa2471d412460b32fdd685d9dfda62ad4ba6dc2162ad65bf3b3cba",
+      "status_counts": {
+        "ABSTAIN": 11,
+        "ERROR": 0,
+        "INVALID": 0,
+        "OK": 109
+      },
+      "unique_case_ids": 120
+    },
+    "SIMALIGN-ITERMAX-01": {
+      "abstention_reasons": {
+        "DISCONTIGUOUS_TARGET_ALIGNMENT": 1,
+        "NO_ALIGNED_TARGET_TOKEN": 6
+      },
+      "alignment_joint_ms": {
+        "count": 120,
+        "max": 309.946,
+        "mean": 187.34355833333333,
+        "min": 48.578,
+        "p50": 180.429,
+        "p95": 289.536
+      },
+      "attempted": 120,
+      "emitted": 120,
+      "latency_ms": {
+        "count": 120,
+        "max": 320.948,
+        "mean": 192.07504166666666,
+        "min": 49.785,
+        "p50": 184.658,
+        "p95": 298.256
+      },
+      "lexical_extraction_ms": {
+        "count": 120,
+        "max": 3.157,
+        "mean": 0.105425,
+        "min": 0.006,
+        "p50": 0.054,
+        "p95": 0.133
+      },
+      "method": "simalign_itermax",
+      "preprocessing_ms": {
+        "count": 120,
+        "max": 20.684,
+        "mean": 4.292433333333333,
+        "min": 0.594,
+        "p50": 3.482,
+        "p95": 10.917
+      },
+      "semantic_sha256": "b6e0daa05176b7b9f784fd2770932f8b65e0b6db535b29d015950a0713cbe2e4",
+      "status_counts": {
+        "ABSTAIN": 7,
+        "ERROR": 0,
+        "INVALID": 0,
+        "OK": 113
+      },
+      "unique_case_ids": 120
+    }
+  },
+  "model_load_ms": 222.606,
+  "model_size": {
+    "files": {
+      ".gitattributes": 445,
+      "README.md": 7104,
+      "config.json": 625,
+      "model.safetensors": 714290682,
+      "tokenizer.json": 1961828,
+      "tokenizer_config.json": 49,
+      "vocab.txt": 995526
+    },
+    "total_bytes": 717256259,
+    "weights_bytes": 714290682
+  },
+  "notes": [
+    "Both methods are returned by one get_word_aligns call; alignment_joint_ms is shared and must not be reported as two independent inference times.",
+    "MT text and SHA-256 are copied from frozen Bergamot evidence; Bergamot was not rerun.",
+    "No gold, prior extracted spans, prior alignment matrices or prior statuses were read by the adapter.",
+    "Statuses are prediction outcomes, not accuracy."
+  ],
+  "peak_rss_kb": 730576,
+  "prediction_file_sha256": {
+    "predictions-argmax.jsonl": "27041d57936445a7b517d82548d4eff7a9d9341943f9abe0d68066218f5141dc",
+    "predictions-itermax.jsonl": "0d9d37742b81ee74f457708bd2e22c72bc621a137471f061cb0acbc37fa1a5bd"
+  },
+  "protocol_sha256": "dc13a6af27edc212dc70a31235f10732634fae6fbef5ce39782b21427def774c",
+  "records": 120,
+  "run_label": "repeat",
+  "schema_version": "simalign-run-summary-v1",
+  "selected_case_ids": null,
+  "started_at_utc": "2026-11-30T07:46:39.660116Z",
+  "total_elapsed_ms": 25007.107,
+  "warmup_ms": 566.407
+}

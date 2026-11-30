@@ -1,0 +1,24 @@
+test_changed_mt_text_or_hash_is_rejected (test_simalign.AdapterFailureTests.test_changed_mt_text_or_hash_is_rejected) ... ok
+test_duplicate_case_ids_are_rejected (test_simalign.AdapterFailureTests.test_duplicate_case_ids_are_rejected) ... ok
+test_inference_failure_emits_error_records (test_simalign.AdapterFailureTests.test_inference_failure_emits_error_records) ... ok
+test_model_input_truncation_is_detected (test_simalign.AdapterFailureTests.test_model_input_truncation_is_detected) ... ok
+test_model_loading_failure_is_reported (test_simalign.AdapterFailureTests.test_model_loading_failure_is_reported) ... ok
+test_all_punctuation_abstains (test_simalign.ExtractionTests.test_all_punctuation_abstains) ... ok
+test_discontiguous_target (test_simalign.ExtractionTests.test_discontiguous_target) ... ok
+test_empty_alignment (test_simalign.ExtractionTests.test_empty_alignment) ... ok
+test_invalid_source_index (test_simalign.ExtractionTests.test_invalid_source_index) ... ok
+test_invalid_target_index (test_simalign.ExtractionTests.test_invalid_target_index) ... ok
+test_many_to_one (test_simalign.ExtractionTests.test_many_to_one) ... ok
+test_one_to_many_contiguous (test_simalign.ExtractionTests.test_one_to_many_contiguous) ... ok
+test_one_to_one (test_simalign.ExtractionTests.test_one_to_one) ... ok
+test_punctuation_only_tokens_are_trimmed (test_simalign.ExtractionTests.test_punctuation_only_tokens_are_trimmed) ... ok
+test_accent_and_combining_mark_offsets (test_simalign.TokenizerAndSpanTests.test_accent_and_combining_mark_offsets) ... ok
+test_repeated_identical_words_at_different_positions (test_simalign.TokenizerAndSpanTests.test_repeated_identical_words_at_different_positions) ... ok
+test_source_span_overlap_is_half_open (test_simalign.TokenizerAndSpanTests.test_source_span_overlap_is_half_open) ... ok
+test_source_span_surface_must_match (test_simalign.TokenizerAndSpanTests.test_source_span_surface_must_match) ... ok
+test_supplementary_unicode_offsets (test_simalign.TokenizerAndSpanTests.test_supplementary_unicode_offsets) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 1.219s
+
+OK

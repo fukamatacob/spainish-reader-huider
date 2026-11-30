@@ -1,0 +1,47 @@
+{
+  "differences": [],
+  "excluded_from_semantic_comparison": [
+    "latency_ms",
+    "memory",
+    "alignment.timing",
+    "run timestamps"
+  ],
+  "experiment_id": "SIMALIGN-DESKTOP-01",
+  "files": {
+    "model-inputs.jsonl": {
+      "case_id_sets_equal": true,
+      "records_first": 120,
+      "records_second": 120,
+      "semantic_equal": true,
+      "semantic_sha256_first": "344cd78a0a8757e19bd77adc031d7bfadeed8cb748f94ba7b49a172ed234941e",
+      "semantic_sha256_second": "344cd78a0a8757e19bd77adc031d7bfadeed8cb748f94ba7b49a172ed234941e"
+    },
+    "predictions-argmax.jsonl": {
+      "case_id_sets_equal": true,
+      "records_first": 120,
+      "records_second": 120,
+      "semantic_equal": true,
+      "semantic_sha256_first": "b5ac6ef329aa2471d412460b32fdd685d9dfda62ad4ba6dc2162ad65bf3b3cba",
+      "semantic_sha256_second": "b5ac6ef329aa2471d412460b32fdd685d9dfda62ad4ba6dc2162ad65bf3b3cba"
+    },
+    "predictions-itermax.jsonl": {
+      "case_id_sets_equal": true,
+      "records_first": 120,
+      "records_second": 120,
+      "semantic_equal": true,
+      "semantic_sha256_first": "b6e0daa05176b7b9f784fd2770932f8b65e0b6db535b29d015950a0713cbe2e4",
+      "semantic_sha256_second": "b6e0daa05176b7b9f784fd2770932f8b65e0b6db535b29d015950a0713cbe2e4"
+    },
+    "raw-alignments.jsonl": {
+      "case_id_sets_equal": true,
+      "records_first": 120,
+      "records_second": 120,
+      "semantic_equal": true,
+      "semantic_sha256_first": "1aacba1b8c7c2ccc1e32624f15d0885c98599dbf3c1528c528494f8c9ed814c3",
+      "semantic_sha256_second": "1aacba1b8c7c2ccc1e32624f15d0885c98599dbf3c1528c528494f8c9ed814c3"
+    }
+  },
+  "schema_version": "simalign-repeat-comparison-v1",
+  "semantic_equal": true,
+  "status": "IDENTICAL"
+}

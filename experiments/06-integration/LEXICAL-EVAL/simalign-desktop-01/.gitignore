@@ -1,0 +1,6 @@
+.venv/
+.simalign-src/
+.model-cache/
+__pycache__/
+*.pyc
+.cache/
