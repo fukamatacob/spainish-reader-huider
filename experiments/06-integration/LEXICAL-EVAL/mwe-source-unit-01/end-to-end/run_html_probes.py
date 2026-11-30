@@ -43,7 +43,7 @@ def main() -> int:
         if not path.exists() or sha256_file(path) != expected:
             raise E2EError(f"reference file hash: {path}")
     if args.check_only:
-        print(json.dumps({"status": "READY-FOR-HTML-PROBES", "requests": len(requests), "new_inference": False}, sort_keys=True))
+        print(json.dumps({"status": "REQUESTS_FROZEN", "requests": len(requests), "new_inference": False}, sort_keys=True))
         return 0
     rows = []
     for index, request in enumerate(requests, start=1):
