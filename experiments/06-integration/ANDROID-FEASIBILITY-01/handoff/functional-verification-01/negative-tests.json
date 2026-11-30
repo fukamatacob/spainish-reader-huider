@@ -1,0 +1,72 @@
+{
+  "records": [
+    {
+      "actual_error": "IllegalArgumentException: tap overlaps no source token",
+      "actual_status": "ERROR",
+      "candidate": {
+        "abstention_reason": null,
+        "error": {
+          "message": "IllegalArgumentException: tap overlaps no source token"
+        },
+        "primary_translation": null,
+        "status": "ERROR",
+        "target_en_span": null
+      },
+      "case_id": "NEG-EMPTY",
+      "configuration": "A",
+      "machine_translation_length": 0,
+      "sentence_length": 0
+    },
+    {
+      "actual_error": null,
+      "actual_status": "OK",
+      "candidate": {
+        "abstention_reason": null,
+        "error": null,
+        "primary_translation": "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word",
+        "status": "OK",
+        "target_en_span": {
+          "end": 514,
+          "start": 0,
+          "surface": "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word"
+        }
+      },
+      "case_id": "NEG-LONG",
+      "configuration": "A",
+      "machine_translation_length": 2510,
+      "sentence_length": 4799
+    },
+    {
+      "actual_status": "NO_RESULT",
+      "case_id": "NEG-EMPTY",
+      "configuration": "B-INT8",
+      "note": "parity harness aborted before writing this row"
+    },
+    {
+      "actual_status": "NO_RESULT",
+      "case_id": "NEG-LONG",
+      "configuration": "B-INT8",
+      "note": "parity harness aborted before writing this row"
+    },
+    {
+      "actual_status": "NO_RESULT",
+      "case_id": "NEG-EMPTY",
+      "configuration": "B-FP32",
+      "note": "parity harness aborted before writing this row"
+    },
+    {
+      "actual_status": "NO_RESULT",
+      "case_id": "NEG-LONG",
+      "configuration": "B-FP32",
+      "note": "parity harness aborted before writing this row"
+    },
+    {
+      "actual_status": "HARNESS_ERROR",
+      "case_id": null,
+      "configuration": "B-INT8",
+      "error": "NullPointerException: Attempt to read from field 'int[][] net.awkay.spanishreader.diagnostic.Pipeline$Candidate.pairs' on a null object reference in method 'void net.awkay.spanishreader.diagnostic.MainActivity.lambda$runParity$14(net.awkay.spanishreader.diagnostic.Config)'",
+      "session_id": "parity-B-INT8-a75ac1b3-0eaf-4c0f-94e5-c3f7b98f73ee"
+    }
+  ],
+  "schema_version": "android-functional-verification-negatives-v1"
+}

@@ -1,0 +1,18 @@
+ANDROID-FEASIBILITY-01 functional verification — automated tests
+
+Python unittest (accepted analysis venvs):
+- lexical-candidate-runner: 35 tests OK (exit 0)
+- aligner-compact: 14 tests OK (exit 0)
+- mwe-source: 15 tests OK (exit 0)
+
+JVM:
+- Java WordPiece/tokenization parity harness: 441/441 lines identical to accepted Python tokenizer; 0 diffs
+- ./gradlew :app:testDebugUnitTest: BUILD SUCCESSFUL; no JVM test sources exist in the diagnostic module
+
+Android:
+- No instrumentation test sources existed; the in-app automated parity harness was used.
+- Verification APK ceebecaae103c54e58255aa435c83020ac79432e3d773e68fe333f79c2cfc7ab ran 104 cases for each A/B-INT8/B-FP32.
+- Native arm64 probe ran 104 cases for A raw evidence.
+- Negative fixture APK 216190783e77c8a76c33eb50a57fe9dd37dc3318dab0e03e8c1a0023821ebac9 revealed one harness defect on malformed/empty input (NPE), reported; no silent fix.
+
+Raw logs are in tests/ and run106/.

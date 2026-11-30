@@ -1,7 +1,9 @@
 # ANDROID-FEASIBILITY-01 — first handoff
 
-**Status:** emulator verification complete; **independent review required before
-owner physical testing**. No production integration.
+**Status:** historical performance/handoff evidence. Performance benchmarking was
+cancelled on 2026-12-01; owner practical-performance acceptance is separate.
+Functional verification is in
+`handoff/functional-verification-01/FUNCTIONAL-VERIFICATION-01-HANDOFF.md`.
 
 **Date:** 2026-11-30
 

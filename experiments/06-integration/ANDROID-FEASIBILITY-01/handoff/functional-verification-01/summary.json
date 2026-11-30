@@ -1,0 +1,193 @@
+{
+  "checkpoint": {
+    "android_code_commit": "267b41ad535ae003198f119892aed2a9eb9c965a",
+    "android_code_tree": "01301f9086679a5ac412ac6d5c056587e891784c",
+    "current_owner_diagnostic_apk": {
+      "bytes": 1009151812,
+      "path": "/Users/gregorymatasov/Open Code Projects/ReaderHuider/artifacts/ANDROID-FEASIBILITY-01/reader-huider-android-diagnostic-0.1.0-android-feasibility-01.apk",
+      "role": "practical-performance acceptance only; not used as functional evidence",
+      "sha256": "e6dba1f79c781d71f2b357dcdec0de0f80b3d0b89a42a1300781cc0ac7f8f45e"
+    },
+    "desktop_baseline": "1f865ef2ce824f31abf2c929e941ced1cc32a3cd",
+    "negative_fixture_apk_106": {
+      "bytes": 1009193822,
+      "path": "/Users/gregorymatasov/Open Code Projects/ReaderHuider/artifacts/ANDROID-FEASIBILITY-01/reader-huider-android-functional-verification-parity107.apk",
+      "role": "malformed-input probe build; 104 valid cases plus 2 negative cases",
+      "sha256": "216190783e77c8a76c33eb50a57fe9dd37dc3318dab0e03e8c1a0023821ebac9"
+    },
+    "owner_reported_apk": {
+      "bytes": 1066173723,
+      "note": "multi-ABI diagnostic package reported by the owner addendum; artifact was superseded locally by arm64-only packaging",
+      "role": "owner practical-performance acceptance only (per owner addendum); not used as functional evidence",
+      "sha256": "44ff12f24132f300f4ee5afc78f42a478782f91727a033ada7d95f6222b560a7"
+    },
+    "verification_apk_104": {
+      "bytes": 1009193616,
+      "path": "/Users/gregorymatasov/Open Code Projects/ReaderHuider/artifacts/ANDROID-FEASIBILITY-01/reader-huider-android-functional-verification-parity104.apk",
+      "role": "functional verification build, same code plus local 104-case parity fixture",
+      "sha256": "ceebecaae103c54e58255aa435c83020ac79432e3d773e68fe333f79c2cfc7ab"
+    }
+  },
+  "configurations": {
+    "A": {
+      "functional_parity": 102,
+      "mt_parity": 102,
+      "ok_coverage": 0.9326923076923077,
+      "pairs_compared": null,
+      "pairs_equal": null,
+      "selection_parity": 104,
+      "status_counts": {
+        "ABSTAIN": 7,
+        "OK": 97
+      },
+      "total": 104
+    },
+    "B-FP32": {
+      "functional_parity": 103,
+      "mt_parity": 102,
+      "ok_coverage": 0.8942307692307693,
+      "pairs_compared": 104,
+      "pairs_equal": 103,
+      "selection_parity": 104,
+      "status_counts": {
+        "ABSTAIN": 11,
+        "OK": 93
+      },
+      "total": 104
+    },
+    "B-INT8": {
+      "functional_parity": 103,
+      "mt_parity": 102,
+      "ok_coverage": 0.9038461538461539,
+      "pairs_compared": 104,
+      "pairs_equal": 95,
+      "selection_parity": 104,
+      "status_counts": {
+        "ABSTAIN": 10,
+        "OK": 94
+      },
+      "total": 104
+    }
+  },
+  "notes": [
+    "OK coverage is arithmetic, not linguistic correctness.",
+    "Differences are listed individually in differences.md and comparison.json."
+  ],
+  "owner_acceptance": "separate: practical performance only, recorded by technical lead; not functional evidence",
+  "pairwise_android": {
+    "A_vs_B-FP32": {
+      "abstention_differences": 12,
+      "prediction_differences": 36,
+      "span_differences": 36
+    },
+    "A_vs_B-INT8": {
+      "abstention_differences": 11,
+      "prediction_differences": 35,
+      "span_differences": 35
+    },
+    "B-INT8_vs_B-FP32": {
+      "abstention_differences": 1,
+      "prediction_differences": 1,
+      "span_differences": 1
+    }
+  },
+  "pairwise_desktop": {
+    "a_vs_b_fp32": {
+      "cases": [
+        "GEN-0003",
+        "GEN-0007",
+        "GEN-0008",
+        "GEN-0009",
+        "GEN-0010",
+        "GEN-0012",
+        "GEN-0015",
+        "GEN-0017",
+        "GEN-0019",
+        "GEN-0025",
+        "GEN-0026",
+        "GEN-0027",
+        "GEN-0029",
+        "GEN-0036",
+        "GEN-0039",
+        "GEN-0044",
+        "GEN-0045",
+        "GEN-0051",
+        "GEN-0054",
+        "GEN-0055",
+        "GEN-0059",
+        "GEN-0060",
+        "GEN-0063",
+        "GEN-0064",
+        "GEN-0066",
+        "GEN-0067",
+        "GEN-0068",
+        "GEN-0069",
+        "GEN-0072",
+        "GEN-0074",
+        "GEN-0075",
+        "GEN-0077",
+        "GEN-0079",
+        "GEN-0087",
+        "GEN-0097",
+        "GEN-0119",
+        "SYN-004"
+      ],
+      "prediction_differences": 37
+    },
+    "a_vs_b_int8": {
+      "cases": [
+        "GEN-0003",
+        "GEN-0007",
+        "GEN-0008",
+        "GEN-0009",
+        "GEN-0010",
+        "GEN-0012",
+        "GEN-0015",
+        "GEN-0017",
+        "GEN-0025",
+        "GEN-0026",
+        "GEN-0027",
+        "GEN-0029",
+        "GEN-0036",
+        "GEN-0039",
+        "GEN-0044",
+        "GEN-0045",
+        "GEN-0051",
+        "GEN-0054",
+        "GEN-0055",
+        "GEN-0059",
+        "GEN-0060",
+        "GEN-0063",
+        "GEN-0064",
+        "GEN-0066",
+        "GEN-0067",
+        "GEN-0068",
+        "GEN-0069",
+        "GEN-0072",
+        "GEN-0074",
+        "GEN-0075",
+        "GEN-0077",
+        "GEN-0079",
+        "GEN-0087",
+        "GEN-0097",
+        "GEN-0119",
+        "SYN-004"
+      ],
+      "prediction_differences": 36
+    },
+    "b_int8_vs_b_fp32": {
+      "cases": [
+        "GEN-0019"
+      ],
+      "prediction_differences": 1
+    }
+  },
+  "schema_version": "android-functional-verification-summary-v1",
+  "task": "ANDROID-FEASIBILITY-01",
+  "tests": {
+    "android_parity_runs": "A 101/106 with negatives; 104 valid cases A 102/104 functional, B/C 103/104 functional",
+    "java_tokenizer": "441/441 lines, 0 diffs",
+    "native_probe": "104/104 translation/token and A extraction identical to Android app; 2 MT platform differences vs desktop",
+    "python_unittest": "35+14+15 pass"
+  }
+}

@@ -1,6 +1,8 @@
 # ANDROID-FEASIBILITY-01 — diagnostic APK
 
-Status: first handoff, independent review required before owner physical testing.
+Status: functional-verification handoff, independent review required. Performance benchmarking was cancelled; owner practical-performance acceptance is recorded separately.
+
+Functional verification: `handoff/functional-verification-01/`.
 
 This directory contains the source of a standalone, offline diagnostic APK. It
 is **not** production Reader Huider and does not change the production app.

@@ -1,0 +1,84 @@
+{
+  "checkpoint": {
+    "android_code_commit": "267b41ad535ae003198f119892aed2a9eb9c965a",
+    "android_code_tree": "01301f9086679a5ac412ac6d5c056587e891784c",
+    "current_owner_diagnostic_apk": {
+      "bytes": 1009151812,
+      "path": "/Users/gregorymatasov/Open Code Projects/ReaderHuider/artifacts/ANDROID-FEASIBILITY-01/reader-huider-android-diagnostic-0.1.0-android-feasibility-01.apk",
+      "role": "practical-performance acceptance only; not used as functional evidence",
+      "sha256": "e6dba1f79c781d71f2b357dcdec0de0f80b3d0b89a42a1300781cc0ac7f8f45e"
+    },
+    "desktop_baseline": "1f865ef2ce824f31abf2c929e941ced1cc32a3cd",
+    "negative_fixture_apk_106": {
+      "bytes": 1009193822,
+      "path": "/Users/gregorymatasov/Open Code Projects/ReaderHuider/artifacts/ANDROID-FEASIBILITY-01/reader-huider-android-functional-verification-parity107.apk",
+      "role": "malformed-input probe build; 104 valid cases plus 2 negative cases",
+      "sha256": "216190783e77c8a76c33eb50a57fe9dd37dc3318dab0e03e8c1a0023821ebac9"
+    },
+    "owner_reported_apk": {
+      "bytes": 1066173723,
+      "note": "multi-ABI diagnostic package reported by the owner addendum; artifact was superseded locally by arm64-only packaging",
+      "role": "owner practical-performance acceptance only (per owner addendum); not used as functional evidence",
+      "sha256": "44ff12f24132f300f4ee5afc78f42a478782f91727a033ada7d95f6222b560a7"
+    },
+    "verification_apk_104": {
+      "bytes": 1009193616,
+      "path": "/Users/gregorymatasov/Open Code Projects/ReaderHuider/artifacts/ANDROID-FEASIBILITY-01/reader-huider-android-functional-verification-parity104.apk",
+      "role": "functional verification build, same code plus local 104-case parity fixture",
+      "sha256": "ceebecaae103c54e58255aa435c83020ac79432e3d773e68fe333f79c2cfc7ab"
+    }
+  },
+  "device": {
+    "abi": "arm64-v8a",
+    "android": "16/API 36",
+    "environment": "emulator",
+    "physical_device_result": false,
+    "serial": "emulator-5554"
+  },
+  "generated_at_utc": "2026-12-01T00:25:00Z",
+  "known_defect": {
+    "evidence": "negative-tests.json; run106/sessions.jsonl",
+    "id": "VERIFY-HARNESS-NPE-01",
+    "impact": "Test-harness only; Pipeline.process returned ERROR for empty input; app did not crash. B/C 106-case run aborted at NEG-EMPTY.",
+    "summary": "Parity harness NPE on malformed/empty input because Candidate B is null before candidate initialization"
+  },
+  "model_identities": {
+    "bergamot_model_sha256": "4aed7734152ae0045d1a69ae49c86cfda18f53c61f90e95e1d1de1c7c7c3b033",
+    "bergamot_shortlist_sha256": "e2610211d3b9577d012638fe7e7e74ed7b4b708ce96b9e792e67c282a6492daa",
+    "bergamot_vocab_sha256": "5ae254fa9b15aa182e70fd2a6186b1333c63a29a48043a9224c6aa4fcac058ad",
+    "simalign_fp32_sha256": "21dac1f68fb5792c6767c9dbefe0a8443680b53451c61fa5e5b1c2241a3453f7",
+    "simalign_int8_sha256": "41c0e6ffd8386b746c900a971f04b172b64b922e503e6bfaf19d0a35ebc2594c",
+    "simalign_tokenizer_config_sha256": "0f6d13e6f4da6f9e24f22ada6bc3be571123d858d7c0c05a8a7cd55a9c23c2e8",
+    "simalign_tokenizer_sha256": "f4a4d5bf7301717e261fafbe26e1eb967f6ba4cb3ae0ab7a29f4642ec229f386",
+    "simalign_vocab_sha256": "fe0fda7c425b48c516fc8f160d594c8022a0808447475c1a7c6d6479763f310c"
+  },
+  "protocol": {
+    "cases": 104,
+    "comparison": "per-case status, target span, primary translation, abstention reason; MT; selection; BPE/pairs evidence",
+    "configurations": [
+      "A: Bergamot Native + U-LONGEST",
+      "B-INT8: + SimAlign INT8 ArgMax",
+      "B-FP32: + SimAlign FP32 ArgMax"
+    ],
+    "development": 100,
+    "no_performance_benchmarks": true,
+    "owner_acceptance_is_not_functional_evidence": true,
+    "synthetic": 4
+  },
+  "schema_version": "android-functional-verification-run-v1",
+  "task": "ANDROID-FEASIBILITY-01",
+  "test_inputs": {
+    "development_input_100": {
+      "path": "desktop/input-tap-only-100.jsonl",
+      "sha256": "8652dc300ff19472afa9ea39f645472b5ce67dd7e0122c734c6f0f9cd1b2170d"
+    },
+    "native_probe_104": {
+      "path": "native-probe-104.jsonl",
+      "sha256": "c8cb2cb4423748da102c0a918ed13dd5df73e3645b7d60110c9faa89fa1301fa"
+    },
+    "parity_104": {
+      "path": "desktop-reference-104.json",
+      "sha256": "af6438c79184de00b1cb9b8c741b2b2eb758a58a1a13f4c23e30e8f23edc32b5"
+    }
+  }
+}

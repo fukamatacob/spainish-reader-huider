@@ -1,0 +1,15 @@
+Owner practical-performance acceptance
+=====================================
+
+Recorded by the technical lead on 2026-12-01. The owner installed the
+diagnostic APK on a Samsung Galaxy S25 Plus and manually tested all three
+configurations. The owner reports that all models load, latency is comfortable,
+there are no crashes or stability problems, and all three configurations are
+acceptable for practical reading.
+
+This is user acceptance of practical performance only. It is not an
+instrumental benchmark, not independent verification, and not functional or
+linguistic evidence. The coordinator did not independently verify it. Remaining
+mandatory performance benchmarking, cold-run measurements, memory profiling,
+energy measurements and sustained reading-session diagnostics are cancelled by
+the technical lead.

@@ -33,19 +33,20 @@
 
 | Поле | Значение |
 |---|---|
-| Статус | **FIRST HANDOFF — ожидает независимого review; physical D-test не начат** |
+| Статус | **FUNCTIONAL VERIFICATION HANDOFF — ожидает review; owner practical-performance acceptance recorded separately** |
 | Baseline | `1f865ef2ce824f31abf2c929e941ced1cc32a3cd` / tree `650907361f9c7087a57546fd5794f86f73da46e6` |
 | Branch / worktree | `research/android-feasibility-01` / `worktrees/android-feasibility-01` |
 | App ID | `net.awkay.spanishreader.diagnostic` (не production) |
 | APK | `artifacts/ANDROID-FEASIBILITY-01/reader-huider-android-diagnostic-0.1.0-android-feasibility-01.apk`; SHA-256 `e6dba1f79c781d71f2b357dcdec0de0f80b3d0b89a42a1300781cc0ac7f8f45e` |
-| Baseline protocol | Owner-adjusted ANDROID-FEASIBILITY-01 (2026-11-30), plus PSS/peak-RSS/installed-size and self-restart addendum |
+| Baseline protocol | Owner-adjusted ANDROID-FEASIBILITY-01; performance benchmarking cancelled by 2026-12-01 functional-verification task |
 | Native | Bergamot `9271618ebbdc5d21ac4dc4df9e72beb7ce644774`; NDK `28.2.13676358`; CMake `3.31.6`; arm64-v8a, 16 KB-page aligned |
 | Configurations | A = Native + U-LONGEST; B-INT8 = + SimAlign INT8; B-FP32 = + SimAlign FP32 |
 | Emulator export | `experiments/06-integration/ANDROID-FEASIBILITY-01/handoff/ANDROID-FEASIBILITY-01-EMULATOR-EXPORT.zip`; SHA-256 `68d58f933c6ba83c03552427ebcd9941dfd7a77f3376d0a9c9bdb1869bfffe8a` |
 
-Emulator verification (ARM64 API 36, `emulator-5554`): three process-cold
-sessions, one 30-case warm run, one 17-case parity run and one 10-minute reading
-session per configuration.
+Historical emulator performance run (ARM64 API 36, `emulator-5554`): three
+process-cold sessions, one 30-case warm run, one 17-case parity run and one
+10-minute reading session per configuration. These performance measurements are
+superseded by the technical lead's cancellation and are not functional evidence.
 
 - Parity: **51/51 functional** (17/17 for each configuration); B-INT8 raw
   word-pair arrays matched 16/17, B-FP32 17/17, A uses native matrix extraction.
@@ -60,6 +61,32 @@ session per configuration.
   unavailable values are marked unavailable.
 - APK install/export/restart persistence/offline behavior verified on the
   emulator. The APK is local-only and is not published.
+
+### Functional verification (2026-12-01)
+
+- Android implementation checkpoint: `267b41ad535ae003198f119892aed2a9eb9c965a`
+  / tree `01301f9086679a5ac412ac6d5c056587e891784c`.
+- Owner-reported APK (practical performance only):
+  `44ff12f24132f300f4ee5afc78f42a478782f91727a033ada7d95f6222b560a7`.
+  Current arm64-only owner diagnostic APK:
+  `e6dba1f79c781d71f2b357dcdec0de0f80b3d0b89a42a1300781cc0ac7f8f45e`.
+- 104 cases (100 development + 4 synthetic), all three configurations, real
+  Android inference: A **102/104** functional desktop parity; B-INT8 **103/104**;
+  B-FP32 **103/104**. Selection/source offsets 104/104 for all.
+- Individual differences: A `GEN-0023` MT, `GEN-0045` span/primary,
+  `GEN-0069` MT/span; B-INT8/B-FP32 `GEN-0023` MT and `GEN-0069` MT/span.
+  B-INT8 raw pairs 95/104; B-FP32 103/104. All differences are listed in the
+  handoff; no aggregate substitution.
+- Pairwise Android prediction differences: A/B-INT8 35, B-INT8/B-FP32 1
+  (`GEN-0019`, matches desktop model difference), A/B-FP32 36.
+- Tests: accepted Python suites 35+14+15 PASS; JVM tokenizer 441/441; no
+  diagnostic Android instrumentation test sources existed; in-app 104-case
+  parity harness used.
+- Discovered harness defect **VERIFY-HARNESS-NPE-01**: malformed/empty parity
+  case aborts the B/C harness with NPE after `Pipeline.process` returns ERROR.
+  Reported, not silently fixed.
+- Owner acceptance is practical-performance acceptance only, recorded by the
+  technical lead, not independently verified and not functional evidence.
 
 Technical constraints: the APK is ~1.0 GB because it embeds both accepted ONNX
 models; the `cmdline-tools/latest` SDK directory was repaired minimally after a
@@ -149,7 +176,7 @@ Reader, User DB and WSD were not changed. R1 remains **BLOCKED** and decoupled.
 | Lexical eval v2 | **ACCEPTED FOR SMOKE; R2 CONTRACT READY FOR REVIEW** | LEXICAL-EVAL-FREEZE-01-R2; data checkpoint `c9eefae`; 109 single + 11 MWE; 115 tap-only + 5 given-span; gold `UNREVIEWED` |
 | Prediction contract v3 | **READY FOR INDEPENDENT R2 REVIEW** | prediction/scoring split; predicted English spans preserved; 32 tests; input/gold unchanged |
 | Lexical eval v1 | **HISTORICAL / CHANGES REQUESTED** | LEXICAL-EVAL-FREEZE-01 checkpoint `57eb430`; preserved unchanged under `v1/`; not for new experiments |
-| ANDROID-FEASIBILITY-01 | **FIRST HANDOFF — REVIEW REQUIRED** | Diagnostic APK built; emulator parity 51/51; physical S25 Plus testing not started |
+| ANDROID-FEASIBILITY-01 | **FUNCTIONAL VERIFICATION HANDOFF — REVIEW REQUIRED** | Android code `267b41a`; 104-case Android parity 102/104 A, 103/104 B/C; differences reported; owner performance acceptance separate |
 
 ## Последний технический прогон
 
