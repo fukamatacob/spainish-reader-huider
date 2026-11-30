@@ -189,13 +189,73 @@ def model_input_record(loader, source_bpe_count: int, target_bpe_count: int) -> 
     }
 
 
+def capture_side_vectors(outputs, attention_mask, source_count: int, target_count: int) -> dict[str, Any]:
+    """Capture source from batch row 0 and target from batch row 1.
+
+    Both sequences are padded to one common batch length. The special tokens are
+    excluded individually and the remaining active tokens are checked against
+    each row's attention mask before slicing.
+    """
+    if not isinstance(outputs, torch.Tensor) or outputs.ndim != 3:
+        raise CompactError("model outputs must be a 3-D tensor")
+    if outputs.shape[0] != 2:
+        raise CompactError(f"expected source+target batch size 2, got {outputs.shape[0]}")
+    if outputs.shape[2] <= 0:
+        raise CompactError("empty hidden dimension")
+    if not isinstance(attention_mask, torch.Tensor) or attention_mask.shape != outputs.shape[:2]:
+        raise CompactError("attention mask shape does not match the output batch")
+    if source_count <= 0 or target_count <= 0:
+        raise CompactError("source and target token counts must be positive")
+    sequence_length = int(outputs.shape[1])
+    if source_count + 2 > sequence_length or target_count + 2 > sequence_length:
+        raise CompactError("source/target token count exceeds padded sequence length")
+    mask = attention_mask.detach().cpu().numpy().astype(np.int8)
+    source_mask = mask[0]
+    target_mask = mask[1]
+    if int(source_mask.sum()) != source_count + 2:
+        raise CompactError(
+            f"source attention mask has {int(source_mask.sum())} active tokens, "
+            f"expected {source_count + 2}"
+        )
+    if int(target_mask.sum()) != target_count + 2:
+        raise CompactError(
+            f"target attention mask has {int(target_mask.sum())} active tokens, "
+            f"expected {target_count + 2}"
+        )
+    if not np.all(source_mask[: source_count + 2] == 1):
+        raise CompactError("source attention mask is not contiguous")
+    if not np.all(target_mask[: target_count + 2] == 1):
+        raise CompactError("target attention mask is not contiguous")
+    if np.any(source_mask[source_count + 2 :]):
+        raise CompactError("source padding mask is not zero after the sequence")
+    if np.any(target_mask[target_count + 2 :]):
+        raise CompactError("target padding mask is not zero after the sequence")
+    source = outputs[0, 1 : 1 + source_count].detach().cpu().numpy()
+    target = outputs[1, 1 : 1 + target_count].detach().cpu().numpy()
+    if source.shape != (source_count, outputs.shape[2]):
+        raise CompactError(f"unexpected source vector shape {source.shape}")
+    if target.shape != (target_count, outputs.shape[2]):
+        raise CompactError(f"unexpected target vector shape {target.shape}")
+    return {
+        "source": source,
+        "target": target,
+        "source_attention_mask": source_mask,
+        "target_attention_mask": target_mask,
+        "source_count": np.asarray(source_count, dtype=np.int32),
+        "target_count": np.asarray(target_count, dtype=np.int32),
+    }
+
+
 def save_vectors(path, loader, source_count: int, target_count: int) -> None:
-    if loader.last_outputs is None:
-        raise CompactError("model outputs were not captured")
-    outputs = loader.last_outputs[0]
-    source = outputs[1 : 1 + source_count].numpy()
-    target = outputs[1 : 1 + target_count].numpy()
-    np.savez(path, source=source, target=target)
+    if loader.last_outputs is None or loader.last_inputs is None:
+        raise CompactError("model outputs or inputs were not captured")
+    attention_mask = loader.last_inputs.get("attention_mask")
+    if attention_mask is None:
+        raise CompactError("attention mask was not captured")
+    np.savez(
+        path,
+        **capture_side_vectors(loader.last_outputs, attention_mask, source_count, target_count),
+    )
 
 
 def run_case(

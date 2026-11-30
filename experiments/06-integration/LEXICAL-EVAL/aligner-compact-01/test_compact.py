@@ -4,8 +4,16 @@
 from __future__ import annotations
 
 import json
+import tempfile
 import unittest
+from pathlib import Path
+from types import SimpleNamespace
 
+import numpy as np
+import torch
+from transformers import BertConfig, BertModel
+
+from compact_aligner import capture_side_vectors, save_vectors
 from compact_common import (
     BASE_DIR,
     INPUT_BUNDLE,
@@ -23,8 +31,30 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual(manifest["derived_model"]["retained_encoder_layers"], 8)
         self.assertEqual(manifest["derived_model"]["hidden_states_index"], 8)
         self.assertEqual(manifest["derived_model"]["removed_encoder_layers"], [8, 9, 10, 11])
-        self.assertEqual(manifest["derived_model"]["tensors"], manifest["derived_model"]["tensors"])
+        self.assertGreater(len(manifest["derived_model"]["tensors"]), 0)
         self.assertTrue(manifest["derived_model"]["tensor_identity"].startswith("exact"))
+
+    def test_layer_mapping_behavior(self) -> None:
+        torch.manual_seed(0)
+        common = dict(
+            vocab_size=32,
+            hidden_size=16,
+            num_hidden_layers=8,
+            num_attention_heads=2,
+            intermediate_size=32,
+            max_position_embeddings=32,
+        )
+        inputs = torch.tensor([[1, 2, 3, 4, 5, 2]])
+        eight = BertModel(BertConfig(**common), add_pooling_layer=False).eval()
+        with torch.no_grad():
+            out8 = eight(inputs, output_hidden_states=True)
+        self.assertEqual(len(out8.hidden_states), 9)
+        self.assertTrue(torch.equal(out8.hidden_states[8], out8.last_hidden_state))
+        nine = BertModel(BertConfig(**{**common, "num_hidden_layers": 9}), add_pooling_layer=False).eval()
+        with torch.no_grad():
+            out9 = nine(inputs, output_hidden_states=True)
+        self.assertEqual(len(out9.hidden_states), 10)
+        self.assertFalse(torch.equal(out9.hidden_states[8], out9.last_hidden_state))
 
     def test_onnx_fp32_manifest(self) -> None:
         manifest = json.loads((LOCAL / "model/onnx-fp32-manifest.json").read_text(encoding="utf-8"))
@@ -45,6 +75,46 @@ class ManifestTests(unittest.TestCase):
         embeddings = [row for row in manifest["embeddings"] if row["name"].endswith("word_embeddings.weight")]
         self.assertEqual(len(embeddings), 1)
         self.assertEqual(embeddings[0]["data_type"], "FLOAT")
+
+
+class VectorCaptureTests(unittest.TestCase):
+    def test_capture_uses_distinct_batch_rows_and_lengths(self) -> None:
+        outputs = torch.arange(2 * 6 * 4, dtype=torch.float32).reshape(2, 6, 4)
+        mask = torch.tensor([[1, 1, 1, 1, 0, 0], [1, 1, 1, 1, 1, 0]])
+        captured = capture_side_vectors(outputs, mask, source_count=2, target_count=3)
+        self.assertTrue(np.array_equal(captured["source"], outputs[0, 1:3].numpy()))
+        self.assertTrue(np.array_equal(captured["target"], outputs[1, 1:4].numpy()))
+        self.assertFalse(np.array_equal(captured["source"], captured["target"]))
+        self.assertEqual(captured["source"].shape, (2, 4))
+        self.assertEqual(captured["target"].shape, (3, 4))
+        self.assertEqual(captured["source_attention_mask"].tolist(), [1, 1, 1, 1, 0, 0])
+        self.assertEqual(captured["target_attention_mask"].tolist(), [1, 1, 1, 1, 1, 0])
+
+    def test_capture_rejects_wrong_batch_or_mask(self) -> None:
+        outputs = torch.zeros(1, 5, 4)
+        mask = torch.ones(1, 5, dtype=torch.long)
+        with self.assertRaises(Exception):
+            capture_side_vectors(outputs, mask, 2, 2)
+        outputs = torch.zeros(2, 6, 4)
+        mask = torch.tensor([[1, 1, 0, 0, 0, 0], [1, 1, 1, 0, 0, 0]])
+        with self.assertRaises(Exception):
+            capture_side_vectors(outputs, mask, 2, 3)
+
+    def test_saved_npz_contains_both_batch_rows(self) -> None:
+        outputs = torch.arange(2 * 6 * 4, dtype=torch.float32).reshape(2, 6, 4)
+        mask = torch.tensor([[1, 1, 1, 1, 0, 0], [1, 1, 1, 1, 1, 0]])
+        loader = SimpleNamespace(
+            last_outputs=outputs,
+            last_inputs={"attention_mask": mask},
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "case.npz"
+            save_vectors(path, loader, 2, 3)
+            loaded = np.load(path)
+            self.assertTrue(np.array_equal(loaded["source"], outputs[0, 1:3].numpy()))
+            self.assertTrue(np.array_equal(loaded["target"], outputs[1, 1:4].numpy()))
+            self.assertIn("source_attention_mask", loaded)
+            self.assertIn("target_attention_mask", loaded)
 
 
 class InputTests(unittest.TestCase):
@@ -102,6 +172,26 @@ class OutputTests(unittest.TestCase):
         report = json.loads((BASE_DIR / "repeat-comparison.json").read_text(encoding="utf-8"))
         self.assertEqual(report["status"], "IDENTICAL")
         self.assertEqual(report["differences"], [])
+
+    def test_corrected_vectors_are_genuine_sides(self) -> None:
+        path = LOCAL / "corrected/runs/full/vectors/GEN-0001.npz"
+        z = np.load(path)
+        self.assertIn("source_attention_mask", z)
+        self.assertIn("target_attention_mask", z)
+        self.assertNotEqual(z["source"].shape, z["target"].shape)
+        count = min(z["source"].shape[0], z["target"].shape[0])
+        self.assertFalse(np.array_equal(z["source"][:count], z["target"][:count]))
+
+    def test_corrected_repeat_vector_sets(self) -> None:
+        report = json.loads(
+            (LOCAL / "evidence-r1/repeat-comparison-corrected.json").read_text(encoding="utf-8")
+        )
+        self.assertEqual(report["status"], "IDENTICAL")
+        for entry in report["configurations"].values():
+            self.assertTrue(entry["vector_file_set_equal"])
+            self.assertEqual(entry["vector_file_count_run1"], 100)
+            self.assertEqual(entry["vector_file_count_run2"], 100)
+            self.assertEqual(len(entry["vectors"]), 100)
 
     def test_int8_difference_counts(self) -> None:
         report = json.loads((BASE_DIR / "int8-differences.json").read_text(encoding="utf-8"))

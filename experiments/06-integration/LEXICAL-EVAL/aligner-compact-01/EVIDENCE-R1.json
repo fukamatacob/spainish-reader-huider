@@ -1,0 +1,82 @@
+{
+  "base_sha": "70dbf630d9b7a1bfe2843a45280c898815fe3061",
+  "base_tree": "249db827e991e68e9bec1c10c43aec3fbdbd5f32",
+  "branch": "research/aligner-compact-01",
+  "committed": false,
+  "corrected_repeat_comparison": {
+    "source_and_target_arrays_compared": true,
+    "status": "IDENTICAL",
+    "vector_filename_sets_equal": true,
+    "vectors_per_run_per_configuration": 100
+  },
+  "corrected_runs": {
+    "cases_per_run": 100,
+    "configurations": [
+      "full",
+      "truncated",
+      "onnx_fp32",
+      "onnx_int8"
+    ],
+    "files_with_shared_source_target_prefix": 0,
+    "invalid_vector_files": 0,
+    "prediction_records": 3200,
+    "runs": 8,
+    "vector_files": 800
+  },
+  "fix": {
+    "alignment_or_extraction_behavior_changed": false,
+    "attention_masks_validated": true,
+    "padding_boundaries_validated": true,
+    "source_batch_row": 0,
+    "special_tokens_excluded_per_row": true,
+    "target_batch_row": 1
+  },
+  "functional_identity_with_original": {
+    "run1": "identical model inputs, pairs and extraction outputs for all four configurations",
+    "run2": "identical model inputs, pairs and extraction outputs for all four configurations",
+    "status": "PASS"
+  },
+  "hashes": {
+    "comparison_sha256": "88df7e8c341edeae90bc768bf4b1205cd55e02c08e9fada9b9d8f77a5a72eb19",
+    "input_bundle_sha256": "f95b602f15870436ac5995044963b34117129acc51ba5d65638dc6d5ba7b891b",
+    "original_manifest_sha256": "0fff18c576c103b453f12af65fbd50f298a257737b7d59c9c9787e6deb2c6b29"
+  },
+  "issue": {
+    "description": "Historical vector capture selected both source and target from loader.last_outputs[0].",
+    "historical_files_with_shared_source_target_prefix": 800,
+    "historical_vector_files": 800
+  },
+  "models": {
+    "full_weights_sha256": "876f584f15ebf14887dec17539c114bb99a032e96b9e72507a51c41e205337fc",
+    "onnx_fp32_sha256": "21dac1f68fb5792c6767c9dbefe0a8443680b53451c61fa5e5b1c2241a3453f7",
+    "onnx_int8_sha256": "41c0e6ffd8386b746c900a971f04b172b64b922e503e6bfaf19d0a35ebc2594c",
+    "regenerated_or_quantized": false,
+    "status": "PASS",
+    "truncated_weights_sha256": "2f6fba92f1fc9b98fa2ebb69f3c40a241fce0d56e4d25d8f6c26f12060113b05"
+  },
+  "phase_a": {
+    "extractions": "400/400",
+    "max_abs_diff": 0.0,
+    "pairs": "200/200",
+    "tensor_exact_cases": 100
+  },
+  "phase_b": {
+    "extractions": "400/400",
+    "max_abs_diff": 1.52587890625e-05,
+    "pairs": "200/200",
+    "tensor_exact_cases": 0
+  },
+  "schema_version": "aligner-compact-evidence-r1-public-v1",
+  "status": "PASS",
+  "task": "ALIGNER-COMPACT-01-EVIDENCE-R1",
+  "tests": {
+    "count": 14,
+    "status": "PASS"
+  },
+  "validation": {
+    "errors": 0,
+    "prediction_records": 3200,
+    "status": "PASS"
+  },
+  "worktree": "aligner-compact-01"
+}

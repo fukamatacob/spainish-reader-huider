@@ -43,6 +43,12 @@ def main() -> int:
     parser.add_argument("--full", type=Path, default=FULL_RUN)
     parser.add_argument("--truncated", type=Path, default=TRUNCATED_RUN)
     parser.add_argument("--out", type=Path, default=BASE_DIR / "phase-a-parity.json")
+    parser.add_argument("--task", default="ALIGNER-COMPACT-01")
+    parser.add_argument(
+        "--tensor-out",
+        type=Path,
+        default=BASE_DIR / "local-artifacts/phase-a-tensor-differences.jsonl",
+    )
     args = parser.parse_args()
 
     if sha256_bytes(B_RAW_ALIGNMENTS.read_bytes()) != B_RAW_ALIGNMENTS_SHA256:
@@ -131,8 +137,8 @@ def main() -> int:
         if case_exact:
             exact_cases += 1
         tensor_rows.append(row)
-    (BASE_DIR / "local-artifacts" / "phase-a-tensor-differences.jsonl").parent.mkdir(parents=True, exist_ok=True)
-    (BASE_DIR / "local-artifacts" / "phase-a-tensor-differences.jsonl").write_text(
+    args.tensor_out.parent.mkdir(parents=True, exist_ok=True)
+    args.tensor_out.write_text(
         "".join(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n" for row in tensor_rows),
         encoding="utf-8",
     )
@@ -149,7 +155,7 @@ def main() -> int:
     failure_count = sum(len(value) for value in failures.values())
     report = {
         "schema_version": "aligner-compact-phase-a-v1",
-        "task": "ALIGNER-COMPACT-01",
+        "task": args.task,
         "phase": "A",
         "status": "PASS" if failure_count == 0 else "FAIL",
         "input_bundle_sha256": INPUT_BUNDLE_SHA256,
