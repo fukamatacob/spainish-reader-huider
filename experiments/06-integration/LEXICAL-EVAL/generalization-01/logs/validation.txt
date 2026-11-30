@@ -1,0 +1,1 @@
+{"blocked": "PRON_OBJECT_REFLEXIVE", "eligible_sentences": 12370, "missing": 4, "no_final_input": true, "pronoun_lemmas": {"tú": 114, "yo": 364, "él": 3780}, "required": 10, "selected": 6, "source_commit": "6364fa8cf5420ff7156e6b383d25936d759c68a3", "status": "OK", "theoretical_max_under_cap": 6}

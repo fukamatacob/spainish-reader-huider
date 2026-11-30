@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "generalization-input.schema.json",
+  "title": "LEXICAL-GENERALIZATION-01-A gold-free model input",
+  "description": "Intended model-visible input contract. The current selection is BLOCKED before this file can be emitted; provenance and UD metadata must never appear here.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "dataset",
+    "case_id",
+    "language",
+    "input_mode",
+    "sentence",
+    "tap",
+    "given_span"
+  ],
+  "properties": {
+    "schema_version": {"const": "lexical-eval-generalization-input-v1"},
+    "dataset": {"const": "lexical-eval-generalization-v1"},
+    "case_id": {"type": "string", "pattern": "^GEN-[0-9]{4}$"},
+    "language": {"const": "es"},
+    "input_mode": {"enum": ["tap_only", "given_span"]},
+    "sentence": {"type": "string", "minLength": 1},
+    "tap": {"$ref": "#/$defs/span"},
+    "given_span": {"anyOf": [{"$ref": "#/$defs/span"}, {"type": "null"}]}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"input_mode": {"const": "tap_only"}}},
+      "then": {"properties": {"given_span": {"type": "null"}}}
+    },
+    {
+      "if": {"properties": {"input_mode": {"const": "given_span"}}},
+      "then": {"properties": {"given_span": {"$ref": "#/$defs/span"}}}
+    }
+  ],
+  "$defs": {
+    "span": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["surface", "start_utf16", "end_utf16"],
+      "properties": {
+        "surface": {"type": "string", "minLength": 1},
+        "start_utf16": {"type": "integer", "minimum": 0},
+        "end_utf16": {"type": "integer", "minimum": 0}
+      }
+    }
+  }
+}

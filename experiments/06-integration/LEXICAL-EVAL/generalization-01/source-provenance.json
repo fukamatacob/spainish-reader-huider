@@ -1,0 +1,68 @@
+{
+  "dataset": "lexical-eval-generalization-v1",
+  "hashes": {
+    "selection_audit_sha256": "b7262f4d5d62e0590fe7100997d9e2e2548b572be3833dc2cd0afd5f5bdc0e5b"
+  },
+  "license": {
+    "attribution": "Universal Dependencies Spanish-GSD treebank, release 2.18, commit 6364fa8cf5420ff7156e6b383d25936d759c68a3, https://github.com/UniversalDependencies/UD_Spanish-GSD, licensed CC BY-SA 4.0. Selection and metadata transformations for Reader Huider are by the Reader Huider project; no sentence text was rewritten, paraphrased or generated.",
+    "id": "CC-BY-SA-4.0",
+    "license_text": {
+      "path": "licenses/CC-BY-SA-4.0.txt",
+      "sha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
+    },
+    "name": "Creative Commons Attribution-ShareAlike 4.0 International",
+    "treebank_license_file": {
+      "path": "licenses/UD-Spanish-GSD-LICENSE.txt",
+      "sha256": "899b1804a12ebc090b96339614eede1b64b686721b650a71430b55b5235f7f79"
+    },
+    "underlying_content_note": "The treebank README states that the CC BY-SA permission applies to the UD annotations and that Google claims no ownership or copyright of the underlying content. No separate legal conclusion is made here.",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "publication": {
+    "corpus_sentences_committed": false,
+    "note": "Only tooling, source identifiers, counts and word-form metadata are in this checkpoint. The local .ud-source checkout is ignored and not published.",
+    "reason": "Selection is BLOCKED by the fixed pronoun quota under the lemma cap.",
+    "status": "NO_FINAL_DATASET_EMITTED"
+  },
+  "report_status": "BLOCKED",
+  "schema_version": "lexical-eval-generalization-source-provenance-v1",
+  "source": {
+    "commit": "6364fa8cf5420ff7156e6b383d25936d759c68a3",
+    "documentation_url": "https://universaldependencies.org/treebanks/es_gsd/index.html",
+    "files": [
+      {
+        "bytes": 23947367,
+        "path": "es_gsd-ud-train.conllu",
+        "sentences": 14186,
+        "sha256": "9e527de0e45dca4a8ef00105a3ebd102da941964b35f01916a6baa6288130f7b",
+        "split": "train"
+      },
+      {
+        "bytes": 2318393,
+        "path": "es_gsd-ud-dev.conllu",
+        "sentences": 1400,
+        "sha256": "704fb19afc0a34cff476e1a70351b7026c4364f862e8e8388b02873852567c22",
+        "split": "dev"
+      },
+      {
+        "bytes": 756973,
+        "path": "es_gsd-ud-test.conllu",
+        "sentences": 427,
+        "sha256": "ecce253f44bffaa9803ae7ec0c10911c13e4f1fc3cb439dbd1db2cebe0a12741",
+        "split": "test"
+      }
+    ],
+    "release": "UD 2.18",
+    "release_tag": "r2.18",
+    "repository_url": "https://github.com/UniversalDependencies/UD_Spanish-GSD.git",
+    "retrieval": "git clone --branch r2.18 --depth 1 https://github.com/UniversalDependencies/UD_Spanish-GSD.git .ud-source",
+    "sentence_counts": {
+      "dev": 1400,
+      "test": 427,
+      "train": 14186
+    },
+    "total_sentences": 16013,
+    "tree": "8e204a96b3b71ef276525f17728561c224ff081d"
+  },
+  "task": "LEXICAL-GENERALIZATION-01-A"
+}

@@ -1,0 +1,1566 @@
+{
+  "blocked_reason": "Cannot satisfy the fixed 120-record composition without relaxing the lemma cap, strata, corpus or manual substitution. No final dataset was emitted.",
+  "candidate_construction": {
+    "construction_rejections": {
+      "fixed_expression_target": 2425,
+      "typo_target": 648
+    }
+  },
+  "dataset": "lexical-eval-generalization-v1",
+  "filters": {
+    "duplicate_eligible_sentence_texts": 78,
+    "eligible_sentences": 12370,
+    "length_definition": "5-35 orthographic surface tokens, including punctuation",
+    "previous_dev_exact_overlap": 0,
+    "previous_dev_unique_sentences": 97,
+    "rejected_sentences": {
+      "invalid_control_format": 7,
+      "length_outside_5_35": 3636
+    },
+    "total_source_sentences": 16013,
+    "unique_eligible_sentence_texts": 12292
+  },
+  "lemma_cap": 2,
+  "lemma_counts_selected_single": {
+    "abril": 1,
+    "acompañar": 1,
+    "adecuadamente": 1,
+    "alrededor": 1,
+    "apuntar": 1,
+    "biológico": 1,
+    "buscar": 1,
+    "caimán": 1,
+    "casar": 1,
+    "con": 1,
+    "consumir": 1,
+    "convertir": 1,
+    "crear": 1,
+    "dar": 1,
+    "declarar": 1,
+    "desarrollar": 1,
+    "desprotegido": 1,
+    "detallado": 1,
+    "día": 1,
+    "e": 1,
+    "educar": 1,
+    "el": 1,
+    "encantar": 1,
+    "enseñar": 1,
+    "enviar": 1,
+    "estar": 1,
+    "estirar": 1,
+    "evidenciar": 1,
+    "explicar": 1,
+    "grande": 1,
+    "gratuito": 1,
+    "gustar": 1,
+    "ilustrador": 1,
+    "inhibir": 1,
+    "instar": 1,
+    "intrépido": 1,
+    "ir": 1,
+    "km": 1,
+    "let": 1,
+    "libertad": 1,
+    "mantener": 1,
+    "mezclar": 1,
+    "montar": 1,
+    "mágico": 1,
+    "no": 2,
+    "occidental": 1,
+    "otro": 1,
+    "parte": 1,
+    "perteneciente": 1,
+    "preparar": 1,
+    "previamente": 1,
+    "punto": 1,
+    "querer": 1,
+    "realizar": 1,
+    "recuperar": 1,
+    "ser": 1,
+    "servir": 1,
+    "señal": 1,
+    "social": 1,
+    "solucionar": 1,
+    "tener": 2,
+    "tomar": 1,
+    "trabajar": 1,
+    "tú": 2,
+    "venir": 1,
+    "vida": 1,
+    "vivir": 1,
+    "volver": 1,
+    "y": 1,
+    "yo": 2,
+    "él": 2
+  },
+  "missing_quotas": [
+    {
+      "cause": "Only normalized UD lemmas tú, yo, él are available; with max 2 per lemma the theoretical maximum is 6, below the required 10.",
+      "lemma_counts": {
+        "tú": 113,
+        "yo": 364,
+        "él": 3776
+      },
+      "lemma_counts_all_eligible": {
+        "tú": 114,
+        "yo": 364,
+        "él": 3780
+      },
+      "missing": 4,
+      "required": 10,
+      "selected": 6,
+      "stratum": "PRON_OBJECT_REFLEXIVE",
+      "theoretical_max_all_eligible": 6,
+      "theoretical_max_under_cap": 6
+    }
+  ],
+  "mwe": {
+    "distinct_normalized_expressions": 141,
+    "raw_candidates": 1195,
+    "rejected_during_selection": {
+      "duplicate_expression": 10
+    },
+    "required": 20,
+    "selected": 20,
+    "selected_candidates": [
+      {
+        "expression": "Sin embargo",
+        "hash": "0037d685bc6a5d9b8aa0e299408c651e8b616452da746707a9befbec7b915b43",
+        "head_token_id": "1",
+        "sent_id": "es-train-003-s275",
+        "split": "train",
+        "tap": "embargo",
+        "tap_token_id": "2"
+      },
+      {
+        "expression": "Allá de",
+        "hash": "00edead63c4e4371b5b163f2d0c9f872864df5a163cfe48de056ee33b428e905",
+        "head_token_id": "1",
+        "sent_id": "es-train-027-s335",
+        "split": "train",
+        "tap": "de",
+        "tap_token_id": "2"
+      },
+      {
+        "expression": "Mientras tanto",
+        "hash": "00fde2b682727463ee7a35a21360b8f03749acbea62326ba65c4103e9e42fd02",
+        "head_token_id": "1",
+        "sent_id": "es-train-016-s364",
+        "split": "train",
+        "tap": "tanto",
+        "tap_token_id": "2"
+      },
+      {
+        "expression": "debido a",
+        "hash": "0137d7b57b98b4737213b1eebb32194b188f03680970151181de59eebb029fd8",
+        "head_token_id": "16",
+        "sent_id": "es-train-023-s290",
+        "split": "train",
+        "tap": "a",
+        "tap_token_id": "17"
+      },
+      {
+        "expression": "junto a",
+        "hash": "0193294a30c8470eb95f44a971d4a5c6712dbc080ee7ee7e679b49f414541bf7",
+        "head_token_id": "26",
+        "sent_id": "es-train-023-s228",
+        "split": "train",
+        "tap": "a",
+        "tap_token_id": "27"
+      },
+      {
+        "expression": "Una vez",
+        "hash": "01d8dee9cdb2f036a04fbc6e673ee00c4da82638c7e02c66bfb23bb6edf088fb",
+        "head_token_id": "1",
+        "sent_id": "es-train-022-s477",
+        "split": "train",
+        "tap": "vez",
+        "tap_token_id": "2"
+      },
+      {
+        "expression": "frente a",
+        "hash": "021cc7fb2d4b457d0a52ae389d53b0d69ed477ebaaf9f88b7f8fa29ef9445f58",
+        "head_token_id": "10",
+        "sent_id": "es-train-013-s384",
+        "split": "train",
+        "tap": "a",
+        "tap_token_id": "11"
+      },
+      {
+        "expression": "alrededor de",
+        "hash": "0233a02ac29da715c5c442110f62f7dc1af448efe97722c822b7375005710cb7",
+        "head_token_id": "2",
+        "sent_id": "es-train-008-s130",
+        "split": "train",
+        "tap": "de",
+        "tap_token_id": "3"
+      },
+      {
+        "expression": "Hoy en día",
+        "hash": "02d5d6accbb593da02963dd498401ca3e09c5c4c620c084cb0c184144157c22e",
+        "head_token_id": "1",
+        "sent_id": "es-train-020-s134",
+        "split": "train",
+        "tap": "día",
+        "tap_token_id": "3"
+      },
+      {
+        "expression": "ni siquiera",
+        "hash": "0402f33f471fa89f68afb107513b1d6cd19c37d042025a3cba3b77f2262c90ef",
+        "head_token_id": "15",
+        "sent_id": "es-train-028-s407",
+        "split": "train",
+        "tap": "siquiera",
+        "tap_token_id": "16"
+      },
+      {
+        "expression": "mientras que",
+        "hash": "046cc9849ba2f0274b4931cf08dc992736e183a35816f6f0dcd2b4946ded1f33",
+        "head_token_id": "14",
+        "sent_id": "es-train-027-s82",
+        "split": "train",
+        "tap": "que",
+        "tap_token_id": "15"
+      },
+      {
+        "expression": "en concreto",
+        "hash": "052bef164b6a269974ac5b4b856c035b33276d77d121862f30d2b01604424068",
+        "head_token_id": "19",
+        "sent_id": "es-train-020-s18",
+        "split": "train",
+        "tap": "concreto",
+        "tap_token_id": "20"
+      },
+      {
+        "expression": "junto con",
+        "hash": "05448e9cfc2bd9e27605e69d744fbe61c1829ca64705d66d4508122e054b0a25",
+        "head_token_id": "11",
+        "sent_id": "es-train-001-s189",
+        "split": "train",
+        "tap": "con",
+        "tap_token_id": "12"
+      },
+      {
+        "expression": "es decir",
+        "hash": "058742fd7d7daf3d0dcde12247841d42b55b94c254123390ba01ae06d9dfde00",
+        "head_token_id": "21",
+        "sent_id": "es-train-012-s421",
+        "split": "train",
+        "tap": "decir",
+        "tap_token_id": "22"
+      },
+      {
+        "expression": "dentro de",
+        "hash": "059097dfe31479dba23853ec39f8b295fed59b08b2dc9d112b1011558ef00953",
+        "head_token_id": "17",
+        "sent_id": "es-train-028-s56",
+        "split": "train",
+        "tap": "de",
+        "tap_token_id": "18"
+      },
+      {
+        "expression": "a la que",
+        "hash": "05d65f51d1b04fea1797bcdc098a7748dbb8595806aa11089ded9bf43e6fe1b2",
+        "head_token_id": "5",
+        "sent_id": "es-train-007-s151",
+        "split": "train",
+        "tap": "la",
+        "tap_token_id": "6"
+      },
+      {
+        "expression": "con respecto a",
+        "hash": "06560b86975841a84857933712408c82ddb78ca087afe1d676ee1176d4300c42",
+        "head_token_id": "21",
+        "sent_id": "es-train-018-s171",
+        "split": "train",
+        "tap": "respecto",
+        "tap_token_id": "22"
+      },
+      {
+        "expression": "antes de",
+        "hash": "066aa38d2bead42fb36fb324877e7459a69fedf32f396bfa5f25d76f90f59b45",
+        "head_token_id": "17",
+        "sent_id": "es-train-002-s427",
+        "split": "train",
+        "tap": "de",
+        "tap_token_id": "18"
+      },
+      {
+        "expression": "como si",
+        "hash": "06d4d61f091202fb251e80c35036cb3790136dfbe894189e88779ef40bf1b120",
+        "head_token_id": "26",
+        "sent_id": "es-train-018-s417",
+        "split": "train",
+        "tap": "si",
+        "tap_token_id": "27"
+      },
+      {
+        "expression": "además de",
+        "hash": "06e044d76d59f5820dce3d5de34d4a48939e6937f808a6b182594ac008bb5e20",
+        "head_token_id": "4",
+        "sent_id": "es-train-016-s49",
+        "split": "train",
+        "tap": "de",
+        "tap_token_id": "5"
+      }
+    ],
+    "skipped_before_ranking": {}
+  },
+  "schema_version": "lexical-eval-generalization-selection-audit-v1",
+  "selection_prefix": "reader-huider-generalization-v1",
+  "single_strata": {
+    "ADJ": {
+      "candidate_count": 15225,
+      "distinct_sentence_texts": 8336,
+      "label": "Adjectives (UPOS ADJ)",
+      "rejected_during_selection": {},
+      "required": 10,
+      "selected": 10,
+      "selected_candidates": [
+        {
+          "deprel": "amod",
+          "feats": {
+            "Gender": "Fem",
+            "Number": "Plur"
+          },
+          "hash": "0003193bb55922139df367abedae0f79afa0e028748f2e60d97afda4c675bf3f",
+          "lemma": "grande",
+          "sent_id": "es-train-023-s145",
+          "split": "train",
+          "surface": "Grandes",
+          "token_id": "13",
+          "upos": "ADJ"
+        },
+        {
+          "deprel": "amod",
+          "feats": {
+            "Gender": "Fem",
+            "Number": "Plur",
+            "VerbForm": "Part"
+          },
+          "hash": "0004206034c0e9f22723dba69d33afb5eef6baf45005e9e8fb94f49f43190d41",
+          "lemma": "detallado",
+          "sent_id": "es-train-020-s400",
+          "split": "train",
+          "surface": "detalladas",
+          "token_id": "24",
+          "upos": "ADJ"
+        },
+        {
+          "deprel": "amod",
+          "feats": {
+            "Number": "Plur"
+          },
+          "hash": "0007486acce0b86d822c3f155247b52c1ddadb07f2b5ed891cad550d8f889eee",
+          "lemma": "social",
+          "sent_id": "es-train-003-s288",
+          "split": "train",
+          "surface": "sociales",
+          "token_id": "3",
+          "upos": "ADJ"
+        },
+        {
+          "deprel": "conj",
+          "feats": {
+            "Gender": "Fem",
+            "Number": "Sing"
+          },
+          "hash": "0009490eaab97e9486a2623a515ae786e61fb4d5c59c6eaa3c859f10f2f4f9cb",
+          "lemma": "biológico",
+          "sent_id": "es-train-022-s364",
+          "split": "train",
+          "surface": "biológica",
+          "token_id": "10",
+          "upos": "ADJ"
+        },
+        {
+          "deprel": "amod",
+          "feats": {
+            "Number": "Sing"
+          },
+          "hash": "000dc7c55d19e21e5d9fc49b9f7606a0b54aae8f65eda4a1c5e497c799cdbcf0",
+          "lemma": "perteneciente",
+          "sent_id": "es-train-029-s23",
+          "split": "train",
+          "surface": "perteneciente",
+          "token_id": "14",
+          "upos": "ADJ"
+        },
+        {
+          "deprel": "amod",
+          "feats": {
+            "Gender": "Masc",
+            "Number": "Sing"
+          },
+          "hash": "000e7efdb77d6e1e4966e01615363449a9a26f67efeb8db0b322e4dae0df4e2e",
+          "lemma": "mágico",
+          "sent_id": "es-train-018-s307",
+          "split": "train",
+          "surface": "mágico",
+          "token_id": "8",
+          "upos": "ADJ"
+        },
+        {
+          "deprel": "amod",
+          "feats": {
+            "Gender": "Fem",
+            "Number": "Sing"
+          },
+          "hash": "000eac6c7867aed986479565ed1365a244a36815beb787e48825ebfa1619aedb",
+          "lemma": "gratuito",
+          "sent_id": "es-train-011-s281",
+          "split": "train",
+          "surface": "gratuita",
+          "token_id": "25",
+          "upos": "ADJ"
+        },
+        {
+          "deprel": "root",
+          "feats": {
+            "Gender": "Fem",
+            "Number": "Sing",
+            "VerbForm": "Part"
+          },
+          "hash": "001741923ef3267862ba227887093715600ca142f50ca525101e8e16f7a628c8",
+          "lemma": "desprotegido",
+          "sent_id": "es-train-008-s223",
+          "split": "train",
+          "surface": "desprotegida",
+          "token_id": "5",
+          "upos": "ADJ"
+        },
+        {
+          "deprel": "amod",
+          "feats": {
+            "Number": "Plur"
+          },
+          "hash": "00195a10801e247517f13c339e83da6f8670c189b8fa20dd0bfd7e509707194f",
+          "lemma": "occidental",
+          "sent_id": "es-train-025-s265",
+          "split": "train",
+          "surface": "occidentales",
+          "token_id": "17",
+          "upos": "ADJ"
+        },
+        {
+          "deprel": "amod",
+          "feats": {
+            "Gender": "Fem",
+            "Number": "Sing"
+          },
+          "hash": "001c0d5fd458d45d432ba82ead03810b22430af297ad6332ec834ef2cc6f28dc",
+          "lemma": "intrépido",
+          "sent_id": "es-train-028-s359",
+          "split": "train",
+          "surface": "intrépida",
+          "token_id": "4",
+          "upos": "ADJ"
+        }
+      ],
+      "stratum": "ADJ"
+    },
+    "ADV_FUNCTION": {
+      "label": "Adverbs and function words (5 ADV + 5 ADP/SCONJ/CCONJ/DET)",
+      "required": 10,
+      "selected": 10,
+      "substrata": [
+        {
+          "candidate_count": 6943,
+          "distinct_sentence_texts": 4867,
+          "rejected_during_selection": {},
+          "required": 5,
+          "selected": 5,
+          "selected_candidates": [
+            {
+              "deprel": "advmod",
+              "feats": {
+                "Polarity": "Neg"
+              },
+              "hash": "001db3bc39956642a5c7d6249ba0fdb43a85c38c763156c8e963a27e813bd9e6",
+              "lemma": "no",
+              "sent_id": "es-test-001-s166",
+              "split": "test",
+              "surface": "No",
+              "token_id": "1",
+              "upos": "ADV"
+            },
+            {
+              "deprel": "advmod",
+              "feats": {},
+              "hash": "0034d50e5b041594e12228ff111fdd772f0586f34a311896f1f861877ee8f968",
+              "lemma": "adecuadamente",
+              "sent_id": "es-train-025-s341",
+              "split": "train",
+              "surface": "adecuadamente",
+              "token_id": "12",
+              "upos": "ADV"
+            },
+            {
+              "deprel": "advmod",
+              "feats": {},
+              "hash": "00352085924771c8162527372078d66ac2889122181c291b3b3817a70d6003cd",
+              "lemma": "previamente",
+              "sent_id": "es-train-020-s70",
+              "split": "train",
+              "surface": "previamente",
+              "token_id": "13",
+              "upos": "ADV"
+            },
+            {
+              "deprel": "advmod",
+              "feats": {
+                "Polarity": "Neg"
+              },
+              "hash": "004fda23005c18a941fa7d9fa00eab316110399c120d01aa07f1b61c9dcb994b",
+              "lemma": "no",
+              "sent_id": "es-train-010-s24",
+              "split": "train",
+              "surface": "no",
+              "token_id": "16",
+              "upos": "ADV"
+            },
+            {
+              "deprel": "case",
+              "feats": {
+                "ExtPos": "ADP"
+              },
+              "hash": "0050197c28ce0eddd1ae65e1c4d20cf8cb7f01c50c96b7b78d57b7e00b6d8b4e",
+              "lemma": "alrededor",
+              "sent_id": "es-train-011-s211",
+              "split": "train",
+              "surface": "Alrededor",
+              "token_id": "1",
+              "upos": "ADV"
+            }
+          ],
+          "stratum": "ADV"
+        },
+        {
+          "candidate_count": 80331,
+          "distinct_sentence_texts": 12199,
+          "rejected_during_selection": {},
+          "required": 5,
+          "selected": 5,
+          "selected_candidates": [
+            {
+              "deprel": "cc",
+              "feats": {},
+              "hash": "00008bb4c4e09be58548758fb12db1de2dc0555b602bf2fd520f7940b24858a2",
+              "lemma": "e",
+              "sent_id": "es-train-012-s295",
+              "split": "train",
+              "surface": "e",
+              "token_id": "21",
+              "upos": "CCONJ"
+            },
+            {
+              "deprel": "cc",
+              "feats": {},
+              "hash": "0003a96c01385c3df657e524d5d83b83cc7f5b34b90de71983b5ba3bf3458efa",
+              "lemma": "y",
+              "sent_id": "es-train-016-s259",
+              "split": "train",
+              "surface": "y",
+              "token_id": "11",
+              "upos": "CCONJ"
+            },
+            {
+              "deprel": "det",
+              "feats": {
+                "Gender": "Fem",
+                "Number": "Plur",
+                "PronType": "Ind"
+              },
+              "hash": "0003dea7c73857175f1eb49e3f48a592348996d5b490339a9f1af847baa9c07d",
+              "lemma": "otro",
+              "sent_id": "es-train-014-s446",
+              "split": "train",
+              "surface": "otras",
+              "token_id": "19",
+              "upos": "DET"
+            },
+            {
+              "deprel": "case",
+              "feats": {},
+              "hash": "00040d6a85090794e63db18cc00718b0dfdf31d5060790a4d2ed1fd3ba0a54ff",
+              "lemma": "con",
+              "sent_id": "es-dev-001-s237",
+              "split": "dev",
+              "surface": "con",
+              "token_id": "15",
+              "upos": "ADP"
+            },
+            {
+              "deprel": "det",
+              "feats": {
+                "Definite": "Def",
+                "Gender": "Fem",
+                "Number": "Sing",
+                "PronType": "Art"
+              },
+              "hash": "00044a5c991a113bd3b2d82a2b764bc48956e857034294b584ab62251a6e360c",
+              "lemma": "el",
+              "sent_id": "es-train-019-s432",
+              "split": "train",
+              "surface": "la",
+              "token_id": "6",
+              "upos": "DET"
+            }
+          ],
+          "stratum": "ADV_FUNCTION_FUNCTION_WORDS"
+        }
+      ]
+    },
+    "NOUN": {
+      "candidate_count": 46762,
+      "distinct_sentence_texts": 11906,
+      "label": "Common nouns (UPOS NOUN)",
+      "rejected_during_selection": {},
+      "required": 10,
+      "selected": 10,
+      "selected_candidates": [
+        {
+          "deprel": "nsubj",
+          "feats": {
+            "Gender": "Fem",
+            "Number": "Sing"
+          },
+          "hash": "00016c9c183941fd1df316f6c266732562d620e19eb12efc1af7437c0ff0dd37",
+          "lemma": "vida",
+          "sent_id": "es-train-021-s380",
+          "split": "train",
+          "surface": "vida",
+          "token_id": "3",
+          "upos": "NOUN"
+        },
+        {
+          "deprel": "nmod",
+          "feats": {},
+          "hash": "000179e1b54210b0b14d2b14e0ebeaf1a8159c8530cb0f995ab419cfbb734abe",
+          "lemma": "abril",
+          "sent_id": "es-train-015-s383",
+          "split": "train",
+          "surface": "abril",
+          "token_id": "5",
+          "upos": "NOUN"
+        },
+        {
+          "deprel": "obj",
+          "feats": {
+            "Gender": "Masc",
+            "Number": "Sing"
+          },
+          "hash": "0002967fded9589a94291c8c0f45ae8b10b1da7b019835176a9e54a0b42ad779",
+          "lemma": "punto",
+          "sent_id": "es-train-025-s232",
+          "split": "train",
+          "surface": "punto",
+          "token_id": "7",
+          "upos": "NOUN"
+        },
+        {
+          "deprel": "nmod",
+          "feats": {
+            "Gender": "Fem",
+            "Number": "Sing"
+          },
+          "hash": "0005c656ae96d038e75d9698af80f04869232a527134b2913a227dd9a90ec9e8",
+          "lemma": "parte",
+          "sent_id": "es-train-020-s495",
+          "split": "train",
+          "surface": "parte",
+          "token_id": "20",
+          "upos": "NOUN"
+        },
+        {
+          "deprel": "nmod",
+          "feats": {
+            "Gender": "Fem",
+            "Number": "Sing"
+          },
+          "hash": "000697f611fd1efdbd36ba234e847fd372477ff01f4e157191ef75857ba626e1",
+          "lemma": "libertad",
+          "sent_id": "es-train-013-s463",
+          "split": "train",
+          "surface": "libertad",
+          "token_id": "19",
+          "upos": "NOUN"
+        },
+        {
+          "deprel": "nmod",
+          "feats": {
+            "Gender": "Masc",
+            "Number": "Plur"
+          },
+          "hash": "000776eb26919550ba62be1e6319b1b714e8ffbe4999118c9738a69172e06b50",
+          "lemma": "caimán",
+          "sent_id": "es-train-007-s22",
+          "split": "train",
+          "surface": "caimanes",
+          "token_id": "13",
+          "upos": "NOUN"
+        },
+        {
+          "deprel": "nsubj",
+          "feats": {
+            "Gender": "Masc",
+            "Number": "Plur"
+          },
+          "hash": "0007bbf697f4beb13e68251c2bb042410e8fd1daff8f070f30f4a70142f6ab5e",
+          "lemma": "día",
+          "sent_id": "es-train-025-s386",
+          "split": "train",
+          "surface": "días",
+          "token_id": "2",
+          "upos": "NOUN"
+        },
+        {
+          "deprel": "root",
+          "feats": {
+            "Gender": "Masc",
+            "Number": "Sing"
+          },
+          "hash": "0007fb732dbc9cf5261f1cb977db58ffe5dd34aba4ed96541d044e60f64c35d2",
+          "lemma": "ilustrador",
+          "sent_id": "es-train-020-s15",
+          "split": "train",
+          "surface": "ilustrador",
+          "token_id": "4",
+          "upos": "NOUN"
+        },
+        {
+          "deprel": "nmod",
+          "feats": {
+            "Number": "Plur"
+          },
+          "hash": "000866036649fc7bca2928e04e04e2329dc8913ecf1c30e20bc03b52251f7b0e",
+          "lemma": "km",
+          "sent_id": "es-train-028-s223",
+          "split": "train",
+          "surface": "km",
+          "token_id": "13",
+          "upos": "NOUN"
+        },
+        {
+          "deprel": "obj",
+          "feats": {
+            "Gender": "Fem",
+            "Number": "Sing"
+          },
+          "hash": "00086cc236abcc3338b0ed2d61d28e01fd35d03889272dd2a390de080aae0ed1",
+          "lemma": "señal",
+          "sent_id": "es-train-009-s354",
+          "split": "train",
+          "surface": "señal",
+          "token_id": "30",
+          "upos": "NOUN"
+        }
+      ],
+      "stratum": "NOUN"
+    },
+    "PRON_OBJECT_REFLEXIVE": {
+      "candidate_count": 4253,
+      "distinct_sentence_texts": 3547,
+      "label": "Separate unstressed object/reflexive pronouns",
+      "rejected_during_selection": {
+        "lemma_cap": 4214,
+        "quota_shortfall": 4,
+        "sentence_reuse": 33
+      },
+      "required": 10,
+      "selected": 6,
+      "selected_candidates": [
+        {
+          "deprel": "obl:arg",
+          "feats": {
+            "Case": "Dat",
+            "Number": "Sing",
+            "Person": "3",
+            "PronType": "Prs"
+          },
+          "hash": "00127c2a81b3407486dffcebad3d62f15c841154ea47db9d78609fcb7beeebd7",
+          "lemma": "él",
+          "sent_id": "es-train-008-s444",
+          "split": "train",
+          "surface": "le",
+          "token_id": "13",
+          "upos": "PRON"
+        },
+        {
+          "deprel": "obl:arg",
+          "feats": {
+            "Case": "Dat",
+            "Number": "Plur",
+            "Person": "3",
+            "PronType": "Prs"
+          },
+          "hash": "00337062277b5a7249fc058f030b4308548a54d4e297953a5203b45cac316be7",
+          "lemma": "él",
+          "sent_id": "es-train-018-s238",
+          "split": "train",
+          "surface": "les",
+          "token_id": "2",
+          "upos": "PRON"
+        },
+        {
+          "deprel": "expl:pv",
+          "feats": {
+            "Case": "Acc,Dat",
+            "Number": "Plur",
+            "Person": "1",
+            "PrepCase": "Npr",
+            "PronType": "Prs",
+            "Reflex": "Yes"
+          },
+          "hash": "003a9b44d2fd51735fcaa7f2ba78c145544731e524e935f7edce74cc60f6417d",
+          "lemma": "yo",
+          "sent_id": "es-train-004-s384",
+          "split": "train",
+          "surface": "nos",
+          "token_id": "8",
+          "upos": "PRON"
+        },
+        {
+          "deprel": "obl:arg",
+          "feats": {
+            "Case": "Dat",
+            "Number": "Sing",
+            "Person": "2",
+            "PrepCase": "Npr",
+            "PronType": "Prs"
+          },
+          "hash": "0080d1c3aa65ef4fcb726a8aff42bce83abaa32ec6e613ebbc6cffb883588ad0",
+          "lemma": "tú",
+          "sent_id": "es-train-013-s401",
+          "split": "train",
+          "surface": "te",
+          "token_id": "4",
+          "upos": "PRON"
+        },
+        {
+          "deprel": "obj",
+          "feats": {
+            "Case": "Acc,Dat",
+            "Number": "Plur",
+            "Person": "1",
+            "PrepCase": "Npr",
+            "PronType": "Prs"
+          },
+          "hash": "0093b813e8b917f78654bb07e2e5cfafe6ee46cbbb2c6d967fc6a46e0c35b020",
+          "lemma": "yo",
+          "sent_id": "es-train-002-s402",
+          "split": "train",
+          "surface": "nos",
+          "token_id": "10",
+          "upos": "PRON"
+        },
+        {
+          "deprel": "obl:arg",
+          "feats": {
+            "Case": "Dat",
+            "Number": "Sing",
+            "Person": "2",
+            "PrepCase": "Npr",
+            "PronType": "Prs"
+          },
+          "hash": "051a4a68a41422f408c58614afef84809922e2eb92d03827c5e4ffdc4cedaf50",
+          "lemma": "tú",
+          "sent_id": "es-train-027-s470",
+          "split": "train",
+          "surface": "te",
+          "token_id": "5",
+          "upos": "PRON"
+        }
+      ],
+      "stratum": "PRON_OBJECT_REFLEXIVE"
+    },
+    "VERB_ATTACHED_CLITIC": {
+      "candidate_count": 737,
+      "distinct_sentence_texts": 677,
+      "label": "Orthographic verb forms with attached clitics",
+      "rejected_during_selection": {},
+      "required": 10,
+      "selected": 10,
+      "selected_candidates": [
+        {
+          "deprel": "MWT",
+          "feats": {},
+          "hash": "01193c3111c0a32683da0b93210dcec20e054b234421e87299a8a67dd3bbdc34",
+          "lemma": "evidenciar",
+          "sent_id": "es-dev-003-s69",
+          "split": "dev",
+          "surface": "evidenciarse",
+          "token_id": "16-17",
+          "upos": "VERB"
+        },
+        {
+          "deprel": "MWT",
+          "feats": {},
+          "hash": "01f1a25008d4ee1a0d19f8066680388950401178dc93581716d0b72d15f1260e",
+          "lemma": "ir",
+          "sent_id": "es-train-013-s415",
+          "split": "train",
+          "surface": "irse",
+          "token_id": "14-15",
+          "upos": "VERB"
+        },
+        {
+          "deprel": "MWT",
+          "feats": {},
+          "hash": "027c14f52adc41c555adc3e20026db67d48d7131362251e55ec788e10456674b",
+          "lemma": "casar",
+          "sent_id": "es-train-020-s11",
+          "split": "train",
+          "surface": "casarse",
+          "token_id": "21-22",
+          "upos": "VERB"
+        },
+        {
+          "deprel": "MWT",
+          "feats": {},
+          "hash": "02d6ad1ed4ec3d4e76521d990bbb659b91e5c290e867bde1dcf9da7c86b63e84",
+          "lemma": "desarrollar",
+          "sent_id": "es-train-014-s254",
+          "split": "train",
+          "surface": "desarrollarse",
+          "token_id": "4-5",
+          "upos": "VERB"
+        },
+        {
+          "deprel": "MWT",
+          "feats": {},
+          "hash": "047aa06f16fdf50cc9f9100bb213cc6754fcf53314353abd2744e688e3d896ac",
+          "lemma": "venir",
+          "sent_id": "es-train-001-s145",
+          "split": "train",
+          "surface": "venirle",
+          "token_id": "13-14",
+          "upos": "VERB"
+        },
+        {
+          "deprel": "MWT",
+          "feats": {},
+          "hash": "049e95618b474742e77da041905e846d67774878796212897d4019139d7337c7",
+          "lemma": "recuperar",
+          "sent_id": "es-train-024-s420",
+          "split": "train",
+          "surface": "recuperarse",
+          "token_id": "7-8",
+          "upos": "VERB"
+        },
+        {
+          "deprel": "MWT",
+          "feats": {},
+          "hash": "053ab621b22a4e4b0fdf62df896f1a667580747c6e716dd34129840d0f92b1c9",
+          "lemma": "mezclar",
+          "sent_id": "es-train-012-s14",
+          "split": "train",
+          "surface": "mezclarse",
+          "token_id": "20-21",
+          "upos": "VERB"
+        },
+        {
+          "deprel": "MWT",
+          "feats": {},
+          "hash": "054cbdd46ae367365695f2acb1c4f20ccdf1cb879a59858609447132b48b8e7e",
+          "lemma": "educar",
+          "sent_id": "es-dev-001-s20",
+          "split": "dev",
+          "surface": "educarse",
+          "token_id": "8-9",
+          "upos": "VERB"
+        },
+        {
+          "deprel": "MWT",
+          "feats": {},
+          "hash": "0568bfd2d20344b0e2e991841804bff1a9c5f33c0ae2a15f901b4d1283f9a71e",
+          "lemma": "solucionar",
+          "sent_id": "es-train-016-s414",
+          "split": "train",
+          "surface": "solucionarse",
+          "token_id": "7-8",
+          "upos": "VERB"
+        },
+        {
+          "deprel": "MWT",
+          "feats": {},
+          "hash": "0575988ea72597f5bccbabdbb122d3eacb264d89c1397dc62fef69e759f8c01f",
+          "lemma": "convertir",
+          "sent_id": "es-train-024-s326",
+          "split": "train",
+          "surface": "convertirse",
+          "token_id": "17-18",
+          "upos": "VERB"
+        }
+      ],
+      "stratum": "VERB_ATTACHED_CLITIC"
+    },
+    "VERB_FIN_IND": {
+      "candidate_count": 12402,
+      "distinct_sentence_texts": 8696,
+      "label": "Finite indicative verbs",
+      "rejected_during_selection": {
+        "lemma_cap": 1
+      },
+      "required": 10,
+      "selected": 10,
+      "selected_candidates": [
+        {
+          "deprel": "acl:relcl",
+          "feats": {
+            "Mood": "Ind",
+            "Number": "Sing",
+            "Person": "3",
+            "Tense": "Pres",
+            "VerbForm": "Fin"
+          },
+          "hash": "0005724820fb125ceed6d99caed696d3b4f6de45cfd7850b4c657b57b9ed7e55",
+          "lemma": "tener",
+          "sent_id": "es-train-025-s422",
+          "split": "train",
+          "surface": "tiene",
+          "token_id": "13",
+          "upos": "VERB"
+        },
+        {
+          "deprel": "root",
+          "feats": {
+            "Mood": "Ind",
+            "Number": "Sing",
+            "Person": "3",
+            "Tense": "Pres",
+            "VerbForm": "Fin"
+          },
+          "hash": "001763dca02020a91224f87daaed02bbb99543dd27dd512756ea346ce5cdd2de",
+          "lemma": "vivir",
+          "sent_id": "es-train-018-s154",
+          "split": "train",
+          "surface": "Vive",
+          "token_id": "1",
+          "upos": "VERB"
+        },
+        {
+          "deprel": "root",
+          "feats": {
+            "Mood": "Ind",
+            "Number": "Sing",
+            "Person": "3",
+            "Tense": "Imp",
+            "VerbForm": "Fin"
+          },
+          "hash": "0021c29d8a5f9df1fa203825edbca28a654ec50afa4cd6004b702d72a007dcc0",
+          "lemma": "tener",
+          "sent_id": "es-train-021-s405",
+          "split": "train",
+          "surface": "tenía",
+          "token_id": "16",
+          "upos": "VERB"
+        },
+        {
+          "deprel": "parataxis",
+          "feats": {
+            "Mood": "Ind",
+            "Number": "Sing",
+            "Person": "3",
+            "Tense": "Pres",
+            "VerbForm": "Fin"
+          },
+          "hash": "0024a5118e10f3296a49b0da68534cc5fd2f804aae5e9043505e038caef0913a",
+          "lemma": "preparar",
+          "sent_id": "es-train-009-s10",
+          "split": "train",
+          "surface": "prepara",
+          "token_id": "11",
+          "upos": "VERB"
+        },
+        {
+          "deprel": "root",
+          "feats": {
+            "Mood": "Ind",
+            "Number": "Sing",
+            "Person": "1",
+            "Tense": "Past",
+            "VerbForm": "Fin"
+          },
+          "hash": "00311d3b0c748e5620bbf03d4790aa8bc1deed564fdada0142c6e30f26b7b9f9",
+          "lemma": "ser",
+          "sent_id": "es-train-014-s464",
+          "split": "train",
+          "surface": "Fui",
+          "token_id": "1",
+          "upos": "VERB"
+        },
+        {
+          "deprel": "parataxis",
+          "feats": {
+            "Mood": "Ind",
+            "Number": "Sing",
+            "Person": "3",
+            "Tense": "Past",
+            "VerbForm": "Fin"
+          },
+          "hash": "00322ee877aa1fb14ec40b922ce8cfa56d021b3f38033d4e3eff2259033dbc0f",
+          "lemma": "apuntar",
+          "sent_id": "es-train-014-s276",
+          "split": "train",
+          "surface": "apuntó",
+          "token_id": "16",
+          "upos": "VERB"
+        },
+        {
+          "deprel": "root",
+          "feats": {
+            "Mood": "Ind",
+            "Number": "Sing",
+            "Person": "3",
+            "Tense": "Past",
+            "VerbForm": "Fin"
+          },
+          "hash": "0032657eddd5b4c89fe55065e088723729339f6671a2d4cca70a6b28ba8e2221",
+          "lemma": "volver",
+          "sent_id": "es-train-011-s162",
+          "split": "train",
+          "surface": "volvió",
+          "token_id": "3",
+          "upos": "VERB"
+        },
+        {
+          "deprel": "root",
+          "feats": {
+            "Mood": "Ind",
+            "Number": "Sing",
+            "Person": "3",
+            "Tense": "Past",
+            "VerbForm": "Fin"
+          },
+          "hash": "003467efea81764b7c828b1ebaafdc08af44e74f85e6c87b3f5fb398b607ec33",
+          "lemma": "crear",
+          "sent_id": "es-train-003-s344",
+          "split": "train",
+          "surface": "creó",
+          "token_id": "10",
+          "upos": "VERB"
+        },
+        {
+          "deprel": "root",
+          "feats": {
+            "Mood": "Ind",
+            "Number": "Sing",
+            "Person": "3",
+            "Tense": "Pres",
+            "VerbForm": "Fin"
+          },
+          "hash": "00350d45722f7172a61e0f8d73c1c18c041dd502131aa4adc168303d1a2357f3",
+          "lemma": "dar",
+          "sent_id": "es-train-011-s488",
+          "split": "train",
+          "surface": "da",
+          "token_id": "3",
+          "upos": "VERB"
+        },
+        {
+          "deprel": "root",
+          "feats": {
+            "Mood": "Ind",
+            "Number": "Sing",
+            "Person": "3",
+            "Tense": "Past",
+            "VerbForm": "Fin"
+          },
+          "hash": "004876418c71080d948524c2184728f98738e839c288852902051659fe06beb6",
+          "lemma": "declarar",
+          "sent_id": "es-dev-002-s494",
+          "split": "dev",
+          "surface": "declaró",
+          "token_id": "11",
+          "upos": "VERB"
+        }
+      ],
+      "stratum": "VERB_FIN_IND"
+    },
+    "VERB_FIN_OTHER": {
+      "candidate_count": 771,
+      "distinct_sentence_texts": 692,
+      "label": "Other finite verbs (Mood other than Ind)",
+      "rejected_during_selection": {
+        "lemma_cap": 2
+      },
+      "required": 10,
+      "selected": 10,
+      "selected_candidates": [
+        {
+          "deprel": "acl:relcl",
+          "feats": {
+            "Mood": "Sub",
+            "Number": "Plur",
+            "Person": "3",
+            "Tense": "Pres",
+            "VerbForm": "Fin"
+          },
+          "hash": "0116510dbab9b066130c6500c13d8d77a8d101137b88a7af4db57b067ad78b60",
+          "lemma": "gustar",
+          "sent_id": "es-train-006-s54",
+          "split": "train",
+          "surface": "gusten",
+          "token_id": "18",
+          "upos": "VERB"
+        },
+        {
+          "deprel": "advcl",
+          "feats": {
+            "Mood": "Sub",
+            "Number": "Plur",
+            "Person": "3",
+            "Tense": "Pres",
+            "VerbForm": "Fin"
+          },
+          "hash": "01270eed369b38c4d9370bd0a03e3e062e4928f99d027fa6317f102c7f4a3875",
+          "lemma": "instar",
+          "sent_id": "es-train-025-s17",
+          "split": "train",
+          "surface": "insten",
+          "token_id": "14",
+          "upos": "VERB"
+        },
+        {
+          "deprel": "ccomp",
+          "feats": {
+            "Mood": "Sub",
+            "Number": "Sing",
+            "Person": "3",
+            "Tense": "Imp",
+            "VerbForm": "Fin"
+          },
+          "hash": "01ba6305e718d0a27b04973d64664c3fad456bffea91a3ac68ffee1cae72a5f1",
+          "lemma": "enseñar",
+          "sent_id": "es-train-004-s132",
+          "split": "train",
+          "surface": "enseñara",
+          "token_id": "19",
+          "upos": "VERB"
+        },
+        {
+          "deprel": "root",
+          "feats": {
+            "Mood": "Sub",
+            "Number": "Plur",
+            "Person": "3",
+            "Tense": "Pres",
+            "VerbForm": "Fin"
+          },
+          "hash": "0204b3a363e7eed7bb8a1616a1dbfef43d0991f4f23e51d2437659d18ec612fa",
+          "lemma": "explicar",
+          "sent_id": "es-train-019-s32",
+          "split": "train",
+          "surface": "expliquen",
+          "token_id": "11",
+          "upos": "VERB"
+        },
+        {
+          "deprel": "acl:relcl",
+          "feats": {
+            "Mood": "Sub",
+            "Number": "Sing",
+            "Person": "3",
+            "Tense": "Imp",
+            "VerbForm": "Fin"
+          },
+          "hash": "0314d77ae43e17ed6ec4a4b60031d6250693f56ac751d0ffb68aa8a0cf1d48b1",
+          "lemma": "querer",
+          "sent_id": "es-train-004-s256",
+          "split": "train",
+          "surface": "quisiera",
+          "token_id": "21",
+          "upos": "VERB"
+        },
+        {
+          "deprel": "csubj",
+          "feats": {
+            "Mood": "Sub",
+            "Number": "Sing",
+            "Person": "3",
+            "Tense": "Pres",
+            "VerbForm": "Fin"
+          },
+          "hash": "0323b8c41151a4f0a74b5c9373c7eee08bcadd87b6869bcc18b47a36d9685810",
+          "lemma": "estar",
+          "sent_id": "es-train-008-s21",
+          "split": "train",
+          "surface": "esté",
+          "token_id": "14",
+          "upos": "VERB"
+        },
+        {
+          "deprel": "nmod",
+          "feats": {
+            "Foreign": "Yes",
+            "Mood": "Imp",
+            "VerbForm": "Fin"
+          },
+          "hash": "03ab5f5618081592d090a84ecffbd2eda7bc4e8b05f8fc114375d6b1da4465f6",
+          "lemma": "let",
+          "sent_id": "es-dev-004-s55",
+          "split": "test",
+          "surface": "Let",
+          "token_id": "9",
+          "upos": "VERB"
+        },
+        {
+          "deprel": "ccomp",
+          "feats": {
+            "Mood": "Sub",
+            "Number": "Sing",
+            "Person": "3",
+            "Tense": "Pres",
+            "VerbForm": "Fin"
+          },
+          "hash": "03b7cff05d62458dda0e477c81b4b4a355827cc76eadc850a7ec9975bf7cb780",
+          "lemma": "consumir",
+          "sent_id": "es-train-001-s149",
+          "split": "train",
+          "surface": "consume",
+          "token_id": "27",
+          "upos": "VERB"
+        },
+        {
+          "deprel": "ccomp",
+          "feats": {
+            "Mood": "Cnd",
+            "Number": "Sing",
+            "Person": "3",
+            "VerbForm": "Fin"
+          },
+          "hash": "0459ced0cfb5d068766d9ae5cfdebdee248816893a061fd8bcc61841ce8c24cb",
+          "lemma": "servir",
+          "sent_id": "es-train-004-s194",
+          "split": "train",
+          "surface": "serviría",
+          "token_id": "17",
+          "upos": "VERB"
+        },
+        {
+          "deprel": "conj",
+          "feats": {
+            "Mood": "Cnd",
+            "Number": "Sing",
+            "Person": "3",
+            "VerbForm": "Fin"
+          },
+          "hash": "045f1b6a274a18e646c5c9ce1cfe3c94fc78c28891608ce1897327d2aeb98e4f",
+          "lemma": "estirar",
+          "sent_id": "es-train-025-s14",
+          "split": "train",
+          "surface": "estiraría",
+          "token_id": "31",
+          "upos": "VERB"
+        }
+      ],
+      "stratum": "VERB_FIN_OTHER"
+    },
+    "VERB_NONFIN_NO_CLITIC": {
+      "candidate_count": 8223,
+      "distinct_sentence_texts": 5775,
+      "label": "Non-finite verbs without attached clitics",
+      "rejected_during_selection": {
+        "sentence_reuse": 1
+      },
+      "required": 10,
+      "selected": 10,
+      "selected_candidates": [
+        {
+          "deprel": "root",
+          "feats": {
+            "Gender": "Masc",
+            "Number": "Sing",
+            "Tense": "Past",
+            "VerbForm": "Part"
+          },
+          "hash": "000349e861fda69503d4e2c08a2c49c9cbd61b579d9711ce40abd00f5fc30ed1",
+          "lemma": "montar",
+          "sent_id": "es-train-022-s197",
+          "split": "train",
+          "surface": "montado",
+          "token_id": "4",
+          "upos": "VERB"
+        },
+        {
+          "deprel": "acl",
+          "feats": {
+            "Gender": "Fem",
+            "Number": "Sing",
+            "VerbForm": "Part"
+          },
+          "hash": "00167fae5e72a4773c1600c3a3d90319befb6899ea8588b78f50566593d70155",
+          "lemma": "realizar",
+          "sent_id": "es-train-008-s414",
+          "split": "train",
+          "surface": "realizada",
+          "token_id": "6",
+          "upos": "VERB"
+        },
+        {
+          "deprel": "root",
+          "feats": {
+            "Gender": "Masc",
+            "Number": "Sing",
+            "Tense": "Past",
+            "VerbForm": "Part"
+          },
+          "hash": "001a917a02b2325c15523f63eb66fc4cde5bbcca660f9f9ff044846cd77a4a4e",
+          "lemma": "acompañar",
+          "sent_id": "es-train-017-s139",
+          "split": "train",
+          "surface": "acompañado",
+          "token_id": "5",
+          "upos": "VERB"
+        },
+        {
+          "deprel": "advcl",
+          "feats": {
+            "VerbForm": "Inf"
+          },
+          "hash": "001b7f0d48fd22c4d1b5d7ad9b88562e4336ed370f9098317cb8ad4f8cf9f915",
+          "lemma": "tomar",
+          "sent_id": "es-train-008-s286",
+          "split": "train",
+          "surface": "tomar",
+          "token_id": "5",
+          "upos": "VERB"
+        },
+        {
+          "deprel": "root",
+          "feats": {
+            "VerbForm": "Ger"
+          },
+          "hash": "002428e73f9b36251439398288c394228f3ba2a0a9fd53888262196701dd91a8",
+          "lemma": "buscar",
+          "sent_id": "es-train-022-s75",
+          "split": "train",
+          "surface": "buscando",
+          "token_id": "3",
+          "upos": "VERB"
+        },
+        {
+          "deprel": "csubj",
+          "feats": {
+            "VerbForm": "Inf"
+          },
+          "hash": "0025eec461c284827503a8efc36d28b6f93f706ef394678b766405ab4d723d4e",
+          "lemma": "mantener",
+          "sent_id": "es-train-020-s480",
+          "split": "train",
+          "surface": "mantener",
+          "token_id": "5",
+          "upos": "VERB"
+        },
+        {
+          "deprel": "root",
+          "feats": {
+            "Gender": "Fem",
+            "Number": "Sing",
+            "Tense": "Past",
+            "VerbForm": "Part"
+          },
+          "hash": "00424fb84067e89e4813e21924e5be3109317e8744736fbdf563d0d6cbba8f6d",
+          "lemma": "enviar",
+          "sent_id": "es-train-029-s82",
+          "split": "train",
+          "surface": "enviada",
+          "token_id": "9",
+          "upos": "VERB"
+        },
+        {
+          "deprel": "ccomp",
+          "feats": {
+            "VerbForm": "Ger"
+          },
+          "hash": "0046ac4ff4a341670c68d7d9c1c226be7beb5eb2428bd609775b8e4d44055503",
+          "lemma": "trabajar",
+          "sent_id": "es-train-002-s313",
+          "split": "train",
+          "surface": "trabajando",
+          "token_id": "13",
+          "upos": "VERB"
+        },
+        {
+          "deprel": "advcl",
+          "feats": {
+            "VerbForm": "Inf"
+          },
+          "hash": "0051649d24140b9c3da439db9bcf7e16c4844818a105fa09ca4850b197bf2af7",
+          "lemma": "inhibir",
+          "sent_id": "es-train-013-s473",
+          "split": "train",
+          "surface": "inhibir",
+          "token_id": "13",
+          "upos": "VERB"
+        },
+        {
+          "deprel": "parataxis",
+          "feats": {
+            "Gender": "Masc",
+            "Number": "Sing",
+            "VerbForm": "Part"
+          },
+          "hash": "0052c11fc6618c53512af130a928180defa9788f668e5c36aee283dcc40c0db0",
+          "lemma": "encantar",
+          "sent_id": "es-train-013-s434",
+          "split": "train",
+          "surface": "encantado",
+          "token_id": "18",
+          "upos": "VERB"
+        }
+      ],
+      "stratum": "VERB_NONFIN_NO_CLITIC"
+    }
+  },
+  "source_counts": {
+    "by_split": {
+      "dev": 1400,
+      "test": 427,
+      "train": 14186
+    },
+    "files": [
+      {
+        "bytes": 23947367,
+        "path": "es_gsd-ud-train.conllu",
+        "sentences": 14186,
+        "sha256": "9e527de0e45dca4a8ef00105a3ebd102da941964b35f01916a6baa6288130f7b",
+        "split": "train"
+      },
+      {
+        "bytes": 2318393,
+        "path": "es_gsd-ud-dev.conllu",
+        "sentences": 1400,
+        "sha256": "704fb19afc0a34cff476e1a70351b7026c4364f862e8e8388b02873852567c22",
+        "split": "dev"
+      },
+      {
+        "bytes": 756973,
+        "path": "es_gsd-ud-test.conllu",
+        "sentences": 427,
+        "sha256": "ecce253f44bffaa9803ae7ec0c10911c13e4f1fc3cb439dbd1db2cebe0a12741",
+        "split": "test"
+      }
+    ],
+    "total": 16013
+  },
+  "source_release": "UD 2.18",
+  "source_revision": "6364fa8cf5420ff7156e6b383d25936d759c68a3",
+  "status": "BLOCKED",
+  "task": "LEXICAL-GENERALIZATION-01-A",
+  "totals": {
+    "given_span_projected": 20,
+    "missing_records": 4,
+    "missing_sentences": 4,
+    "projected_total_records": 116,
+    "projected_unique_sentences": 96,
+    "required_total_records": 120,
+    "required_unique_sentences": 100,
+    "selected_mwe_pairs": 20,
+    "selected_mwe_records": 40,
+    "selected_single_word_records": 76,
+    "tap_only_projected": 96
+  }
+}

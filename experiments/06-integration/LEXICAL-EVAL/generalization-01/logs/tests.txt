@@ -1,0 +1,14 @@
+test_candidate_hash_is_stable_and_rankable (test_generalization_core.HashingTests) ... ok
+test_lemma_cap_math (test_generalization_core.HashingTests) ... ok
+test_normalization (test_generalization_core.HashingTests) ... ok
+test_combining_marks_and_supplementary_code_point (test_generalization_core.ParsingTests) ... ok
+test_fixed_expression (test_generalization_core.ParsingTests) ... ok
+test_mwt_space_after_and_utf16 (test_generalization_core.ParsingTests) ... ok
+test_space_after_no_is_enforced (test_generalization_core.ParsingTests) ... ok
+test_split_surrogate_pair_is_rejected (test_generalization_core.ParsingTests) ... ok
+test_token_starting_with_combining_mark_is_rejected (test_generalization_core.ParsingTests) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.004s
+
+OK
