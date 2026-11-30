@@ -7,12 +7,15 @@ No neural model, tokenizer, ONNX runtime or inventory is loaded here.
 from __future__ import annotations
 
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
 import adapters
+from candidate_contracts import CandidateResult as ContractCandidateResult
 from candidate_runner import (
     REQUIRED_ASSETS,
     AssetError,
@@ -31,6 +34,7 @@ from candidate_runner import (
     sha256_text,
     validate_output_location,
     validate_tap,
+    validate_selection,
     validate_target_span,
     verify_freeze,
 )
@@ -126,6 +130,147 @@ def fake_result(item: InputRow, selected: SpanSelection, translation: Translatio
         None,
         {"mt_sha256": translation.sha256, "selected": selected.selected_span},
     )
+
+
+class CliIdentityTests(unittest.TestCase):
+    def test_shared_result_class_and_subprocess_cli(self) -> None:
+        from candidate_runner import Backends as RunnerBackends
+
+        self.assertIs(ContractCandidateResult, CandidateResult)
+        self.assertIs(Backends, RunnerBackends)
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory).resolve()
+            spec_path, identities_path, _, _ = make_spec(base)
+            input_path = base / "input.jsonl"
+            write_jsonl(input_path, [{"case_id": "CLI-1", "sentence": "El gato duerme.", "tap": {"surface": "gato", "start_utf16": 3, "end_utf16": 7}}])
+            out = base / "out"
+            script = """
+import sys
+sys.path.insert(0, "__BASE__")
+from pathlib import Path
+from candidate_cli import main
+from candidate_contracts import Backends, CandidateResult, SpanSelection, Translation
+from candidate_runner import sha256_text
+
+def factory(spec, out_dir, identities):
+    def mt(cases):
+        return {row.case_id: Translation("The cat sleeps.", sha256_text("The cat sleeps."), {"mt_sha256": sha256_text("The cat sleeps.")}) for row, _ in cases}
+    def result(row, selected, translation):
+        return CandidateResult("OK", {"surface": "cat", "start": 4, "end": 7}, "cat", None, {"mt_sha256": translation.sha256})
+    return Backends(
+        select_span=lambda row: SpanSelection("TAP_ONLY", row.tap, True, "NO_CANDIDATE", 0),
+        translate_batch=mt,
+        native_extract=result,
+        argmax_extract=result,
+    )
+
+raise SystemExit(main(["run", "--input", "__INPUT__", "--freeze-spec", "__SPEC__", "--out", "__OUT__"], backend_factory=factory, identities_path=Path("__IDENTITIES__")))
+""".replace("__BASE__", str(base)).replace("__INPUT__", str(input_path)).replace("__SPEC__", str(spec_path)).replace("__OUT__", str(out)).replace("__IDENTITIES__", str(identities_path))
+            completed = subprocess.run([sys.executable, "-c", script], cwd=str(BASE), capture_output=True, text=True)
+            self.assertEqual(completed.returncode, 0, completed.stderr)
+            self.assertIn("RUN_COMPLETE", completed.stdout)
+            records = [json.loads(line) for line in (out / "predictions.jsonl").read_text(encoding="utf-8").splitlines()]
+            self.assertEqual(records[0]["candidates"]["A"]["status"], "OK")
+            self.assertEqual(records[0]["candidates"]["B"]["status"], "OK")
+            self.assertIsNone(records[0]["candidates"]["A"]["error"])
+
+
+class ULongestContractTests(unittest.TestCase):
+    def test_accepted_select_longest_states(self) -> None:
+        import sys
+
+        mwe_dir = BASE.parent / "mwe-source-unit-01"
+        if str(mwe_dir) not in sys.path:
+            sys.path.insert(0, str(mwe_dir))
+        try:
+            import mwe_core
+        except ImportError:
+            self.skipTest("mwe_core test dependency unavailable")
+
+        tap = {"surface": "gato", "start_utf16": 3, "end_utf16": 7}
+        def candidate(start, end, count):
+            sentence = "El gato duerme."
+            return {
+                "surface": sentence[start:end],
+                "start_utf16": start,
+                "end_utf16": end,
+                "lexical_token_count": count,
+            }
+
+        cases = [
+            ([], "TAP_ONLY"),
+            ([candidate(0, 7, 2)], "EXPRESSION_SELECTED"),
+            ([candidate(0, 7, 2), candidate(3, 7, 1)], "EXPRESSION_SELECTED"),
+            ([candidate(0, 7, 2), candidate(3, 11, 2)], "AMBIGUOUS"),
+        ]
+        for candidates, expected in cases:
+            selected = mwe_core.select_longest(candidates, tap)
+            self.assertEqual(selected["status"], expected)
+            status = mwe_core.candidate_status(candidates)
+            selection = SpanSelection(selected["status"], selected["selected_span"], selected["selected_is_tap"], status, len(candidates))
+            validate_selection(row("UL"), selection)
+        # Directly assert the accepted unique-longest / MULTIPLE state.
+        selected = mwe_core.select_longest([candidate(0, 7, 2), candidate(3, 7, 1)], tap)
+        self.assertEqual(selected["status"], "EXPRESSION_SELECTED")
+        self.assertEqual(mwe_core.candidate_status([candidate(0, 7, 2), candidate(3, 7, 1)]), "MULTIPLE")
+        validate_selection(row("UL"), SpanSelection("EXPRESSION_SELECTED", selected["selected_span"], False, "MULTIPLE", 2))
+
+
+class OnnxGuardTests(unittest.TestCase):
+    def test_session_spy_blocks_invalid_inputs_before_run(self) -> None:
+        try:
+            import numpy as np
+            import torch
+        except ImportError:
+            self.skipTest("torch/numpy test dependency unavailable")
+        from adapters import VerifiedOnnxEmbeddingLoader
+
+        class FakeTokenizer:
+            cls_token_id = 101
+            sep_token_id = 102
+            def __init__(self, corrupt_ids=False, corrupt_mask=False):
+                self.ids = {"a": 1, "b": 2, "c": 3, "d": 4, "e": 5}
+                self.corrupt_ids = corrupt_ids
+                self.corrupt_mask = corrupt_mask
+            def tokenize(self, word):
+                return [word]
+            def convert_tokens_to_ids(self, piece):
+                return self.ids[piece]
+            def __call__(self, sent_batch, is_split_into_words, padding, truncation, return_tensors):
+                self.asserted = (is_split_into_words, truncation)
+                source = [self.ids[word] for word in sent_batch[0]]
+                target = [self.ids[word] for word in sent_batch[1]]
+                ids = [[101, *source, 102], [101, *target, 102, 0]]
+                masks = [[1] * (len(source) + 2), [1] * (len(target) + 2) + [0]]
+                if self.corrupt_ids:
+                    ids[0][1] = 99
+                if self.corrupt_mask:
+                    masks[1][0] = 0
+                return {
+                    "input_ids": torch.tensor(ids),
+                    "attention_mask": torch.tensor(masks),
+                    "token_type_ids": torch.zeros(2, 5, dtype=torch.long),
+                }
+
+        class FakeSession:
+            def __init__(self):
+                self.calls = 0
+            def run(self, output_names, feed):
+                self.calls += 1
+                return [np.zeros((2, 5, 4), dtype=np.float32)]
+
+        for corrupt_ids, corrupt_mask in ((True, False), (False, True)):
+            session = FakeSession()
+            loader = VerifiedOnnxEmbeddingLoader(session, FakeTokenizer(corrupt_ids, corrupt_mask))
+            with self.assertRaises(Exception):
+                loader.get_embed_list([["a", "b", "c"], ["d", "e"]])
+            self.assertEqual(session.calls, 0)
+        session = FakeSession()
+        loader = VerifiedOnnxEmbeddingLoader(session, FakeTokenizer())
+        vectors = loader.get_embed_list([["a", "b", "c"], ["d", "e"]])
+        self.assertEqual(session.calls, 1)
+        self.assertEqual(tuple(vectors.shape), (2, 3, 4))
+        self.assertIsNotNone(loader.last_model_input)
 
 
 class InputTests(unittest.TestCase):
@@ -232,6 +377,12 @@ class AssetTests(unittest.TestCase):
             (Path(directory) / spec["assets"]["u_inventory"]["path"]).write_bytes(b"changed")
             with self.assertRaises(AssetError):
                 verify_freeze(load_freeze_spec(spec_path), identities)
+
+    def test_public_identity_has_no_local_spec_hash(self) -> None:
+        import json
+
+        manifest = json.loads((BASE / "manifests/freeze-identities.json").read_text(encoding="utf-8"))
+        self.assertNotIn("freeze_spec_sha256", manifest)
 
     def test_simultaneous_asset_and_local_spec_substitution_fails(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -479,6 +630,21 @@ class DependencyTests(unittest.TestCase):
             with self.assertRaises(Exception):
                 adapters.verify_tokenizer_bundle(tokenizer, config, vocab)
 
+    def test_actual_model_config_identity(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            config = base / "config.json"
+            config.write_text("{}", encoding="utf-8")
+            trusted = {"simalign_config": {"sha256": __import__("hashlib").sha256(config.read_bytes()).hexdigest()}}
+            self.assertEqual(adapters.verify_model_config(config, base, trusted), config.resolve())
+            other = base / "other"
+            other.mkdir()
+            (other / "config.json").write_text("{}", encoding="utf-8")
+            with self.assertRaises(Exception):
+                adapters.verify_model_config(other / "config.json", base, trusted)
+            with self.assertRaises(Exception):
+                adapters.verify_model_config(config, base, {"simalign_config": {"sha256": "0" * 64}})
+
     def test_config_render_rejects_unauthorized_changes(self) -> None:
         source = "models:\n  - old/model\nvocabs:\n  - old/vocab\n  - old/vocab\nshortlist:\n  - old/short\n  - false\nbeam-size: 1\n"
         rendered = source.replace("old/model", "/assets/model").replace("old/vocab", "/assets/vocab").replace("old/short", "/assets/short")
@@ -488,6 +654,22 @@ class DependencyTests(unittest.TestCase):
 
 
 class OutputGuardTests(unittest.TestCase):
+    def test_preflight_rejects_existing_output_before_write(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory).resolve()
+            spec_path, identities_path, spec, _ = make_spec(base)
+            asset = base / spec["assets"]["simalign_onnx"]["path"]
+            before = asset.read_bytes()
+            output = base / "existing-output"
+            output.mkdir()
+            (output / "asset-link").symlink_to(asset)
+            input_path = base / "input.jsonl"
+            write_jsonl(input_path, [{"case_id": "P", "sentence": "El gato duerme.", "tap": {"surface": "gato", "start_utf16": 3, "end_utf16": 7}}])
+            with self.assertRaises(Exception):
+                preflight(input_path, spec_path, output, identities_path)
+            self.assertEqual(asset.read_bytes(), before)
+            self.assertFalse((output / "freeze-manifest.json").exists())
+
     def test_output_must_not_overlap_input_or_assets(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             base = Path(directory)
@@ -504,7 +686,22 @@ class OutputGuardTests(unittest.TestCase):
                 validate_output_location(asset.parent, input_path, [asset])
             with self.assertRaises(Exception):
                 validate_output_location(asset, input_path, [asset])
+            freeze_spec = base / "freeze-spec.json"
+            freeze_spec.write_text("{}", encoding="utf-8")
+            identities = base / "identities.json"
+            identities.write_text("{}", encoding="utf-8")
+            with self.assertRaises(Exception):
+                validate_output_location(freeze_spec, input_path, [asset], [freeze_spec, identities])
+            with self.assertRaises(Exception):
+                validate_output_location(identities, input_path, [asset], [freeze_spec, identities])
             validate_output_location(base / "out", input_path, [asset])
+            existing = base / "existing"
+            existing.mkdir()
+            (existing / "link").symlink_to(asset)
+            before = asset.read_bytes()
+            with self.assertRaises(Exception):
+                validate_output_location(existing, input_path, [asset])
+            self.assertEqual(asset.read_bytes(), before)
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 # LEXICAL-CANDIDATE-FREEZE-01 — Phase 0 report
 
-**Status:** COMPLETE — READY FOR INDEPENDENT R1 REVIEW
+**Status:** COMPLETE — READY FOR INDEPENDENT R2 REVIEW
 **Date:** 2026-11-30
 **Branch:** `research/lexical-candidate-freeze-01`
 **Worktree:** `lexical-candidate-freeze-01`
@@ -77,7 +77,7 @@ preserve `code` and `message`; ABSTAIN records preserve a non-empty reason.
 
 The local freeze spec contains explicit paths. The public hash-only manifest is
 `manifests/freeze-identities.json` (SHA-256
-`0e84dc78c90698f31e110b34d90214ea0dc3f6e82fa50b802f16640065493b42`).
+`c4a63a4c2dd5f3af26c92909a19da8bfc7f02b15aa1e3688eb8ac3aec82d96c8`).
 Preflight verified 13 assets and a bundle of **567,113,573 bytes**.
 
 | Role | Bytes | SHA-256 |
@@ -100,9 +100,11 @@ Public code identities in the freeze manifest:
 
 | File | SHA-256 |
 |---|---|
-| `candidate_runner.py` | `a1b726577a3d3456b67728fd10d6545d0fbdd05862c5016c336157fc5b9fd05e` |
-| `adapters.py` | `acc7a0099b2a40d56f6bcd2c53da162ec18688eb69a576f19eebaf6764bfd538` |
-| `model_guards.py` | `ce88e55f344da9e3c65858e4953baed2bedc43d47e48b6c11d0c052c06d1476d` |
+| `candidate_contracts.py` | `0efc26217995dd3c9f3d7d17cf2030a4171f00d1ed8997786ea81f5538e7f46e` |
+| `candidate_cli.py` | `0bd4ace971bbf0c1f8435df5f0849077f650fa532cae8d64d579444da90ff46d` |
+| `candidate_runner.py` | `91811a5434284b82a0497fd42e9ae4ea6aeedd74d0df0023fd2f0cc713bcbcda` |
+| `adapters.py` | `10d864a3aedd2fd0a45b04b10eeecb6f5fcb905e81bc7abcede75b0c8336ee5b` |
+| `model_guards.py` | `18e5af03799cdceb78faca21db1138ce49abdef26ef841d17181472b8a61d0d7` |
 | `compact_aligner.py` | `5d4661784e39f62d0b72db16b44b07d1663e7d55e36f8d1c96f1eb430ca5b972` |
 | `compact_common.py` | `0a3e4c3b7ce73f5fd8d2d1b779dc7bb0763d97a7a541b3f11a8d190e8d9df229` |
 | `run_bergamot.py` | `15042fb756cb5d49c17be0862c3b15c03786d9f2b2c25d28d3d3441e9a330ec1` |
@@ -118,10 +120,10 @@ The dependency locks are part of the verified bundle.
 Tests (no neural imports, no model calls):
 
 ```bash
-python3.11 -m unittest test_candidate_runner.py -v
+"$ANALYSIS_PYTHON" -m unittest test_candidate_runner.py -v
 ```
 
-Result: **25/25 PASS**. Coverage:
+Result: **31/31 PASS** in the accepted analysis environment (`aligner-compact-01/.venv-onnx`). Coverage:
 
 - arbitrary counts and arbitrary case IDs;
 - UTF-16 offsets, combining marks and surrogate boundaries;
@@ -136,10 +138,10 @@ Result: **25/25 PASS**. Coverage:
 Preflight command and result:
 
 ```bash
-python3 candidate_runner.py preflight \
+python3 candidate_cli.py preflight \
   --input local-artifacts/synthetic-input.jsonl \
   --freeze-spec local-artifacts/freeze-spec.json \
-  --out local-artifacts/preflight-311
+  --out local-artifacts/preflight-r2-final2
 ```
 
 Exit code 0; 4 synthetic cases; input SHA-256
@@ -147,7 +149,7 @@ Exit code 0; 4 synthetic cases; input SHA-256
 freeze bundle 567,113,573 bytes; local freeze spec SHA-256
 `8e2f55ede876fd74b1d2580dd5ce5ff13501ffebe27e6ef3a17d4d20014d2266`;
 local freeze manifest SHA-256
-`5317d41a007147cd01676736d3c52c27d1aef01faf4ed2b6ec6dbf176b95a393`.
+`de9f29b1fd0ec50dcc307ca80ecfe8695ba813982ba44a1225bb70df1cd64e9f`.
 
 No `run` command was executed. No Bergamot, SimAlign, ONNX, mBERT, U-inventory
 selection or model loading occurred.
@@ -156,15 +158,15 @@ selection or model loading occurred.
 
 ```bash
 cd experiments/06-integration/LEXICAL-EVAL/lexical-candidate-freeze-01
-python3.11 -m unittest test_candidate_runner.py -v
-python3 candidate_runner.py preflight --input /external/input.jsonl \
+"$ANALYSIS_PYTHON" -m unittest test_candidate_runner.py -v
+python3 candidate_cli.py preflight --input /external/input.jsonl \
   --freeze-spec /external/freeze-spec.json --out /external/preflight
 ```
 
 Phase 1 only (not executed here):
 
 ```bash
-python3 candidate_runner.py run --input /external/input.jsonl \
+python3 candidate_cli.py run --input /external/input.jsonl \
   --freeze-spec /external/freeze-spec.json --out /external/run
 ```
 
@@ -193,7 +195,34 @@ No MWE selection, inventory data, model weights/config or alignment/extraction
 algorithm was changed. All original tests still pass, and the new negative
 tests reproduce each corrected failure.
 
-## 8. Known limitations
+## 8. R2 corrections
+
+- **R2-01:** shared result/exception types now live in `candidate_contracts.py`;
+  the documented `candidate_cli.py` imports the library module and passes a
+  subprocess synthetic-adapter smoke test producing valid CandidateResult
+  records, not `INVALID_CANDIDATE_RESULT`.
+- **R2-02:** `validate_selection` accepts `EXPRESSION_SELECTED` with either
+  `UNIQUE` or `MULTIPLE` candidate status, because `select_longest` can select
+  one unique longest span while multiple shorter spans exist. Tests call the
+  accepted `mwe_core.select_longest` directly for all four states.
+- **R2-03:** restored `compact_aligner.load_tokenizer` and its casing guard;
+  verified the actual model config path/hash and origins of all frozen imports,
+  including `simalign.utils`.
+- **R2-04:** a verified ONNX embedding loader validates token IDs, attention
+  masks, token types, BPE correspondence and no-truncation before
+  `session.run`; the synthetic session spy proves the session is not called on
+  a contract violation.
+- **R2-05:** output must be a new directory and cannot overlap input, freeze
+  spec, identities or assets. Existing output with a symlink to an asset is
+  rejected before writing; asset bytes remain unchanged.
+- **R2-06:** public identities no longer contain `freeze_spec_sha256`; the
+  local freeze manifest still records the actual local spec hash.
+
+All original tests remain, 31/31 pass in the target analysis environment, and
+the new negative tests reproduce the reported R2 defects. No inference or
+model loading was performed.
+
+## 9. Known limitations
 
 - Phase 0 did not execute the neural path; Candidate A/B adapters are wired but
   end-to-end parity is deferred to the coordinator's Phase 1 GO.
@@ -210,7 +239,7 @@ tests reproduce each corrected failure.
   included. Those are technical-lead/reviewer decisions.
 - The synthetic fixture and preflight outputs are local-only and not committed.
 
-## 9. Publication scan
+## 10. Publication scan
 
 Public: orchestration code, synthetic tests, README/REPORT, hash-only freeze
 identities and placeholder freeze spec. Local-only: real asset paths, U

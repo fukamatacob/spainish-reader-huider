@@ -15,19 +15,16 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from candidate_runner import (
+from candidate_contracts import (
     Backends,
     CandidateError,
     CandidateResult,
     InputRow,
     SpanSelection,
     Translation,
-    canonical_json,
-    sha256_bytes,
-    sha256_text,
-    utf16_slice,
 )
-from model_guards import MAX_LENGTH, validate_bpe_lengths, validate_model_input_arrays
+from candidate_runner import canonical_json, sha256_bytes, sha256_text, utf16_slice
+from model_guards import MAX_LENGTH, validate_bpe_lengths, validate_model_input_arrays, validate_token_id_rows
 
 EVAL_DIR = Path(__file__).resolve().parent.parent
 BASE_DIR = Path(__file__).resolve().parent
@@ -40,6 +37,8 @@ SIMALIGN_SRC = SIMALIGN_WT / ".simalign-src/simalign"
 SIMALIGN_UPSTREAM_ROOT = SIMALIGN_SRC.parent
 
 CODE_PATHS = {
+    "candidate_contracts.py": BASE_DIR / "candidate_contracts.py",
+    "candidate_cli.py": BASE_DIR / "candidate_cli.py",
     "candidate_runner.py": BASE_DIR / "candidate_runner.py",
     "adapters.py": BASE_DIR / "adapters.py",
     "model_guards.py": BASE_DIR / "model_guards.py",
@@ -151,6 +150,17 @@ def verify_tokenizer_bundle(
         if child.name in SENSITIVE_TOKENIZER_EXTRAS:
             raise CandidateError(f"unverified tokenizer-affecting file: {child}")
     return parent
+
+
+def verify_model_config(config_file: Path, tokenizer_dir: Path, trusted_assets: dict[str, dict[str, Any]]) -> Path:
+    config_path = config_file.resolve()
+    if config_path.name != "config.json" or config_path.parent != tokenizer_dir.resolve():
+        raise CandidateError("actual model config.json must be in the verified tokenizer directory")
+    if not config_path.is_file():
+        raise CandidateError(f"actual model config.json is missing: {config_path}")
+    if sha256_bytes(config_path.read_bytes()) != trusted_assets["simalign_config"]["sha256"]:
+        raise CandidateError("actual model config.json hash mismatch")
+    return config_path
 
 
 def verify_config_render(source: str, rendered: str, model: Path, vocab: Path, shortlist: Path) -> None:
@@ -371,6 +381,65 @@ class NativeExtractor:
         )
 
 
+class VerifiedOnnxEmbeddingLoader:
+    """ONNX loader that validates actual inputs before session.run."""
+
+    def __init__(self, session: Any, tokenizer: Any):
+        self.session = session
+        self.tokenizer = tokenizer
+        self.last_inputs = None
+        self.last_outputs = None
+        self.last_model_input = None
+
+    def get_embed_list(self, sent_batch: list[str]):
+        import numpy as np
+        import torch
+
+        if isinstance(sent_batch[0], str):
+            source_words = sent_batch[0].split()
+            target_words = sent_batch[1].split()
+            split_words = False
+        else:
+            source_words = list(sent_batch[0])
+            target_words = list(sent_batch[1])
+            split_words = True
+        source_bpe = [piece for word in source_words for piece in self.tokenizer.tokenize(word)]
+        target_bpe = [piece for word in target_words for piece in self.tokenizer.tokenize(word)]
+        validate_bpe_lengths(source_bpe, target_bpe)
+        inputs = self.tokenizer(
+            sent_batch,
+            is_split_into_words=split_words,
+            padding=True,
+            truncation=False,
+            return_tensors="pt",
+        )
+        ids = inputs["input_ids"].tolist()
+        masks = inputs["attention_mask"].tolist()
+        types = inputs["token_type_ids"].tolist()
+        model_input = validate_model_input_arrays(
+            ids, masks, types, len(source_bpe), len(target_bpe), MAX_LENGTH
+        )
+        cls_id = self.tokenizer.cls_token_id
+        sep_id = self.tokenizer.sep_token_id
+        expected_rows = []
+        for bpe in (source_bpe, target_bpe):
+            expected_rows.append([cls_id, *[self.tokenizer.convert_tokens_to_ids(piece) for piece in bpe], sep_id])
+        validate_token_id_rows(ids, expected_rows)
+        self.last_inputs = {key: value.detach().cpu().clone() for key, value in inputs.items()}
+        self.last_model_input = model_input
+        feed = {
+            "input_ids": inputs["input_ids"].numpy(),
+            "attention_mask": inputs["attention_mask"].numpy(),
+            "token_type_ids": inputs["token_type_ids"].numpy(),
+        }
+        outputs = self.session.run(None, feed)
+        if len(outputs) != 1:
+            raise CandidateError(f"ONNX model returned {len(outputs)} outputs; expected 1")
+        tensor = torch.from_numpy(np.asarray(outputs[0]))
+        self.last_outputs = tensor.detach().cpu()
+        return tensor[:, 1:-1, :]
+
+
 class SimalignInt8Argmax:
     def __init__(
         self,
@@ -378,38 +447,43 @@ class SimalignInt8Argmax:
         tokenizer_file: Path,
         tokenizer_config: Path,
         vocab: Path,
+        model_config: Path,
         expected_tokenizer_hashes: dict[str, str],
-        trusted_code: dict[str, str],
+        trusted_assets: dict[str, dict[str, Any]],
     ):
-        verify_tokenizer_bundle(tokenizer_file, tokenizer_config, vocab, expected_tokenizer_hashes)
+        tokenizer_dir = verify_tokenizer_bundle(tokenizer_file, tokenizer_config, vocab, expected_tokenizer_hashes)
+        config_path = verify_model_config(model_config, tokenizer_dir, trusted_assets)
         _prepend(SIMALIGN_UPSTREAM_ROOT)
         _prepend(ALIGNER_DIR)
         import compact_aligner
         import simalign_core
         import simalign.simalign as upstream
+        import simalign.utils as upstream_utils
 
         assert_module_origin(compact_aligner, CODE_PATHS["compact_aligner.py"])
         assert_module_origin(simalign_core, CODE_PATHS["simalign_core.py"])
         assert_module_origin(upstream, CODE_PATHS["simalign.py"])
+        assert_module_origin(upstream_utils, CODE_PATHS["utils.py"])
         import simalign
 
         assert_module_origin(simalign, CODE_PATHS["__init__.py"])
         if "compact_common" in sys.modules:
             assert_module_origin(sys.modules["compact_common"], CODE_PATHS["compact_common.py"])
 
-        from transformers import AutoTokenizer
-
         self._compact = compact_aligner
         self._tokenize = simalign_core.tokenize
         self._is_lexical = simalign_core.is_lexical
         self._parse_source_span = simalign_core.parse_source_span
-        self._tokenizer = AutoTokenizer.from_pretrained(
-            str(tokenizer_file.parent), local_files_only=True
-        )
+        try:
+            self._tokenizer = compact_aligner.load_tokenizer(tokenizer_dir)
+        except Exception as exc:  # noqa: BLE001
+            raise CandidateError(f"accepted tokenizer loader failed: {type(exc).__name__}: {exc}") from exc
         session = compact_aligner.load_onnx_session(onnx_path)
-        self._loader = compact_aligner.OnnxEmbeddingLoader(session, self._tokenizer)
+        self._loader = VerifiedOnnxEmbeddingLoader(session, self._tokenizer)
         self._aligner = compact_aligner.make_sentence_aligner(self._loader)
+        self.model_config_path = config_path
         assert_module_origin(sys.modules["simalign.simalign"], CODE_PATHS["simalign.py"])
+        assert_module_origin(sys.modules["simalign.utils"], CODE_PATHS["utils.py"])
 
     def __call__(self, row: InputRow, selection: SpanSelection, translation: Translation) -> CandidateResult:
         from simalign_core import overlapping_source_indices
@@ -448,16 +522,12 @@ class SimalignInt8Argmax:
                 primary_translation=None,
                 abstention_reason="NO_LEXICAL_SOURCE_TOKEN",
             )
-        # Preflight the exact tokenizer call used by upstream SimAlign.  This
-        # catches truncation before the model is called.
         try:
-            preflight = self._tokenizer(
-                [" ".join(token["surface"] for token in source_tokens), " ".join(token["surface"] for token in target_tokens)],
-                padding=True,
-                truncation=False,
-                return_tensors="pt",
+            pairs = self._aligner.get_word_aligns(
+                [token["surface"] for token in source_tokens],
+                [token["surface"] for token in target_tokens],
             )
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:  # noqa: BLE001 - guard fail-closed, no session result
             return CandidateResult(
                 status="ERROR",
                 target_en_span=None,
@@ -465,41 +535,14 @@ class SimalignInt8Argmax:
                 abstention_reason=None,
                 error={"code": "MODEL_INPUT_GUARD", "message": f"{type(exc).__name__}: {exc}"},
             )
-        expected_length = max(len(source_bpe), len(target_bpe)) + 2
-        if int(preflight["input_ids"].shape[1]) != expected_length:
+        model_input = self._loader.last_model_input
+        if model_input is None:
             return CandidateResult(
                 status="ERROR",
                 target_en_span=None,
                 primary_translation=None,
                 abstention_reason=None,
-                error={
-                    "code": "MODEL_INPUT_GUARD",
-                    "message": f"tokenizer length {int(preflight['input_ids'].shape[1])} != {expected_length}",
-                },
-            )
-        pairs = self._aligner.get_word_aligns(
-            [token["surface"] for token in source_tokens],
-            [token["surface"] for token in target_tokens],
-        )
-        try:
-            inputs = self._loader.last_inputs
-            if inputs is None:
-                raise CandidateError("model inputs were not captured")
-            model_input = validate_model_input_arrays(
-                inputs["input_ids"].tolist(),
-                inputs["attention_mask"].tolist(),
-                inputs["token_type_ids"].tolist(),
-                len(source_bpe),
-                len(target_bpe),
-                MAX_LENGTH,
-            )
-        except Exception as exc:  # noqa: BLE001
-            return CandidateResult(
-                status="ERROR",
-                target_en_span=None,
-                primary_translation=None,
-                abstention_reason=None,
-                error={"code": "MODEL_INPUT_GUARD", "message": f"{type(exc).__name__}: {exc}"},
+                error={"code": "MODEL_INPUT_GUARD", "message": "model inputs were not validated"},
             )
         extraction = self._compact.extract_target_span(
             translation.text,
@@ -578,10 +621,13 @@ def production_backends(
         assets["simalign_tokenizer"],
         assets["simalign_tokenizer_config"],
         assets["simalign_vocab"],
+        assets["simalign_config"],
         tokenizer_hashes,
-        trusted_code,
+        trusted_assets,
     )
     module_names = {
+        "candidate_contracts.py": "candidate_contracts",
+        "candidate_cli.py": "candidate_cli",
         "candidate_runner.py": "candidate_runner",
         "adapters.py": "adapters",
         "model_guards.py": "model_guards",

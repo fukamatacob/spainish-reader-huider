@@ -1,6 +1,6 @@
-# LEXICAL-CANDIDATE-FREEZE-01 — Phase 0 / R1
+# LEXICAL-CANDIDATE-FREEZE-01 — Phase 0 / R2
 
-**Status:** COMPLETE — READY FOR INDEPENDENT R1 REVIEW
+**Status:** COMPLETE — READY FOR INDEPENDENT R2 REVIEW
 
 Phase 0 adds the orchestration layer, freeze validation and synthetic tests;
 R1 hardens trusted identities, accepted-code/runtime verification, model-input
@@ -45,10 +45,15 @@ preselected source span.
 
 ## Files
 
+- `candidate_contracts.py` — single source of shared result/exception types.
+- `candidate_cli.py` — documented CLI entrypoint.
 - `candidate_runner.py` — input validation, freeze verification, orchestration,
-  CLI, result/manifest assembly.
+  result/manifest assembly.
 - `adapters.py` — lazy production adapters for the accepted Bergamot, U
-  inventory and INT8 SimAlign components.
+  inventory and INT8 SimAlign components; accepted tokenizer loader and
+  pre-session input guards.
+- `model_guards.py` — pure BPE/mask/token-ID guards used before ONNX session
+  execution.
 - `freeze-spec.example.json` — asset-role template (placeholder paths).
 - `manifests/freeze-identities.json` — public hash-only freeze identities.
 - `test_candidate_runner.py` — synthetic Phase 0 tests; no model imports.
@@ -59,7 +64,7 @@ preselected source span.
 Phase 0 preflight (hash and input validation only):
 
 ```bash
-python3 candidate_runner.py preflight \
+python3 candidate_cli.py preflight \
   --input /external/input.jsonl \
   --freeze-spec /external/freeze-spec.json \
   --out /external/output
@@ -68,7 +73,7 @@ python3 candidate_runner.py preflight \
 Phase 1 run command is implemented but **must not be executed in Phase 0**:
 
 ```bash
-python3 candidate_runner.py run \
+python3 candidate_cli.py run \
   --input /external/input.jsonl \
   --freeze-spec /external/freeze-spec.json \
   --out /external/output
@@ -82,10 +87,10 @@ the SimAlign tokenizer files/config, and the two dependency locks. Use
 ## Tests
 
 ```bash
-python3.11 -m unittest test_candidate_runner.py -v
+"$ANALYSIS_PYTHON" -m unittest test_candidate_runner.py -v
 ```
 
-25 synthetic tests cover arbitrary count/IDs, UTF-16 offsets and boundaries,
+Use the accepted analysis environment (for example `aligner-compact-01/.venv-onnx`) so the direct `mwe_core.select_longest` test executes. 31 synthetic tests cover arbitrary count/IDs, UTF-16 offsets and boundaries,
 duplicate/malformed input, missing/mismatched assets, tap containment, result
 completeness, ABSTAIN/ERROR behavior and shared MT identity. No neural module
 is imported by the test path.

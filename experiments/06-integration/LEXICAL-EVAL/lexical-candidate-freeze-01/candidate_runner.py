@@ -9,16 +9,26 @@ and are imported only by the ``run`` command.
 
 from __future__ import annotations
 
-import argparse
 import hashlib
 import importlib.metadata
 import json
 import platform
 import sys
 import unicodedata
-from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Callable, Iterable
+from typing import Any, Iterable
+
+from candidate_contracts import (
+    AssetError,
+    Backends,
+    CandidateError,
+    CandidateResult,
+    InputError,
+    InputRow,
+    SelectionError,
+    SpanSelection,
+    Translation,
+)
 
 SCHEMA_VERSION = "lexical-candidate-freeze-run-v1"
 FREEZE_SCHEMA = "lexical-candidate-freeze-spec-v2"
@@ -41,22 +51,6 @@ REQUIRED_ASSETS = (
     "simalign_requirements",
 )
 COMBINING = {"Mn", "Mc", "Me"}
-
-
-class CandidateError(ValueError):
-    """Base class for fail-closed runner errors."""
-
-
-class InputError(CandidateError):
-    """Malformed or duplicate external input."""
-
-
-class AssetError(CandidateError):
-    """Missing or changed frozen asset."""
-
-
-class SelectionError(CandidateError):
-    """Invalid source-span selection."""
 
 
 def sha256_bytes(data: bytes) -> str:
@@ -143,51 +137,6 @@ def validate_tap(sentence: str, tap: Any, label: str = "tap") -> dict[str, Any]:
     if end_cp < len(sentence) and unicodedata.category(sentence[end_cp]) in COMBINING:
         raise InputError(f"{label} ends inside a combining sequence")
     return {"surface": surface, "start_utf16": start, "end_utf16": end}
-
-
-@dataclass(frozen=True)
-class InputRow:
-    case_id: str
-    sentence: str
-    tap: dict[str, Any]
-    line_sha256: str
-    line_number: int
-
-
-@dataclass
-class SpanSelection:
-    status: str
-    selected_span: dict[str, Any]
-    selected_is_tap: bool
-    candidate_status: str
-    candidate_count: int
-    selector: str = "u_longest"
-
-
-@dataclass
-class Translation:
-    text: str
-    sha256: str
-    evidence: dict[str, Any] = field(default_factory=dict)
-
-
-@dataclass
-class CandidateResult:
-    status: str
-    target_en_span: dict[str, Any] | None
-    primary_translation: str | None
-    abstention_reason: str | None
-    evidence: dict[str, Any] = field(default_factory=dict)
-    error: dict[str, Any] | None = None
-
-
-@dataclass
-class Backends:
-    select_span: Callable[[InputRow], SpanSelection]
-    translate_batch: Callable[[list[tuple[InputRow, SpanSelection]]], dict[str, Translation]]
-    native_extract: Callable[[InputRow, SpanSelection, Translation], CandidateResult]
-    argmax_extract: Callable[[InputRow, SpanSelection, Translation], CandidateResult]
-    identity: dict[str, Any] = field(default_factory=dict)
 
 
 def load_input(path: Path) -> tuple[list[InputRow], str]:
@@ -371,7 +320,14 @@ def enrich_freeze_manifest(manifest: dict[str, Any], spec_path: Path) -> dict[st
         base.parents[4] / "simalign-desktop-01/experiments/06-integration/LEXICAL-EVAL/simalign-desktop-01/.simalign-src/simalign/utils.py",
     ]
     manifest["freeze_spec_sha256"] = sha256_file(spec_path)
-    manifest["code"] = code_hashes([base / "candidate_runner.py", base / "adapters.py", base / "model_guards.py", *accepted])
+    manifest["code"] = code_hashes([
+        base / "candidate_contracts.py",
+        base / "candidate_cli.py",
+        base / "candidate_runner.py",
+        base / "adapters.py",
+        base / "model_guards.py",
+        *accepted,
+    ])
     manifest["runtime"] = {
         "python": sys.version.split()[0],
         "platform": platform.platform(),
@@ -386,13 +342,13 @@ def validate_selection(row: InputRow, selection: SpanSelection) -> None:
         raise SelectionError(f"unknown selection status {selection.status!r}")
     if selection.candidate_status not in {"NO_CANDIDATE", "UNIQUE", "MULTIPLE"}:
         raise SelectionError(f"unknown candidate status {selection.candidate_status!r}")
-    expected = {
-        "TAP_ONLY": ("NO_CANDIDATE", True),
-        "EXPRESSION_SELECTED": ("UNIQUE", False),
-        "AMBIGUOUS": ("MULTIPLE", True),
+    allowed = {
+        "TAP_ONLY": ({"NO_CANDIDATE"}, True),
+        "EXPRESSION_SELECTED": ({"UNIQUE", "MULTIPLE"}, False),
+        "AMBIGUOUS": ({"MULTIPLE"}, True),
     }
-    expected_candidate, expected_is_tap = expected[selection.status]
-    if selection.candidate_status != expected_candidate:
+    allowed_candidates, expected_is_tap = allowed[selection.status]
+    if selection.candidate_status not in allowed_candidates:
         raise SelectionError("candidate status does not match selection status")
     if selection.selected_is_tap != expected_is_tap:
         raise SelectionError("selected_is_tap does not match selection status")
@@ -763,11 +719,22 @@ def _is_relative_to(path: Path, parent: Path) -> bool:
         return False
 
 
-def validate_output_location(output_dir: Path, input_path: Path, assets: Iterable[Path]) -> None:
+def validate_output_location(
+    output_dir: Path,
+    input_path: Path,
+    assets: Iterable[Path],
+    protected_paths: Iterable[Path] = (),
+) -> None:
     out = output_dir.resolve()
+    if out.exists():
+        raise CandidateError(f"output directory must not already exist: {out}")
     source = input_path.resolve()
-    if out == source or _is_relative_to(source, out):
-        raise CandidateError("output path would overlap the input file")
+    protected = [source, *(Path(path).resolve() for path in protected_paths)]
+    for path in protected:
+        if out == path or _is_relative_to(path, out):
+            raise CandidateError(f"output path would overlap a protected input/contract file: {path}")
+        if out == path.parent:
+            raise CandidateError(f"output path equals a protected file directory: {path.parent}")
     for asset in assets:
         asset = asset.resolve()
         if out == asset:
@@ -786,7 +753,12 @@ def preflight(
 ) -> dict[str, Any]:
     rows, input_sha = load_input(input_path)
     spec = load_freeze_spec(freeze_spec_path)
-    validate_output_location(output_dir, input_path, spec["assets"].values())
+    validate_output_location(
+        output_dir,
+        input_path,
+        spec["assets"].values(),
+        protected_paths=[freeze_spec_path, identities_path],
+    )
     identities = load_trusted_identities(identities_path)
     if identities.get("code"):
         from adapters import verify_accepted_code
@@ -811,41 +783,3 @@ def preflight(
         encoding="utf-8",
     )
     return {"input": input_manifest, "freeze": freeze_manifest}
-
-
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    sub = parser.add_subparsers(dest="command", required=True)
-    check = sub.add_parser("preflight", help="validate input and assets; no model inference")
-    check.add_argument("--input", type=Path, required=True)
-    check.add_argument("--freeze-spec", type=Path, required=True)
-    check.add_argument("--out", type=Path, required=True)
-    run = sub.add_parser("run", help="run the end-to-end evaluation (neural inference)")
-    run.add_argument("--input", type=Path, required=True)
-    run.add_argument("--freeze-spec", type=Path, required=True)
-    run.add_argument("--out", type=Path, required=True)
-    args = parser.parse_args(argv)
-    try:
-        if args.command == "preflight":
-            result = preflight(args.input, args.freeze_spec, args.out)
-            print(json.dumps({"status": "PREFLIGHT_OK", "records": result["input"]["records"], "bundle_bytes": result["freeze"]["bundle_bytes"]}, sort_keys=True))
-            return 0
-        from adapters import production_backends
-
-        rows, input_sha = load_input(args.input)
-        spec = load_freeze_spec(args.freeze_spec)
-        validate_output_location(args.out, args.input, spec["assets"].values())
-        identities = load_trusted_identities()
-        freeze_manifest = enrich_freeze_manifest(verify_freeze(spec, identities), args.freeze_spec)
-        args.out.mkdir(parents=True, exist_ok=True)
-        backends = production_backends(spec, args.out, identities["code"], identities["assets"])
-        manifest = evaluate(rows, input_sha, backends, args.out, freeze_manifest)
-        print(json.dumps({"status": "RUN_COMPLETE", "cases": manifest["cases"], "status_counts": manifest["status_counts"]}, sort_keys=True))
-        return 0
-    except CandidateError as exc:
-        print(f"BLOCKED: {exc}", file=sys.stderr)
-        return 2
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

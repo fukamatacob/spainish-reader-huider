@@ -5,7 +5,8 @@ from __future__ import annotations
 
 from typing import Any, Sequence
 
-from candidate_runner import CandidateError, canonical_json, sha256_bytes
+from candidate_contracts import CandidateError
+from candidate_runner import canonical_json, sha256_bytes
 
 MAX_LENGTH = 512
 
@@ -38,6 +39,20 @@ def _matrix(value: Any, name: str) -> list[list[int]]:
     if len(rows[0]) != len(rows[1]):
         raise CandidateError(f"{name} rows must have one padded length")
     return rows
+
+
+def validate_token_id_rows(input_ids: Any, expected_rows: Sequence[Sequence[int]]) -> None:
+    ids = _matrix(input_ids, "input_ids")
+    if len(expected_rows) != 2:
+        raise CandidateError("expected token-id rows must have batch size 2")
+    for row_index, expected in enumerate(expected_rows):
+        if not expected:
+            raise CandidateError(f"expected token-id row {row_index} is empty")
+        actual = ids[row_index]
+        if len(actual) < len(expected) or actual[: len(expected)] != list(expected):
+            raise CandidateError(f"input_ids row {row_index} does not match tokenization")
+        if any(value not in (0,) for value in actual[len(expected) :]):
+            raise CandidateError(f"input_ids row {row_index} has unexpected padding")
 
 
 def validate_model_input_arrays(
