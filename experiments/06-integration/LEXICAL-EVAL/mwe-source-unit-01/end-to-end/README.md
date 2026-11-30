@@ -31,7 +31,11 @@ case/span combinations: 23.
   mBERT inference.
 - HTML unchanged spans: **256** reused records.
 - HTML changed spans: **23 unique probe requests**, covering 44 policy-case
-  assignments; **not executed**.
+  assignments; **not executed**. Preflight validates every request against the
+  frozen policy manifest (case/policy/selected span/tap/UTF-8 bytes/sentence and
+  MT hashes), not only the count; request file SHA-256 is `46253e013f429596ca55e404dd5e9ddd2d60403a73c352d2d45daa9fe500513b`.
+- Preflight also verifies the Bergamot vocabulary and shortlist hashes against
+  original reference evidence.
 - Evidence origins: 1,024 `REUSED_UNCHANGED_RESULT`, 132
   `REEXTRACTED_FROM_FROZEN_ALIGNMENT`; no `NEW_HTML_PROJECTION` yet.
 

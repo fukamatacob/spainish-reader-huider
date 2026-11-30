@@ -34,6 +34,24 @@
       "path": "/Users/gregorymatasov/Open Code Projects/ReaderHuider/worktrees/bergamot-desktop-01/experiments/06-integration/LEXICAL-EVAL/bergamot-desktop-01/bergamot_probe.cpp",
       "sha256": "97508f7a97f1ae04571f76cce4a4db6bbc7b7551d802a60e0dd22ea44f31564f"
     },
+    "bergamot_shortlist": {
+      "expected": "e2610211d3b9577d012638fe7e7e74ed7b4b708ce96b9e792e67c282a6492daa",
+      "path": "/Users/gregorymatasov/Open Code Projects/ReaderHuider/worktrees/bergamot-desktop-01/.bergamot-model/lex.50.50.esen.s2t.bin",
+      "sha256": "e2610211d3b9577d012638fe7e7e74ed7b4b708ce96b9e792e67c282a6492daa"
+    },
+    "bergamot_vocab": {
+      "expected": "5ae254fa9b15aa182e70fd2a6186b1333c63a29a48043a9224c6aa4fcac058ad",
+      "path": "/Users/gregorymatasov/Open Code Projects/ReaderHuider/worktrees/bergamot-desktop-01/.bergamot-model/vocab.esen.spm",
+      "sha256": "5ae254fa9b15aa182e70fd2a6186b1333c63a29a48043a9224c6aa4fcac058ad"
+    },
+    "html_probe_requests": {
+      "count": 23,
+      "expected_sha256": "46253e013f429596ca55e404dd5e9ddd2d60403a73c352d2d45daa9fe500513b",
+      "path": "/Users/gregorymatasov/Open Code Projects/ReaderHuider/worktrees/mwe-source-unit-01/experiments/06-integration/LEXICAL-EVAL/mwe-source-unit-01/end-to-end/local-artifacts/e2e/html-probe-requests.json",
+      "policy_assignments": 44,
+      "sha256": "46253e013f429596ca55e404dd5e9ddd2d60403a73c352d2d45daa9fe500513b",
+      "validation_errors": []
+    },
     "simalign_adapter": {
       "expected": "a10e84234ead87e09cee6a2d879d1149e9bc3f3f7a407690b01324cd721e5603",
       "path": "/Users/gregorymatasov/Open Code Projects/ReaderHuider/worktrees/simalign-desktop-01/experiments/06-integration/LEXICAL-EVAL/simalign-desktop-01/simalign_adapter.py",
@@ -53,6 +71,8 @@
   "html": {
     "policy_assignments": 44,
     "probe_requests": 23,
+    "request_sha256": "46253e013f429596ca55e404dd5e9ddd2d60403a73c352d2d45daa9fe500513b",
+    "request_validation": "PASS",
     "reused_records": 256
   },
   "inference_run": false,
