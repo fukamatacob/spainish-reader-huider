@@ -1,6 +1,6 @@
 # Текущее состояние Spanish Reader
 
-Обновлено: 30 ноября 2026 г. (Roadmap v2; LEXICAL-EVAL-FREEZE-01-R2; код не изменён).
+Обновлено: 30 ноября 2026 г. (Roadmap v2; dict-xs closure; LEXICAL-EVAL-FREEZE-01-R2; код не изменён).
 
 Предыдущие записи сохранены в Git-истории. Это индекс фактического состояния, а
 не переписывание исторических результатов и не product acceptance.
@@ -104,7 +104,7 @@ Reader, User DB and WSD were not changed. R1 remains **BLOCKED** and decoupled.
 | Старая APK 0.3.1 | **NOT ACCEPTED** | `d92f01b2...f9871e`, versionCode 4; физический D-test pending/not performed |
 | INT1 | **DEVICE TESTED — PARTIAL** | Old 0.3.1 D-test не завершён; product/APK review отсутствует |
 | 0.3.2 | **NOT STARTED** | Scope-документ существует; реализация не начиналась |
-| PoC 07 (lexical translation) | **07.1 DATASET ACCEPTED FOR SMOKE; R2 CONTRACT REVIEW PENDING / NO INFERENCE** | [Roadmap v2](ROADMAP-POC07-LEXICAL-TRANSLATION.md); development v2 frozen; dict-xs/Bergamot baseline не запускались |
+| PoC 07 (lexical translation) | **07.1 DATASET ACCEPTED FOR SMOKE; DICT-XS CLOSED AS NEGATIVE EXPERIMENT; BERGAMOT PRIORITY** | [Roadmap v2](ROADMAP-POC07-LEXICAL-TRANSLATION.md); development v2 frozen; dict-xs `research/dict-xs-desktop-01-r1` `92fe9dc`; Bergamot independent review pending; no product selection |
 | Public repo migration | **ACCEPTED** | PUBLIC-REPO-SYNC-01; main не изменён |
 | Language Core audit | Основной аудит завершён; **R1 BLOCKED** | LANG-ARCH-AUDIT-01, вариант A; исторические PoC 02/03 и лицензии ещё не приняты; не блокирует dev smoke dict-xs/Bergamot |
 | Lexical eval v2 | **ACCEPTED FOR SMOKE; R2 CONTRACT READY FOR REVIEW** | LEXICAL-EVAL-FREEZE-01-R2; data checkpoint `c9eefae`; 109 single + 11 MWE; 115 tap-only + 5 given-span; gold `UNREVIEWED` |
@@ -223,12 +223,22 @@ APK, English Pack, expressions, form index, dictionary DB, пользовате�
   нужно отдельное owner/legal решение. R1 отделён от критического пути
   dict-xs/Bergamot и не блокирует development smoke.
 
+## DICT-XS closure — 30 ноября 2026
+
+- `DICT-XS-DESKTOP-01` — **ACCEPTED AS NEGATIVE EXPERIMENT**; R1 Phase A accepted; Phase B cancelled; bfloat16/runtime investigation deferred.
+- Проверенный checkpoint: ветка `research/dict-xs-desktop-01-r1`, commit `92fe9dc80818a579427b8d557c21035ccfd12938`, tree `3f94817b7f66f98c085b2866edb0d9935a982464`; public `main` не изменён.
+- Официальный French→English пример с `maison` не воспроизведён: raw output `<think>... nf. maj, maomba` вместо иллюстративного `nf. house, home`.
+- Delimiter `【】` соответствует закреплённой model card; direct и two-stage tokenization дают идентичные 134-token массивы. Прежние замечания reviewer о delimiter и дублировании special tokens сняты.
+- Root cause неизвестен; CPU float32 vs upstream bfloat16 остаётся неразрешённым runtime deviation. Это не доказательство фундаментальной непригодности модели.
+- dict-xs **deprioritized**; Bergamot — priority для независимой оценки. Accuracy, product selection и Android feasibility не заявлены.
+- Подробности: `experiments/06-integration/LEXICAL-EVAL/dict-xs-desktop-01-r1/REVIEW.md`, `REPORT.md`, `phase-a-reference.json`, `tokenizer-path-comparison.json`.
+
 ## Следующие gates
 
 1. **LANG-ARCH-AUDIT-01 R1 (вариант A):** проверить лицензии и опубликовать только разрешённые оригинальные истории PoC 02/03. Статус **BLOCKED**; не блокирует независимый development smoke dict-xs/Bergamot и не входит в их критический путь.
 2. **Independent R2 contract review:** проверить prediction v3/scoring v1, сохранение predicted English evidence, semantic validation, combining-mark regression и неизменность input/gold; v1 — исторический. Dataset v2 уже accepted for smoke.
-3. **DICT-XS / BERGAMOT desktop experiments:** запускать после R2 review, на одном input hash и раздельных метриках `tap_only`/`given_span`; сохранять raw MT/alignment evidence; нейтральный baseline — отдельно при доступности PoC 02.
-4. **PoC 07:** после приёмки контрактов — изолированные desktop-эксперименты; независимые smoke при блокере R1 требуют явного решения. См. [Roadmap v2](ROADMAP-POC07-LEXICAL-TRANSLATION.md).
+3. **Bergamot independent review:** приоритетное направление; проверить native alignment и HTML projection на тех же 120 случаях, разделить MT/alignment/boundary/MWE ошибки, не заявлять accuracy без независимой разметки. dict-xs закрыт как negative experiment; новых dict-xs прогонов нет.
+4. **PoC 07:** после Bergamot review — targeted alternatives только по диагностике ошибок; дополнительные модели, SimAlign и Android feasibility — отдельными решениями. См. [Roadmap v2](ROADMAP-POC07-LEXICAL-TRANSLATION.md).
 5. **APK binary review:** передать бинарник согласованным каналом; до этого
    APK acceptance **BLOCKED**.
 6. **Physical D-test:** владелец отдельно проверяет согласованные UX-сценарии

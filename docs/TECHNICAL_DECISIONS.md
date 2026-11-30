@@ -334,3 +334,17 @@ LANG-ARCH-AUDIT-01; актуальные статусы — в разделах 
 - Первые кандидаты: dict-xs, Bergamot (alignment и HTML projection), нейтральный dictionary baseline. Ни один не выбран для продукта; inference не выполнен. Дополнительные кандидаты — только по диагностике.
 - R1 вариант A остаётся **BLOCKED** и отделён от критического пути dict-xs/Bergamot: разрешена публикация неизменённых историй PoC 02/03 только после проверки лицензий и состава истории. LEXICAL-EVAL-FREEZE-01-R1 выполняется отдельно; 120 target occurrences — ориентир development pilot. Smoke/dev/regression/blind разделены, given-span отдельно от tap-only. Пороги качества и изоляция blind evaluator ещё не утверждены/подтверждены. Independent quality acceptance без них BLOCKED.
 - Desktop → независимое сравнение → решение 07.6 → полная лингвистическая архитектура → Android deployment → Alpha. Никаких новых word-specific rules, обязательных новых инфраструктурных проектов или массовых проверок перевода на телефоне.
+
+## DICT-XS-DESKTOP-01 — 30.11.2026
+
+**Статус:** ACCEPTED AS NEGATIVE EXPERIMENT; R1 Phase A ACCEPTED; R1 Phase B CANCELLED; dtype/runtime investigation DEFERRED; dict-xs DEPRIORITIZED; Bergamot PRIORITY для независимой оценки.
+
+- Checkpoint: `research/dict-xs-desktop-01-r1`, `92fe9dc80818a579427b8d557c21035ccfd12938`, tree `3f94817b7f66f98c085b2866edb0d9935a982464`; parent `9137011`; public `main` не изменён.
+- Independent reviewer подтвердил remote commit/tree, шесть Git blobs, prompt/output/token hashes и точное равенство всех трёх 134-token входных последовательностей.
+- Официальный French→English пример с `maison` не воспроизведён: raw output `<think>... nf. maj, maomba` вместо иллюстративного `nf. house, home`.
+- Delimiter: закреплённая model card использует `【】`; прежнее замечание о `〖〗` снято.
+- Tokenization: direct `apply_chat_template` и two-stage варианты (default и `add_special_tokens=False`) дают идентичные 134 token IDs; замечание о дублировании special tokens снято.
+- `enable_thinking=False` не передан; модель всё равно сгенерировала `<think>` и неверный перевод. Отключение thinking mode не является достаточным объяснением.
+- Root cause остаётся UNKNOWN; CPU float32 vs upstream bfloat16 — неразрешённое runtime deviation. Решение остановить диагностику основано на плохих outputs, стоимости ресурсов (1,55 с p50, 3,65 ГиБ peak RSS, 1,19 ГБ весов) и наличии более перспективного Bergamot; оно не доказывает фундаментальную непригодность dict-xs.
+- Исторические отчёты, raw outputs и manifests не изменялись. Accuracy и product selection не заявлены.
+- Evidence: `experiments/06-integration/LEXICAL-EVAL/dict-xs-desktop-01-r1/REVIEW.md`, `REPORT.md`, `phase-a-reference.json`, `tokenizer-path-comparison.json`, `phase-a-raw-output.txt`, `model-card-evidence.md`.
