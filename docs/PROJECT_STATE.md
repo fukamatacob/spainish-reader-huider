@@ -1,9 +1,19 @@
 # Текущее состояние Spanish Reader
 
-Обновлено: 30 ноября 2026 г. (Roadmap v2; LEXICAL-EVAL-FREEZE-01-R2; код не изменён).
+Обновлено: 30 ноября 2026 г., после независимого ревью MWE-SOURCE-UNIT-02.
+Действующий план: Roadmap v2; SPEC v0.22 без изменений.
 
 Предыдущие записи сохранены в Git-истории. Это индекс фактического состояния, а
 не переписывание исторических результатов и не product acceptance.
+
+## Актуальный исследовательский checkpoint и следующее действие
+
+- Последний принятый research HEAD: `5b0cb681091a9aea1ab90b25c2c183dc490a2dfb`, tree `ad593dfd667b889d3d2865e68303533700a4cc2a`, ветка `research/mwe-source-unit-01`. MWE-SOURCE-UNIT-02 — **ACCEPTED AS DEVELOPMENT EVIDENCE**.
+- Канонический индекс и журнал решений: `work/roadmap-v2-docs` (читать актуальный remote HEAD этой существующей ветки перед каждым новым заданием и восстановлением контекста; исторические копии в worktree не являются текущим состоянием). Эта синхронизация основана на последнем принятом research checkpoint, не меняет его SHA.
+- Текущий quality reference: **Bergamot + SimAlign ArgMax + U-LONGEST**; дешёвый comparator: **Bergamot Native + U-LONGEST**. Это выбор для дальнейшего исследования, не production approval.
+- **ALIGNER-COMPACT-01 — AUTHORIZED**, base `5b0cb681091a9aea1ab90b25c2c183dc490a2dfb`, отдельная ветка `research/aligner-compact-01`, worktree `worktrees/aligner-compact-01`. Исполнение и новый SHA пока не подтверждены: на сверке remote ветки нет. FP32 truncation → FP32 ONNX parity → один dynamic INT8 candidate; этапы условны, остановка при нарушении FP32 parity. Следующий зависимый gate — независимое ревью compact aligner. Не повторять принятые эксперименты.
+- IKHOU-RECOVERY-01 — независимый подпроект, не часть критического пути основной ветки. Последний handoff MWE02 указывает R04 как отдельную работу и отсутствие R05 в этом эксперименте; актуальный SHA/итог R04 в данном remote не подтверждены. Не трактовать это как решение о пригодности Ikhou или разрешение R05. Нейросетевые замеры проводить без конкурирующей inference нагрузки.
+- Production architecture, human-verified accuracy, Android feasibility — **NOT ESTABLISHED / NOT APPROVED**. APK и SPEC не менялись.
 
 ## Кратко
 
@@ -18,10 +28,10 @@
 - Проверенный audit checkpoint: `audit/language-core-01` на
   `73a17053500bc125bbfac6ef96aa7750a40a0b32` (tree
   `9aea6fd2022195996212065515e573ca94dd9dd3`). Документальная ветка
-  `work/roadmap-v2-docs` — `ee24cdb`; merge выполнен в
-  `research/lexical-eval-freeze-01-r1` (`c72d754`), R2 продолжается в
-  `research/lexical-eval-freeze-01-r2`. R1 остаётся отдельным **BLOCKED** и не
-  входит в критический путь dict-xs/Bergamot.
+  `work/roadmap-v2-docs`: историческая версия `ee24cdb` вошла в
+  `research/lexical-eval-freeze-01-r1` через `c72d754`; R2 принят для
+  development experiments. LANG-ARCH-AUDIT-01 R1 остаётся отдельным
+  **BLOCKED / DECOUPLED**, не блокирует desktop development.
 - Приватный `fukamatacob/spainish-reader-huider-dev` сохранён как исторический;
   PRIVATE-GUARD и checkpoint-синхронизация больше не развиваются.
 - 0.3.2 **не начата**. Никакая тестовая APK не объявляется принятой.
@@ -29,7 +39,7 @@
   baseline; word-specific WSD заморожен до сравнительного исследования готовых
   технологий.
 
-## Текущий исходный checkpoint
+## Исторические checkpoints приложения и evaluation contract
 
 | Поле | Значение |
 |---|---|
@@ -43,7 +53,7 @@
 | Audit branch / worktree | `audit/language-core-01` / `worktrees/audit-language-core-01` |
 | Lexical-eval base | `0d7a28db094d1c87d72c39d96621c20ad15a3e19` / tree `9482d434c4f1a54a155f221e5bf9f368714391bf` |
 | Lexical-eval branch / worktree | `research/lexical-eval-freeze-01-r2` / `worktrees/lexical-eval-freeze-01-r2` |
-| Roadmap v2 docs | `ee24cdb`; merged in `c72d754` |
+| Исторический Roadmap v2 docs | `ee24cdb`; merged in `c72d754`; актуальный индекс — remote `work/roadmap-v2-docs` |
 | Lexical-eval v2 data checkpoint | `c9eefaecbaadd5a03efac62bae27d65281f9f4ec` / tree `1f0aa650afe29b8b529d09bc0add3f4e9457ccf2` |
 | R2 contract checkpoint | `3e2cc3d0ece64c5729e7db166423962c5e58b620` / tree `3d4285b285534f2097b6f9654021e3c77e429ebc` |
 
@@ -69,7 +79,7 @@
 | Prediction contract v3 manifest | `7c438dfd3749ea68dfda2d0f1d0c59d82eb90b82798ba8611a07c4d40ec981f3` |
 | Roadmap v2 merge | `c72d754` from `work/roadmap-v2-docs` `ee24cdb` |
 | Source | Pedro Antonio de Alarcón, *El sombrero de tres picos* (1874), Spanish Wikisource; public-domain work, transcription CC BY-SA 4.0 |
-| Status | **DATASET ACCEPTED FOR SMOKE; PREDICTION CONTRACT V3 READY FOR R2 REVIEW** |
+| Status | **ACCEPTED FOR DEVELOPMENT EXPERIMENTS**; R2 reviewed HEAD `daf9b2b7e34b357b6c679514012f121025a2b23b`; не финальный scorer |
 
 R1 review outcome: Roadmap merge **ACCEPTED**, development v2 input **ACCEPTED
 FOR SMOKE**, prediction/scoring contract **CHANGES REQUESTED**. R2 preserves the
@@ -86,9 +96,10 @@ v2 input/gold and corrects only the prediction/scoring contract:
   English spans for dict-xs/dictionary baseline;
 - the leading-combining-mark regression check is restored in validator v3.
 
-Gold — development draft, not verified gold and not a blind holdout. No
-dict-xs, Bergamot, dictionary baseline or other model was run; Language Core,
-Reader, User DB and WSD were not changed. R1 remains **BLOCKED** and decoupled.
+На момент R2 inference не выполнялся. После независимого review R2 разрешены
+07.2A/B и последующие development experiments; результаты ниже. Gold draft
+сохранён неизменным, последующая независимая model-reviewed разметка — provisional,
+не human-verified и не blind. R1 остаётся BLOCKED / DECOUPLED.
 
 Отчёт R2: `experiments/06-integration/LEXICAL-EVAL/v2/R2-REPORT.md`; review:
 `.../v2/REVIEW-R2.md`; контракт: `.../v2/PREDICTIONS.md`; метрики:
@@ -104,14 +115,14 @@ Reader, User DB and WSD were not changed. R1 remains **BLOCKED** and decoupled.
 | Старая APK 0.3.1 | **NOT ACCEPTED** | `d92f01b2...f9871e`, versionCode 4; физический D-test pending/not performed |
 | INT1 | **DEVICE TESTED — PARTIAL** | Old 0.3.1 D-test не завершён; product/APK review отсутствует |
 | 0.3.2 | **NOT STARTED** | Scope-документ существует; реализация не начиналась |
-| PoC 07 (lexical translation) | **07.1 DATASET ACCEPTED FOR SMOKE; R2 CONTRACT REVIEW PENDING / NO INFERENCE** | [Roadmap v2](ROADMAP-POC07-LEXICAL-TRANSLATION.md); development v2 frozen; dict-xs/Bergamot baseline не запускались |
+| PoC 07 (lexical translation) | **07.3 PROVISIONAL COMPLETED; 07.4 IN PROGRESS (compact candidate authorized)** | [Roadmap v2](ROADMAP-POC07-LEXICAL-TRANSLATION.md); 07.5/07.6 не закрыты |
 | Public repo migration | **ACCEPTED** | PUBLIC-REPO-SYNC-01; main не изменён |
 | Language Core audit | Основной аудит завершён; **R1 BLOCKED** | LANG-ARCH-AUDIT-01, вариант A; исторические PoC 02/03 и лицензии ещё не приняты; не блокирует dev smoke dict-xs/Bergamot |
-| Lexical eval v2 | **ACCEPTED FOR SMOKE; R2 CONTRACT READY FOR REVIEW** | LEXICAL-EVAL-FREEZE-01-R2; data checkpoint `c9eefae`; 109 single + 11 MWE; 115 tap-only + 5 given-span; gold `UNREVIEWED` |
-| Prediction contract v3 | **READY FOR INDEPENDENT R2 REVIEW** | prediction/scoring split; predicted English spans preserved; 32 tests; input/gold unchanged |
+| Lexical eval v2 | **ACCEPTED FOR DEVELOPMENT** | R2 reviewed; original draft gold `UNREVIEWED`; subsequent review provisional |
+| Prediction contract v3 | **ACCEPTED FOR DEVELOPMENT EXPERIMENTS** | R2; остаточные ограничения validator, local experiment adapters; не production contract acceptance |
 | Lexical eval v1 | **HISTORICAL / CHANGES REQUESTED** | LEXICAL-EVAL-FREEZE-01 checkpoint `57eb430`; preserved unchanged under `v1/`; not for new experiments |
 
-## Последний технический прогон
+## Исторические технические прогоны приложения и контракта
 
 На `4772bb5`, emulator `reader-poc01-s25` / Android 16, airplane mode:
 
@@ -154,7 +165,7 @@ offline preflight без Loading/HTTP.
 Language Core audit: текущий селектор использует expression/exact/folded lookup,
 form-index fallback, word-specific правила и `ContextualSenseSelector`; это
 rule-based historical baseline. Аудит: [LANG-ARCH-AUDIT-01](audits/LANG-ARCH-AUDIT-01.md).
-Ни один готовый NLP/WSD engine не выбран.
+Для production ни один готовый engine ещё не утверждён; исследовательские кандидаты указаны в актуальном checkpoint выше.
 
 Архитектура: [docs/ARCHITECTURE.md](ARCHITECTURE.md). Старые документы
 `experiments/06-integration/INT1/ARCHITECTURE.md` и `ACCEPTANCE.md` —
@@ -208,9 +219,9 @@ APK, English Pack, expressions, form index, dictionary DB, пользовате�
   развитие заморожено.
 - PoC 02/03 — исторические PARTIAL/NEEDS MORE EVIDENCE; их метрики получены на
   provisional synthetic corpus и не являются независимым подтверждением.
-- Готовые NLP/WSD-технологии ещё не сравнивались в новом едином эксперименте;
-  архитектура не выбрана. Former disclosed holdouts — только regression;
-  independent holdout/gold недоступен исполнителю.
+- Готовые технологии сравнены на двух открытых development-наборах; результаты
+  ниже. Production архитектура не выбрана. Former disclosed holdouts — только
+  regression; independent holdout/gold недоступен исполнителю.
 - Физический телефон не используется для массовой лингвистической оценки.
 - Lexical eval v2 — 120 occurrences (109 single-word, 11 MWE) из одного
   литературного произведения XIX века; 97 уникальных предложений, 31 тип
@@ -223,22 +234,49 @@ APK, English Pack, expressions, form index, dictionary DB, пользовате�
   нужно отдельное owner/legal решение. R1 отделён от критического пути
   dict-xs/Bergamot и не блокирует development smoke.
 
+## Принятые исследования PoC 07 (актуальный индекс)
+
+Все checkpoints ниже подтверждены на public remote; статусы — решения независимого reviewer, не статусы PASS из отчётов исполнителя. Полные закрытые reviewer annotations/scores и ограниченные по лицензии данные остаются локальными; в журнале только агрегаты и ссылки.
+
+| Roadmap / task | Решение | Проверенный SHA / evidence |
+|---|---|---|
+| 07.0 audit / migration | ACCEPTED (основной аудит); historical publication R1 BLOCKED / DECOUPLED | `73a17053500bc125bbfac6ef96aa7750a40a0b32` |
+| 07.1 freeze v1 → R1 → R2 | v1 historical; R2 ACCEPTED FOR DEVELOPMENT EXPERIMENTS | `daf9b2b7e34b357b6c679514012f121025a2b23b` ([R2](https://github.com/fukamatacob/spainish-reader-huider/blob/daf9b2b7e34b357b6c679514012f121025a2b23b/experiments/06-integration/LEXICAL-EVAL/v2/R2-REPORT.md)) |
+| 07.2A DICT-XS-DESKTOP-01 / R1 | ACCEPTED AS NEGATIVE EXPERIMENT; R1 Phase A accepted, B cancelled; deprioritized, root cause unresolved | `9137011972a6028fc39de1ff9052b4d4d9ff73ab`, closure `f24d7a6efc793a7bb1feacbd1b191332f35f2cd3` ([closure](https://github.com/fukamatacob/spainish-reader-huider/blob/f24d7a6efc793a7bb1feacbd1b191332f35f2cd3/experiments/06-integration/LEXICAL-EVAL/dict-xs-desktop-01-r1/REVIEW.md)) |
+| 07.2B BERGAMOT-DESKTOP-01 | ACCEPTED AS DEVELOPMENT EVIDENCE | `0fb5b289960ed2b9a7792ce4523491af9a8844c9` ([report](https://github.com/fukamatacob/spainish-reader-huider/blob/0fb5b289960ed2b9a7792ce4523491af9a8844c9/experiments/06-integration/LEXICAL-EVAL/bergamot-desktop-01/REPORT.md)) |
+| 07.2C neutral dictionary baseline | BLOCKED pending source/ETL review and R1; MWE inventory diagnostic does not close this baseline | PoC 02 local DB, no independent full DB rebuild |
+| 07.3 SIMALIGN-DESKTOP-01 | ACCEPTED AS DEVELOPMENT EVIDENCE; literary comparison provisional completed | `993103065936721fb641ab5bf52dd601677c9b40` ([report](https://github.com/fukamatacob/spainish-reader-huider/blob/993103065936721fb641ab5bf52dd601677c9b40/experiments/06-integration/LEXICAL-EVAL/simalign-desktop-01/REPORT.md)) |
+| GENERALIZATION-01-A / A2 | A closed valid blocker (lemma cap); A2 ACCEPTED FOR DEVELOPMENT | `e347317cd6f4e41ec54d57b4c344060dbe1596c5`, `01d174a6bfa6047f68945f7748a0057b35a6deec` ([A2](https://github.com/fukamatacob/spainish-reader-huider/blob/01d174a6bfa6047f68945f7748a0057b35a6deec/experiments/06-integration/LEXICAL-EVAL/generalization-01/REPORT-A2.md)) |
+| GENERALIZATION-01-B | ACCEPTED AS DEVELOPMENT EVIDENCE; generalization provisional completed | `0e148bdc80c9ad2f74916a877682333b2f9d7577` ([report](https://github.com/fukamatacob/spainish-reader-huider/blob/0e148bdc80c9ad2f74916a877682333b2f9d7577/experiments/06-integration/LEXICAL-EVAL/generalization-01/benchmark/REPORT-B.md)) |
+| 07.4 MWE-SOURCE-UNIT-01 | ACCEPTED AS DEVELOPMENT EVIDENCE | `ab735b64196c907b072e165094a797dcd2b6a637` ([report](https://github.com/fukamatacob/spainish-reader-huider/blob/ab735b64196c907b072e165094a797dcd2b6a637/experiments/06-integration/LEXICAL-EVAL/mwe-source-unit-01/REPORT.md)) |
+| 07.4 MWE-SOURCE-UNIT-02 | ACCEPTED AS DEVELOPMENT EVIDENCE | `5b0cb681091a9aea1ab90b25c2c183dc490a2dfb` ([report](https://github.com/fukamatacob/spainish-reader-huider/blob/5b0cb681091a9aea1ab90b25c2c183dc490a2dfb/experiments/06-integration/LEXICAL-EVAL/mwe-source-unit-01/end-to-end/REPORT.md)) |
+| 07.4 ALIGNER-COMPACT-01 | AUTHORIZED; result PENDING | base `5b0cb681091a9aea1ab90b25c2c183dc490a2dfb`; no verified execution/new SHA |
+| 07.5 / 07.6 | NOT COMPLETED; quality acceptance blocked pending independent human review, isolated holdout and pre-registered acceptance criteria | production decision not approved |
+
+### Сравнительные метрики (независимая provisional model-reviewed scoring)
+
+| Dataset / policy | N | Native | HTML | ArgMax | IterMax |
+|---|---:|---:|---:|---:|---:|
+| Literary v2, original modes | 120 | 66 | 70 | 99 | 101 |
+| Modern generalization B, all applicable modes | 116 | 69 | 69 | 81 | 84 |
+| Modern tap-only, baseline | 98 | 54 | 53 | 65 | 68 |
+| Modern tap-only, U-UNIQUE | 98 | 65 | 65 | 78 | 76 |
+| Modern tap-only, U-LONGEST | 98 | 65 | 65 | 79 | 77 |
+
+- Literary: one 19th-century source, mostly nouns; prior predictions visible to reviewer, not blind. Generalization: UD Spanish-GSD 2.18 pinned commit `6364fa8cf5420ff7156e6b383d25936d759c68a3`; 120 records / 100 unique sentences, 80 single-word + 20 paired MWE. Input SHA-256 `50b2cacdbc4bee72a4eb0a94b6b16e1684686ff36e527772ae63b35cd7a4521e`; frozen MT `597930444f1dd237074b18d28813de4c74e248f54fdfe080c09a6cf8ea07435b`. English reference frozen before predictions, SHA-256 `4d8e805ec9b7ac52062ccc3f3a98c66bf3125dce8d227421f1f9b5367879ee22`; reviewer-only. Four records/two MWE pairs diagnostic; 116 overall, 98 tap-only applicable. Not a LatAm A2 representative corpus or blind holdout.
+- B: given-span MWE correct Native/HTML/ArgMax/IterMax 15/16/16/16 out of 18, tap-only 4/4/3/8. MWE discovery absent in B.
+- MWE01: read-only full PoC02 SQLite, reported hash `07bf8e49d6d8169877adc12de90af53d80174acad615fc761844c2d2811aedc9`, 2,159,194,112 B. Exact token sequence matching, no generated morphology. E 2/18 exact candidate recall; F/U 17/18; U UNIQUE 15/18, LONGEST 16/18 exact source span. Wider construction diagnostic after outputs: candidate recall 3/14; not a confirmatory result. Independent match reproduction 300/300 and selectors 600/600; DB export completeness and full repeat not independently rerun.
+- MWE02: 1,200 outputs, independent extraction 1,200/1,200; baseline parity 400/400; raw HTML repeats identical and frozen MT identity 46/46, final run2 files not supplied. ArgMax LONGEST 79/98 (80.6%), selective 79/88 (89.8%), 14 gains/0 losses relative to baseline, 9 wrong emitted, 10 abstentions (5 appropriate), exact boundaries 73/89 available. Native LONGEST 65/98 (66.3%); IterMax LONGEST 77/98 (78.6%), selective 77/92 (83.7%). No production generalization claim. U-LONGEST is leading policy, not universally validated.
+- Desktop resource evidence: mBERT full bundle 717,256,259 B, B p95 ~300 ms and RSS ~664 MiB; Bergamot B p95 ~55 ms/RSS ~348 MiB in separate processes. MWE U search p95 ~0.084 ms, exported inventory ~91 MB with provenance; peak RSS ~1.19 GiB includes all three inventories. Do not add independent process p95/RSS or infer Android metrics.
+- Independent reviews verified source/extraction and raw evidence, not fresh neural inference. B second full run absent; MWE02 both raw HTML runs supplied, final run2 absent; human review and actual isolated holdout still missing.
+
 ## Следующие gates
 
-1. **LANG-ARCH-AUDIT-01 R1 (вариант A):** проверить лицензии и опубликовать только разрешённые оригинальные истории PoC 02/03. Статус **BLOCKED**; не блокирует независимый development smoke dict-xs/Bergamot и не входит в их критический путь.
-2. **Independent R2 contract review:** проверить prediction v3/scoring v1, сохранение predicted English evidence, semantic validation, combining-mark regression и неизменность input/gold; v1 — исторический. Dataset v2 уже accepted for smoke.
-3. **DICT-XS / BERGAMOT desktop experiments:** запускать после R2 review, на одном input hash и раздельных метриках `tap_only`/`given_span`; сохранять raw MT/alignment evidence; нейтральный baseline — отдельно при доступности PoC 02.
-4. **PoC 07:** после приёмки контрактов — изолированные desktop-эксперименты; независимые smoke при блокере R1 требуют явного решения. См. [Roadmap v2](ROADMAP-POC07-LEXICAL-TRANSLATION.md).
-5. **APK binary review:** передать бинарник согласованным каналом; до этого
-   APK acceptance **BLOCKED**.
-6. **Physical D-test:** владелец отдельно проверяет согласованные UX-сценарии
-   на S25 Plus; device acceptance не заявляется и не используется для массовой
-   лингвистической оценки.
-7. **Public main / default branch:** владелец выбирает merge/replace/default
-   branch; force-push в main запрещён.
-8. **Distribution:** отдельное решение по лицензиям/provenance English Pack.
-9. **Language quality:** независимый корпус, human review и blind holdout вне
-   доступа OpenCode.
+1. **ALIGNER-COMPACT-01 (07.4)** — единственное следующее авторизованное зависимое исследование: точное усечение mBERT до hidden_states[8], FP32 ONNX opset 17, затем один dynamic per-channel QInt8 candidate (constant-weight MatMul), только при FP32 parity. Вход: 100 tap-only, original tap / U-LONGEST, frozen MT. Никаких новых моделей/данных, повторного MT/MWE matching, Android или gold. Независимое ревью обязано предшествовать дальнейшему заданию.
+2. **07.5 / 07.6** — после development диагностики зафиксировать кандидатов, правила принятия (quality/coverage/cost), точные SHA и реальную изоляцию holdout/evaluator; независимая двуязычная проверка обязательна. Не настраивать по blind. Формальное ADOPT/ADAPT/REJECT/NEEDS MORE EVIDENCE — после требуемых доказательств, не сейчас.
+3. **Phase IV** — завершение Language Core architecture (морфология, нейтральный dictionary baseline, alternatives, MWE/конструкции, abstention/result policy). Ничего из этого не объявлено production accepted. Новые задачи только по диагностике и после review.
+4. **Phase V/VI/VII** — Android ARM64 parity/offline resource measurements, затем UX/device/Alpha и distribution по действующему Roadmap. APK binary review BLOCKED; физический D-test не используется для оценки перевода. Лицензии/публикация данных и выбор main/default branch — отдельное решение владельца.
+5. **Независимые остатки:** LANG-ARCH-AUDIT-01 R1 publication/licences BLOCKED / DECOUPLED; IKHOU-RECOVERY ведётся отдельно. Не повторять закрытые gates и не запускать новые эксперименты без авторизации.
 
 ## Обновление записи
 
@@ -248,3 +286,5 @@ APK, English Pack, expressions, form index, dictionary DB, пользовате�
 Состояние `main`, локальных веток и remote различай. При противоречии факты
 кода/тестов и утверждённая SPEC выше исторического отчёта; расхождение
 фиксируй, а не исправляй молча.
+
+**Обязательное применение существующего регламента (решение владельца 30.11.2026):** после каждого независимого review координатор фиксирует проверенный SHA, статус, метрики, ограничения и следующий разрешённый шаг здесь, а решения — в TECHNICAL_DECISIONS.md, в существующей документальной ветке. Перед выдачей следующего зависимого задания проверяется, что оба файла действительно обновлены и доступны на remote; при невозможности записи это явный blocker документации, а не повод объявлять синхронизацию выполненной. При открытии старого worktree читать эти два файла по актуальному remote ref; не reset/rebase рабочих веток, не менять frozen base SHA, не создавать отдельные guard/инструменты. Roadmap, SPEC и исторические отчёты не пересматриваются этой процедурой. 

@@ -1,8 +1,7 @@
 # Журнал технических решений
 
 Дата создания: 27 ноября 2026 г.
-Основание: [SPEC.md](../SPEC.md), [POC_PLAN.md](POC_PLAN.md). Это журнал
-результатов экспериментов, а не утверждение, что эксперименты выполнены.
+Основание: [SPEC.md](../SPEC.md), [POC_PLAN.md](POC_PLAN.md). Это журнал решений и evidence; факт выполнения, независимая приёмка и product approval различаются. Актуальный статус — в последних записях и PROJECT_STATE.md на remote `work/roadmap-v2-docs`. Исторические записи ниже описывают состояние на дату записи, не текущие поручения.
 
 > **POST-AUDIT-01 — 29.11.2026.** Таблица ниже сохранена как исходная запись
 > 27.11.2026 со статусами `NOT RUN`; она не переписывается. Фактические
@@ -277,7 +276,7 @@ prediction contract до R2 review не финальный.
 | 05D | LLM | Клиенты донора; DeepSeek, OpenRouter | NOT RUN | Mock и live проверки не выполнены |
 | 05E | TTS и секреты | Android TTS / Keystore | NOT RUN | Устройство не проверено |
 
-## Текущие статусы после POST-AUDIT-01
+## Исторические статусы после POST-AUDIT-01 (29.11.2026)
 
 Это локальные checkpoints и evidence, а не финальное принятие. Решение владельца
 по каждому пункту отдельно не зафиксировано. Таблица ниже фиксирует состояние
@@ -334,3 +333,45 @@ LANG-ARCH-AUDIT-01; актуальные статусы — в разделах 
 - Первые кандидаты: dict-xs, Bergamot (alignment и HTML projection), нейтральный dictionary baseline. Ни один не выбран для продукта; inference не выполнен. Дополнительные кандидаты — только по диагностике.
 - R1 вариант A остаётся **BLOCKED** и отделён от критического пути dict-xs/Bergamot: разрешена публикация неизменённых историй PoC 02/03 только после проверки лицензий и состава истории. LEXICAL-EVAL-FREEZE-01-R1 выполняется отдельно; 120 target occurrences — ориентир development pilot. Smoke/dev/regression/blind разделены, given-span отдельно от tap-only. Пороги качества и изоляция blind evaluator ещё не утверждены/подтверждены. Independent quality acceptance без них BLOCKED.
 - Desktop → независимое сравнение → решение 07.6 → полная лингвистическая архитектура → Android deployment → Alpha. Никаких новых word-specific rules, обязательных новых инфраструктурных проектов или массовых проверок перевода на телефоне.
+
+## POС07 development review closure — 30.11.2026
+
+**Основание:** независимые технические и семантические review в основной ветке проекта; точные публичные checkpoints и aggregate metrics в PROJECT_STATE.md. Исторические записи выше не удаляются, но их «не начат», «ready for review» и «следующее» superseded следующими решениями. Все решения — технические исследовательские, не owner product approval.
+
+### R2 / 07.1 — ACCEPTED FOR DEVELOPMENT EXPERIMENTS
+
+HEAD `daf9b2b7e34b357b6c679514012f121025a2b23b`, tree `6e220dfc401526f0ec93cdf0c75cc90154b07dfc`. R2 принят после независимой проверки 16 prediction tests; общие схемы не считать завершённым production scorer. Residual validation gaps: ERROR/null MT, alignment matrix index checks, alternate spans, model-input hashes, mixed IDs/hashes, MWE span when no English. Не запускать R3 только для этих исторических gaps; проверять локальные adapter schemas и фактические hashes/evidence. R1 публикации историй PoC02/03 остаётся BLOCKED / DECOUPLED; 07.2C нейтральный baseline не закрыт. 07.2A/B разрешены на frozen dev v2; scorer-owned correctness, не OK/Resolved.
+
+### 07.2A — DICT-XS-DESKTOP-01
+
+Baseline `9137011972a6028fc39de1ff9052b4d4d9ff73ab`; R1 Phase A `92fe9dc80818a579427b8d557c21035ccfd12938`, closure `f24d7a6efc793a7bb1feacbd1b191332f35f2cd3` ([review](https://github.com/fukamatacob/spainish-reader-huider/blob/f24d7a6efc793a7bb1feacbd1b191332f35f2cd3/experiments/06-integration/LEXICAL-EVAL/dict-xs-desktop-01-r1/REVIEW.md)).
+Pinned model revision `6313038489e2352c27323383ad3211a58cf174b0`. Initial run strict exact 2/120 against draft gold, observed nonsensical/mixed-language outputs; official illustrative example not reproduced, three tokenization paths give identical 134 token IDs. CPU FP32 deviation remains unresolved. **ACCEPTED AS NEGATIVE EXPERIMENT**; Phase A accepted, Phase B cancelled, candidate deprioritized, not proven universally defective. Separate IKHOU-RECOVERY research reopens anomaly/root-cause investigation, not production integration or retraction of observed negative evidence. Its latest R04 result/SHA not established here; record separate verified decision if supplied. No R05 authorization from this journal.
+
+### 07.2B / 07.3 — Bergamot and SimAlign desktop references
+
+Bergamot `0fb5b289960ed2b9a7792ce4523491af9a8844c9`, upstream `9271618ebbdc5d21ac4dc4df9e72beb7ce644774`; model es-en base-memory, weights 31,561,787 B, SHA-256 `4aed7734152ae0045d1a69ae49c86cfda18f53c61f90e95e1d1de1c7c7c3b033`. Native and HTML extraction from same alignment, not independent engines. Independent extraction reproduction 240/240; native/HTML insufficient as sole word translator. MPL-2.0 engine/repository evidence, model-specific redistribution rights not finally established.
+SimAlign `993103065936721fb641ab5bf52dd601677c9b40`, upstream `ca1932a3655e54880f6f92b73c59100c171c31da` (MIT), mBERT revision `3f076fdb1ab68d5b2880cb87a0886f315b8146f8`, weights SHA-256 `876f584f15ebf14887dec17539c114bb99a032e96b9e72507a51c41e205337fc` (Apache-2.0 model card; separate licence file absent). CPU FP32, layer 8, BPE, ai, distortion 0, 8 threads; contiguous lexical spans/abstention, no source discovery. Both ACCEPTED AS DEVELOPMENT EVIDENCE; no independent neural rerun.
+Literary semantic review provisional: Native/HTML/ArgMax/IterMax 66/70/99/101 of 120; exact boundaries 62/57/96/96; selective 58.4/63.6/90.8/89.4%. 114 available spans, six unavailable. ArgMax conservative reference vs IterMax higher coverage. Do not generalize; reviewer previously saw outputs. 07.3 provisional completed; generalization gate required. See [Bergamot](https://github.com/fukamatacob/spainish-reader-huider/blob/0fb5b289960ed2b9a7792ce4523491af9a8844c9/experiments/06-integration/LEXICAL-EVAL/bergamot-desktop-01/REPORT.md), [SimAlign](https://github.com/fukamatacob/spainish-reader-huider/blob/993103065936721fb641ab5bf52dd601677c9b40/experiments/06-integration/LEXICAL-EVAL/simalign-desktop-01/REPORT.md).
+
+### GENERALIZATION-01 — A / A2 / B
+
+A `e347317cd6f4e41ec54d57b4c344060dbe1596c5`: valid blocker, three UD pronoun lemmas under cap 2 cannot fill 10 slots. A2 `01d174a6bfa6047f68945f7748a0057b35a6deec`: surface cap 2 only for standalone clitics, exclude Foreign=Yes, all fixed endpoints excluded from single strata, complete materialization. A2 accepted for development, 120/100, 8×10 single-word + 20 paired MWE; full source-dependent rebuild not independently run. UD metadata is selection metadata, not human gold. Two diagnostic MWE pairs excluded before inference; no replacement.
+B `0e148bdc80c9ad2f74916a877682333b2f9d7577`, tree `2be3757ad17a6743ad7d1c6d1761614be1218f1c`; pre-GO `5e8f9f8`, results `0169471`. Freeze MT-only handoff before English spans; prediction archive only after reference freeze. Independent extraction 480/480; 10/10 tests; first-run validator and semantic hashes verified, second full series not supplied. 116 applicable: 69/69/81/84 correct; selective 68.3/69.0/82.7/78.5%; exact span 64/64/78/79 of 106 available. Paired MWE given-span 15/16/16/16 vs tap 4/4/3/8 of 18. **ACCEPTED AS DEVELOPMENT EVIDENCE**, generalization provisional completed. Bergamot RETAIN; SimAlign RETAIN AS REFERENCE; additional aligners deferred; source unit selection priority. UD underlying sentence rights unresolved, full modern corpus-derived inputs/MT/predictions and review annotations local-only. See [B report](https://github.com/fukamatacob/spainish-reader-huider/blob/0e148bdc80c9ad2f74916a877682333b2f9d7577/experiments/06-integration/LEXICAL-EVAL/generalization-01/benchmark/REPORT-B.md).
+
+### MWE-SOURCE-UNIT-01 — dictionary span candidates
+
+HEAD `ab735b64196c907b072e165094a797dcd2b6a637`, tree `c841a73b2e180d918988f38534c426bd764fb875`. Full historical SQLite read-only inventory E/F/U, no target-driven compact pack. NFC/casefold, exact contiguous full-token match containing tap, preserve accent/punctuation, no morphology expansion. E 4,001 sequences, F 92,340, U 92,365; F/U same spans on 100 cases. Exact candidate recall E 2/18, F/U 17/18; UNIQUE 15/18, LONGEST 16/18. 14 wider constructions diagnostic post-prediction, 3/14 recall; 66 conditional negatives, 1 false expansion. Independent 300 candidate and 600 selector matches; full DB extraction not independently rerun. **ACCEPTED AS DEVELOPMENT EVIDENCE**; retain U and two selectors; defer new neural detector/morphological matching until end-to-end benefit assessed. [Report](https://github.com/fukamatacob/spainish-reader-huider/blob/ab735b64196c907b072e165094a797dcd2b6a637/experiments/06-integration/LEXICAL-EVAL/mwe-source-unit-01/REPORT.md).
+
+### MWE-SOURCE-UNIT-02 — source expansion end-to-end
+
+HEAD `5b0cb681091a9aea1ab90b25c2c183dc490a2dfb`, tree `ad593dfd667b889d3d2865e68303533700a4cc2a`, branch `research/mwe-source-unit-01`. Corrected R2 handoff ZIP SHA-256 `96187d424a55b732b4e72ab4b3841e4ab4ca49228e1abbdb1ee563231d158782`. Source policy manifest `b1618374db9b2633732b92205ddd5a620064c0630885b7e5f74ad2be796db113`. 100 original taps, U-UNIQUE 21 expansions, U-LONGEST 23, same frozen MT. Reuse Native/SimAlign alignments; only 23 new HTML requests ×2; 1,200 extraction records. Independent extraction 1,200/1,200, baseline parity 400/400, both HTML raw repeats identical, MT 46/46; tests 18/18. Final run2 JSONLs absent; three E2E tests do not cover every requested negative case. Packaging R2 46/46 hashes. **ACCEPTED AS DEVELOPMENT EVIDENCE**.
+On unchanged frozen English reference (98 applicable taps): baseline 54/53/65/68, UNIQUE 65/65/78/76, LONGEST 65/65/79/77 (Native/HTML/ArgMax/IterMax). ArgMax LONGEST 80.6% semantic, 89.8% selective, 14 gains/0 losses; exact boundary 73/89 available. Wider construction diagnostic separate (3/4 SimAlign, 1/4 Native/HTML), not mixed into headline. 16/18 MWE translations for ArgMax LONGEST, equal count to oracle given-span; not casewise equivalence or independent generalization.
+**Decision:** retain U-LONGEST and Bergamot + ArgMax as leading quality reference; Native + LONGEST cheap comparator; IterMax/additional aligners/new MWE detectors deferred. No further word-specific tuning. No mobile or production approval. [Report](https://github.com/fukamatacob/spainish-reader-huider/blob/5b0cb681091a9aea1ab90b25c2c183dc490a2dfb/experiments/06-integration/LEXICAL-EVAL/mwe-source-unit-01/end-to-end/REPORT.md).
+
+### ALIGNER-COMPACT-01 — authorized, no result yet
+
+Base `5b0cb681091a9aea1ab90b25c2c183dc490a2dfb`; dedicated branch/worktree `research/aligner-compact-01` / `worktrees/aligner-compact-01`. Reduce existing mBERT inference, not another model search. A: exact retained blocks needed for hidden_states[8], FP32 alignment and extraction parity all 100 cases; B: truncated FP32 ONNX opset 17, dynamic axes, CPU, same parity; C: one dynamic QInt8 per-channel constant-weight MatMul candidate, only if A/B pass. Use frozen 100 tap-only cases, original tap and U-LONGEST, unchanged MT/tokenization/pooling/alignment/extraction, no tuning/gold/new weights/Android. Report complete bundle/runtime sizes, cold/warm latency, RSS, repeat evidence; INT8 linguistic quality to be independently reviewed. On parity failure stop; no autonomous repairs/alternative quantizations. This is diagnostic 07.4 feasibility, not final 07.6 selection or Phase V Android deployment. Actual execution and SHA not established at this sync.
+
+## Documentation synchronization — 30.11.2026
+
+Owner identified stale common state/decision index. Restore existing workflow, not a new infrastructure project. Update only PROJECT_STATE.md and TECHNICAL_DECISIONS.md after each independent review, before next dependent task. Coordinator verifies remote content, exact accepted checkpoint, local/remote distinction, evidence/limitations, decisions and pending action. Read current versions from existing `work/roadmap-v2-docs` even in old worktrees; keep task base and research histories unchanged. If documentation sync fails, disclose blocker; do not silently proceed with stale status. No roadmap/SPEC rewrite, new docs/tools, merge to main, default branch change or disclosure of local-only data. Current sync based on `5b0cb681091a9aea1ab90b25c2c183dc490a2dfb`; document-only commit SHA is resolved from Git after creation. Owner's workflow correction is approved; all product/redistribution decisions remain pending unless already explicitly approved.
