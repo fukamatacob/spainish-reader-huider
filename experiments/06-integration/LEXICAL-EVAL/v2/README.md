@@ -1,7 +1,9 @@
 # LEXICAL-EVAL v2 — tap-only / given-span development input
 
-**Status:** READY FOR INDEPENDENT LEXICAL EVAL R1 REVIEW
-**Task:** LEXICAL-EVAL-FREEZE-01-R1
+**Status:** R2 PREDICTION CONTRACT READY FOR INDEPENDENT REVIEW
+**Task:** LEXICAL-EVAL-FREEZE-01-R2
+**Dataset review:** v2 input **ACCEPTED FOR SMOKE**; Roadmap merge **ACCEPTED**
+**Prediction/scoring contract:** v2 **CHANGES REQUESTED**, corrected in v3
 **Dataset:** `lexical-eval-dev-v2`
 **Supersedes:** `lexical-eval-dev-v1` (historical, [`../v1/`](../v1/))
 **Research base:** `57eb4305da787c1599d4b41fe3de64305da0b9e5` / tree
@@ -15,6 +17,12 @@ This is development data for `DICT-XS-DESKTOP-01`,
 `BERGAMOT-NATIVE-ALIGNMENT`, `BERGAMOT-HTML-PROJECTION` and
 `DICTIONARY-BASELINE-01`. No model, dictionary or MT engine was run. No
 Language Core, Reader, User DB or WSD code was changed.
+
+R2 changes only the prediction/scoring contract: predicted English alignment is
+preserved even when English gold is absent; predictions carry evidence only and
+the independent scorer owns `EXACT`/`PARTIAL`/`MISSING`; prediction semantics
+are validated; the leading combining-mark check is restored. Input, gold, case
+IDs, modes, source selection and provenance are unchanged.
 
 ## What changed from v1
 
@@ -36,8 +44,10 @@ Language Core, Reader, User DB or WSD code was changed.
   and the corresponding English span in an MT output.
 - Predictions use explicit experiment IDs for dict-xs, Bergamot native
   alignment, Bergamot HTML projection and the neutral dictionary baseline.
-- The validator now validates every record against the published JSON Schema,
+- The validator validates every record against the published JSON Schema,
   checks the actual distribution and has positive/negative tests.
+- The v2 prediction schema is historical. The current prediction contract is
+  v3 (`schemas/predictions-v3.schema.json`), with a separate scoring schema.
 
 ## Freeze
 
@@ -55,6 +65,23 @@ Language Core, Reader, User DB or WSD code was changed.
 
 Freeze v2 is immutable. Any change to cases, modes, offsets, source selection or
 gold requires a new dataset version and a separate decision. Do not mutate v2.
+
+The historical `dev-input.manifest.json` is unchanged. The new prediction
+contract is versioned separately in `prediction-contract-v3.manifest.json`.
+
+| Prediction contract v3 artifact | SHA-256 |
+|---|---|
+| `schemas/predictions-v3.schema.json` | `ee293d9a5266c41b260c40e9e5786c2c3b78df2a44fc576bdaca758c6cb5e085` |
+| `schemas/scoring-v1.schema.json` | `fdacc6e5dca3a49048810d0c62ea325a036c1637e87e16ade8600e3afc7f6ecf` |
+| `tools/validate_predictions.py` | `c4445377a74219875f98dceba9c50894ac33785050366d8931cb560d15670159` |
+| `tools/test_prediction_contract.py` | `e45163700233ec98c3bc192ea9e060810a2cabdf1e41dddf4f81611f187e8604` |
+| `tools/validate_dev_set_v3.py` | `23d8b5b561bc109ab9ff9a5638b0a97e95a4c6b225237e4a49c4dc11e551f9b0` |
+| `tools/test_validator_v3.py` | `3b995291428cedd25742a885c37dd397b3693a79e47fb6bd10d52599658746aa` |
+| `PREDICTIONS.md` | `9c3399f29c4fd93d6d6064abd264f35319247b5f1f82049d9b43c6262feada13` |
+| `METRICS.md` | `b3b8734a9072583efde131485b705f2713250c09f1efc893967f53f2fe582c45` |
+
+Historical v2 prediction schema (`schemas/predictions.schema.json`), dataset
+validator (`tools/validate_dev_set.py`) and its tests remain unchanged.
 
 ## Distribution
 
@@ -80,15 +107,22 @@ translation subset; discovery there is `NOT_APPLICABLE_GIVEN`.
 python3 -m venv .venv
 . .venv/bin/activate
 pip install -r requirements-dev.txt
-python3 tools/validate_dev_set.py --selftest
+python3 tools/validate_dev_set_v3.py --selftest
 python3 -m unittest discover -s tools -p 'test_*.py' -v
 ```
 
-The positive check is expected to print `OK`, the distribution and
-`offset_selftest=PASS`. The 13 tests cover wrong counts, missing fields, invalid
-offsets, duplicate IDs, schema violations, MWE boundary mismatch, tap-only /
-given-span leakage, manifest distribution mismatch and a valid/invalid
-prediction-schema record.
+The dataset check is expected to print `OK`, the distribution and
+`offset_selftest=PASS`. The 32 tests cover the v2 dataset negatives, the restored
+leading-combining-mark check, and prediction v3 semantics: experiment/method
+mapping, input-mode/source-kind, `OK` primary, offset order/bounds, span
+consistency, machine-translation hash, N/A reasons, no fabricated English spans,
+and independent scoring statuses.
+
+For prediction files:
+
+```bash
+python3 tools/validate_predictions.py predictions.jsonl
+```
 
 ## Source
 
@@ -100,9 +134,11 @@ excerpts are stored.
 
 ## Next use
 
-- Wait for independent lexical-eval R1 review.
+- Wait for independent R2 review of the prediction/scoring contract.
 - After acceptance, run the four explicit experiment IDs against this frozen
-  input and the shared prediction schema.
+  input and prediction v3.
+- Preserve predicted English spans and `machine_translation` evidence even when
+  English gold is absent; report English alignment quality as `NOT_EVALUATED`.
 - Do not train, fine-tune, use word-specific heuristics, or use the gold MWE
   span as input in `tap_only`.
 - Do not treat the five `given_span` MWE cases as evidence of MWE discovery.

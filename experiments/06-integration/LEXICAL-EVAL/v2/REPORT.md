@@ -1,6 +1,10 @@
 # LEXICAL-EVAL-FREEZE-01-R1 — report
 
-**Status:** READY FOR INDEPENDENT LEXICAL EVAL R1 REVIEW
+> **R1 outcome:** Roadmap merge **ACCEPTED**; development v2 input **ACCEPTED
+> FOR SMOKE**; prediction/scoring contract **CHANGES REQUESTED**. R2 corrections
+> are in [`R2-REPORT.md`](R2-REPORT.md). The v2 input/gold freeze is unchanged.
+
+**Status:** DATASET ACCEPTED FOR SMOKE; R2 CONTRACT REVIEW PENDING
 **Task:** LEXICAL-EVAL-FREEZE-01-R1
 **Dataset:** `lexical-eval-dev-v2`; `lexical-eval-dev-v1` is historical
 **Research base:** `57eb4305da787c1599d4b41fe3de64305da0b9e5` / tree

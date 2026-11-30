@@ -1,4 +1,4 @@
-# Lexical evaluation metrics v2
+# Lexical evaluation metrics v2 (prediction contract v3)
 
 Dataset: `lexical-eval-dev-v2`
 Gold status: `UNREVIEWED` (provisional until independent review)
@@ -58,7 +58,9 @@ tap_only_mwe_translation   = acceptable MWE translations / 6
 given_span_mwe_translation = acceptable MWE translations / 5
 ```
 
-MWE discovery accuracy:
+MWE discovery accuracy is computed by the independent scorer, not by the
+prediction. Prediction records only carry `UNSCORED` or an explicit
+not-applicable status. The scorer uses `schemas/scoring-v1.schema.json`:
 
 ```text
 tap_only_mwe_discovery_exact = exact gold MWE span / 6
@@ -80,32 +82,49 @@ error_rate
 `INVALID`, `ERROR`, `ABSTAIN` and `NO_DIRECT_TRANSLATION` are distinct.
 A status bucket does not shrink the headline denominator.
 
-## 4. Alignment metrics
+## 4. Predicted evidence and independent scoring
 
-The three spans are separate:
+Predictions preserve the predicted evidence:
 
-1. `source_span` — the Spanish tap or given span supplied in the input.
-2. `discovered_mwe_span` — the Spanish MWE span the engine reports for a
-   tap-only case.
-3. `target_en_span` — the corresponding English span in an MT output.
+1. `source_span` — the Spanish tap or given span used by the engine.
+2. `discovered_mwe_span` — the Spanish MWE span reported for a tap-only case.
+3. `target_en_span` — the corresponding English span in the machine translation.
+4. `machine_translation` — exact MT text, text SHA-256, raw alignment/HTML,
+   extracted target spans, coordinate system and offset conversion.
 
-`source_status = MATCHES_INPUT` is a consistency check only. It is not evidence
-of alignment quality and must not be reported as alignment accuracy.
+For Bergamot, predicted English spans are stored even though the current v2 gold
+has no English annotation. The absence of English gold is a **gold/scoring**
+property, not a reason to null the prediction. Prediction records use:
 
-For tap-only MWE, compare `discovered_mwe_span` with the gold `mwe_span`:
-exact, partial or missing. For given-span MWE, discovery is
-`NOT_APPLICABLE_GIVEN`.
+```text
+alignment.scoring.target_en_alignment = NOT_EVALUATED
+alignment.scoring.na_reason = english_gold_not_annotated
+```
 
-For `target_en_span`, score only cases whose gold has
-`target_en_status = ANNOTATED`. The current v2 gold has no annotated English
-spans, so English-span alignment is `NOT_EVALUATED`; do not report 0/120.
-When annotations exist, exact/partial/missing are separate from translation
-correctness.
+when gold is absent. They may still contain `target_en_span` and
+`machine_translation.extracted_target_spans`.
+
+The independent scorer, using `schemas/scoring-v1.schema.json`, computes:
+
+```text
+mwe_discovery        EXACT / PARTIAL / MISSING / NOT_APPLICABLE_*
+target_en_alignment  EXACT / PARTIAL / MISSING / NOT_EVALUATED / NOT_APPLICABLE
+source_consistency   MATCHES_INPUT / MISMATCH / MISSING
+```
+
+`EXACT`/`PARTIAL`/`MISSING` must never appear as self-assigned prediction
+statuses. A prediction with `status = OK` must have a non-null primary; an
+`EXACT` scorer status requires a non-null span in the scoring record.
+
+For tap-only MWE, the scorer compares `discovered_mwe_span` with the gold
+`mwe_span`. For given-span MWE, discovery is `NOT_APPLICABLE_GIVEN`.
 
 For dict-xs and the neutral dictionary baseline, interlingual alignment is
-`NOT_APPLICABLE` with a reason. Do not require a fake English span. For
-Bergamot, `bergamot_native` and `bergamot_html_projection` are separate methods;
-they are not independent confirmations.
+`NOT_APPLICABLE` with a reason; there is no machine translation and no fabricated
+English span. For Bergamot, `bergamot_native` and `bergamot_html_projection` are
+separate methods; they are related views, not independent confirmations.
+
+`source_consistency` is a consistency check only; it is not alignment quality.
 
 ## 5. Latency and RAM
 
@@ -134,6 +153,7 @@ dataset             = lexical-eval-dev-v2
 model_sha256        = hash of the exact model/dictionary artifact
 config_sha256       = hash of the exact runtime/config file
 engine.revision     = exact build/commit/version
+machine_translation.sha256 = SHA-256 of the exact UTF-8 MT text
 ```
 
 For `model_input_sha256`, build:
@@ -158,4 +178,6 @@ The current gold is `UNREVIEWED`. Any accuracy is provisional until:
 - the reviewer confirms that no blind/independent holdout was touched.
 
 No agent may mark this gold `verified`, create a blind holdout here, or use the
-development set as a blind evaluation.
+development set as a blind evaluation. The prediction/scoring contract is
+versioned separately from the frozen input/gold; see
+`prediction-contract-v3.manifest.json`.

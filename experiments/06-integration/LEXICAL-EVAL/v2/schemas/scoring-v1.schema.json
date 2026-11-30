@@ -1,0 +1,213 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:reader-huider:lexical-eval:scoring:v1",
+  "title": "Independent lexical evaluation scoring v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "case_id",
+    "experiment_id",
+    "prediction_schema_version",
+    "scorer",
+    "translation",
+    "mwe_discovery",
+    "target_en_alignment",
+    "source_consistency"
+  ],
+  "properties": {
+    "schema_version": { "const": "lexical-eval-scoring-v1" },
+    "case_id": { "type": "string", "pattern": "^LEF-[0-9]{4}$" },
+    "experiment_id": {
+      "enum": [
+        "DICT-XS-DESKTOP-01",
+        "BERGAMOT-NATIVE-ALIGNMENT",
+        "BERGAMOT-HTML-PROJECTION",
+        "DICTIONARY-BASELINE-01"
+      ]
+    },
+    "prediction_schema_version": { "const": "lexical-eval-prediction-v3" },
+    "scorer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "revision", "runtime", "config_sha256"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "revision": { "type": "string", "minLength": 1 },
+        "runtime": { "type": "string", "minLength": 1 },
+        "config_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "translation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "matched_acceptable_index"],
+      "properties": {
+        "status": {
+          "enum": ["CORRECT", "WRONG", "AMBIGUOUS", "MISSING", "ERROR", "NOT_SCORED"]
+        },
+        "matched_acceptable_index": {
+          "oneOf": [
+            { "type": "integer", "minimum": 0 },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    "mwe_discovery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "gold_span", "predicted_span"],
+      "properties": {
+        "status": {
+          "enum": [
+            "EXACT",
+            "PARTIAL",
+            "MISSING",
+            "NOT_APPLICABLE_GIVEN",
+            "NOT_APPLICABLE_SINGLE_WORD",
+            "NOT_EVALUATED"
+          ]
+        },
+        "gold_span": {
+          "oneOf": [
+            { "$ref": "#/$defs/span" },
+            { "type": "null" }
+          ]
+        },
+        "predicted_span": {
+          "oneOf": [
+            { "$ref": "#/$defs/span" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    "target_en_alignment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "gold_span", "predicted_span"],
+      "properties": {
+        "status": {
+          "enum": ["EXACT", "PARTIAL", "MISSING", "NOT_EVALUATED", "NOT_APPLICABLE"]
+        },
+        "gold_span": {
+          "oneOf": [
+            { "$ref": "#/$defs/span" },
+            { "type": "null" }
+          ]
+        },
+        "predicted_span": {
+          "oneOf": [
+            { "$ref": "#/$defs/span" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    "source_consistency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "predicted_span"],
+      "properties": {
+        "status": { "enum": ["MATCHES_INPUT", "MISMATCH", "MISSING"] },
+        "predicted_span": {
+          "oneOf": [
+            { "$ref": "#/$defs/span" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    "notes": { "type": "string" }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "mwe_discovery": {
+            "properties": { "status": { "enum": ["EXACT", "PARTIAL"] } },
+            "required": ["status"]
+          }
+        },
+        "required": ["mwe_discovery"]
+      },
+      "then": {
+        "properties": {
+          "mwe_discovery": {
+            "properties": { "predicted_span": { "$ref": "#/$defs/span" } }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "mwe_discovery": {
+            "properties": { "status": { "const": "EXACT" } },
+            "required": ["status"]
+          }
+        },
+        "required": ["mwe_discovery"]
+      },
+      "then": {
+        "properties": {
+          "mwe_discovery": {
+            "properties": { "gold_span": { "$ref": "#/$defs/span" } }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "target_en_alignment": {
+            "properties": { "status": { "enum": ["EXACT", "PARTIAL"] } },
+            "required": ["status"]
+          }
+        },
+        "required": ["target_en_alignment"]
+      },
+      "then": {
+        "properties": {
+          "target_en_alignment": {
+            "properties": {
+              "gold_span": { "$ref": "#/$defs/span" },
+              "predicted_span": { "$ref": "#/$defs/span" }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "source_consistency": {
+            "properties": { "status": { "enum": ["MATCHES_INPUT", "MISMATCH"] } },
+            "required": ["status"]
+          }
+        },
+        "required": ["source_consistency"]
+      },
+      "then": {
+        "properties": {
+          "source_consistency": {
+            "properties": { "predicted_span": { "$ref": "#/$defs/span" } }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "span": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["surface", "start", "end"],
+      "properties": {
+        "surface": { "type": "string", "minLength": 1 },
+        "start": { "type": "integer", "minimum": 0 },
+        "end": { "type": "integer", "minimum": 1 }
+      }
+    }
+  }
+}

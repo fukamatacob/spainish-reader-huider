@@ -1,5 +1,10 @@
 # REVIEW — LEXICAL-EVAL-FREEZE-01-R1
 
+> **R1 outcome:** Roadmap merge **ACCEPTED**; development v2 input **ACCEPTED
+> FOR SMOKE**; prediction/scoring contract **CHANGES REQUESTED**. The prediction
+> contract is re-reviewed under [`REVIEW-R2.md`](REVIEW-R2.md); this file remains
+> the historical dataset/contract checklist.
+
 Reviewer: **pending independent lexical-eval reviewer**
 Date: 30 November 2026
 Task: LEXICAL-EVAL-FREEZE-01-R1
