@@ -184,6 +184,8 @@ def validate_gold_record(
         errors.extend(check_span(sentence, source, f"{where}.alignment.source_span"))
     if isinstance(mwe, dict):
         errors.extend(check_span(sentence, mwe, f"{where}.alignment.mwe_span"))
+    if mode == "given_span" and kind != "mwe":
+        errors.append(f"{where}: given_span mode is only valid for an MWE")
     if kind == "single_word":
         if mwe is not None:
             errors.append(f"{where}: single-word case must not have mwe_span")
@@ -198,6 +200,8 @@ def validate_gold_record(
             errors.append(f"{where}: MWE case requires mwe_span")
         elif target != mwe.get("surface"):
             errors.append(f"{where}: evaluation_target must equal mwe_span.surface")
+        if isinstance(mwe, dict) and not any(ch.isspace() for ch in str(mwe.get("surface", ""))):
+            errors.append(f"{where}: MWE span must contain whitespace")
         if "mwe" not in record.get("checks", []):
             errors.append(f"{where}: MWE case must include the mwe check")
         if "mwe" not in record.get("categories", []):

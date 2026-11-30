@@ -44,12 +44,12 @@ Language Core, Reader, User DB or WSD code was changed.
 |---|---|
 | `dev-input.jsonl` | `55745bd11ce77c4159ac5ec80e54ef6848baedd35bdb69965c42f31d718b3725` |
 | `dev-gold-draft.jsonl` | `74450ec93e76db250ffeff97337c743d953a333190ff41bc98a09b44e3af195d` |
-| `dev-input.manifest.json` | `dadc2e2e20421f36d17d29cbea06f903a72d9ba1f44375f44ad390df6fe5f2bd` |
+| `dev-input.manifest.json` | `e340a92640596e9fe7a20262f7d68977960acca83a01708220334ff37ffcdcb7` |
 | `schemas/dev-input.schema.json` | `587c5cc69c843f3f9ca66ff5a9d2b5851377cc9080d859a13052ba80f0b00f10` |
 | `schemas/dev-gold-draft.schema.json` | `ff55845dac142b3743d744a645442ee6f40926adcf753ef3bd5b50908b97a048` |
 | `schemas/predictions.schema.json` | `825ff0de7d3c95c4fd2b3e29bdc2bdaed90d64f1bd8a6498b3bec04ffda254e8` |
 | `provenance.json` | `3ce5def7148ae92569cbeb1b20ddcea27275a9ef06ed6f1b0d8f378a7083a0ba` |
-| `tools/validate_dev_set.py` | `17cbf5cd5c886fda2bf520c74b0e13caee28a624b523da8587d8cc6804c9dede` |
+| `tools/validate_dev_set.py` | `14b1367ccf4e0ccdb076700dd68ca1235d2968efdb2f6182d1d679f9b39cd4be` |
 | `tools/test_validator.py` | `c1c196ba996c0a943bdee471508f3ae9016bd14b3bdc0c8ddfafdfad8c1e4ded` |
 
 Freeze v2 is immutable. Any change to cases, modes, offsets, source selection or
