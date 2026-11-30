@@ -1,6 +1,6 @@
 # Текущее состояние Spanish Reader
 
-Обновлено: 30 ноября 2026 г. (LEXICAL-EVAL-FREEZE-01).
+Обновлено: 30 ноября 2026 г. (Roadmap v2; LEXICAL-EVAL-FREEZE-01-R1; код не изменён).
 
 Предыдущие записи сохранены в Git-истории. Это индекс фактического состояния, а
 не переписывание исторических результатов и не product acceptance.
@@ -15,10 +15,12 @@
   (старая, несвязанная история; не изменялась).
 - Публичная рабочая ветка миграции: `work/public-repo-sync-01` — независимо
   **ACCEPTED**.
-- Текущая audit-ветка: `audit/language-core-01`; head `73a1705` (docs
-  recovery), содержательный baseline
-  `6f8a65c6fedc7f62b65ab9bacdf73ff89c1d1928`. Точный head фиксируется в отчёте
-  задачи и в remote после push.
+- Проверенный audit checkpoint: `audit/language-core-01` на
+  `73a17053500bc125bbfac6ef96aa7750a40a0b32` (tree
+  `9aea6fd2022195996212065515e573ca94dd9dd3`). Документальная ветка
+  `work/roadmap-v2-docs` — `ee24cdb`; merge выполняется в
+  `research/lexical-eval-freeze-01-r1`. R1 остаётся отдельным BLOCKED и не
+  входит в критический путь dict-xs/Bergamot.
 - Приватный `fukamatacob/spainish-reader-huider-dev` сохранён как исторический;
   PRIVATE-GUARD и checkpoint-синхронизация больше не развиваются.
 - 0.3.2 **не начата**. Никакая тестовая APK не объявляется принятой.
@@ -83,10 +85,10 @@ Language Core, Reader, User DB и WSD не изменялись.
 | Старая APK 0.3.1 | **NOT ACCEPTED** | `d92f01b2...f9871e`, versionCode 4; физический D-test pending/not performed |
 | INT1 | **DEVICE TESTED — PARTIAL** | Old 0.3.1 D-test не завершён; product/APK review отсутствует |
 | 0.3.2 | **NOT STARTED** | Scope-документ существует; реализация не начиналась |
-| PoC 07 (WSD) | **DOCUMENTED ONLY / NOT STARTED** | Roadmap; PoC 02/03 audit должен предшествовать запуску |
+| PoC 07 (lexical translation) | **DOCUMENTED ONLY / NOT STARTED** | [Roadmap v2](ROADMAP-POC07-LEXICAL-TRANSLATION.md); обзор завершён, inference не запускался |
 | Public repo migration | **ACCEPTED** | PUBLIC-REPO-SYNC-01; main не изменён |
-| Language Core audit | **READY FOR INDEPENDENT ARCHITECTURE REVIEW** | LANG-ARCH-AUDIT-01; baseline `6f8a65c`; код не изменялся; R1 publication **BLOCKED** по licence/derived data |
-| Lexical eval development input | **READY FOR INDEPENDENT LEXICAL EVAL REVIEW** | LEXICAL-EVAL-FREEZE-01; data checkpoint `5eeb70e`; input `d6af69d…`; gold `UNREVIEWED`; моделей не запускали |
+| Language Core audit | Основной аудит завершён; **R1 BLOCKED** | LANG-ARCH-AUDIT-01, вариант A; исторические PoC 02/03 и лицензии ещё не приняты; не блокирует dev smoke dict-xs/Bergamot |
+| Lexical eval v1 | **CHANGES REQUESTED / HISTORICAL** | LEXICAL-EVAL-FREEZE-01 checkpoint `57eb430`; development v1 сохраняется как исторический; исправления — в v2/R1 |
 
 ## Последний технический прогон
 
@@ -162,9 +164,7 @@ APK, English Pack, expressions, form index, dictionary DB, пользовате�
 
 ## Известные ограничения
 
-- Нет независимого human-reviewed лингвистического корпуса и blinded holdout;
-  English labels — agent drafts. Blind holdout/gold находятся вне доступа
-  OpenCode.
+- Нет независимого human-reviewed лингвистического корпуса и проверенного blinded holdout; English labels — agent drafts. Будущий blind holdout/gold должен находиться вне доступа OpenCode; реальный изолированный evaluator ещё не подтверждён.
 - 257/895 (~29%) Ambiguous и 635 Resolved — outcome counts, не доказательство
   правильности переводов.
 - English C targets не были независимо pre-registered.
@@ -195,29 +195,20 @@ APK, English Pack, expressions, form index, dictionary DB, пользовате�
 
 ## Следующие gates
 
-1. **Independent architecture review:** проверить LANG-ARCH-AUDIT-01, текущий
-   baseline, word-specific rules, PoC 02/03 evidence и отсутствие скрытых
-   language/data изменений.
-2. **Independent lexical-eval review:** проверить `lexical-eval-dev-v1`,
-   offsets, gold draft, MWE boundaries, provenance и prediction/metrics
-   contracts; до этого accuracy не финальная.
-3. **DICT-XS / BERGAMOT desktop experiments:** запускать только после
-   lexical-eval review, на одном input hash и общей prediction schema.
-4. **Off-the-shelf research:** отдельная задача на сравнительное исследование
-   готовых NLP/WSD-технологий на одинаковых входах, denominator и licence-
-   проверке; без выбора архитектуры до результатов.
-5. **PoC 07:** только после review аудита и отдельного назначения; не начинать
-   сейчас.
-6. **APK binary review:** передать бинарник согласованным каналом; до этого
+1. **LANG-ARCH-AUDIT-01 R1 (вариант A):** проверить лицензии и опубликовать только разрешённые оригинальные истории PoC 02/03. Статус **BLOCKED**; не блокирует независимый development smoke dict-xs/Bergamot и не входит в их критический путь.
+2. **LEXICAL-EVAL-FREEZE-01-R1:** объединить Roadmap v2, зафиксировать given-span/tap-only, alignment и prediction schema, development v2; без inference. v1 — исторический набор.
+3. **DICT-XS / BERGAMOT desktop experiments:** запускать после приёмки R1-контрактов, на одном input hash и раздельных метриках `tap_only`/`given_span`; нейтральный baseline — отдельно при доступности PoC 02.
+4. **PoC 07:** после приёмки контрактов — изолированные desktop-эксперименты; независимые smoke при блокере R1 требуют явного решения. См. [Roadmap v2](ROADMAP-POC07-LEXICAL-TRANSLATION.md).
+5. **APK binary review:** передать бинарник согласованным каналом; до этого
    APK acceptance **BLOCKED**.
-7. **Physical D-test:** владелец отдельно проверяет согласованные UX-сценарии
+6. **Physical D-test:** владелец отдельно проверяет согласованные UX-сценарии
    на S25 Plus; device acceptance не заявляется и не используется для массовой
    лингвистической оценки.
-8. **Public main / default branch:** владелец выбирает merge/replace/default
+7. **Public main / default branch:** владелец выбирает merge/replace/default
    branch; force-push в main запрещён.
-9. **Distribution:** отдельное решение по лицензиям/provenance English Pack.
-10. **Language quality:** независимый корпус, human review и blind holdout вне
-    доступа OpenCode.
+8. **Distribution:** отдельное решение по лицензиям/provenance English Pack.
+9. **Language quality:** независимый корпус, human review и blind holdout вне
+   доступа OpenCode.
 
 ## Обновление записи
 

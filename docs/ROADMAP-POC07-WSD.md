@@ -1,5 +1,7 @@
 # Roadmap proposal — PoC 07: Offline Contextual WSD Benchmark
 
+> **SUPERSEDED BY [Roadmap v2 — Offline Contextual Lexical Translation Benchmark](ROADMAP-POC07-LEXICAL-TRANSLATION.md) (30.11.2026).** Ниже сохранён исторический текст; его цели, shortlist, пороги и варианты решения не действуют как план реализации.
+
 **Status:** documentation roadmap only; **not started**. LANG-ARCH-AUDIT-01 is
 ready for independent architecture review. No technology has been selected and
 no PoC 07 work has been run. `docs/POC_PLAN.md` remains unchanged for now.

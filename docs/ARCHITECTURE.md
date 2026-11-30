@@ -1,6 +1,6 @@
 # Фактическая архитектура
 
-Обновлено: 30 ноября 2026 г. (LANG-ARCH-AUDIT-01).
+Обновлено: 30 ноября 2026 г. (Roadmap v2; фактический код не изменён).
 Документ описывает **работающий локальный код** INT1 и его проверенные
 границы. Исторические `INT1/ARCHITECTURE.md` (Russian/SQLite draft) и
 `TECHNICAL_AUDIT.md` (донор) не заменяют этот документ. Текущий
@@ -166,9 +166,7 @@ Physical S25 Plus D-test, live API, API 26 и лицензии остаются 
 - Нет trained WSD-модели, Stanza/AMuSE/embeddings или PoC 07 runtime.
 - PoC 03 contextual NLP не интегрирован; текущий selector — rule-based и
   содержит word-specific ветки, замороженные как historical baseline.
-- PoC 02/03 audit выполнен; ни один готовый engine не выбран. Сравнительное
-  исследование готовых технологий должно предшествовать PoC 07 и выбору
-  архитектуры.
+- Основной аудит выполнен; R1 по исходным историям PoC 02/03 открыт. Обзор готовых технологий завершён, но PoC 07 inference не запускался; ни один engine не выбран.
 - Нет полного/лицензионно очищенного English Pack; текущий пакет —
   corpus-targeted internal subset.
 - Нет независимого human-reviewed корпуса, blinded holdout или подтверждения
@@ -190,3 +188,7 @@ Physical S25 Plus D-test, live API, API 26 и лицензии остаются 
   — происхождение и bias пака.
 - [LANG-ARCH-AUDIT-01](audits/LANG-ARCH-AUDIT-01.md) — фактический аудит
   Language Core, word-specific правил, PoC 02/03 и известных ограничений.
+
+## 9. Исследуемая архитектура (не реализация)
+
+[Roadmap v2](ROADMAP-POC07-LEXICAL-TRANSLATION.md) определяет сравнение dict-xs (target-aware lexical translation), Bergamot (MT + alignment/span extraction и HTML projection) и нейтрального словарного baseline на общих входах. Given-span не доказывает tap-only MWE discovery. Морфология, словарные альтернативы, provenance, MWE discovery и политика неопределённости — отдельные контракты. Старый selector не возвращается как production fallback. Выбор кандидата только после независимой оценки; Android integration отдельно после решения и проверки ARM64 feasibility, parity, latency/RAM, отмены и офлайна. Сохраняются Reader/UI/Document Model и User DB. Ничего из этого раздела не объявлено интегрированным.
