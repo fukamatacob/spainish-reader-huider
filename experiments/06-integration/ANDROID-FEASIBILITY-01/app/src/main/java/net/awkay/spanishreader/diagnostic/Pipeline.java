@@ -99,6 +99,15 @@ final class Pipeline implements AutoCloseable {
         String error;
         int[][] pairs;
 
+        void markError(String message) {
+            status = "ERROR";
+            span = null;
+            primary = null;
+            reason = null;
+            pairs = null;
+            error = message;
+        }
+
         String json() {
             return "{"
                     + "\"status\":" + Json.quote(status)
@@ -122,6 +131,7 @@ final class Pipeline implements AutoCloseable {
         Candidate a = new Candidate();
         Candidate b;
         boolean usesAlign;
+        boolean bImpacted;
         String status;
         String error;
         long selectionMs;
@@ -265,9 +275,15 @@ final class Pipeline implements AutoCloseable {
         result.phase = phase;
         result.caseId = caseId;
         result.sentence = sentence;
-        result.tap = new Span(sentence.substring(tapStart, tapEnd), tapStart, tapEnd);
+        result.a = new Candidate();
+        boolean alignEnabled = loadedConfig != null && loadedConfig.usesSimAlign;
+        result.b = alignEnabled ? new Candidate() : null;
+        result.usesAlign = alignEnabled;
         long totalStart = SystemClock.elapsedRealtimeNanos();
         try {
+            validateInput(sentence, tapStart, tapEnd);
+            result.tap = new Span(sentence.substring(tapStart, tapEnd), tapStart, tapEnd);
+
             List<Tokenizer.Token> sourceTokens = Tokenizer.tokenize(sentence);
             long selectionStart = SystemClock.elapsedRealtimeNanos();
             result.selection = inventory.select(sentence, sourceTokens, tapStart, tapEnd);
@@ -279,71 +295,125 @@ final class Pipeline implements AutoCloseable {
             if (nativeResult.has("error")) {
                 throw new IllegalStateException("Bergamot translation failed: " + nativeResult.optString("error"));
             }
+            String nativeSourceText = nativeResult.getString("source_text");
+            if (!sentence.equals(nativeSourceText)) {
+                throw new IllegalStateException("native source_text does not match the Java input");
+            }
             result.mt = nativeResult.getString("translation");
             result.mtSha = Json.sha256(result.mt);
             List<NativeToken> nativeSource = parseNativeTokens(nativeResult.getJSONArray("source_tokens"),
-                    nativeResult.getString("source_text"));
+                    nativeSourceText);
             List<NativeToken> nativeTarget = parseNativeTokens(nativeResult.getJSONArray("target_tokens"),
                     result.mt);
             JSONArray alignments = nativeResult.getJSONArray("alignments");
 
-            result.a = extractNative(result.selection, nativeSource, nativeTarget, alignments, result.mt);
-            if (loadedConfig != null && loadedConfig.usesSimAlign) {
-                result.usesAlign = true;
-                result.b = new Candidate();
-                List<String> sourceWords = new ArrayList<>();
-                for (Tokenizer.Token token : sourceTokens) sourceWords.add(token.surface);
-                List<Tokenizer.Token> targetTokens = Tokenizer.tokenize(result.mt);
-                List<String> targetWords = new ArrayList<>();
-                for (Tokenizer.Token token : targetTokens) targetWords.add(token.surface);
-                long prepStart = SystemClock.elapsedRealtimeNanos();
-                int[] sourceIndices = SimAlign.overlappingSourceIndices(sourceTokens,
-                        result.selection.start, result.selection.end);
-                boolean anyLexical = false;
-                for (int index : sourceIndices) anyLexical |= sourceTokens.get(index).lexical;
-                result.simalignPrepMs = elapsedMs(prepStart);
-                if (sourceIndices.length == 0) {
-                    result.b.status = "ABSTAIN";
-                    result.b.reason = "NO_SOURCE_TOKEN_OVERLAP";
-                } else if (!anyLexical) {
-                    result.b.status = "ABSTAIN";
-                    result.b.reason = "NO_LEXICAL_SOURCE_TOKEN";
-                } else {
-                    long alignStart = SystemClock.elapsedRealtimeNanos();
-                    SimAlign.Result aligned = simAlign.align(sourceWords, targetWords);
-                    result.simalignMs = elapsedMs(alignStart);
-                    result.sourceBpe = aligned.sourceBpe.toArray(new String[0]);
-                    result.targetBpe = aligned.targetBpe.toArray(new String[0]);
-                    long extractionStart = SystemClock.elapsedRealtimeNanos();
-                    SimAlign.Extraction extraction = SimAlign.extractTargetSpan(result.mt, targetTokens,
-                            aligned.pairs, sourceWords.size(), sourceIndices);
-                    result.extractionMs = elapsedMs(extractionStart);
-                    result.b.pairs = aligned.pairs;
-                    if ("OK".equals(extraction.status)) {
-                        result.b.status = "OK";
-                        result.b.span = new Span(extraction.surface, extraction.start, extraction.end);
-                        result.b.primary = extraction.surface;
-                    } else {
-                        result.b.status = "ABSTAIN";
-                        result.b.reason = extraction.reason;
-                    }
+            try {
+                result.a = extractNative(result.selection, nativeSource, nativeTarget, alignments, result.mt);
+            } catch (Throwable nativeError) {
+                result.a = new Candidate();
+                result.a.markError(message(nativeError));
+                android.util.Log.e("DiagnosticPipeline", "native extraction failed", nativeError);
+            }
+
+            if (alignEnabled) {
+                try {
+                    runSimAlign(result, sourceTokens, targetTokens(result.mt));
+                } catch (Throwable alignError) {
+                    result.bImpacted = true;
+                    result.b.markError(message(alignError));
+                    android.util.Log.e("DiagnosticPipeline", "SimAlign failed", alignError);
                 }
             }
-            result.status = "OK".equals(result.a.status)
-                    || (result.b != null && "OK".equals(result.b.status)) ? "OK" : "ABSTAIN";
+            result.status = topStatus(result.a, result.b);
         } catch (Throwable error) {
             android.util.Log.e("DiagnosticPipeline", "process failed", error);
+            result.error = message(error);
+            result.a.markError(result.error);
+            if (result.b != null) result.b.markError(result.error);
             result.status = "ERROR";
-            result.error = error.getClass().getSimpleName() + ": " + error.getMessage();
-            result.a.status = "ERROR";
-            result.a.error = result.error;
-            if (result.b != null) {
-                result.b.status = "ERROR";
-                result.b.error = result.error;
-            }
         }
         result.totalMs = elapsedMs(totalStart);
         return result;
+    }
+
+    private void runSimAlign(CaseResult result, List<Tokenizer.Token> sourceTokens,
+                             List<Tokenizer.Token> targetTokens) throws Exception {
+        List<String> sourceWords = new ArrayList<>();
+        for (Tokenizer.Token token : sourceTokens) sourceWords.add(token.surface);
+        List<String> targetWords = new ArrayList<>();
+        for (Tokenizer.Token token : targetTokens) targetWords.add(token.surface);
+        long prepStart = SystemClock.elapsedRealtimeNanos();
+        int[] sourceIndices = SimAlign.overlappingSourceIndices(sourceTokens,
+                result.selection.start, result.selection.end);
+        boolean anyLexical = false;
+        for (int index : sourceIndices) anyLexical |= sourceTokens.get(index).lexical;
+        result.simalignPrepMs = elapsedMs(prepStart);
+        if (sourceIndices.length == 0) {
+            result.b.status = "ABSTAIN";
+            result.b.reason = "NO_SOURCE_TOKEN_OVERLAP";
+            return;
+        }
+        if (!anyLexical) {
+            result.b.status = "ABSTAIN";
+            result.b.reason = "NO_LEXICAL_SOURCE_TOKEN";
+            return;
+        }
+        long alignStart = SystemClock.elapsedRealtimeNanos();
+        SimAlign.Result aligned = simAlign.align(sourceWords, targetWords);
+        result.simalignMs = elapsedMs(alignStart);
+        result.sourceBpe = aligned.sourceBpe.toArray(new String[0]);
+        result.targetBpe = aligned.targetBpe.toArray(new String[0]);
+        long extractionStart = SystemClock.elapsedRealtimeNanos();
+        SimAlign.Extraction extraction = SimAlign.extractTargetSpan(result.mt, targetTokens,
+                aligned.pairs, sourceWords.size(), sourceIndices);
+        result.extractionMs = elapsedMs(extractionStart);
+        result.b.pairs = aligned.pairs;
+        if ("OK".equals(extraction.status)) {
+            result.b.status = "OK";
+            result.b.span = new Span(extraction.surface, extraction.start, extraction.end);
+            result.b.primary = extraction.surface;
+        } else {
+            result.b.status = "ABSTAIN";
+            result.b.reason = extraction.reason;
+        }
+    }
+
+    private static List<Tokenizer.Token> targetTokens(String text) {
+        return Tokenizer.tokenize(text);
+    }
+
+    private static String topStatus(Candidate a, Candidate b) {
+        // Keep candidate outcomes independent: an otherwise valid Native result
+        // must not be turned into a top-level ABSTAIN/ERROR by SimAlign.
+        if ((a != null && "OK".equals(a.status)) || (b != null && "OK".equals(b.status))) {
+            return "OK";
+        }
+        if ((a != null && "ABSTAIN".equals(a.status)) || (b != null && "ABSTAIN".equals(b.status))) {
+            return "ABSTAIN";
+        }
+        return "ERROR";
+    }
+
+    private static String message(Throwable error) {
+        return error.getClass().getSimpleName() + ": " + String.valueOf(error.getMessage());
+    }
+
+    private static void validateInput(String sentence, int tapStart, int tapEnd) {
+        if (sentence == null) throw new IllegalArgumentException("input text is null");
+        if (sentence.trim().isEmpty()) throw new IllegalArgumentException("input text is empty");
+        if (tapStart < 0 || tapEnd <= tapStart || tapEnd > sentence.length()) {
+            throw new IllegalArgumentException("tap range is outside the UTF-16 text: "
+                    + tapStart + ".." + tapEnd + " of " + sentence.length());
+        }
+        if (splitsSurrogate(sentence, tapStart) || splitsSurrogate(sentence, tapEnd)) {
+            throw new IllegalArgumentException("tap range splits a UTF-16 surrogate pair");
+        }
+    }
+
+    private static boolean splitsSurrogate(String text, int offset) {
+        if (offset <= 0 || offset >= text.length()) return false;
+        return Character.isLowSurrogate(text.charAt(offset))
+                && Character.isHighSurrogate(text.charAt(offset - 1));
     }
 
     private Candidate extractNative(UInventory.Selection selection, List<NativeToken> source,
@@ -467,10 +537,19 @@ final class Pipeline implements AutoCloseable {
     private static List<NativeToken> parseNativeTokens(JSONArray array, String sentence) throws Exception {
         Utf8Map map = new Utf8Map(sentence);
         List<NativeToken> tokens = new ArrayList<>();
+        int byteLength = sentence.getBytes(StandardCharsets.UTF_8).length;
         for (int i = 0; i < array.length(); i++) {
             JSONObject item = array.getJSONObject(i);
+            int begin = item.getInt("begin");
+            int end = item.getInt("end");
+            if (begin < 0 || end < begin || end > byteLength) {
+                throw new IllegalArgumentException("native token byte range outside source_text: "
+                        + begin + ".." + end + " of " + byteLength);
+            }
+            map.byteToUtf16(begin);
+            map.byteToUtf16(end);
             tokens.add(new NativeToken(sentence, map, item.getInt("sentence"), item.getInt("word"),
-                    item.getInt("begin"), item.getInt("end"), item.getString("surface")));
+                    begin, end, item.getString("surface")));
         }
         return tokens;
     }

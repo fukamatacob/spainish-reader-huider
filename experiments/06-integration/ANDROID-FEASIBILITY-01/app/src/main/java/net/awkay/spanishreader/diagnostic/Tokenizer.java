@@ -82,13 +82,13 @@ final class Tokenizer {
     }
 
     static String normalizeToken(String surface) {
-        String normalized = Normalizer.normalize(surface, Normalizer.Form.NFC).toLowerCase(Locale.ROOT);
-        // Unicode case folding differences relevant to the inventory's
-        // Python casefold() normalization.
-        normalized = normalized.replace("\u00df", "ss").replace("\u1e9e", "ss");
-        normalized = normalized.replace("\ufb00", "ff").replace("\ufb01", "fi")
-                .replace("\ufb02", "fl").replace("\ufb03", "ffi").replace("\ufb04", "ffl");
-        return normalized;
+        // Accepted Python contract: NFC normalization followed by full Unicode
+        // casefold(). Android ICU implements the same Unicode case-folding
+        // mapping; do not substitute locale lowercasing or language-specific
+        // replacements.
+        String normalized = Normalizer.normalize(surface, Normalizer.Form.NFC);
+        return android.icu.lang.UCharacter.foldCase(normalized,
+                android.icu.lang.UCharacter.FOLD_CASE_DEFAULT);
     }
 
     static List<Token> tokenize(String text) {

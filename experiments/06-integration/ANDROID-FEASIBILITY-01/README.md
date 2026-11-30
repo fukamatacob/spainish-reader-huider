@@ -1,8 +1,9 @@
 # ANDROID-FEASIBILITY-01 — diagnostic APK
 
-Status: functional-verification handoff, independent review required. Performance benchmarking was cancelled; owner practical-performance acceptance is recorded separately.
+Status: FV-FIX-01 handoff, independent review required. Performance benchmarking was cancelled; owner practical-performance acceptance is recorded separately.
 
 Functional verification: `handoff/functional-verification-01/`.
+FV-FIX-01: `handoff/fv-fix-01/`.
 
 This directory contains the source of a standalone, offline diagnostic APK. It
 is **not** production Reader Huider and does not change the production app.
@@ -15,8 +16,8 @@ is **not** production Reader Huider and does not change the production app.
 | Version | `0.1.0-android-feasibility-01` |
 | Baseline HEAD | `1f865ef2ce824f31abf2c929e941ced1cc32a3cd` |
 | Bergamot upstream | `9271618ebbdc5d21ac4dc4df9e72beb7ce644774` |
-| APK SHA-256 | `e6dba1f79c781d71f2b357dcdec0de0f80b3d0b89a42a1300781cc0ac7f8f45e` |
-| APK bytes | `1,009,151,812` |
+| Post-fix APK (104 cases) | `dbecbfbd5abcab67b03779b4b2131b9efc3163f15ecc39f5fb0b19499a407d0e`; 1,018,456,661 bytes |
+| Post-fix edge APK (114 cases) | `b80084f3c7344da5b3f23e5ff309dbe7c779f2512922d6b90281e83f17e16a1c`; 1,018,456,661 bytes |
 | Local APK | `artifacts/ANDROID-FEASIBILITY-01/reader-huider-android-diagnostic-0.1.0-android-feasibility-01.apk` |
 
 The APK is deliberately large because it contains both accepted SimAlign ONNX
@@ -61,7 +62,9 @@ Recorded patch stack:
 5. Android call-stack compatibility.
 
 `native/build-info.txt` records flags, submodule revisions, library hashes and
-page-size evidence. The JNI library in the APK is 16 KB-page aligned.
+page-size evidence. `build_android.sh` verifies the pinned top-level commit and
+submodule gitlinks before building. The JNI library in the APK is 16 KB-page
+aligned.
 
 ## Local assets
 
@@ -72,7 +75,12 @@ licenses/provenance or size:
 - `app/src/main/assets/models/simalign/` — accepted INT8/FP32 ONNX models,
   tokenizer files.
 - `app/src/main/assets/inventory/u_inventory.txt` — compact projection of the
-  accepted U inventory (one normalized token sequence per line).
+  accepted U inventory (one normalized token sequence per line), SHA-256
+  `3f5f94e3faca733fa25f7d586c461cdec842fca2f434d68192ce1532c0c4a18e`, from
+  `inventory-U.json` SHA-256
+  `89f8da5a74a997662dc0c6ac55519bc68329afe6b094b269321c9e54ea05e8ae`.
+  `reference/project_inventory.py` deterministically reproduces it; the app checks
+  the projection and its manifest before use.
 - `app/src/main/assets/cases/parity.json` — 4 synthetic + 13 development parity
   inputs and expected A/B-INT8/B-FP32 outputs.
 - `app/src/main/assets/cases/warm30.json` — 30 frozen development cases.

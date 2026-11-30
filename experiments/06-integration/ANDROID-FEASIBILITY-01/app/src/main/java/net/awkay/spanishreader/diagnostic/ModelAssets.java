@@ -28,6 +28,10 @@ final class ModelAssets {
     static final String TOKENIZER_SHA = "f4a4d5bf7301717e261fafbe26e1eb967f6ba4cb3ae0ab7a29f4642ec229f386";
     static final String VOCAB_TXT_SHA = "fe0fda7c425b48c516fc8f160d594c8022a0808447475c1a7c6d6479763f310c";
     static final String TOKENIZER_CONFIG_SHA = "0f6d13e6f4da6f9e24f22ada6bc3be571123d858d7c0c05a8a7cd55a9c23c2e8";
+    static final String INVENTORY_SHA = "3f5f94e3faca733fa25f7d586c461cdec842fca2f434d68192ce1532c0c4a18e";
+    static final String INVENTORY_SOURCE_SHA = "89f8da5a74a997662dc0c6ac55519bc68329afe6b094b269321c9e54ea05e8ae";
+    static final long INVENTORY_SOURCE_BYTES = 91212903L;
+    static final int INVENTORY_SEQUENCES = 92365;
 
     private static final String MODEL_DIR = "models/bergamot";
     private static final String SIMALIGN_DIR = "models/simalign";
@@ -114,13 +118,27 @@ final class ModelAssets {
 
     void ensureInventory(Progress progress) throws IOException {
         ensureDir(inventoryFile().getParentFile());
-        if (!inventoryFile().exists() || inventoryFile().length() == 0) {
-            try (InputStream in = context.getAssets().open("inventory/u_inventory.txt");
-                 OutputStream out = new FileOutputStream(inventoryFile())) {
-                byte[] buffer = new byte[1024 * 1024];
-                int read;
-                while ((read = in.read(buffer)) >= 0) out.write(buffer, 0, read);
+        copyVerified("inventory/u_inventory.txt", inventoryFile(), INVENTORY_SHA, progress);
+        String manifestText;
+        try (InputStream in = context.getAssets().open("inventory/u_inventory.manifest.json")) {
+            manifestText = Json.readAll(in);
+        }
+        try {
+            org.json.JSONObject manifest = new org.json.JSONObject(manifestText);
+            if (!INVENTORY_SHA.equals(manifest.getString("sha256"))) {
+                throw new IOException("inventory projection manifest hash mismatch");
             }
+            if (!INVENTORY_SOURCE_SHA.equals(manifest.getString("source_sha256"))) {
+                throw new IOException("inventory source manifest hash mismatch");
+            }
+            if (manifest.optInt("sequences", -1) != INVENTORY_SEQUENCES) {
+                throw new IOException("inventory sequence count mismatch");
+            }
+            if (manifest.optLong("source_bytes", -1) != INVENTORY_SOURCE_BYTES) {
+                throw new IOException("inventory source byte count mismatch");
+            }
+        } catch (org.json.JSONException error) {
+            throw new IOException("inventory manifest is malformed", error);
         }
     }
 

@@ -49,11 +49,11 @@ Patches:
 
 Libraries:
   build-android-native/libbergamot_android.so (pre-strip):
-    SHA-256 88fc78a4c8afed0e839da63e9635095dc4be66ba0679fa2525af64d5590390d8
-    bytes   17107896
+    SHA-256 1a600710a30d8f7bd667188b7c9ff0ca6f67b153773832a69438b161aa20eb82
+    bytes   17170128
   APK lib/arm64-v8a/libbergamot_android.so (stripped by AGP):
-    SHA-256 ccd6def474fd245f1dbf5b32f1eda00c4613071ecb47d11392c70e061f2da8c6
-    bytes   9321784
+    SHA-256 7329d6f5d1d93b38d5ba22a2b87d7f59f556c846965970ee732a9779556386e9
+    bytes   9293808
   APK lib/arm64-v8a/libc++_shared.so:
     SHA-256 cd61762848882a16c8244c964a6f396c0caa0b440588a210ce9cc4ab0e6d9f0c
   APK lib/arm64-v8a/libonnxruntime.so:
@@ -69,16 +69,25 @@ Loader dependencies of libbergamot_android.so:
   LOAD ... Align 0x4000
   LOAD ... Align 0x4000
 
-APK:
-  path    artifacts/ANDROID-FEASIBILITY-01/reader-huider-android-diagnostic-0.1.0-android-feasibility-01.apk
-  bytes   1009151812
-  SHA-256 e6dba1f79c781d71f2b357dcdec0de0f80b3d0b89a42a1300781cc0ac7f8f45e
+APK (104-case functional verification):
+  path    artifacts/ANDROID-FEASIBILITY-01/reader-huider-android-fvfix-parity104.apk
+  bytes   1018456661
+  SHA-256 dbecbfbd5abcab67b03779b4b2131b9efc3163f15ecc39f5fb0b19499a407d0e
+Edge-case APK (104 + 10 negative/edge cases):
+  path    artifacts/ANDROID-FEASIBILITY-01/reader-huider-android-fvfix-edge114.apk
+  bytes   1018456661
+  SHA-256 b80084f3c7344da5b3f23e5ff309dbe7c779f2512922d6b90281e83f17e16a1c
 
 Notes:
 - The pre-strip and APK-stripped library hashes differ because AGP strips
   debug symbols during packaging. Both are recorded.
 - A repeated link can change the ELF build-id even with identical sources and
-  flags; the recorded hashes identify the tested build. Semantic provenance is
+  flags; the recorded hashes identify the tested build.
+- `build_android.sh` now verifies the pinned top-level commit and recorded
+  submodule gitlinks before building, and resolves the worktree/root/SDK paths
+  from the experiment directory. `VERIFY_ONLY` is not used for the final build.
+- FV-FIX-01 changed the JNI UTF-8 conversion and error contract; the native
+  library/APK hashes above are the post-fix tested artifacts. Semantic provenance is
   the pinned revisions, patch stack and flags above.
 - No translation model, tokenizer, alignment algorithm or extraction rule was
   changed. The patches are build/Android compatibility only, except the accepted

@@ -459,28 +459,44 @@ public final class MainActivity extends Activity {
                 JSONArray cases = parity.getJSONArray("cases");
                 for (int i = 0; i < cases.length(); i++) {
                     JSONObject item = cases.getJSONObject(i);
-                    JSONObject tap = item.getJSONObject("tap");
-                    Pipeline.CaseResult result = app.pipeline().process("parity", item.getString("case_id"),
-                            item.getString("sentence"), tap.getInt("start_utf16"), tap.getInt("end_utf16"));
-                    Json.appendLine(app.measurementsFile(), result.measurementJson(config.label, sessionId,
-                            app.processSessionId(), app.pid()));
-                    String expectedName = config == Config.A ? "a" : (config == Config.B_INT8 ? "b_int8" : "b_fp32");
-                    JSONObject expected = item.getJSONObject(expectedName);
-                    List<String> caseFailures = compareParity(item, expected, result, config);
-                    if (caseFailures.isEmpty()) passed++;
-                    else failures.add(item.getString("case_id") + ": " + String.join("; ", caseFailures));
-                    Pipeline.Candidate decided = config == Config.A ? result.a : result.b;
-                    JSONArray expectedPairs = expected.optJSONArray("pairs");
-                    String actualPairs = decided.pairs == null ? "[]" : Pipeline.pairsJson(decided.pairs);
-                    boolean pairsEqual = expectedPairs == null || expectedPairs.toString().equals(actualPairs);
-                    Json.appendLine(app.resultsFile(), result.resultJson(config.label, sessionId)
-                            .replaceFirst("\\}$", ",\"expected\":{\"name\":" + Json.quote(expectedName)
-                                    + ",\"status\":" + Json.quote(expected.optString("status"))
-                                    + ",\"target_en_span\":" + expected.opt("target_en_span")
-                                    + ",\"primary_translation\":" + Json.quote(expected.isNull("primary_translation") ? null : expected.getString("primary_translation"))
-                                    + "},\"parity_pass\":" + caseFailures.isEmpty()
-                                    + ",\"parity_failures\":" + Json.quote(String.join("; ", caseFailures))
-                                    + ",\"pairs_equal_informational\":" + pairsEqual + "}"));
+                    String caseId = item.getString("case_id");
+                    try {
+                        JSONObject tap = item.getJSONObject("tap");
+                        Pipeline.CaseResult result = app.pipeline().process("parity", caseId,
+                                item.getString("sentence"), tap.getInt("start_utf16"), tap.getInt("end_utf16"));
+                        Json.appendLine(app.measurementsFile(), result.measurementJson(config.label, sessionId,
+                                app.processSessionId(), app.pid()));
+                        String expectedName = config == Config.A ? "a" : (config == Config.B_INT8 ? "b_int8" : "b_fp32");
+                        JSONObject expected = item.getJSONObject(expectedName);
+                        List<String> caseFailures = compareParity(item, expected, result, config);
+                        if (caseFailures.isEmpty()) passed++;
+                        else failures.add(caseId + ": " + String.join("; ", caseFailures));
+                        Pipeline.Candidate decided = config == Config.A ? result.a : result.b;
+                        JSONArray expectedPairs = expected.optJSONArray("pairs");
+                        String actualPairs = decided == null || decided.pairs == null
+                                ? "[]" : Pipeline.pairsJson(decided.pairs);
+                        boolean pairsEqual = expectedPairs == null || expectedPairs.toString().equals(actualPairs);
+                        Json.appendLine(app.resultsFile(), result.resultJson(config.label, sessionId)
+                                .replaceFirst("\\}$", ",\"expected\":{\"name\":" + Json.quote(expectedName)
+                                        + ",\"status\":" + Json.quote(expected.optString("status"))
+                                        + ",\"target_en_span\":" + expected.opt("target_en_span")
+                                        + ",\"primary_translation\":" + Json.quote(expected.isNull("primary_translation") ? null : expected.getString("primary_translation"))
+                                        + "},\"parity_pass\":" + caseFailures.isEmpty()
+                                        + ",\"parity_failures\":" + Json.quote(String.join("; ", caseFailures))
+                                        + ",\"pairs_equal_informational\":" + pairsEqual + "}"));
+                    } catch (Throwable caseError) {
+                        String message = caseError.getClass().getSimpleName() + ": " + caseError.getMessage();
+                        failures.add(caseId + ": HARNESS " + message);
+                        try {
+                            Json.appendLine(app.resultsFile(), "{\"phase\":\"parity\""
+                                    + ",\"configuration\":" + Json.quote(config.label)
+                                    + ",\"session_id\":" + Json.quote(sessionId)
+                                    + ",\"case_id\":" + Json.quote(caseId)
+                                    + ",\"status\":\"ERROR\""
+                                    + ",\"harness_error\":" + Json.quote(message) + "}");
+                        } catch (Exception ignored) {
+                        }
+                    }
                     if ((i + 1) % 4 == 0) log("Parity " + config.label + ": " + (i + 1) + "/" + cases.length());
                 }
                 Json.appendLine(app.sessionsFile(), "{"
@@ -537,6 +553,10 @@ public final class MainActivity extends Activity {
             }
             if (!item.getString("mt").equals(result.mt)) failures.add("mt");
             Pipeline.Candidate decided = config == Config.A ? result.a : result.b;
+            if (decided == null) {
+                failures.add("candidate_missing");
+                return failures;
+            }
             String expectedStatus = expected.getString("status");
             if (!expectedStatus.equals(decided.status)) failures.add("status");
             JSONObject expectedSpan = expected.optJSONObject("target_en_span");

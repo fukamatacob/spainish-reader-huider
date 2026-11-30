@@ -23,6 +23,7 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <vector>
 
 #include "translator/parser.h"
 #include "translator/response.h"
@@ -215,17 +216,110 @@ void close_model() {
   g_runtime = nullptr;
 }
 
+void append_standard_utf8(std::string &out, uint32_t codepoint) {
+  if (codepoint <= 0x7F) {
+    out.push_back(static_cast<char>(codepoint));
+  } else if (codepoint <= 0x7FF) {
+    out.push_back(static_cast<char>(0xC0 | (codepoint >> 6)));
+    out.push_back(static_cast<char>(0x80 | (codepoint & 0x3F)));
+  } else if (codepoint <= 0xFFFF) {
+    if (codepoint >= 0xD800 && codepoint <= 0xDFFF) {
+      throw std::runtime_error("unpaired UTF-16 surrogate");
+    }
+    out.push_back(static_cast<char>(0xE0 | (codepoint >> 12)));
+    out.push_back(static_cast<char>(0x80 | ((codepoint >> 6) & 0x3F)));
+    out.push_back(static_cast<char>(0x80 | (codepoint & 0x3F)));
+  } else if (codepoint <= 0x10FFFF) {
+    out.push_back(static_cast<char>(0xF0 | (codepoint >> 18)));
+    out.push_back(static_cast<char>(0x80 | ((codepoint >> 12) & 0x3F)));
+    out.push_back(static_cast<char>(0x80 | ((codepoint >> 6) & 0x3F)));
+    out.push_back(static_cast<char>(0x80 | (codepoint & 0x3F)));
+  } else {
+    throw std::runtime_error("codepoint outside Unicode range");
+  }
+}
+
+// Java strings are UTF-16. JNI's GetStringUTFChars/NewStringUTF use Modified
+// UTF-8, which is not the standard UTF-8 expected by Bergamot. Convert
+// explicitly and reject malformed UTF-16 instead of silently replacing it.
 std::string jstring_to_utf8(JNIEnv *env, jstring value) {
   if (value == nullptr) return {};
-  const char *chars = env->GetStringUTFChars(value, nullptr);
-  if (chars == nullptr) throw std::runtime_error("GetStringUTFChars failed");
-  std::string result(chars);
-  env->ReleaseStringUTFChars(value, chars);
+  const jsize length = env->GetStringLength(value);
+  const jchar *chars = env->GetStringChars(value, nullptr);
+  if (chars == nullptr) throw std::runtime_error("GetStringChars failed");
+  std::string result;
+  result.reserve(static_cast<size_t>(length));
+  try {
+    for (jsize i = 0; i < length; ++i) {
+      uint32_t codepoint = chars[i];
+      if (codepoint >= 0xD800 && codepoint <= 0xDBFF) {
+        if (i + 1 >= length) throw std::runtime_error("unpaired high surrogate");
+        const uint32_t low = chars[++i];
+        if (low < 0xDC00 || low > 0xDFFF) throw std::runtime_error("unpaired high surrogate");
+        codepoint = 0x10000 + ((codepoint - 0xD800) << 10) + (low - 0xDC00);
+      } else if (codepoint >= 0xDC00 && codepoint <= 0xDFFF) {
+        throw std::runtime_error("unpaired low surrogate");
+      }
+      append_standard_utf8(result, codepoint);
+    }
+  } catch (...) {
+    env->ReleaseStringChars(value, chars);
+    throw;
+  }
+  env->ReleaseStringChars(value, chars);
   return result;
 }
 
+std::u16string utf8_to_utf16(const std::string &value) {
+  std::u16string out;
+  out.reserve(value.size());
+  for (size_t i = 0; i < value.size();) {
+    const uint8_t first = static_cast<uint8_t>(value[i]);
+    uint32_t codepoint = 0;
+    size_t length = 0;
+    if (first < 0x80) {
+      codepoint = first;
+      length = 1;
+    } else if ((first & 0xE0) == 0xC0) {
+      codepoint = first & 0x1F;
+      length = 2;
+    } else if ((first & 0xF0) == 0xE0) {
+      codepoint = first & 0x0F;
+      length = 3;
+    } else if ((first & 0xF8) == 0xF0) {
+      codepoint = first & 0x07;
+      length = 4;
+    } else {
+      throw std::runtime_error("invalid standard UTF-8 lead byte");
+    }
+    if (i + length > value.size()) throw std::runtime_error("truncated standard UTF-8");
+    for (size_t j = 1; j < length; ++j) {
+      const uint8_t next = static_cast<uint8_t>(value[i + j]);
+      if ((next & 0xC0) != 0x80) throw std::runtime_error("invalid standard UTF-8 continuation");
+      codepoint = (codepoint << 6) | (next & 0x3F);
+    }
+    if ((length == 2 && codepoint < 0x80) || (length == 3 && codepoint < 0x800)
+        || (length == 4 && codepoint < 0x10000) || codepoint > 0x10FFFF
+        || (codepoint >= 0xD800 && codepoint <= 0xDFFF)) {
+      throw std::runtime_error("invalid standard UTF-8 codepoint");
+    }
+    if (codepoint <= 0xFFFF) {
+      out.push_back(static_cast<char16_t>(codepoint));
+    } else {
+      codepoint -= 0x10000;
+      out.push_back(static_cast<char16_t>(0xD800 + (codepoint >> 10)));
+      out.push_back(static_cast<char16_t>(0xDC00 + (codepoint & 0x3FF)));
+    }
+    i += length;
+  }
+  return out;
+}
+
 jstring utf8_to_jstring(JNIEnv *env, const std::string &value) {
-  return env->NewStringUTF(value.c_str());
+  const std::u16string utf16 = utf8_to_utf16(value);
+  if (utf16.empty()) return env->NewString(nullptr, 0);
+  return env->NewString(reinterpret_cast<const jchar *>(utf16.data()),
+                        static_cast<jsize>(utf16.size()));
 }
 
 }  // namespace
