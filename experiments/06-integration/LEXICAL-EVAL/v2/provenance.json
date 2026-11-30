@@ -1,0 +1,248 @@
+{
+  "schema_version": "lexical-eval-provenance-v2",
+  "dataset": "lexical-eval-dev-v2",
+  "source_work": {
+    "title": "El sombrero de tres picos",
+    "author": "Pedro Antonio de Alarcón",
+    "year": 1874,
+    "license": "Public domain (author died 1891; first published 1874)",
+    "source": "Spanish Wikisource transcription",
+    "transcription_license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "attribution": "Pedro Antonio de Alarcón, El sombrero de tres picos (1874), via es.wikisource.org; public-domain work, transcription CC BY-SA 4.0."
+  },
+  "source_pages": [
+    {
+      "chapter": "IV",
+      "chapter_title": "Una mujer vista por fuera",
+      "url": "https://es.wikisource.org/wiki/El_sombrero_de_tres_picos_%281874%29/Cap%C3%ADtulo_IV",
+      "revision_id": 1301767,
+      "retrieved_at": "2026-11-30",
+      "body_sha256": "5ae39a8931763c63235de442d66f3c5494c409129d1beb6f3d40d28f09c6297e"
+    },
+    {
+      "chapter": "V",
+      "chapter_title": "Un hombre visto por fuera y por dentro",
+      "url": "https://es.wikisource.org/wiki/El_sombrero_de_tres_picos_%281874%29/Cap%C3%ADtulo_V",
+      "revision_id": 1301771,
+      "retrieved_at": "2026-11-30",
+      "body_sha256": "4cc1a04a181f56797aa0cc90639c3d939a0fe8a851b7c686b209e671c4612451"
+    },
+    {
+      "chapter": "VI",
+      "chapter_title": "Habilidades de los dos cónyuges",
+      "url": "https://es.wikisource.org/wiki/El_sombrero_de_tres_picos_%281874%29/Cap%C3%ADtulo_VI",
+      "revision_id": 1301773,
+      "retrieved_at": "2026-11-30",
+      "body_sha256": "4b775e7e89b1b09d91799c217b2afe63f19f095903c4b5681063e851417db76a"
+    },
+    {
+      "chapter": "VII",
+      "chapter_title": "El fondo de la felicidad",
+      "url": "https://es.wikisource.org/wiki/El_sombrero_de_tres_picos_%281874%29/Cap%C3%ADtulo_VII",
+      "revision_id": 1301775,
+      "retrieved_at": "2026-11-30",
+      "body_sha256": "d6c52dd5d0bd17099f0c9f5af769c0d61266895c8b05849b7ced66dd6474e220"
+    },
+    {
+      "chapter": "VIII",
+      "chapter_title": "El hombre del sombrero de tres picos",
+      "url": "https://es.wikisource.org/wiki/El_sombrero_de_tres_picos_%281874%29/Cap%C3%ADtulo_VIII",
+      "revision_id": 1301777,
+      "retrieved_at": "2026-11-30",
+      "body_sha256": "07ac81cd45a79d6538a5223580840a05b1fef438e7cb59b7401eaeb82dc99d2d"
+    },
+    {
+      "chapter": "IX",
+      "chapter_title": "¡Arre, burra!",
+      "url": "https://es.wikisource.org/wiki/El_sombrero_de_tres_picos_%281874%29/Cap%C3%ADtulo_IX",
+      "revision_id": 1301769,
+      "retrieved_at": "2026-11-30",
+      "body_sha256": "b16d7f61252ac57b0566dc3d9996823f4a94bff09b1d92ee6aede36f2559a219"
+    },
+    {
+      "chapter": "X",
+      "chapter_title": "Desde la parra",
+      "url": "https://es.wikisource.org/wiki/El_sombrero_de_tres_picos_%281874%29/Cap%C3%ADtulo_X",
+      "revision_id": 1301779,
+      "retrieved_at": "2026-11-30",
+      "body_sha256": "2036da92c54389f2e18a0d20c6ec17f8430304430b2df81c0d5f60db6ff98230"
+    },
+    {
+      "chapter": "XI",
+      "chapter_title": "El bombardeo de Pamplona",
+      "url": "https://es.wikisource.org/wiki/El_sombrero_de_tres_picos_%281874%29/Cap%C3%ADtulo_XI",
+      "revision_id": 1301781,
+      "retrieved_at": "2026-11-30",
+      "body_sha256": "0a309f4a08b10cab6446f2dce411a519eebea9873be019b70085130fe5f69ccc"
+    },
+    {
+      "chapter": "XII",
+      "chapter_title": "Diezmos y primicias",
+      "url": "https://es.wikisource.org/wiki/El_sombrero_de_tres_picos_%281874%29/Cap%C3%ADtulo_XII",
+      "revision_id": 1301783,
+      "retrieved_at": "2026-11-30",
+      "body_sha256": "362c2a5d03764e74d3f2a7e924918af1424c52809a7dbf71fa2db44fb7872fec"
+    },
+    {
+      "chapter": "XIII",
+      "chapter_title": "Le dijo el grajo al cuervo",
+      "url": "https://es.wikisource.org/wiki/El_sombrero_de_tres_picos_%281874%29/Cap%C3%ADtulo_XIII",
+      "revision_id": 1301785,
+      "retrieved_at": "2026-11-30",
+      "body_sha256": "ed0981bfc44c89b45c86185171980dd20905c02c582fa634122343855b0ea7e1"
+    },
+    {
+      "chapter": "XIV",
+      "chapter_title": "Los consejos de Garduña",
+      "url": "https://es.wikisource.org/wiki/El_sombrero_de_tres_picos_%281874%29/Cap%C3%ADtulo_XIV",
+      "revision_id": 1301787,
+      "retrieved_at": "2026-11-30",
+      "body_sha256": "baab35fa3c8bbfd1951bdfa498c5a710796c4e02f271c2971501c4febe669a3a"
+    },
+    {
+      "chapter": "XV",
+      "chapter_title": "Despedida en prosa",
+      "url": "https://es.wikisource.org/wiki/El_sombrero_de_tres_picos_%281874%29/Cap%C3%ADtulo_XV",
+      "revision_id": 1301791,
+      "retrieved_at": "2026-11-30",
+      "body_sha256": "d7a97539980de974717f58630ca0f8d4260941d63b0b00836e43a7eb8c9c7fd3"
+    },
+    {
+      "chapter": "XVI",
+      "chapter_title": "Un ave de mal agüero",
+      "url": "https://es.wikisource.org/wiki/El_sombrero_de_tres_picos_%281874%29/Cap%C3%ADtulo_XVI",
+      "revision_id": 1301793,
+      "retrieved_at": "2026-11-30",
+      "body_sha256": "b2b85f427ce926008acc5954e0a0bdd59dcf2716b6fdecb1d6c78e819b5dfb1b"
+    },
+    {
+      "chapter": "XVII",
+      "chapter_title": "Un alcalde de monterilla",
+      "url": "https://es.wikisource.org/wiki/El_sombrero_de_tres_picos_%281874%29/Cap%C3%ADtulo_XVII",
+      "revision_id": 1301795,
+      "retrieved_at": "2026-11-30",
+      "body_sha256": "2e9ce2c7ba3e1d8c922a3d2a1f1d1dd36b4e9079cbddb275dd92bab43673ca43"
+    },
+    {
+      "chapter": "XIX",
+      "chapter_title": "Voces clamantes in deserto",
+      "url": "https://es.wikisource.org/wiki/El_sombrero_de_tres_picos_%281874%29/Cap%C3%ADtulo_XIX",
+      "revision_id": 1301789,
+      "retrieved_at": "2026-11-30",
+      "body_sha256": "f01447def98f3ef3c3bbfe1a535825a55260f4a86bf43d83891c74e1049914fd"
+    },
+    {
+      "chapter": "XX",
+      "chapter_title": "La duda y la realidad",
+      "url": "https://es.wikisource.org/wiki/El_sombrero_de_tres_picos_%281874%29/Cap%C3%ADtulo_XX",
+      "revision_id": 1301799,
+      "retrieved_at": "2026-11-30",
+      "body_sha256": "5740413ab7587f4ce1f154e58036f56acdfaf7e527daeaa8cba994dcb1e60eec"
+    }
+  ],
+  "selection": {
+    "method": "same frozen 120 source occurrences as v1; v2 re-expresses input as tap_only/given_span and moves MWE references to gold",
+    "case_count": 120,
+    "single_word_count": 109,
+    "mwe_count": 11,
+    "tap_only_count": 115,
+    "given_span_count": 5,
+    "tap_only_single_word_count": 109,
+    "tap_only_mwe_count": 6,
+    "given_span_mwe_count": 5,
+    "unique_sentences": 97,
+    "content_word_types": 31,
+    "mwe_types": 11,
+    "eligible_sentences": 431,
+    "sentence_rule": "unchanged from v1; see v1/SELECTION.md",
+    "excluded": "INT1 corpus/holdout and previous regression examples were not used as source or tuning set"
+  },
+  "notes": [
+    "v1 (lexical-eval-dev-v1) is historical and remains under v1/; v2 fixes tap-only/given-span and alignment separation.",
+    "Only sentence excerpts are stored; chapter headers/navigation were removed.",
+    "body_sha256 is computed over the extracted chapter body used for sentence selection, not over the raw MediaWiki revision.",
+    "The gold draft is UNREVIEWED and is not a blind/independent holdout.",
+    "No model, dictionary, APK or user data is included."
+  ],
+  "supersedes": "lexical-eval-dev-v1",
+  "mwe_modes": [
+    {
+      "case_id": "LEF-0004",
+      "expression": "delante de",
+      "tap": "delante",
+      "input_mode": "tap_only",
+      "mwe_discovery": "REQUIRED"
+    },
+    {
+      "case_id": "LEF-0005",
+      "expression": "por supuesto",
+      "tap": "supuesto",
+      "input_mode": "given_span",
+      "mwe_discovery": "GIVEN"
+    },
+    {
+      "case_id": "LEF-0008",
+      "expression": "cerca de",
+      "tap": "cerca",
+      "input_mode": "tap_only",
+      "mwe_discovery": "REQUIRED"
+    },
+    {
+      "case_id": "LEF-0011",
+      "expression": "Sin embargo",
+      "tap": "embargo",
+      "input_mode": "given_span",
+      "mwe_discovery": "GIVEN"
+    },
+    {
+      "case_id": "LEF-0015",
+      "expression": "en fin",
+      "tap": "fin",
+      "input_mode": "given_span",
+      "mwe_discovery": "GIVEN"
+    },
+    {
+      "case_id": "LEF-0016",
+      "expression": "En cambio",
+      "tap": "cambio",
+      "input_mode": "tap_only",
+      "mwe_discovery": "REQUIRED"
+    },
+    {
+      "case_id": "LEF-0032",
+      "expression": "por eso",
+      "tap": "eso",
+      "input_mode": "tap_only",
+      "mwe_discovery": "REQUIRED"
+    },
+    {
+      "case_id": "LEF-0049",
+      "expression": "por ejemplo",
+      "tap": "ejemplo",
+      "input_mode": "tap_only",
+      "mwe_discovery": "REQUIRED"
+    },
+    {
+      "case_id": "LEF-0079",
+      "expression": "sin duda",
+      "tap": "duda",
+      "input_mode": "given_span",
+      "mwe_discovery": "GIVEN"
+    },
+    {
+      "case_id": "LEF-0114",
+      "expression": "Todo el mundo",
+      "tap": "mundo",
+      "input_mode": "tap_only",
+      "mwe_discovery": "REQUIRED"
+    },
+    {
+      "case_id": "LEF-0118",
+      "expression": "De repente",
+      "tap": "repente",
+      "input_mode": "given_span",
+      "mwe_discovery": "GIVEN"
+    }
+  ]
+}

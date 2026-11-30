@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:reader-huider:lexical-eval:dev-input:v2",
+  "title": "Lexical evaluation development input v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "case_id",
+    "dataset",
+    "language",
+    "input_mode",
+    "sentence",
+    "tap",
+    "given_span",
+    "sentence_ref",
+    "source"
+  ],
+  "properties": {
+    "schema_version": { "const": "lexical-eval-dev-input-v2" },
+    "case_id": { "type": "string", "pattern": "^LEF-[0-9]{4}$" },
+    "dataset": { "const": "lexical-eval-dev-v2" },
+    "language": { "const": "es" },
+    "input_mode": { "enum": ["tap_only", "given_span"] },
+    "sentence": { "type": "string", "minLength": 1 },
+    "tap": { "$ref": "#/$defs/span" },
+    "given_span": {
+      "oneOf": [
+        { "$ref": "#/$defs/span" },
+        { "type": "null" }
+      ]
+    },
+    "sentence_ref": { "type": "string", "pattern": "^[IVXLC]+:P[0-9]{3}:S[0-9]{3}$" },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_id",
+        "chapter",
+        "chapter_title",
+        "url",
+        "revision_id",
+        "license",
+        "license_url"
+      ],
+      "properties": {
+        "source_id": { "const": "sombrero-1874-wikisource" },
+        "chapter": { "type": "string", "minLength": 1 },
+        "chapter_title": { "type": "string", "minLength": 1 },
+        "url": { "type": "string", "format": "uri" },
+        "revision_id": { "type": "integer", "minimum": 1 },
+        "license": { "type": "string", "minLength": 1 },
+        "license_url": { "type": "string", "format": "uri" }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "input_mode": { "const": "given_span" } },
+        "required": ["input_mode"]
+      },
+      "then": {
+        "required": ["given_span"],
+        "properties": { "given_span": { "$ref": "#/$defs/span" } }
+      }
+    },
+    {
+      "if": {
+        "properties": { "input_mode": { "const": "tap_only" } },
+        "required": ["input_mode"]
+      },
+      "then": {
+        "properties": { "given_span": { "type": "null" } }
+      }
+    }
+  ],
+  "$defs": {
+    "span": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["surface", "start_utf16", "end_utf16"],
+      "properties": {
+        "surface": { "type": "string", "minLength": 1, "pattern": "^\\S(?:.*\\S)?$" },
+        "start_utf16": { "type": "integer", "minimum": 0 },
+        "end_utf16": { "type": "integer", "minimum": 1 }
+      }
+    }
+  }
+}

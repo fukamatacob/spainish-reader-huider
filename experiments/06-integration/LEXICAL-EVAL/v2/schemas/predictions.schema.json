@@ -1,0 +1,213 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:reader-huider:lexical-eval:predictions:v2",
+  "title": "Lexical evaluation prediction v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "case_id",
+    "experiment_id",
+    "engine",
+    "input",
+    "raw_output",
+    "extracted",
+    "status",
+    "error",
+    "latency_ms",
+    "memory",
+    "alignment"
+  ],
+  "properties": {
+    "schema_version": { "const": "lexical-eval-prediction-v2" },
+    "case_id": { "type": "string", "pattern": "^LEF-[0-9]{4}$" },
+    "experiment_id": {
+      "enum": [
+        "DICT-XS-DESKTOP-01",
+        "BERGAMOT-NATIVE-ALIGNMENT",
+        "BERGAMOT-HTML-PROJECTION",
+        "DICTIONARY-BASELINE-01"
+      ]
+    },
+    "engine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "revision", "runtime", "model_sha256", "config_sha256"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "revision": { "type": "string", "minLength": 1 },
+        "runtime": { "type": "string", "minLength": 1 },
+        "model_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "config_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dataset", "input_mode", "input_sha256", "case_sha256", "model_input_sha256"],
+      "properties": {
+        "dataset": { "const": "lexical-eval-dev-v2" },
+        "input_mode": { "enum": ["tap_only", "given_span"] },
+        "input_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "case_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+        "model_input_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+      }
+    },
+    "raw_output": {
+      "oneOf": [
+        { "type": "string" },
+        { "type": "object" },
+        { "type": "array" },
+        { "type": "null" }
+      ]
+    },
+    "extracted": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["primary", "alternatives"],
+      "properties": {
+        "primary": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/extractedValue" }
+          ]
+        },
+        "alternatives": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/extractedValue" }
+        }
+      }
+    },
+    "status": {
+      "enum": ["OK", "ABSTAIN", "NO_DIRECT_TRANSLATION", "ERROR", "INVALID"]
+    },
+    "error": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["code", "message"],
+          "properties": {
+            "code": { "type": "string", "minLength": 1 },
+            "message": { "type": "string", "minLength": 1 }
+          }
+        }
+      ]
+    },
+    "latency_ms": { "type": "number", "minimum": 0 },
+    "memory": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["peak_rss_kb"],
+      "properties": {
+        "peak_rss_kb": { "type": "integer", "minimum": 0 },
+        "peak_vm_kb": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "alignment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method",
+        "source_kind",
+        "source_span",
+        "discovered_mwe_span",
+        "target_en_span",
+        "status",
+        "source_status",
+        "mwe_discovery_status",
+        "target_en_status",
+        "na_reason"
+      ],
+      "properties": {
+        "method": {
+          "enum": ["not_applicable", "bergamot_native", "bergamot_html_projection"]
+        },
+        "source_kind": { "enum": ["tap", "given_span"] },
+        "source_span": {
+          "oneOf": [
+            { "$ref": "#/$defs/span" },
+            { "type": "null" }
+          ]
+        },
+        "discovered_mwe_span": {
+          "oneOf": [
+            { "$ref": "#/$defs/span" },
+            { "type": "null" }
+          ]
+        },
+        "target_en_span": {
+          "oneOf": [
+            { "$ref": "#/$defs/span" },
+            { "type": "null" }
+          ]
+        },
+        "status": {
+          "enum": ["SCORED", "PARTIALLY_SCORED", "NOT_APPLICABLE", "UNSCORED"]
+        },
+        "source_status": {
+          "enum": ["MATCHES_INPUT", "MISMATCH", "MISSING", "NOT_APPLICABLE", "UNSCORED"]
+        },
+        "mwe_discovery_status": {
+          "enum": [
+            "EXACT",
+            "PARTIAL",
+            "MISSING",
+            "NOT_APPLICABLE_GIVEN",
+            "NOT_APPLICABLE_SINGLE_WORD",
+            "UNSCORED"
+          ]
+        },
+        "target_en_status": {
+          "enum": [
+            "EXACT",
+            "PARTIAL",
+            "MISSING",
+            "NOT_ANNOTATED",
+            "NOT_APPLICABLE",
+            "UNSCORED"
+          ]
+        },
+        "na_reason": {
+          "oneOf": [
+            { "type": "string", "minLength": 1 },
+            { "type": "null" }
+          ]
+        }
+      }
+    }
+  },
+  "$defs": {
+    "span": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start_utf16", "end_utf16"],
+      "properties": {
+        "start_utf16": { "type": "integer", "minimum": 0 },
+        "end_utf16": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "extractedValue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["translation", "source_mwe_span", "target_en_span", "score"],
+      "properties": {
+        "translation": { "type": "string", "minLength": 1 },
+        "source_mwe_span": {
+          "oneOf": [
+            { "$ref": "#/$defs/span" },
+            { "type": "null" }
+          ]
+        },
+        "target_en_span": {
+          "oneOf": [
+            { "$ref": "#/$defs/span" },
+            { "type": "null" }
+          ]
+        },
+        "score": { "type": ["number", "null"] }
+      }
+    }
+  }
+}
