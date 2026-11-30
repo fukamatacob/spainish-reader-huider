@@ -5,6 +5,7 @@ import android.app.AlertDialog;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -25,8 +26,14 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.BufferedReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -44,6 +51,7 @@ public final class MainActivity extends Activity {
     private Button warmButton;
     private Button readingButton;
     private Button parityButton;
+    private Button inputButton;
     private Button exportButton;
 
     private volatile boolean busy = false;
@@ -136,6 +144,10 @@ public final class MainActivity extends Activity {
         parityButton.setOnClickListener(v -> runParity());
         root.addView(parityButton, fullWidth());
 
+        inputButton = button("Run input-only evaluation file (JSONL)");
+        inputButton.setOnClickListener(v -> pickEvaluationInput());
+        root.addView(inputButton, fullWidth());
+
         LinearLayout exportRow = row();
         exportButton = button("Export diagnostic ZIP");
         exportButton.setOnClickListener(v -> exportZip());
@@ -199,6 +211,7 @@ public final class MainActivity extends Activity {
         warmButton.setEnabled(!busy);
         readingButton.setEnabled(!busy);
         parityButton.setEnabled(!busy);
+        inputButton.setEnabled(!busy);
         exportButton.setEnabled(true);
         summaryView.setText(Export.summaryPreview(this));
     }
@@ -212,6 +225,7 @@ public final class MainActivity extends Activity {
             warmButton.setEnabled(!value);
             readingButton.setEnabled(!value);
             parityButton.setEnabled(!value);
+            inputButton.setEnabled(!value);
             configSpinner.setEnabled(!value);
         });
     }
@@ -434,6 +448,144 @@ public final class MainActivity extends Activity {
         startActivity(intent);
     }
 
+    private void pickEvaluationInput() {
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("*/*");
+        intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{
+                "application/json", "application/x-ndjson", "text/plain", "application/octet-stream"});
+        startActivityForResult(intent, 7002);
+    }
+
+    private void runInputOnly(Uri uri) {
+        Config config = app.selectedConfig();
+        if (busy) return;
+        setBusy(true);
+        log("Input-only " + config.label + ": reading file");
+        executor.execute(() -> {
+            String sessionId = "eval-input-" + config.label + "-" + UUID.randomUUID();
+            long start = SystemClock.elapsedRealtimeNanos();
+            int cases = 0;
+            int errors = 0;
+            try {
+                String text;
+                try (InputStream in = getContentResolver().openInputStream(uri);
+                     BufferedReader reader = in == null ? null
+                             : new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8))) {
+                    if (reader == null) throw new IllegalStateException("cannot open selected input");
+                    StringBuilder builder = new StringBuilder();
+                    char[] buffer = new char[8192];
+                    int read;
+                    while ((read = reader.read(buffer)) >= 0) builder.append(buffer, 0, read);
+                    text = builder.toString();
+                }
+                String inputSha = Json.sha256(text);
+                Json.appendLine(app.sessionsFile(), "{"
+                        + "\"phase\":\"eval_input\""
+                        + ",\"status\":\"running\""
+                        + ",\"session_id\":" + Json.quote(sessionId)
+                        + ",\"configuration\":" + Json.quote(config.label)
+                        + ",\"evaluation_candidate\":" + Json.quote(evaluationCandidate(config))
+                        + ",\"process_session_id\":" + Json.quote(app.processSessionId())
+                        + ",\"pid\":" + app.pid()
+                        + ",\"input_sha256\":" + Json.quote(inputSha)
+                        + ",\"input_bytes\":" + text.getBytes(StandardCharsets.UTF_8).length
+                        + ",\"started_elapsed_ms\":" + (start / 1_000_000L)
+                        + "}");
+                Pipeline.LoadInfo load = app.pipeline().ensureLoaded(config, message -> log(message));
+                String[] lines = text.split("\\r?\\n", -1);
+                for (int index = 0; index < lines.length; index++) {
+                    String line = lines[index].trim();
+                    if (line.isEmpty()) continue;
+                    String caseId = "line-" + (index + 1);
+                    try {
+                        JSONObject item = new JSONObject(line);
+                        if (!keys(item).equals(new HashSet<>(Arrays.asList("case_id", "sentence", "tap")))) {
+                            throw new IllegalArgumentException("input-only record must contain only case_id, sentence, tap");
+                        }
+                        caseId = item.getString("case_id");
+                        String sentence = item.getString("sentence");
+                        JSONObject tap = item.getJSONObject("tap");
+                        if (!keys(tap).equals(new HashSet<>(Arrays.asList("surface", "start_utf16", "end_utf16")))) {
+                            throw new IllegalArgumentException("tap must contain only surface, start_utf16, end_utf16");
+                        }
+                        Pipeline.CaseResult result = app.pipeline().process("eval_input", caseId, sentence,
+                                tap.getInt("start_utf16"), tap.getInt("end_utf16"));
+                        cases++;
+                        if ("ERROR".equals(result.status)) errors++;
+                        Json.appendLine(app.measurementsFile(), result.measurementJson(config.label, sessionId,
+                                app.processSessionId(), app.pid()));
+                        Json.appendLine(app.resultsFile(), result.resultJson(config.label, sessionId)
+                                .replaceFirst("\\}$", ",\"input_only\":true"
+                                        + ",\"evaluation_candidate\":" + Json.quote(evaluationCandidate(config))
+                                        + "}"));
+                    } catch (Throwable caseError) {
+                        errors++;
+                        cases++;
+                        String message = caseError.getClass().getSimpleName() + ": " + caseError.getMessage();
+                        Json.appendLine(app.resultsFile(), "{\"phase\":\"eval_input\""
+                                + ",\"configuration\":" + Json.quote(config.label)
+                                + ",\"evaluation_candidate\":" + Json.quote(evaluationCandidate(config))
+                                + ",\"session_id\":" + Json.quote(sessionId)
+                                + ",\"case_id\":" + Json.quote(caseId)
+                                + ",\"input_only\":true"
+                                + ",\"status\":\"ERROR\""
+                                + ",\"input_error\":" + Json.quote(message) + "}");
+                    }
+                    if (cases % 4 == 0) log("Input-only " + config.label + ": " + cases + " cases");
+                }
+                if (cases == 0) throw new IllegalStateException("input file contains no cases");
+                Json.appendLine(app.sessionsFile(), "{"
+                        + "\"phase\":\"eval_input\""
+                        + ",\"status\":\"complete\""
+                        + ",\"session_id\":" + Json.quote(sessionId)
+                        + ",\"configuration\":" + Json.quote(config.label)
+                        + ",\"evaluation_candidate\":" + Json.quote(evaluationCandidate(config))
+                        + ",\"process_session_id\":" + Json.quote(app.processSessionId())
+                        + ",\"pid\":" + app.pid()
+                        + ",\"cases\":" + cases
+                        + ",\"errors\":" + errors
+                        + ",\"input_sha256\":" + Json.quote(inputSha)
+                        + ",\"load\":" + load.toJson()
+                        + ",\"ended_elapsed_ms\":" + (SystemClock.elapsedRealtimeNanos() / 1_000_000L)
+                        + "}");
+                log("Input-only " + config.label + ": complete, cases=" + cases + ", errors=" + errors);
+            } catch (Throwable error) {
+                log("Input-only " + config.label + " failed: " + error);
+                try {
+                    Json.appendLine(app.sessionsFile(), "{"
+                            + "\"phase\":\"eval_input\""
+                            + ",\"status\":\"error\""
+                            + ",\"session_id\":" + Json.quote(sessionId)
+                            + ",\"configuration\":" + Json.quote(config.label)
+                            + ",\"evaluation_candidate\":" + Json.quote(evaluationCandidate(config))
+                            + ",\"process_session_id\":" + Json.quote(app.processSessionId())
+                            + ",\"pid\":" + app.pid()
+                            + ",\"error\":" + Json.quote(error.getClass().getSimpleName() + ": " + error.getMessage())
+                            + ",\"ended_elapsed_ms\":" + (SystemClock.elapsedRealtimeNanos() / 1_000_000L)
+                            + "}");
+                } catch (Exception ignored) {
+                }
+            } finally {
+                setBusy(false);
+                refreshOnUi();
+            }
+        });
+    }
+
+    private static Set<String> keys(JSONObject object) {
+        Set<String> keys = new HashSet<>();
+        java.util.Iterator<String> iterator = object.keys();
+        while (iterator.hasNext()) keys.add(iterator.next());
+        return keys;
+    }
+
+    private static String evaluationCandidate(Config config) {
+        if (config == Config.A) return "A";
+        if (config == Config.B_INT8) return "B";
+        return "C";
+    }
+
     private void runParity() {
         Config config = app.selectedConfig();
         if (busy) return;
@@ -616,6 +768,9 @@ public final class MainActivity extends Activity {
                     setBusy(false);
                 }
             });
+        }
+        if (requestCode == 7002 && resultCode == RESULT_OK && data != null && data.getData() != null) {
+            runInputOnly(data.getData());
         }
     }
 
