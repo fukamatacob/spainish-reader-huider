@@ -176,6 +176,18 @@ superseded by the technical lead's cancellation and are not functional evidence.
   access, and full export sent directly to the independent evaluator/lead.
 - No 104/114 reruns, blind/gold access, performance testing or production changes.
 
+- **Accepted 2026-12-01 by the technical lead.** Readiness and INPUT-FIX-01 are
+  **ACCEPTED**; all three candidates remain frozen and eligible for independent
+  linguistic evaluation. Accepted HEAD
+  `a5b4e81b5a092b913871f56a84f9c325227bf8ed`; runner implementation
+  `2cd640810fa6f1552f3e43ba5aae07af2b2d54cb`; frozen APK SHA-256
+  `ba5797798b5b4824a2b3cd88d91d8a46f0a43ede19332a295f7eeef7c855f3a7`.
+  The exact APK is preserved at
+  `artifacts/ANDROID-FEASIBILITY-01/reader-huider-android-input-fix.apk` and is
+  not published publicly. No rebuild, duplicate or replacement is authorized.
+  The technical lead owns the next evaluation stage; no private evaluation
+  input, gold or prediction exports were accessed.
+
 Technical constraints: the APK is ~1.0 GB because it embeds both accepted ONNX
 models; the `cmdline-tools/latest` SDK directory was repaired minimally after a
 `ClassNotFoundException`; no production app, model weights, tokenizer,
@@ -265,7 +277,7 @@ Reader, User DB and WSD were not changed. R1 remains **BLOCKED** and decoupled.
 | Prediction contract v3 | **READY FOR INDEPENDENT R2 REVIEW** | prediction/scoring split; predicted English spans preserved; 32 tests; input/gold unchanged |
 | Lexical eval v1 | **HISTORICAL / CHANGES REQUESTED** | LEXICAL-EVAL-FREEZE-01 checkpoint `57eb430`; preserved unchanged under `v1/`; not for new experiments |
 | ANDROID-FEASIBILITY-01 | **ACCEPTED** | FV-FIX-01 accepted; fix commit `a8a2854`; 104-case post-fix predictions identical to accepted Android; negative/edge suite complete; owner performance acceptance separate |
-| LEXICAL-BLIND-EVAL-01 | **INPUT-FIX-01 HANDOFF — REVIEW REQUIRED** | Input-fix `2cd6408`; APK `ba579779…`; 4-case smoke 12/12; strict batch validation and candidate-level error counting verified |
+| LEXICAL-BLIND-EVAL-01 | **ACCEPTED — FROZEN RUNNER** | INPUT-FIX-01 accepted; runner `2cd6408`; APK `ba579779…`; all three candidates frozen and eligible for independent linguistic evaluation |
 
 ## Последний технический прогон
 
