@@ -69,6 +69,10 @@ lead and are **not** part of this handoff.
   span, primary translation, abstention reason, and raw B/C pair arrays.
 - Raw A evidence was also captured with the existing arm64 `bergamot_probe`
   on the same 104 inputs (`native-probe-104.jsonl`).
+- The APK declares no `INTERNET` permission; all Android runs used no network.
+- 104 repeated requests were executed per configuration, with A -> B -> C
+  configuration switching in one app process; no crash or ANR occurred during
+  the valid-case runs.
 
 No blind/gold input was accessed. No model, tokenizer, algorithm, quantization
 or production code was changed.

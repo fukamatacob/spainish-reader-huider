@@ -70,7 +70,9 @@
     ],
     "development": 100,
     "no_performance_benchmarks": true,
+    "offline": "APK has no INTERNET permission; no network used",
     "owner_acceptance_is_not_functional_evidence": true,
+    "repeated_requests": "104 sequential requests per configuration; configuration switching A->B->C in one process",
     "synthetic": 4
   },
   "schema_version": "android-functional-verification-run-v1",
