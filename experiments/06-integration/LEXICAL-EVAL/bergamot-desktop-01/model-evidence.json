@@ -1,0 +1,291 @@
+{
+  "schema_version": "bergamot-model-evidence-v1",
+  "generated_at_utc": "2026-11-30T02:23:28.407166+00:00",
+  "experiment_umbrella": "BERGAMOT-DESKTOP-01",
+  "contract_experiment_ids": [
+    "BERGAMOT-NATIVE-ALIGNMENT",
+    "BERGAMOT-HTML-PROJECTION"
+  ],
+  "engine": {
+    "name": "bergamot-translator",
+    "upstream_repo": "https://github.com/browsermt/bergamot-translator",
+    "commit": "9271618ebbdc5d21ac4dc4df9e72beb7ce644774",
+    "commit_tree": "757253e4759aa0fa64d789e53afcf43c88a1f7ee",
+    "version": "v1.9.56 2781d73 2024-05-12 09:38:56 +0100",
+    "license": "MPL-2.0",
+    "license_url": "https://github.com/browsermt/bergamot-translator/blob/9271618ebbdc5d21ac4dc4df9e72beb7ce644774/LICENSE",
+    "license_file": {
+      "path": "licenses/MPL-2.0.txt",
+      "bytes": 16725,
+      "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5"
+    },
+    "build": {
+      "cmake": "cmake version 4.4.3",
+      "compiler": "Apple clang version 21.0.0 (clang-2100.1.1.101)",
+      "os": "26.5.2",
+      "arch": "arm64",
+      "cpu": "Apple M2",
+      "cpu_threads": 1,
+      "build_type": "Release",
+      "build_arch": "native",
+      "gemm_precision": "int8shiftAlphaAll",
+      "build_info_file": {
+        "path": "build-info.txt",
+        "bytes": 2249,
+        "sha256": "13db8a2b00f0ea176b118bde4e926826c3dfdc483ae0134be1c0e7fbd3e2d136"
+      },
+      "version_file": {
+        "path": "version.txt",
+        "bytes": 42,
+        "sha256": "94ec83bb12c12a1070e76c954f59680115c9a2a5152226963760ddee1226b26e"
+      },
+      "submodules_file": {
+        "path": "submodules.txt",
+        "bytes": 1937,
+        "sha256": "906a13cd02b4c5da9863947bc023f54b5e0ecce858c46c9f98a3947d639a7ff0"
+      },
+      "submodules": [
+        {
+          "status": "2781d735d4a10dca876d61be587afdab2726293c",
+          "commit": "3rd_party/marian-dev",
+          "path": "(heads/master)"
+        },
+        {
+          "status": "c19b7814d71febf1053bd93af6ac314b46204092",
+          "commit": "3rd_party/marian-dev/examples",
+          "path": "(c19b781)"
+        },
+        {
+          "status": "16914ae94c80f338c678f0461c4e45965149f6aa",
+          "commit": "3rd_party/marian-dev/regression-tests",
+          "path": "(16914ae)"
+        },
+        {
+          "status": "0e33146d3e7f070c7de9494efef49147a9d20558",
+          "commit": "3rd_party/marian-dev/src/3rd_party/fbgemm",
+          "path": "(0e33146)"
+        },
+        {
+          "status": "4da474ac9aa2689e88d5e40a2f37628f302d7e3c",
+          "commit": "3rd_party/marian-dev/src/3rd_party/fbgemm/third_party/asmjit",
+          "path": "(4da474a)"
+        },
+        {
+          "status": "d5e37adf1406cf899d7d9ec1d317c47506ccb970",
+          "commit": "3rd_party/marian-dev/src/3rd_party/fbgemm/third_party/cpuinfo",
+          "path": "(d5e37ad)"
+        },
+        {
+          "status": "0fc5466dbb9e623029b1ada539717d10bd45e99e",
+          "commit": "3rd_party/marian-dev/src/3rd_party/fbgemm/third_party/googletest",
+          "path": "(0fc5466)"
+        },
+        {
+          "status": "f7401513da71758dacce52fed1c7855549abee59",
+          "commit": "3rd_party/marian-dev/src/3rd_party/intgemm",
+          "path": "(v1.0)"
+        },
+        {
+          "status": "7d3486128ebc865b9f2cad63a5cfd3a8f6abcb5a",
+          "commit": "3rd_party/marian-dev/src/3rd_party/nccl",
+          "path": "(7d34861)"
+        },
+        {
+          "status": "924924b08e9596b41aeebada4a172f026be95f5a",
+          "commit": "3rd_party/marian-dev/src/3rd_party/onnxjs",
+          "path": "(heads/master)"
+        },
+        {
+          "status": "fff37f4ca0397af9ed7e04f3bd6b893a1ea2b08e",
+          "commit": "3rd_party/marian-dev/src/3rd_party/onnxjs/deps/eigen",
+          "path": "(fff37f4)"
+        },
+        {
+          "status": "2d950b3bfa7ebfbe7a97ecb44b1cc4da5ac1d6f0",
+          "commit": "3rd_party/marian-dev/src/3rd_party/ruy",
+          "path": "(2d950b3)"
+        },
+        {
+          "status": "5916273f79a21551890fd3d56fc5375a78d1598d",
+          "commit": "3rd_party/marian-dev/src/3rd_party/ruy/third_party/cpuinfo",
+          "path": "(5916273)"
+        },
+        {
+          "status": "6c58c11d5497b6ee1df3cb400ce30deb72fc28c0",
+          "commit": "3rd_party/marian-dev/src/3rd_party/ruy/third_party/googletest",
+          "path": "(6c58c11)"
+        },
+        {
+          "status": "ae41b7740d7006596bb9257e83340b2620db9d00",
+          "commit": "3rd_party/marian-dev/src/3rd_party/sentencepiece",
+          "path": "(heads/master)"
+        },
+        {
+          "status": "d0793d86aea9036a5bc77b9ca7791dff024168ca",
+          "commit": "3rd_party/marian-dev/src/3rd_party/simd_utils",
+          "path": "(d0793d8)"
+        },
+        {
+          "status": "417a2a9e9dbd720b8d2dfa1dafe57cf1b37ca0d7",
+          "commit": "3rd_party/marian-dev/src/3rd_party/simple-websocket-server",
+          "path": "(417a2a9)"
+        },
+        {
+          "status": "9ec1128c7aac3d069a4ec2bd1dfc7f57c6526d1c",
+          "commit": "3rd_party/pybind11",
+          "path": "(9ec1128)"
+        },
+        {
+          "status": "a311f9865ade34db1e8e080e6cc146f55dafb067",
+          "commit": "3rd_party/ssplit-cpp",
+          "path": "(heads/master)"
+        },
+        {
+          "status": "a04432d7921bfa1dd62bc2e5cdca46b226f256de",
+          "commit": "bergamot-translator-tests",
+          "path": "(heads/main)"
+        }
+      ],
+      "local_build_patches": [
+        {
+          "path": "patches/0001-add-probe-target.patch",
+          "bytes": 377,
+          "sha256": "5421c1a00112100ebb523b32f134a407e49a5151e25674ba7039a58004bb54fc",
+          "purpose": "add the bergamot_probe target to upstream app/CMakeLists.txt"
+        },
+        {
+          "path": "patches/0002-marian-build-compat.patch",
+          "bytes": 1689,
+          "sha256": "0dd62a8bad12d8855fa5d1efc8e1ac037d1accb298d221f197b9c4a62c28550e",
+          "purpose": "macOS clang: do not shadow fdopen; make stack-trace buffer sizes constexpr"
+        },
+        {
+          "path": "patches/0003-sentencepiece-build-compat.patch",
+          "bytes": 460,
+          "sha256": "4d7b7ff35ba6fb2f0842147a3cb38337f4ab8fc15461915cbcc5ad8230a47561",
+          "purpose": "clang: use an in-range sentinel for the sentencepiece script enum"
+        }
+      ],
+      "notes": "The patches are build-compatibility fixes only; none changes translation, the soft alignment matrix or HTML projection."
+    },
+    "probe": {
+      "source": "bergamot_probe.cpp",
+      "source_sha256": "97508f7a97f1ae04571f76cce4a4db6bbc7b7551d802a60e0dd22ea44f31564f",
+      "binary_sha256": "f8f9cf716f93cca43ca3552b05065713319114022fa2d306f0eba5fb1f60b2b6",
+      "build_script": "build_probe.sh",
+      "build_script_sha256": "2fa0053abbeb95ff51a764306bb966e082ab1b2cee13a867656aa31ca7c5039e"
+    }
+  },
+  "model": {
+    "registry": {
+      "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/db/models.json",
+      "snapshot": "registry.snapshot.json",
+      "bytes": 188342,
+      "sha256": "aec1cd53c1995e83a20f27704a42da3d38554b7a1095f2c711e1a63af1b0e3f7",
+      "generated": "2026-11-30T00:42:29Z",
+      "baseUrl": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data"
+    },
+    "entry": {
+      "architecture": "base-memory",
+      "releaseStatus": "Release",
+      "sourceLanguage": "es",
+      "targetLanguage": "en",
+      "files": {
+        "lexicalShortlist": {
+          "path": "models/es-en/retrain_hr_HbNjJ60BTwmVTbhfFxuduA/exported/lex.50.50.esen.s2t.bin.gz"
+        },
+        "model": {
+          "path": "models/es-en/retrain_hr_HbNjJ60BTwmVTbhfFxuduA/exported/model.esen.intgemm.alphas.bin.gz",
+          "uncompressedSize": 31561787,
+          "uncompressedHash": "4aed7734152ae0045d1a69ae49c86cfda18f53c61f90e95e1d1de1c7c7c3b033"
+        },
+        "vocab": {
+          "path": "models/es-en/retrain_hr_HbNjJ60BTwmVTbhfFxuduA/exported/vocab.esen.spm.gz"
+        }
+      },
+      "modelStatistics": {
+        "parameters": 31248966,
+        "encoderParameters": 10646820,
+        "decoderParameters": 8314144
+      },
+      "metrics": {
+        "flores200-plus": {
+          "bleu": 26.85,
+          "chrf": 58.0639,
+          "chrfpp": 55.8347,
+          "comet22": 0.8572,
+          "llm-ref": 4.452,
+          "metricx24-qe": 2.5089,
+          "metricx24": 2.9261,
+          "spbleu": 31.5973
+        }
+      }
+    },
+    "source_language": "es",
+    "target_language": "en",
+    "architecture": "base-memory",
+    "release_status": "Release",
+    "files": {
+      "model": {
+        "path": "models/es-en/retrain_hr_HbNjJ60BTwmVTbhfFxuduA/exported/model.esen.intgemm.alphas.bin.gz",
+        "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/es-en/retrain_hr_HbNjJ60BTwmVTbhfFxuduA/exported/model.esen.intgemm.alphas.bin.gz",
+        "compressed": {
+          "bytes": 23288494,
+          "sha256": "54247f1e057180bca1d404dfd5c12836f65bc96cef7af98e59e55acb8bd093b1"
+        },
+        "uncompressed": {
+          "bytes": 31561787,
+          "sha256": "4aed7734152ae0045d1a69ae49c86cfda18f53c61f90e95e1d1de1c7c7c3b033"
+        },
+        "registry_uncompressedHash": "4aed7734152ae0045d1a69ae49c86cfda18f53c61f90e95e1d1de1c7c7c3b033",
+        "registry_uncompressedSize": 31561787
+      },
+      "vocab": {
+        "path": "models/es-en/retrain_hr_HbNjJ60BTwmVTbhfFxuduA/exported/vocab.esen.spm.gz",
+        "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/es-en/retrain_hr_HbNjJ60BTwmVTbhfFxuduA/exported/vocab.esen.spm.gz",
+        "compressed": {
+          "bytes": 409312,
+          "sha256": "1658b529b8858cf2e1e8cef2c4e2d69654d77b5f714ac52205864b336dfeb3ee"
+        },
+        "uncompressed": {
+          "bytes": 816054,
+          "sha256": "5ae254fa9b15aa182e70fd2a6186b1333c63a29a48043a9224c6aa4fcac058ad"
+        },
+        "registry_uncompressedHash": null,
+        "registry_uncompressedSize": null
+      },
+      "lexicalShortlist": {
+        "path": "models/es-en/retrain_hr_HbNjJ60BTwmVTbhfFxuduA/exported/lex.50.50.esen.s2t.bin.gz",
+        "url": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/es-en/retrain_hr_HbNjJ60BTwmVTbhfFxuduA/exported/lex.50.50.esen.s2t.bin.gz",
+        "compressed": {
+          "bytes": 2543246,
+          "sha256": "3d7856bfa3b12804bdc80f12fd828fd9062c462113ab73fbf87c5c3b68420813"
+        },
+        "uncompressed": {
+          "bytes": 4636248,
+          "sha256": "e2610211d3b9577d012638fe7e7e74ed7b4b708ce96b9e792e67c282a6492daa"
+        },
+        "registry_uncompressedHash": null,
+        "registry_uncompressedSize": null
+      }
+    },
+    "license_evidence": {
+      "model_registry_license_field": null,
+      "model_repository": "https://github.com/mozilla/firefox-translations-models",
+      "model_repository_license": "MPL-2.0",
+      "model_repository_license_url": "https://github.com/mozilla/firefox-translations-models/blob/main/LICENSE",
+      "note": "The Mozilla registry snapshot has no per-model license field. The model repository LICENSE is MPL-2.0; the same license text is recorded in licenses/MPL-2.0.txt."
+    }
+  },
+  "config": {
+    "path": "config.yml",
+    "bytes": 492,
+    "sha256": "c4e1236fa6e936350c3f4a47c20ac76cb82a2a185a323c0c1ce063f79eee7b1f"
+  },
+  "weights_committed": false,
+  "notes": [
+    "Model weights and the upstream source tree are local-only and are ignored by git.",
+    "The model file hash matches the registry uncompressedHash.",
+    "The model was downloaded from the Mozilla GCS base URL recorded above."
+  ]
+}

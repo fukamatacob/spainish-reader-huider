@@ -1,0 +1,225 @@
+{
+  "generated_at_utc": "2026-11-30T02:23:49.050474+00:00",
+  "purpose": "Explicit negative scenarios and method-level ABSTAIN evidence for BERGAMOT-DESKTOP-01.",
+  "scenarios": [
+    {
+      "name": "missing_config_file",
+      "command": "bergamot_probe --model-config-paths /tmp/does-not-exist-config.yml < warmup.txt",
+      "exit_code": 134,
+      "stdout_bytes": 0,
+      "stderr_bytes": 0,
+      "observed": "SIGABRT before any translation; macOS crash report shows marian::ConfigValidator::validateOptionsTranslation().",
+      "crash_report": {
+        "path": "/Users/gregorymatasov/Library/Logs/DiagnosticReports/bergamot_probe-2026-11-30-052205.000.ips",
+        "sha256": "9df8776eedd2f938c79ab500f1f4562e5e3c9ff2cec1c322a6ce97f0b31b9673",
+        "asi": {
+          "libsystem_c.dylib": [
+            "abort() called"
+          ]
+        },
+        "faulting_frames": [
+          {
+            "image": "libsystem_kernel.dylib",
+            "symbol": "__pthread_kill"
+          },
+          {
+            "image": "libsystem_pthread.dylib",
+            "symbol": "pthread_kill"
+          },
+          {
+            "image": "libsystem_c.dylib",
+            "symbol": "abort"
+          },
+          {
+            "image": "bergamot_probe",
+            "symbol": "marian::ConfigValidator::validateOptionsTranslation() const"
+          },
+          {
+            "image": "bergamot_probe",
+            "symbol": "marian::ConfigValidator::validateOptions(marian::cli::mode) const"
+          },
+          {
+            "image": "bergamot_probe",
+            "symbol": "marian::bergamot::parseOptionsFromString(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, bool, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>)"
+          },
+          {
+            "image": "bergamot_probe",
+            "symbol": "marian::bergamot::parseOptionsFromFilePath(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, bool)"
+          },
+          {
+            "image": "bergamot_probe",
+            "symbol": "main"
+          }
+        ]
+      }
+    },
+    {
+      "name": "missing_model_file",
+      "command": "bergamot_probe --model-config-paths /tmp/bergamot-missing-model-loud.yml < warmup.txt",
+      "exit_code": 134,
+      "stdout_bytes": 0,
+      "stderr_bytes": 0,
+      "observed": "SIGABRT in config validation; the configured model path does not exist. No prediction is fabricated.",
+      "crash_report": {
+        "path": "/Users/gregorymatasov/Library/Logs/DiagnosticReports/bergamot_probe-2026-11-30-052205.000.ips",
+        "sha256": "9df8776eedd2f938c79ab500f1f4562e5e3c9ff2cec1c322a6ce97f0b31b9673",
+        "asi": {
+          "libsystem_c.dylib": [
+            "abort() called"
+          ]
+        },
+        "faulting_frames": [
+          {
+            "image": "libsystem_kernel.dylib",
+            "symbol": "__pthread_kill"
+          },
+          {
+            "image": "libsystem_pthread.dylib",
+            "symbol": "pthread_kill"
+          },
+          {
+            "image": "libsystem_c.dylib",
+            "symbol": "abort"
+          },
+          {
+            "image": "bergamot_probe",
+            "symbol": "marian::ConfigValidator::validateOptionsTranslation() const"
+          },
+          {
+            "image": "bergamot_probe",
+            "symbol": "marian::ConfigValidator::validateOptions(marian::cli::mode) const"
+          },
+          {
+            "image": "bergamot_probe",
+            "symbol": "marian::bergamot::parseOptionsFromString(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, bool, std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>>)"
+          },
+          {
+            "image": "bergamot_probe",
+            "symbol": "marian::bergamot::parseOptionsFromFilePath(std::__1::basic_string<char, std::__1::char_traits<char>, std::__1::allocator<char>> const&, bool)"
+          },
+          {
+            "image": "bergamot_probe",
+            "symbol": "main"
+          }
+        ]
+      }
+    },
+    {
+      "name": "single_vocab_entry",
+      "command": "bergamot --model-config-paths /tmp/bergamot-single-vocab-loud.yml < warmup.txt",
+      "exit_code": 134,
+      "stdout_bytes": 0,
+      "stderr_bytes": 0,
+      "observed": "SIGABRT in marian::bergamot::getVocabsMemoryFromConfig; upstream requires two vocab entries, so the shared es-en SentencePiece vocab is listed twice in config.yml.",
+      "crash_report": {
+        "path": "/Users/gregorymatasov/Library/Logs/DiagnosticReports/bergamot-2026-11-30-045700.ips",
+        "sha256": "f3b46bf8ab99a97ba74c5d97afa8456c46c275a82afcf3ae27781c7b45934576",
+        "asi": {
+          "libsystem_c.dylib": [
+            "abort() called"
+          ]
+        },
+        "faulting_frames": [
+          {
+            "image": "libsystem_kernel.dylib",
+            "symbol": "__pthread_kill"
+          },
+          {
+            "image": "libsystem_pthread.dylib",
+            "symbol": "pthread_kill"
+          },
+          {
+            "image": "libsystem_c.dylib",
+            "symbol": "abort"
+          },
+          {
+            "image": "bergamot",
+            "symbol": "marian::bergamot::getVocabsMemoryFromConfig(std::__1::shared_ptr<marian::Options>, std::__1::vector<std::__1::shared_ptr<marian::bergamot::AlignedVector<char>>, std::__1::allocator<std::__1::shared_ptr<marian::bergamot::AlignedVector<char>>>>&)"
+          },
+          {
+            "image": "bergamot",
+            "symbol": "marian::bergamot::getMemoryBundleFromConfig(std::__1::shared_ptr<marian::Options>)"
+          },
+          {
+            "image": "bergamot",
+            "symbol": "marian::bergamot::TranslationModel::TranslationModel(std::__1::shared_ptr<marian::Options> const&, unsigned long)"
+          },
+          {
+            "image": "bergamot",
+            "symbol": "main"
+          },
+          {
+            "image": "dyld",
+            "symbol": "start"
+          }
+        ]
+      }
+    },
+    {
+      "name": "span_outside_sentence",
+      "command": "printf \"NEG-1\\t999\\t1000\\tSG9sYSBtdW5kby4=\\n\" | bergamot_probe --model-config-paths config.yml",
+      "exit_code": 0,
+      "stdout": {
+        "case_id": "",
+        "error": "source span is outside the sentence bytes",
+        "translation": null
+      },
+      "observed": "The probe rejects the request before translation and emits an error object; the adapter would stop instead of emitting a prediction."
+    },
+    {
+      "name": "empty_sentence",
+      "command": "printf \"NEG-2\\t0\\t0\\t\\n\" | bergamot_probe --model-config-paths config.yml",
+      "exit_code": 0,
+      "stdout_translation": "",
+      "stdout_html_projection": "<em></em>",
+      "observed": "Empty source produces empty translation; the adapter validator rejects it (empty translation) and would stop the run."
+    }
+  ],
+  "method_level_abstentions": {
+    "native": {
+      "count": 7,
+      "cases": [
+        "LEF-0035",
+        "LEF-0046",
+        "LEF-0088",
+        "LEF-0106",
+        "LEF-0108",
+        "LEF-0113",
+        "LEF-0115"
+      ],
+      "reason": "NO_ALIGNED_TARGET_TOKEN: no target subword has its argmax source subword in the selected source span."
+    },
+    "html": {
+      "count": 10,
+      "cases": [
+        "LEF-0035",
+        "LEF-0045",
+        "LEF-0046",
+        "LEF-0088",
+        "LEF-0090",
+        "LEF-0098",
+        "LEF-0106",
+        "LEF-0108",
+        "LEF-0113",
+        "LEF-0115"
+      ],
+      "reason": "EMPTY_TARGET_SPAN: upstream HTML::restore produced an empty <em></em> projection (or no tagged target token)."
+    },
+    "common_cases": [
+      "LEF-0035",
+      "LEF-0046",
+      "LEF-0088",
+      "LEF-0106",
+      "LEF-0108",
+      "LEF-0113",
+      "LEF-0115"
+    ],
+    "native_only_cases": [],
+    "html_only_cases": [
+      "LEF-0045",
+      "LEF-0090",
+      "LEF-0098"
+    ]
+  },
+  "blocked_status": "NOT BLOCKED: native build, model load, smoke and full 120-case runs completed. The scenarios above are controlled failure injections, not build/load blockers."
+}

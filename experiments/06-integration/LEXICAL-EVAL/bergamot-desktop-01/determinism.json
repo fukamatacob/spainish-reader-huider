@@ -1,0 +1,25 @@
+{
+  "purpose": "Independent repeat of the full 120-case run to check deterministic semantic output.",
+  "repeat_output_dir": "/tmp/bergamot-repeat (not committed)",
+  "fields_compared": [
+    "status",
+    "machine_translation.text",
+    "machine_translation.raw_alignment",
+    "machine_translation.html_projection",
+    "alignment.target_en_span",
+    "extracted"
+  ],
+  "latency_compared": false,
+  "files": {
+    "native": {
+      "semantic_differences": 0,
+      "cases": [],
+      "payload_sha256": "57aa61a5a2ba5b2d6a34bf6bec3aafd81036fb7cabe22da7e771f67598a2bd11"
+    },
+    "html": {
+      "semantic_differences": 0,
+      "cases": [],
+      "payload_sha256": "44f66d14a7287652fa9f3927f1a41fa6c37d996b52ffa4b109ca5afd1a7be2a0"
+    }
+  }
+}
