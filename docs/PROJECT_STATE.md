@@ -124,6 +124,32 @@ superseded by the technical lead's cancellation and are not functional evidence.
 - No performance testing added. Owner practical-performance acceptance remains
   separate and is not functional evidence.
 
+### LEXICAL-BLIND-EVAL-01 execution readiness (2026-12-01)
+
+- Accepted repo checkpoint: `f0dce073f463a100da23e2ebf2045a3ff0e4a7b8`.
+- Accepted implementation checkpoint: `a8a285450961f74fe14c7660842ec13f34abb6ae`.
+- Minimal input-only runner commit: `75a7cf27ca824a72653a606e0b0f5832163c0c5a`
+  / tree `322bde2bf66f343a884a42663f107ff481cfd055` (only `MainActivity.java`,
+  +155 lines).
+- Frozen runner APK: SHA-256
+  `7b28cf9c9d1bb3d27d444e7565ce8eb067448f06d9f658a6891e1c179c3f4bba`;
+  package `net.awkay.spanishreader.diagnostic`; arm64-v8a.
+- Input-only JSONL accepts exactly `case_id`, `sentence`,
+  `tap.surface/start_utf16/end_utf16`; no expected outputs, references, labels
+  or gold. Extra keys are rejected.
+- Mapping: A → A; B-INT8 Candidate B → B; B-FP32 Candidate B → C. Native output
+  is not substituted on SimAlign abstention/error; candidate-level fields stay
+  explicit.
+- Synthetic smoke: 4 accepted synthetic cases × 3 configurations = 12 records;
+  all matched accepted Android records. Export ZIP:
+  `…/handoff/lexical-blind-eval-01/synthetic-smoke-export.zip`, SHA-256
+  `7c1eb0c7ebbefc4683f6a376b05377a45e4795c4bd79ccaa3023bba2a0e0c04c`.
+- Evaluator runs the frozen APK, opens their private input via Android document
+  picker, runs A/B/C and returns only the exported ZIP. The development agent
+  does not receive the private input or gold.
+- No blind dataset, gold, extra inference, tuning, candidate selection or
+  performance testing was performed.
+
 Technical constraints: the APK is ~1.0 GB because it embeds both accepted ONNX
 models; the `cmdline-tools/latest` SDK directory was repaired minimally after a
 `ClassNotFoundException`; no production app, model weights, tokenizer,
@@ -212,7 +238,8 @@ Reader, User DB and WSD were not changed. R1 remains **BLOCKED** and decoupled.
 | Lexical eval v2 | **ACCEPTED FOR SMOKE; R2 CONTRACT READY FOR REVIEW** | LEXICAL-EVAL-FREEZE-01-R2; data checkpoint `c9eefae`; 109 single + 11 MWE; 115 tap-only + 5 given-span; gold `UNREVIEWED` |
 | Prediction contract v3 | **READY FOR INDEPENDENT R2 REVIEW** | prediction/scoring split; predicted English spans preserved; 32 tests; input/gold unchanged |
 | Lexical eval v1 | **HISTORICAL / CHANGES REQUESTED** | LEXICAL-EVAL-FREEZE-01 checkpoint `57eb430`; preserved unchanged under `v1/`; not for new experiments |
-| ANDROID-FEASIBILITY-01 | **FV-FIX-01 HANDOFF — REVIEW REQUIRED** | Fix commit `a8a2854`; 104-case post-fix predictions identical to accepted Android; negative/edge suite complete; owner performance acceptance separate |
+| ANDROID-FEASIBILITY-01 | **ACCEPTED** | FV-FIX-01 accepted; fix commit `a8a2854`; 104-case post-fix predictions identical to accepted Android; negative/edge suite complete; owner performance acceptance separate |
+| LEXICAL-BLIND-EVAL-01 | **EXECUTION READY — REVIEW REQUIRED** | Frozen input-only runner `75a7cf2`; APK `7b28cf9c…`; 4-case synthetic smoke 12/12 matched; no blind/gold access |
 
 ## Последний технический прогон
 

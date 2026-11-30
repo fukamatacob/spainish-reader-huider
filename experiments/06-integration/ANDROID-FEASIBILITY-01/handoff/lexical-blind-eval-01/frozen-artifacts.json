@@ -1,0 +1,136 @@
+{
+  "accepted_android_implementation": "a8a285450961f74fe14c7660842ec13f34abb6ae",
+  "accepted_repository_head": "f0dce073f463a100da23e2ebf2045a3ff0e4a7b8",
+  "apk": {
+    "bytes": 1018456661,
+    "minSdk": 28,
+    "native_abis": [
+      "arm64-v8a"
+    ],
+    "package": "net.awkay.spanishreader.diagnostic",
+    "path": "artifacts/ANDROID-FEASIBILITY-01/reader-huider-android-eval-readiness.apk",
+    "sha256": "7b28cf9c9d1bb3d27d444e7565ce8eb067448f06d9f658a6891e1c179c3f4bba",
+    "targetSdk": 36,
+    "versionCode": 1,
+    "versionName": "0.1.0-android-feasibility-01"
+  },
+  "assets": [
+    {
+      "bytes": 31561787,
+      "path": "assets/models/bergamot/model.esen.intgemm.alphas.bin",
+      "sha256": "4aed7734152ae0045d1a69ae49c86cfda18f53c61f90e95e1d1de1c7c7c3b033"
+    },
+    {
+      "bytes": 816054,
+      "path": "assets/models/bergamot/vocab.esen.spm",
+      "sha256": "5ae254fa9b15aa182e70fd2a6186b1333c63a29a48043a9224c6aa4fcac058ad"
+    },
+    {
+      "bytes": 4636248,
+      "path": "assets/models/bergamot/lex.50.50.esen.s2t.bin",
+      "sha256": "e2610211d3b9577d012638fe7e7e74ed7b4b708ce96b9e792e67c282a6492daa"
+    },
+    {
+      "bytes": 426358088,
+      "path": "assets/models/simalign/compacted-8layer-int8.onnx",
+      "sha256": "41c0e6ffd8386b746c900a971f04b172b64b922e503e6bfaf19d0a35ebc2594c"
+    },
+    {
+      "bytes": 595820435,
+      "path": "assets/models/simalign/compacted-8layer-fp32.onnx",
+      "sha256": "21dac1f68fb5792c6767c9dbefe0a8443680b53451c61fa5e5b1c2241a3453f7"
+    },
+    {
+      "bytes": 995526,
+      "path": "assets/models/simalign/vocab.txt",
+      "sha256": "fe0fda7c425b48c516fc8f160d594c8022a0808447475c1a7c6d6479763f310c"
+    },
+    {
+      "bytes": 1961828,
+      "path": "assets/models/simalign/tokenizer.json",
+      "sha256": "f4a4d5bf7301717e261fafbe26e1eb967f6ba4cb3ae0ab7a29f4642ec229f386"
+    },
+    {
+      "bytes": 49,
+      "path": "assets/models/simalign/tokenizer_config.json",
+      "sha256": "0f6d13e6f4da6f9e24f22ada6bc3be571123d858d7c0c05a8a7cd55a9c23c2e8"
+    },
+    {
+      "bytes": 1611747,
+      "path": "assets/inventory/u_inventory.txt",
+      "sha256": "3f5f94e3faca733fa25f7d586c461cdec842fca2f434d68192ce1532c0c4a18e"
+    },
+    {
+      "bytes": 573,
+      "path": "assets/inventory/u_inventory.manifest.json",
+      "sha256": "ec03ea5ab41db34af151f794be78cb6b731ab3b8f16d3294a24dcfa019b81cec"
+    },
+    {
+      "bytes": 9293808,
+      "path": "lib/arm64-v8a/libbergamot_android.so",
+      "sha256": "7329d6f5d1d93b38d5ba22a2b87d7f59f556c846965970ee732a9779556386e9"
+    },
+    {
+      "bytes": 18214224,
+      "path": "lib/arm64-v8a/libonnxruntime.so",
+      "sha256": "3fc3e79539f06f67360a810e60eb5c513db5febc16f7bc71e5d9e8ce39e3d775"
+    },
+    {
+      "bytes": 75720,
+      "path": "lib/arm64-v8a/libonnxruntime4j_jni.so",
+      "sha256": "adcaf5e11ff65ad7b54725b2869118568b14ce2f3596d1b6f082ed0c774f2539"
+    },
+    {
+      "bytes": 1253544,
+      "path": "lib/arm64-v8a/libc++_shared.so",
+      "sha256": "cd61762848882a16c8244c964a6f396c0caa0b440588a210ce9cc4ab0e6d9f0c"
+    }
+  ],
+  "bergamot_source": {
+    "commit": "9271618ebbdc5d21ac4dc4df9e72beb7ce644774",
+    "submodules_verified": true
+  },
+  "input_only": {
+    "asset_cases": 0,
+    "candidate_mapping": {
+      "A": "A",
+      "B-FP32": "C",
+      "B-INT8": "B"
+    },
+    "input_schema": [
+      "case_id",
+      "sentence",
+      "tap.surface",
+      "tap.start_utf16",
+      "tap.end_utf16"
+    ],
+    "rejects_extra_keys": true,
+    "requires_expected_outputs": false
+  },
+  "owner_performance_acceptance": "separate; not functional evidence",
+  "runner_diff_from_accepted_head": {
+    "deletions": 0,
+    "file": "app/src/main/java/net/awkay/spanishreader/diagnostic/MainActivity.java",
+    "files": 1,
+    "insertions": 155
+  },
+  "runner_implementation_commit": "75a7cf27ca824a72653a606e0b0f5832163c0c5a",
+  "runner_tree": "322bde2bf66f343a884a42663f107ff481cfd055",
+  "runtime": {
+    "abi": "arm64-v8a",
+    "android": "16/API 36 emulator",
+    "cmake": "3.31.6",
+    "ndk": "28.2.13676358",
+    "onnxruntime": "1.22.0"
+  },
+  "schema_version": "android-input-only-frozen-artifacts-v1",
+  "synthetic_smoke": {
+    "all_match_accepted_android": true,
+    "cases": 4,
+    "export_zip_sha256": "7c1eb0c7ebbefc4683f6a376b05377a45e4795c4bd79ccaa3023bba2a0e0c04c",
+    "input": "synthetic-input-only.jsonl",
+    "input_sha256": "0c7b689bedaf0aed74ed9db200d825405aea3eda0b3c42979bca31fa6faf5787",
+    "records": 12
+  },
+  "task": "LEXICAL-BLIND-EVAL-01"
+}

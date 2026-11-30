@@ -1,0 +1,4 @@
+{"case_id":"SYN-001","sentence":"El niño come pan.","tap":{"end_utf16":7,"start_utf16":3,"surface":"niño"}}
+{"case_id":"SYN-002","sentence":"La casa 😀 azul.","tap":{"end_utf16":7,"start_utf16":3,"surface":"casa"}}
+{"case_id":"SYN-003","sentence":"El niño lee.","tap":{"end_utf16":8,"start_utf16":3,"surface":"niño"}}
+{"case_id":"SYN-004","sentence":"Mañana será otro día.","tap":{"end_utf16":6,"start_utf16":0,"surface":"Mañana"}}
