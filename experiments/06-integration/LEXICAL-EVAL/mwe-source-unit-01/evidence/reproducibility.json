@@ -1,0 +1,101 @@
+{
+  "candidate_and_prediction_hashes_run1": {
+    "candidates-E.jsonl": "3b74812192e6423ee34700fead278d6eb988e0d177b78e11bf688b5d53ea3fec",
+    "candidates-F.jsonl": "55fec3183d29a7aff6653ebb21653ca7130ffd8701aeb949f398f45255db3fda",
+    "candidates-U.jsonl": "293ea433edcbed27eda56ac747bc3979722e223047591e1f87eb49acd95ad872"
+  },
+  "database_sha256": "07bf8e49d6d8169877adc12de90af53d80174acad615fc761844c2d2811aedc9",
+  "differences": [],
+  "files": {
+    "candidates-e.jsonl": {
+      "semantic_equal": true,
+      "sha256_run1": "356771ae9b206dd9b78b27d6e58dc493bbbd77aae546881c0189b15a4f89b7e4",
+      "sha256_run2": "356771ae9b206dd9b78b27d6e58dc493bbbd77aae546881c0189b15a4f89b7e4"
+    },
+    "candidates-f.jsonl": {
+      "semantic_equal": true,
+      "sha256_run1": "8accacb706f56de4bb7ba87865f26394d58507b9b03742b0b9552b080afb3758",
+      "sha256_run2": "8accacb706f56de4bb7ba87865f26394d58507b9b03742b0b9552b080afb3758"
+    },
+    "candidates-u.jsonl": {
+      "semantic_equal": true,
+      "sha256_run1": "861f97ab22e8fbf2cd3077c05c18179f8f42bead6e4b7e0cd6e055599e51133d",
+      "sha256_run2": "861f97ab22e8fbf2cd3077c05c18179f8f42bead6e4b7e0cd6e055599e51133d"
+    },
+    "inventory/dictionary-provenance.json": {
+      "semantic_equal": true,
+      "sha256_run1": "92a74e1500b071d414f7d60aae7f20b54db848d41e35494c871d9d988b1c12e4",
+      "sha256_run2": "92a74e1500b071d414f7d60aae7f20b54db848d41e35494c871d9d988b1c12e4"
+    },
+    "inventory/dictionary-schema-audit.json": {
+      "semantic_equal": true,
+      "sha256_run1": "2a2c23787d9fa083d929977410943232b4fb114ef6482012b6c00762f4517d70",
+      "sha256_run2": "2a2c23787d9fa083d929977410943232b4fb114ef6482012b6c00762f4517d70"
+    },
+    "inventory/inventory-E.json": {
+      "semantic_equal": true,
+      "sha256_run1": "53112ce2e15e4d6daaa52dd97cfd0305410783aafe16b562e85c44d7d9956feb",
+      "sha256_run2": "53112ce2e15e4d6daaa52dd97cfd0305410783aafe16b562e85c44d7d9956feb"
+    },
+    "inventory/inventory-F.json": {
+      "semantic_equal": true,
+      "sha256_run1": "28bba1c1bd196334f8b6edd13c56fc95fdf0f2da0a9d3c0e957035510a04232c",
+      "sha256_run2": "28bba1c1bd196334f8b6edd13c56fc95fdf0f2da0a9d3c0e957035510a04232c"
+    },
+    "inventory/inventory-U.json": {
+      "semantic_equal": true,
+      "sha256_run1": "89f8da5a74a997662dc0c6ac55519bc68329afe6b094b269321c9e54ea05e8ae",
+      "sha256_run2": "89f8da5a74a997662dc0c6ac55519bc68329afe6b094b269321c9e54ea05e8ae"
+    },
+    "inventory/inventory-summary.json": {
+      "semantic_equal": true,
+      "sha256_run1": "9b6854b4edf519065b2d8e46fa0b908f170b16510d361d05a78f9e4678db1e3d",
+      "sha256_run2": "9b6854b4edf519065b2d8e46fa0b908f170b16510d361d05a78f9e4678db1e3d"
+    },
+    "predictions-e-longest.jsonl": {
+      "semantic_equal": true,
+      "sha256_run1": "38ba9e8951d12560fb292866d00b9a8eafcce107f3cfb2c09b9ce2747f53e675",
+      "sha256_run2": "38ba9e8951d12560fb292866d00b9a8eafcce107f3cfb2c09b9ce2747f53e675"
+    },
+    "predictions-e-unique.jsonl": {
+      "semantic_equal": true,
+      "sha256_run1": "2187424a7c548296cbdcb73ea6be0055532502d18855c989279b1f4788fd270e",
+      "sha256_run2": "2187424a7c548296cbdcb73ea6be0055532502d18855c989279b1f4788fd270e"
+    },
+    "predictions-f-longest.jsonl": {
+      "semantic_equal": true,
+      "sha256_run1": "7fe35e009325624646364dc82c68344dbe0b2a9cdfe1d9dc1fdd10e1eedace4d",
+      "sha256_run2": "7fe35e009325624646364dc82c68344dbe0b2a9cdfe1d9dc1fdd10e1eedace4d"
+    },
+    "predictions-f-unique.jsonl": {
+      "semantic_equal": true,
+      "sha256_run1": "d52f28e989f73ac84f696dced0002f2ba32682002fbfb68383c5aaa6a6bb7d15",
+      "sha256_run2": "d52f28e989f73ac84f696dced0002f2ba32682002fbfb68383c5aaa6a6bb7d15"
+    },
+    "predictions-u-longest.jsonl": {
+      "semantic_equal": true,
+      "sha256_run1": "3615f08aea1c6784c0f5c747cdaf9b26d3bf955d3589e265fa56cfeb9b7e8699",
+      "sha256_run2": "3615f08aea1c6784c0f5c747cdaf9b26d3bf955d3589e265fa56cfeb9b7e8699"
+    },
+    "predictions-u-unique.jsonl": {
+      "semantic_equal": true,
+      "sha256_run1": "78981a6392f14e42f583332ed88a2c9760feb30122839a2ac1cfd8c48da1a5da",
+      "sha256_run2": "78981a6392f14e42f583332ed88a2c9760feb30122839a2ac1cfd8c48da1a5da"
+    }
+  },
+  "input_sha256": "8652dc300ff19472afa9ea39f645472b5ce67dd7e0122c734c6f0f9cd1b2170d",
+  "notes": [
+    "Timing and memory fields excluded from semantic comparison.",
+    "No MT, alignment or gold access."
+  ],
+  "run1_dir": "local-artifacts/run1",
+  "run1_inventory_extraction_ms": 4290.708,
+  "run1_peak_rss_kb": 1246640,
+  "run2_dir": "local-artifacts/run2",
+  "run2_inventory_extraction_ms": 4789.61,
+  "run2_peak_rss_kb": 1266192,
+  "schema_version": "mwe-source-reproducibility-v1",
+  "semantic_equal": true,
+  "status": "IDENTICAL",
+  "task": "MWE-SOURCE-UNIT-01"
+}

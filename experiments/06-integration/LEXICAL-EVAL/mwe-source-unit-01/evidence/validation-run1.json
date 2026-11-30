@@ -1,0 +1,67 @@
+{
+  "candidate_status_counts": {
+    "E": {
+      "NO_CANDIDATE": 98,
+      "UNIQUE": 2
+    },
+    "F": {
+      "MULTIPLE": 4,
+      "NO_CANDIDATE": 75,
+      "UNIQUE": 21
+    },
+    "U": {
+      "MULTIPLE": 4,
+      "NO_CANDIDATE": 75,
+      "UNIQUE": 21
+    }
+  },
+  "configs": [
+    "E",
+    "F",
+    "U"
+  ],
+  "database_sha256": "07bf8e49d6d8169877adc12de90af53d80174acad615fc761844c2d2811aedc9",
+  "input_sha256": "8652dc300ff19472afa9ea39f645472b5ce67dd7e0122c734c6f0f9cd1b2170d",
+  "no_gold": true,
+  "no_mt_or_alignment": true,
+  "optimized_exhaustive_agreement": "PASS",
+  "records_per_config": 100,
+  "records_per_selection_file": 100,
+  "schema_version": "mwe-source-validation-v1",
+  "selection_status_counts": {
+    "E-longest": {
+      "EXPRESSION_SELECTED": 2,
+      "TAP_ONLY": 98
+    },
+    "E-unique": {
+      "EXPRESSION_SELECTED": 2,
+      "TAP_ONLY": 98
+    },
+    "F-longest": {
+      "AMBIGUOUS": 2,
+      "EXPRESSION_SELECTED": 23,
+      "TAP_ONLY": 75
+    },
+    "F-unique": {
+      "AMBIGUOUS": 4,
+      "EXPRESSION_SELECTED": 21,
+      "TAP_ONLY": 75
+    },
+    "U-longest": {
+      "AMBIGUOUS": 2,
+      "EXPRESSION_SELECTED": 23,
+      "TAP_ONLY": 75
+    },
+    "U-unique": {
+      "AMBIGUOUS": 4,
+      "EXPRESSION_SELECTED": 21,
+      "TAP_ONLY": 75
+    }
+  },
+  "selectors": [
+    "unique",
+    "longest"
+  ],
+  "status": "OK",
+  "task": "MWE-SOURCE-UNIT-01"
+}

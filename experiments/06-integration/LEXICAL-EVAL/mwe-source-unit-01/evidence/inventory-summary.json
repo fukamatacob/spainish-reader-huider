@@ -1,0 +1,90 @@
+{
+  "database": {
+    "application_id": 0,
+    "bytes": 2159194112,
+    "encoding": "UTF-8",
+    "freelist_count": 0,
+    "integrity_check": "ok",
+    "journal_mode": "delete",
+    "page_count": 527147,
+    "page_size": 4096,
+    "quick_check": "ok",
+    "sha256": "07bf8e49d6d8169877adc12de90af53d80174acad615fc761844c2d2811aedc9",
+    "table_counts": {
+      "examples": 18644,
+      "expression_tokens": 14103,
+      "expressions": 4136,
+      "form_lexemes": 5098861,
+      "forms": 5266392,
+      "frequency": 159927,
+      "lexemes": 118476,
+      "manifest": 4,
+      "provenance": 3,
+      "senses": 148233
+    },
+    "user_version": 0
+  },
+  "filters": {
+    "E_expression_phrase_tokenization_mismatch": 145,
+    "E_proper_name_expressions_excluded": 2,
+    "E_single_lexical_token_excluded": 105,
+    "F_proper_name_or_mixed_forms_excluded": 1471,
+    "F_single_lexical_token_excluded": 4757
+  },
+  "inventory": {
+    "E": {
+      "distinct_sequences": 4001,
+      "distinct_surfaces": 4001,
+      "entries": 4029,
+      "max_lexical_tokens": 15,
+      "max_tokens": 16,
+      "serialized_bytes": 1778801,
+      "source_counts": {
+        "kaikki": 4029
+      }
+    },
+    "F": {
+      "distinct_sequences": 92340,
+      "distinct_surfaces": 92388,
+      "entries": 132154,
+      "max_lexical_tokens": 15,
+      "max_tokens": 16,
+      "multiword_rows": 138382,
+      "proper_name_forms_excluded": 1471,
+      "serialized_bytes": 89641805,
+      "source_counts": {
+        "doozan_allforms": 57857,
+        "kaikki": 74297
+      }
+    },
+    "U": {
+      "distinct_sequences": 92365,
+      "distinct_surfaces": 92414,
+      "entries": 136183,
+      "max_lexical_tokens": 15,
+      "max_tokens": 16,
+      "serialized_bytes": 91212903,
+      "source_counts": {
+        "doozan_allforms": 57857,
+        "kaikki": 78326
+      }
+    },
+    "overlap": {
+      "E_only": 25,
+      "E_sequences": 4001,
+      "F_only": 88364,
+      "F_sequences": 92340,
+      "both": 3976
+    }
+  },
+  "queries": {
+    "E": "SELECT e.id, e.uid, e.phrase, e.normalized_phrase, e.pos, e.source, e.source_key FROM expressions e WHERE e.pos IS NOT 'name' ORDER BY e.id",
+    "F": "SELECT f.id, f.uid, f.form, f.normalized_form, f.upos, f.lemma, f.source, f.source_key, l.id, l.uid, l.lemma, l.upos, l.source, s.uid, s.sense_index FROM forms f JOIN form_lexemes fl ON fl.form_id = f.id JOIN lexemes l ON l.id = fl.lexeme_id JOIN senses s ON s.lexeme_id = l.id WHERE instr(f.form, ' ') > 0 AND f.upos IS NOT 'PROPN' AND NOT EXISTS ( SELECT 1 FROM form_lexemes fp JOIN lexemes lp ON lp.id = fp.lexeme_id WHERE fp.form_id = f.id AND lp.upos = 'PROPN' ) ORDER BY f.id, l.id, s.sense_index"
+  },
+  "schema_version": "mwe-source-inventory-summary-v1",
+  "task": "MWE-SOURCE-UNIT-01",
+  "timing": {
+    "db_open_ms": 1556.163,
+    "inventory_extraction_ms": 4290.708
+  }
+}

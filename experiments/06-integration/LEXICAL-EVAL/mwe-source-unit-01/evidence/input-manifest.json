@@ -1,0 +1,17 @@
+{
+  "fields": [
+    "case_id",
+    "sentence",
+    "tap"
+  ],
+  "given_span_retained": false,
+  "projection_bytes": 22919,
+  "projection_sha256": "8652dc300ff19472afa9ea39f645472b5ce67dd7e0122c734c6f0f9cd1b2170d",
+  "records": 100,
+  "reviewer_metadata_read": false,
+  "schema_version": "mwe-source-input-manifest-v1",
+  "source_input_sha256": "50b2cacdbc4bee72a4eb0a94b6b16e1684686ff36e527772ae63b35cd7a4521e",
+  "source_records": 120,
+  "tap_only_records": 100,
+  "task": "MWE-SOURCE-UNIT-01"
+}

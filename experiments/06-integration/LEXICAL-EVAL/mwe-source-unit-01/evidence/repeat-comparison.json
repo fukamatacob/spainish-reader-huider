@@ -1,0 +1,96 @@
+{
+  "differences": [],
+  "excluded_fields": [
+    "build_ms",
+    "candidate_generation_ms",
+    "db_open_ms",
+    "index_memory_current_bytes",
+    "index_memory_peak_bytes",
+    "inventory_extraction_ms",
+    "peak_rss_kb",
+    "selection_ms",
+    "timing",
+    "tokenization_ms",
+    "wall_ms"
+  ],
+  "files": {
+    "candidates-e.jsonl": {
+      "semantic_equal": true,
+      "sha256_run1": "356771ae9b206dd9b78b27d6e58dc493bbbd77aae546881c0189b15a4f89b7e4",
+      "sha256_run2": "356771ae9b206dd9b78b27d6e58dc493bbbd77aae546881c0189b15a4f89b7e4"
+    },
+    "candidates-f.jsonl": {
+      "semantic_equal": true,
+      "sha256_run1": "8accacb706f56de4bb7ba87865f26394d58507b9b03742b0b9552b080afb3758",
+      "sha256_run2": "8accacb706f56de4bb7ba87865f26394d58507b9b03742b0b9552b080afb3758"
+    },
+    "candidates-u.jsonl": {
+      "semantic_equal": true,
+      "sha256_run1": "861f97ab22e8fbf2cd3077c05c18179f8f42bead6e4b7e0cd6e055599e51133d",
+      "sha256_run2": "861f97ab22e8fbf2cd3077c05c18179f8f42bead6e4b7e0cd6e055599e51133d"
+    },
+    "inventory/dictionary-provenance.json": {
+      "semantic_equal": true,
+      "sha256_run1": "92a74e1500b071d414f7d60aae7f20b54db848d41e35494c871d9d988b1c12e4",
+      "sha256_run2": "92a74e1500b071d414f7d60aae7f20b54db848d41e35494c871d9d988b1c12e4"
+    },
+    "inventory/dictionary-schema-audit.json": {
+      "semantic_equal": true,
+      "sha256_run1": "2a2c23787d9fa083d929977410943232b4fb114ef6482012b6c00762f4517d70",
+      "sha256_run2": "2a2c23787d9fa083d929977410943232b4fb114ef6482012b6c00762f4517d70"
+    },
+    "inventory/inventory-E.json": {
+      "semantic_equal": true,
+      "sha256_run1": "53112ce2e15e4d6daaa52dd97cfd0305410783aafe16b562e85c44d7d9956feb",
+      "sha256_run2": "53112ce2e15e4d6daaa52dd97cfd0305410783aafe16b562e85c44d7d9956feb"
+    },
+    "inventory/inventory-F.json": {
+      "semantic_equal": true,
+      "sha256_run1": "28bba1c1bd196334f8b6edd13c56fc95fdf0f2da0a9d3c0e957035510a04232c",
+      "sha256_run2": "28bba1c1bd196334f8b6edd13c56fc95fdf0f2da0a9d3c0e957035510a04232c"
+    },
+    "inventory/inventory-U.json": {
+      "semantic_equal": true,
+      "sha256_run1": "89f8da5a74a997662dc0c6ac55519bc68329afe6b094b269321c9e54ea05e8ae",
+      "sha256_run2": "89f8da5a74a997662dc0c6ac55519bc68329afe6b094b269321c9e54ea05e8ae"
+    },
+    "inventory/inventory-summary.json": {
+      "semantic_equal": true,
+      "sha256_run1": "9b6854b4edf519065b2d8e46fa0b908f170b16510d361d05a78f9e4678db1e3d",
+      "sha256_run2": "9b6854b4edf519065b2d8e46fa0b908f170b16510d361d05a78f9e4678db1e3d"
+    },
+    "predictions-e-longest.jsonl": {
+      "semantic_equal": true,
+      "sha256_run1": "38ba9e8951d12560fb292866d00b9a8eafcce107f3cfb2c09b9ce2747f53e675",
+      "sha256_run2": "38ba9e8951d12560fb292866d00b9a8eafcce107f3cfb2c09b9ce2747f53e675"
+    },
+    "predictions-e-unique.jsonl": {
+      "semantic_equal": true,
+      "sha256_run1": "2187424a7c548296cbdcb73ea6be0055532502d18855c989279b1f4788fd270e",
+      "sha256_run2": "2187424a7c548296cbdcb73ea6be0055532502d18855c989279b1f4788fd270e"
+    },
+    "predictions-f-longest.jsonl": {
+      "semantic_equal": true,
+      "sha256_run1": "7fe35e009325624646364dc82c68344dbe0b2a9cdfe1d9dc1fdd10e1eedace4d",
+      "sha256_run2": "7fe35e009325624646364dc82c68344dbe0b2a9cdfe1d9dc1fdd10e1eedace4d"
+    },
+    "predictions-f-unique.jsonl": {
+      "semantic_equal": true,
+      "sha256_run1": "d52f28e989f73ac84f696dced0002f2ba32682002fbfb68383c5aaa6a6bb7d15",
+      "sha256_run2": "d52f28e989f73ac84f696dced0002f2ba32682002fbfb68383c5aaa6a6bb7d15"
+    },
+    "predictions-u-longest.jsonl": {
+      "semantic_equal": true,
+      "sha256_run1": "3615f08aea1c6784c0f5c747cdaf9b26d3bf955d3589e265fa56cfeb9b7e8699",
+      "sha256_run2": "3615f08aea1c6784c0f5c747cdaf9b26d3bf955d3589e265fa56cfeb9b7e8699"
+    },
+    "predictions-u-unique.jsonl": {
+      "semantic_equal": true,
+      "sha256_run1": "78981a6392f14e42f583332ed88a2c9760feb30122839a2ac1cfd8c48da1a5da",
+      "sha256_run2": "78981a6392f14e42f583332ed88a2c9760feb30122839a2ac1cfd8c48da1a5da"
+    }
+  },
+  "schema_version": "mwe-source-repeat-comparison-v1",
+  "status": "IDENTICAL",
+  "task": "MWE-SOURCE-UNIT-01"
+}

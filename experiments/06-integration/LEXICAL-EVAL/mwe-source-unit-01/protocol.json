@@ -1,0 +1,113 @@
+{
+  "schema_version": "mwe-source-unit-protocol-v1",
+  "task": "MWE-SOURCE-UNIT-01",
+  "base_commit": "0e148bdc80c9ad2f74916a877682333b2f9d7577",
+  "dataset": {
+    "name": "lexical-eval-generalization-v1",
+    "input_sha256": "50b2cacdbc4bee72a4eb0a94b6b16e1684686ff36e527772ae63b35cd7a4521e",
+    "projection": "tap-only records only; fields case_id, sentence, tap",
+    "records": 100,
+    "given_span_retained": false,
+    "reviewer_metadata_read": false
+  },
+  "database": {
+    "sha256": "07bf8e49d6d8169877adc12de90af53d80174acad615fc761844c2d2811aedc9",
+    "bytes": 2159194112,
+    "read_only": true,
+    "poc02_checkpoint": "7696d52b2d2d694186ca7333c8fe4aad50283a7f"
+  },
+  "tokenizer": {
+    "language_scope": "Spanish source sentence and dictionary surfaces",
+    "regex": "[\\p{L}\\p{M}\\p{N}]+(?:['’][\\p{L}\\p{M}\\p{N}]+)*|[^\\s]",
+    "preserve_original_text": true,
+    "normalization_for_matching": "NFC + Unicode casefold per token; accents and ñ preserved",
+    "lowercase_before_tokenization": false,
+    "punctuation_separate_except_internal_apostrophes": true,
+    "offsets": "regex match positions in Unicode code points; converted to UTF-16 code units; half-open ranges"
+  },
+  "inventory_sources": {
+    "E": {
+      "table": "expressions",
+      "matching_surface": "expressions.phrase tokenized with the frozen source tokenizer",
+      "eligibility": "source-backed; at least 2 lexical tokens; exclude expressions explicitly annotated pos='name'",
+      "no_free_text_extraction": true
+    },
+    "F": {
+      "tables": "forms + form_lexemes + lexemes + senses",
+      "matching_surface": "forms.form tokenized with the frozen source tokenizer",
+      "eligibility": "source-backed multiword form with at least 2 lexical tokens; linked to at least one lexeme with at least one dictionary sense; exclude forms explicitly annotated PROPN or linked to a PROPN lexeme",
+      "no_free_text_extraction": true
+    },
+    "U": "union of E and F; identical source spans are merged while preserving all source entries"
+  },
+  "matching": {
+    "unit": "complete contiguous source-token sequence",
+    "tap_containment": "candidate span must contain every source token overlapping the tagged tap span",
+    "nested_and_overlapping": "all eligible matches are preserved",
+    "dedup": "identical source spans are deduplicated; all originating entries remain in evidence",
+    "minimum_lexical_tokens": 2,
+    "maximum_length": "no invented cap; derived from actual inventory and sentence boundaries",
+    "prohibited": [
+      "accent folding",
+      "contraction expansion",
+      "lemmatization",
+      "inflected variant generation",
+      "token insertion/deletion/substitution",
+      "matching across unmatched punctuation",
+      "word-specific exceptions",
+      "context rules or manual MWE inventory"
+    ]
+  },
+  "selectors": {
+    "UNIQUE": "one distinct source span -> EXPRESSION_SELECTED; zero -> TAP_ONLY; multiple -> AMBIGUOUS",
+    "LONGEST": "maximum lexical-token count; unique span -> EXPRESSION_SELECTED; zero -> TAP_ONLY; tie -> AMBIGUOUS",
+    "tie_policy": "no arbitrary dictionary order, frequency, definition or context resolution",
+    "confidence": "none claimed"
+  },
+  "outputs": {
+    "candidate_files": [
+      "candidates-e.jsonl",
+      "candidates-f.jsonl",
+      "candidates-u.jsonl"
+    ],
+    "prediction_files": [
+      "predictions-e-unique.jsonl",
+      "predictions-e-longest.jsonl",
+      "predictions-f-unique.jsonl",
+      "predictions-f-longest.jsonl",
+      "predictions-u-unique.jsonl",
+      "predictions-u-longest.jsonl"
+    ],
+    "records_per_file": 100,
+    "candidate_statuses": ["NO_CANDIDATE", "UNIQUE", "MULTIPLE", "ERROR", "INVALID"],
+    "selection_statuses": ["TAP_ONLY", "EXPRESSION_SELECTED", "AMBIGUOUS", "ERROR", "INVALID"]
+  },
+  "timing": {
+    "database_open": "read-only connection and DB identity verification",
+    "inventory_extraction": "SQL extraction, tokenization and inventory serialization",
+    "index_construction": "trie build per configuration",
+    "candidate_generation": "one shared sentence tokenization plus exact matching; tokenization reported separately",
+    "selection": "UNIQUE and LONGEST measured separately",
+    "percentile": "nearest-rank",
+    "memory": "tracemalloc for index; process peak RSS separately"
+  },
+  "prohibitions": [
+    "no MT",
+    "no SimAlign or alignment inference",
+    "no new neural models",
+    "no morphological matching",
+    "no modification of historical ExpressionIndex",
+    "no old contaminated compact expression pack",
+    "no evaluation-target-derived inventory",
+    "no tuning after inspecting outputs",
+    "no linguistic gold or accuracy",
+    "no Android or production integration",
+    "no blind material",
+    "no IKHOU interaction",
+    "no paid APIs"
+  ],
+  "publication": {
+    "public": "tooling, synthetic tests, documentation, aggregate metrics, hashes and provenance metadata",
+    "local_only": "sentence-bearing input, dictionary-derived inventories, candidate evidence, predictions and review ZIP"
+  }
+}

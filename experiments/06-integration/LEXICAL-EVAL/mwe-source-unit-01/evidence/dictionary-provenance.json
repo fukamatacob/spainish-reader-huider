@@ -1,0 +1,100 @@
+{
+  "database_bytes": 2159194112,
+  "database_path": "/Users/gregorymatasov/Open Code Projects/ReaderHuider/worktrees/poc-02/experiments/02-dictionary/.cache/db/spanish.db",
+  "database_sha256": "07bf8e49d6d8169877adc12de90af53d80174acad615fc761844c2d2811aedc9",
+  "manifest": {
+    "built_at": "2026-11-27T04:10:09+00:00",
+    "counts": "{\"examples\": 18644, \"expression_tokens\": 14103, \"expressions\": 4136, \"form_lexemes\": 5098861, \"forms\": 5266392, \"frequency\": 159927, \"lexemes\": 118476, \"senses\": 148233, \"unique_lemmas\": 106823, \"unique_normalized_forms\": 2852853}",
+    "integrity_check": "ok",
+    "schema_version": "1"
+  },
+  "provenance": [
+    {
+      "bytes": 73972529,
+      "license": "CC-BY-4.0 repository; file derived from Wiktionary/FreeLing (see Doozan README)",
+      "license_url": "https://github.com/doozan/spanish_data/blob/master/LICENSE",
+      "notes": "form,pos,lemma; 73,972,529 bytes at pinned commit.",
+      "retrieved_at": "2026-11-27T04:06:01+00:00",
+      "sha256": "4f7b4204380d90f44363a145369c14eb22e377644316b47c4bf93c67a3db62d4",
+      "source": "doozan_allforms",
+      "url": "https://raw.githubusercontent.com/doozan/spanish_data/8e3d52ebb39217bdb8b3998500c92ddf7dfd519a/es_allforms.csv",
+      "version": "data build 2026-11-01; commit 8e3d52ebb39217bdb8b3998500c92ddf7dfd519a"
+    },
+    {
+      "bytes": 2676359,
+      "license": "CC-BY-SA 3.0 (hermitdave/FrequencyWords; see Doozan README)",
+      "license_url": "https://github.com/doozan/spanish_data/blob/master/LICENSE",
+      "notes": "count,spanish,pos,flags,usage.",
+      "retrieved_at": "2026-11-27T04:06:01+00:00",
+      "sha256": "4c1d3aef749bc4889fd0cbcc6a2c5031f40789ab3ebcd2a56eff840d63622a5a",
+      "source": "doozan_frequency",
+      "url": "https://raw.githubusercontent.com/doozan/spanish_data/8e3d52ebb39217bdb8b3998500c92ddf7dfd519a/frequency.csv",
+      "version": "data build 2026-11-01; commit 8e3d52ebb39217bdb8b3998500c92ddf7dfd519a"
+    },
+    {
+      "bytes": 1119672965,
+      "license": "CC BY-SA 4.0 and GFDL (Wiktionary text)",
+      "license_url": "https://en.wiktionary.org/wiki/Wiktionary:Copyrights",
+      "notes": "Full Spanish Wiktextract JSONL; 1.0 GB page says deprecated but still the documented bulk link.",
+      "retrieved_at": "2026-11-27T04:06:01+00:00",
+      "sha256": "336903d1290968d77bd361c620d7d799ad7a7a9bc6ad353ec35954f2e15fbe6f",
+      "source": "kaikki",
+      "url": "https://kaikki.org/dictionary/Spanish/kaikki.org-dictionary-Spanish.jsonl",
+      "version": "enwiktionary dump 2026-10-01; extracted 2026-10-30; wiktextract 19f9a3006a405fb7bfb40193dca41c7117a009a5"
+    }
+  ],
+  "publication": "Database and dictionary-derived inventories are local-only. Public files contain hashes, aggregate counts and provenance metadata only.",
+  "read_only": true,
+  "schema": {
+    "indexes": [
+      "idx_examples_sense",
+      "idx_expression_tokens_token",
+      "idx_expressions_normalized",
+      "idx_form_lexemes_lexeme",
+      "idx_forms_folded",
+      "idx_forms_lemma",
+      "idx_forms_normalized",
+      "idx_frequency_form",
+      "idx_frequency_lemma",
+      "idx_lexemes_lemma_upos",
+      "idx_senses_lexeme",
+      "sqlite_autoindex_expression_tokens_1",
+      "sqlite_autoindex_expressions_1",
+      "sqlite_autoindex_form_lexemes_1",
+      "sqlite_autoindex_forms_1",
+      "sqlite_autoindex_frequency_1",
+      "sqlite_autoindex_lexemes_1",
+      "sqlite_autoindex_manifest_1",
+      "sqlite_autoindex_provenance_1",
+      "sqlite_autoindex_senses_1",
+      "sqlite_autoindex_senses_2"
+    ],
+    "table_counts": {
+      "examples": 18644,
+      "expression_tokens": 14103,
+      "expressions": 4136,
+      "form_lexemes": 5098861,
+      "forms": 5266392,
+      "frequency": 159927,
+      "lexemes": 118476,
+      "manifest": 4,
+      "provenance": 3,
+      "senses": 148233
+    },
+    "tables": [
+      "examples",
+      "expression_tokens",
+      "expressions",
+      "form_lexemes",
+      "forms",
+      "frequency",
+      "lexemes",
+      "manifest",
+      "provenance",
+      "senses",
+      "sqlite_stat1"
+    ]
+  },
+  "schema_version": "mwe-source-dictionary-provenance-v1",
+  "task": "MWE-SOURCE-UNIT-01"
+}

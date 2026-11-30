@@ -1,0 +1,319 @@
+{
+  "configs": {
+    "E": {
+      "candidate_generation_ms": {
+        "count": 100,
+        "max": 0.18216698663309216,
+        "mean": 0.05377830704674125,
+        "min": 0.01237494871020317,
+        "p50": 0.05058303941041231,
+        "p95": 0.08966703899204731,
+        "p95_method": "nearest-rank"
+      },
+      "candidate_status_counts": {
+        "NO_CANDIDATE": 98,
+        "UNIQUE": 2
+      },
+      "candidates_per_case": {
+        "count": 100,
+        "max": 1.0,
+        "mean": 0.02,
+        "min": 0.0,
+        "p50": 0.0,
+        "p95": 0.0,
+        "p95_method": "nearest-rank"
+      },
+      "longest_selection_ms": {
+        "count": 100,
+        "max": 0.0009589712135493755,
+        "mean": 0.00023917120415717363,
+        "min": 0.00016595004126429558,
+        "p50": 0.0002080341801047325,
+        "p95": 0.00045797787606716156,
+        "p95_method": "nearest-rank"
+      },
+      "longest_selection_status_counts": {
+        "EXPRESSION_SELECTED": 2,
+        "TAP_ONLY": 98
+      },
+      "max_candidates_per_case": 1,
+      "unique_selection_ms": {
+        "count": 100,
+        "max": 0.011415977496653795,
+        "mean": 0.0005058856913819909,
+        "min": 0.0002500019036233425,
+        "p50": 0.00033300602808594704,
+        "p95": 0.0007080379873514175,
+        "p95_method": "nearest-rank"
+      },
+      "unique_selection_status_counts": {
+        "EXPRESSION_SELECTED": 2,
+        "TAP_ONLY": 98
+      }
+    },
+    "F": {
+      "candidate_generation_ms": {
+        "count": 100,
+        "max": 0.24745898554101586,
+        "mean": 0.06158199394121766,
+        "min": 0.013207958545535803,
+        "p50": 0.055999960750341415,
+        "p95": 0.10787398787215352,
+        "p95_method": "nearest-rank"
+      },
+      "candidate_status_counts": {
+        "MULTIPLE": 4,
+        "NO_CANDIDATE": 75,
+        "UNIQUE": 21
+      },
+      "candidates_per_case": {
+        "count": 100,
+        "max": 2.0,
+        "mean": 0.29,
+        "min": 0.0,
+        "p50": 0.0,
+        "p95": 1.0,
+        "p95_method": "nearest-rank"
+      },
+      "longest_selection_ms": {
+        "count": 100,
+        "max": 0.00200001522898674,
+        "mean": 0.0004259200068190694,
+        "min": 0.00012497184798121452,
+        "p50": 0.0002080341801047325,
+        "p95": 0.001333013642579317,
+        "p95_method": "nearest-rank"
+      },
+      "longest_selection_status_counts": {
+        "AMBIGUOUS": 2,
+        "EXPRESSION_SELECTED": 23,
+        "TAP_ONLY": 75
+      },
+      "max_candidates_per_case": 2,
+      "unique_selection_ms": {
+        "count": 100,
+        "max": 0.0019579892978072166,
+        "mean": 0.00041536346543580294,
+        "min": 0.0002080341801047325,
+        "p50": 0.000292027834802866,
+        "p95": 0.000833999365568161,
+        "p95_method": "nearest-rank"
+      },
+      "unique_selection_status_counts": {
+        "AMBIGUOUS": 4,
+        "EXPRESSION_SELECTED": 21,
+        "TAP_ONLY": 75
+      }
+    },
+    "U": {
+      "candidate_generation_ms": {
+        "count": 100,
+        "max": 0.1860000193119049,
+        "mean": 0.05975659762043506,
+        "min": 0.013290962669998407,
+        "p50": 0.05600001895800233,
+        "p95": 0.1082499511539936,
+        "p95_method": "nearest-rank"
+      },
+      "candidate_status_counts": {
+        "MULTIPLE": 4,
+        "NO_CANDIDATE": 75,
+        "UNIQUE": 21
+      },
+      "candidates_per_case": {
+        "count": 100,
+        "max": 2.0,
+        "mean": 0.29,
+        "min": 0.0,
+        "p50": 0.0,
+        "p95": 1.0,
+        "p95_method": "nearest-rank"
+      },
+      "longest_selection_ms": {
+        "count": 100,
+        "max": 0.0012500095181167126,
+        "mean": 0.00035549222957342863,
+        "min": 0.00012497184798121452,
+        "p50": 0.0002080341801047325,
+        "p95": 0.0008749775588512421,
+        "p95_method": "nearest-rank"
+      },
+      "longest_selection_status_counts": {
+        "AMBIGUOUS": 2,
+        "EXPRESSION_SELECTED": 23,
+        "TAP_ONLY": 75
+      },
+      "max_candidates_per_case": 2,
+      "unique_selection_ms": {
+        "count": 100,
+        "max": 0.000833999365568161,
+        "mean": 0.0003342004492878914,
+        "min": 0.00020797597244381905,
+        "p50": 0.00029098009690642357,
+        "p95": 0.0005420297384262085,
+        "p95_method": "nearest-rank"
+      },
+      "unique_selection_status_counts": {
+        "AMBIGUOUS": 4,
+        "EXPRESSION_SELECTED": 21,
+        "TAP_ONLY": 75
+      }
+    }
+  },
+  "database": {
+    "application_id": 0,
+    "bytes": 2159194112,
+    "encoding": "UTF-8",
+    "freelist_count": 0,
+    "integrity_check": "ok",
+    "journal_mode": "delete",
+    "page_count": 527147,
+    "page_size": 4096,
+    "quick_check": "ok",
+    "sha256": "07bf8e49d6d8169877adc12de90af53d80174acad615fc761844c2d2811aedc9",
+    "table_counts": {
+      "examples": 18644,
+      "expression_tokens": 14103,
+      "expressions": 4136,
+      "form_lexemes": 5098861,
+      "forms": 5266392,
+      "frequency": 159927,
+      "lexemes": 118476,
+      "manifest": 4,
+      "provenance": 3,
+      "senses": 148233
+    },
+    "user_version": 0
+  },
+  "exhaustive_reference": "PASS",
+  "index": {
+    "E": {
+      "build_ms": 37.464,
+      "edges": 9735,
+      "entries": 4029,
+      "index_memory_current_bytes": 3308652,
+      "index_memory_peak_bytes": 3309124,
+      "max_tokens": 16,
+      "nodes": 9736,
+      "sequences": 4001,
+      "serialized_inventory_bytes": 1778801
+    },
+    "F": {
+      "build_ms": 1417.505,
+      "edges": 154197,
+      "entries": 132154,
+      "index_memory_current_bytes": 59501532,
+      "index_memory_peak_bytes": 60576827,
+      "max_tokens": 16,
+      "nodes": 154198,
+      "sequences": 92340,
+      "serialized_inventory_bytes": 89641805
+    },
+    "U": {
+      "build_ms": 1501.014,
+      "edges": 154246,
+      "entries": 136183,
+      "index_memory_current_bytes": 59519954,
+      "index_memory_peak_bytes": 60590773,
+      "max_tokens": 16,
+      "nodes": 154247,
+      "sequences": 92365,
+      "serialized_inventory_bytes": 91212903
+    }
+  },
+  "input": {
+    "projection_bytes": 22919,
+    "projection_sha256": "8652dc300ff19472afa9ea39f645472b5ce67dd7e0122c734c6f0f9cd1b2170d",
+    "records": 100,
+    "source_sha256": "50b2cacdbc4bee72a4eb0a94b6b16e1684686ff36e527772ae63b35cd7a4521e"
+  },
+  "inventory": {
+    "E": {
+      "distinct_sequences": 4001,
+      "distinct_surfaces": 4001,
+      "entries": 4029,
+      "max_lexical_tokens": 15,
+      "max_tokens": 16,
+      "serialized_bytes": 1778801,
+      "source_counts": {
+        "kaikki": 4029
+      }
+    },
+    "F": {
+      "distinct_sequences": 92340,
+      "distinct_surfaces": 92388,
+      "entries": 132154,
+      "max_lexical_tokens": 15,
+      "max_tokens": 16,
+      "multiword_rows": 138382,
+      "proper_name_forms_excluded": 1471,
+      "serialized_bytes": 89641805,
+      "source_counts": {
+        "doozan_allforms": 57857,
+        "kaikki": 74297
+      }
+    },
+    "U": {
+      "distinct_sequences": 92365,
+      "distinct_surfaces": 92414,
+      "entries": 136183,
+      "max_lexical_tokens": 15,
+      "max_tokens": 16,
+      "serialized_bytes": 91212903,
+      "source_counts": {
+        "doozan_allforms": 57857,
+        "kaikki": 78326
+      }
+    },
+    "overlap": {
+      "E_only": 25,
+      "E_sequences": 4001,
+      "F_only": 88364,
+      "F_sequences": 92340,
+      "both": 3976
+    }
+  },
+  "inventory_filters": {
+    "E_expression_phrase_tokenization_mismatch": 145,
+    "E_proper_name_expressions_excluded": 2,
+    "E_single_lexical_token_excluded": 105,
+    "F_proper_name_or_mixed_forms_excluded": 1471,
+    "F_single_lexical_token_excluded": 4757
+  },
+  "inventory_timing": {
+    "db_open_ms": 1171.755,
+    "inventory_extraction_ms": 4789.61
+  },
+  "no_gold": true,
+  "no_mt_or_alignment": true,
+  "notes": [
+    "Candidate generation latency includes one sentence tokenization plus exact matching for the config; tokenization is shared and counted per config.",
+    "Selection latency is measured separately for UNIQUE and LONGEST.",
+    "Index memory is measured with tracemalloc during construction; serialized inventory size is the JSON inventory file size."
+  ],
+  "outputs": {
+    "candidates-e.jsonl": "ffe2c1fda74c37373719ffb34a24435065937983f47c989dbf957f91d3a9c0a5",
+    "candidates-f.jsonl": "5690e90ba0a611bf2428c40ee11ef86b158fb2ff29d052e633a53237e619d730",
+    "candidates-u.jsonl": "60df943b266c4872bf6fb7855473dfb43f799d06bb37949fe29ec0f3f7345c32",
+    "predictions-e-longest.jsonl": "7de5c2385d64790cc26109f6796d4dc3e60a6e11bc859fc4379512a559524159",
+    "predictions-e-unique.jsonl": "e821871007e3eeae12b19ae801ae0383891a4f19e8e6764977c54807a955d09e",
+    "predictions-f-longest.jsonl": "693a4f548fd1e54571a63d89c2c511210a1937ba0854afa66e755408b495b428",
+    "predictions-f-unique.jsonl": "4f5033d5d51bde41b8f45ecd256735eac75fc77cebed58f9e6a2924b33cf5416",
+    "predictions-u-longest.jsonl": "1c6967c42ad851045e22843b4052c6df263567c5f8424ad6537d4771ffab3f96",
+    "predictions-u-unique.jsonl": "6471c987458b58eae8b3930b5ed32fbba7f37a3b89f09b8c8c21b80878d4c395"
+  },
+  "peak_rss_kb": 1266192,
+  "run_label": "run2",
+  "schema_version": "mwe-source-run-manifest-v1",
+  "status": "OK",
+  "task": "MWE-SOURCE-UNIT-01",
+  "tokenization_ms": {
+    "count": 100,
+    "max": 0.1718329731374979,
+    "mean": 0.04890370764769614,
+    "min": 0.011582975275814533,
+    "p50": 0.04633300704881549,
+    "p95": 0.08095800876617432,
+    "p95_method": "nearest-rank"
+  }
+}
