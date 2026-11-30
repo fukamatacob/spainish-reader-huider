@@ -20,6 +20,7 @@ from benchmark_common import (
     sha256_text,
     validate_input,
 )
+from compare_benchmark_runs import semantic
 
 BASE_DIR = Path(__file__).resolve().parent
 ACCEPTED_INPUT = BASE_DIR.parent / "local-artifacts" / "final" / "generalization-input.jsonl"
@@ -100,6 +101,26 @@ class MTAndLocalizationTests(unittest.TestCase):
         self.assertEqual(metadata["mt_only_sha256"], "c" * 64)
         self.assertEqual(metadata["cases"]["GEN-0001"]["case_sha256"], "a" * 64)
         self.assertEqual(metadata["cases"]["GEN-0001"]["model_input_sha256"], "b" * 64)
+
+    def test_raw_probe_semantic_comparison_excludes_only_timing(self) -> None:
+        first = {
+            "case_id": "GEN-0001",
+            "translation": "Hello.",
+            "translate_ms": 1.0,
+            "total_ms": 2.0,
+            "alignments": [[0.5]],
+        }
+        second = {
+            "case_id": "GEN-0001",
+            "translation": "Hello.",
+            "translate_ms": 9.0,
+            "total_ms": 10.0,
+            "alignments": [[0.5]],
+        }
+        self.assertEqual(semantic(first), semantic(second))
+        changed = dict(second)
+        changed["alignments"] = [[0.4]]
+        self.assertNotEqual(semantic(first), semantic(changed))
 
     def test_localize_preserves_mt_and_adds_local_metadata(self) -> None:
         record = {

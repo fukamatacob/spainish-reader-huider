@@ -15,6 +15,7 @@ FILES = (
     "b1/predictions-native.jsonl",
     "b1/predictions-html.jsonl",
     "b1/model-inputs.jsonl",
+    "b1/raw-probe.jsonl",
     "b2/predictions-argmax.jsonl",
     "b2/predictions-itermax.jsonl",
     "b2/raw-alignments.jsonl",
@@ -22,12 +23,28 @@ FILES = (
 )
 
 
+TIMING_FIELDS = {
+    "latency_ms",
+    "memory",
+    "timing",
+    "translate_ms",
+    "total_ms",
+    "model_load_ms",
+    "probe_wall_ms",
+    "peak_rss_kb",
+    "run_started_utc",
+    "run_ended_utc",
+    "warmup_translate_ms",
+    "warmup_total_ms",
+}
+
+
 def semantic(value: Any) -> Any:
     if isinstance(value, dict):
         return {
             key: semantic(item)
             for key, item in value.items()
-            if key not in {"latency_ms", "memory", "timing", "run_started_utc", "run_ended_utc"}
+            if key not in TIMING_FIELDS
         }
     if isinstance(value, list):
         return [semantic(item) for item in value]
@@ -45,7 +62,8 @@ def main() -> int:
         "benchmark": "GENERALIZATION-01-B",
         "files": {},
         "differences": [],
-        "excluded": ["latency_ms", "memory", "timing", "run timestamps"],
+        "excluded_timing_fields": sorted(TIMING_FIELDS),
+        "raw_bergamot_probe_included": True,
     }
     all_equal = True
     for relative in FILES:

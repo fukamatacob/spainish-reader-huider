@@ -1,0 +1,92 @@
+{
+  "benchmark": "GENERALIZATION-01-B",
+  "blockers": [],
+  "commands": {
+    "b1_run1": "python3 /Users/gregorymatasov/Open Code Projects/ReaderHuider/worktrees/lexical-generalization-01/experiments/06-integration/LEXICAL-EVAL/generalization-01/benchmark/run_bergamot_benchmark.py --input /Users/gregorymatasov/Open Code Projects/ReaderHuider/worktrees/lexical-generalization-01/experiments/06-integration/LEXICAL-EVAL/generalization-01/local-artifacts/final/generalization-input.jsonl --reference-worktree /Users/gregorymatasov/Open Code Projects/ReaderHuider/worktrees/bergamot-desktop-01 --output-dir local-artifacts/benchmark/run1/b1 --run-label b1-run1",
+    "b1_run2": "python3 /Users/gregorymatasov/Open Code Projects/ReaderHuider/worktrees/lexical-generalization-01/experiments/06-integration/LEXICAL-EVAL/generalization-01/benchmark/run_bergamot_benchmark.py --input /Users/gregorymatasov/Open Code Projects/ReaderHuider/worktrees/lexical-generalization-01/experiments/06-integration/LEXICAL-EVAL/generalization-01/local-artifacts/final/generalization-input.jsonl --reference-worktree /Users/gregorymatasov/Open Code Projects/ReaderHuider/worktrees/bergamot-desktop-01 --output-dir local-artifacts/benchmark/run2/b1 --run-label b1-run2",
+    "b2_prepare_run1": "python3 /Users/gregorymatasov/Open Code Projects/ReaderHuider/worktrees/lexical-generalization-01/experiments/06-integration/LEXICAL-EVAL/generalization-01/benchmark/prepare_simalign_benchmark_input.py --input /Users/gregorymatasov/Open Code Projects/ReaderHuider/worktrees/lexical-generalization-01/experiments/06-integration/LEXICAL-EVAL/generalization-01/local-artifacts/final/generalization-input.jsonl --mt-only local-artifacts/benchmark/run1/b1/mt-only.jsonl --out-dir local-artifacts/benchmark/run1/b2",
+    "b2_prepare_run2": "python3 /Users/gregorymatasov/Open Code Projects/ReaderHuider/worktrees/lexical-generalization-01/experiments/06-integration/LEXICAL-EVAL/generalization-01/benchmark/prepare_simalign_benchmark_input.py --input /Users/gregorymatasov/Open Code Projects/ReaderHuider/worktrees/lexical-generalization-01/experiments/06-integration/LEXICAL-EVAL/generalization-01/local-artifacts/final/generalization-input.jsonl --mt-only local-artifacts/benchmark/run2/b1/mt-only.jsonl --out-dir local-artifacts/benchmark/run2/b2",
+    "b2_run1": "/Users/gregorymatasov/Open Code Projects/ReaderHuider/worktrees/simalign-desktop-01/experiments/06-integration/LEXICAL-EVAL/simalign-desktop-01/.venv/bin/python /Users/gregorymatasov/Open Code Projects/ReaderHuider/worktrees/lexical-generalization-01/experiments/06-integration/LEXICAL-EVAL/generalization-01/benchmark/run_simalign_benchmark.py --input local-artifacts/benchmark/run1/b2/alignment-input.jsonl --metadata local-artifacts/benchmark/run1/b2/alignment-case-metadata.json --reference-worktree /Users/gregorymatasov/Open Code Projects/ReaderHuider/worktrees/simalign-desktop-01 --model-dir /Users/gregorymatasov/Open Code Projects/ReaderHuider/worktrees/simalign-desktop-01/experiments/06-integration/LEXICAL-EVAL/simalign-desktop-01/.model-cache/bert-base-multilingual-cased --output-dir local-artifacts/benchmark/run1/b2 --run-label b2-run1 --warmup",
+    "b2_run2": "/Users/gregorymatasov/Open Code Projects/ReaderHuider/worktrees/simalign-desktop-01/experiments/06-integration/LEXICAL-EVAL/simalign-desktop-01/.venv/bin/python /Users/gregorymatasov/Open Code Projects/ReaderHuider/worktrees/lexical-generalization-01/experiments/06-integration/LEXICAL-EVAL/generalization-01/benchmark/run_simalign_benchmark.py --input local-artifacts/benchmark/run2/b2/alignment-input.jsonl --metadata local-artifacts/benchmark/run2/b2/alignment-case-metadata.json --reference-worktree /Users/gregorymatasov/Open Code Projects/ReaderHuider/worktrees/simalign-desktop-01 --model-dir /Users/gregorymatasov/Open Code Projects/ReaderHuider/worktrees/simalign-desktop-01/experiments/06-integration/LEXICAL-EVAL/simalign-desktop-01/.model-cache/bert-base-multilingual-cased --output-dir local-artifacts/benchmark/run2/b2 --run-label b2-run2 --warmup",
+    "repeat_compare": "python3 /Users/gregorymatasov/Open Code Projects/ReaderHuider/worktrees/lexical-generalization-01/experiments/06-integration/LEXICAL-EVAL/generalization-01/benchmark/compare_benchmark_runs.py --run1 local-artifacts/benchmark/run1 --run2 local-artifacts/benchmark/run2",
+    "validate_run1": "python3 /Users/gregorymatasov/Open Code Projects/ReaderHuider/worktrees/lexical-generalization-01/experiments/06-integration/LEXICAL-EVAL/generalization-01/benchmark/validate_benchmark_predictions.py --dir local-artifacts/benchmark/run1",
+    "validate_run2": "python3 /Users/gregorymatasov/Open Code Projects/ReaderHuider/worktrees/lexical-generalization-01/experiments/06-integration/LEXICAL-EVAL/generalization-01/benchmark/validate_benchmark_predictions.py --dir local-artifacts/benchmark/run2"
+  },
+  "inference_run": false,
+  "input": {
+    "bytes": 47434,
+    "given_span": 20,
+    "mwe_pairs": 20,
+    "records": 120,
+    "sha256": "50b2cacdbc4bee72a4eb0a94b6b16e1684686ff36e527772ae63b35cd7a4521e",
+    "status": "OK",
+    "tap_only": 100,
+    "unique_sentences": 100
+  },
+  "references": {
+    "bergamot": {
+      "adapter_sha256": "15042fb756cb5d49c17be0862c3b15c03786d9f2b2c25d28d3d3441e9a330ec1",
+      "commit": "0fb5b289960ed2b9a7792ce4523491af9a8844c9",
+      "engine_revision": "9271618ebbdc5d21ac4dc4df9e72beb7ce644774+local-build-compat-1",
+      "file_hashes": {
+        "adapter": "15042fb756cb5d49c17be0862c3b15c03786d9f2b2c25d28d3d3441e9a330ec1",
+        "config": "c4e1236fa6e936350c3f4a47c20ac76cb82a2a185a323c0c1ce063f79eee7b1f",
+        "model": "4aed7734152ae0045d1a69ae49c86cfda18f53c61f90e95e1d1de1c7c7c3b033",
+        "probe": "f8f9cf716f93cca43ca3552b05065713319114022fa2d306f0eba5fb1f60b2b6",
+        "probe_source": "97508f7a97f1ae04571f76cce4a4db6bbc7b7551d802a60e0dd22ea44f31564f",
+        "shortlist": "e2610211d3b9577d012638fe7e7e74ed7b4b708ce96b9e792e67c282a6492daa",
+        "vocab": "5ae254fa9b15aa182e70fd2a6186b1333c63a29a48043a9224c6aa4fcac058ad"
+      },
+      "hash_errors": [],
+      "model": "es-en base-memory Release"
+    },
+    "simalign": {
+      "adapter_sha256": "a10e84234ead87e09cee6a2d879d1149e9bc3f3f7a407690b01324cd721e5603",
+      "commit": "993103065936721fb641ab5bf52dd601677c9b40",
+      "core_sha256": "cae79b3120b5dc0e2490993cb8d633549187f3d057bf90f411046900a548d080",
+      "hash_errors": [],
+      "installed_simalign_commit": "ca1932a3655e54880f6f92b73c59100c171c31da",
+      "model_file_errors": [],
+      "model_file_hashes": {
+        ".gitattributes": "98c91dabef4df27b2fc7c8454d220aba47476f73593cbd034d961fe4927304c1",
+        "README.md": "f68ac58055880eebf82c52b1371528e7a254027211257e9100f574baf9d1b517",
+        "config.json": "4d10c2021c6b5fbe8b70698abc6ccc6691dc28d1bae9732f7fa1087782feba7e",
+        "model.safetensors": "876f584f15ebf14887dec17539c114bb99a032e96b9e72507a51c41e205337fc",
+        "tokenizer.json": "f4a4d5bf7301717e261fafbe26e1eb967f6ba4cb3ae0ab7a29f4642ec229f386",
+        "tokenizer_config.json": "0f6d13e6f4da6f9e24f22ada6bc3be571123d858d7c0c05a8a7cd55a9c23c2e8",
+        "vocab.txt": "fe0fda7c425b48c516fc8f160d594c8022a0808447475c1a7c6d6479763f310c"
+      },
+      "model_revision": "3f076fdb1ab68d5b2880cb87a0886f315b8146f8",
+      "package_versions": {
+        "jsonschema": "4.23.0",
+        "numpy": "1.26.4",
+        "regex": "2024.9.11",
+        "scikit-learn": "1.5.2",
+        "scipy": "1.13.1",
+        "torch": "2.2.2",
+        "transformers": "4.44.2"
+      },
+      "regex_module_version": "2.5.147",
+      "requirements_match": true,
+      "upstream_commit": "ca1932a3655e54880f6f92b73c59100c171c31da",
+      "venv_python": "/Users/gregorymatasov/Open Code Projects/ReaderHuider/worktrees/simalign-desktop-01/experiments/06-integration/LEXICAL-EVAL/simalign-desktop-01/.venv/bin/python",
+      "versions": {
+        "torch": "2.2.2",
+        "transformers": "4.44.2"
+      }
+    }
+  },
+  "runbook_paths": {
+    "BENCH": "$PROJECT/worktrees/lexical-generalization-01/experiments/06-integration/LEXICAL-EVAL/generalization-01/benchmark",
+    "BERGAMOT_WT": "$PROJECT/worktrees/bergamot-desktop-01",
+    "INPUT": "$PROJECT/worktrees/lexical-generalization-01/experiments/06-integration/LEXICAL-EVAL/generalization-01/local-artifacts/final/generalization-input.jsonl",
+    "OUT1": "$BENCH/local-artifacts/benchmark/run1",
+    "OUT2": "$BENCH/local-artifacts/benchmark/run2",
+    "PROJECT": "/Users/gregorymatasov/Open Code Projects/ReaderHuider",
+    "SIMALIGN_MODEL": "$SIMALIGN_WT/experiments/06-integration/LEXICAL-EVAL/simalign-desktop-01/.model-cache/bert-base-multilingual-cased",
+    "SIMALIGN_PY": "$SIMALIGN_WT/experiments/06-integration/LEXICAL-EVAL/simalign-desktop-01/.venv/bin/python",
+    "SIMALIGN_WT": "$PROJECT/worktrees/simalign-desktop-01"
+  },
+  "schema_version": "generalization-benchmark-preflight-v1",
+  "status": "READY_FOR_INFERENCE"
+}

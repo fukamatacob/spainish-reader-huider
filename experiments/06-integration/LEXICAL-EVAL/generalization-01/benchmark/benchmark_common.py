@@ -63,6 +63,7 @@ BERGAMOT_EVIDENCE = {
     "config_sha256": "c4e1236fa6e936350c3f4a47c20ac76cb82a2a185a323c0c1ce063f79eee7b1f",
     "probe_sha256": "f8f9cf716f93cca43ca3552b05065713319114022fa2d306f0eba5fb1f60b2b6",
     "probe_source_sha256": "97508f7a97f1ae04571f76cce4a4db6bbc7b7551d802a60e0dd22ea44f31564f",
+    "adapter_sha256": "15042fb756cb5d49c17be0862c3b15c03786d9f2b2c25d28d3d3441e9a330ec1",
 }
 SIMALIGN_EVIDENCE = {
     "reference_commit": "993103065936721fb641ab5bf52dd601677c9b40",
@@ -73,6 +74,8 @@ SIMALIGN_EVIDENCE = {
     "model_bytes": 714290682,
     "protocol_sha256": "dc13a6af27edc212dc70a31235f10732634fae6fbef5ce39782b21427def774c",
     "requirements_sha256": "6909eebfeb098155ccf8e23803b4603a4274ff6ddcc167e61ed1a7f4bc76defe",
+    "adapter_sha256": "a10e84234ead87e09cee6a2d879d1149e9bc3f3f7a407690b01324cd721e5603",
+    "core_sha256": "cae79b3120b5dc0e2490993cb8d633549187f3d057bf90f411046900a548d080",
 }
 
 

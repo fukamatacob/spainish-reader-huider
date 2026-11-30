@@ -1,25 +1,27 @@
 # RUNBOOK — LEXICAL-GENERALIZATION-01-B
 
 **Gate:** wait for coordinator GO. Run serially; do not overlap with IKHOU or
-any other inference workload.
-
-Set local paths (outside public Git):
+any other inference workload. All input/reference paths below are absolute and
+quoted.
 
 ```bash
-BENCH=experiments/06-integration/LEXICAL-EVAL/generalization-01/benchmark
-INPUT=experiments/06-integration/LEXICAL-EVAL/generalization-01/local-artifacts/final/generalization-input.jsonl
-BERGAMOT_WT=<path-to-worktrees/bergamot-desktop-01>
-SIMALIGN_WT=<path-to-worktrees/simalign-desktop-01>
-SIMALIGN_PY=$SIMALIGN_WT/experiments/06-integration/LEXICAL-EVAL/simalign-desktop-01/.venv/bin/python
-SIMALIGN_MODEL=$SIMALIGN_WT/experiments/06-integration/LEXICAL-EVAL/simalign-desktop-01/.model-cache/bert-base-multilingual-cased
+PROJECT="/Users/gregorymatasov/Open Code Projects/ReaderHuider"
+BENCH="$PROJECT/worktrees/lexical-generalization-01/experiments/06-integration/LEXICAL-EVAL/generalization-01/benchmark"
+INPUT="$PROJECT/worktrees/lexical-generalization-01/experiments/06-integration/LEXICAL-EVAL/generalization-01/local-artifacts/final/generalization-input.jsonl"
+BERGAMOT_WT="$PROJECT/worktrees/bergamot-desktop-01"
+SIMALIGN_WT="$PROJECT/worktrees/simalign-desktop-01"
+SIMALIGN_PY="$SIMALIGN_WT/experiments/06-integration/LEXICAL-EVAL/simalign-desktop-01/.venv/bin/python"
+SIMALIGN_MODEL="$SIMALIGN_WT/experiments/06-integration/LEXICAL-EVAL/simalign-desktop-01/.model-cache/bert-base-multilingual-cased"
+OUT1="$BENCH/local-artifacts/benchmark/run1"
+OUT2="$BENCH/local-artifacts/benchmark/run2"
 ```
 
-## 0. Phase 0 preflight (already run)
+## 0. Pre-GO verification
 
 ```bash
 cd "$BENCH"
-python3 validate_benchmark_input.py
-python3 preflight.py
+python3 "$BENCH/preflight.py" --out "$BENCH/pre-go-verification.json"
+python3 "$BENCH/validate_benchmark_input.py"
 python3 -m unittest test_benchmark_phase0.py -v
 ```
 
@@ -27,13 +29,13 @@ python3 -m unittest test_benchmark_phase0.py -v
 
 ```bash
 cd "$BENCH"
-python3 run_bergamot_benchmark.py \
+python3 "$BENCH/run_bergamot_benchmark.py" \
   --input "$INPUT" --reference-worktree "$BERGAMOT_WT" \
-  --output-dir local-artifacts/benchmark/run1/b1 --run-label b1-run1
+  --output-dir "$OUT1/b1" --run-label b1-run1
 
-python3 run_bergamot_benchmark.py \
+python3 "$BENCH/run_bergamot_benchmark.py" \
   --input "$INPUT" --reference-worktree "$BERGAMOT_WT" \
-  --output-dir local-artifacts/benchmark/run2/b1 --run-label b1-run2
+  --output-dir "$OUT2/b1" --run-label b1-run2
 ```
 
 B1 must freeze `mt-only.jsonl` and `mt-manifest.json` before any B2 run.
@@ -42,36 +44,40 @@ B1 must freeze `mt-only.jsonl` and `mt-manifest.json` before any B2 run.
 
 ```bash
 cd "$BENCH"
-python3 prepare_simalign_benchmark_input.py \
-  --input "$INPUT" --mt-only local-artifacts/benchmark/run1/b1/mt-only.jsonl \
-  --out-dir local-artifacts/benchmark/run1/b2
+python3 "$BENCH/prepare_simalign_benchmark_input.py" \
+  --input "$INPUT" --mt-only "$OUT1/b1/mt-only.jsonl" \
+  --out-dir "$OUT1/b2"
 
-$SIMALIGN_PY run_simalign_benchmark.py \
-  --input local-artifacts/benchmark/run1/b2/alignment-input.jsonl \
-  --metadata local-artifacts/benchmark/run1/b2/alignment-case-metadata.json \
+"$SIMALIGN_PY" "$BENCH/run_simalign_benchmark.py" \
+  --input "$OUT1/b2/alignment-input.jsonl" \
+  --metadata "$OUT1/b2/alignment-case-metadata.json" \
   --reference-worktree "$SIMALIGN_WT" --model-dir "$SIMALIGN_MODEL" \
-  --output-dir local-artifacts/benchmark/run1/b2 --run-label b2-run1 --warmup
+  --output-dir "$OUT1/b2" --run-label b2-run1 --warmup
 
-python3 prepare_simalign_benchmark_input.py \
-  --input "$INPUT" --mt-only local-artifacts/benchmark/run2/b1/mt-only.jsonl \
-  --out-dir local-artifacts/benchmark/run2/b2
+python3 "$BENCH/prepare_simalign_benchmark_input.py" \
+  --input "$INPUT" --mt-only "$OUT2/b1/mt-only.jsonl" \
+  --out-dir "$OUT2/b2"
 
-$SIMALIGN_PY run_simalign_benchmark.py \
-  --input local-artifacts/benchmark/run2/b2/alignment-input.jsonl \
-  --metadata local-artifacts/benchmark/run2/b2/alignment-case-metadata.json \
+"$SIMALIGN_PY" "$BENCH/run_simalign_benchmark.py" \
+  --input "$OUT2/b2/alignment-input.jsonl" \
+  --metadata "$OUT2/b2/alignment-case-metadata.json" \
   --reference-worktree "$SIMALIGN_WT" --model-dir "$SIMALIGN_MODEL" \
-  --output-dir local-artifacts/benchmark/run2/b2 --run-label b2-run2 --warmup
+  --output-dir "$OUT2/b2" --run-label b2-run2 --warmup
 ```
 
 ## 3. Validation and repeat comparison
 
 ```bash
-cd "$BENCH"
-python3 validate_benchmark_predictions.py --dir local-artifacts/benchmark/run1
-python3 validate_benchmark_predictions.py --dir local-artifacts/benchmark/run2
-python3 compare_benchmark_runs.py \
-  --run1 local-artifacts/benchmark/run1 --run2 local-artifacts/benchmark/run2
+python3 "$BENCH/validate_benchmark_predictions.py" --dir "$OUT1"
+python3 "$BENCH/validate_benchmark_predictions.py" --dir "$OUT2"
+python3 "$BENCH/compare_benchmark_runs.py" --run1 "$OUT1" --run2 "$OUT2"
 ```
+
+The repeat comparator includes `b1/raw-probe.jsonl` and excludes only documented
+timing fields (`translate_ms`, `total_ms`, `latency_ms`, `model_load_ms`,
+`probe_wall_ms`, `peak_rss_kb`, `memory`, `timing`, run timestamps). All source
+texts, token tables, matrices, HTML projections, statuses and extracted spans
+remain in the semantic comparison.
 
 ## 4. Evidence handoffs
 
