@@ -1,0 +1,73 @@
+{
+  "schema_version": "dict-xs-run-manifest-v1",
+  "experiment_id": "DICT-XS-DESKTOP-01",
+  "dataset": "lexical-eval-dev-v2",
+  "input_path": "/Users/gregorymatasov/Open Code Projects/ReaderHuider/worktrees/dict-xs-desktop-01/experiments/06-integration/LEXICAL-EVAL/v2/dev-input.jsonl",
+  "input_sha256": "55745bd11ce77c4159ac5ec80e54ef6848baedd35bdb69965c42f31d718b3725",
+  "model_id": "ikhou/dict-xs",
+  "model_revision": "6313038489e2352c27323383ad3211a58cf174b0",
+  "model_dir": "/Users/gregorymatasov/Open Code Projects/ReaderHuider/worktrees/dict-xs-desktop-01/.model-cache",
+  "model_sha256": "25f923a300baec24466e307c9b80615131caee3a727ce7f26399fd6805372223",
+  "config_sha256": "07e111ca5ddda0c65ffb269903677c43a592ec36ea1067648b848148fa8a2b6e",
+  "model_size_bytes": 1192135096,
+  "runtime": "python 3.11.14; torch 2.8.0; transformers 4.57.6; cpu float32; threads 8",
+  "host": {
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "machine": "arm64",
+    "python": "3.11.14",
+    "torch": "2.8.0",
+    "transformers": "4.57.6"
+  },
+  "generation": {
+    "system_prompt_sha256": "35c42f353d75a79f343b6ac50e3abf212a4009693e378ee5617ff8b67e3c5ac6",
+    "prompt_format": "model-card chat template; tap/given span highlighted with 【】; spa/eng",
+    "enable_thinking": false,
+    "do_sample": true,
+    "temperature": 0.3,
+    "top_p": 0.9,
+    "max_new_tokens": 50,
+    "seed": 20261130,
+    "seed_policy": "seed + numeric case suffix",
+    "device": "cpu",
+    "dtype": "float32",
+    "threads": 8
+  },
+  "started_at": "2026-11-30T01:40:47Z",
+  "finished_at": "2026-11-30T01:41:02Z",
+  "cold_load_ms": 1370.945,
+  "attempted": 5,
+  "emitted": 5,
+  "status_counts": {
+    "OK": 5,
+    "ABSTAIN": 0,
+    "ERROR": 0,
+    "INVALID": 0
+  },
+  "errors": [],
+  "latency_ms": {
+    "n": 5,
+    "p50": 2433.507,
+    "p95": 2826.822,
+    "min": 1315.026,
+    "max": 2861.905,
+    "mean": 2322.778
+  },
+  "extraction_ms": {
+    "n": 5,
+    "p50": 0.723,
+    "p95": 25.668
+  },
+  "peak_rss_kb": 3720688,
+  "predictions_path": "experiments/06-integration/LEXICAL-EVAL/dict-xs-desktop-01/smoke/predictions.jsonl",
+  "predictions_sha256": "fd52a9bf10598ddc2cd1b5b29444fa5cc4147d80854c89c8b3b3e695de9ccfde",
+  "model_inputs_path": "experiments/06-integration/LEXICAL-EVAL/dict-xs-desktop-01/smoke/model-inputs.jsonl",
+  "model_inputs_sha256": "adfda1580188c7fb5921ccfad11286d8ede6da140ccafd35e860d58a8d13ce73",
+  "adapter_sha256": "05247ef59a1b2c6bdbc208960dd911bd322e3bb7f454a398fa25aafe395c946a",
+  "model_evidence_path": "/Users/gregorymatasov/Open Code Projects/ReaderHuider/worktrees/dict-xs-desktop-01/experiments/06-integration/LEXICAL-EVAL/dict-xs-desktop-01/model-evidence.json",
+  "notes": [
+    "Gold was not read or passed to the model.",
+    "English alignment is NOT_APPLICABLE; no machine translation is produced.",
+    "MWE discovery is UNSCORED for tap_only and NOT_APPLICABLE_GIVEN for given_span; the independent scorer owns EXACT/PARTIAL/MISSING.",
+    "CPU float32 was used because MPS float16 sampling produced NaN/inf in a smoke attempt."
+  ]
+}
