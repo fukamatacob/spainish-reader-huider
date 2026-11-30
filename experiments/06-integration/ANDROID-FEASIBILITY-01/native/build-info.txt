@@ -71,8 +71,8 @@ Loader dependencies of libbergamot_android.so:
 
 APK:
   path    artifacts/ANDROID-FEASIBILITY-01/reader-huider-android-diagnostic-0.1.0-android-feasibility-01.apk
-  bytes   1066173723
-  SHA-256 44ff12f24132f300f4ee5afc78f42a478782f91727a033ada7d95f6222b560a7
+  bytes   1009151812
+  SHA-256 e6dba1f79c781d71f2b357dcdec0de0f80b3d0b89a42a1300781cc0ac7f8f45e
 
 Notes:
 - The pre-strip and APK-stripped library hashes differ because AGP strips

@@ -13,8 +13,8 @@ is **not** production Reader Huider and does not change the production app.
 | Version | `0.1.0-android-feasibility-01` |
 | Baseline HEAD | `1f865ef2ce824f31abf2c929e941ced1cc32a3cd` |
 | Bergamot upstream | `9271618ebbdc5d21ac4dc4df9e72beb7ce644774` |
-| APK SHA-256 | `44ff12f24132f300f4ee5afc78f42a478782f91727a033ada7d95f6222b560a7` |
-| APK bytes | `1,066,173,723` |
+| APK SHA-256 | `e6dba1f79c781d71f2b357dcdec0de0f80b3d0b89a42a1300781cc0ac7f8f45e` |
+| APK bytes | `1,009,151,812` |
 | Local APK | `artifacts/ANDROID-FEASIBILITY-01/reader-huider-android-diagnostic-0.1.0-android-feasibility-01.apk` |
 
 The APK is deliberately large because it contains both accepted SimAlign ONNX

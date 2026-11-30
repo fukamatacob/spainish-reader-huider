@@ -13,12 +13,12 @@ owner physical testing**. No production integration.
 | Baseline tree | `650907361f9c7087a57546fd5794f86f73da46e6` |
 | Branch | `research/android-feasibility-01` |
 | Worktree | `worktrees/android-feasibility-01` |
-| Source/build commit | `9c35f6846ec8bb34f08b38407413461917c502a3` |
-| Source/build tree | `32f39942de41323a683498a8b62fa9a9e5e97772` |
-| Parent | `1f865ef2ce824f31abf2c929e941ced1cc32a3cd` |
-| Diff | 41 new files under `experiments/06-integration/ANDROID-FEASIBILITY-01/`; 1 documentation file changed (`docs/PROJECT_STATE.md`); no production code changed |
+| Source/build commit | `267b41ad535ae003198f119892aed2a9eb9c965a` |
+| Source/build tree | `01301f9086679a5ac412ac6d5c056587e891784c` |
+| Parent of source/build commit | `6464aa9e1c64f67fd458ee072d00fafe6e73756a` |
+| Diff | 46 new files under `experiments/06-integration/ANDROID-FEASIBILITY-01/`; 1 documentation file changed (`docs/PROJECT_STATE.md`); no production code changed |
 
-The APK was built from `9c35f68`. Later commits in this branch add handoff
+The APK was built from `267b41a`. Later commits in this branch add handoff
 documentation and do not change app/native code or the APK.
 
 ## 2. Native provenance
@@ -48,11 +48,11 @@ was not replaced. NDK/CMake were installed and pinned.
 
 | Artifact | Path | SHA-256 |
 |---|---|---|
-| APK | `artifacts/ANDROID-FEASIBILITY-01/reader-huider-android-diagnostic-0.1.0-android-feasibility-01.apk` | `44ff12f24132f300f4ee5afc78f42a478782f91727a033ada7d95f6222b560a7` |
-| Emulator export | `experiments/06-integration/ANDROID-FEASIBILITY-01/handoff/ANDROID-FEASIBILITY-01-EMULATOR-EXPORT.zip` | `97f301731944402ca9ed4bf61a04cf9fb9842875f23f0c35c6413fae3bcf868e` |
+| APK | `artifacts/ANDROID-FEASIBILITY-01/reader-huider-android-diagnostic-0.1.0-android-feasibility-01.apk` | `e6dba1f79c781d71f2b357dcdec0de0f80b3d0b89a42a1300781cc0ac7f8f45e` |
+| Emulator export | `experiments/06-integration/ANDROID-FEASIBILITY-01/handoff/ANDROID-FEASIBILITY-01-EMULATOR-EXPORT.zip` | `68d58f933c6ba83c03552427ebcd9941dfd7a77f3376d0a9c9bdb1869bfffe8a` |
 
 APK: `net.awkay.spanishreader.diagnostic`, version `0.1.0-android-feasibility-01`,
-1,066,173,723 bytes. Debug-signed; installable as a private diagnostics app.
+1,009,151,812 bytes. Debug-signed; installable as a private diagnostics app.
 The APK embeds both accepted SimAlign ONNX models, hence its size.
 
 The export ZIP contains exactly:
@@ -98,9 +98,9 @@ self-restart; force-stop was used as the fallback for the next session.
 
 | Config | init ms (3 sessions) | first tap ms | native model load ms | ONNX init ms |
 |---|---|---:|---:|---:|
-| A | 927, 597, 420 | 154, 213, 171 | 88.986, 275.278, 185.050 | 0 |
-| B-INT8 | 4320, 2056, 1299 | 205, 173, 171 | 222.291, 342.786, 150.143 | 3906, 1332, 904 |
-| B-FP32 | 4931, 2494, 1527 | 193, 187, 182 | 461.918, 270.895, 109.454 | 4304, 1880, 1149 |
+| A | 937, 536, 505 | 179, 233, 201 | 79.904, 295.436, 156.519 | 0 |
+| B-INT8 | 4484, 2407, 1609 | 306, 189, 197 | 203.542, 320.521, 317.684 | 4058, 1705, 913 |
+| B-FP32 | 5351, 2622, 1781 | 268, 225, 218 | 213.764, 371.678, 160.274 | 4890, 1753, 1183 |
 
 First-session times include local asset extraction; later sessions reuse the
 installed files. These are process-cold, not filesystem-cold. The first tap is
@@ -113,9 +113,9 @@ UI-equivalent taps, no cache/prefetch. p50/p95 use nearest-rank.
 
 | Config | n | min | p50 | p95 | max | mean |
 |---|---:|---:|---:|---:|---:|---:|
-| A | 30 | 15 | 53 | 122 | 126 | 57.6 |
-| B-INT8 | 30 | 52 | 83 | 280 | 300 | 102.3 |
-| B-FP32 | 30 | 68 | 131 | 337 | 509 | 153.4 |
+| A | 30 | 17 | 49 | 103 | 111 | 54.7 |
+| B-INT8 | 30 | 54 | 83 | 251 | 308 | 108.1 |
+| B-FP32 | 30 | 84 | 135 | 277 | 449 | 160.9 |
 
 ### Reading session
 
@@ -125,15 +125,15 @@ and battery indicators.
 
 | Config | taps | errors | duration | tap p50 / p95 ms | frames | jank >16.67 ms |
 |---|---:|---:|---:|---:|---:|---:|
-| A | 46 | 0 | 600,319 ms | 52 / 82 | 35,603 | 298 |
-| B-INT8 | 52 | 0 | 600,177 ms | 113 / 153 | 35,642 | 290 |
-| B-FP32 | 52 | 0 | 600,239 ms | 159 / 219 | 35,659 | 274 |
+| A | 46 | 0 | 600,199 ms | 52 / 80 | 35,588 | 301 |
+| B-INT8 | 52 | 0 | 600,310 ms | 122 / 162 | 35,639 | 265 |
+| B-FP32 | 52 | 0 | 600,337 ms | 177 / 271 | 35,636 | 290 |
 
 Observed emulator diagnostics (not physical-device values):
 
-- max PSS 1,140,670 KB; max sampled `VmHWM` 1,272,104 KB;
+- max PSS 1,152,292 KB; max sampled `VmHWM` 1,272,540 KB;
 - thermal status 0; battery ~25 °C, 100%, charging;
-- installed sizes: APK 1,066,173,723 B; Bergamot model 31,561,787 B;
+- installed sizes: APK 1,009,151,812 B; Bergamot model 31,561,787 B;
   Bergamot vocab 816,054 B; shortlist 4,636,248 B; FP32 ONNX 595,820,435 B;
   inventory 1,611,747 B.
 

@@ -37,11 +37,11 @@
 | Baseline | `1f865ef2ce824f31abf2c929e941ced1cc32a3cd` / tree `650907361f9c7087a57546fd5794f86f73da46e6` |
 | Branch / worktree | `research/android-feasibility-01` / `worktrees/android-feasibility-01` |
 | App ID | `net.awkay.spanishreader.diagnostic` (не production) |
-| APK | `artifacts/ANDROID-FEASIBILITY-01/reader-huider-android-diagnostic-0.1.0-android-feasibility-01.apk`; SHA-256 `44ff12f24132f300f4ee5afc78f42a478782f91727a033ada7d95f6222b560a7` |
+| APK | `artifacts/ANDROID-FEASIBILITY-01/reader-huider-android-diagnostic-0.1.0-android-feasibility-01.apk`; SHA-256 `e6dba1f79c781d71f2b357dcdec0de0f80b3d0b89a42a1300781cc0ac7f8f45e` |
 | Baseline protocol | Owner-adjusted ANDROID-FEASIBILITY-01 (2026-11-30), plus PSS/peak-RSS/installed-size and self-restart addendum |
 | Native | Bergamot `9271618ebbdc5d21ac4dc4df9e72beb7ce644774`; NDK `28.2.13676358`; CMake `3.31.6`; arm64-v8a, 16 KB-page aligned |
 | Configurations | A = Native + U-LONGEST; B-INT8 = + SimAlign INT8; B-FP32 = + SimAlign FP32 |
-| Emulator export | `experiments/06-integration/ANDROID-FEASIBILITY-01/handoff/ANDROID-FEASIBILITY-01-EMULATOR-EXPORT.zip`; SHA-256 `97f301731944402ca9ed4bf61a04cf9fb9842875f23f0c35c6413fae3bcf868e` |
+| Emulator export | `experiments/06-integration/ANDROID-FEASIBILITY-01/handoff/ANDROID-FEASIBILITY-01-EMULATOR-EXPORT.zip`; SHA-256 `68d58f933c6ba83c03552427ebcd9941dfd7a77f3376d0a9c9bdb1869bfffe8a` |
 
 Emulator verification (ARM64 API 36, `emulator-5554`): three process-cold
 sessions, one 30-case warm run, one 17-case parity run and one 10-minute reading
@@ -51,11 +51,11 @@ session per configuration.
   word-pair arrays matched 16/17, B-FP32 17/17, A uses native matrix extraction.
   The single B-INT8 raw-pair difference (`GEN-0097`) does not change status,
   selected span or primary translation.
-- Warm p50/p95 total: A 53/122 ms; B-INT8 83/280 ms; B-FP32 131/337 ms.
-- Cold init (first process / subsequent processes): A 927/597/420 ms;
-  B-INT8 4320/2056/1299 ms; B-FP32 4931/2494/1527 ms. These are process-cold,
+- Warm p50/p95 total: A 49/103 ms; B-INT8 83/251 ms; B-FP32 135/277 ms.
+- Cold init (first process / subsequent processes): A 937/536/505 ms;
+  B-INT8 4484/2407/1609 ms; B-FP32 5351/2622/1781 ms. These are process-cold,
   not filesystem-cold, and are not physical-device results.
-- Reading: A 46 taps / 0 errors; B-INT8 52 / 0; B-FP32 52 / 0; each 600 s.
+- Reading: A 46 taps / 0 errors; B-INT8 52 / 0; B-FP32 52 / 0; each ~600 s.
   PSS/`VmHWM`, frame/jank, thermal and battery indicators are in the export;
   unavailable values are marked unavailable.
 - APK install/export/restart persistence/offline behavior verified on the
