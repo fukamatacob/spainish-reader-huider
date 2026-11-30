@@ -1,0 +1,71 @@
+{
+  "schema_version": "lexical-candidate-freeze-spec-v1",
+  "task": "LEXICAL-CANDIDATE-FREEZE-01",
+  "assets": {
+    "bergamot_config": {
+      "path": "/external/path/to/bergamot/config.yml",
+      "sha256": "c4e1236fa6e936350c3f4a47c20ac76cb82a2a185a323c0c1ce063f79eee7b1f",
+      "bytes": 492
+    },
+    "bergamot_model": {
+      "path": "/external/path/to/model.esen.intgemm.alphas.bin",
+      "sha256": "4aed7734152ae0045d1a69ae49c86cfda18f53c61f90e95e1d1de1c7c7c3b033",
+      "bytes": 31561787
+    },
+    "bergamot_probe": {
+      "path": "/external/path/to/bergamot_probe",
+      "sha256": "f8f9cf716f93cca43ca3552b05065713319114022fa2d306f0eba5fb1f60b2b6",
+      "bytes": 9568944
+    },
+    "bergamot_requirements": {
+      "path": "/external/path/to/bergamot/requirements.lock",
+      "sha256": "d369a31d6612734edb4fd87c8ad12610429e2086cf43305a6d3a1c47848dae2b",
+      "bytes": 133
+    },
+    "bergamot_shortlist": {
+      "path": "/external/path/to/lex.50.50.esen.s2t.bin",
+      "sha256": "e2610211d3b9577d012638fe7e7e74ed7b4b708ce96b9e792e67c282a6492daa",
+      "bytes": 4636248
+    },
+    "bergamot_vocab": {
+      "path": "/external/path/to/vocab.esen.spm",
+      "sha256": "5ae254fa9b15aa182e70fd2a6186b1333c63a29a48043a9224c6aa4fcac058ad",
+      "bytes": 816054
+    },
+    "simalign_config": {
+      "path": "/external/path/to/simalign/config.json",
+      "sha256": "7b14bb66c07f3687ef74047470a52c5e7460f568b8bc3cf044b9a682c6e69e85",
+      "bytes": 806
+    },
+    "simalign_onnx": {
+      "path": "/external/path/to/compacted-8layer-int8.onnx",
+      "sha256": "41c0e6ffd8386b746c900a971f04b172b64b922e503e6bfaf19d0a35ebc2594c",
+      "bytes": 426358088
+    },
+    "simalign_requirements": {
+      "path": "/external/path/to/simalign/requirements-onnx.lock",
+      "sha256": "807df9e32e9d88d45d76e5823b794c908acb2021135dad0e2a7d0c02a95d0c72",
+      "bytes": 715
+    },
+    "simalign_tokenizer": {
+      "path": "/external/path/to/simalign/tokenizer.json",
+      "sha256": "f4a4d5bf7301717e261fafbe26e1eb967f6ba4cb3ae0ab7a29f4642ec229f386",
+      "bytes": 1961828
+    },
+    "simalign_tokenizer_config": {
+      "path": "/external/path/to/simalign/tokenizer_config.json",
+      "sha256": "0f6d13e6f4da6f9e24f22ada6bc3be571123d858d7c0c05a8a7cd55a9c23c2e8",
+      "bytes": 49
+    },
+    "simalign_vocab": {
+      "path": "/external/path/to/simalign/vocab.txt",
+      "sha256": "fe0fda7c425b48c516fc8f160d594c8022a0808447475c1a7c6d6479763f310c",
+      "bytes": 995526
+    },
+    "u_inventory": {
+      "path": "/external/path/to/inventory-U.json",
+      "sha256": "89f8da5a74a997662dc0c6ac55519bc68329afe6b094b269321c9e54ea05e8ae",
+      "bytes": 91212903
+    }
+  }
+}

@@ -1,0 +1,98 @@
+{
+  "assets": [
+    {
+      "bytes": 31561787,
+      "role": "bergamot_model",
+      "sha256": "4aed7734152ae0045d1a69ae49c86cfda18f53c61f90e95e1d1de1c7c7c3b033"
+    },
+    {
+      "bytes": 816054,
+      "role": "bergamot_vocab",
+      "sha256": "5ae254fa9b15aa182e70fd2a6186b1333c63a29a48043a9224c6aa4fcac058ad"
+    },
+    {
+      "bytes": 4636248,
+      "role": "bergamot_shortlist",
+      "sha256": "e2610211d3b9577d012638fe7e7e74ed7b4b708ce96b9e792e67c282a6492daa"
+    },
+    {
+      "bytes": 492,
+      "role": "bergamot_config",
+      "sha256": "c4e1236fa6e936350c3f4a47c20ac76cb82a2a185a323c0c1ce063f79eee7b1f"
+    },
+    {
+      "bytes": 9568944,
+      "role": "bergamot_probe",
+      "sha256": "f8f9cf716f93cca43ca3552b05065713319114022fa2d306f0eba5fb1f60b2b6"
+    },
+    {
+      "bytes": 91212903,
+      "role": "u_inventory",
+      "sha256": "89f8da5a74a997662dc0c6ac55519bc68329afe6b094b269321c9e54ea05e8ae"
+    },
+    {
+      "bytes": 426358088,
+      "role": "simalign_onnx",
+      "sha256": "41c0e6ffd8386b746c900a971f04b172b64b922e503e6bfaf19d0a35ebc2594c"
+    },
+    {
+      "bytes": 1961828,
+      "role": "simalign_tokenizer",
+      "sha256": "f4a4d5bf7301717e261fafbe26e1eb967f6ba4cb3ae0ab7a29f4642ec229f386"
+    },
+    {
+      "bytes": 49,
+      "role": "simalign_tokenizer_config",
+      "sha256": "0f6d13e6f4da6f9e24f22ada6bc3be571123d858d7c0c05a8a7cd55a9c23c2e8"
+    },
+    {
+      "bytes": 995526,
+      "role": "simalign_vocab",
+      "sha256": "fe0fda7c425b48c516fc8f160d594c8022a0808447475c1a7c6d6479763f310c"
+    },
+    {
+      "bytes": 806,
+      "role": "simalign_config",
+      "sha256": "7b14bb66c07f3687ef74047470a52c5e7460f568b8bc3cf044b9a682c6e69e85"
+    },
+    {
+      "bytes": 133,
+      "role": "bergamot_requirements",
+      "sha256": "d369a31d6612734edb4fd87c8ad12610429e2086cf43305a6d3a1c47848dae2b"
+    },
+    {
+      "bytes": 715,
+      "role": "simalign_requirements",
+      "sha256": "807df9e32e9d88d45d76e5823b794c908acb2021135dad0e2a7d0c02a95d0c72"
+    }
+  ],
+  "bundle_bytes": 567113573,
+  "code": {
+    "adapters.py": "3ef6f3f0bb5b8dfe02c5b5d4cfdf26bdbe83801f984657d670d7ca82914e8b79",
+    "candidate_runner.py": "6f118a4cd6acef95a948e795771b735c4e66838301ee0f6d73621d66d78530f0",
+    "compact_aligner.py": "5d4661784e39f62d0b72db16b44b07d1663e7d55e36f8d1c96f1eb430ca5b972",
+    "compact_common.py": "0a3e4c3b7ce73f5fd8d2d1b779dc7bb0763d97a7a541b3f11a8d190e8d9df229",
+    "mwe_core.py": "aea27ce7a3e492edda2b3e5acc17a45ae9135f9440c8aed2a391f2e13c4fe002",
+    "run_bergamot.py": "15042fb756cb5d49c17be0862c3b15c03786d9f2b2c25d28d3d3441e9a330ec1",
+    "simalign_core.py": "cae79b3120b5dc0e2490993cb8d633549187f3d057bf90f411046900a548d080"
+  },
+  "freeze_spec_sha256": "44b10850ab8563da36ce38b9bbeaa190c68597f87bcfbec40d15e8fd294d69c1",
+  "note": "Paths are local-only; this public manifest contains identities only.",
+  "runner_access": "read-only",
+  "runtime": {
+    "dependencies": {
+      "numpy": "1.26.4",
+      "onnx": "1.16.2",
+      "onnxruntime": "1.19.2",
+      "regex": "2024.9.11",
+      "torch": "2.2.2",
+      "transformers": "4.44.2"
+    },
+    "machine": "arm64",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "python": "3.11.14"
+  },
+  "schema_version": "lexical-candidate-freeze-public-v1",
+  "status": "FROZEN",
+  "task": "LEXICAL-CANDIDATE-FREEZE-01"
+}

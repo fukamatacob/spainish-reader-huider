@@ -1,0 +1,331 @@
+#!/usr/bin/env python3
+"""Synthetic Phase 0 tests for LEXICAL-CANDIDATE-FREEZE-01.
+
+No neural model, tokenizer, ONNX runtime or inventory is loaded here.
+"""
+
+from __future__ import annotations
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from candidate_runner import (
+    REQUIRED_ASSETS,
+    AssetError,
+    Backends,
+    CandidateResult,
+    InputError,
+    InputRow,
+    SelectionError,
+    SpanSelection,
+    Translation,
+    evaluate,
+    load_freeze_spec,
+    load_input,
+    preflight,
+    sha256_text,
+    validate_tap,
+    verify_freeze,
+)
+
+BASE = Path(__file__).resolve().parent
+
+
+def write_jsonl(path: Path, rows: list[dict]) -> None:
+    path.write_text(
+        "".join(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n" for row in rows),
+        encoding="utf-8",
+    )
+
+
+def make_spec(directory: Path) -> tuple[Path, dict]:
+    assets = {}
+    for index, role in enumerate(REQUIRED_ASSETS):
+        path = directory / f"{role}.bin"
+        data = f"{role}:{index}\n".encode("utf-8")
+        path.write_bytes(data)
+        assets[role] = {"path": path.name, "sha256": __import__("hashlib").sha256(data).hexdigest(), "bytes": len(data)}
+    spec = {"schema_version": "lexical-candidate-freeze-spec-v1", "assets": assets}
+    spec_path = directory / "freeze-spec.json"
+    spec_path.write_text(json.dumps(spec, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+    return spec_path, spec
+
+
+def row(case_id: str = "CASE-1", sentence: str = "El gato duerme.", surface: str = "gato") -> InputRow:
+    start = len(sentence[: sentence.index(surface)].encode("utf-16-le")) // 2
+    tap = {
+        "surface": surface,
+        "start_utf16": start,
+        "end_utf16": start + len(surface.encode("utf-16-le")) // 2,
+    }
+    return InputRow(
+        case_id=case_id,
+        sentence=sentence,
+        tap=tap,
+        line_sha256="line-" + case_id,
+        line_number=1,
+    )
+
+
+def selection(item: InputRow, surface: str | None = None) -> SpanSelection:
+    if surface is None:
+        return SpanSelection("TAP_ONLY", item.tap, True, "NO_CANDIDATE", 0)
+    start = len(item.sentence[: item.sentence.index(surface)].encode("utf-16-le")) // 2
+    return SpanSelection(
+        "EXPRESSION_SELECTED",
+        {"surface": surface, "start_utf16": start, "end_utf16": start + len(surface.encode("utf-16-le")) // 2},
+        False,
+        "UNIQUE",
+        1,
+    )
+
+
+class FakeSelector:
+    def __init__(self, surfaces: dict[str, str] | None = None):
+        self.surfaces = surfaces or {}
+
+    def __call__(self, item: InputRow) -> SpanSelection:
+        return selection(item, self.surfaces.get(item.case_id))
+
+
+class FakeTranslator:
+    def __init__(self, text: str = "The cat sleeps."):
+        self.text = text
+        self.calls = []
+
+    def __call__(self, cases: list[tuple[InputRow, SpanSelection]]) -> dict[str, Translation]:
+        self.calls.append([item.case_id for item, _ in cases])
+        return {
+            item.case_id: Translation(self.text, sha256_text(self.text), {"raw": "synthetic"})
+            for item, _ in cases
+        }
+
+
+def fake_result(item: InputRow, selected: SpanSelection, translation: Translation, status: str = "OK") -> CandidateResult:
+    if status == "ABSTAIN":
+        return CandidateResult("ABSTAIN", None, None, "NO_ALIGNED_TARGET_TOKEN", {"mt_sha256": translation.sha256})
+    if status == "ERROR":
+        return CandidateResult("ERROR", None, None, None, {"mt_sha256": translation.sha256}, {"code": "FAKE_ERROR", "message": "synthetic"})
+    return CandidateResult(
+        "OK",
+        {"surface": "cat", "start": 4, "end": 7},
+        "cat",
+        None,
+        {"mt_sha256": translation.sha256, "selected": selected.selected_span},
+    )
+
+
+class InputTests(unittest.TestCase):
+    def test_arbitrary_ids_and_utf16_offsets(self) -> None:
+        values = [
+            {"case_id": "SYN-001", "sentence": "El niño come pan.", "tap": {"surface": "niño", "start_utf16": 3, "end_utf16": 7}},
+            {"case_id": "SYN-002", "sentence": "La casa 😀 azul.", "tap": {"surface": "casa", "start_utf16": 3, "end_utf16": 7}},
+            {"case_id": "SYN-003", "sentence": "El niño lee.", "tap": {"surface": "niño", "start_utf16": 3, "end_utf16": 8}},
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "input.jsonl"
+            write_jsonl(path, values)
+            rows, digest = load_input(path)
+        self.assertEqual(len(rows), 3)
+        self.assertEqual([item.case_id for item in rows], ["SYN-001", "SYN-002", "SYN-003"])
+        self.assertEqual(len(digest), 64)
+        self.assertEqual(rows[2].tap["surface"], "niño")
+
+    def test_arbitrary_count_is_not_hardcoded(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "input.jsonl"
+            write_jsonl(path, [{"case_id": f"X-{i}", "sentence": "El gato duerme.", "tap": {"surface": "gato", "start_utf16": 3, "end_utf16": 7}} for i in range(3)])
+            rows, _ = load_input(path)
+            self.assertEqual(len(rows), 3)
+            self.assertEqual([row.case_id for row in rows], ["X-0", "X-1", "X-2"])
+
+    def test_duplicate_and_malformed_inputs_fail(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "input.jsonl"
+            good = {"case_id": "DUP", "sentence": "El gato duerme.", "tap": {"surface": "gato", "start_utf16": 3, "end_utf16": 7}}
+            write_jsonl(path, [good, good])
+            with self.assertRaises(InputError):
+                load_input(path)
+            path.write_text('{"case_id": "BROKEN"\n', encoding="utf-8")
+            with self.assertRaises(InputError):
+                load_input(path)
+
+    def test_utf16_surrogate_and_combining_boundaries(self) -> None:
+        sentence = "A😀B"
+        with self.assertRaises(InputError):
+            validate_tap(sentence, {"surface": "😀", "start_utf16": 1, "end_utf16": 2})
+        sentence = "an\u0303"
+        with self.assertRaises(InputError):
+            validate_tap(sentence, {"surface": "\u0303", "start_utf16": 1, "end_utf16": 2})
+        validate_tap("El niño.", {"surface": "niño", "start_utf16": 3, "end_utf16": 7})
+
+
+class ConfigRenderTests(unittest.TestCase):
+    def test_asset_paths_are_replaced_without_changing_other_settings(self) -> None:
+        from adapters import render_bergamot_config
+
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "config.yml"
+            source.write_text(
+                "models:\n  - old/model\n"
+                "vocabs:\n  - old/vocab\n  - old/vocab\n"
+                "shortlist:\n  - old/shortlist\n  - false\n"
+                "beam-size: 1\n",
+                encoding="utf-8",
+            )
+            target = render_bergamot_config(
+                source,
+                Path(directory) / "rendered.yml",
+                Path("/assets/model"),
+                Path("/assets/vocab"),
+                Path("/assets/shortlist"),
+            )
+            text = target.read_text(encoding="utf-8")
+            self.assertIn("- /assets/model", text)
+            self.assertIn("- /assets/vocab", text)
+            self.assertIn("- /assets/shortlist", text)
+            self.assertIn("- false", text)
+            self.assertIn("beam-size: 1", text)
+            self.assertNotIn("old/", text)
+
+
+class AssetTests(unittest.TestCase):
+    def test_freeze_verification_and_relative_paths(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            spec_path, _ = make_spec(Path(directory))
+            spec = load_freeze_spec(spec_path)
+            manifest = verify_freeze(spec)
+            self.assertEqual(manifest["bundle_bytes"], sum(item["bytes"] for item in manifest["bundle_inventory"]))
+            self.assertTrue(all(item["runner_access"] == "read-only" for item in manifest["assets"].values()))
+
+    def test_missing_and_mismatched_assets_fail_closed(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            spec_path, spec = make_spec(Path(directory))
+            (Path(directory) / spec["assets"]["u_inventory"]["path"]).unlink()
+            with self.assertRaises(AssetError):
+                verify_freeze(load_freeze_spec(spec_path))
+            spec_path, spec = make_spec(Path(directory))
+            (Path(directory) / spec["assets"]["u_inventory"]["path"]).write_bytes(b"changed")
+            with self.assertRaises(AssetError):
+                verify_freeze(load_freeze_spec(spec_path))
+
+    def test_missing_role_or_unknown_field_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            spec_path, spec = make_spec(Path(directory))
+            del spec["assets"]["u_inventory"]
+            spec_path.write_text(json.dumps(spec), encoding="utf-8")
+            with self.assertRaises(AssetError):
+                load_freeze_spec(spec_path)
+            spec_path, spec = make_spec(Path(directory))
+            spec["assets"]["u_inventory"]["extra"] = True
+            spec_path.write_text(json.dumps(spec), encoding="utf-8")
+            with self.assertRaises(AssetError):
+                load_freeze_spec(spec_path)
+
+
+class RunnerTests(unittest.TestCase):
+    def _backends(self, a_status: str = "OK", b_status: str = "OK", selector=None):
+        return Backends(
+            select_span=selector or FakeSelector(),
+            translate_batch=FakeTranslator(),
+            native_extract=lambda item, selected, translation: fake_result(item, selected, translation, a_status),
+            argmax_extract=lambda item, selected, translation: fake_result(item, selected, translation, b_status),
+        )
+
+    def test_result_completeness_and_shared_mt(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            out = Path(directory)
+            rows = [row("A"), row("B")]
+            selector = FakeSelector({"A": "El gato"})
+            backends = self._backends(selector=selector)
+            manifest = evaluate(rows, "input-sha", backends, out, {"schema_version": "x"})
+            records = [json.loads(line) for line in (out / "predictions.jsonl").read_text(encoding="utf-8").splitlines()]
+            self.assertEqual(len(records), 2)
+            self.assertEqual(manifest["cases"], 2)
+            for record in records:
+                self.assertIn("A", record["candidates"])
+                self.assertIn("B", record["candidates"])
+                self.assertEqual(record["candidates"]["A"]["mt_sha256"], record["candidates"]["B"]["mt_sha256"])
+                self.assertTrue(record["shared_mt_identical"])
+                self.assertEqual(record["status"], "OK")
+                self.assertEqual(record["candidates"]["A"]["status"], "OK")
+                self.assertEqual(record["candidates"]["B"]["status"], "OK")
+
+    def test_selection_tap_containment_failure_is_preserved(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            bad = SpanSelection("EXPRESSION_SELECTED", {"surface": "gato", "start_utf16": 8, "end_utf16": 12}, False, "UNIQUE", 1)
+            backends = self._backends(selector=lambda item: bad)
+            manifest = evaluate([row("C")], "input-sha", backends, Path(directory), {"schema_version": "x"})
+            record = json.loads((Path(directory) / "predictions.jsonl").read_text(encoding="utf-8"))
+            self.assertEqual(record["status"], "ERROR")
+            self.assertEqual(record["candidates"]["A"]["status"], "ERROR")
+            self.assertEqual(record["candidates"]["B"]["status"], "ERROR")
+            self.assertEqual(manifest["status_counts"], {"ERROR": 1})
+
+    def test_abstain_and_error_behavior(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            abstain = self._backends(a_status="ABSTAIN")
+            evaluate([row("D")], "input-sha", abstain, Path(directory), {"schema_version": "x"})
+            record = json.loads((Path(directory) / "predictions.jsonl").read_text(encoding="utf-8"))
+            self.assertEqual(record["status"], "ABSTAIN")
+            self.assertEqual(record["candidates"]["A"]["status"], "ABSTAIN")
+            self.assertEqual(record["candidates"]["B"]["status"], "OK")
+            self.assertTrue(record["candidates"]["A"]["abstention_reason"])
+        with tempfile.TemporaryDirectory() as directory:
+            error = self._backends(b_status="ERROR")
+            evaluate([row("E")], "input-sha", error, Path(directory), {"schema_version": "x"})
+            record = json.loads((Path(directory) / "predictions.jsonl").read_text(encoding="utf-8"))
+            self.assertEqual(record["status"], "ERROR")
+            self.assertEqual(record["candidates"]["B"]["status"], "ERROR")
+            self.assertEqual(record["candidates"]["B"]["error"]["code"], "FAKE_ERROR")
+        with tempfile.TemporaryDirectory() as directory:
+            def explode(item, selected, translation):
+                raise RuntimeError("synthetic backend failure")
+            backends = Backends(
+                select_span=FakeSelector(),
+                translate_batch=FakeTranslator(),
+                native_extract=explode,
+                argmax_extract=explode,
+            )
+            evaluate([row("F")], "input-sha", backends, Path(directory), {"schema_version": "x"})
+            record = json.loads((Path(directory) / "predictions.jsonl").read_text(encoding="utf-8"))
+            self.assertEqual(record["status"], "ERROR")
+            self.assertEqual(record["candidates"]["A"]["error"]["code"], "NATIVE_ERROR")
+            self.assertEqual(record["candidates"]["B"]["error"]["code"], "SIMALIGN_ERROR")
+
+    def test_shared_mt_mismatch_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            def wrong_mt(item, selected, translation):
+                return CandidateResult(
+                    "OK",
+                    {"surface": "cat", "start": 4, "end": 7},
+                    "cat",
+                    None,
+                    {"mt_sha256": "0" * 64},
+                )
+            backends = Backends(
+                select_span=FakeSelector(),
+                translate_batch=FakeTranslator(),
+                native_extract=lambda item, selected, translation: fake_result(item, selected, translation),
+                argmax_extract=wrong_mt,
+            )
+            evaluate([row("G")], "input-sha", backends, Path(directory), {"schema_version": "x"})
+            record = json.loads((Path(directory) / "predictions.jsonl").read_text(encoding="utf-8"))
+            self.assertEqual(record["status"], "ERROR")
+            self.assertEqual(record["candidates"]["B"]["error"]["code"], "SHARED_MT_MISMATCH")
+            self.assertFalse(record["shared_mt_identical"])
+
+    def test_preflight_does_not_need_backends(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            spec_path, _ = make_spec(Path(directory))
+            input_path = Path(directory) / "input.jsonl"
+            write_jsonl(input_path, [{"case_id": "P", "sentence": "El gato duerme.", "tap": {"surface": "gato", "start_utf16": 3, "end_utf16": 7}}])
+            result = preflight(input_path, spec_path, Path(directory) / "out")
+            self.assertEqual(result["input"]["records"], 1)
+            self.assertTrue((Path(directory) / "out/freeze-manifest.json").exists())
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

@@ -1,0 +1,191 @@
+# LEXICAL-CANDIDATE-FREEZE-01 — Phase 0 report
+
+**Status:** COMPLETE — READY FOR INDEPENDENT PHASE 0 REVIEW
+**Date:** 2026-11-30
+**Branch:** `research/lexical-candidate-freeze-01`
+**Worktree:** `lexical-candidate-freeze-01`
+**Base HEAD:** `97af91bf35e88bf40cfc1958b29fe93e86cddaf8`
+**Base parent:** `70dbf630d9b7a1bfe2843a45280c898815fe3061`
+**Base tree:** `d89b9b8f3b21c427233b43342f39e37ce08b0819`
+
+No neural inference, training, quantization, model change, dictionary change,
+gold/blind access, Android work or production change was performed.
+
+## 1. Scope
+
+Phase 0 delivers a minimal reusable runner for the frozen candidate roster:
+
+- **Candidate A:** Bergamot Native + U-LONGEST.
+- **Candidate B:** Bergamot + U-LONGEST + SimAlign ArgMax with the accepted
+  eight-layer ONNX dynamic INT8 model.
+- FP32 is a parity reference, not a contestant.
+
+The runner removes the old restrictions on precomputed MT, supplied oracle
+spans, preselected source spans, exactly 100 cases and known case IDs.
+
+## 2. Input contract
+
+The external input is JSONL with exactly three fields per record:
+
+```json
+{"case_id":"...","sentence":"...","tap":{"surface":"...","start_utf16":0,"end_utf16":0}}
+```
+
+Validation is fail-closed before any model call:
+
+- non-empty UTF-8 JSONL with a final newline;
+- object records with exactly `case_id`, `sentence`, `tap`;
+- non-empty unique case IDs and non-empty sentences;
+- `tap` with exactly `surface`, `start_utf16`, `end_utf16`;
+- exact UTF-16 slice equality;
+- valid ranges, no split surrogate pairs, no combining-mark edge violations;
+- arbitrary record count and arbitrary IDs, with no fixed denominator.
+
+Malformed lines, duplicate IDs and invalid UTF-16 ranges raise `InputError`.
+
+## 3. Orchestration
+
+`candidate_runner.py` performs one deterministic pass:
+
+1. load and validate input; record file/line hashes;
+2. load the freeze spec and verify every asset hash before any model call;
+3. select one source span per case with the accepted frozen U inventory and
+   U-LONGEST policy (`TAP_ONLY` / `EXPRESSION_SELECTED` / `AMBIGUOUS`,
+   candidate status and count preserved);
+4. verify the selected span contains the tap;
+5. generate exactly one Bergamot translation per case;
+6. run Candidate A native extraction and Candidate B INT8 SimAlign ArgMax
+   extraction against that one translation and the one selected span;
+7. validate both candidate results, target UTF-16 slices, primary strings,
+   ABSTAIN reasons and ERROR records;
+8. write predictions, raw evidence and a run manifest.
+
+The shared MT is created once and passed to both candidates. Every candidate
+record carries the MT hash; a candidate evidence hash that differs from the
+case MT is converted to `SHARED_MT_MISMATCH` (case `ERROR`).
+
+### Result statuses
+
+- `OK`: both candidates returned valid target spans;
+- `ABSTAIN`: at least one candidate abstained and neither errored;
+- `ERROR`: selection, translation, extraction or result validation failed.
+
+Every case record always contains both candidate entries. `ERROR` records
+preserve `code` and `message`; ABSTAIN records preserve a non-empty reason.
+
+## 4. Freeze manifest and bundle inventory
+
+The local freeze spec contains explicit paths. The public hash-only manifest is
+`manifests/freeze-identities.json` (SHA-256
+`7fec809086b84393d3b95c1060eb78fe59f3f5ae1ab13a2a0a72e26fa5864627`).
+Preflight verified 13 assets and a bundle of **567,113,573 bytes**.
+
+| Role | Bytes | SHA-256 |
+|---|---:|---|
+| `bergamot_model` | 31,561,787 | `4aed7734152ae0045d1a69ae49c86cfda18f53c61f90e95e1d1de1c7c7c3b033` |
+| `bergamot_vocab` | 816,054 | `5ae254fa9b15aa182e70fd2a6186b1333c63a29a48043a9224c6aa4fcac058ad` |
+| `bergamot_shortlist` | 4,636,248 | `e2610211d3b9577d012638fe7e7e74ed7b4b708ce96b9e792e67c282a6492daa` |
+| `bergamot_config` | 492 | `c4e1236fa6e936350c3f4a47c20ac76cb82a2a185a323c0c1ce063f79eee7b1f` |
+| `bergamot_probe` | 9,568,944 | `f8f9cf716f93cca43ca3552b05065713319114022fa2d306f0eba5fb1f60b2b6` |
+| `u_inventory` | 91,212,903 | `89f8da5a74a997662dc0c6ac55519bc68329afe6b094b269321c9e54ea05e8ae` |
+| `simalign_onnx` | 426,358,088 | `41c0e6ffd8386b746c900a971f04b172b64b922e503e6bfaf19d0a35ebc2594c` |
+| `simalign_tokenizer` | 1,961,828 | `f4a4d5bf7301717e261fafbe26e1eb967f6ba4cb3ae0ab7a29f4642ec229f386` |
+| `simalign_tokenizer_config` | 49 | `0f6d13e6f4da6f9e24f22ada6bc3be571123d858d7c0c05a8a7cd55a9c23c2e8` |
+| `simalign_vocab` | 995,526 | `fe0fda7c425b48c516fc8f160d594c8022a0808447475c1a7c6d6479763f310c` |
+| `simalign_config` | 806 | `7b14bb66c07f3687ef74047470a52c5e7460f568b8bc3cf044b9a682c6e69e85` |
+| `bergamot_requirements` | 133 | `d369a31d6612734edb4fd87c8ad12610429e2086cf43305a6d3a1c47848dae2b` |
+| `simalign_requirements` | 715 | `807df9e32e9d88d45d76e5823b794c908acb2021135dad0e2a7d0c02a95d0c72` |
+
+Public code identities in the freeze manifest:
+
+| File | SHA-256 |
+|---|---|
+| `candidate_runner.py` | `6f118a4cd6acef95a948e795771b735c4e66838301ee0f6d73621d66d78530f0` |
+| `adapters.py` | `3ef6f3f0bb5b8dfe02c5b5d4cfdf26bdbe83801f984657d670d7ca82914e8b79` |
+| `compact_aligner.py` | `5d4661784e39f62d0b72db16b44b07d1663e7d55e36f8d1c96f1eb430ca5b972` |
+| `compact_common.py` | `0a3e4c3b7ce73f5fd8d2d1b779dc7bb0763d97a7a541b3f11a8d190e8d9df229` |
+| `run_bergamot.py` | `15042fb756cb5d49c17be0862c3b15c03786d9f2b2c25d28d3d3441e9a330ec1` |
+| `mwe_core.py` | `aea27ce7a3e492edda2b3e5acc17a45ae9135f9440c8aed2a391f2e13c4fe002` |
+| `simalign_core.py` | `cae79b3120b5dc0e2490993cb8d633549187f3d057bf90f411046900a548d080` |
+
+The preflight environment was Python 3.11.14, NumPy 1.26.4, PyTorch 2.2.2,
+transformers 4.44.2, ONNX 1.16.2, ONNX Runtime 1.19.2, regex 2024.9.11.
+The dependency locks are part of the verified bundle.
+
+## 5. Synthetic tests and preflight
+
+Tests (no neural imports, no model calls):
+
+```bash
+python3.11 -m unittest test_candidate_runner.py -v
+```
+
+Result: **13/13 PASS**. Coverage:
+
+- arbitrary counts and arbitrary case IDs;
+- UTF-16 offsets, combining marks and surrogate boundaries;
+- duplicate and malformed JSONL;
+- missing and mismatched assets, missing/unknown asset roles;
+- tap containment failure;
+- complete A/B result records;
+- OK, ABSTAIN and ERROR paths;
+- shared MT identity and shared-MT mismatch;
+- preflight without any backend.
+
+Preflight command and result:
+
+```bash
+python3 candidate_runner.py preflight \
+  --input local-artifacts/synthetic-input.jsonl \
+  --freeze-spec local-artifacts/freeze-spec.json \
+  --out local-artifacts/preflight-311
+```
+
+Exit code 0; 4 synthetic cases; input SHA-256
+`0c7b689bedaf0aed74ed9db200d825405aea3eda0b3c42979bca31fa6faf5787`;
+freeze bundle 567,113,573 bytes; local freeze spec SHA-256
+`44b10850ab8563da36ce38b9bbeaa190c68597f87bcfbec40d15e8fd294d69c1`.
+
+No `run` command was executed. No Bergamot, SimAlign, ONNX, mBERT, U-inventory
+selection or model loading occurred.
+
+## 6. Reproducible commands
+
+```bash
+cd experiments/06-integration/LEXICAL-EVAL/lexical-candidate-freeze-01
+python3.11 -m unittest test_candidate_runner.py -v
+python3 candidate_runner.py preflight --input /external/input.jsonl \
+  --freeze-spec /external/freeze-spec.json --out /external/preflight
+```
+
+Phase 1 only (not executed here):
+
+```bash
+python3 candidate_runner.py run --input /external/input.jsonl \
+  --freeze-spec /external/freeze-spec.json --out /external/run
+```
+
+## 7. Known limitations
+
+- Phase 0 did not execute the neural path; Candidate A/B adapters are wired but
+  end-to-end parity is deferred to the coordinator's Phase 1 GO.
+- The local freeze manifest contains absolute asset paths and is local-only.
+  The public manifest is hash-only; the example spec uses placeholders.
+- The runner treats assets as read-only (opens them for reading only) but does
+  not change filesystem permissions.
+- The accepted Bergamot config contains relative asset paths resolved by the
+  accepted `run_bergamot` working directory; a different config must preserve
+  the same model/vocab/shortlist identities.
+- INT8 SimAlign is the accepted candidate model; no FP32 runtime comparison is
+  part of this runner.
+- No blind inputs, gold, scoring thresholds or evaluator isolation are
+  included. Those are technical-lead/reviewer decisions.
+- The synthetic fixture and preflight outputs are local-only and not committed.
+
+## 8. Publication scan
+
+Public: orchestration code, synthetic tests, README/REPORT, hash-only freeze
+identities and placeholder freeze spec. Local-only: real asset paths, U
+inventory, model weights, synthetic sentence fixture, preflight manifests and
+logs. No model weights, dictionary inventory, sentence-bearing dataset,
+reviewer artifacts, APK or production data are in Git.
