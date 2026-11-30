@@ -216,6 +216,53 @@ fine-tuning не было. Gold `UNREVIEWED`, не blind holdout. R1 BLOCKED н�
 `DICT-XS-DESKTOP-01`, `BERGAMOT-NATIVE-ALIGNMENT`,
 `BERGAMOT-HTML-PROJECTION` и `DICTIONARY-BASELINE-01` по общему frozen input.
 
+## LEXICAL-EVAL-FREEZE-01-R2 — 30.11.2026
+
+**Основание:** независимый review `LEXICAL-EVAL-FREEZE-01-R1`: Roadmap merge —
+**ACCEPTED**, development v2 input — **ACCEPTED FOR SMOKE**, prediction/scoring
+contract — **CHANGES REQUESTED**. `LANG-ARCH-AUDIT-01 R1` остаётся **BLOCKED /
+DECOUPLED**.
+
+**Baseline:** `0d7a28db094d1c87d72c39d96621c20ad15a3e19` / tree
+`9482d434c4f1a54a155f221e5bf9f368714391bf`.
+R2 contract checkpoint: `3e2cc3d0ece64c5729e7db166423962c5e58b620` / tree
+`3d4285b285534f2097b6f9654021e3c77e429ebc`.
+
+**Решение:**
+
+- Development v2 input/gold/cases/modes/source/provenance не менялись. Input
+  SHA-256 `55745bd…`, gold `74450ec…`, historical manifest `e340a92…`
+  сохранены; v1 остаётся historical.
+- Prediction contract версионирован отдельно как v3; v2 schema/manifest
+  сохранены как исторические. Новый `prediction-contract-v3.manifest.json`
+  фиксирует schema/scoring/validator/test/docs hashes.
+- Bergamot prediction сохраняет exact MT text + SHA-256, raw alignment/HTML,
+  extracted English spans, coordinate system и offset conversion. Predicted
+  `target_en_span` не обнуляется из-за отсутствия English gold.
+- English alignment quality в текущем v2 — `NOT_EVALUATED`; это scoring state,
+  независимый от наличия prediction. English gold не создавался.
+- Predictions — evidence-only: `EXACT`/`PARTIAL`/`MISSING` для MWE и English
+  alignment вычисляет независимый scorer по `scoring-v1.schema.json`.
+- Semantic validator проверяет experiment ID ↔ method, `input_mode` ↔
+  `source_kind`, `OK` → non-null primary, offset order/bounds, extracted vs
+  alignment spans, machine-translation hash, `na_reason`, отсутствие фиктивных
+  English spans у dict-xs/dictionary baseline и разделение evidence/scoring.
+- Restored leading combining-mark check в `tools/validate_dev_set_v3.py`;
+  старый v2 validator оставлен историческим. 32 positive/negative tests
+  проходят; prediction CLI sample проходит.
+- Contract manifest:
+  `7c438dfd3749ea68dfda2d0f1d0c59d82eb90b82798ba8611a07c4d40ec981f3`.
+
+**Ограничения:** dict-xs, Bergamot и dictionary baseline не запускались;
+Android/Language Core/User DB/SPEC не менялись; обучение/fine-tuning не
+выполнялись; blind holdout не создавался. v2 input уже accepted for smoke, но
+prediction contract до R2 review не финальный.
+
+**Следующее:** независимый R2 review по
+`experiments/06-integration/LEXICAL-EVAL/v2/REVIEW-R2.md`; после приёмки —
+параллельные dict-xs и Bergamot native/HTML, raw predictions, память/время,
+ошибки и независимый scorer.
+
 ## Исходная запись 27.11.2026
 
 | ID | Вопрос | Исходное направление | Статус проверки | Решение |
