@@ -110,7 +110,7 @@ final class Export {
                 .put("warm30_sha256", assetSha(context, "cases/warm30.json"))
                 .put("reading_text_sha256", assetSha(context, "cases/reading.txt"))
                 .put("u_inventory_sha256", assetSha(context, "inventory/u_inventory.txt"))
-                .put("u_inventory_source_sha256", "07bf8e49d6d8169877adc12de90af53d80174acad615fc761844c2d2811aedc9"));
+                .put("u_inventory_source_sha256", "89f8da5a74a997662dc0c6ac55519bc68329afe6b094b269321c9e54ea05e8ae"));
         run.put("configuration_counts", new JSONObject()
                 .put("A_cold", app.coldRunCount(Config.A))
                 .put("B_INT8_cold", app.coldRunCount(Config.B_INT8))

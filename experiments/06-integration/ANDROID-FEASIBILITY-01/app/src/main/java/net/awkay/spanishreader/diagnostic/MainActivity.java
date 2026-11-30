@@ -25,9 +25,11 @@ import android.widget.TextView;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.BufferedReader;
+import java.nio.ByteBuffer;
+import java.nio.charset.CharacterCodingException;
+import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -457,29 +459,79 @@ public final class MainActivity extends Activity {
         startActivityForResult(intent, 7002);
     }
 
+    private static final class EvaluationCase {
+        final String caseId;
+        final String sentence;
+        final String surface;
+        final int start;
+        final int end;
+
+        EvaluationCase(String caseId, String sentence, String surface, int start, int end) {
+            this.caseId = caseId;
+            this.sentence = sentence;
+            this.surface = surface;
+            this.start = start;
+            this.end = end;
+        }
+    }
+
+    private static final class InputValidationException extends Exception {
+        final List<String> errors;
+
+        InputValidationException(List<String> errors) {
+            super(errors.isEmpty() ? "input validation failed" : errors.get(0));
+            this.errors = errors;
+        }
+    }
+
     private void runInputOnly(Uri uri) {
         Config config = app.selectedConfig();
         if (busy) return;
         setBusy(true);
-        log("Input-only " + config.label + ": reading file");
+        log("Input-only " + config.label + ": validating file before inference");
         executor.execute(() -> {
             String sessionId = "eval-input-" + config.label + "-" + UUID.randomUUID();
             long start = SystemClock.elapsedRealtimeNanos();
-            int cases = 0;
-            int errors = 0;
+            byte[] raw = null;
+            String inputSha = null;
+            List<EvaluationCase> batch;
             try {
-                String text;
-                try (InputStream in = getContentResolver().openInputStream(uri);
-                     BufferedReader reader = in == null ? null
-                             : new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8))) {
-                    if (reader == null) throw new IllegalStateException("cannot open selected input");
-                    StringBuilder builder = new StringBuilder();
-                    char[] buffer = new char[8192];
-                    int read;
-                    while ((read = reader.read(buffer)) >= 0) builder.append(buffer, 0, read);
-                    text = builder.toString();
+                raw = readAllBytes(uri);
+                inputSha = Json.sha256(raw);
+                batch = validateEvaluationBatch(raw);
+            } catch (Throwable validationError) {
+                List<String> errors = validationError instanceof InputValidationException
+                        ? ((InputValidationException) validationError).errors
+                        : Arrays.asList(validationError.getClass().getSimpleName() + ": "
+                        + validationError.getMessage());
+                try {
+                    Json.appendLine(app.sessionsFile(), "{"
+                            + "\"phase\":\"eval_input\""
+                            + ",\"status\":\"rejected\""
+                            + ",\"session_id\":" + Json.quote(sessionId)
+                            + ",\"configuration\":" + Json.quote(config.label)
+                            + ",\"evaluation_candidate\":" + Json.quote(evaluationCandidate(config))
+                            + ",\"process_session_id\":" + Json.quote(app.processSessionId())
+                            + ",\"pid\":" + app.pid()
+                            + ",\"input_sha256\":" + Json.quote(inputSha)
+                            + ",\"input_bytes\":" + (raw == null ? -1 : raw.length)
+                            + ",\"cases\":0"
+                            + ",\"errors\":" + errors.size()
+                            + ",\"validation_errors\":" + stringArrayJson(errors)
+                            + ",\"started_elapsed_ms\":" + (start / 1_000_000L)
+                            + ",\"ended_elapsed_ms\":" + (SystemClock.elapsedRealtimeNanos() / 1_000_000L)
+                            + "}");
+                } catch (Exception ignored) {
                 }
-                String inputSha = Json.sha256(text);
+                log("Input-only " + config.label + ": REJECTED before inference; errors=" + errors.size());
+                setBusy(false);
+                refreshOnUi();
+                return;
+            }
+
+            int errors = 0;
+            int abstains = 0;
+            try {
                 Json.appendLine(app.sessionsFile(), "{"
                         + "\"phase\":\"eval_input\""
                         + ",\"status\":\"running\""
@@ -489,52 +541,41 @@ public final class MainActivity extends Activity {
                         + ",\"process_session_id\":" + Json.quote(app.processSessionId())
                         + ",\"pid\":" + app.pid()
                         + ",\"input_sha256\":" + Json.quote(inputSha)
-                        + ",\"input_bytes\":" + text.getBytes(StandardCharsets.UTF_8).length
+                        + ",\"input_bytes\":" + raw.length
+                        + ",\"cases\":" + batch.size()
                         + ",\"started_elapsed_ms\":" + (start / 1_000_000L)
                         + "}");
                 Pipeline.LoadInfo load = app.pipeline().ensureLoaded(config, message -> log(message));
-                String[] lines = text.split("\\r?\\n", -1);
-                for (int index = 0; index < lines.length; index++) {
-                    String line = lines[index].trim();
-                    if (line.isEmpty()) continue;
-                    String caseId = "line-" + (index + 1);
+                for (EvaluationCase item : batch) {
                     try {
-                        JSONObject item = new JSONObject(line);
-                        if (!keys(item).equals(new HashSet<>(Arrays.asList("case_id", "sentence", "tap")))) {
-                            throw new IllegalArgumentException("input-only record must contain only case_id, sentence, tap");
-                        }
-                        caseId = item.getString("case_id");
-                        String sentence = item.getString("sentence");
-                        JSONObject tap = item.getJSONObject("tap");
-                        if (!keys(tap).equals(new HashSet<>(Arrays.asList("surface", "start_utf16", "end_utf16")))) {
-                            throw new IllegalArgumentException("tap must contain only surface, start_utf16, end_utf16");
-                        }
-                        Pipeline.CaseResult result = app.pipeline().process("eval_input", caseId, sentence,
-                                tap.getInt("start_utf16"), tap.getInt("end_utf16"));
-                        cases++;
-                        if ("ERROR".equals(result.status)) errors++;
+                        Pipeline.CaseResult result = app.pipeline().process("eval_input", item.caseId,
+                                item.sentence, item.start, item.end);
+                        Pipeline.Candidate evaluated = config == Config.A ? result.a : result.b;
+                        String candidateStatus = evaluated == null ? "ERROR" : evaluated.status;
+                        if ("ERROR".equals(candidateStatus)) errors++;
+                        if ("ABSTAIN".equals(candidateStatus)) abstains++;
                         Json.appendLine(app.measurementsFile(), result.measurementJson(config.label, sessionId,
                                 app.processSessionId(), app.pid()));
                         Json.appendLine(app.resultsFile(), result.resultJson(config.label, sessionId)
                                 .replaceFirst("\\}$", ",\"input_only\":true"
                                         + ",\"evaluation_candidate\":" + Json.quote(evaluationCandidate(config))
+                                        + ",\"evaluation_candidate_status\":" + Json.quote(candidateStatus)
                                         + "}"));
                     } catch (Throwable caseError) {
                         errors++;
-                        cases++;
                         String message = caseError.getClass().getSimpleName() + ": " + caseError.getMessage();
                         Json.appendLine(app.resultsFile(), "{\"phase\":\"eval_input\""
                                 + ",\"configuration\":" + Json.quote(config.label)
                                 + ",\"evaluation_candidate\":" + Json.quote(evaluationCandidate(config))
+                                + ",\"evaluation_candidate_status\":\"ERROR\""
                                 + ",\"session_id\":" + Json.quote(sessionId)
-                                + ",\"case_id\":" + Json.quote(caseId)
+                                + ",\"case_id\":" + Json.quote(item.caseId)
                                 + ",\"input_only\":true"
                                 + ",\"status\":\"ERROR\""
                                 + ",\"input_error\":" + Json.quote(message) + "}");
                     }
-                    if (cases % 4 == 0) log("Input-only " + config.label + ": " + cases + " cases");
+                    log("Input-only " + config.label + ": " + (batch.indexOf(item) + 1) + "/" + batch.size());
                 }
-                if (cases == 0) throw new IllegalStateException("input file contains no cases");
                 Json.appendLine(app.sessionsFile(), "{"
                         + "\"phase\":\"eval_input\""
                         + ",\"status\":\"complete\""
@@ -543,13 +584,15 @@ public final class MainActivity extends Activity {
                         + ",\"evaluation_candidate\":" + Json.quote(evaluationCandidate(config))
                         + ",\"process_session_id\":" + Json.quote(app.processSessionId())
                         + ",\"pid\":" + app.pid()
-                        + ",\"cases\":" + cases
+                        + ",\"cases\":" + batch.size()
                         + ",\"errors\":" + errors
+                        + ",\"abstains\":" + abstains
                         + ",\"input_sha256\":" + Json.quote(inputSha)
                         + ",\"load\":" + load.toJson()
                         + ",\"ended_elapsed_ms\":" + (SystemClock.elapsedRealtimeNanos() / 1_000_000L)
                         + "}");
-                log("Input-only " + config.label + ": complete, cases=" + cases + ", errors=" + errors);
+                log("Input-only " + config.label + ": complete, cases=" + batch.size()
+                        + ", candidate_errors=" + errors + ", candidate_abstains=" + abstains);
             } catch (Throwable error) {
                 log("Input-only " + config.label + " failed: " + error);
                 try {
@@ -561,6 +604,7 @@ public final class MainActivity extends Activity {
                             + ",\"evaluation_candidate\":" + Json.quote(evaluationCandidate(config))
                             + ",\"process_session_id\":" + Json.quote(app.processSessionId())
                             + ",\"pid\":" + app.pid()
+                            + ",\"input_sha256\":" + Json.quote(inputSha)
                             + ",\"error\":" + Json.quote(error.getClass().getSimpleName() + ": " + error.getMessage())
                             + ",\"ended_elapsed_ms\":" + (SystemClock.elapsedRealtimeNanos() / 1_000_000L)
                             + "}");
@@ -571,6 +615,109 @@ public final class MainActivity extends Activity {
                 refreshOnUi();
             }
         });
+    }
+
+    private static byte[] readAllBytes(Uri uri) throws Exception {
+        InputStream input = DiagnosticApp.get().getContentResolver().openInputStream(uri);
+        if (input == null) throw new IllegalStateException("cannot open selected input");
+        try (InputStream in = input; ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            byte[] buffer = new byte[8192];
+            int read;
+            while ((read = in.read(buffer)) >= 0) out.write(buffer, 0, read);
+            return out.toByteArray();
+        }
+    }
+
+    private static List<EvaluationCase> validateEvaluationBatch(byte[] raw) throws Exception {
+        String text;
+        try {
+            text = StandardCharsets.UTF_8.newDecoder()
+                    .onMalformedInput(CodingErrorAction.REPORT)
+                    .onUnmappableCharacter(CodingErrorAction.REPORT)
+                    .decode(ByteBuffer.wrap(raw)).toString();
+        } catch (CharacterCodingException error) {
+            throw new InputValidationException(Arrays.asList("input is not valid standard UTF-8"));
+        }
+        if (text.startsWith("\uFEFF")) {
+            throw new InputValidationException(Arrays.asList("UTF-8 BOM is not accepted"));
+        }
+        List<EvaluationCase> cases = new ArrayList<>();
+        List<String> errors = new ArrayList<>();
+        Set<String> caseIds = new HashSet<>();
+        String[] lines = text.split("\r?\n", -1);
+        for (int index = 0; index < lines.length; index++) {
+            String line = lines[index];
+            if (line.trim().isEmpty()) continue;
+            int lineNumber = index + 1;
+            try {
+                JSONObject item = new JSONObject(line);
+                if (!keys(item).equals(new HashSet<>(Arrays.asList("case_id", "sentence", "tap")))) {
+                    throw new IllegalArgumentException("record keys must be exactly case_id, sentence, tap");
+                }
+                Object caseIdValue = item.get("case_id");
+                Object sentenceValue = item.get("sentence");
+                if (!(caseIdValue instanceof String)) throw new IllegalArgumentException("case_id must be a string");
+                if (!(sentenceValue instanceof String)) throw new IllegalArgumentException("sentence must be a string");
+                String caseId = (String) caseIdValue;
+                String sentence = (String) sentenceValue;
+                if (caseId.trim().isEmpty()) throw new IllegalArgumentException("case_id is blank");
+                if (!caseIds.add(caseId)) throw new IllegalArgumentException("duplicate case_id: " + caseId);
+                if (sentence.trim().isEmpty()) throw new IllegalArgumentException("sentence is blank");
+                Object tapValue = item.get("tap");
+                if (!(tapValue instanceof JSONObject)) throw new IllegalArgumentException("tap must be an object");
+                JSONObject tap = (JSONObject) tapValue;
+                if (!keys(tap).equals(new HashSet<>(Arrays.asList("surface", "start_utf16", "end_utf16")))) {
+                    throw new IllegalArgumentException("tap keys must be exactly surface, start_utf16, end_utf16");
+                }
+                Object surfaceValue = tap.get("surface");
+                if (!(surfaceValue instanceof String)) throw new IllegalArgumentException("tap.surface must be a string");
+                String surface = (String) surfaceValue;
+                if (surface.isEmpty()) throw new IllegalArgumentException("tap.surface is empty");
+                int start = exactInt(tap.get("start_utf16"), "tap.start_utf16");
+                int end = exactInt(tap.get("end_utf16"), "tap.end_utf16");
+                if (start < 0 || end <= start || end > sentence.length()) {
+                    throw new IllegalArgumentException("tap UTF-16 range is outside the sentence");
+                }
+                if (splitsSurrogate(sentence, start) || splitsSurrogate(sentence, end)) {
+                    throw new IllegalArgumentException("tap range splits a UTF-16 surrogate pair");
+                }
+                if (!sentence.substring(start, end).equals(surface)) {
+                    throw new IllegalArgumentException("tap.surface does not exactly match the sentence substring");
+                }
+                cases.add(new EvaluationCase(caseId, sentence, surface, start, end));
+            } catch (Throwable error) {
+                errors.add("line " + lineNumber + ": " + error.getMessage());
+            }
+        }
+        if (cases.isEmpty() && errors.isEmpty()) errors.add("input file contains no cases");
+        if (!errors.isEmpty()) throw new InputValidationException(errors);
+        return cases;
+    }
+
+    private static int exactInt(Object value, String name) {
+        if (!(value instanceof Integer) && !(value instanceof Long)) {
+            throw new IllegalArgumentException(name + " must be an integer");
+        }
+        long number = ((Number) value).longValue();
+        if (number < Integer.MIN_VALUE || number > Integer.MAX_VALUE) {
+            throw new IllegalArgumentException(name + " is outside the integer range");
+        }
+        return (int) number;
+    }
+
+    private static boolean splitsSurrogate(String text, int offset) {
+        if (offset <= 0 || offset >= text.length()) return false;
+        return Character.isLowSurrogate(text.charAt(offset))
+                && Character.isHighSurrogate(text.charAt(offset - 1));
+    }
+
+    private static String stringArrayJson(List<String> values) {
+        StringBuilder out = new StringBuilder("[");
+        for (int i = 0; i < values.size(); i++) {
+            if (i > 0) out.append(',');
+            out.append(Json.quote(values.get(i)));
+        }
+        return out.append(']').toString();
     }
 
     private static Set<String> keys(JSONObject object) {
