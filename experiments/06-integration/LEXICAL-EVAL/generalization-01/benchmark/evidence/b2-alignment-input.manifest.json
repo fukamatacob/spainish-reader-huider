@@ -1,0 +1,28 @@
+{
+  "alignment_input_bytes": 59342,
+  "alignment_input_sha256": "3c45102fac49050d81b99dd60b6b691d0f79fc3200911953a40cdc2f6eb8289d",
+  "benchmark": "GENERALIZATION-01-B",
+  "dataset": "lexical-eval-generalization-v1",
+  "fields": [
+    "mt_sha256",
+    "input_mode",
+    "case_id",
+    "tap",
+    "given_span",
+    "sentence",
+    "mt_text"
+  ],
+  "input_sha256": "50b2cacdbc4bee72a4eb0a94b6b16e1684686ff36e527772ae63b35cd7a4521e",
+  "model_input_fields": [
+    "sentence",
+    "tap",
+    "given_span"
+  ],
+  "mt_hash_checks": "PASS",
+  "mt_only_bytes": 46168,
+  "mt_only_sha256": "597930444f1dd237074b18d28813de4c74e248f54fdfe080c09a6cf8ea07435b",
+  "pair_mt_identity": "PASS",
+  "records": 120,
+  "schema_version": "generalization-simalign-input-manifest-v1",
+  "status": "B2_INPUT_READY"
+}

@@ -1,0 +1,98 @@
+{
+  "alignment_input_sha256": "3c45102fac49050d81b99dd60b6b691d0f79fc3200911953a40cdc2f6eb8289d",
+  "benchmark": "GENERALIZATION-01-B",
+  "cold_init_ms": 2228.846,
+  "dataset": "lexical-eval-generalization-v1",
+  "emitted": {
+    "SIMALIGN-ARGMAX-01": 120,
+    "SIMALIGN-ITERMAX-01": 120
+  },
+  "failures": [],
+  "methods": {
+    "SIMALIGN-ARGMAX-01": {
+      "alignment_joint_ms": {
+        "count": 120,
+        "max": 367.918,
+        "mean": 175.425175,
+        "min": 53.253,
+        "p50": 168.053,
+        "p95": 296.961
+      },
+      "latency_ms": {
+        "count": 120,
+        "max": 373.871,
+        "mean": 178.92175833333334,
+        "min": 54.023,
+        "p50": 172.373,
+        "p95": 300.47
+      },
+      "lexical_extraction_ms": {
+        "count": 120,
+        "max": 2.592,
+        "mean": 0.11449166666666667,
+        "min": 0.007,
+        "p50": 0.071,
+        "p95": 0.195
+      },
+      "preprocessing_ms": {
+        "count": 120,
+        "max": 15.895,
+        "mean": 3.3305166666666666,
+        "min": 0.463,
+        "p50": 2.309,
+        "p95": 9.033
+      },
+      "status_counts": {
+        "ABSTAIN": 21,
+        "OK": 99
+      }
+    },
+    "SIMALIGN-ITERMAX-01": {
+      "alignment_joint_ms": {
+        "count": 120,
+        "max": 367.918,
+        "mean": 175.425175,
+        "min": 53.253,
+        "p50": 168.053,
+        "p95": 296.961
+      },
+      "latency_ms": {
+        "count": 120,
+        "max": 374.207,
+        "mean": 179.33966666666666,
+        "min": 54.141,
+        "p50": 172.665,
+        "p95": 300.564
+      },
+      "lexical_extraction_ms": {
+        "count": 120,
+        "max": 13.675,
+        "mean": 0.2094166666666667,
+        "min": 0.005,
+        "p50": 0.055,
+        "p95": 0.267
+      },
+      "preprocessing_ms": {
+        "count": 120,
+        "max": 15.895,
+        "mean": 3.3305166666666666,
+        "min": 0.463,
+        "p50": 2.309,
+        "p95": 9.033
+      },
+      "status_counts": {
+        "ABSTAIN": 11,
+        "OK": 109
+      }
+    }
+  },
+  "model_bundle_bytes": 717256259,
+  "model_load_ms": 268.7794579542242,
+  "mt_only_sha256": "597930444f1dd237074b18d28813de4c74e248f54fdfe080c09a6cf8ea07435b",
+  "peak_rss_kb": 680112,
+  "protocol_sha256": "dc13a6af27edc212dc70a31235f10732634fae6fbef5ce39782b21427def774c",
+  "records": 120,
+  "run_label": "b2-run1",
+  "schema_version": "generalization-simalign-summary-v1",
+  "warmup_ms": 689.897
+}

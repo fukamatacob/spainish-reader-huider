@@ -1,0 +1,86 @@
+{
+  "benchmark": "GENERALIZATION-01-B",
+  "differences": [],
+  "excluded_timing_fields": [
+    "latency_ms",
+    "memory",
+    "model_load_ms",
+    "peak_rss_kb",
+    "probe_wall_ms",
+    "run_ended_utc",
+    "run_started_utc",
+    "timing",
+    "total_ms",
+    "translate_ms",
+    "warmup_total_ms",
+    "warmup_translate_ms"
+  ],
+  "files": {
+    "b1/model-inputs.jsonl": {
+      "records_first": 120,
+      "records_second": 120,
+      "semantic_equal": true,
+      "semantic_sha256_first": "520031c36e9af6dd49d90c5084dbf82e7bb6362bc2a3810cacc708a1269140b1",
+      "semantic_sha256_second": "520031c36e9af6dd49d90c5084dbf82e7bb6362bc2a3810cacc708a1269140b1"
+    },
+    "b1/mt-only.jsonl": {
+      "records_first": 120,
+      "records_second": 120,
+      "semantic_equal": true,
+      "semantic_sha256_first": "5b51e006de7bf7f1f0188175178ab154919555ab5fca5b2846e1117c802462c4",
+      "semantic_sha256_second": "5b51e006de7bf7f1f0188175178ab154919555ab5fca5b2846e1117c802462c4"
+    },
+    "b1/predictions-html.jsonl": {
+      "records_first": 120,
+      "records_second": 120,
+      "semantic_equal": true,
+      "semantic_sha256_first": "3b621c0a0a576680cd2c6c0fd49046f9b0c0578cc89c52d100a3df28eb81c432",
+      "semantic_sha256_second": "3b621c0a0a576680cd2c6c0fd49046f9b0c0578cc89c52d100a3df28eb81c432"
+    },
+    "b1/predictions-native.jsonl": {
+      "records_first": 120,
+      "records_second": 120,
+      "semantic_equal": true,
+      "semantic_sha256_first": "2a16e3a1cd917a9c5a09161c2884b3a26ae9315bb0451d0c97357ddd0b54a2c3",
+      "semantic_sha256_second": "2a16e3a1cd917a9c5a09161c2884b3a26ae9315bb0451d0c97357ddd0b54a2c3"
+    },
+    "b1/raw-probe.jsonl": {
+      "records_first": 121,
+      "records_second": 121,
+      "semantic_equal": true,
+      "semantic_sha256_first": "a87b16fc6118fcb278ce48e23c434fd073b9c78bade750203a036499b8982784",
+      "semantic_sha256_second": "a87b16fc6118fcb278ce48e23c434fd073b9c78bade750203a036499b8982784"
+    },
+    "b2/model-inputs.jsonl": {
+      "records_first": 120,
+      "records_second": 120,
+      "semantic_equal": true,
+      "semantic_sha256_first": "c9923cf126022869698b0d679b80924a583e9ef15739caf3453bc8ea8ed3a886",
+      "semantic_sha256_second": "c9923cf126022869698b0d679b80924a583e9ef15739caf3453bc8ea8ed3a886"
+    },
+    "b2/predictions-argmax.jsonl": {
+      "records_first": 120,
+      "records_second": 120,
+      "semantic_equal": true,
+      "semantic_sha256_first": "93ff7865f768fae06f6b22bba95d37842185147402f7ebcf5a9c228d75fa995f",
+      "semantic_sha256_second": "93ff7865f768fae06f6b22bba95d37842185147402f7ebcf5a9c228d75fa995f"
+    },
+    "b2/predictions-itermax.jsonl": {
+      "records_first": 120,
+      "records_second": 120,
+      "semantic_equal": true,
+      "semantic_sha256_first": "87b3703a99dc84ba686d9e3a7af37368217338ed46e330b323ac76468b792422",
+      "semantic_sha256_second": "87b3703a99dc84ba686d9e3a7af37368217338ed46e330b323ac76468b792422"
+    },
+    "b2/raw-alignments.jsonl": {
+      "records_first": 120,
+      "records_second": 120,
+      "semantic_equal": true,
+      "semantic_sha256_first": "0e0f6e7507e880bb5cdd35f9174b4fbcd94cfd024102a86e28657e5ee2a2a32f",
+      "semantic_sha256_second": "0e0f6e7507e880bb5cdd35f9174b4fbcd94cfd024102a86e28657e5ee2a2a32f"
+    }
+  },
+  "raw_bergamot_probe_included": true,
+  "schema_version": "generalization-benchmark-repeat-comparison-v1",
+  "status": "IDENTICAL"
+}

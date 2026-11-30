@@ -1,0 +1,37 @@
+{
+  "benchmark": "GENERALIZATION-01-B",
+  "dataset": "lexical-eval-generalization-v1",
+  "input_sha256": "50b2cacdbc4bee72a4eb0a94b6b16e1684686ff36e527772ae63b35cd7a4521e",
+  "mt_identity": "PASS",
+  "no_gold_read": true,
+  "no_linguistic_scoring": true,
+  "pair_mt_identity": "PASS",
+  "records_per_method": 120,
+  "schema_version": "generalization-benchmark-validation-v1",
+  "sidecar_counts": {
+    "b1/model-inputs.jsonl": 120,
+    "b1/raw-probe.jsonl": 121,
+    "b2/model-inputs.jsonl": 120,
+    "b2/raw-alignments.jsonl": 120
+  },
+  "status": "OK",
+  "status_counts": {
+    "argmax": {
+      "ABSTAIN": 21,
+      "OK": 99
+    },
+    "html": {
+      "ABSTAIN": 17,
+      "OK": 103
+    },
+    "itermax": {
+      "ABSTAIN": 11,
+      "OK": 109
+    },
+    "native": {
+      "ABSTAIN": 16,
+      "OK": 104
+    }
+  },
+  "total_records": 480
+}

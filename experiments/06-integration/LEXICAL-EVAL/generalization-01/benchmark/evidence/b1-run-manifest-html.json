@@ -1,0 +1,36 @@
+{
+  "attempted": 120,
+  "benchmark": "GENERALIZATION-01-B",
+  "config_sha256": "c4e1236fa6e936350c3f4a47c20ac76cb82a2a185a323c0c1ce063f79eee7b1f",
+  "dataset": "lexical-eval-generalization-v1",
+  "emitted": 120,
+  "input_sha256": "50b2cacdbc4bee72a4eb0a94b6b16e1684686ff36e527772ae63b35cd7a4521e",
+  "latency_ms": {
+    "count": 120,
+    "max_ms": 137.605,
+    "mean_ms": 37.242,
+    "min_ms": 9.183,
+    "p50_ms": 36.699,
+    "p95_method": "nearest-rank",
+    "p95_ms": 55.204
+  },
+  "method": "html",
+  "method_id": "BERGAMOT-HTML-PROJECTION",
+  "model_load_ms": 38.04,
+  "model_sha256": "4aed7734152ae0045d1a69ae49c86cfda18f53c61f90e95e1d1de1c7c7c3b033",
+  "mt_only_sha256": "597930444f1dd237074b18d28813de4c74e248f54fdfe080c09a6cf8ea07435b",
+  "peak_rss_kb": 356816,
+  "probe_sha256": "f8f9cf716f93cca43ca3552b05065713319114022fa2d306f0eba5fb1f60b2b6",
+  "probe_wall_ms": 4738.674,
+  "reference_commit": "0fb5b289960ed2b9a7792ce4523491af9a8844c9",
+  "run_label": "b1-run1",
+  "schema_version": "generalization-bergamot-run-manifest-v1",
+  "selection_error_counts": {
+    "EMPTY_TARGET_SPAN": 17
+  },
+  "status": "READY_FOR_MT_ANNOTATION",
+  "status_counts": {
+    "ABSTAIN": 17,
+    "OK": 103
+  }
+}

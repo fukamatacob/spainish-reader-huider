@@ -4,3 +4,7 @@ logs/phase0-bergamot-check.txt
 logs/phase0-input-validation.txt
 __pycache__/
 *.pyc
+logs/b1-*.txt
+logs/b2-*.txt
+logs/validate-run*.txt
+logs/repeat-comparison.txt
