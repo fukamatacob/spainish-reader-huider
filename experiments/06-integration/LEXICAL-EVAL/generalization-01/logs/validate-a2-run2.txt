@@ -1,0 +1,1 @@
+{"given_span": 20, "manifest": true, "metadata_records": 120, "mwe_pairs": 20, "non_pronoun_lemma_max": 2, "pronoun_surfaces": {"le": 1, "les": 2, "lo": 1, "me": 1, "nos": 2, "se": 2, "te": 1}, "records": 120, "single_word": 80, "status": "OK", "tap_only": 100, "unique_sentences": 100}

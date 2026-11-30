@@ -1,0 +1,178 @@
+{
+  "counts": {
+    "given_span_records": 20,
+    "mwe_pairs": 20,
+    "mwe_records": 40,
+    "records": 120,
+    "single_word_by_stratum": {
+      "ADJ": 10,
+      "ADV_FUNCTION": 10,
+      "NOUN": 10,
+      "PRON_OBJECT_REFLEXIVE": 10,
+      "VERB_ATTACHED_CLITIC": 10,
+      "VERB_FIN_IND": 10,
+      "VERB_FIN_OTHER": 10,
+      "VERB_NONFIN_NO_CLITIC": 10
+    },
+    "single_word_records": 80,
+    "tap_only_records": 100,
+    "unique_sentences": 100
+  },
+  "dataset": "lexical-eval-generalization-v1",
+  "diversity": {
+    "non_pronoun_lemma_counts_selected": {
+      "abril": 1,
+      "acompañar": 1,
+      "adecuadamente": 1,
+      "apuntar": 1,
+      "biológico": 1,
+      "buscar": 1,
+      "caimán": 1,
+      "casar": 1,
+      "con": 1,
+      "consumir": 1,
+      "convertir": 1,
+      "crear": 1,
+      "dar": 1,
+      "declarar": 1,
+      "desarrollar": 1,
+      "desprotegido": 1,
+      "detallado": 1,
+      "día": 1,
+      "e": 1,
+      "educar": 1,
+      "el": 1,
+      "encantar": 1,
+      "enseñar": 1,
+      "enviar": 1,
+      "estar": 1,
+      "estirar": 1,
+      "evidenciar": 1,
+      "explicar": 1,
+      "grande": 1,
+      "gratuito": 1,
+      "gustar": 1,
+      "ilustrador": 1,
+      "inhibir": 1,
+      "instar": 1,
+      "intrépido": 1,
+      "ir": 1,
+      "km": 1,
+      "libertad": 1,
+      "mantener": 1,
+      "mezclar": 1,
+      "montar": 1,
+      "mágico": 1,
+      "no": 2,
+      "occidental": 1,
+      "otro": 1,
+      "parte": 1,
+      "perteneciente": 1,
+      "posteriormente": 1,
+      "preparar": 1,
+      "previamente": 1,
+      "punto": 1,
+      "querer": 1,
+      "realizar": 1,
+      "recuperar": 1,
+      "regular": 1,
+      "ser": 1,
+      "servir": 1,
+      "señal": 1,
+      "social": 1,
+      "solucionar": 1,
+      "tener": 2,
+      "tomar": 1,
+      "trabajar": 1,
+      "venir": 1,
+      "vida": 1,
+      "vivir": 1,
+      "volver": 1,
+      "y": 1
+    },
+    "non_pronoun_lemma_max": 2,
+    "pronoun_surface_counts_selected": {
+      "le": 1,
+      "les": 2,
+      "lo": 1,
+      "me": 1,
+      "nos": 2,
+      "se": 2,
+      "te": 1
+    },
+    "pronoun_surface_max": 2
+  },
+  "files": {
+    "generalization-input.jsonl": {
+      "bytes": 47434,
+      "records": 120,
+      "sha256": "50b2cacdbc4bee72a4eb0a94b6b16e1684686ff36e527772ae63b35cd7a4521e"
+    },
+    "reviewer-metadata.jsonl": {
+      "bytes": 202188,
+      "records": 120,
+      "sha256": "e9cc503a618b40f476915e07a4981ecbffa089f20933ed4abf251c17d91b5013"
+    }
+  },
+  "hashes": {
+    "build_generalization.py": "3a907c1a4795c1b0abde400c09f0796a7ca6ec3a13532caaabf94ad4c7876498",
+    "generalization-input.schema.json": "3139d99fbf8b630a95e7d679b6cbeb368c86c012d09d97637325c9cbacaab83b",
+    "generalization_core.py": "6f8dddc42a332a2cf8a23282c29eb7bc70ae4f3457892b1a9326918d87ad2af6",
+    "selection-audit.json": "48ee33363b214245106b50a8304179b97b7bcfc983c5186a786ed0fe8df5abd4",
+    "selection-protocol.json": "f8aad04e11e85c9365cc38ef188c9acfdd5321e813db72325929ea62e764527f",
+    "source-provenance.json": "cfa74f7859dadf99f72ea3c18e97ae7e56e102a6f13942011e2e07e7e505e14a",
+    "validate_generalization.py": "bcac77b8ac4b9628405d40da174751b8cfd8e292216f15997f2db33b7691863b"
+  },
+  "ids": {
+    "first": "GEN-0001",
+    "last": "GEN-0120"
+  },
+  "publication": {
+    "dataset_artifacts": "LOCAL_ONLY",
+    "full_corpus_committed": false,
+    "public_branch": "tooling, documentation, non-sentence audit metadata and hashes only"
+  },
+  "schema_version": "lexical-eval-generalization-manifest-v1",
+  "source": {
+    "commit": "6364fa8cf5420ff7156e6b383d25936d759c68a3",
+    "files": [
+      {
+        "path": "es_gsd-ud-train.conllu",
+        "sentences": 14186,
+        "sha256": "9e527de0e45dca4a8ef00105a3ebd102da941964b35f01916a6baa6288130f7b"
+      },
+      {
+        "path": "es_gsd-ud-dev.conllu",
+        "sentences": 1400,
+        "sha256": "704fb19afc0a34cff476e1a70351b7026c4364f862e8e8388b02873852567c22"
+      },
+      {
+        "path": "es_gsd-ud-test.conllu",
+        "sentences": 427,
+        "sha256": "ecce253f44bffaa9803ae7ec0c10911c13e4f1fc3cb439dbd1db2cebe0a12741"
+      }
+    ],
+    "release": "UD 2.18",
+    "repository_url": "https://github.com/UniversalDependencies/UD_Spanish-GSD.git",
+    "tree": "8e204a96b3b71ef276525f17728561c224ff081d"
+  },
+  "status": "VALIDATED",
+  "task": "LEXICAL-GENERALIZATION-01-A2",
+  "validation": {
+    "checks": [
+      "source hashes and revision",
+      "exact input/metadata counts and IDs",
+      "source sentence and UD annotation identity",
+      "UTF-16 and combining-mark boundaries",
+      "single-word strata and diversity caps",
+      "pronoun inventory and surface cap",
+      "Foreign=Yes exclusion",
+      "all fixed-edge endpoint exclusion",
+      "MWE fixed expression and pair identity",
+      "sentence uniqueness and previous-dev exclusion"
+    ],
+    "status": "PASS",
+    "validator": "validate_generalization.py",
+    "validator_sha256": "bcac77b8ac4b9628405d40da174751b8cfd8e292216f15997f2db33b7691863b"
+  }
+}

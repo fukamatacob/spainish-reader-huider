@@ -37,6 +37,9 @@ STRATUM_LABELS = {
 }
 FIXED_PREFIX = VERSION
 COMBINING_CATEGORIES = {"Mn", "Mc", "Me"}
+PRONOUN_INVENTORY = frozenset(
+    {"me", "te", "se", "lo", "la", "los", "las", "le", "les", "nos", "os"}
+)
 
 
 class InputError(ValueError):
@@ -98,6 +101,7 @@ class Sentence:
     surface_tokens: list[SurfaceToken]
     line_start: int
     line_end: int
+    source_index: int | None = None
     token_by_id: dict[str, Token] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
@@ -385,6 +389,10 @@ def normalize_lemma(lemma: str) -> str:
     return unicodedata.normalize("NFC", lemma.strip()).casefold()
 
 
+def pronoun_surface_key(surface: str) -> str:
+    return unicodedata.normalize("NFC", surface).casefold()
+
+
 def normalize_surface(text: str) -> str:
     normalized = unicodedata.normalize("NFC", text.strip()).casefold()
     return " ".join(normalized.split())
@@ -541,6 +549,36 @@ def pronoun_is_object_or_reflexive(token: Token) -> bool:
     if token.deprel in {"obj", "iobj", "obl:arg"}:
         return True
     return token.deprel.startswith("expl")
+
+
+def standalone_clitic_inventory(token: Token) -> bool:
+    if token.mwt_id is not None:
+        return False
+    return pronoun_surface_key(token.form) in PRONOUN_INVENTORY
+
+
+def all_fixed_token_ids(sentence: Sentence) -> set[int]:
+    """All syntactic endpoints of every annotated fixed edge, not only MWE candidates."""
+    result: set[int] = set()
+    for token in sentence.tokens:
+        if token.deprel == "fixed":
+            if token.head in ("0", "_") or not token.head.isdigit():
+                raise InputError(f"{sentence.source_file}:{token.line_no}: fixed without head")
+            result.add(int(token.head))
+            result.add(token.int_id)
+    return result
+
+
+def token_is_foreign(token: Token) -> bool:
+    return token.feats.get("Foreign") == "Yes"
+
+
+def surface_has_foreign(sentence: Sentence, surface: SurfaceToken) -> bool:
+    return any(token_is_foreign(sentence.token_by_id[token_id]) for token_id in surface.syntactic_ids)
+
+
+def tokens_have_foreign(tokens: Iterable[Token]) -> bool:
+    return any(token_is_foreign(token) for token in tokens)
 
 
 def target_lemma(sentence: Sentence, surface: SurfaceToken) -> str:

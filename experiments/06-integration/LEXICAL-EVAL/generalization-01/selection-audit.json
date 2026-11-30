@@ -1,8 +1,16 @@
 {
-  "blocked_reason": "Cannot satisfy the fixed 120-record composition without relaxing the lemma cap, strata, corpus or manual substitution. No final dataset was emitted.",
+  "authorized_corrections": [
+    "pronoun stratum uses a surface cap of 2 with the fixed clitic inventory",
+    "Foreign=Yes targets are excluded before ranking",
+    "single-word fixed exclusion uses all annotated fixed-edge endpoints"
+  ],
+  "blocked_reason": null,
   "candidate_construction": {
     "construction_rejections": {
-      "fixed_expression_target": 2425,
+      "attached_clitic_in_fixed_expression": 0,
+      "fixed_expression_target": 2633,
+      "foreign_target": 151,
+      "pronoun_outside_inventory": 20,
       "typo_target": 648
     }
   },
@@ -20,101 +28,8 @@
     "total_source_sentences": 16013,
     "unique_eligible_sentence_texts": 12292
   },
-  "lemma_cap": 2,
-  "lemma_counts_selected_single": {
-    "abril": 1,
-    "acompañar": 1,
-    "adecuadamente": 1,
-    "alrededor": 1,
-    "apuntar": 1,
-    "biológico": 1,
-    "buscar": 1,
-    "caimán": 1,
-    "casar": 1,
-    "con": 1,
-    "consumir": 1,
-    "convertir": 1,
-    "crear": 1,
-    "dar": 1,
-    "declarar": 1,
-    "desarrollar": 1,
-    "desprotegido": 1,
-    "detallado": 1,
-    "día": 1,
-    "e": 1,
-    "educar": 1,
-    "el": 1,
-    "encantar": 1,
-    "enseñar": 1,
-    "enviar": 1,
-    "estar": 1,
-    "estirar": 1,
-    "evidenciar": 1,
-    "explicar": 1,
-    "grande": 1,
-    "gratuito": 1,
-    "gustar": 1,
-    "ilustrador": 1,
-    "inhibir": 1,
-    "instar": 1,
-    "intrépido": 1,
-    "ir": 1,
-    "km": 1,
-    "let": 1,
-    "libertad": 1,
-    "mantener": 1,
-    "mezclar": 1,
-    "montar": 1,
-    "mágico": 1,
-    "no": 2,
-    "occidental": 1,
-    "otro": 1,
-    "parte": 1,
-    "perteneciente": 1,
-    "preparar": 1,
-    "previamente": 1,
-    "punto": 1,
-    "querer": 1,
-    "realizar": 1,
-    "recuperar": 1,
-    "ser": 1,
-    "servir": 1,
-    "señal": 1,
-    "social": 1,
-    "solucionar": 1,
-    "tener": 2,
-    "tomar": 1,
-    "trabajar": 1,
-    "tú": 2,
-    "venir": 1,
-    "vida": 1,
-    "vivir": 1,
-    "volver": 1,
-    "y": 1,
-    "yo": 2,
-    "él": 2
-  },
-  "missing_quotas": [
-    {
-      "cause": "Only normalized UD lemmas tú, yo, él are available; with max 2 per lemma the theoretical maximum is 6, below the required 10.",
-      "lemma_counts": {
-        "tú": 113,
-        "yo": 364,
-        "él": 3776
-      },
-      "lemma_counts_all_eligible": {
-        "tú": 114,
-        "yo": 364,
-        "él": 3780
-      },
-      "missing": 4,
-      "required": 10,
-      "selected": 6,
-      "stratum": "PRON_OBJECT_REFLEXIVE",
-      "theoretical_max_all_eligible": 6,
-      "theoretical_max_under_cap": 6
-    }
-  ],
+  "lemma_cap_non_pronoun": 2,
+  "missing_quotas": [],
   "mwe": {
     "distinct_normalized_expressions": 141,
     "raw_candidates": 1195,
@@ -305,14 +220,120 @@
         "tap_token_id": "5"
       }
     ],
-    "skipped_before_ranking": {}
+    "skipped_before_ranking": {
+      "foreign_member": 0,
+      "no_non_head_lexical_tap": 0
+    }
   },
-  "schema_version": "lexical-eval-generalization-selection-audit-v1",
+  "non_pronoun_lemma_counts_selected": {
+    "abril": 1,
+    "acompañar": 1,
+    "adecuadamente": 1,
+    "apuntar": 1,
+    "biológico": 1,
+    "buscar": 1,
+    "caimán": 1,
+    "casar": 1,
+    "con": 1,
+    "consumir": 1,
+    "convertir": 1,
+    "crear": 1,
+    "dar": 1,
+    "declarar": 1,
+    "desarrollar": 1,
+    "desprotegido": 1,
+    "detallado": 1,
+    "día": 1,
+    "e": 1,
+    "educar": 1,
+    "el": 1,
+    "encantar": 1,
+    "enseñar": 1,
+    "enviar": 1,
+    "estar": 1,
+    "estirar": 1,
+    "evidenciar": 1,
+    "explicar": 1,
+    "grande": 1,
+    "gratuito": 1,
+    "gustar": 1,
+    "ilustrador": 1,
+    "inhibir": 1,
+    "instar": 1,
+    "intrépido": 1,
+    "ir": 1,
+    "km": 1,
+    "libertad": 1,
+    "mantener": 1,
+    "mezclar": 1,
+    "montar": 1,
+    "mágico": 1,
+    "no": 2,
+    "occidental": 1,
+    "otro": 1,
+    "parte": 1,
+    "perteneciente": 1,
+    "posteriormente": 1,
+    "preparar": 1,
+    "previamente": 1,
+    "punto": 1,
+    "querer": 1,
+    "realizar": 1,
+    "recuperar": 1,
+    "regular": 1,
+    "ser": 1,
+    "servir": 1,
+    "señal": 1,
+    "social": 1,
+    "solucionar": 1,
+    "tener": 2,
+    "tomar": 1,
+    "trabajar": 1,
+    "venir": 1,
+    "vida": 1,
+    "vivir": 1,
+    "volver": 1,
+    "y": 1
+  },
+  "pronoun_cap_key": "unicodedata.normalize('NFC', surface).casefold()",
+  "pronoun_eligible_lemma_counts": {
+    "tú": 111,
+    "yo": 357,
+    "él": 3770
+  },
+  "pronoun_eligible_surface_counts": {
+    "la": 121,
+    "las": 23,
+    "le": 323,
+    "les": 79,
+    "lo": 284,
+    "los": 60,
+    "me": 239,
+    "nos": 118,
+    "os": 17,
+    "se": 2880,
+    "te": 94
+  },
+  "pronoun_inventory": [
+    "la",
+    "las",
+    "le",
+    "les",
+    "lo",
+    "los",
+    "me",
+    "nos",
+    "os",
+    "se",
+    "te"
+  ],
+  "pronoun_theoretical_max_under_surface_cap": 22,
+  "schema_version": "lexical-eval-generalization-selection-audit-v2",
   "selection_prefix": "reader-huider-generalization-v1",
   "single_strata": {
     "ADJ": {
-      "candidate_count": 15225,
-      "distinct_sentence_texts": 8336,
+      "candidate_count": 15198,
+      "distinct_sentence_texts": 8330,
       "label": "Adjectives (UPOS ADJ)",
       "rejected_during_selection": {},
       "required": 10,
@@ -466,9 +487,11 @@
       "selected": 10,
       "substrata": [
         {
-          "candidate_count": 6943,
-          "distinct_sentence_texts": 4867,
-          "rejected_during_selection": {},
+          "candidate_count": 6812,
+          "distinct_sentence_texts": 4796,
+          "rejected_during_selection": {
+            "lemma_cap": 2
+          },
           "required": 5,
           "selected": 5,
           "selected_candidates": [
@@ -521,23 +544,21 @@
               "upos": "ADV"
             },
             {
-              "deprel": "case",
-              "feats": {
-                "ExtPos": "ADP"
-              },
-              "hash": "0050197c28ce0eddd1ae65e1c4d20cf8cb7f01c50c96b7b78d57b7e00b6d8b4e",
-              "lemma": "alrededor",
-              "sent_id": "es-train-011-s211",
+              "deprel": "advmod",
+              "feats": {},
+              "hash": "005bebb576059436c5d59c77df4ec835d49874867b81320c1f48bf75ca4a476f",
+              "lemma": "posteriormente",
+              "sent_id": "es-train-022-s410",
               "split": "train",
-              "surface": "Alrededor",
-              "token_id": "1",
+              "surface": "posteriormente",
+              "token_id": "9",
               "upos": "ADV"
             }
           ],
           "stratum": "ADV"
         },
         {
-          "candidate_count": 80331,
+          "candidate_count": 80284,
           "distinct_sentence_texts": 12199,
           "rejected_during_selection": {},
           "required": 5,
@@ -613,7 +634,7 @@
       ]
     },
     "NOUN": {
-      "candidate_count": 46762,
+      "candidate_count": 46713,
       "distinct_sentence_texts": 11906,
       "label": "Common nouns (UPOS NOUN)",
       "rejected_during_selection": {},
@@ -760,16 +781,32 @@
       "stratum": "NOUN"
     },
     "PRON_OBJECT_REFLEXIVE": {
-      "candidate_count": 4253,
-      "distinct_sentence_texts": 3547,
+      "candidate_count": 4233,
+      "distinct_sentence_texts": 3543,
+      "eligible_lemma_counts": {
+        "tú": 111,
+        "yo": 357,
+        "él": 3770
+      },
+      "eligible_surface_counts": {
+        "la": 121,
+        "las": 23,
+        "le": 323,
+        "les": 79,
+        "lo": 284,
+        "los": 60,
+        "me": 239,
+        "nos": 118,
+        "os": 17,
+        "se": 2880,
+        "te": 94
+      },
       "label": "Separate unstressed object/reflexive pronouns",
       "rejected_during_selection": {
-        "lemma_cap": 4214,
-        "quota_shortfall": 4,
-        "sentence_reuse": 33
+        "pronoun_surface_cap": 5
       },
       "required": 10,
-      "selected": 6,
+      "selected": 10,
       "selected_candidates": [
         {
           "deprel": "obl:arg",
@@ -781,6 +818,7 @@
           },
           "hash": "00127c2a81b3407486dffcebad3d62f15c841154ea47db9d78609fcb7beeebd7",
           "lemma": "él",
+          "pronoun_surface": "le",
           "sent_id": "es-train-008-s444",
           "split": "train",
           "surface": "le",
@@ -797,6 +835,7 @@
           },
           "hash": "00337062277b5a7249fc058f030b4308548a54d4e297953a5203b45cac316be7",
           "lemma": "él",
+          "pronoun_surface": "les",
           "sent_id": "es-train-018-s238",
           "split": "train",
           "surface": "les",
@@ -815,10 +854,64 @@
           },
           "hash": "003a9b44d2fd51735fcaa7f2ba78c145544731e524e935f7edce74cc60f6417d",
           "lemma": "yo",
+          "pronoun_surface": "nos",
           "sent_id": "es-train-004-s384",
           "split": "train",
           "surface": "nos",
           "token_id": "8",
+          "upos": "PRON"
+        },
+        {
+          "deprel": "expl:pv",
+          "feats": {
+            "Case": "Acc,Dat",
+            "Person": "3",
+            "PrepCase": "Npr",
+            "PronType": "Prs",
+            "Reflex": "Yes"
+          },
+          "hash": "00415b83ed2f268d15ac240af20553f815786d3d568e6410ce59ab742a2296ae",
+          "lemma": "él",
+          "pronoun_surface": "se",
+          "sent_id": "es-train-012-s151",
+          "split": "train",
+          "surface": "se",
+          "token_id": "24",
+          "upos": "PRON"
+        },
+        {
+          "deprel": "expl:pv",
+          "feats": {
+            "Case": "Acc,Dat",
+            "Person": "3",
+            "PrepCase": "Npr",
+            "PronType": "Prs",
+            "Reflex": "Yes"
+          },
+          "hash": "0048b0350c9edac1aa558d0d0ffc6f97819aa05fde90c8c670bedb81fa50b405",
+          "lemma": "él",
+          "pronoun_surface": "se",
+          "sent_id": "es-train-028-s439",
+          "split": "train",
+          "surface": "se",
+          "token_id": "16",
+          "upos": "PRON"
+        },
+        {
+          "deprel": "obl:arg",
+          "feats": {
+            "Case": "Dat",
+            "Number": "Plur",
+            "Person": "3",
+            "PronType": "Prs"
+          },
+          "hash": "004e57084dd5f21aa89551f54a7d808c3648d5284c60577d66288cb3b92ac315",
+          "lemma": "él",
+          "pronoun_surface": "les",
+          "sent_id": "es-train-022-s291",
+          "split": "train",
+          "surface": "Les",
+          "token_id": "1",
           "upos": "PRON"
         },
         {
@@ -832,6 +925,7 @@
           },
           "hash": "0080d1c3aa65ef4fcb726a8aff42bce83abaa32ec6e613ebbc6cffb883588ad0",
           "lemma": "tú",
+          "pronoun_surface": "te",
           "sent_id": "es-train-013-s401",
           "split": "train",
           "surface": "te",
@@ -849,6 +943,7 @@
           },
           "hash": "0093b813e8b917f78654bb07e2e5cfafe6ee46cbbb2c6d967fc6a46e0c35b020",
           "lemma": "yo",
+          "pronoun_surface": "nos",
           "sent_id": "es-train-002-s402",
           "split": "train",
           "surface": "nos",
@@ -856,24 +951,75 @@
           "upos": "PRON"
         },
         {
-          "deprel": "obl:arg",
+          "deprel": "obj",
           "feats": {
-            "Case": "Dat",
+            "Case": "Acc",
+            "Gender": "Masc",
             "Number": "Sing",
-            "Person": "2",
+            "Person": "3",
             "PrepCase": "Npr",
             "PronType": "Prs"
           },
-          "hash": "051a4a68a41422f408c58614afef84809922e2eb92d03827c5e4ffdc4cedaf50",
-          "lemma": "tú",
-          "sent_id": "es-train-027-s470",
+          "hash": "009b9ee2105481c862233c384c7cc446c391af5dd0b409e116fca6a842d2eab1",
+          "lemma": "él",
+          "pronoun_surface": "lo",
+          "sent_id": "es-train-007-s186",
           "split": "train",
-          "surface": "te",
-          "token_id": "5",
+          "surface": "lo",
+          "token_id": "11",
+          "upos": "PRON"
+        },
+        {
+          "deprel": "expl:pv",
+          "feats": {
+            "Case": "Acc,Dat",
+            "Number": "Sing",
+            "Person": "1",
+            "PrepCase": "Npr",
+            "PronType": "Prs",
+            "Reflex": "Yes"
+          },
+          "hash": "00bba6e9778fdb50ec472e2f92d5df7f5e3038e9a44811d7a8d439eec2b28004",
+          "lemma": "yo",
+          "pronoun_surface": "me",
+          "sent_id": "es-train-014-s262",
+          "split": "train",
+          "surface": "Me",
+          "token_id": "1",
           "upos": "PRON"
         }
       ],
-      "stratum": "PRON_OBJECT_REFLEXIVE"
+      "selected_dependency_distribution": {
+        "expl:pv": 4,
+        "obj": 2,
+        "obl:arg": 4
+      },
+      "selected_feats_distribution": {
+        "Case=Acc,Dat|Number=Plur|Person=1|PrepCase=Npr|PronType=Prs": 1,
+        "Case=Acc,Dat|Number=Plur|Person=1|PrepCase=Npr|PronType=Prs|Reflex=Yes": 1,
+        "Case=Acc,Dat|Number=Sing|Person=1|PrepCase=Npr|PronType=Prs|Reflex=Yes": 1,
+        "Case=Acc,Dat|Person=3|PrepCase=Npr|PronType=Prs|Reflex=Yes": 2,
+        "Case=Acc|Gender=Masc|Number=Sing|Person=3|PrepCase=Npr|PronType=Prs": 1,
+        "Case=Dat|Number=Plur|Person=3|PronType=Prs": 2,
+        "Case=Dat|Number=Sing|Person=2|PrepCase=Npr|PronType=Prs": 1,
+        "Case=Dat|Number=Sing|Person=3|PronType=Prs": 1
+      },
+      "selected_lemma_distribution": {
+        "tú": 1,
+        "yo": 3,
+        "él": 6
+      },
+      "selected_surface_distribution": {
+        "le": 1,
+        "les": 2,
+        "lo": 1,
+        "me": 1,
+        "nos": 2,
+        "se": 2,
+        "te": 1
+      },
+      "stratum": "PRON_OBJECT_REFLEXIVE",
+      "theoretical_max_under_surface_cap": 22
     },
     "VERB_ATTACHED_CLITIC": {
       "candidate_count": 737,
@@ -997,7 +1143,7 @@
       "stratum": "VERB_ATTACHED_CLITIC"
     },
     "VERB_FIN_IND": {
-      "candidate_count": 12402,
+      "candidate_count": 12399,
       "distinct_sentence_texts": 8696,
       "label": "Finite indicative verbs",
       "rejected_during_selection": {
@@ -1180,8 +1326,8 @@
       "stratum": "VERB_FIN_IND"
     },
     "VERB_FIN_OTHER": {
-      "candidate_count": 771,
-      "distinct_sentence_texts": 692,
+      "candidate_count": 769,
+      "distinct_sentence_texts": 691,
       "label": "Other finite verbs (Mood other than Ind)",
       "rejected_during_selection": {
         "lemma_cap": 2
@@ -1292,21 +1438,6 @@
           "upos": "VERB"
         },
         {
-          "deprel": "nmod",
-          "feats": {
-            "Foreign": "Yes",
-            "Mood": "Imp",
-            "VerbForm": "Fin"
-          },
-          "hash": "03ab5f5618081592d090a84ecffbd2eda7bc4e8b05f8fc114375d6b1da4465f6",
-          "lemma": "let",
-          "sent_id": "es-dev-004-s55",
-          "split": "test",
-          "surface": "Let",
-          "token_id": "9",
-          "upos": "VERB"
-        },
-        {
           "deprel": "ccomp",
           "feats": {
             "Mood": "Sub",
@@ -1354,13 +1485,30 @@
           "surface": "estiraría",
           "token_id": "31",
           "upos": "VERB"
+        },
+        {
+          "deprel": "acl:relcl",
+          "feats": {
+            "Mood": "Sub",
+            "Number": "Sing",
+            "Person": "3",
+            "Tense": "Pres",
+            "VerbForm": "Fin"
+          },
+          "hash": "04cc4a1814540611f84bcba458d16ed1506ec05eec184202016a19eddd3a725e",
+          "lemma": "regular",
+          "sent_id": "es-train-026-s213",
+          "split": "train",
+          "surface": "regule",
+          "token_id": "7",
+          "upos": "VERB"
         }
       ],
       "stratum": "VERB_FIN_OTHER"
     },
     "VERB_NONFIN_NO_CLITIC": {
-      "candidate_count": 8223,
-      "distinct_sentence_texts": 5775,
+      "candidate_count": 8211,
+      "distinct_sentence_texts": 5771,
       "label": "Non-finite verbs without attached clitics",
       "rejected_during_selection": {
         "sentence_reuse": 1
@@ -1548,19 +1696,19 @@
   },
   "source_release": "UD 2.18",
   "source_revision": "6364fa8cf5420ff7156e6b383d25936d759c68a3",
-  "status": "BLOCKED",
-  "task": "LEXICAL-GENERALIZATION-01-A",
+  "status": "READY_FOR_VALIDATION",
+  "task": "LEXICAL-GENERALIZATION-01-A2",
   "totals": {
     "given_span_projected": 20,
-    "missing_records": 4,
-    "missing_sentences": 4,
-    "projected_total_records": 116,
-    "projected_unique_sentences": 96,
+    "missing_records": 0,
+    "missing_sentences": 0,
+    "projected_total_records": 120,
+    "projected_unique_sentences": 100,
     "required_total_records": 120,
     "required_unique_sentences": 100,
     "selected_mwe_pairs": 20,
     "selected_mwe_records": 40,
-    "selected_single_word_records": 76,
-    "tap_only_projected": 96
+    "selected_single_word_records": 80,
+    "tap_only_projected": 100
   }
 }

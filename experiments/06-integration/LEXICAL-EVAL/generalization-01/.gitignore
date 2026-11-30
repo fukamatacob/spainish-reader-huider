@@ -3,3 +3,7 @@ __pycache__/
 *.pyc
 repro/run1/
 repro/run2/
+local-artifacts/
+handoff/
+generalization-input.jsonl
+reviewer-metadata.jsonl

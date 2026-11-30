@@ -1,7 +1,7 @@
 {
   "dataset": "lexical-eval-generalization-v1",
   "hashes": {
-    "selection_audit_sha256": "b7262f4d5d62e0590fe7100997d9e2e2548b572be3833dc2cd0afd5f5bdc0e5b"
+    "selection_audit_sha256": "48ee33363b214245106b50a8304179b97b7bcfc983c5186a786ed0fe8df5abd4"
   },
   "license": {
     "attribution": "Universal Dependencies Spanish-GSD treebank, release 2.18, commit 6364fa8cf5420ff7156e6b383d25936d759c68a3, https://github.com/UniversalDependencies/UD_Spanish-GSD, licensed CC BY-SA 4.0. Selection and metadata transformations for Reader Huider are by the Reader Huider project; no sentence text was rewritten, paraphrased or generated.",
@@ -20,11 +20,11 @@
   },
   "publication": {
     "corpus_sentences_committed": false,
-    "note": "Only tooling, source identifiers, counts and word-form metadata are in this checkpoint. The local .ud-source checkout is ignored and not published.",
-    "reason": "Selection is BLOCKED by the fixed pronoun quota under the lemma cap.",
-    "status": "NO_FINAL_DATASET_EMITTED"
+    "note": "The final generalization-input.jsonl, reviewer-metadata.jsonl and the review ZIP remain local and are excluded from public Git history.",
+    "public_branch_policy": "Only tooling, documentation, licence evidence, source identifiers, non-sentence audit metadata and hashes are publication-eligible.",
+    "status": "LOCAL_ONLY_PENDING_REVIEW"
   },
-  "report_status": "BLOCKED",
+  "report_status": "READY_FOR_VALIDATION",
   "schema_version": "lexical-eval-generalization-source-provenance-v1",
   "source": {
     "commit": "6364fa8cf5420ff7156e6b383d25936d759c68a3",
@@ -64,5 +64,5 @@
     "total_sentences": 16013,
     "tree": "8e204a96b3b71ef276525f17728561c224ff081d"
   },
-  "task": "LEXICAL-GENERALIZATION-01-A"
+  "task": "LEXICAL-GENERALIZATION-01-A2"
 }

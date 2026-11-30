@@ -1,0 +1,26 @@
+test_candidate_hash_is_stable_and_rankable (test_generalization_core.HashingTests) ... ok
+test_lemma_cap_math (test_generalization_core.HashingTests) ... ok
+test_normalization (test_generalization_core.HashingTests) ... ok
+test_combining_marks_and_supplementary_code_point (test_generalization_core.ParsingTests) ... ok
+test_fixed_expression (test_generalization_core.ParsingTests) ... ok
+test_mwt_space_after_and_utf16 (test_generalization_core.ParsingTests) ... ok
+test_space_after_no_is_enforced (test_generalization_core.ParsingTests) ... ok
+test_split_surrogate_pair_is_rejected (test_generalization_core.ParsingTests) ... ok
+test_token_starting_with_combining_mark_is_rejected (test_generalization_core.ParsingTests) ... ok
+test_fixed_endpoints_outside_eligible_mwe_group (test_generalization_a2.ForeignAndFixedTests) ... ok
+test_foreign_constituent_of_mwt (test_generalization_a2.ForeignAndFixedTests) ... ok
+test_foreign_member_of_mwe (test_generalization_a2.ForeignAndFixedTests) ... ok
+test_incomplete_quota_does_not_emit_success (test_generalization_a2.MaterializationTests) ... ok
+test_successful_complete_dataset (test_generalization_a2.MaterializationTests) ... ok
+test_non_pronoun_lemma_cap_unchanged (test_generalization_a2.PronounSurfaceTests) ... ok
+test_same_lemma_different_surfaces_allowed (test_generalization_a2.PronounSurfaceTests) ... ok
+test_stressed_pronouns_are_not_in_inventory (test_generalization_a2.PronounSurfaceTests) ... ok
+test_surface_cap_is_case_insensitive (test_generalization_a2.PronounSurfaceTests) ... ok
+test_third_same_surface_rejected (test_generalization_a2.PronounSurfaceTests) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 12.996s
+
+OK
+{"missing_quotas": [{"missing": 78, "required": 100, "selected": 22, "stratum": "PRON_OBJECT_REFLEXIVE"}], "out_dir": "/var/folders/zn/y7d8scrn5cn6wk6tcqknxw240000gn/T/tmp1etnz1i1", "projected_total_records": 132, "selected_mwe_pairs": 20, "selected_single": 92, "status": "BLOCKED"}
+{"input_sha256": "50b2cacdbc4bee72a4eb0a94b6b16e1684686ff36e527772ae63b35cd7a4521e", "metadata_sha256": "e9cc503a618b40f476915e07a4981ecbffa089f20933ed4abf251c17d91b5013", "out_dir": "/var/folders/zn/y7d8scrn5cn6wk6tcqknxw240000gn/T/tmpjpd3s7jx", "records": 120, "status": "READY_FOR_VALIDATION", "unique_sentences": 100}

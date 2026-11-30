@@ -20,8 +20,10 @@ selection, orthographic surface/UTF-16 mapping, and reviewer metadata. No source
 sentence was rewritten, paraphrased or generated.
 
 The source checkout `.ud-source/` is local and ignored. No full corpus download,
-model weights, cache or virtual environment is committed. The current task ended
-**BLOCKED** before a final 120-record dataset was emitted; the committed audit
-contains no complete corpus sentences.
+model weights, cache or virtual environment is committed. The A2 dataset
+(`generalization-input.jsonl`, `reviewer-metadata.jsonl`, manifest and review ZIP)
+is kept **local only** and is not placed in public Git history. The public branch
+contains tooling, documentation, licence evidence, source identifiers,
+non-sentence audit metadata and hashes.
 
 The licence texts are preserved under `licenses/`.

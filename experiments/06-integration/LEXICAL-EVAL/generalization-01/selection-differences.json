@@ -1,0 +1,188 @@
+{
+  "a2_audit_sha256": "48ee33363b214245106b50a8304179b97b7bcfc983c5186a786ed0fe8df5abd4",
+  "a_audit_sha256": "b7262f4d5d62e0590fe7100997d9e2e2548b572be3833dc2cd0afd5f5bdc0e5b",
+  "a_checkpoint": "e347317cd6f4e41ec54d57b4c344060dbe1596c5",
+  "dataset": "lexical-eval-generalization-v1",
+  "mwe": {
+    "added": [],
+    "attribution": {},
+    "common": 20,
+    "removed": [],
+    "selected_a": 20,
+    "selected_a2": 20
+  },
+  "schema_version": "lexical-eval-generalization-selection-differences-v1",
+  "single_word": {
+    "added": [],
+    "attribution": {},
+    "by_stratum": {
+      "ADJ": {
+        "added": [],
+        "attribution": {},
+        "common": 10,
+        "removed": [],
+        "selected_a": 10,
+        "selected_a2": 10
+      },
+      "ADV_FUNCTION": {
+        "added": [
+          {
+            "reason": "deterministic_downstream_sentence_reuse",
+            "sent_id": "es-train-022-s410",
+            "split": "train",
+            "surface": "posteriormente",
+            "token_id": "9"
+          }
+        ],
+        "attribution": {
+          "authorized_expanded_fixed_exclusion": 1,
+          "deterministic_downstream_sentence_reuse": 1
+        },
+        "common": 9,
+        "removed": [
+          {
+            "reason": "authorized_expanded_fixed_exclusion",
+            "sent_id": "es-train-011-s211",
+            "split": "train",
+            "surface": "Alrededor",
+            "token_id": "1"
+          }
+        ],
+        "selected_a": 10,
+        "selected_a2": 10
+      },
+      "NOUN": {
+        "added": [],
+        "attribution": {},
+        "common": 10,
+        "removed": [],
+        "selected_a": 10,
+        "selected_a2": 10
+      },
+      "PRON_OBJECT_REFLEXIVE": {
+        "added": [
+          {
+            "reason": "authorized_pronoun_surface_cap",
+            "sent_id": "es-train-007-s186",
+            "split": "train",
+            "surface": "lo",
+            "token_id": "11"
+          },
+          {
+            "reason": "authorized_pronoun_surface_cap",
+            "sent_id": "es-train-012-s151",
+            "split": "train",
+            "surface": "se",
+            "token_id": "24"
+          },
+          {
+            "reason": "authorized_pronoun_surface_cap",
+            "sent_id": "es-train-014-s262",
+            "split": "train",
+            "surface": "Me",
+            "token_id": "1"
+          },
+          {
+            "reason": "authorized_pronoun_surface_cap",
+            "sent_id": "es-train-022-s291",
+            "split": "train",
+            "surface": "Les",
+            "token_id": "1"
+          },
+          {
+            "reason": "authorized_pronoun_surface_cap",
+            "sent_id": "es-train-028-s439",
+            "split": "train",
+            "surface": "se",
+            "token_id": "16"
+          }
+        ],
+        "attribution": {
+          "authorized_pronoun_surface_cap": 6
+        },
+        "common": 5,
+        "removed": [
+          {
+            "reason": "authorized_pronoun_surface_cap",
+            "sent_id": "es-train-027-s470",
+            "split": "train",
+            "surface": "te",
+            "token_id": "5"
+          }
+        ],
+        "selected_a": 6,
+        "selected_a2": 10
+      },
+      "VERB_ATTACHED_CLITIC": {
+        "added": [],
+        "attribution": {},
+        "common": 10,
+        "removed": [],
+        "selected_a": 10,
+        "selected_a2": 10
+      },
+      "VERB_FIN_IND": {
+        "added": [],
+        "attribution": {},
+        "common": 10,
+        "removed": [],
+        "selected_a": 10,
+        "selected_a2": 10
+      },
+      "VERB_FIN_OTHER": {
+        "added": [
+          {
+            "reason": "deterministic_downstream_sentence_reuse",
+            "sent_id": "es-train-026-s213",
+            "split": "train",
+            "surface": "regule",
+            "token_id": "7"
+          }
+        ],
+        "attribution": {
+          "authorized_foreign_filter": 1,
+          "deterministic_downstream_sentence_reuse": 1
+        },
+        "common": 9,
+        "removed": [
+          {
+            "reason": "authorized_foreign_filter",
+            "sent_id": "es-dev-004-s55",
+            "split": "test",
+            "surface": "Let",
+            "token_id": "9"
+          }
+        ],
+        "selected_a": 10,
+        "selected_a2": 10
+      },
+      "VERB_NONFIN_NO_CLITIC": {
+        "added": [],
+        "attribution": {},
+        "common": 10,
+        "removed": [],
+        "selected_a": 10,
+        "selected_a2": 10
+      }
+    },
+    "removed": []
+  },
+  "summary": {
+    "attribution": {
+      "authorized_expanded_fixed_exclusion": 1,
+      "authorized_foreign_filter": 1,
+      "authorized_pronoun_surface_cap": 6,
+      "deterministic_downstream_sentence_reuse": 2
+    },
+    "mwe_added": 0,
+    "mwe_common": 20,
+    "mwe_removed": 0,
+    "note": "Differences are caused by the authorized pronoun surface cap, the Foreign=Yes exclusion, the expanded all-fixed-edge exclusion, or deterministic downstream sentence reuse.",
+    "single_word_added": 7,
+    "single_word_common": 73,
+    "single_word_removed": 3,
+    "total_added": 7,
+    "total_removed": 3
+  },
+  "task": "LEXICAL-GENERALIZATION-01-A2"
+}
