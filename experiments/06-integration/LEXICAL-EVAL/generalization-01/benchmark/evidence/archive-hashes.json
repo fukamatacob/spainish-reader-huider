@@ -1,0 +1,22 @@
+{
+  "archives": {
+    "mt_only": {
+      "bytes": 41450,
+      "created_first": true,
+      "filename": "GENERALIZATION-01-B-MT-ONLY.zip",
+      "publication": "local-only",
+      "sha256": "c2cea2654ecd7871f95f7638b728f0994df348718ca8f75e1b03fccc8af6c45b"
+    },
+    "predictions": {
+      "bytes": 1109306,
+      "filename": "GENERALIZATION-01-B-PREDICTIONS.zip",
+      "publication": "local-only; retained until annotation freeze",
+      "sha256": "686ea1d727c865993dcb9a785c59b209d460e9c895e0b82ce080f0ebb3e8e2e8"
+    }
+  },
+  "benchmark": "GENERALIZATION-01-B",
+  "note": "Archives contain sentence-bearing data and are excluded from public Git.",
+  "public_results_checkpoint": "01694714f159d57b3dfe694a10dd7b970afc4bbb",
+  "public_tooling_checkpoint": "5e8f9f8316bc94b7de0142a0e5f44a496445fbe4",
+  "schema_version": "generalization-benchmark-archive-hashes-v1"
+}
