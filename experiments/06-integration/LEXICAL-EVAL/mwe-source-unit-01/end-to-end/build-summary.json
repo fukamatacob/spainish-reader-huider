@@ -1,0 +1,69 @@
+{
+  "baseline_parity": {
+    "attempted": 400,
+    "matched": 400
+  },
+  "html_probe_policy_assignments": 44,
+  "html_probe_requests": 23,
+  "html_reused_records": 256,
+  "input_projection_sha256": "8652dc300ff19472afa9ea39f645472b5ce67dd7e0122c734c6f0f9cd1b2170d",
+  "native_and_simalign_records": 900,
+  "notes": [
+    "No new Bergamot probe was run.",
+    "HTML changed spans are pending; no HTML predictions are claimed for them.",
+    "Native and SimAlign changed spans were re-extracted from frozen raw evidence only."
+  ],
+  "origins": {
+    "REEXTRACTED_FROM_FROZEN_ALIGNMENT": 132,
+    "REUSED_UNCHANGED_RESULT": 1024
+  },
+  "outputs": {
+    "html-probe-requests.json": "46253e013f429596ca55e404dd5e9ddd2d60403a73c352d2d45daa9fe500513b",
+    "html-reused-records.jsonl": "a5d601154db49dac4b8af0ee84fb4b9ee12de5f1a4af45b496ba24c84be248ad",
+    "predictions-argmax-baseline.jsonl": "b282b517393c55ed17a33d6202e5a9c2f315e0d1d06e72bd62e99baf9395b451",
+    "predictions-argmax-u_longest.jsonl": "9546c09960408aef2a49d11867ad522398a7273134b9ce14249bb276e7ab11c3",
+    "predictions-argmax-u_unique.jsonl": "b6c7e71b8c5bc91eeed08a7ce4cd80772c42fb1d5f6a6bf319a639ffd15ebc6b",
+    "predictions-itermax-baseline.jsonl": "542578d5d3d8bf4e0022d164a8c7b88053cbeb8bfe8b840036e81b32f2c90b0e",
+    "predictions-itermax-u_longest.jsonl": "3ebc2936808cc005ccf82da050744f896e6e5567a0a82662631f28cf037bad6b",
+    "predictions-itermax-u_unique.jsonl": "d77d7e309cf3b24201a2e8a51b91b1a43c327267b600fc00b54fac4507037adb",
+    "predictions-native-baseline.jsonl": "420d34d7acfebcd986da19e407b02ee192a9ba41f4bb4f66cd3c675307282626",
+    "predictions-native-u_longest.jsonl": "1d9ed661c4b70c85d47dac19117aa8a959100df11635c762df2534e138277a36",
+    "predictions-native-u_unique.jsonl": "60d5b5015132d93867ac78ca75d908aba2cd531dc1942d899076cf1a0cd66214"
+  },
+  "policy_manifest_sha256": "b1618374db9b2633732b92205ddd5a620064c0630885b7e5f74ad2be796db113",
+  "reextraction_ms": {
+    "count": 132,
+    "max": 0.3819169942289591,
+    "mean": 0.04291861224566784,
+    "min": 0.014833989553153515
+  },
+  "schema_version": "mwe-e2e-build-summary-v1",
+  "status": "READY_FOR_HTML_PROBES",
+  "status_counts": {
+    "argmax-baseline-ABSTAIN": 20,
+    "argmax-baseline-OK": 80,
+    "argmax-u_longest-ABSTAIN": 10,
+    "argmax-u_longest-OK": 90,
+    "argmax-u_unique-ABSTAIN": 11,
+    "argmax-u_unique-OK": 89,
+    "html-baseline-ABSTAIN": 17,
+    "html-baseline-OK": 83,
+    "html-u_longest-ABSTAIN": 8,
+    "html-u_longest-OK": 69,
+    "html-u_unique-ABSTAIN": 8,
+    "html-u_unique-OK": 71,
+    "itermax-baseline-ABSTAIN": 11,
+    "itermax-baseline-OK": 89,
+    "itermax-u_longest-ABSTAIN": 6,
+    "itermax-u_longest-OK": 94,
+    "itermax-u_unique-ABSTAIN": 7,
+    "itermax-u_unique-OK": 93,
+    "native-baseline-ABSTAIN": 16,
+    "native-baseline-OK": 84,
+    "native-u_longest-ABSTAIN": 7,
+    "native-u_longest-OK": 93,
+    "native-u_unique-ABSTAIN": 7,
+    "native-u_unique-OK": 93
+  },
+  "task": "MWE-SOURCE-UNIT-02"
+}

@@ -1,0 +1,6 @@
+.venv/
+local-artifacts/
+handoff/
+logs/
+__pycache__/
+*.pyc

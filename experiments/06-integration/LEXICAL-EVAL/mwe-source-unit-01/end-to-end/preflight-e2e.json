@@ -1,0 +1,76 @@
+{
+  "b_archive_sha256": "686ea1d727c865993dcb9a785c59b209d460e9c895e0b82ce080f0ebb3e8e2e8",
+  "baseline_parity": {
+    "attempted": 400,
+    "matched": 400
+  },
+  "blockers": [],
+  "checks": {
+    "GENERALIZATION-01-B-PREDICTIONS.zip": {
+      "bytes": 1109306,
+      "sha256": "686ea1d727c865993dcb9a785c59b209d460e9c895e0b82ce080f0ebb3e8e2e8"
+    },
+    "MWE-SOURCE-UNIT-01.zip": {
+      "bytes": 19772134,
+      "sha256": "c20f5be6c51c6144660d7f879f407c741ec3f4c0e6637c556c04f396fa1e2366"
+    },
+    "bergamot_adapter": {
+      "expected": "15042fb756cb5d49c17be0862c3b15c03786d9f2b2c25d28d3d3441e9a330ec1",
+      "path": "/Users/gregorymatasov/Open Code Projects/ReaderHuider/worktrees/bergamot-desktop-01/experiments/06-integration/LEXICAL-EVAL/bergamot-desktop-01/run_bergamot.py",
+      "sha256": "15042fb756cb5d49c17be0862c3b15c03786d9f2b2c25d28d3d3441e9a330ec1"
+    },
+    "bergamot_config": {
+      "expected": "c4e1236fa6e936350c3f4a47c20ac76cb82a2a185a323c0c1ce063f79eee7b1f",
+      "path": "/Users/gregorymatasov/Open Code Projects/ReaderHuider/worktrees/bergamot-desktop-01/experiments/06-integration/LEXICAL-EVAL/bergamot-desktop-01/config.yml",
+      "sha256": "c4e1236fa6e936350c3f4a47c20ac76cb82a2a185a323c0c1ce063f79eee7b1f"
+    },
+    "bergamot_model": {
+      "expected": "4aed7734152ae0045d1a69ae49c86cfda18f53c61f90e95e1d1de1c7c7c3b033",
+      "path": "/Users/gregorymatasov/Open Code Projects/ReaderHuider/worktrees/bergamot-desktop-01/.bergamot-model/model.esen.intgemm.alphas.bin",
+      "sha256": "4aed7734152ae0045d1a69ae49c86cfda18f53c61f90e95e1d1de1c7c7c3b033"
+    },
+    "bergamot_probe": {
+      "expected": "97508f7a97f1ae04571f76cce4a4db6bbc7b7551d802a60e0dd22ea44f31564f",
+      "path": "/Users/gregorymatasov/Open Code Projects/ReaderHuider/worktrees/bergamot-desktop-01/experiments/06-integration/LEXICAL-EVAL/bergamot-desktop-01/bergamot_probe.cpp",
+      "sha256": "97508f7a97f1ae04571f76cce4a4db6bbc7b7551d802a60e0dd22ea44f31564f"
+    },
+    "simalign_adapter": {
+      "expected": "a10e84234ead87e09cee6a2d879d1149e9bc3f3f7a407690b01324cd721e5603",
+      "path": "/Users/gregorymatasov/Open Code Projects/ReaderHuider/worktrees/simalign-desktop-01/experiments/06-integration/LEXICAL-EVAL/simalign-desktop-01/simalign_adapter.py",
+      "sha256": "a10e84234ead87e09cee6a2d879d1149e9bc3f3f7a407690b01324cd721e5603"
+    },
+    "simalign_core": {
+      "expected": "cae79b3120b5dc0e2490993cb8d633549187f3d057bf90f411046900a548d080",
+      "path": "/Users/gregorymatasov/Open Code Projects/ReaderHuider/worktrees/simalign-desktop-01/experiments/06-integration/LEXICAL-EVAL/simalign-desktop-01/simalign_core.py",
+      "sha256": "cae79b3120b5dc0e2490993cb8d633549187f3d057bf90f411046900a548d080"
+    },
+    "simalign_protocol": {
+      "expected": "dc13a6af27edc212dc70a31235f10732634fae6fbef5ce39782b21427def774c",
+      "path": "/Users/gregorymatasov/Open Code Projects/ReaderHuider/worktrees/simalign-desktop-01/experiments/06-integration/LEXICAL-EVAL/simalign-desktop-01/protocol.json",
+      "sha256": "dc13a6af27edc212dc70a31235f10732634fae6fbef5ce39782b21427def774c"
+    }
+  },
+  "html": {
+    "policy_assignments": 44,
+    "probe_requests": 23,
+    "reused_records": 256
+  },
+  "inference_run": false,
+  "input_projection_sha256": "8652dc300ff19472afa9ea39f645472b5ce67dd7e0122c734c6f0f9cd1b2170d",
+  "mwe_archive_sha256": "c20f5be6c51c6144660d7f879f407c741ec3f4c0e6637c556c04f396fa1e2366",
+  "reuse": {
+    "native_and_simalign_records": 900,
+    "reextracted_from_frozen_alignment": 132
+  },
+  "schema_version": "mwe-e2e-preflight-v1",
+  "source_policy": {
+    "expanded_u_longest": 23,
+    "expanded_u_unique": 21,
+    "manifest_sha256": "b1618374db9b2633732b92205ddd5a620064c0630885b7e5f74ad2be796db113",
+    "unique_changed_case_span_combinations": 23
+  },
+  "status": "READY_FOR_HTML_PROBES",
+  "task": "MWE-SOURCE-UNIT-02",
+  "u_longest_sha256": "1aadd14c569abdf674319e586c4534da470f281388bdd7b669766645e6b37b82",
+  "u_unique_sha256": "29151e335cb7643d47878e16440d9e410906f7625f3bf64df9ccbf667db63c97"
+}

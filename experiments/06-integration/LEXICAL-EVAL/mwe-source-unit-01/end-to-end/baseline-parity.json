@@ -1,0 +1,44 @@
+{
+  "attempted": 400,
+  "b_archive_sha256": "686ea1d727c865993dcb9a785c59b209d460e9c895e0b82ce080f0ebb3e8e2e8",
+  "compared_fields": [
+    "status",
+    "primary_translation",
+    "target_en_span",
+    "abstention_reason"
+  ],
+  "excluded_fields": [
+    "timing",
+    "memory",
+    "orchestration metadata"
+  ],
+  "input_projection_sha256": "8652dc300ff19472afa9ea39f645472b5ce67dd7e0122c734c6f0f9cd1b2170d",
+  "matched": 400,
+  "methods": {
+    "argmax": {
+      "attempted": 100,
+      "matched": 100,
+      "mismatched": 0
+    },
+    "html": {
+      "attempted": 100,
+      "matched": 100,
+      "mismatched": 0
+    },
+    "itermax": {
+      "attempted": 100,
+      "matched": 100,
+      "mismatched": 0
+    },
+    "native": {
+      "attempted": 100,
+      "matched": 100,
+      "mismatched": 0
+    }
+  },
+  "mismatched": 0,
+  "mismatches": [],
+  "schema_version": "mwe-e2e-baseline-parity-v1",
+  "status": "PASS",
+  "task": "MWE-SOURCE-UNIT-02"
+}

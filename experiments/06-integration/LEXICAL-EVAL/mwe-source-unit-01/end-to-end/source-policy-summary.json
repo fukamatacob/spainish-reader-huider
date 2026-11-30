@@ -1,0 +1,21 @@
+{
+  "expanded_u_longest": 23,
+  "expanded_u_unique": 21,
+  "input_projection_sha256": "8652dc300ff19472afa9ea39f645472b5ce67dd7e0122c734c6f0f9cd1b2170d",
+  "manifest_bytes": 89435,
+  "manifest_sha256": "b1618374db9b2633732b92205ddd5a620064c0630885b7e5f74ad2be796db113",
+  "mapping_contains_spans": "local-only",
+  "policies": [
+    "baseline",
+    "u_unique",
+    "u_longest"
+  ],
+  "records": 300,
+  "records_per_policy": 100,
+  "schema_version": "mwe-e2e-source-policy-summary-v1",
+  "status": "FROZEN",
+  "task": "MWE-SOURCE-UNIT-02",
+  "u_longest_predictions_sha256": "1aadd14c569abdf674319e586c4534da470f281388bdd7b669766645e6b37b82",
+  "u_unique_predictions_sha256": "29151e335cb7643d47878e16440d9e410906f7625f3bf64df9ccbf667db63c97",
+  "unique_changed_case_span_combinations": 23
+}
