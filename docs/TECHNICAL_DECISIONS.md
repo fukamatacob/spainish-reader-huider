@@ -110,6 +110,56 @@
 
 Подробный отчёт: [LANG-ARCH-AUDIT-01](audits/LANG-ARCH-AUDIT-01.md).
 
+## LEXICAL-EVAL-FREEZE-01 — 30.11.2026
+
+**Основание:** подготовить общий development-вход для `DICT-XS-DESKTOP-01` и
+`BERGAMOT-DESKTOP-01` до запуска моделей, с проверяемыми offsets, отдельным
+gold draft и единым форматом результатов.
+
+**Baseline:** `73a17053500bc125bbfac6ef96aa7750a40a0b32` / tree
+`9aea6fd2022195996212065515e573ca94dd9dd3`, ветка
+`research/lexical-eval-freeze-01`.
+
+**Решение:**
+
+- Зафиксирован `lexical-eval-dev-v1`: 120 target occurrences (110 single-word,
+  10 MWE), 97 уникальных предложений из public-domain испанского текста
+  (Pedro Antonio de Alarcón, *El sombrero de tres picos*, 1874, Spanish
+  Wikisource; произведение public domain, transcription CC BY-SA 4.0).
+- Gold вынесен в отдельный `dev-gold-draft.jsonl`; все записи и alignment
+  имеют `review_status: UNREVIEWED`. Это development draft, не verified gold и
+  не blind holdout.
+- Принят единый engine-neutral prediction schema для dict-xs и Bergamot:
+  case/engine/input hashes, raw output, primary/alternatives, status
+  (`OK`/`ABSTAIN`/`NO_DIRECT_TRANSLATION`/`ERROR`/`INVALID`), latency/RAM,
+  отдельный alignment status.
+- Метрики разделяют translation и alignment: top-1 acceptable lexical accuracy,
+  top-k coverage, MWE accuracy, invalid/error/abstention/no-direct buckets,
+  latency/RAM. Headline denominators фиксированы (120/110/10); accuracy против
+  `UNREVIEWED` gold — provisional.
+- Добавлен минимальный validator: UTF-16 offsets, exact target slices,
+  surrogates/combining marks/emoji selftests, уникальные `case_id`/spans,
+  input/gold separation и manifest hashes. Это не универсальный evaluation
+  framework.
+- Freeze hashes: input
+  `d6af69dd9ecb7d201142583f3c2169c6e64056007969bfb31424511d7000f320`,
+  gold `cd30259983e77fd3082ff7d7dc4e76f56424a0cded867f86e2a8c6b42f8a0ded`,
+  manifest `37cdb348b1a140041b3e79e97bdc2be2eacc6874f8243c4a6aab213d5b694b20`.
+  Любое изменение cases/offsets/source selection/gold требует нового version ID
+  и отдельного решения.
+- Data checkpoint: `2acc8712b8753a7af9ee2f498be3038b67f4da1a` / tree
+  `fb8c3a92937830dd8b549a81f8129a236df99bdb`.
+
+**Ограничения:** dict-xs, Bergamot и иные модели не запускались; Language Core,
+Reader, User DB и WSD не изменялись. Набор не сбалансирован по senses/POS и не
+является независимым blind holdout. Старые disclosed holdout/regression наборы
+не использовались как источник. LANG-ARCH-AUDIT-01 R1 publication остаётся
+**BLOCKED** по licence/derived data и не блокирует этот freeze.
+
+**Следующее:** независимый lexical-eval review по
+`experiments/06-integration/LEXICAL-EVAL/REVIEW.md`; только после него —
+`DICT-XS-DESKTOP-01` и `BERGAMOT-DESKTOP-01`.
+
 ## Исходная запись 27.11.2026
 
 | ID | Вопрос | Исходное направление | Статус проверки | Решение |

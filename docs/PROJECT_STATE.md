@@ -1,6 +1,6 @@
 # Текущее состояние Spanish Reader
 
-Обновлено: 30 ноября 2026 г. (LANG-ARCH-AUDIT-01).
+Обновлено: 30 ноября 2026 г. (LEXICAL-EVAL-FREEZE-01).
 
 Предыдущие записи сохранены в Git-истории. Это индекс фактического состояния, а
 не переписывание исторических результатов и не product acceptance.
@@ -15,7 +15,8 @@
   (старая, несвязанная история; не изменялась).
 - Публичная рабочая ветка миграции: `work/public-repo-sync-01` — независимо
   **ACCEPTED**.
-- Текущая audit-ветка: `audit/language-core-01` от
+- Текущая audit-ветка: `audit/language-core-01`; head `73a1705` (docs
+  recovery), содержательный baseline
   `6f8a65c6fedc7f62b65ab9bacdf73ff89c1d1928`. Точный head фиксируется в отчёте
   задачи и в remote после push.
 - Приватный `fukamatacob/spainish-reader-huider-dev` сохранён как исторический;
@@ -37,11 +38,39 @@
 | Public working branch | `work/public-repo-sync-01` (ACCEPTED) |
 | Audit baseline | `6f8a65c6fedc7f62b65ab9bacdf73ff89c1d1928` / tree `e7d4ebd…` |
 | Audit branch / worktree | `audit/language-core-01` / `worktrees/audit-language-core-01` |
+| Lexical-eval baseline | `73a17053500bc125bbfac6ef96aa7750a40a0b32` / tree `9aea6fd2022195996212065515e573ca94dd9dd3` |
+| Lexical-eval branch / worktree | `research/lexical-eval-freeze-01` / `worktrees/lexical-eval-freeze-01` |
 
 `4772bb5` — build metadata commit для тестовой APK `0.3.1-ux1-int1`
 (`versionCode 5`). Source/build metadata приняты; независимая приёмка APK
 **BLOCKED**, потому что бинарник не был передан reviewer. Физический D-test
 владельца не выполнялся.
+
+## Lexical evaluation development freeze
+
+| Поле | Значение |
+|---|---|
+| Task | LEXICAL-EVAL-FREEZE-01 |
+| Dataset | `lexical-eval-dev-v1` |
+| Data checkpoint | `2acc8712b8753a7af9ee2f498be3038b67f4da1a` / tree `fb8c3a92937830dd8b549a81f8129a236df99bdb` |
+| Cases | 120 target occurrences: 110 single-word, 10 MWE; 97 unique sentences |
+| Input SHA-256 | `d6af69dd9ecb7d201142583f3c2169c6e64056007969bfb31424511d7000f320` |
+| Gold draft | `cd30259983e77fd3082ff7d7dc4e76f56424a0cded867f86e2a8c6b42f8a0ded`; status **UNREVIEWED** |
+| Freeze manifest | `37cdb348b1a140041b3e79e97bdc2be2eacc6874f8243c4a6aab213d5b694b20` |
+| Source | Pedro Antonio de Alarcón, *El sombrero de tres picos* (1874), Spanish Wikisource; public-domain work, transcription CC BY-SA 4.0 |
+| Status | **READY FOR INDEPENDENT LEXICAL EVAL REVIEW** |
+
+`dev-input.jsonl` и `dev-gold-draft.jsonl` разделены. Gold — development draft,
+не verified gold и не blind holdout. Input содержит только реальные
+предложения из public-domain источника; INT1 corpus/holdout и старый regression
+набор не использовались. Валидатор проверяет UTF-16 offsets, точные срезы,
+surrogates/combining marks/emoji selftests, уникальные `case_id`/spans и
+manifest hashes. Ни dict-xs, ни Bergamot, ни иная модель не запускались;
+Language Core, Reader, User DB и WSD не изменялись.
+
+Отчёт: `experiments/06-integration/LEXICAL-EVAL/REPORT.md`; review checklist:
+`.../REVIEW.md`; метрики: `.../METRICS.md`; формат результатов:
+`.../PREDICTIONS.md`.
 
 ## Статусы
 
@@ -55,7 +84,8 @@
 | 0.3.2 | **NOT STARTED** | Scope-документ существует; реализация не начиналась |
 | PoC 07 (WSD) | **DOCUMENTED ONLY / NOT STARTED** | Roadmap; PoC 02/03 audit должен предшествовать запуску |
 | Public repo migration | **ACCEPTED** | PUBLIC-REPO-SYNC-01; main не изменён |
-| Language Core audit | **READY FOR INDEPENDENT ARCHITECTURE REVIEW** | LANG-ARCH-AUDIT-01; baseline `6f8a65c`; код не изменялся |
+| Language Core audit | **READY FOR INDEPENDENT ARCHITECTURE REVIEW** | LANG-ARCH-AUDIT-01; baseline `6f8a65c`; код не изменялся; R1 publication **BLOCKED** по licence/derived data |
+| Lexical eval development input | **READY FOR INDEPENDENT LEXICAL EVAL REVIEW** | LEXICAL-EVAL-FREEZE-01; data checkpoint `2acc871`; input `d6af69d…`; gold `UNREVIEWED`; моделей не запускали |
 
 ## Последний технический прогон
 
@@ -155,27 +185,38 @@ APK, English Pack, expressions, form index, dictionary DB, пользовате�
   архитектура не выбрана. Former disclosed holdouts — только regression;
   independent holdout/gold недоступен исполнителю.
 - Физический телефон не используется для массовой лингвистической оценки.
+- Lexical eval development input — 120 target occurrences на одном
+  literary source, не сбалансированный корпус; gold draft `UNREVIEWED`, не
+  blind holdout. Любая accuracy до независимого review — provisional.
+- LANG-ARCH-AUDIT-01 R1 publication остаётся **BLOCKED**: исходная история
+  PoC 02/03 содержит производные dictionary snippets и historical gold/holdout;
+  нужно отдельное owner/legal решение. Это не блокирует lexical-eval freeze.
 
 ## Следующие gates
 
 1. **Independent architecture review:** проверить LANG-ARCH-AUDIT-01, текущий
    baseline, word-specific rules, PoC 02/03 evidence и отсутствие скрытых
    language/data изменений.
-2. **Off-the-shelf research:** отдельная задача на сравнительное исследование
+2. **Independent lexical-eval review:** проверить `lexical-eval-dev-v1`,
+   offsets, gold draft, MWE boundaries, provenance и prediction/metrics
+   contracts; до этого accuracy не финальная.
+3. **DICT-XS / BERGAMOT desktop experiments:** запускать только после
+   lexical-eval review, на одном input hash и общей prediction schema.
+4. **Off-the-shelf research:** отдельная задача на сравнительное исследование
    готовых NLP/WSD-технологий на одинаковых входах, denominator и licence-
    проверке; без выбора архитектуры до результатов.
-3. **PoC 07:** только после review аудита и отдельного назначения; не начинать
+5. **PoC 07:** только после review аудита и отдельного назначения; не начинать
    сейчас.
-4. **APK binary review:** передать бинарник согласованным каналом; до этого
+6. **APK binary review:** передать бинарник согласованным каналом; до этого
    APK acceptance **BLOCKED**.
-5. **Physical D-test:** владелец отдельно проверяет согласованные UX-сценарии
+7. **Physical D-test:** владелец отдельно проверяет согласованные UX-сценарии
    на S25 Plus; device acceptance не заявляется и не используется для массовой
    лингвистической оценки.
-6. **Public main / default branch:** владелец выбирает merge/replace/default
+8. **Public main / default branch:** владелец выбирает merge/replace/default
    branch; force-push в main запрещён.
-7. **Distribution:** отдельное решение по лицензиям/provenance English Pack.
-8. **Language quality:** независимый корпус, human review и blind holdout вне
-   доступа OpenCode.
+9. **Distribution:** отдельное решение по лицензиям/provenance English Pack.
+10. **Language quality:** независимый корпус, human review и blind holdout вне
+    доступа OpenCode.
 
 ## Обновление записи
 
