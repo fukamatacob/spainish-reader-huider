@@ -308,26 +308,11 @@ def dependency_versions() -> dict[str, str | None]:
 
 
 def enrich_freeze_manifest(manifest: dict[str, Any], spec_path: Path) -> dict[str, Any]:
-    base = Path(__file__).resolve().parent
-    accepted = [
-        base.parent / "bergamot-desktop-01/run_bergamot.py",
-        base.parent / "mwe-source-unit-01/mwe_core.py",
-        base.parent / "aligner-compact-01/compact_aligner.py",
-        base.parent / "aligner-compact-01/compact_common.py",
-        base.parent / "simalign-desktop-01/simalign_core.py",
-        base.parents[4] / "simalign-desktop-01/experiments/06-integration/LEXICAL-EVAL/simalign-desktop-01/.simalign-src/simalign/__init__.py",
-        base.parents[4] / "simalign-desktop-01/experiments/06-integration/LEXICAL-EVAL/simalign-desktop-01/.simalign-src/simalign/simalign.py",
-        base.parents[4] / "simalign-desktop-01/experiments/06-integration/LEXICAL-EVAL/simalign-desktop-01/.simalign-src/simalign/utils.py",
-    ]
+    # CODE_PATHS is the one normative source shared by preflight and runtime.
+    from adapters import CODE_PATHS
+
     manifest["freeze_spec_sha256"] = sha256_file(spec_path)
-    manifest["code"] = code_hashes([
-        base / "candidate_contracts.py",
-        base / "candidate_cli.py",
-        base / "candidate_runner.py",
-        base / "adapters.py",
-        base / "model_guards.py",
-        *accepted,
-    ])
+    manifest["code"] = code_hashes(CODE_PATHS.values())
     manifest["runtime"] = {
         "python": sys.version.split()[0],
         "platform": platform.platform(),

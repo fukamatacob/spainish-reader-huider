@@ -31,8 +31,8 @@ BASE_DIR = Path(__file__).resolve().parent
 BERGAMOT_DIR = EVAL_DIR / "bergamot-desktop-01"
 MWE_DIR = EVAL_DIR / "mwe-source-unit-01"
 ALIGNER_DIR = EVAL_DIR / "aligner-compact-01"
-SIMALIGN_CODE_DIR = EVAL_DIR / "simalign-desktop-01"
 SIMALIGN_WT = EVAL_DIR.parents[3] / "simalign-desktop-01/experiments/06-integration/LEXICAL-EVAL/simalign-desktop-01"
+SIMALIGN_CORE = SIMALIGN_WT / "simalign_core.py"
 SIMALIGN_SRC = SIMALIGN_WT / ".simalign-src/simalign"
 SIMALIGN_UPSTREAM_ROOT = SIMALIGN_SRC.parent
 
@@ -46,7 +46,7 @@ CODE_PATHS = {
     "mwe_core.py": MWE_DIR / "mwe_core.py",
     "compact_aligner.py": ALIGNER_DIR / "compact_aligner.py",
     "compact_common.py": ALIGNER_DIR / "compact_common.py",
-    "simalign_core.py": SIMALIGN_CODE_DIR / "simalign_core.py",
+    "simalign_core.py": SIMALIGN_CORE,
     "__init__.py": SIMALIGN_SRC / "__init__.py",
     "simalign.py": SIMALIGN_SRC / "simalign.py",
     "utils.py": SIMALIGN_SRC / "utils.py",

@@ -1,6 +1,6 @@
 # LEXICAL-CANDIDATE-FREEZE-01 — Phase 0 report
 
-**Status:** COMPLETE — READY FOR INDEPENDENT R2 REVIEW
+**Status:** P1-FIX-01 COMPLETE — READY FOR FIX REVIEW; Phase 1 smoke remains blocked pending acceptance.
 **Date:** 2026-11-30
 **Branch:** `research/lexical-candidate-freeze-01`
 **Worktree:** `lexical-candidate-freeze-01`
@@ -77,7 +77,7 @@ preserve `code` and `message`; ABSTAIN records preserve a non-empty reason.
 
 The local freeze spec contains explicit paths. The public hash-only manifest is
 `manifests/freeze-identities.json` (SHA-256
-`c4a63a4c2dd5f3af26c92909a19da8bfc7f02b15aa1e3688eb8ac3aec82d96c8`).
+`05e0d3523ce15db7a307c7c9206af92dfe8d626dcb3ea5e02c4667389567a05e`).
 Preflight verified 13 assets and a bundle of **567,113,573 bytes**.
 
 | Role | Bytes | SHA-256 |
@@ -102,8 +102,8 @@ Public code identities in the freeze manifest:
 |---|---|
 | `candidate_contracts.py` | `0efc26217995dd3c9f3d7d17cf2030a4171f00d1ed8997786ea81f5538e7f46e` |
 | `candidate_cli.py` | `0bd4ace971bbf0c1f8435df5f0849077f650fa532cae8d64d579444da90ff46d` |
-| `candidate_runner.py` | `91811a5434284b82a0497fd42e9ae4ea6aeedd74d0df0023fd2f0cc713bcbcda` |
-| `adapters.py` | `10d864a3aedd2fd0a45b04b10eeecb6f5fcb905e81bc7abcede75b0c8336ee5b` |
+| `candidate_runner.py` | `8c07087d8d3fbdaed49db7c9870a524b5ac0960edd98ff33ee96839e321cb765` |
+| `adapters.py` | `a999e7a97345be8ec05b64f746d8f5003f48a3700efeb276f8b288f07e173bb1` |
 | `model_guards.py` | `18e5af03799cdceb78faca21db1138ce49abdef26ef841d17181472b8a61d0d7` |
 | `compact_aligner.py` | `5d4661784e39f62d0b72db16b44b07d1663e7d55e36f8d1c96f1eb430ca5b972` |
 | `compact_common.py` | `0a3e4c3b7ce73f5fd8d2d1b779dc7bb0763d97a7a541b3f11a8d190e8d9df229` |
@@ -123,7 +123,7 @@ Tests (no neural imports, no model calls):
 "$ANALYSIS_PYTHON" -m unittest test_candidate_runner.py -v
 ```
 
-Result: **31/31 PASS** in the accepted analysis environment (`aligner-compact-01/.venv-onnx`). Coverage:
+Result: **32/32 PASS** in the accepted analysis environment (`aligner-compact-01/.venv-onnx`). Coverage:
 
 - arbitrary counts and arbitrary case IDs;
 - UTF-16 offsets, combining marks and surrogate boundaries;
@@ -141,7 +141,7 @@ Preflight command and result:
 python3 candidate_cli.py preflight \
   --input local-artifacts/synthetic-input.jsonl \
   --freeze-spec local-artifacts/freeze-spec.json \
-  --out local-artifacts/preflight-r2-final2
+  --out local-artifacts/p1fix/preflight
 ```
 
 Exit code 0; 4 synthetic cases; input SHA-256
@@ -149,7 +149,7 @@ Exit code 0; 4 synthetic cases; input SHA-256
 freeze bundle 567,113,573 bytes; local freeze spec SHA-256
 `8e2f55ede876fd74b1d2580dd5ce5ff13501ffebe27e6ef3a17d4d20014d2266`;
 local freeze manifest SHA-256
-`de9f29b1fd0ec50dcc307ca80ecfe8695ba813982ba44a1225bb70df1cd64e9f`.
+`df9fb5669e49863942963465db3c4f2b5b19047fa160260184a1886cd6138cde`.
 
 No `run` command was executed. No Bergamot, SimAlign, ONNX, mBERT, U-inventory
 selection or model loading occurred.
@@ -218,11 +218,30 @@ tests reproduce each corrected failure.
 - **R2-06:** public identities no longer contain `freeze_spec_sha256`; the
   local freeze manifest still records the actual local spec hash.
 
-All original tests remain, 31/31 pass in the target analysis environment, and
+All original tests remain, 32/32 pass in the target analysis environment, and
 the new negative tests reproduce the reported R2 defects. No inference or
 model loading was performed.
 
-## 9. Known limitations
+## 9. P1-FIX-01
+
+The accepted sibling worktree
+`worktrees/simalign-desktop-01/experiments/06-integration/LEXICAL-EVAL/simalign-desktop-01/simalign_core.py`
+is now the single normative `simalign_core.py` origin. `adapters.CODE_PATHS`
+and `candidate_runner.enrich_freeze_manifest` use that same path. The strict
+origin guard still accepts only that path and rejects an arbitrary copy with
+the same SHA-256. The accepted file hash remains
+`cae79b3120b5dc0e2490993cb8d633549187f3d057bf90f411046900a548d080`.
+No model was loaded and no inference was run. The regression test exercises
+normative origin, same-hash arbitrary origin and changed-hash rejection.
+
+Local preflight manifest:
+`df9fb5669e49863942963465db3c4f2b5b19047fa160260184a1886cd6138cde`.
+Public identities:
+`05e0d3523ce15db7a307c7c9206af92dfe8d626dcb3ea5e02c4667389567a05e`.
+All 13 frozen assets remain unchanged. Phase 1 limited smoke must wait for
+independent fix acceptance.
+
+## 10. Known limitations
 
 - Phase 0 did not execute the neural path; Candidate A/B adapters are wired but
   end-to-end parity is deferred to the coordinator's Phase 1 GO.
@@ -239,7 +258,7 @@ model loading was performed.
   included. Those are technical-lead/reviewer decisions.
 - The synthetic fixture and preflight outputs are local-only and not committed.
 
-## 10. Publication scan
+## 11. Publication scan
 
 Public: orchestration code, synthetic tests, README/REPORT, hash-only freeze
 identities and placeholder freeze spec. Local-only: real asset paths, U

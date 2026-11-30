@@ -1,6 +1,6 @@
-# LEXICAL-CANDIDATE-FREEZE-01 — Phase 0 / R2
+# LEXICAL-CANDIDATE-FREEZE-01 — Phase 0 / R2 / P1-FIX-01
 
-**Status:** COMPLETE — READY FOR INDEPENDENT R2 REVIEW
+**Status:** P1-FIX-01 COMPLETE — READY FOR FIX REVIEW; Phase 1 smoke remains blocked pending acceptance.
 
 Phase 0 adds the orchestration layer, freeze validation and synthetic tests;
 R1 hardens trusted identities, accepted-code/runtime verification, model-input
@@ -90,7 +90,7 @@ the SimAlign tokenizer files/config, and the two dependency locks. Use
 "$ANALYSIS_PYTHON" -m unittest test_candidate_runner.py -v
 ```
 
-Use the accepted analysis environment (for example `aligner-compact-01/.venv-onnx`) so the direct `mwe_core.select_longest` test executes. 31 synthetic tests cover arbitrary count/IDs, UTF-16 offsets and boundaries,
+Use the accepted analysis environment (for example `aligner-compact-01/.venv-onnx`) so the direct `mwe_core.select_longest` test executes. 32 synthetic tests cover arbitrary count/IDs, UTF-16 offsets and boundaries,
 duplicate/malformed input, missing/mismatched assets, tap containment, result
 completeness, ABSTAIN/ERROR behavior and shared MT identity. No neural module
 is imported by the test path.

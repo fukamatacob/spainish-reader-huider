@@ -273,6 +273,47 @@ class OnnxGuardTests(unittest.TestCase):
         self.assertIsNotNone(loader.last_model_input)
 
 
+class OriginContractTests(unittest.TestCase):
+    def test_normative_simalign_core_origin_contract(self) -> None:
+        import importlib.util
+        import shutil
+        from types import SimpleNamespace
+
+        from adapters import CODE_PATHS, assert_module_origin, verify_accepted_code
+        from candidate_runner import enrich_freeze_manifest, load_trusted_identities
+
+        normative = CODE_PATHS["simalign_core.py"].resolve()
+        local_copy = (BASE.parent / "simalign-desktop-01/simalign_core.py").resolve()
+        expected_hash = "cae79b3120b5dc0e2490993cb8d633549187f3d057bf90f411046900a548d080"
+        self.assertNotEqual(normative, local_copy)
+        self.assertEqual(__import__("hashlib").sha256(normative.read_bytes()).hexdigest(), expected_hash)
+        identities = load_trusted_identities()
+        self.assertEqual(identities["code"]["simalign_core.py"], expected_hash)
+        self.assertTrue(verify_accepted_code(identities["code"]))
+        # Preflight code inventory and runtime CODE_PATHS use the same normative file.
+        manifest = enrich_freeze_manifest({}, BASE / "local-artifacts/freeze-spec.json")
+        self.assertEqual(manifest["code"][str(normative)], expected_hash)
+        # A module loaded from the normative file is accepted.
+        spec = importlib.util.spec_from_file_location("normative_simalign_core", normative)
+        self.assertIsNotNone(spec)
+        self.assertIsNotNone(spec.loader)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        assert_module_origin(module, normative)
+        # An arbitrary copy with identical bytes/hash is rejected by origin.
+        with tempfile.TemporaryDirectory() as directory:
+            copy = Path(directory) / "simalign_core.py"
+            shutil.copy2(normative, copy)
+            self.assertEqual(__import__("hashlib").sha256(copy.read_bytes()).hexdigest(), expected_hash)
+            with self.assertRaises(Exception):
+                assert_module_origin(SimpleNamespace(__name__="arbitrary", __file__=str(copy)), normative)
+        # The normative path with a changed expected hash is rejected.
+        changed = dict(identities["code"])
+        changed["simalign_core.py"] = "0" * 64
+        with self.assertRaises(Exception):
+            verify_accepted_code(changed)
+
+
 class InputTests(unittest.TestCase):
     def test_arbitrary_ids_and_utf16_offsets(self) -> None:
         values = [
