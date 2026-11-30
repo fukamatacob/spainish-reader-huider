@@ -415,9 +415,17 @@ Reviewed post-patch Git blobs (expected exact checkpoint contents):
 | build_evidence_manifests.py | `9c80cbf647efe25e28c8e37d6ba00b1308c145e3` |
 | compact_aligner.py | `b7b615c7f5272997155e470b07893156dde6a97e` |
 | compare_evidence_r1.py | `f22ad619d51fd733a96219e15fa3bf3c51d9c5ce` |
-| compare_phase_a.py | `517104423d18c620ab64d431946d0e0979d9dbb` |
+| compare_phase_a.py | `517104423d18c620ab64d431946d0ee0979d9dbb` |
 | compare_phase_b.py | `68f62c2c6047c48e30a0ffc9ee324a69a53b5e28` |
 | compare_repeat.py | `6b689dd987b5d284fb35d612116f26e61419f2de` |
 | test_compact.py | `c2abfaa139f6a49c6217bac812acda94cd9f3f41` |
 | validate_evidence_r1.py | `8fe479732a02cf2db51de240dc183b97c0c7ab03` |
 | verify_evidence_models.py | `595272c0cff01067905d824e45e74620e9a94aae` |
+
+## ALIGNER-COMPACT-01 final Git closeout / 07.5 preparation — 30.11.2026
+
+**ACCEPTED AS DEVELOPMENT EVIDENCE / CHECKPOINT VERIFIED**. Remote `research/aligner-compact-01` HEAD `97af91bf35e88bf40cfc1958b29fe93e86cddaf8`, tree `d89b9b8f3b21c427233b43342f39e37ce08b0819`, sole parent `70dbf630d9b7a1bfe2843a45280c898815fe3061`. Independent Git compare: one commit, 11 expected files, +966/-33. All reviewed blobs match; coordinator corrected prior 39-character transcription error in `compare_phase_a.py` hash (missing e), actual SHA `517104423d18c620ab64d431946d0ee0979d9dbb` independently computed from reviewed archive SHA-256 `cc732c188c7744561544f6fe74a267f1d210f73f81470ab805d37c208d38ecc6` and matches remote. No source discrepancy. Local clean status reported, not remotely inspectable. Publication scan reported; exact approved blob identities and scoped diff independently verified. Main unchanged. No new inference; prior artifact acceptance limitations stand.
+
+**Decision:** 07.4 diagnostics closed. Retain two candidates for 07.5 preparation: Bergamot Native + U-LONGEST (cheap comparator), Bergamot + U-LONGEST + 8-layer ONNX dynamic INT8 SimAlign ArgMax (leading quality candidate); FP32 only parity reference. No new model search/quantization or word-specific tuning. Development results on same 98 applicable taps: 65/98 (Native), 80/98 (INT8); selective 65/91 vs 80/89. Human-verified quality and mobile feasibility not established. 07.2C neutral dictionary baseline remains separately BLOCKED / DECOUPLED; not silently declared complete.
+
+**07.5 readiness:** reviewed `prepare_inputs.py` constructs only frozen 100-case bundle; `run_config.py` requires exactly 100 cases and consumes precomputed MT/source spans. Not a general end-to-end blind evaluator. Current reviewer environment lacks ONNX Runtime, Transformers and tokenizers; actual model files not independently accessible; no direct independent Mac access. Isolated evaluator and bilingual human gold review not yet demonstrated. Final numerical acceptance criteria, corpus design/size and model-selection protocol not preregistered; no blind inputs released. **Authorize only LEXICAL-CANDIDATE-FREEZE-01 Phase 0** at `97af91bf35e88bf40cfc1958b29fe93e86cddaf8` (branch `research/lexical-candidate-freeze-01`): minimal reusable end-to-end runner with existing algorithms and external paths, exact asset/config/dependency manifest, synthetic contract tests and independent review. No new inference during Phase 0; after independent review, open dev parity required before final freeze. Do not introduce new infrastructure, data/weights publication, scoring changes or blind access for executor. No new production or Android task. Final freeze and blind execution remain BLOCKED; 07.6 awaits evidence. Owner decisions on resources/quality acceptance remain separate.
