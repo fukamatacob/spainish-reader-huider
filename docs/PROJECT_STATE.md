@@ -1,6 +1,6 @@
 # Текущее состояние Spanish Reader
 
-Обновлено: 30 ноября 2026 г. (LANG-ARCH-AUDIT-01).
+Обновлено: 30 ноября 2026 г. (Roadmap v2, документация; код не изменён).
 
 Предыдущие записи сохранены в Git-истории. Это индекс фактического состояния, а
 не переписывание исторических результатов и не product acceptance.
@@ -15,9 +15,7 @@
   (старая, несвязанная история; не изменялась).
 - Публичная рабочая ветка миграции: `work/public-repo-sync-01` — независимо
   **ACCEPTED**.
-- Текущая audit-ветка: `audit/language-core-01` от
-  `6f8a65c6fedc7f62b65ab9bacdf73ff89c1d1928`. Точный head фиксируется в отчёте
-  задачи и в remote после push.
+- Проверенный audit checkpoint: `audit/language-core-01` на `73a17053500bc125bbfac6ef96aa7750a40a0b32` (tree `9aea6fd2022195996212065515e573ca94dd9dd3`). Документальная ветка `work/roadmap-v2-docs` основана на нём; её точный HEAD определяется Git. Локальный worktree не проверен.
 - Приватный `fukamatacob/spainish-reader-huider-dev` сохранён как исторический;
   PRIVATE-GUARD и checkpoint-синхронизация больше не развиваются.
 - 0.3.2 **не начата**. Никакая тестовая APK не объявляется принятой.
@@ -53,9 +51,9 @@
 | Старая APK 0.3.1 | **NOT ACCEPTED** | `d92f01b2...f9871e`, versionCode 4; физический D-test pending/not performed |
 | INT1 | **DEVICE TESTED — PARTIAL** | Old 0.3.1 D-test не завершён; product/APK review отсутствует |
 | 0.3.2 | **NOT STARTED** | Scope-документ существует; реализация не начиналась |
-| PoC 07 (WSD) | **DOCUMENTED ONLY / NOT STARTED** | Roadmap; PoC 02/03 audit должен предшествовать запуску |
+| PoC 07 (lexical translation) | **DOCUMENTED ONLY / NOT STARTED** | [Roadmap v2](ROADMAP-POC07-LEXICAL-TRANSLATION.md); обзор завершён, inference не запускался |
 | Public repo migration | **ACCEPTED** | PUBLIC-REPO-SYNC-01; main не изменён |
-| Language Core audit | **READY FOR INDEPENDENT ARCHITECTURE REVIEW** | LANG-ARCH-AUDIT-01; baseline `6f8a65c`; код не изменялся |
+| Language Core audit | Основной аудит завершён; **R1 OPEN** | LANG-ARCH-AUDIT-01, вариант A; исторические PoC 02/03 и лицензии ещё не приняты |
 
 ## Последний технический прогон
 
@@ -131,9 +129,7 @@ APK, English Pack, expressions, form index, dictionary DB, пользовате�
 
 ## Известные ограничения
 
-- Нет независимого human-reviewed лингвистического корпуса и blinded holdout;
-  English labels — agent drafts. Blind holdout/gold находятся вне доступа
-  OpenCode.
+- Нет независимого human-reviewed лингвистического корпуса и проверенного blinded holdout; English labels — agent drafts. Будущий blind holdout/gold должен находиться вне доступа OpenCode; реальный изолированный evaluator ещё не подтверждён.
 - 257/895 (~29%) Ambiguous и 635 Resolved — outcome counts, не доказательство
   правильности переводов.
 - English C targets не были независимо pre-registered.
@@ -158,14 +154,9 @@ APK, English Pack, expressions, form index, dictionary DB, пользовате�
 
 ## Следующие gates
 
-1. **Independent architecture review:** проверить LANG-ARCH-AUDIT-01, текущий
-   baseline, word-specific rules, PoC 02/03 evidence и отсутствие скрытых
-   language/data изменений.
-2. **Off-the-shelf research:** отдельная задача на сравнительное исследование
-   готовых NLP/WSD-технологий на одинаковых входах, denominator и licence-
-   проверке; без выбора архитектуры до результатов.
-3. **PoC 07:** только после review аудита и отдельного назначения; не начинать
-   сейчас.
+1. **LANG-ARCH-AUDIT-01 R1 (вариант A):** проверить лицензии и опубликовать только разрешённые оригинальные истории PoC 02/03; независимо проверить Git-объекты и evidence. Основной аудит не повторять.
+2. **LEXICAL-EVAL-FREEZE-01:** после решения R1 зафиксировать input/scoring schema и development pilot 07.1; без inference. Roadmap уже опубликован данной документальной итерацией.
+3. **PoC 07:** после приёмки 07.1 — DICT-XS-DESKTOP-01 и BERGAMOT-DESKTOP-01 в изолированных ветках; нейтральный baseline отдельно при доступности PoC 02. Независимые smoke при блокере R1 требуют явного решения. См. [Roadmap v2](ROADMAP-POC07-LEXICAL-TRANSLATION.md).
 4. **APK binary review:** передать бинарник согласованным каналом; до этого
    APK acceptance **BLOCKED**.
 5. **Physical D-test:** владелец отдельно проверяет согласованные UX-сценарии
