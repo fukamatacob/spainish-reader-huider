@@ -6,6 +6,8 @@
 **Research base:** `57eb4305da787c1599d4b41fe3de64305da0b9e5` / tree
 `caad438bdaed8262ffc4ae05046808e72d7e44f9`
 **Roadmap merge:** `c72d754` merging `work/roadmap-v2-docs` `ee24cdb`
+**Data checkpoint:** `c9eefaecbaadd5a03efac62bae27d65281f9f4ec` / tree
+`1f0aa650afe29b8b529d09bc0add3f4e9457ccf2`
 
 ## 1. Scope
 

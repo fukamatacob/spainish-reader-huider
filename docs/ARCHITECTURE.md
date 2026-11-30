@@ -1,6 +1,6 @@
 # Фактическая архитектура
 
-Обновлено: 30 ноября 2026 г. (Roadmap v2; фактический код не изменён).
+Обновлено: 30 ноября 2026 г. (Roadmap v2; LEXICAL-EVAL-FREEZE-01-R1; фактический код не изменён).
 Документ описывает **работающий локальный код** INT1 и его проверенные
 границы. Исторические `INT1/ARCHITECTURE.md` (Russian/SQLite draft) и
 `TECHNICAL_AUDIT.md` (донор) не заменяют этот документ. Текущий
@@ -166,7 +166,7 @@ Physical S25 Plus D-test, live API, API 26 и лицензии остаются 
 - Нет trained WSD-модели, Stanza/AMuSE/embeddings или PoC 07 runtime.
 - PoC 03 contextual NLP не интегрирован; текущий selector — rule-based и
   содержит word-specific ветки, замороженные как historical baseline.
-- Основной аудит выполнен; R1 по исходным историям PoC 02/03 открыт. Обзор готовых технологий завершён, но PoC 07 inference не запускался; ни один engine не выбран.
+- Основной аудит выполнен; R1 по исходным историям PoC 02/03 **BLOCKED** и отделён от критического пути dict-xs/Bergamot. Обзор готовых технологий завершён, но PoC 07 inference не запускался; ни один engine не выбран.
 - Нет полного/лицензионно очищенного English Pack; текущий пакет —
   corpus-targeted internal subset.
 - Нет независимого human-reviewed корпуса, blinded holdout или подтверждения
@@ -191,4 +191,4 @@ Physical S25 Plus D-test, live API, API 26 и лицензии остаются 
 
 ## 9. Исследуемая архитектура (не реализация)
 
-[Roadmap v2](ROADMAP-POC07-LEXICAL-TRANSLATION.md) определяет сравнение dict-xs (target-aware lexical translation), Bergamot (MT + alignment/span extraction и HTML projection) и нейтрального словарного baseline на общих входах. Given-span не доказывает tap-only MWE discovery. Морфология, словарные альтернативы, provenance, MWE discovery и политика неопределённости — отдельные контракты. Старый selector не возвращается как production fallback. Выбор кандидата только после независимой оценки; Android integration отдельно после решения и проверки ARM64 feasibility, parity, latency/RAM, отмены и офлайна. Сохраняются Reader/UI/Document Model и User DB. Ничего из этого раздела не объявлено интегрированным.
+[Roadmap v2](ROADMAP-POC07-LEXICAL-TRANSLATION.md) определяет сравнение dict-xs (target-aware lexical translation), Bergamot (MT + alignment/span extraction и HTML projection) и нейтрального словарного baseline на общих входах. Given-span не доказывает tap-only MWE discovery. LEXICAL-EVAL-FREEZE-01-R1 фиксирует development v2: `tap_only` передаёт только sentence + tapped token, `given_span` — oracle-span; gold MWE span не является входом для tap-only; alignment разделён на source span, discovered MWE span и English target span; dict-xs/dictionary baseline не обязаны выдавать межъязыковой alignment. v1 сохранён как historical. Морфология, словарные альтернативы, provenance, MWE discovery и политика неопределённости — отдельные контракты. Старый selector не возвращается как production fallback. Выбор кандидата только после независимой оценки; Android integration отдельно после решения и проверки ARM64 feasibility, parity, latency/RAM, отмены и офлайна. Сохраняются Reader/UI/Document Model и User DB. Ничего из этого раздела не объявлено интегрированным.

@@ -7,7 +7,8 @@
 **Research base:** `57eb4305da787c1599d4b41fe3de64305da0b9e5` / tree
 `caad438bdaed8262ffc4ae05046808e72d7e44f9`
 **Roadmap v2:** merged from `work/roadmap-v2-docs` `ee24cdb` in merge commit
-`c72d754`; the accepted document is
+`c72d754`; **data checkpoint:** `c9eefae` / tree `1f0aa65`; the accepted
+document is
 [`docs/ROADMAP-POC07-LEXICAL-TRANSLATION.md`](../../../../docs/ROADMAP-POC07-LEXICAL-TRANSLATION.md).
 
 This is development data for `DICT-XS-DESKTOP-01`,

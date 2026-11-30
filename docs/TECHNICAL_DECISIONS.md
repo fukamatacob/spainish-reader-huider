@@ -112,6 +112,9 @@
 
 ## LEXICAL-EVAL-FREEZE-01 — 30.11.2026
 
+**Статус:** HISTORICAL v1; CHANGES REQUESTED. Superseded by
+`LEXICAL-EVAL-FREEZE-01-R1`; v1 сохраняется без изменений.
+
 **Основание:** подготовить общий development-вход для `DICT-XS-DESKTOP-01` и
 `BERGAMOT-DESKTOP-01` до запуска моделей, с проверяемыми offsets, отдельным
 gold draft и единым форматом результатов.
@@ -159,8 +162,59 @@ Reader, User DB и WSD не изменялись. Набор не сбаланс
 **BLOCKED** по licence/derived data и не блокирует этот freeze.
 
 **Следующее:** независимый lexical-eval review по
-`experiments/06-integration/LEXICAL-EVAL/REVIEW.md`; только после него —
+`experiments/06-integration/LEXICAL-EVAL/v1/REVIEW.md`; только после него —
 `DICT-XS-DESKTOP-01` и `BERGAMOT-DESKTOP-01`.
+
+## LEXICAL-EVAL-FREEZE-01-R1 — 30.11.2026
+
+**Основание:** LEXICAL-EVAL-FREEZE-01 checkpoint `57eb430` — **CHANGES
+REQUESTED**; ROADMAP-V2-DOCS `ee24cdb` — **ACCEPTED**. `LANG-ARCH-AUDIT-01 R1`
+остаётся **BLOCKED** и отделяется от критического пути dict-xs/Bergamot.
+
+**Baseline:** `57eb4305da787c1599d4b41fe3de64305da0b9e5` / tree
+`caad438bdaed8262ffc4ae05046808e72d7e44f9`; документальная ветка
+`work/roadmap-v2-docs` `ee24cdb` объединена merge-коммитом `c72d754`.
+Data checkpoint: `c9eefaecbaadd5a03efac62bae27d65281f9f4ec` / tree
+`1f0aa650afe29b8b529d09bc0add3f4e9457ccf2`.
+
+**Решение:**
+
+- v1 сохранён как historical под `experiments/06-integration/LEXICAL-EVAL/v1/`;
+  текущий набор — `lexical-eval-dev-v2`.
+- v2: 120 occurrences — 109 single-word + 11 MWE; 115 `tap_only` + 5
+  `given_span`; 6 tap-only MWE и 5 given-span MWE. `LEF-0114` переклассифицирован
+  из `mundo` в MWE `Todo el mundo` с tap `mundo` и gold `everyone`/`everybody`.
+- `tap_only` input содержит только sentence + tap; gold MWE span не подаётся.
+  `given_span` — oracle-span режим с известными границами выражения. Режимы не
+  смешиваются в одной метрике.
+- Alignment разделён на supplied source span, discovered Spanish MWE span и
+  English target span. dict-xs и dictionary baseline используют явное
+  `NOT_APPLICABLE`; Bergamot native alignment и HTML projection — отдельные
+  experiment ID/методы. English target span пока `NOT_ANNOTATED`, поэтому
+  English-span alignment — `NOT_EVALUATED`, не 0%.
+- Prediction schema v2 принимает `DICT-XS-DESKTOP-01`,
+  `BERGAMOT-NATIVE-ALIGNMENT`, `BERGAMOT-HTML-PROJECTION`,
+  `DICTIONARY-BASELINE-01`; добавлены `input_mode`, `model_input_sha256` и
+  явные alignment status/N/A поля.
+- Validator v2 проверяет записи по published JSON Schema (Draft 2020-12),
+  фактические 109/11 и 115/5, offsets, tap/given-span separation, gold MWE
+  boundaries и manifest hashes. Manifest distribution выводится из записей и
+  перепроверяется; 13 negative/positive tests покрывают wrong counts, missing
+  fields, invalid offsets, duplicate IDs, schema violation, MWE boundary
+  mismatch, mode leakage и manifest mismatch.
+- Ограничение репрезентативности зафиксировано: одно произведение XIX века,
+  31 тип однословных целей, преимущественно существительные; набор пригоден для
+  smoke/development, но не для окончательной архитектуры. Scope не расширялся.
+
+**Ограничения:** dict-xs, Bergamot, dictionary baseline и иные модели не
+запускались; Language Core, Android, User DB и WSD не изменялись; обучения и
+fine-tuning не было. Gold `UNREVIEWED`, не blind holdout. R1 BLOCKED не
+блокирует development smoke.
+
+**Следующее:** независимый lexical-eval R1 review по
+`experiments/06-integration/LEXICAL-EVAL/v2/REVIEW.md`; затем
+`DICT-XS-DESKTOP-01`, `BERGAMOT-NATIVE-ALIGNMENT`,
+`BERGAMOT-HTML-PROJECTION` и `DICTIONARY-BASELINE-01` по общему frozen input.
 
 ## Исходная запись 27.11.2026
 
@@ -231,5 +285,5 @@ LANG-ARCH-AUDIT-01; актуальные статусы — в разделах 
 
 - Selector заморожен как historical baseline, не production fallback. Приоритет готовым моделям и библиотекам; контекстный перевод — основная цель, морфология, MWE и словарные альтернативы — отдельные требования.
 - Первые кандидаты: dict-xs, Bergamot (alignment и HTML projection), нейтральный dictionary baseline. Ни один не выбран для продукта; inference не выполнен. Дополнительные кандидаты — только по диагностике.
-- R1 вариант A открыт: разрешена публикация неизменённых историй PoC 02/03 только после проверки лицензий и состава истории. Следом LEXICAL-EVAL-FREEZE-01; 120 target occurrences — ориентир development pilot. Smoke/dev/regression/blind разделены, given-span отдельно от tap-only. Пороги качества и изоляция blind evaluator ещё не утверждены/подтверждены. Independent quality acceptance без них BLOCKED.
+- R1 вариант A остаётся **BLOCKED** и отделён от критического пути dict-xs/Bergamot: разрешена публикация неизменённых историй PoC 02/03 только после проверки лицензий и состава истории. LEXICAL-EVAL-FREEZE-01-R1 выполняется отдельно; 120 target occurrences — ориентир development pilot. Smoke/dev/regression/blind разделены, given-span отдельно от tap-only. Пороги качества и изоляция blind evaluator ещё не утверждены/подтверждены. Independent quality acceptance без них BLOCKED.
 - Desktop → независимое сравнение → решение 07.6 → полная лингвистическая архитектура → Android deployment → Alpha. Никаких новых word-specific rules, обязательных новых инфраструктурных проектов или массовых проверок перевода на телефоне.

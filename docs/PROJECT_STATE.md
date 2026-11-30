@@ -18,8 +18,8 @@
 - Проверенный audit checkpoint: `audit/language-core-01` на
   `73a17053500bc125bbfac6ef96aa7750a40a0b32` (tree
   `9aea6fd2022195996212065515e573ca94dd9dd3`). Документальная ветка
-  `work/roadmap-v2-docs` — `ee24cdb`; merge выполняется в
-  `research/lexical-eval-freeze-01-r1`. R1 остаётся отдельным BLOCKED и не
+  `work/roadmap-v2-docs` — `ee24cdb`; merge выполнен в
+  `research/lexical-eval-freeze-01-r1` (`c72d754`). R1 остаётся отдельным BLOCKED и не
   входит в критический путь dict-xs/Bergamot.
 - Приватный `fukamatacob/spainish-reader-huider-dev` сохранён как исторический;
   PRIVATE-GUARD и checkpoint-синхронизация больше не развиваются.
@@ -40,8 +40,10 @@
 | Public working branch | `work/public-repo-sync-01` (ACCEPTED) |
 | Audit baseline | `6f8a65c6fedc7f62b65ab9bacdf73ff89c1d1928` / tree `e7d4ebd…` |
 | Audit branch / worktree | `audit/language-core-01` / `worktrees/audit-language-core-01` |
-| Lexical-eval baseline | `73a17053500bc125bbfac6ef96aa7750a40a0b32` / tree `9aea6fd2022195996212065515e573ca94dd9dd3` |
-| Lexical-eval branch / worktree | `research/lexical-eval-freeze-01` / `worktrees/lexical-eval-freeze-01` |
+| Lexical-eval base | `57eb4305da787c1599d4b41fe3de64305da0b9e5` / tree `caad438bdaed8262ffc4ae05046808e72d7e44f9` |
+| Lexical-eval branch / worktree | `research/lexical-eval-freeze-01-r1` / `worktrees/lexical-eval-freeze-01-r1` |
+| Roadmap v2 docs | `ee24cdb`; merged in `c72d754` |
+| Lexical-eval v2 checkpoint | `c9eefaecbaadd5a03efac62bae27d65281f9f4ec` / tree `1f0aa650afe29b8b529d09bc0add3f4e9457ccf2` |
 
 `4772bb5` — build metadata commit для тестовой APK `0.3.1-ux1-int1`
 (`versionCode 5`). Source/build metadata приняты; независимая приёмка APK
@@ -52,28 +54,32 @@
 
 | Поле | Значение |
 |---|---|
-| Task | LEXICAL-EVAL-FREEZE-01 |
-| Dataset | `lexical-eval-dev-v1` |
-| Data checkpoint | `5eeb70e3090d5b0c4a274f343cad6f2ae031d279` / tree `5a77085844c00e1a35b82f80e0963f0d2171fb79` |
-| Initial freeze | `2acc8712b8753a7af9ee2f498be3038b67f4da1a` / tree `fb8c3a92937830dd8b549a81f8129a236df99bdb` |
-| Cases | 120 target occurrences: 110 single-word, 10 MWE; 97 unique sentences |
-| Input SHA-256 | `d6af69dd9ecb7d201142583f3c2169c6e64056007969bfb31424511d7000f320` |
-| Gold draft | `cd30259983e77fd3082ff7d7dc4e76f56424a0cded867f86e2a8c6b42f8a0ded`; status **UNREVIEWED** |
-| Freeze manifest | `7d16cf82d7e7eb6a492a1ed18295db902422dd87065166894fe20a80b1e31c46` |
+| Task | LEXICAL-EVAL-FREEZE-01-R1 |
+| Dataset | `lexical-eval-dev-v2` |
+| Data checkpoint | `c9eefaecbaadd5a03efac62bae27d65281f9f4ec` / tree `1f0aa650afe29b8b529d09bc0add3f4e9457ccf2` |
+| Supersedes | `lexical-eval-dev-v1` — historical, `experiments/06-integration/LEXICAL-EVAL/v1/` |
+| Cases | 120 occurrences: 109 single-word, 11 MWE; 97 unique sentences |
+| Modes | 115 `tap_only`, 5 `given_span`; 6 tap-only MWE, 5 given-span MWE |
+| Input SHA-256 | `55745bd11ce77c4159ac5ec80e54ef6848baedd35bdb69965c42f31d718b3725` |
+| Gold draft | `74450ec93e76db250ffeff97337c743d953a333190ff41bc98a09b44e3af195d`; status **UNREVIEWED** |
+| Freeze manifest | `e340a92640596e9fe7a20262f7d68977960acca83a01708220334ff37ffcdcb7` |
+| Roadmap v2 merge | `c72d754` from `work/roadmap-v2-docs` `ee24cdb` |
 | Source | Pedro Antonio de Alarcón, *El sombrero de tres picos* (1874), Spanish Wikisource; public-domain work, transcription CC BY-SA 4.0 |
-| Status | **READY FOR INDEPENDENT LEXICAL EVAL REVIEW** |
+| Status | **READY FOR INDEPENDENT LEXICAL EVAL R1 REVIEW** |
 
-`dev-input.jsonl` и `dev-gold-draft.jsonl` разделены. Gold — development draft,
-не verified gold и не blind holdout. Input содержит только реальные
-предложения из public-domain источника; INT1 corpus/holdout и старый regression
-набор не использовались. Валидатор проверяет UTF-16 offsets, точные срезы,
-surrogates/combining marks/emoji selftests, уникальные `case_id`/spans и
-manifest hashes. Ни dict-xs, ни Bergamot, ни иная модель не запускались;
-Language Core, Reader, User DB и WSD не изменялись.
+v2 separates the clicked token from the supplied expression boundary. `tap_only`
+input contains only sentence + tapped token; the gold MWE span is not input.
+`given_span` is an oracle-span mode. `LEF-0114` is reclassified as MWE
+`Todo el mundo` with tap `mundo`. Alignment separates the supplied source span,
+the discovered Spanish MWE span and the English target span; dict-xs/dictionary
+baseline alignment is explicitly `NOT_APPLICABLE`. Gold — development draft,
+not verified gold and not a blind holdout. No dict-xs, Bergamot, dictionary
+baseline or other model was run; Language Core, Reader, User DB and WSD were
+not changed.
 
-Отчёт: `experiments/06-integration/LEXICAL-EVAL/REPORT.md`; review checklist:
-`.../REVIEW.md`; метрики: `.../METRICS.md`; формат результатов:
-`.../PREDICTIONS.md`.
+Отчёт: `experiments/06-integration/LEXICAL-EVAL/v2/REPORT.md`; review checklist:
+`.../v2/REVIEW.md`; метрики: `.../v2/METRICS.md`; формат результатов:
+`.../v2/PREDICTIONS.md`.
 
 ## Статусы
 
@@ -85,10 +91,11 @@ Language Core, Reader, User DB и WSD не изменялись.
 | Старая APK 0.3.1 | **NOT ACCEPTED** | `d92f01b2...f9871e`, versionCode 4; физический D-test pending/not performed |
 | INT1 | **DEVICE TESTED — PARTIAL** | Old 0.3.1 D-test не завершён; product/APK review отсутствует |
 | 0.3.2 | **NOT STARTED** | Scope-документ существует; реализация не начиналась |
-| PoC 07 (lexical translation) | **DOCUMENTED ONLY / NOT STARTED** | [Roadmap v2](ROADMAP-POC07-LEXICAL-TRANSLATION.md); обзор завершён, inference не запускался |
+| PoC 07 (lexical translation) | **07.1 CONTRACTS READY FOR R1 REVIEW / NO INFERENCE** | [Roadmap v2](ROADMAP-POC07-LEXICAL-TRANSLATION.md); development v2 frozen; dict-xs/Bergamot baseline не запускались |
 | Public repo migration | **ACCEPTED** | PUBLIC-REPO-SYNC-01; main не изменён |
 | Language Core audit | Основной аудит завершён; **R1 BLOCKED** | LANG-ARCH-AUDIT-01, вариант A; исторические PoC 02/03 и лицензии ещё не приняты; не блокирует dev smoke dict-xs/Bergamot |
-| Lexical eval v1 | **CHANGES REQUESTED / HISTORICAL** | LEXICAL-EVAL-FREEZE-01 checkpoint `57eb430`; development v1 сохраняется как исторический; исправления — в v2/R1 |
+| Lexical eval v2 | **READY FOR INDEPENDENT LEXICAL EVAL R1 REVIEW** | LEXICAL-EVAL-FREEZE-01-R1; data checkpoint `c9eefae`; 109 single + 11 MWE; 115 tap-only + 5 given-span; gold `UNREVIEWED` |
+| Lexical eval v1 | **HISTORICAL / CHANGES REQUESTED** | LEXICAL-EVAL-FREEZE-01 checkpoint `57eb430`; preserved unchanged under `v1/`; not for new experiments |
 
 ## Последний технический прогон
 
@@ -108,6 +115,10 @@ Android:  core 21, app 39, secure 11              = 71
 `:core:testDebugUnitTest` **86/86** и `:app:testDebugUnitTest` **19/19**
 (105/105). Это selector/contract regression, не языковое качество. Real-pack
 Android tests в audit checkout не перезапускались.
+
+В LEXICAL-EVAL-FREEZE-01-R1 v2 validator: `OK`, distribution
+120/109/11/115/5, `offset_selftest=PASS`; 13 positive/negative tests pass.
+Модели не запускались. Это проверка контрактов и данных, не языковое качество.
 
 ## Что реализовано
 
@@ -186,17 +197,21 @@ APK, English Pack, expressions, form index, dictionary DB, пользовате�
   архитектура не выбрана. Former disclosed holdouts — только regression;
   independent holdout/gold недоступен исполнителю.
 - Физический телефон не используется для массовой лингвистической оценки.
-- Lexical eval development input — 120 target occurrences на одном
-  literary source, не сбалансированный корпус; gold draft `UNREVIEWED`, не
-  blind holdout. Любая accuracy до независимого review — provisional.
+- Lexical eval v2 — 120 occurrences (109 single-word, 11 MWE) из одного
+  литературного произведения XIX века; 97 уникальных предложений, 31 тип
+  однословных целей, преимущественно существительные. Это smoke/development
+  набор, не сбалансированный корпус и не доказательство финальной архитектуры.
+  Gold draft `UNREVIEWED`, не blind holdout; accuracy до независимого review —
+  provisional.
 - LANG-ARCH-AUDIT-01 R1 publication остаётся **BLOCKED**: исходная история
   PoC 02/03 содержит производные dictionary snippets и historical gold/holdout;
-  нужно отдельное owner/legal решение. Это не блокирует lexical-eval freeze.
+  нужно отдельное owner/legal решение. R1 отделён от критического пути
+  dict-xs/Bergamot и не блокирует development smoke.
 
 ## Следующие gates
 
 1. **LANG-ARCH-AUDIT-01 R1 (вариант A):** проверить лицензии и опубликовать только разрешённые оригинальные истории PoC 02/03. Статус **BLOCKED**; не блокирует независимый development smoke dict-xs/Bergamot и не входит в их критический путь.
-2. **LEXICAL-EVAL-FREEZE-01-R1:** объединить Roadmap v2, зафиксировать given-span/tap-only, alignment и prediction schema, development v2; без inference. v1 — исторический набор.
+2. **Independent lexical-eval R1 review:** проверить `lexical-eval-dev-v2`, tap-only/given-span separation, alignment, prediction schema, validator и negative tests; v1 — исторический. До review accuracy не финальная.
 3. **DICT-XS / BERGAMOT desktop experiments:** запускать после приёмки R1-контрактов, на одном input hash и раздельных метриках `tap_only`/`given_span`; нейтральный baseline — отдельно при доступности PoC 02.
 4. **PoC 07:** после приёмки контрактов — изолированные desktop-эксперименты; независимые smoke при блокере R1 требуют явного решения. См. [Roadmap v2](ROADMAP-POC07-LEXICAL-TRANSLATION.md).
 5. **APK binary review:** передать бинарник согласованным каналом; до этого

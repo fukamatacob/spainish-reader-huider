@@ -1,7 +1,7 @@
 # План технических PoC Spanish Reader
 
 Версия 1.1 · 30 ноября 2026 г.
-Статус: согласованный план экспериментов. Исторические результаты и ограничения — в [PROJECT_STATE.md](PROJECT_STATE.md). PoC 07 не начат.
+Статус: согласованный план экспериментов. Исторические результаты и ограничения — в [PROJECT_STATE.md](PROJECT_STATE.md). PoC 07: 07.1 contracts ready for R1 review; inference не запускался.
 Основание: [SPEC.md](../SPEC.md) v0.19 (§9.1, §12, §15–17), [TECHNICAL_AUDIT.md](TECHNICAL_AUDIT.md), [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md). При конфликте текущая SPEC и согласованные решения выше исторического аудита.
 
 ## Цель и границы
@@ -19,7 +19,7 @@
 | 03 | Контекстный NLP | 02: база, корпус и baseline | критический | [03](prompts/03-contextual-nlp.md) |
 | 04 | Reader, геометрия, жесты | 01: окружение; допускается stub Language Core | критический | [04](prompts/04-reader.md) |
 | 05 | Интеграции | 01: окружение; независим от 02/03 | высокий | [05](prompts/05-integrations.md) |
-| 07 | Offline Contextual Lexical Translation Benchmark | R1 → 07.1 → 07.2A/B; 07.2C требует пригодных данных PoC 02 | критический | [Roadmap v2](ROADMAP-POC07-LEXICAL-TRANSLATION.md) |
+| 07 | Offline Contextual Lexical Translation Benchmark | 07.1 (R1 BLOCKED отдельно) → 07.2A/B; 07.2C требует пригодных данных PoC 02 | критический | [Roadmap v2](ROADMAP-POC07-LEXICAL-TRANSLATION.md) |
 
 Порядок: 01 и 02 можно начать независимо, 03 после 02; 04 и 05 после проверки окружения, параллельно при изолированных ветках/worktrees. Сначала один агент на 01; затем по отдельным задачам. Не запускать одновременно агентов в одном рабочем каталоге; не изменять общий Gradle root без координации. 05 состоит из независимых подзадач; можно выполнять последовательно и сдавать по отдельности. Все результаты проверяет владелец проекта перед слиянием. Не менять main агентом; commit/push в рабочую ветку — стандартный цикл, merge в main — после решения владельца. Ветки poc/01-donor-build и т. п.; сохранить существующую работу, не использовать destructive reset. Если работа ведётся в уже созданной ветке, не создавать новую без необходимости.
 
@@ -76,4 +76,4 @@ Gate перед Alpha: 01 — воспроизводимая сборка или
 
 ## 07 — актуальный лингвистический benchmark
 
-Единственный действующий план — [Roadmap v2](ROADMAP-POC07-LEXICAL-TRANSLATION.md). Исторический WSD roadmap superseded. Следующее действие: закрыть и независимо проверить LANG-ARCH-AUDIT-01 R1 (вариант A), затем LEXICAL-EVAL-FREEZE-01 без inference. Исключения для независимых smoke требуют явного решения. После 07.1 допускаются изолированные параллельные desktop эксперименты dict-xs и Bergamot; нейтральный dictionary baseline — при доступности данных. До Alpha нужны независимая оценка, решение 07.6, завершение полной лингвистической архитектуры и Android deployment gate; прежние технические PASS не заменяют эти gates.
+Единственный действующий план — [Roadmap v2](ROADMAP-POC07-LEXICAL-TRANSLATION.md). Исторический WSD roadmap superseded. LANG-ARCH-AUDIT-01 R1 (вариант A) остаётся **BLOCKED** и отделён от критического пути. Следующее действие: независимо проверить LEXICAL-EVAL-FREEZE-01-R1 (development v2, input/scoring schema, validator; без inference). После приёмки контрактов допускаются изолированные desktop эксперименты dict-xs, Bergamot native/HTML и нейтральный dictionary baseline при доступности данных. R1 не блокирует development smoke, но блокирует зависящие от PoC 02 проверки. До Alpha нужны независимая оценка, решение 07.6, завершение полной лингвистической архитектуры и Android deployment gate; прежние технические PASS не заменяют эти gates.
