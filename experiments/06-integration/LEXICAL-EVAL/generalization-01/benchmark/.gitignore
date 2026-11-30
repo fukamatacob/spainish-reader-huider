@@ -1,0 +1,6 @@
+local-artifacts/
+logs/phase0-preflight.json
+logs/phase0-bergamot-check.txt
+logs/phase0-input-validation.txt
+__pycache__/
+*.pyc

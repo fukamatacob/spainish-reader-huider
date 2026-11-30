@@ -1,0 +1,46 @@
+{
+  "benchmark": "GENERALIZATION-01-B",
+  "blockers": [],
+  "commands": [
+    "b1_run1",
+    "b1_run2",
+    "b2_prepare_run1",
+    "b2_prepare_run2",
+    "b2_run1",
+    "b2_run2",
+    "repeat_compare",
+    "validate_run1",
+    "validate_run2"
+  ],
+  "inference_run": false,
+  "input": {
+    "bytes": 47434,
+    "given_span": 20,
+    "mwe_pairs": 20,
+    "records": 120,
+    "sha256": "50b2cacdbc4bee72a4eb0a94b6b16e1684686ff36e527772ae63b35cd7a4521e",
+    "status": "OK",
+    "tap_only": 100,
+    "unique_sentences": 100
+  },
+  "references": {
+    "bergamot": {
+      "commit": "0fb5b289960ed2b9a7792ce4523491af9a8844c9",
+      "engine_revision": "9271618ebbdc5d21ac4dc4df9e72beb7ce644774+local-build-compat-1",
+      "hash_errors": [],
+      "model": "es-en base-memory Release"
+    },
+    "simalign": {
+      "commit": "993103065936721fb641ab5bf52dd601677c9b40",
+      "hash_errors": [],
+      "model_revision": "3f076fdb1ab68d5b2880cb87a0886f315b8146f8",
+      "upstream_commit": "ca1932a3655e54880f6f92b73c59100c171c31da",
+      "versions": {
+        "torch": "2.2.2",
+        "transformers": "4.44.2"
+      }
+    }
+  },
+  "schema_version": "generalization-benchmark-phase0-status-v1",
+  "status": "READY_FOR_INFERENCE"
+}

@@ -1,0 +1,14 @@
+test_accepted_input_hash_and_counts (test_benchmark_phase0.AcceptedInputTests) ... ok
+test_changed_input_hash_rejected (test_benchmark_phase0.AcceptedInputTests) ... ok
+test_alignment_input_join (test_benchmark_phase0.MTAndLocalizationTests) ... ok
+test_localize_preserves_mt_and_adds_local_metadata (test_benchmark_phase0.MTAndLocalizationTests) ... ok
+test_model_visible_projection (test_benchmark_phase0.MTAndLocalizationTests) ... ok
+test_pair_mt_identity (test_benchmark_phase0.MTAndLocalizationTests) ... ok
+test_combining_boundary_rejected (test_benchmark_phase0.SpanTests) ... ok
+test_surrogate_split_rejected (test_benchmark_phase0.SpanTests) ... ok
+test_utf16_span_variants (test_benchmark_phase0.SpanTests) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.006s
+
+OK

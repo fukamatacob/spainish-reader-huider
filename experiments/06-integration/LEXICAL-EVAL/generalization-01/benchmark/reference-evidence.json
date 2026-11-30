@@ -1,0 +1,44 @@
+{
+  "schema_version": "generalization-reference-evidence-v1",
+  "benchmark": "GENERALIZATION-01-B",
+  "bergamot": {
+    "worktree_name": "bergamot-desktop-01",
+    "reference_commit": "0fb5b289960ed2b9a7792ce4523491af9a8844c9",
+    "experiment_subdir": "experiments/06-integration/LEXICAL-EVAL/bergamot-desktop-01",
+    "engine_revision": "9271618ebbdc5d21ac4dc4df9e72beb7ce644774+local-build-compat-1",
+    "engine_version": "v1.9.56 2781d73 2024-05-12 09:38:56 +0100",
+    "model": "es-en base-memory Release",
+    "model_sha256": "4aed7734152ae0045d1a69ae49c86cfda18f53c61f90e95e1d1de1c7c7c3b033",
+    "model_bytes": 31561787,
+    "vocab_sha256": "5ae254fa9b15aa182e70fd2a6186b1333c63a29a48043a9224c6aa4fcac058ad",
+    "shortlist_sha256": "e2610211d3b9577d012638fe7e7e74ed7b4b708ce96b9e792e67c282a6492daa",
+    "config_sha256": "c4e1236fa6e936350c3f4a47c20ac76cb82a2a185a323c0c1ce063f79eee7b1f",
+    "probe_sha256": "f8f9cf716f93cca43ca3552b05065713319114022fa2d306f0eba5fb1f60b2b6",
+    "probe_source_sha256": "97508f7a97f1ae04571f76cce4a4db6bbc7b7551d802a60e0dd22ea44f31564f",
+    "adapter_sha256": "15042fb756cb5d49c17be0862c3b15c03786d9f2b2c25d28d3d3441e9a330ec1"
+  },
+  "simalign": {
+    "worktree_name": "simalign-desktop-01",
+    "reference_commit": "993103065936721fb641ab5bf52dd601677c9b40",
+    "experiment_subdir": "experiments/06-integration/LEXICAL-EVAL/simalign-desktop-01",
+    "upstream_commit": "ca1932a3655e54880f6f92b73c59100c171c31da",
+    "upstream_tree": "5f99f17bc68db5d525e960644f6457c21e00f14b",
+    "model_revision": "3f076fdb1ab68d5b2880cb87a0886f315b8146f8",
+    "model_sha256": "876f584f15ebf14887dec17539c114bb99a032e96b9e72507a51c41e205337fc",
+    "model_bytes": 714290682,
+    "protocol_sha256": "dc13a6af27edc212dc70a31235f10732634fae6fbef5ce39782b21427def774c",
+    "requirements_sha256": "6909eebfeb098155ccf8e23803b4603a4274ff6ddcc167e61ed1a7f4bc76defe",
+    "adapter_sha256": "a10e84234ead87e09cee6a2d879d1149e9bc3f3f7a407690b01324cd721e5603",
+    "core_sha256": "cae79b3120b5dc0e2490993cb8d633549187f3d057bf90f411046900a548d080",
+    "prepare_input_sha256": "3d06b1f56fdc31289287363a215a5b259fffb15424e1c2561eda29ad53e312a6"
+  },
+  "runtime": {
+    "python": "3.11.14",
+    "torch": "2.2.2",
+    "transformers": "4.44.2",
+    "simalign": "git@ca1932a3655e54880f6f92b73c59100c171c31da",
+    "torch_threads": 8,
+    "device": "cpu",
+    "dtype": "float32"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "schema_version": "generalization-reference-binding-v1",
+  "benchmark": "GENERALIZATION-01-B",
+  "no_algorithm_changes": true,
+  "bergamot": {
+    "reference_commit": "0fb5b289960ed2b9a7792ce4523491af9a8844c9",
+    "adapter_sha256": "15042fb756cb5d49c17be0862c3b15c03786d9f2b2c25d28d3d3441e9a330ec1",
+    "probe_sha256": "f8f9cf716f93cca43ca3552b05065713319114022fa2d306f0eba5fb1f60b2b6",
+    "functions_used": [
+      "run_probe",
+      "native_extraction",
+      "html_extraction",
+      "make_prediction",
+      "make_request",
+      "model_visible"
+    ],
+    "wrapper_changes": [
+      "benchmark input path and SHA-256",
+      "lexical-eval-generalization-v1 identifiers",
+      "local prediction schema extension",
+      "MT-only freeze and pair identity check",
+      "local output paths and manifests"
+    ]
+  },
+  "simalign": {
+    "reference_commit": "993103065936721fb641ab5bf52dd601677c9b40",
+    "adapter_sha256": "a10e84234ead87e09cee6a2d879d1149e9bc3f3f7a407690b01324cd721e5603",
+    "core_sha256": "cae79b3120b5dc0e2490993cb8d633549187f3d057bf90f411046900a548d080",
+    "protocol_sha256": "dc13a6af27edc212dc70a31235f10732634fae6fbef5ce39782b21427def774c",
+    "functions_used": [
+      "engine_object",
+      "load_aligner",
+      "process_case",
+      "peak_rss_kb"
+    ],
+    "wrapper_changes": [
+      "B1 MT-only input and hash verification",
+      "benchmark input/metadata hashes",
+      "local prediction schema extension",
+      "MT provenance replaced by B1 MT-only provenance",
+      "local output paths and manifests"
+    ]
+  },
+  "semantic_verification": {
+    "status": "PENDING_GO",
+    "method": "Two complete runs; compare semantic outputs, raw evidence and model-input evidence excluding timing/memory.",
+    "tool": "compare_benchmark_runs.py"
+  }
+}
