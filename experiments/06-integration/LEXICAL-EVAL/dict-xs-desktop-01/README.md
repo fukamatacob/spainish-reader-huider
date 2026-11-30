@@ -6,6 +6,7 @@
 **Model revision:** `6313038489e2352c27323383ad3211a58cf174b0`
 **Dataset:** `lexical-eval-dev-v2`
 **Input SHA-256:** `55745bd11ce77c4159ac5ec80e54ef6848baedd35bdb69965c42f31d718b3725`
+**Checkpoint commit:** `020c6655ebd2c7c548d7d60c7b89b4fb6bf777bc` / tree `318fb0d0528732aaffe56fe68f0bedfca44aad5c`
 
 This directory contains a reproducible CPU reference adapter for the frozen
 development input. The adapter reads only `v2/dev-input.jsonl`; it does not

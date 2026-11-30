@@ -6,6 +6,7 @@
 **Input SHA-256:** `55745bd11ce77c4159ac5ec80e54ef6848baedd35bdb69965c42f31d718b3725`
 **Base:** `daf9b2b7e34b357b6c679514012f121025a2b23b`
 **Branch:** `research/dict-xs-desktop-01`
+**Checkpoint commit:** `020c6655ebd2c7c548d7d60c7b89b4fb6bf777bc` / tree `318fb0d0528732aaffe56fe68f0bedfca44aad5c`
 
 ## 1. Scope
 
