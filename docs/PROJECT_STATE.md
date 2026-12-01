@@ -295,6 +295,30 @@ C 200/66,7%; неправильные 45/30/30; отказы 9/52/52.
 корректном MT. Следующее направление — разделить эти классы на уже полученных
 900 результатах; новые прогоны, датасеты и изменения APK не требуются.
 
+**Диагностика ошибок MT vs извлечения (агрегировано, 2026-12-01).** Пост-фактум
+анализ 120 случаев, где хотя бы один кандидат не дал полностью правильный
+перевод (смешанная AI-разметка; классификация выполнена техническим
+руководителем после получения предсказаний; первичные оценки не менялись):
+подходящий contiguous перевод уже есть в MT — 74 (61,7%), потеря значения
+самим Bergamot — 34 (28,3%), неявный/распределённый перевод — 6 (5,0%),
+неоднозначные — 6 (5,0%). Вывод: улучшение извлечения перспективнее немедленной
+замены переводчика.
+
+Отдельный дефект Native: в 17 из 291 выданных ответов границы извлечённого
+фрагмента проходят внутри английского слова; у SimAlign INT8/FP32 таких случаев
+0/248. Из этих 17: 12 неправильных, 1 частично правильный, 4 правильных.
+Причина на уровне кода не установлена.
+
+Ретроспективный потенциал комбинации A+B: хотя бы один правильный в 236/300
+(78,7%), но политики автоматического выбора ответа нет; это не ожидаемая
+точность гибрида.
+
+Приоритет следующей работы: read-only исследование проекции английских
+токенов/субтокенов Native в лексический span и выбор диапазона; затем отдельно
+избыточные отказы SimAlign и границы устойчивых выражений. Изменения
+реализации не разрешены до установления системной причины. Покейсовая
+разметка и приватные артефакты разработчику не передаются.
+
 ## Текущий исходный checkpoint
 
 | Поле | Значение |
@@ -370,7 +394,7 @@ Reader, User DB and WSD were not changed. R1 remains **BLOCKED** and decoupled.
 | Старая APK 0.3.1 | **NOT ACCEPTED** | `d92f01b2...f9871e`, versionCode 4; физический D-test pending/not performed |
 | INT1 | **DEVICE TESTED — PARTIAL** | Old 0.3.1 D-test не завершён; product/APK review отсутствует |
 | 0.3.2 | **NOT STARTED** | Scope-документ существует; реализация не начиналась |
-| PoC 07 (lexical translation) | **07.1 DATASET ACCEPTED FOR SMOKE; R2 CONTRACT REVIEW PENDING / NO INFERENCE** | [Roadmap v2](ROADMAP-POC07-LEXICAL-TRANSLATION.md); development v2 frozen; dict-xs/Bergamot baseline не запускались |
+| PoC 07 (lexical translation) | **EXECUTION ACCEPTED; PRELIMINARY EVAL COMPLETE; QUALITY ACCEPTANCE BLOCKED** | [Roadmap v2](ROADMAP-POC07-LEXICAL-TRANSLATION.md); development v2 frozen; dict-xs/Bergamot baseline отработаны в LEXICAL-BLIND-EVAL-01; новых прогонов не требуется |
 | Public repo migration | **ACCEPTED** | PUBLIC-REPO-SYNC-01; main не изменён |
 | Language Core audit | Основной аудит завершён; **R1 BLOCKED** | LANG-ARCH-AUDIT-01, вариант A; исторические PoC 02/03 и лицензии ещё не приняты; не блокирует dev smoke dict-xs/Bergamot |
 | Lexical eval v2 | **ACCEPTED FOR SMOKE; R2 CONTRACT READY FOR REVIEW** | LEXICAL-EVAL-FREEZE-01-R2; data checkpoint `c9eefae`; 109 single + 11 MWE; 115 tap-only + 5 given-span; gold `UNREVIEWED` |
