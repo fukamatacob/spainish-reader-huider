@@ -191,6 +191,28 @@ Android gate, device performance, UX и лицензии проверяются 
 Исследовательские рекомендации регистрируются для triage и требуют
 отдельного решения перед исполнением.
 
+**Запрет завершения этапа.** Ни один этап не считается завершённым при
+наличии обязательных незакрытых задач этого этапа. Обязательные задачи —
+зарегистрированные Issues с workflow-статусом, отличным от завершённого, и
+признанными обязательными по принятому реестру. Исследовательские предложения
+и backlog-карточки без подтверждённого решения обязательными не являются и не
+блокируют переход. Полнота обязательств проверяется по Issues, а не по
+производному Project.
+
+Фильтры Issues по этапам:
+[Alpha](https://github.com/fukamatacob/spainish-reader-huider/issues?q=is%3Aissue+label%3Aroadmap%3Aalpha),
+[Beta](https://github.com/fukamatacob/spainish-reader-huider/issues?q=is%3Aissue+label%3Aroadmap%3Abeta),
+[MVP](https://github.com/fukamatacob/spainish-reader-huider/issues?q=is%3Aissue+label%3Aroadmap%3Amvp),
+[05-diagnostic](https://github.com/fukamatacob/spainish-reader-huider/issues?q=is%3Aissue+label%3Aroadmap%3A05-diagnostic),
+[07.0](https://github.com/fukamatacob/spainish-reader-huider/issues?q=is%3Aissue+label%3Aroadmap%3A07.0),
+[07.1](https://github.com/fukamatacob/spainish-reader-huider/issues?q=is%3Aissue+label%3Aroadmap%3A07.1),
+[07.2c](https://github.com/fukamatacob/spainish-reader-huider/issues?q=is%3Aissue+label%3Aroadmap%3A07.2c),
+[07.4](https://github.com/fukamatacob/spainish-reader-huider/issues?q=is%3Aissue+label%3Aroadmap%3A07.4),
+[07.5](https://github.com/fukamatacob/spainish-reader-huider/issues?q=is%3Aissue+label%3Aroadmap%3A07.5),
+[07.6](https://github.com/fukamatacob/spainish-reader-huider/issues?q=is%3Aissue+label%3Aroadmap%3A07.6),
+[governance](https://github.com/fukamatacob/spainish-reader-huider/issues?q=is%3Aissue+label%3Aroadmap%3Agovernance).
+Ссылки ведут на фильтры Issues; второй реестр статусов не создаётся.
+
 ## 9. История утверждения Roadmap v2
 
 В исходной итерации были намечены синхронизация PoC 07 и gate перед Alpha
