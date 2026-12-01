@@ -195,6 +195,86 @@ extraction algorithm or Android app integration was changed. Owner physical
 testing on Galaxy S25 Plus is **not** authorized until independent review of
 this first handoff.
 
+### LEXICAL-BLIND-EVAL-01 CLOSEOUT (2026-12-01)
+
+Эксперимент закрыт техническим руководителем; документальное обновление
+разрешено. Исходные предложения, эталоны и предсказания в документацию и
+репозиторий не включаются.
+
+**Техническое исполнение — ACCEPTED.**
+
+- Замороженная APK SHA-256
+  `ba5797798b5b4824a2b3cd88d91d8a46f0a43ede19332a295f7eeef7c855f3a7`;
+  package `net.awkay.spanishreader.diagnostic`; эмулятор `emulator-5554`,
+  sdk_gphone64_arm64, Android 16 / API 36, arm64-v8a.
+- Вход `HBE-300-input.jsonl`: 52 469 байт, SHA-256
+  `5e9f5766f388572f1ed3fe9e0b0d1456ebf09d86279128148d4ec9c650d2b225`,
+  300 уникальных случаев, координаты UTF-16 проверены.
+- Данные приложения очищены (`pm clear`) до прогона; старые результаты
+  сохранены вне приложения.
+- Archive evidence: `HBE-300-EXECUTION-EVIDENCE.zip`, SHA-256
+  `b572bc2928408ef1adf3229a8cd7dbe1b0ab57e1312e54edbbf65bfad4fafa92`;
+  900 candidate-level записей, 0 технических ошибок.
+
+**Результаты прогона (candidate-level status):**
+
+| Конфигурация | Candidates | Записей | OK | ABSTAIN | ERROR |
+|---|---|---:|---:|---:|---:|
+| A — Bergamot Native + U-LONGEST | `candidates.A` | 300 | 291 | 9 | 0 |
+| B — SimAlign INT8 ArgMax | `candidates.B` | 300 | 248 | 52 | 0 |
+| C — SimAlign FP32 ArgMax | `candidates.B` | 300 | 248 | 52 | 0 |
+
+Полный машинный перевод предложения совпал у всех трёх конфигураций во всех
+300 случаях; различия возникают только на извлечении контекстного перевода.
+INT8 и FP32 совпали по статусу и тексту в 290/300.
+
+**Предварительная сравнительная оценка — COMPLETED (не финальная).**
+
+Согласованное подмножество 150 случаев (блоки 02–04; после исправления одной
+ошибки подсчёта):
+
+| Кандидат | Полностью правильные | Частично | Неправильно | Отказ | Точность выданных |
+|---|---:|---:|---:|---:|---:|
+| A Native | 111 (74,0%) | 14 | 20 | 4 | 76,7% |
+| B INT8 | 104 (69,3%) | 7 | 16 | 22 | 82,0% |
+| C FP32 | 103 (68,7%) | 7 | 16 | 23 | 81,9% |
+
+Смешанная оценка всех 300 случаев (150 согласованных + 150 исходных
+AI-разметок, поэтому предварительная): A 216/72,0%, B 201/67,0%,
+C 200/66,7%; неправильные 45/30/30; отказы 9/52/52.
+
+**Полноценная независимая оценка качества — BLOCKED.** Ограничения:
+150 согласованных AI-эталонов и 150 несогласованных, человеческая проверка не
+проводилась. Итоговый gold не сохранялся полностью по вине технического
+руководителя; восстановление выполнено только из существующих файлов, задним
+числом эталоны не создавались.
+
+**Восстановление эталонов — ACCEPTED.** Доступно 210 случаев:
+`HBE-block01-gold-draft.jsonl` (`ede032ed…cd53`, 60, статус
+`AI_DRAFT_UNREVIEWED`), `HBE-block02-gold-reviewed.jsonl` (`500677db…1432`,
+30), `HBE-block03-gold-reviewed.jsonl` (`8a36c919…f586`, 60),
+`HBE-block04-gold-reviewed.jsonl` (`85e8884b…f25a`, 60). Блок
+`HBE-0211..0300` (90 случаев) отсутствует: в переписке упомянут
+`HBE-block05-gold-draft.jsonl` (33 338 байт, `cf6ae257…`), но файл не был
+приложен. Дальнейшее восстановление прекращено.
+
+**Решение по кандидатам:**
+
+| Кандидат | Решение |
+|---|---|
+| A — Bergamot Native | Основной кандидат |
+| B — SimAlign INT8 | Альтернативный кандидат |
+| C — SimAlign FP32 | Исключён из приоритетного исследования |
+
+Финальная производственная архитектура **не утверждена**. Большее число
+правильных ответов у Native не признано победой: одновременно больше
+неправильных. FP32 не показал преимуществ, оправдывающих ресурсы.
+
+**Ключевой технический вывод:** ошибки делятся на (1) семантические ошибки
+самого Bergamot, которые выравнивание не исправит, и (2) ошибки извлечения при
+корректном MT. Следующее направление — разделить эти классы на уже полученных
+900 результатах; новые прогоны, датасеты и изменения APK не требуются.
+
 ## Текущий исходный checkpoint
 
 | Поле | Значение |
@@ -277,7 +357,7 @@ Reader, User DB and WSD were not changed. R1 remains **BLOCKED** and decoupled.
 | Prediction contract v3 | **READY FOR INDEPENDENT R2 REVIEW** | prediction/scoring split; predicted English spans preserved; 32 tests; input/gold unchanged |
 | Lexical eval v1 | **HISTORICAL / CHANGES REQUESTED** | LEXICAL-EVAL-FREEZE-01 checkpoint `57eb430`; preserved unchanged under `v1/`; not for new experiments |
 | ANDROID-FEASIBILITY-01 | **ACCEPTED** | FV-FIX-01 accepted; fix commit `a8a2854`; 104-case post-fix predictions identical to accepted Android; negative/edge suite complete; owner performance acceptance separate |
-| LEXICAL-BLIND-EVAL-01 | **ACCEPTED — FROZEN RUNNER** | INPUT-FIX-01 accepted; runner `2cd6408`; APK `ba579779…`; all three candidates frozen and eligible for independent linguistic evaluation |
+| LEXICAL-BLIND-EVAL-01 | **CLOSED — EXECUTION ACCEPTED; QUALITY EVAL BLOCKED** | 900 результатов принято; предварительная оценка 150 согласованных + 150 несогласованных AI-эталонов; gold recovery 210/300; финальная архитектура не утверждена |
 
 ## Последний технический прогон
 
