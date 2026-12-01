@@ -26,6 +26,11 @@
   После решения записать дату, полномочия, источник и область применения.
   При замещении связать обе записи, сохранив прежний текст и основание принятия.
   [Регламент, §§ 4–5 и 10](https://github.com/fukamatacob/spainish-reader-huider/blob/06e04133bbe1da60cf700e12aa00248c3e2cc411/docs/DEVELOPMENT_WORKFLOW.md).
+- **Конфликт задачи с действующей ADR.** Если выполнение задачи требует
+  нарушения действующей ADR, исполнитель останавливает спорную часть
+  реализации, регистрирует предложение об изменении и передаёт вопрос
+  техническому руководителю. Новое поручение само по себе не отменяет
+  действующую ADR.
 - Ссылки на Issues связывают решение с работой. Обратные ссылки на якоря можно
   добавить в карточки после review реестра техническим руководителем и
   появления доступной версии документа. Приоритеты, зависимости и критерии
@@ -41,6 +46,7 @@
 | [ADR-008](#adr-008) | Разделение пользовательских, языковых и кешированных данных |
 | [ADR-009](#adr-009) | Границы целевого Language Core и заморозка прежнего selector |
 | [ADR-010](#adr-010) | LLM по запросу, независимые профили и защищённые секреты |
+| [ADR-011](#adr-011) | Android TextToSpeech как целевой механизм произношения (голос и интеграция — NEEDS VERIFICATION) |
 
 Действующие правила, ограничивающие архитектурные решения —
 [ADR-012](#adr-012) (репозиторий и распространение) и [ADR-017](#adr-017)
@@ -60,13 +66,13 @@
 | D08 | [ADR-008](#adr-008) | Архитектура | ACCEPTED в части границ хранения и идентичности |
 | D09 | [ADR-009](#adr-009) | Архитектурное ограничение и исследовательское направление | ACCEPTED |
 | D10 | [ADR-010](#adr-010) | Архитектура | ACCEPTED в части политики LLM и секретов |
-| D11 | [ADR-011](#adr-011) | Архитектурное предложение | PROPOSED / NEEDS VERIFICATION для product runtime |
+| D11 | [ADR-011](#adr-011) | Архитектурное решение | ACCEPTED: Android TextToSpeech как целевой механизм; NEEDS VERIFICATION: голос, офлайн, качество, интеграция |
 | D12 | [ADR-012](#adr-012) | Управление проектом | ACCEPTED |
 | D13 | [ADR-013](#adr-013) | Исследовательский контракт | ACCEPTED для development |
 | D14 | [ADR-014](#adr-014) | Экспериментальный вывод | REJECTED для проверенного кандидата в проекте |
 | D15 | [ADR-015](#adr-015) | Исследовательское решение | ACCEPTED в research scope |
 | D16 | [ADR-016](#adr-016) | Исследовательское решение | ACCEPTED в research scope |
-| D17 | [ADR-017](#adr-017) | Правила оценки и scoped execution | ACCEPTED в указанных областях |
+| D17 | [ADR-017](#adr-017) | Правила оценки и scoped execution | ACCEPTED в указанных областях; правила доступа к данным и изоляции holdout закреплены |
 | D18 | [ADR-018](#adr-018) | Scoped implementation acceptance | ACCEPTED в diagnostic scope |
 | D19 | [ADR-019](#adr-019) | Scoped implementation acceptance | ACCEPTED для source и Android diagnostic functional verification |
 | D20 | [ADR-020](#adr-020) | Будущее архитектурное решение | PROPOSED / NEEDS VERIFICATION, выбор открыт |
@@ -306,15 +312,18 @@
 <a id="adr-011"></a>
 ### ADR-011 — Android TextToSpeech как runtime
 
-- **Статус и область** — PROPOSED / NEEDS VERIFICATION, окончательный
-  продуктовый runtime. Озвучивание в Beta/MVP закреплено в SPEC.
+- **Статус и область** — ACCEPTED как целевой механизм произношения
+  (SPEC §12.4). NEEDS VERIFICATION: конкретный голос, офлайн-доступность,
+  качество произношения и выпускная интеграция. Отсутствие окончательной
+  проверки реализации не отменяет выбранное техническое направление.
 - **Контекст** — испанское произношение должно быть доступно в пределах
   выбранного голосового движка и политики офлайн.
-- **Предложение** — Android TextToSpeech как основной кандидат; выбирать
+- **Решение** — Android TextToSpeech как целевой механизм; выбирать
   испанскую локаль и доступный голос, предусмотреть проверку озвучивания.
-- **Обоснование предложения** — встроенный API допускает локальные голоса.
-  PoC 05E фиксирует ручной офлайн PASS владельца на S25 Plus для
-  испытанного адаптера. Отдельное решение по product runtime не найдено.
+- **Обоснование решения** — SPEC §12.4 напрямую определяет Android
+  TextToSpeech как целевой механизм. Встроенный API допускает локальные
+  голоса. PoC 05E фиксирует ручной офлайн PASS владельца на S25 Plus для
+  испытанного адаптера.
 - **Альтернативы** — адаптировать донорскую обёртку, отложить Cloud TTS и
   отдельный listening mode.
 - **Ограничения** — офлайн зависит от установленного голоса. Scoped manual
@@ -474,6 +483,16 @@
   из-за отсутствия human-reviewed gold и неполного сохранения evidence.
   PASS/Resolved не означают Correct. Физический телефон — отдельные UX
   и device-specific performance проверки.
+- **Правила доступа к данным (решение владельца).**
+  - Для development/regression скрывать примеры и правильные ответы от
+    исполнителя не требуется.
+  - Для закрытого holdout контролируется фактический доступ к эталонам.
+  - Отдельная сессия или Git-ветка сама по себе не обеспечивает изоляцию данных.
+  - Независимый тестировщик не участвует в разработке проверяемой реализации.
+  - Исходные данные, эталоны, результаты и разметка сохраняются непосредственно
+    после получения.
+  - Полнота обязательных артефактов проверяется до перехода к следующему
+    зависимому этапу.
 - **Источники** — [регламент §§ 8–10](https://github.com/fukamatacob/spainish-reader-huider/blob/06e04133bbe1da60cf700e12aa00248c3e2cc411/docs/DEVELOPMENT_WORKFLOW.md#L195-L226),
   [правила оценки](https://github.com/fukamatacob/spainish-reader-huider/blob/06e04133bbe1da60cf700e12aa00248c3e2cc411/docs/ROADMAP-POC07-LEXICAL-TRANSLATION.md#L75-L88),
   [заморозка и независимый holdout](https://github.com/fukamatacob/spainish-reader-huider/blob/06e04133bbe1da60cf700e12aa00248c3e2cc411/docs/ROADMAP-POC07-LEXICAL-TRANSLATION.md#L128-L134),
@@ -514,7 +533,8 @@
 
 - **Статус и область** — ACCEPTED для source review и Android diagnostic
   functional verification на `7c961b8962c9c88cf5dfee2065482148637c5093`
-  (tree `359912226bc419ec4ca1e7603a1cec07b7aeef91`).
+  (tree `359912226bc419ec4ca1e7603a1cec07b7aeef91`). Приёмку выполнил
+  технический руководитель; координатор перенёс решение в Issue #69.
 - **Контекст** — историческая диагностика нашла границы внутри английского
   слова у части Native answers.
 - **Решение** — в диагностическом Native проецировать subword links на
@@ -531,7 +551,7 @@
   воспроизводимость сборки, deployment и выбор production. Functional
   verdict охватывает проверенный диагностический Android runtime.
 - **Источники** — [#69, область source acceptance](https://github.com/fukamatacob/spainish-reader-huider/issues/69),
-  [#69, verdict владельца](https://github.com/fukamatacob/spainish-reader-huider/issues/69#issuecomment-7313168544),
+  [#69, verdict технического руководителя](https://github.com/fukamatacob/spainish-reader-huider/issues/69#issuecomment-7313168544),
   [исходная диагностика](https://github.com/fukamatacob/spainish-reader-huider/blob/06e04133bbe1da60cf700e12aa00248c3e2cc411/docs/PROJECT_STATE.md#L307-L320),
   `7c961b8962c9c88cf5dfee2065482148637c5093:experiments/06-integration/ANDROID-FEASIBILITY-01/app/src/main/java/net/awkay/spanishreader/diagnostic/Pipeline.java:420–571`
   (локальный source checkpoint).
@@ -592,7 +612,7 @@
 | Kaikki/Doozan как выпускные снимки; OpenNLP/UDPipe/Apertium или другой production NLP; физическая раскладка пакета и БД | PROPOSED / NEEDS VERIFICATION. [ADR-006](#adr-006), [ADR-008](#adr-008) |
 | Выпускные версии CommonMark/Readium/Klead и перенос проверок PoC на интеграцию | PROPOSED / NEEDS VERIFICATION. [ADR-007](#adr-007) |
 | Конкретные production LLM-клиенты/модели, автоматический prefetch, точная политика hybrid и бюджет | PROPOSED / NEEDS VERIFICATION. [ADR-010](#adr-010) |
-| Отдельная ратификация product TTS runtime и выбор голоса | PROPOSED / NEEDS VERIFICATION. [ADR-011](#adr-011) |
+| Выбор конкретного голоса, офлайн-доступность, качество произношения и выпускная интеграция TTS | PROPOSED / NEEDS VERIFICATION. [ADR-011](#adr-011); сам Android TextToSpeech как целевой механизм — ACCEPTED по SPEC §12.4 |
 | Production Language Core, гибридная политика и неподтверждённые English thresholds | PROPOSED / NEEDS VERIFICATION. [ADR-017](#adr-017), [ADR-020](#adr-020); историческая WSD-постановка связана с [ADR-009](#adr-009) через [ADR-021](#adr-021) |
 
 G01-R1 оставил R01–R11 и E01–E07 без проверенного первоисточника внешнего
