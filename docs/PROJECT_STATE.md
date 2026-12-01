@@ -1,11 +1,44 @@
 # Текущее состояние Spanish Reader
 
-Обновлено: 30 ноября 2026 г. (Roadmap v2; LEXICAL-EVAL-FREEZE-01-R2; ANDROID-FEASIBILITY-01 first handoff; production-код не изменён).
+## Вход в новую сессию
 
-Предыдущие записи сохранены в Git-истории. Это индекс фактического состояния, а
-не переписывание исторических результатов и не product acceptance.
+1. Прочитай [AGENTS](../AGENTS.md) и [регламент](DEVELOPMENT_WORKFLOW.md).
+   Открой [GitHub Issues](https://github.com/fukamatacob/spainish-reader-huider/issues)
+   и найди назначенную Issue с TASK. Сверь метку workflow, назначение
+   технического руководителя и решения по блокирующим prerequisites.
+2. Из Issue и TASK возьми точную базу, worktree, scope, non-scope, запреты и
+   критерии. Выполни `git status --short --branch` и
+   `git rev-parse HEAD 'HEAD^{tree}'`. Сверь доступность нужных артефактов,
+   [SPEC](../SPEC.md), [фактическую архитектуру](ARCHITECTURE.md),
+   [применимые ADR](TECHNICAL_DECISIONS.md) и
+   [gates Roadmap](ROADMAP-POC07-LEXICAL-TRANSLATION.md).
+3. Работай только после сверки назначения. Если нет Issue, доступа к
+   её фактическому состоянию или однозначного checkpoint, передай
+   техническому руководителю конкретный пробел.
 
-## Кратко
+Issues ведут оперативное состояние. Этот документ содержит маршруты входа и
+контекст checkpoint. Исторические сведения ниже отражают разные ревизии и
+границы проверки.
+
+### Checkpoints и ссылки для входа
+
+| Область | Issue и checkpoint |
+|---|---|
+| Governance, ежедневный workflow | [#87](https://github.com/fukamatacob/spainish-reader-huider/issues/87). Принятый prerequisite G03-R1 — [`02562c11`](https://github.com/fukamatacob/spainish-reader-huider/commit/02562c11f8ee8b66128a6b73b14064fcc994224d), tree `732e94dc06a5ea948d9a97a86e85967950f28272`. База следующего назначения берётся из его TASK. |
+| Native projection и независимая регрессия | [#69](https://github.com/fukamatacob/spainish-reader-huider/issues/69) — функциональное доказательство на `7c961b8962c9c88cf5dfee2065482148637c5093`. Назначение регрессии, её checkpoints и критерии — [#70](https://github.com/fukamatacob/spainish-reader-huider/issues/70). Параллельность с G04 согласована для выделенных scope и worktrees. |
+| Связанные обязательства | [#85](https://github.com/fukamatacob/spainish-reader-huider/issues/85) — первоисточник внешнего review. [#86](https://github.com/fukamatacob/spainish-reader-huider/issues/86) — штатная воспроизводимая сборка диагностического APK. |
+| PoC 07, независимая оценка и production choice | [#75](https://github.com/fukamatacob/spainish-reader-huider/issues/75) и [#76](https://github.com/fukamatacob/spainish-reader-huider/issues/76). Контракты [ADR-017](TECHNICAL_DECISIONS.md#adr-017) и [ADR-020](TECHNICAL_DECISIONS.md#adr-020). |
+| Проверки UX 0.3.1 | [#58](https://github.com/fukamatacob/spainish-reader-huider/issues/58) — проверка бинарника. [#59](https://github.com/fukamatacob/spainish-reader-huider/issues/59) — физический D-test. |
+| Публичная история и распространение | [#45](https://github.com/fukamatacob/spainish-reader-huider/issues/45) — решение о публичном main. [#79](https://github.com/fukamatacob/spainish-reader-huider/issues/79) — лицензии и provenance. |
+| Публикация историй PoC 02/03 | [#46](https://github.com/fukamatacob/spainish-reader-huider/issues/46). Отдельная линия R1, вне критического пути development smoke. |
+
+## Исторические сведения и доказательства
+
+Снимки от 30 ноября и 1 декабря 2026 г. и более ранние checkpoints.
+Статусы в таблицах относятся к конкретному этапу и области проверки.
+Предыдущие версии сохранены в Git.
+
+### Сводка исторических checkpoints
 
 - Направление: **Spanish → English**, SPEC v0.22. Русский эксперимент INT1
   остаётся архивом, не текущим требованием.
@@ -292,8 +325,8 @@ C 200/66,7%; неправильные 45/30/30; отказы 9/52/52.
 
 **Ключевой технический вывод:** ошибки делятся на (1) семантические ошибки
 самого Bergamot, которые выравнивание не исправит, и (2) ошибки извлечения при
-корректном MT. Следующее направление — разделить эти классы на уже полученных
-900 результатах; новые прогоны, датасеты и изменения APK не требуются.
+корректном MT. Разделение этих классов исследовали на ранее полученных 900 результатах
+без новых прогонов, датасетов или изменений APK.
 
 **Диагностика ошибок MT vs извлечения (агрегировано, 2026-12-01).** Пост-фактум
 анализ 120 случаев, где хотя бы один кандидат не дал полностью правильный
@@ -313,13 +346,13 @@ C 200/66,7%; неправильные 45/30/30; отказы 9/52/52.
 (78,7%), но политики автоматического выбора ответа нет; это не ожидаемая
 точность гибрида.
 
-Приоритет следующей работы: read-only исследование проекции английских
+На момент closeout предложено read-only исследование проекции английских
 токенов/субтокенов Native в лексический span и выбор диапазона; затем отдельно
 избыточные отказы SimAlign и границы устойчивых выражений. Изменения
-реализации не разрешены до установления системной причины. Покейсовая
+реализации на момент записи не разрешались до установления системной причины. Покейсовая
 разметка и приватные артефакты разработчику не передаются.
 
-## Текущий исходный checkpoint
+## Checkpoint сборки UX 0.3.1
 
 | Поле | Значение |
 |---|---|
@@ -384,9 +417,9 @@ Reader, User DB and WSD were not changed. R1 remains **BLOCKED** and decoupled.
 `.../v2/REVIEW-R2.md`; контракт: `.../v2/PREDICTIONS.md`; метрики:
 `.../v2/METRICS.md`.
 
-## Статусы
+## Исторический снимок результатов
 
-| Область | Фактический статус | Evidence / ограничение |
+| Область | Зафиксированный результат | Evidence / ограничение |
 |---|---|---|
 | UX-D 0.3.1 R1 | Source review **ACCEPTED** | `f73220a`, tree `a4fe049`; 164 checks в R1 |
 | UX-DEVICE-BUILD-01 | Source/build metadata **ACCEPTED** | `4772bb5`; APK `0.3.1-ux1-int1` |
@@ -394,7 +427,7 @@ Reader, User DB and WSD were not changed. R1 remains **BLOCKED** and decoupled.
 | Старая APK 0.3.1 | **NOT ACCEPTED** | `d92f01b2...f9871e`, versionCode 4; физический D-test pending/not performed |
 | INT1 | **DEVICE TESTED — PARTIAL** | Old 0.3.1 D-test не завершён; product/APK review отсутствует |
 | 0.3.2 | **NOT STARTED** | Scope-документ существует; реализация не начиналась |
-| PoC 07 (lexical translation) | **EXECUTION ACCEPTED; PRELIMINARY EVAL COMPLETE; QUALITY ACCEPTANCE BLOCKED** | [Roadmap v2](ROADMAP-POC07-LEXICAL-TRANSLATION.md); development v2 frozen; dict-xs/Bergamot baseline отработаны в LEXICAL-BLIND-EVAL-01; новых прогонов не требуется |
+| PoC 07 (lexical translation) | **EXECUTION ACCEPTED; PRELIMINARY EVAL COMPLETE; QUALITY ACCEPTANCE BLOCKED** | [Roadmap v2](ROADMAP-POC07-LEXICAL-TRANSLATION.md); HBE-300: Bergamot Native, SimAlign INT8 и SimAlign FP32. Dict-xs измерялся отдельно на development-данных |
 | Public repo migration | **ACCEPTED** | PUBLIC-REPO-SYNC-01; main не изменён |
 | Language Core audit | Основной аудит завершён; **R1 BLOCKED** | LANG-ARCH-AUDIT-01, вариант A; исторические PoC 02/03 и лицензии ещё не приняты; не блокирует dev smoke dict-xs/Bergamot |
 | Lexical eval v2 | **ACCEPTED FOR SMOKE; R2 CONTRACT READY FOR REVIEW** | LEXICAL-EVAL-FREEZE-01-R2; data checkpoint `c9eefae`; 109 single + 11 MWE; 115 tap-only + 5 given-span; gold `UNREVIEWED` |
@@ -403,7 +436,7 @@ Reader, User DB and WSD were not changed. R1 remains **BLOCKED** and decoupled.
 | ANDROID-FEASIBILITY-01 | **ACCEPTED** | FV-FIX-01 accepted; fix commit `a8a2854`; 104-case post-fix predictions identical to accepted Android; negative/edge suite complete; owner performance acceptance separate |
 | LEXICAL-BLIND-EVAL-01 | **CLOSED — EXECUTION ACCEPTED; QUALITY EVAL BLOCKED** | 900 результатов принято; предварительная оценка 150 согласованных + 150 несогласованных AI-эталонов; gold recovery 210/300; финальная архитектура не утверждена |
 
-## Последний технический прогон
+## Технический прогон UX 0.3.1
 
 На `4772bb5`, emulator `reader-poc01-s25` / Android 16, airplane mode:
 
@@ -466,11 +499,10 @@ APK, English Pack, expressions, form index, dictionary DB, пользовате�
 ресурс с неразрешёнными лицензиями/provenance; распространение запрещено до
 отдельного решения.
 
-## GitHub и публикация
+## Снимок миграции GitHub и правила публикации
 
 - `main` публичного репозитория не перезаписывался и не force-push-ился.
-- Текущая audit-ветка `audit/language-core-01` публикуется отдельно от `main`;
-  default branch не меняется.
+- Audit-ветка `audit/language-core-01` опубликована отдельно от `main` в ходе миграции.
 - Публичный `main` и новая история **несвязаны**. Автоматический merge
   запрещён; смена default branch/слияние — решение владельца.
 - Приватный репозиторий сохранён; он не является основным рабочим remote.
@@ -480,7 +512,7 @@ APK, English Pack, expressions, form index, dictionary DB, пользовате�
   персональные тексты, секреты и старые PoC-ветки, не входящие в проверенную
   историю.
 
-## Известные ограничения
+## Ограничения зафиксированных проверок
 
 - Нет независимого human-reviewed лингвистического корпуса и проверенного blinded holdout; English labels — agent drafts. Будущий blind holdout/gold должен находиться вне доступа OpenCode; реальный изолированный evaluator ещё не подтверждён.
 - 257/895 (~29%) Ambiguous и 635 Resolved — outcome counts, не доказательство
@@ -500,9 +532,9 @@ APK, English Pack, expressions, form index, dictionary DB, пользовате�
   развитие заморожено.
 - PoC 02/03 — исторические PARTIAL/NEEDS MORE EVIDENCE; их метрики получены на
   provisional synthetic corpus и не являются независимым подтверждением.
-- Готовые NLP/WSD-технологии ещё не сравнивались в новом едином эксперименте;
-  архитектура не выбрана. Former disclosed holdouts — только regression;
-  independent holdout/gold недоступен исполнителю.
+- Сравнения готовых кандидатов задокументированы для development и
+  HBE-300. Production-решение требует gates [ADR-020](TECHNICAL_DECISIONS.md#adr-020).
+  Раскрытые случаи допускаются только в разрешённой регрессии.
 - Физический телефон не используется для массовой лингвистической оценки.
 - Lexical eval v2 — 120 occurrences (109 single-word, 11 MWE) из одного
   литературного произведения XIX века; 97 уникальных предложений, 31 тип
@@ -515,28 +547,11 @@ APK, English Pack, expressions, form index, dictionary DB, пользовате�
   нужно отдельное owner/legal решение. R1 отделён от критического пути
   dict-xs/Bergamot и не блокирует development smoke.
 
-## Следующие gates
-
-1. **LANG-ARCH-AUDIT-01 R1 (вариант A):** проверить лицензии и опубликовать только разрешённые оригинальные истории PoC 02/03. Статус **BLOCKED**; не блокирует независимый development smoke dict-xs/Bergamot и не входит в их критический путь.
-2. **DICT-XS / BERGAMOT desktop experiments:** ранее авторизованные прогоны на development-наборе **выполнены и приняты**; это история, новых прогонов не требуется. Независимый R2 prediction-contract review закрыт последующими этапами; v1 остаётся историческим.
-3. **PoC 07:** development-этап закрыт закрытием `LEXICAL-BLIND-EVAL-01`; новых desktop-экспериментов не требуется. См. [Roadmap v2](ROADMAP-POC07-LEXICAL-TRANSLATION.md).
-4. **Следующее содержательное направление:** разделить на уже полученных 900 результатах ошибки самого MT Bergamot и ошибки извлечения контекстного значения. Новые прогоны, датасеты, изменения APK и участие владельца не требуются.
-5. **Лингвистическое качество / production choice:** полноценная независимая оценка **BLOCKED** до появления человеческой верификации gold и отдельного закрытого holdout. Повторное использование HBE-300 как нового закрытого holdout **запрещено**. Производственная архитектура не утверждена.
-6. **APK binary review:** передать бинарник согласованным каналом; до этого
-   APK acceptance **BLOCKED**.
-7. **Physical D-test:** владелец отдельно проверяет согласованные UX-сценарии
-   на S25 Plus; device acceptance не заявляется и не используется для массовой
-   лингвистической оценки. Массовый лингвистический прогон выполнен на
-   эмуляторе, не на телефоне.
-8. **Public main / default branch:** владелец выбирает merge/replace/default
-   branch; force-push в main запрещён.
-9. **Distribution:** отдельное решение по лицензиям/provenance English Pack.
-
 ## Обновление записи
 
-При handoff/review записывай дату, задачу, harness/модель, worktree, ветку,
-проверенный SHA, dirty/clean, артефакты, ссылки на evidence, блокеры и следующее
-действие. Не копируй секреты, личные тексты, содержимое чатов и большие данные.
-Состояние `main`, локальных веток и remote различай. При противоречии факты
-кода/тестов и утверждённая SPEC выше исторического отчёта; расхождение
-фиксируй, а не исправляй молча.
+Координатор обновляет входные ссылки и проверенные checkpoints после сверки с
+Issue и Git. Указывай scope, среду, дату, точные SHA и доступное evidence.
+Границы публичного remote, локальных веток и разрешённой передачи проверяются
+отдельно. Исторические показатели остаются привязаны к своим проверкам.
+Обязательные gates ведутся в Roadmap. Оперативные переходы, результаты
+приёмки и назначение следующей задачи фиксируются в Issue.
