@@ -81,16 +81,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun openDocument(documentId: String) {
-        val core = container.languageCore
-        val coreError = container.languageCoreError
+        val binding = container.lexicalLookupBinding
+        val lookupError = container.languageCoreError
         val controller = ReaderController(
             documentId,
             container.userRepository,
-            container.dictionary,
             container.llm,
             viewModelScope,
-            core,
-            coreError,
+            binding,
+            lookupError,
         )
         reader = controller
         screen = Screen.Reader(documentId)

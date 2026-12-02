@@ -1,0 +1,165 @@
+package net.awkay.spanishreader.integration
+
+import net.awkay.spanishreader.integration.core.dictionary.LocalDictionaryCandidate
+import net.awkay.spanishreader.integration.core.language.contract.ContextualTranslation
+import net.awkay.spanishreader.integration.core.language.contract.ContextualTranslations
+import net.awkay.spanishreader.integration.core.language.contract.DictionarySense
+import net.awkay.spanishreader.integration.core.language.contract.DictionarySenseRef
+import net.awkay.spanishreader.integration.core.language.contract.LexicalDisposition
+import net.awkay.spanishreader.integration.core.language.contract.LexicalPart
+import net.awkay.spanishreader.integration.core.language.contract.ReadOnlyLexicalLookup
+import net.awkay.spanishreader.integration.core.language.contract.SenseReferenceKind
+import net.awkay.spanishreader.integration.core.userdb.LookupResolution
+
+/**
+ * Presentation bridge from a validated lexical projection to the existing v1
+ * Word Card read models.
+ *
+ * The v1 model stores legacy dictionary identities, so only results carrying a
+ * legacy meaning reference can be represented. Anything else (for example an
+ * MT-only translation without a dictionary reference) yields an explicit
+ * [LexicalPresentation.Unrepresentable] state instead of fabricated identities
+ * or a false success.
+ */
+class LexicalPresentationMapper {
+    sealed interface LexicalPresentation {
+        class Representable(
+            val entry: TranslationEntry,
+            val candidates: List<LocalDictionaryCandidate>,
+            val resolution: LookupResolution,
+            val dictionaryVersion: String,
+        ) : LexicalPresentation
+
+        class Unrepresentable(val reason: String) : LexicalPresentation
+    }
+
+    fun map(projection: ReadOnlyLexicalLookup.Projection): LexicalPresentation {
+        val senses = (projection.dictionarySenses as? LexicalPart.Available)?.value
+            ?: return LexicalPresentation.Unrepresentable("No dictionary senses in the validated projection")
+        val version = projection.engine?.legacyVersion?.takeIf { it.isNotBlank() }
+            ?: return LexicalPresentation.Unrepresentable("Legacy dictionary version is missing")
+        val displayed = displayedTexts(projection.contextualTranslations)
+
+        return when (projection.disposition) {
+            LexicalDisposition.Selected -> {
+                val primary = senses.primary
+                    ?: return LexicalPresentation.Unrepresentable("Selected disposition has no primary sense")
+                val first = primary.toCandidate(version, displayed)
+                    ?: return LexicalPresentation.Unrepresentable("Primary sense is not a legacy dictionary sense")
+                val alternatives = senses.alternatives.mapNotNull { it.toCandidate(version, displayed) }
+                val candidates = (listOf(first) + alternatives).displayDedup()
+                if (candidates.map { it.candidateKey }.toSet().size != candidates.size) {
+                    return LexicalPresentation.Unrepresentable(
+                        "Selected senses do not have distinct legacy identities",
+                    )
+                }
+                LexicalPresentation.Representable(
+                    entry = entry(candidates),
+                    candidates = candidates,
+                    resolution = LookupResolution.RESOLVED,
+                    dictionaryVersion = version,
+                )
+            }
+            is LexicalDisposition.Ambiguous -> {
+                if (senses.primary != null) {
+                    return LexicalPresentation.Unrepresentable("Ambiguous disposition carries a primary sense")
+                }
+                val candidates = senses.alternatives.mapNotNull { it.toCandidate(version, displayed) }
+                if (candidates.size < 2 || candidates.size != senses.alternatives.size) {
+                    return LexicalPresentation.Unrepresentable(
+                        "Ambiguous senses are not all representable legacy identities",
+                    )
+                }
+                val ranked = candidates.displayDedup()
+                // Presentation dedup must never turn an ambiguous result into a
+                // single resolved-looking candidate.
+                if (ranked.size < 2) {
+                    return LexicalPresentation.Unrepresentable(
+                        "Ambiguous senses collapse to one displayed meaning",
+                    )
+                }
+                if (ranked.map { it.candidateKey }.toSet().size != ranked.size) {
+                    return LexicalPresentation.Unrepresentable(
+                        "Ambiguous senses do not have distinct legacy identities",
+                    )
+                }
+                LexicalPresentation.Representable(
+                    entry = entry(ranked),
+                    candidates = ranked,
+                    resolution = LookupResolution.AMBIGUOUS,
+                    dictionaryVersion = version,
+                )
+            }
+            is LexicalDisposition.Abstain, is LexicalDisposition.Error ->
+                LexicalPresentation.Unrepresentable(
+                    "Disposition ${projection.disposition::class.simpleName} is not a lexical selection",
+                )
+        }
+    }
+
+    /**
+     * Contextual translations are keyed by the dictionary sense reference they
+     * explicitly point at. Position in the list is never used, so a missing
+     * contextual alternative cannot shift another sense's translation.
+     */
+    private fun displayedTexts(part: LexicalPart<ContextualTranslations>): Map<DictionarySenseRef, String> {
+        val translations = (part as? LexicalPart.Available)?.value ?: return emptyMap()
+        val entries = listOfNotNull(translations.primary) + translations.alternatives
+        return buildMap {
+            entries.forEach { translation ->
+                translation.referenceKey()?.let { reference ->
+                    if (translation.text.isNotBlank()) putIfAbsent(reference, translation.text)
+                }
+            }
+        }
+    }
+
+    private fun ContextualTranslation.referenceKey(): DictionarySenseRef? =
+        dictionarySenseRef?.takeIf { it.kind == SenseReferenceKind.LEGACY_MEANING_ID }
+
+    private fun DictionarySense.toCandidate(
+        version: String,
+        displayed: Map<DictionarySenseRef, String>,
+    ): LocalDictionaryCandidate? {
+        val reference = reference?.takeIf { it.kind == SenseReferenceKind.LEGACY_MEANING_ID } ?: return null
+        if (reference.namespace != sourceNamespace || reference.opaqueId.isBlank()) return null
+        val lemma = lemma?.takeIf { it.isNotBlank() } ?: return null
+        val pos = pos?.takeIf { it.isNotBlank() } ?: return null
+        val form = sourceForm?.takeIf { it.isNotBlank() } ?: return null
+        val contextual = displayed[reference]
+        return LocalDictionaryCandidate(
+            candidateKey = reference.opaqueId,
+            lexemeUid = "$sourceNamespace:$lemma",
+            senseUid = reference.opaqueId,
+            formUid = "$sourceNamespace:$form",
+            lemma = lemma,
+            normalizedLemma = lemma.lowercase(),
+            pos = pos,
+            upos = upos ?: pos,
+            gloss = contextual ?: gloss.orEmpty(),
+            dictionaryVersion = version,
+            rank = 0,
+        )
+    }
+
+    /**
+     * Presentation-level dedup with the existing v1 rule (lemma, POS, gloss). It
+     * removes only repeated displayed meanings; every surviving row keeps its own
+     * legacy identity and rank, so internal identities and alternatives are not
+     * merged.
+     */
+    private fun List<LocalDictionaryCandidate>.displayDedup(): List<LocalDictionaryCandidate> =
+        distinctBy { listOf(it.lemma, it.pos, it.gloss) }
+            .mapIndexed { index, candidate -> candidate.copy(rank = index) }
+
+    private fun entry(candidates: List<LocalDictionaryCandidate>): TranslationEntry {
+        val first = candidates.first()
+        return TranslationEntry(
+            lemma = first.lemma,
+            partOfSpeech = first.upos,
+            primary = first.gloss,
+            alternatives = candidates.drop(1).map { it.gloss },
+            candidates = candidates,
+        )
+    }
+}

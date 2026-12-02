@@ -2,20 +2,19 @@ package net.awkay.spanishreader.integration
 
 import android.content.Context
 import android.util.Log
-import net.awkay.spanishreader.integration.core.dictionary.DictionaryInstaller
-import net.awkay.spanishreader.integration.core.dictionary.DictionaryLookup
 import net.awkay.spanishreader.integration.core.language.DelimitedExpressionIndex
 import net.awkay.spanishreader.integration.core.language.DelimitedFormIndex
 import net.awkay.spanishreader.integration.core.language.DelimitedLanguagePack
 import net.awkay.spanishreader.integration.core.language.LanguageCore
 import net.awkay.spanishreader.integration.core.language.LocalLanguageCore
+import net.awkay.spanishreader.integration.core.language.contract.LegacyLanguageCoreAdapter
+import net.awkay.spanishreader.integration.core.language.contract.ReadOnlyLexicalLookup
 import net.awkay.spanishreader.integration.core.userdb.UserRepository
 import java.io.Closeable
 
 class AppContainer(context: Context) : Closeable {
     private val appContext = context.applicationContext
     val userRepository: UserRepository by lazy { UserRepository(appContext) }
-    val dictionary: DictionaryLookup by lazy { DictionaryInstaller.open(appContext) }
     val llm: LlmCoordinator by lazy { LlmCoordinator(appContext) }
 
     private data class LanguageCoreState(val core: LanguageCore?, val error: String?)
@@ -70,8 +69,39 @@ class AppContainer(context: Context) : Closeable {
     val languageCoreError: String?
         get() = languageCoreState.error
 
+    /**
+     * The one fixed lexical lookup binding for the process. It wraps the existing
+     * lazy [LanguageCore] instance through the accepted legacy adapter and the
+     * read-only consumer; a second engine or a duplicate resource set is never
+     * created. When the required English pack is missing the binding is absent and
+     * the Reader shows an explicit unavailable state rather than a fixture
+     * fallback.
+     */
+    val lexicalLookupBinding: LexicalLookupBinding? by lazy {
+        val state = languageCoreState
+        val core = state.core
+        val error = state.error
+        if (core == null) {
+            if (error != null && BuildConfig.DEBUG) {
+                Log.w("INT1Timing", "lexical lookup binding unavailable: $error")
+            }
+            null
+        } else {
+            LexicalLookupBinding(
+                identity = bindingIdentity(core),
+                lookup = ReadOnlyLexicalLookup(LegacyLanguageCoreAdapter(core)),
+            )
+        }
+    }
+
+    /**
+     * Identity of the fixed binding that participates in every cache key: the
+     * public contract version, the adapter implementation and the pack version.
+     */
+    private fun bindingIdentity(core: LanguageCore): String =
+        "legacy-adapter/1|contract/${net.awkay.spanishreader.integration.core.language.contract.LexicalLookupPort.CONTRACT_VERSION}|pack/${core.version}"
+
     override fun close() {
-        runCatching { dictionary.close() }
         runCatching { userRepository.close() }
         runCatching { llm.close() }
     }

@@ -14,15 +14,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import net.awkay.spanishreader.integration.core.dictionary.DictionaryLookup
-import net.awkay.spanishreader.integration.core.dictionary.LocalDictionaryCandidate
-import net.awkay.spanishreader.integration.core.dictionary.LocalLookupResult
 import net.awkay.spanishreader.integration.core.dictionary.LexicalIdentity
-import net.awkay.spanishreader.integration.core.language.LanguageCore
-import net.awkay.spanishreader.integration.core.language.LexicalMeaning
-import net.awkay.spanishreader.integration.core.language.MissingReason
-import net.awkay.spanishreader.integration.core.language.WordAnalysis
-import net.awkay.spanishreader.integration.core.language.WordTarget
 import net.awkay.spanishreader.integration.core.model.CanonicalHash
 import net.awkay.spanishreader.integration.core.reader.ContextClipper
 import net.awkay.spanishreader.integration.core.reader.ReaderToken
@@ -52,11 +44,10 @@ data class Selection(
 class ReaderController(
     val documentId: String,
     private val repository: UserRepository,
-    private val dictionary: DictionaryLookup,
     private val llm: LlmCoordinator,
     private val scope: CoroutineScope,
-    private val languageCore: LanguageCore? = null,
-    private val languageCoreError: String? = null,
+    lexicalLookupBinding: LexicalLookupBinding? = null,
+    private val lexicalLookupError: String? = null,
 ) {
     var document: Document? by mutableStateOf(null)
         private set
@@ -77,7 +68,15 @@ class ReaderController(
     var highlights: List<HighlightOccurrence> by mutableStateOf(emptyList())
         private set
 
-    private val cache = mutableMapOf<String, LocalLookupResult>()
+    /**
+     * The one Reader-facing lexical path. It is built over the fixed port binding
+     * supplied by the composition root and keeps a bounded cache for this Reader's
+     * lifetime. There is no direct legacy-language-core call in the controller.
+     */
+    private val lookupFlow: LexicalLookupFlow? = lexicalLookupBinding?.let { LexicalLookupFlow(it) }
+
+    private var requestFactory: LexicalLookupRequestFactory? = null
+
     private var generation = 0
     private var lifetimeOrdinal = 1
     private var activitySeq = 0
@@ -132,6 +131,12 @@ class ReaderController(
         // Tokenization and paragraph construction can be large; keep it off the UI
         // thread so opening an accepted but large TXT does not block input dispatch.
         val reader = withContext(Dispatchers.IO) { ReaderDocument.from(model) }
+        val identity = ReaderDocumentIdentity(
+            documentId = documentId,
+            contentHash = stored.contentHash,
+            documentModelVersion = stored.documentModelVersion,
+            blocksRevision = stored.blocksRevision,
+        )
         lifetimeOrdinal = assignedLifetime
         pendingAnchor = when (restored) {
             is ProgressRestore.Valid -> {
@@ -147,6 +152,7 @@ class ReaderController(
                 ?.let { ReadingAnchor(it, restored.blockId, 0) }
             ProgressRestore.None -> null
         }
+        requestFactory = LexicalLookupRequestFactory(identity)
         document = model
         readerDocument = reader
         highlights = withContext(Dispatchers.IO) { repository.highlights(documentId) }
@@ -164,7 +170,12 @@ class ReaderController(
         withContext(Dispatchers.IO) { repository.touchDocument(documentId) }
     }
 
-    fun onTokenTap(token: ReaderToken, nowMillis: Long, doubleTapWindow: Long) {
+    fun onTokenTap(
+        token: ReaderToken,
+        nowMillis: Long,
+        doubleTapWindow: Long,
+        tapUtf16: Int? = null,
+    ) {
         val current = activeSession
         val same = current?.selection?.let {
             !it.isPhrase && it.firstToken == token.index && it.lastToken == token.index
@@ -203,52 +214,78 @@ class ReaderController(
         lookup = LookupUi.Loading(token.text)
         lookupJob?.cancel()
         lookupJob = scope.launch {
-            val coreError = languageCoreError
-            if (languageCore == null && coreError != null) {
-                if (isCurrent(session)) lookup = LookupUi.Failure(coreError)
-                return@launch
-            }
-            val cacheKey = lookupCacheKey(token)
-            val cached = cache[cacheKey]
-            val result = try {
-                cached ?: withContext(Dispatchers.IO) {
-                    val core = languageCore
-                    if (core != null) lookupWithLanguageCore(core, token) else dictionary.lookup(token.text)
+            val flow = lookupFlow
+            if (flow == null) {
+                if (isCurrent(session)) {
+                    lookup = LookupUi.Failure(lexicalLookupError ?: LexicalLookupFlow.UNAVAILABLE_MESSAGE)
                 }
-            } catch (error: CancellationException) {
-                throw error
-            } catch (error: Exception) {
-                if (isCurrent(session)) lookup = LookupUi.Failure("Local dictionary failed: ${error.message}")
                 return@launch
             }
-            if (!isCurrent(session)) return@launch
-            if (result.isMissing) {
-                lookup = LookupUi.Missing(token.normalized)
-                session.acknowledgement = null
+            val request = tapRequest(token, tapUtf16)
+            if (request == null) {
+                if (isCurrent(session)) lookup = LookupUi.Missing(token.normalized)
                 return@launch
             }
-            if (!result.isMissing) cache[cacheKey] = result
-            val entry = toEntry(result)
-            val ack = try {
-                toAcknowledgement(
-                    session = session,
-                    token = token,
-                    result = result,
-                    fromCache = cached != null,
-                    now = System.currentTimeMillis(),
-                )
+            val outcome = try {
+                flow.lookup(request) { isCurrent(session) }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (error: Exception) {
                 if (isCurrent(session)) {
-                    lookup = LookupUi.Failure("Local context snapshot failed: ${error.message}")
+                    lookup = LookupUi.Failure("Local lexical analysis failed: ${error.message}")
                 }
                 return@launch
             }
-            if (!isCurrent(session)) return@launch
-            session.acknowledgement = ack
-            lookup = if (result.isAmbiguous) {
-                LookupUi.Multiple(entry, cached != null, session.id, session.displayVersion)
-            } else {
-                LookupUi.Success(entry, cached != null, session.id, session.displayVersion)
+            if (!isCurrent(session) || outcome is LexicalLookupFlow.Outcome.Stale) return@launch
+            when (outcome) {
+                is LexicalLookupFlow.Outcome.Presented -> {
+                    val presentation = outcome.presentation
+                    val ack = try {
+                        toAcknowledgement(
+                            session = session,
+                            token = token,
+                            presentation = presentation,
+                            fromCache = outcome.fromCache,
+                            now = System.currentTimeMillis(),
+                        )
+                    } catch (error: Exception) {
+                        if (isCurrent(session)) {
+                            lookup = LookupUi.Failure("Local context snapshot failed: ${error.message}")
+                        }
+                        return@launch
+                    }
+                    if (!isCurrent(session)) return@launch
+                    if (ack == null) {
+                        lookup = LookupUi.Missing(token.normalized)
+                        session.acknowledgement = null
+                        return@launch
+                    }
+                    session.acknowledgement = ack
+                    lookup = if (presentation.resolution == LookupResolution.AMBIGUOUS) {
+                        LookupUi.Multiple(
+                            presentation.entry,
+                            outcome.fromCache,
+                            session.id,
+                            session.displayVersion,
+                        )
+                    } else {
+                        LookupUi.Success(
+                            presentation.entry,
+                            outcome.fromCache,
+                            session.id,
+                            session.displayVersion,
+                        )
+                    }
+                }
+                is LexicalLookupFlow.Outcome.Missing -> {
+                    lookup = LookupUi.Missing(token.normalized)
+                    session.acknowledgement = null
+                }
+                is LexicalLookupFlow.Outcome.Failure -> {
+                    lookup = LookupUi.Failure(outcome.message)
+                    session.acknowledgement = null
+                }
+                LexicalLookupFlow.Outcome.Stale -> Unit
             }
         }
     }
@@ -521,124 +558,24 @@ class ReaderController(
         activeSession === session && generation == selectedGeneration && !session.closed
 
     /**
-     * The same surface form can have different local meanings in different
-     * sentences and in different occurrences of one sentence. The key therefore
-     * includes the sentence-relative token span, not only the surface form and
-     * sentence text.
+     * Builds the canonical tap request from the exact displayed block and the token
+     * the gesture produced. [tapUtf16] is the actual character coordinate when the
+     * gesture path has one; it is passed through unchanged and never synthesized
+     * from the token start.
      */
-    private fun lookupCacheKey(token: ReaderToken): String {
-        val paragraph = readerDocument?.paragraphs?.getOrNull(token.blockIndex)
-            ?: return buildString {
-                append(token.normalized)
-                append('\u0000')
-                append(token.blockIndex)
-                append(':')
-                append(token.startUtf16)
-                append(':')
-                append(token.endUtf16)
-            }
-        val sentence = SentenceSegmenter.boundsAt(paragraph.text, token.startUtf16, token.endUtf16)
-        val relativeStart = token.startUtf16 - sentence.startUtf16
-        val relativeEnd = token.endUtf16 - sentence.startUtf16
-        return buildString {
-            append(token.normalized)
-            append('\u0000')
-            append(relativeStart)
-            append(':')
-            append(relativeEnd)
-            append('\u0000')
-            append(sentence.text)
-        }
-    }
-
-    private suspend fun lookupWithLanguageCore(core: LanguageCore, token: ReaderToken): LocalLookupResult {
-        val paragraph = readerDocument?.paragraphs?.getOrNull(token.blockIndex)
-            ?: return emptyLookup(token)
-        val sentence = SentenceSegmenter.boundsAt(paragraph.text, token.startUtf16, token.endUtf16)
-        val start = token.startUtf16 - sentence.startUtf16
-        val end = token.endUtf16 - sentence.startUtf16
-        if (start < 0 || end > sentence.text.length || end <= start) return emptyLookup(token)
-        val target = WordTarget(
-            surfaceForm = token.text,
-            normalizedForm = token.normalized,
-            blockId = paragraph.blockId,
-            tokenStartUtf16 = start,
-            tokenEndUtf16 = end,
-            sentence = sentence.text,
-        )
-        val started = System.nanoTime()
-        val result = when (val analysis = core.analyze(target)) {
-            is WordAnalysis.Resolved -> (listOf(analysis.meaning) + analysis.alternatives)
-                .toLookupResult(core.version, token, resolved = true)
-            is WordAnalysis.Ambiguous -> analysis.alternatives.toLookupResult(core.version, token, resolved = false)
-            is WordAnalysis.Missing -> emptyLookup(token)
-            is WordAnalysis.Error -> throw IllegalStateException(analysis.message)
-        }
-        if (BuildConfig.DEBUG) {
-            Log.i("INT1Timing", "analyze ms=${(System.nanoTime() - started) / 1_000_000}")
-        }
-        return result
-    }
-
-    private fun List<LexicalMeaning>.toLookupResult(
-        version: String,
+    private fun tapRequest(
         token: ReaderToken,
-        resolved: Boolean,
-    ): LocalLookupResult {
-        val candidates = mapIndexed { index, meaning -> meaning.toCandidate(index, version) }
-            .distinctBy { listOf(it.lemma, it.pos, it.gloss) }
-            .mapIndexed { index, candidate -> candidate.copy(rank = index) }
-        return LocalLookupResult(
-            query = token.text,
-            normalizedQuery = token.normalized,
-            dictionaryVersion = version,
-            candidates = candidates,
-            resolvedPrimary = resolved,
-        )
-    }
-
-    private fun LexicalMeaning.toCandidate(rank: Int, version: String): LocalDictionaryCandidate {
-        val gloss = contextualTranslation ?: translation.orEmpty()
-        return LocalDictionaryCandidate(
-            candidateKey = meaningId,
-            lexemeUid = "$sourceId:$lemma",
-            senseUid = meaningId,
-            formUid = "$sourceId:$form",
-            lemma = lemma,
-            normalizedLemma = lemma.lowercase(),
-            pos = pos,
-            upos = upos ?: pos,
-            gloss = gloss,
-            // The current User DB requires one dictionary version per event.
-            // Source/version provenance will get its own additive field in C2.
-            dictionaryVersion = version,
-            rank = rank,
-        )
-    }
-
-    private fun emptyLookup(token: ReaderToken): LocalLookupResult =
-        LocalLookupResult(
-            query = token.text,
-            normalizedQuery = token.normalized,
-            dictionaryVersion = languageCore?.version ?: "int1",
-            candidates = emptyList(),
-        )
-
-    private fun toEntry(result: LocalLookupResult): TranslationEntry {
-        val first = result.candidates.firstOrNull()
-        return TranslationEntry(
-            lemma = first?.lemma ?: result.query,
-            partOfSpeech = first?.upos ?: "?",
-            primary = first?.gloss ?: "",
-            alternatives = result.candidates.drop(1).map { it.gloss },
-            candidates = result.candidates,
-        )
+        tapUtf16: Int?,
+    ): net.awkay.spanishreader.integration.core.language.contract.LexicalLookupRequest? {
+        val factory = requestFactory ?: return null
+        val paragraph = readerDocument?.paragraphs?.getOrNull(token.blockIndex) ?: return null
+        return factory.tapRequest(paragraph.blockId, paragraph.text, token, tapUtf16)
     }
 
     private fun toAcknowledgement(
         session: LookupSession,
         token: ReaderToken,
-        result: LocalLookupResult,
+        presentation: LexicalPresentationMapper.LexicalPresentation.Representable,
         fromCache: Boolean,
         now: Long,
     ): LookupAcknowledgement? {
@@ -654,10 +591,10 @@ class ReaderController(
         // the selected primary is persisted as the viewed value. Ambiguous
         // events keep all candidates because the user can explicitly promote
         // one of them later.
-        val historyCandidates = if (result.resolvedPrimary) {
-            result.candidates.take(1)
+        val historyCandidates = if (presentation.resolution == LookupResolution.RESOLVED) {
+            presentation.candidates.take(1)
         } else {
-            result.candidates
+            presentation.candidates
         }
         val candidates = historyCandidates.map {
             LookupCandidateSnapshot(
@@ -676,12 +613,8 @@ class ReaderController(
             surfaceForm = token.text,
             normalizedForm = token.normalized,
             contextSentence = context.take(4000),
-            dictionaryVersion = result.dictionaryVersion,
-            displayResolution = if (result.resolvedPrimary || candidates.size == 1) {
-                LookupResolution.RESOLVED
-            } else {
-                LookupResolution.AMBIGUOUS
-            },
+            dictionaryVersion = presentation.dictionaryVersion,
+            displayResolution = presentation.resolution,
             candidates = candidates,
             resultSource = if (fromCache) LookupResultSource.LOCAL_CACHE else LookupResultSource.LOCAL_DICTIONARY,
             trigger = LookupTrigger.SINGLE_TAP,

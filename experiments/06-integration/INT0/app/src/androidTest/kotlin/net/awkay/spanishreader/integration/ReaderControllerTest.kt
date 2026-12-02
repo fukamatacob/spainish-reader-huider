@@ -27,7 +27,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
-import net.awkay.spanishreader.integration.core.dictionary.DictionaryInstaller
 import net.awkay.spanishreader.integration.core.userdb.DocumentSourceKind
 import net.awkay.spanishreader.integration.core.userdb.LookupResolution
 import net.awkay.spanishreader.integration.core.userdb.UserDatabase
@@ -78,10 +77,9 @@ class ReaderControllerTest {
 
     @Test
     fun lateVinoPromotionCannotReplaceTheNextWordResult() = runBlocking {
-        val dictionary = DictionaryInstaller.open(context)
         val llm = LlmCoordinator(context)
         val id = importSample()
-        val controller = ReaderController(id, repository, dictionary, llm, scope)
+        val controller = ReaderController(id, repository, llm, scope, fixtureBinding())
         try {
             controller.load()
             val document = controller.readerDocument!!
@@ -116,24 +114,21 @@ class ReaderControllerTest {
                 repository.history().first { it.id == vinoEvent.id }.resolution == LookupResolution.RESOLVED
             }
             val current = controller.lookup as LookupUi.Success
-            val expected = dictionary.lookup("comió").candidates.single()
-            assertEquals(expected.gloss, current.entry.primary)
-            assertEquals(expected.lemma, current.entry.lemma)
+            assertEquals("ate (preterite of comer)", current.entry.primary)
+            assertEquals("comer", current.entry.lemma)
             assertTrue(current.sessionId != vinoLookup.sessionId)
         } finally {
             controller.close()
             llm.close()
-            dictionary.close()
         }
     }
 
     @Test
     fun explicitAnchorIsCommittedBeforeTheNextReaderLoads() = runBlocking {
-        val dictionary = DictionaryInstaller.open(context)
         val llm = LlmCoordinator(context)
         val id = importSample()
-        val first = ReaderController(id, repository, dictionary, llm, scope)
-        val second = ReaderController(id, repository, dictionary, llm, scope)
+        val first = ReaderController(id, repository, llm, scope, fixtureBinding())
+        val second = ReaderController(id, repository, llm, scope, fixtureBinding())
         try {
             first.load()
             val block = first.readerDocument!!.paragraphs.first()
@@ -145,16 +140,14 @@ class ReaderControllerTest {
             first.close()
             second.close()
             llm.close()
-            dictionary.close()
         }
     }
 
     @Test
     fun cardExpansionAndDoubleTapReuseOneSessionAndOneHistoryRow() = runBlocking {
-        val dictionary = DictionaryInstaller.open(context)
         val llm = LlmCoordinator(context)
         val id = importSample()
-        val controller = ReaderController(id, repository, dictionary, llm, scope)
+        val controller = ReaderController(id, repository, llm, scope, fixtureBinding())
         try {
             controller.load()
             val comio = controller.readerDocument!!.tokens.first { it.normalized == "comió" }
@@ -174,18 +167,16 @@ class ReaderControllerTest {
         } finally {
             controller.close()
             llm.close()
-            dictionary.close()
         }
     }
 
     @Test
     fun longSecondSentenceContextStillContainsTheSelectedToken() = runBlocking {
-        val dictionary = DictionaryInstaller.open(context)
         val llm = LlmCoordinator(context)
         val text = "Ayer fui al banco. " + "x".repeat(2500) + " vino " + "y".repeat(1200) + "."
         val document = (TxtImporter.importText(text, "long.txt") as ImportResult.Success).document
         val id = repository.importDocument(document, DocumentSourceKind.PASTE, now = 1000)
-        val controller = ReaderController(id, repository, dictionary, llm, scope)
+        val controller = ReaderController(id, repository, llm, scope, fixtureBinding())
         try {
             controller.load()
             val vino = controller.readerDocument!!.tokens.first { it.normalized == "vino" }
@@ -203,16 +194,14 @@ class ReaderControllerTest {
         } finally {
             controller.close()
             llm.close()
-            dictionary.close()
         }
     }
 
     @Test
     fun dismissSelectionClearsCardAndFocus() = runBlocking {
-        val dictionary = DictionaryInstaller.open(context)
         val llm = LlmCoordinator(context)
         val id = importSample()
-        val controller = ReaderController(id, repository, dictionary, llm, scope)
+        val controller = ReaderController(id, repository, llm, scope, fixtureBinding())
         try {
             controller.load()
             val comio = controller.readerDocument!!.tokens.first { it.normalized == "comió" }
@@ -226,16 +215,14 @@ class ReaderControllerTest {
         } finally {
             controller.close()
             llm.close()
-            dictionary.close()
         }
     }
 
     @Test
     fun tappingAnotherWordReplacesTheCurrentLookup() = runBlocking {
-        val dictionary = DictionaryInstaller.open(context)
         val llm = LlmCoordinator(context)
         val id = importSample()
-        val controller = ReaderController(id, repository, dictionary, llm, scope)
+        val controller = ReaderController(id, repository, llm, scope, fixtureBinding())
         try {
             controller.load()
             val comio = controller.readerDocument!!.tokens.first { it.normalized == "comió" }
@@ -250,13 +237,11 @@ class ReaderControllerTest {
         } finally {
             controller.close()
             llm.close()
-            dictionary.close()
         }
     }
 
     @Test
     fun languageCoreEnglishResultReachesTheReaderCardPath() = runBlocking {
-        val dictionary = DictionaryInstaller.open(context)
         val llm = LlmCoordinator(context)
         val text = "La ventana está abierta."
         val document = (TxtImporter.importText(text, "ventana.txt") as ImportResult.Success).document
@@ -283,7 +268,7 @@ class ReaderControllerTest {
                     WordAnalysis.Missing(target, MissingReason.NO_TRANSLATION)
                 }
         }
-        val controller = ReaderController(id, repository, dictionary, llm, scope, core)
+        val controller = ReaderController(id, repository, llm, scope, bindingFor(core))
         try {
             controller.load()
             val ventana = controller.readerDocument!!.tokens.first { it.normalized == "ventana" }
@@ -296,16 +281,14 @@ class ReaderControllerTest {
         } finally {
             controller.close()
             llm.close()
-            dictionary.close()
         }
     }
 
     @Test
     fun committedResolvedLookupCreatesHighlightOccurrence() = runBlocking {
-        val dictionary = DictionaryInstaller.open(context)
         val llm = LlmCoordinator(context)
         val id = importSample()
-        val controller = ReaderController(id, repository, dictionary, llm, scope)
+        val controller = ReaderController(id, repository, llm, scope, fixtureBinding())
         try {
             controller.load()
             val comio = controller.readerDocument!!.tokens.first { it.normalized == "comió" }
@@ -322,13 +305,11 @@ class ReaderControllerTest {
         } finally {
             controller.close()
             llm.close()
-            dictionary.close()
         }
     }
 
     @Test
     fun resolvedAlternativesWriteOnePrimaryHistoryCandidateAndHighlight() = runBlocking {
-        val dictionary = DictionaryInstaller.open(context)
         val llm = LlmCoordinator(context)
         val id = importSample()
         val meaning = LexicalMeaning(
@@ -362,7 +343,7 @@ class ReaderControllerTest {
                     WordAnalysis.Missing(target, MissingReason.NO_FORM)
                 }
         }
-        val controller = ReaderController(id, repository, dictionary, llm, scope, core)
+        val controller = ReaderController(id, repository, llm, scope, bindingFor(core))
         try {
             controller.load()
             val comio = controller.readerDocument!!.tokens.first { it.normalized == "comió" }
@@ -385,13 +366,11 @@ class ReaderControllerTest {
         } finally {
             controller.close()
             llm.close()
-            dictionary.close()
         }
     }
 
     @Test
     fun ambiguousCommittedLookupCreatesHighlightAndPromotionKeepsIt() = runBlocking {
-        val dictionary = DictionaryInstaller.open(context)
         val llm = LlmCoordinator(context)
         val id = importSample()
         fun meaning(id: String, gloss: String) = LexicalMeaning(
@@ -416,7 +395,7 @@ class ReaderControllerTest {
                     WordAnalysis.Missing(target, MissingReason.NO_FORM)
                 }
         }
-        val controller = ReaderController(id, repository, dictionary, llm, scope, core)
+        val controller = ReaderController(id, repository, llm, scope, bindingFor(core))
         try {
             controller.load()
             val comio = controller.readerDocument!!.tokens.first { it.normalized == "comió" }
@@ -449,18 +428,16 @@ class ReaderControllerTest {
         } finally {
             controller.close()
             llm.close()
-            dictionary.close()
         }
     }
 
     @Test
     fun committedHighlightSurvivesControllerRestart() = runBlocking {
-        val dictionary = DictionaryInstaller.open(context)
         val llm = LlmCoordinator(context)
         val id = importSample()
         val comioStart: Int
         val comioEnd: Int
-        val first = ReaderController(id, repository, dictionary, llm, scope)
+        val first = ReaderController(id, repository, llm, scope, fixtureBinding())
         try {
             first.load()
             val comio = first.readerDocument!!.tokens.first { it.normalized == "comió" }
@@ -475,7 +452,7 @@ class ReaderControllerTest {
             first.close()
         }
         delay(200)
-        val second = ReaderController(id, repository, dictionary, llm, scope)
+        val second = ReaderController(id, repository, llm, scope, fixtureBinding())
         try {
             second.load()
             waitFor { second.highlights.isNotEmpty() }
@@ -486,13 +463,11 @@ class ReaderControllerTest {
         } finally {
             second.close()
             llm.close()
-            dictionary.close()
         }
     }
 
     @Test
     fun cacheAndHistorySeparateTwoOccurrencesOfOneWordInOneSentence() = runBlocking {
-        val dictionary = DictionaryInstaller.open(context)
         val llm = LlmCoordinator(context)
         val id = importText("El vino estaba frío, pero Mateo vino después.")
         val core = object : LanguageCore {
@@ -557,37 +532,34 @@ class ReaderControllerTest {
             assertCommitted(controller, secondSuccess, secondGloss)
         }
 
-        val first = ReaderController(id, repository, dictionary, llm, scope, core)
+        val first = ReaderController(id, repository, llm, scope, bindingFor(core))
         try {
             first.load()
             checkOrder(first, 0, 1)
         } finally {
             first.close()
         }
-        val second = ReaderController(id, repository, dictionary, llm, scope, core)
+        val second = ReaderController(id, repository, llm, scope, bindingFor(core))
         try {
             second.load()
             checkOrder(second, 1, 0)
         } finally {
             second.close()
             llm.close()
-            dictionary.close()
         }
     }
 
     @Test
     fun missingEnglishPackShowsExplicitFailureAndDoesNotUseFixture() = runBlocking {
-        val dictionary = DictionaryInstaller.open(context)
         val llm = LlmCoordinator(context)
         val id = importSample()
         val controller = ReaderController(
             id,
             repository,
-            dictionary,
             llm,
             scope,
-            languageCore = null,
-            languageCoreError = "English language pack unavailable",
+            lexicalLookupBinding = null,
+            lexicalLookupError = "English language pack unavailable",
         )
         try {
             controller.load()
@@ -603,18 +575,16 @@ class ReaderControllerTest {
         } finally {
             controller.close()
             llm.close()
-            dictionary.close()
         }
     }
 
     @Test
     fun oldOccurrenceCandidateCannotPromoteCurrentOccurrenceWithSameKey() = runBlocking {
-        val dictionary = DictionaryInstaller.open(context)
         val llm = LlmCoordinator(context)
         val text = "Bebimos vino tinto. El vino llegó."
         val document = (TxtImporter.importText(text, "two-vinos.txt") as ImportResult.Success).document
         val id = repository.importDocument(document, DocumentSourceKind.PASTE, now = 1000)
-        val controller = ReaderController(id, repository, dictionary, llm, scope)
+        val controller = ReaderController(id, repository, llm, scope, fixtureBinding())
         try {
             controller.load()
             val vinos = controller.readerDocument!!.tokens.filter { it.normalized == "vino" }
@@ -661,17 +631,15 @@ class ReaderControllerTest {
         } finally {
             controller.close()
             llm.close()
-            dictionary.close()
         }
     }
 
     @Test
     fun offlineClarifyDoesNotEnterLoadingOrCreateHistory() = runBlocking {
-        val dictionary = DictionaryInstaller.open(context)
         val offlineLlm = LlmCoordinator(context) { false }
         offlineLlm.saveKey("sk-test-offline-only")
         val id = importSample()
-        val controller = ReaderController(id, repository, dictionary, offlineLlm, scope)
+        val controller = ReaderController(id, repository, offlineLlm, scope, fixtureBinding())
         try {
             controller.load()
             val comio = controller.readerDocument!!.tokens.first { it.normalized == "comió" }
@@ -689,13 +657,11 @@ class ReaderControllerTest {
             offlineLlm.deleteKey()
             controller.close()
             offlineLlm.close()
-            dictionary.close()
         }
     }
 
     @Test
     fun localErrorDoesNotCreateHighlight() = runBlocking {
-        val dictionary = DictionaryInstaller.open(context)
         val llm = LlmCoordinator(context)
         val id = importSample()
         val core = object : LanguageCore {
@@ -703,7 +669,7 @@ class ReaderControllerTest {
             override suspend fun analyze(target: WordTarget): WordAnalysis =
                 error("local core failed")
         }
-        val controller = ReaderController(id, repository, dictionary, llm, scope, core)
+        val controller = ReaderController(id, repository, llm, scope, bindingFor(core))
         try {
             controller.load()
             val comio = controller.readerDocument!!.tokens.first { it.normalized == "comió" }
@@ -715,17 +681,15 @@ class ReaderControllerTest {
         } finally {
             controller.close()
             llm.close()
-            dictionary.close()
         }
     }
 
     @Test
     fun bubbleShowsThreeSelectableMeaningsAndFullCardScrollsToFooter() = runBlocking {
-        val dictionary = DictionaryInstaller.open(context)
         val llm = LlmCoordinator(context)
         val id = importSample()
         val core = candidateCore()
-        val controller = ReaderController(id, repository, dictionary, llm, scope, core)
+        val controller = ReaderController(id, repository, llm, scope, bindingFor(core))
         try {
             controller.load()
             val comio = controller.readerDocument!!.tokens.first { it.normalized == "comió" }
@@ -764,16 +728,14 @@ class ReaderControllerTest {
         } finally {
             controller.close()
             llm.close()
-            dictionary.close()
         }
     }
 
     @Test
     fun twoCandidateBubbleStillOffersFullCard() = runBlocking {
-        val dictionary = DictionaryInstaller.open(context)
         val llm = LlmCoordinator(context)
         val id = importSample()
-        val controller = ReaderController(id, repository, dictionary, llm, scope, candidateCore(2))
+        val controller = ReaderController(id, repository, llm, scope, bindingFor(candidateCore(2)))
         try {
             controller.load()
             val comio = controller.readerDocument!!.tokens.first { it.normalized == "comió" }
@@ -793,16 +755,14 @@ class ReaderControllerTest {
         } finally {
             controller.close()
             llm.close()
-            dictionary.close()
         }
     }
 
     @Test
     fun longAiSuccessScrollsInBodyAndKeepsFooterAndCloseReachable() = runBlocking {
-        val dictionary = DictionaryInstaller.open(context)
         val llm = LlmCoordinator(context)
         val id = importSample()
-        val controller = ReaderController(id, repository, dictionary, llm, scope, candidateCore(2))
+        val controller = ReaderController(id, repository, llm, scope, bindingFor(candidateCore(2)))
         try {
             controller.load()
             val comio = controller.readerDocument!!.tokens.first { it.normalized == "comió" }
@@ -839,16 +799,14 @@ class ReaderControllerTest {
         } finally {
             controller.close()
             llm.close()
-            dictionary.close()
         }
     }
 
     @Test
     fun fullCardWithManyMeaningsScrollsToFooterAndCloses() = runBlocking {
-        val dictionary = DictionaryInstaller.open(context)
         val llm = LlmCoordinator(context)
         val id = importSample()
-        val controller = ReaderController(id, repository, dictionary, llm, scope, candidateCore())
+        val controller = ReaderController(id, repository, llm, scope, bindingFor(candidateCore()))
         try {
             controller.load()
             val comio = controller.readerDocument!!.tokens.first { it.normalized == "comió" }
@@ -880,16 +838,14 @@ class ReaderControllerTest {
         } finally {
             controller.close()
             llm.close()
-            dictionary.close()
         }
     }
 
     @Test
     fun staleBubbleSelectionFromReplacedSessionDoesNotRecord() = runBlocking {
-        val dictionary = DictionaryInstaller.open(context)
         val llm = LlmCoordinator(context)
         val id = importSample()
-        val controller = ReaderController(id, repository, dictionary, llm, scope)
+        val controller = ReaderController(id, repository, llm, scope, fixtureBinding())
         try {
             controller.load()
             val document = controller.readerDocument!!
@@ -921,17 +877,15 @@ class ReaderControllerTest {
         } finally {
             controller.close()
             llm.close()
-            dictionary.close()
         }
     }
 
     @Test
     fun offlineTranslateSentenceKeepsItsSeparateAction() = runBlocking {
-        val dictionary = DictionaryInstaller.open(context)
         val offlineLlm = LlmCoordinator(context) { false }
         offlineLlm.saveKey("sk-test-offline-only")
         val id = importSample()
-        val controller = ReaderController(id, repository, dictionary, offlineLlm, scope)
+        val controller = ReaderController(id, repository, offlineLlm, scope, fixtureBinding())
         try {
             controller.load()
             val comio = controller.readerDocument!!.tokens.first { it.normalized == "comió" }
@@ -949,7 +903,6 @@ class ReaderControllerTest {
             offlineLlm.deleteKey()
             controller.close()
             offlineLlm.close()
-            dictionary.close()
         }
     }
 
@@ -986,11 +939,10 @@ class ReaderControllerTest {
 
     @Test
     fun missingKeyReturnsExplicitConfigurationErrorAndKeepsItsAction() = runBlocking {
-        val dictionary = DictionaryInstaller.open(context)
         val llm = LlmCoordinator(context)
         llm.deleteKey()
         val id = importSample()
-        val controller = ReaderController(id, repository, dictionary, llm, scope)
+        val controller = ReaderController(id, repository, llm, scope, fixtureBinding())
         try {
             controller.load()
             val comio = controller.readerDocument!!.tokens.first { it.normalized == "comió" }
@@ -1005,16 +957,14 @@ class ReaderControllerTest {
         } finally {
             controller.close()
             llm.close()
-            dictionary.close()
         }
     }
 
     @Test
     fun missingWordNeverCreatesHistory() = runBlocking {
-        val dictionary = DictionaryInstaller.open(context)
         val llm = LlmCoordinator(context)
         val id = importSample()
-        val controller = ReaderController(id, repository, dictionary, llm, scope)
+        val controller = ReaderController(id, repository, llm, scope, fixtureBinding())
         try {
             controller.load()
             val guagua = controller.readerDocument!!.tokens.first { it.normalized == "guagua" }
@@ -1027,7 +977,6 @@ class ReaderControllerTest {
         } finally {
             controller.close()
             llm.close()
-            dictionary.close()
         }
     }
 

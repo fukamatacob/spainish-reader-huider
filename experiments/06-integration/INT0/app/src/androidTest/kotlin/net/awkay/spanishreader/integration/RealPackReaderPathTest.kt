@@ -9,7 +9,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
-import net.awkay.spanishreader.integration.core.dictionary.DictionaryInstaller
 import net.awkay.spanishreader.integration.core.reader.ReaderToken
 import net.awkay.spanishreader.integration.core.userdb.DocumentSourceKind
 import net.awkay.spanishreader.integration.core.userdb.UserDatabase
@@ -20,10 +19,17 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
+import org.junit.Assume
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
+/**
+ * The real production composition path: [AppContainer] builds the single lazy
+ * [net.awkay.spanishreader.integration.core.language.LanguageCore] and exposes it
+ * only through [net.awkay.spanishreader.integration.core.language.contract.LexicalLookupPort].
+ * These tests must run with the untracked English assets present.
+ */
 @RunWith(AndroidJUnit4::class)
 class RealPackReaderPathTest {
     private lateinit var context: Context
@@ -51,15 +57,13 @@ class RealPackReaderPathTest {
 
     @Test
     fun realCoreReachesCardDtoForBothVinoContextsAndMujer() = runBlocking {
-        val core = container.languageCore
-        assertNotNull("English pack is missing from the test APK", core)
+        val binding = requireBinding()
         val id = importText(
             "Bebimos vino tinto.\n\nMateo vino después de desayunar.\n\n" +
                 "Una mujer habló.\n\nSu mujer llegó temprano.",
         )
-        val dictionary = DictionaryInstaller.open(context)
         val llm = LlmCoordinator(context)
-        val controller = ReaderController(id, repository, dictionary, llm, scope, core)
+        val controller = ReaderController(id, repository, llm, scope, binding)
         try {
             controller.load()
             val tokens = controller.readerDocument!!.tokens.filter { it.normalized == "vino" }
@@ -86,22 +90,19 @@ class RealPackReaderPathTest {
         } finally {
             controller.close()
             llm.close()
-            dictionary.close()
         }
     }
 
     @Test
     fun approvedSentencesReachTheCardDto() = runBlocking {
-        val core = container.languageCore
-        assertNotNull("English pack is missing from the test APK", core)
+        val binding = requireBinding()
         val id = importText(
             "El tiempo y la familia.\n\nEn el parque había niños.\n\n" +
                 "Escuchamos música en el coche.\n\nLa música escribió una partitura.\n\n" +
                 "Decidieron continuar el paseo juntos.",
         )
-        val dictionary = DictionaryInstaller.open(context)
         val llm = LlmCoordinator(context)
-        val controller = ReaderController(id, repository, dictionary, llm, scope, core)
+        val controller = ReaderController(id, repository, llm, scope, binding)
         try {
             controller.load()
             val tokens = controller.readerDocument!!.tokens
@@ -123,19 +124,16 @@ class RealPackReaderPathTest {
         } finally {
             controller.close()
             llm.close()
-            dictionary.close()
         }
     }
 
     @Test
     fun offlineClarifyFailsBeforeLoadingAndWithoutARequest() = runBlocking {
-        val core = container.languageCore
-        assertNotNull("English pack is missing from the test APK", core)
+        val binding = requireBinding()
         val id = importText("La ventana está abierta.")
-        val dictionary = DictionaryInstaller.open(context)
         val offlineLlm = LlmCoordinator(context) { false }
         offlineLlm.saveKey("sk-test-offline-only")
-        val controller = ReaderController(id, repository, dictionary, offlineLlm, scope, core)
+        val controller = ReaderController(id, repository, offlineLlm, scope, binding)
         try {
             controller.load()
             val ventana = controller.readerDocument!!.tokens.first { it.normalized == "ventana" }
@@ -154,18 +152,15 @@ class RealPackReaderPathTest {
             offlineLlm.deleteKey()
             controller.close()
             offlineLlm.close()
-            dictionary.close()
         }
     }
 
     @Test
     fun videosUsesTheSourceBackedFormIndexInTheCardPath() = runBlocking {
-        val core = container.languageCore
-        assertNotNull("English pack is missing from the test APK", core)
+        val binding = requireBinding()
         val id = importText("Miramos los videos en casa.")
-        val dictionary = DictionaryInstaller.open(context)
         val llm = LlmCoordinator(context)
-        val controller = ReaderController(id, repository, dictionary, llm, scope, core)
+        val controller = ReaderController(id, repository, llm, scope, binding)
         try {
             controller.load()
             val videos = controller.readerDocument!!.tokens.first { it.normalized == "videos" }
@@ -185,8 +180,18 @@ class RealPackReaderPathTest {
         } finally {
             controller.close()
             llm.close()
-            dictionary.close()
         }
+    }
+
+    /**
+     * Production readiness is an explicit assumption, never a silent fixture
+     * substitution: without the untracked English pack the binding is absent and a
+     * Reader shows the explicit unavailable state (covered separately).
+     */
+    private fun requireBinding(): LexicalLookupBinding {
+        val binding = container.lexicalLookupBinding
+        Assume.assumeTrue("English pack is missing from the test APK", binding != null)
+        return requireNotNull(binding)
     }
 
     private fun importText(text: String): String {

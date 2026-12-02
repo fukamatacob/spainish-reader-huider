@@ -462,10 +462,16 @@ private fun ReaderParagraphText(
                         // offset - 1. This rejects both halves of interword whitespace.
                         val token = tokenAtGlyph(offset) ?: tokenAtGlyph(offset - 1)
                         token?.let {
+                            // Keep the real caret coordinate when it is inside the
+                            // tapped glyph; never fabricate a tap from the token start.
+                            val tapOffset = offset.takeIf { caret ->
+                                caret in it.startUtf16 until it.endUtf16
+                            }
                             controller.onTokenTap(
                                 it,
                                 SystemClock.uptimeMillis(),
                                 viewConfiguration.doubleTapTimeoutMillis,
+                                tapOffset,
                             )
                         } ?: controller.dismissSelection()
                     },
