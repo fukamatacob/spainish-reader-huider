@@ -25,7 +25,7 @@ internal fun foldSpanishAccents(value: String): String = buildString(value.lengt
 
 /**
  * A token from the Reader, with the smallest context needed for local analysis.
- * Offsets are block-local UTF-16 positions.
+ * Offsets are sentence-relative UTF-16 positions in [sentence].
  */
 data class WordTarget(
     val surfaceForm: String,
