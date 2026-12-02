@@ -9,6 +9,7 @@ import net.awkay.spanishreader.integration.core.language.contract.LexicalDisposi
 import net.awkay.spanishreader.integration.core.language.contract.LexicalPart
 import net.awkay.spanishreader.integration.core.language.contract.ReadOnlyLexicalLookup
 import net.awkay.spanishreader.integration.core.language.contract.SenseReferenceKind
+import net.awkay.spanishreader.integration.core.model.SpanishNormalizer
 import net.awkay.spanishreader.integration.core.userdb.LookupResolution
 
 /**
@@ -44,8 +45,12 @@ class LexicalPresentationMapper {
             LexicalDisposition.Selected -> {
                 val primary = senses.primary
                     ?: return LexicalPresentation.Unrepresentable("Selected disposition has no primary sense")
+                // An unrepresentable primary cannot be shown at all; alternatives are
+                // optional and are simply omitted when they have no usable own text.
                 val first = primary.toCandidate(version, displayed)
-                    ?: return LexicalPresentation.Unrepresentable("Primary sense is not a legacy dictionary sense")
+                    ?: return LexicalPresentation.Unrepresentable(
+                        "Primary sense has no usable lexical text",
+                    )
                 val alternatives = senses.alternatives.mapNotNull { it.toCandidate(version, displayed) }
                 val candidates = (listOf(first) + alternatives).displayDedup()
                 if (candidates.map { it.candidateKey }.toSet().size != candidates.size) {
@@ -67,7 +72,7 @@ class LexicalPresentationMapper {
                 val candidates = senses.alternatives.mapNotNull { it.toCandidate(version, displayed) }
                 if (candidates.size < 2 || candidates.size != senses.alternatives.size) {
                     return LexicalPresentation.Unrepresentable(
-                        "Ambiguous senses are not all representable legacy identities",
+                        "Ambiguous senses are not all representable with usable lexical text",
                     )
                 }
                 val ranked = candidates.displayDedup()
@@ -100,7 +105,8 @@ class LexicalPresentationMapper {
     /**
      * Contextual translations are keyed by the dictionary sense reference they
      * explicitly point at. Position in the list is never used, so a missing
-     * contextual alternative cannot shift another sense's translation.
+     * contextual alternative cannot shift another sense's translation, and a
+     * translation belonging to another sense is never borrowed.
      */
     private fun displayedTexts(part: LexicalPart<ContextualTranslations>): Map<DictionarySenseRef, String> {
         val translations = (part as? LexicalPart.Available)?.value ?: return emptyMap()
@@ -108,11 +114,23 @@ class LexicalPresentationMapper {
         return buildMap {
             entries.forEach { translation ->
                 translation.referenceKey()?.let { reference ->
-                    if (translation.text.isNotBlank()) putIfAbsent(reference, translation.text)
+                    translation.text.usableLexicalText()?.let { putIfAbsent(reference, it) }
                 }
             }
         }
     }
+
+    /**
+     * The exact text the reader would see, or null when this sense has no usable
+     * own text. A contextual translation that is explicitly bound to this sense
+     * wins; otherwise the sense's own dictionary gloss is used. Neither empty,
+     * whitespace-only nor malformed UTF-16 text is ever accepted, and no
+     * replacement text is generated.
+     */
+    private fun String?.usableLexicalText(): String? =
+        this?.takeIf {
+            it.isNotEmpty() && it.isNotBlank() && SpanishNormalizer.isWellFormedUtf16(it)
+        }
 
     private fun ContextualTranslation.referenceKey(): DictionarySenseRef? =
         dictionarySenseRef?.takeIf { it.kind == SenseReferenceKind.LEGACY_MEANING_ID }
@@ -126,7 +144,9 @@ class LexicalPresentationMapper {
         val lemma = lemma?.takeIf { it.isNotBlank() } ?: return null
         val pos = pos?.takeIf { it.isNotBlank() } ?: return null
         val form = sourceForm?.takeIf { it.isNotBlank() } ?: return null
-        val contextual = displayed[reference]
+        // Own text only: a contextual translation is used solely when it is bound
+        // to this exact sense reference.
+        val text = displayed[reference] ?: gloss.usableLexicalText() ?: return null
         return LocalDictionaryCandidate(
             candidateKey = reference.opaqueId,
             lexemeUid = "$sourceNamespace:$lemma",
@@ -136,7 +156,7 @@ class LexicalPresentationMapper {
             normalizedLemma = lemma.lowercase(),
             pos = pos,
             upos = upos ?: pos,
-            gloss = contextual ?: gloss.orEmpty(),
+            gloss = text,
             dictionaryVersion = version,
             rank = 0,
         )

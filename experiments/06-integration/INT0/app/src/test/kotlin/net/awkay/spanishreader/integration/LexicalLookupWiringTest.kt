@@ -1,6 +1,9 @@
 package net.awkay.spanishreader.integration
 
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import net.awkay.spanishreader.integration.core.language.LanguageCore
 import net.awkay.spanishreader.integration.core.language.LexicalMeaning
@@ -276,10 +279,11 @@ class LexicalLookupWiringTest {
                 senses = DictionarySenses(noReference, emptyList()),
             )
         }
-        val outcome = LexicalLookupFlow(binding(port)).lookup(request) { true }
+        val flow = LexicalLookupFlow(binding(port))
+        val outcome = flow.lookup(request) { true }
 
-        val failure = assertIsFailure(outcome)
-        assertTrue(failure.message.contains("legacy", ignoreCase = true))
+        assertTrue("expected an explicit failure, got $outcome", outcome is LexicalLookupFlow.Outcome.Failure)
+        assertEquals("a failed presentation must not be cached", 0, flow.cacheSize())
     }
 
     @Test
@@ -344,6 +348,262 @@ class LexicalLookupWiringTest {
         val outcome = LexicalLookupFlow(binding(port)).lookup(request) { true }
 
         assertTrue(outcome is LexicalLookupFlow.Outcome.Failure)
+    }
+
+    // ----------------------------------------------- usable displayed text (P1-01)
+
+    @Test
+    fun selectedWithoutOwnGlossDoesNotBorrowAnotherSensesContextualTranslation() = runBlocking {
+        val request = validRequest()
+        // P1-01 scenario A: primary A has a valid legacy reference but no own text;
+        // the contextual translation belongs to sense B.
+        val primary = sense("s-a", lemma = "comer", pos = "verb", upos = "VERB", gloss = null)
+        val port = FakePort {
+            baseResult(
+                it,
+                LexicalDisposition.Selected,
+                senses = DictionarySenses(primary, emptyList()),
+                contextual = ContextualTranslations(
+                    primary = contextual("s-b", "ate"),
+                    alternatives = emptyList(),
+                ),
+            )
+        }
+        val flow = LexicalLookupFlow(binding(port))
+        val outcome = flow.lookup(request) { true }
+
+        assertTrue("expected an explicit failure, got $outcome", outcome is LexicalLookupFlow.Outcome.Failure)
+        assertEquals("a failed presentation must not be cached", 0, flow.cacheSize())
+    }
+
+    @Test
+    fun selectedWithoutOwnGlossButWithItsOwnContextualTranslationStaysSuccessful() = runBlocking {
+        val request = validRequest()
+        val primary = sense("s-a", lemma = "comer", pos = "verb", upos = "VERB", gloss = null)
+        val port = FakePort {
+            baseResult(
+                it,
+                LexicalDisposition.Selected,
+                senses = DictionarySenses(primary, emptyList()),
+                contextual = ContextualTranslations(
+                    primary = contextual("s-a", "ate"),
+                    alternatives = emptyList(),
+                ),
+            )
+        }
+        val outcome = LexicalLookupFlow(binding(port)).lookup(request) { true }
+
+        val presented = assertIsPresented(outcome)
+        assertEquals("ate", presented.presentation.entry.primary)
+        assertEquals(listOf("ate"), presented.presentation.candidates.map { it.gloss })
+        assertEquals(listOf("s-a"), presented.presentation.candidates.map { it.candidateKey })
+    }
+
+    @Test
+    fun selectedWithOwnGlossIgnoresAnotherSensesContextualTranslation() = runBlocking {
+        val request = validRequest()
+        val primary = sense("s-a", lemma = "comer", pos = "verb", upos = "VERB", gloss = "to eat")
+        val port = FakePort {
+            baseResult(
+                it,
+                LexicalDisposition.Selected,
+                senses = DictionarySenses(primary, emptyList()),
+                contextual = ContextualTranslations(
+                    primary = contextual("s-b", "ate (other sense)"),
+                    alternatives = emptyList(),
+                ),
+            )
+        }
+        val outcome = LexicalLookupFlow(binding(port)).lookup(request) { true }
+
+        val presented = assertIsPresented(outcome)
+        assertEquals("to eat", presented.presentation.entry.primary)
+        assertEquals(listOf("to eat"), presented.presentation.candidates.map { it.gloss })
+    }
+
+    @Test
+    fun ambiguousWithAnUnrepresentableCandidateIsAFailure() = runBlocking {
+        val request = validRequest()
+        // P1-01 scenario B: sense A has a legacy reference but no usable text and no
+        // own contextual translation; sense B is fully representable.
+        val noText = sense("s-a", lemma = "vino", pos = "noun", upos = "NOUN", gloss = null)
+        val representable = sense("s-b", lemma = "venir", pos = "verb", upos = "VERB", gloss = "to come")
+        val port = FakePort {
+            baseResult(
+                it,
+                LexicalDisposition.Ambiguous("two readings"),
+                senses = DictionarySenses(null, listOf(noText, representable)),
+                contextual = ContextualTranslations(
+                    primary = null,
+                    alternatives = listOf(contextual("s-b", "came")),
+                ),
+            )
+        }
+        val flow = LexicalLookupFlow(binding(port))
+        val outcome = flow.lookup(request) { true }
+
+        assertTrue("expected an explicit failure, got $outcome", outcome is LexicalLookupFlow.Outcome.Failure)
+        assertEquals(0, flow.cacheSize())
+    }
+
+    @Test
+    fun whitespaceOnlyGlossIsNotUsableText() = runBlocking {
+        val request = validRequest()
+        val blank = sense("s-a", lemma = "comer", pos = "verb", upos = "VERB", gloss = "   \t ")
+        val port = FakePort {
+            baseResult(it, LexicalDisposition.Selected, senses = DictionarySenses(blank, emptyList()))
+        }
+        val flow = LexicalLookupFlow(binding(port))
+        val outcome = flow.lookup(request) { true }
+
+        assertTrue(outcome is LexicalLookupFlow.Outcome.Failure)
+        assertEquals(0, flow.cacheSize())
+    }
+
+    @Test
+    fun whitespaceOnlyContextualTranslationDoesNotRescueAMissingGloss() = runBlocking {
+        val request = validRequest()
+        val primary = sense("s-a", lemma = "comer", pos = "verb", upos = "VERB", gloss = null)
+        val port = FakePort {
+            baseResult(
+                it,
+                LexicalDisposition.Selected,
+                senses = DictionarySenses(primary, emptyList()),
+                contextual = ContextualTranslations(
+                    primary = contextual("s-a", "  "),
+                    alternatives = emptyList(),
+                ),
+            )
+        }
+        val flow = LexicalLookupFlow(binding(port))
+        val outcome = flow.lookup(request) { true }
+
+        assertTrue(outcome is LexicalLookupFlow.Outcome.Failure)
+        assertEquals(0, flow.cacheSize())
+    }
+
+    @Test
+    fun malformedUtf16GlossIsNotUsableText() = runBlocking {
+        val request = validRequest()
+        val malformed = sense("s-a", lemma = "comer", pos = "verb", upos = "VERB", gloss = "\uD800x")
+        val port = FakePort {
+            baseResult(it, LexicalDisposition.Selected, senses = DictionarySenses(malformed, emptyList()))
+        }
+        val flow = LexicalLookupFlow(binding(port))
+        val outcome = flow.lookup(request) { true }
+
+        assertTrue(outcome is LexicalLookupFlow.Outcome.Failure)
+        assertEquals(0, flow.cacheSize())
+    }
+
+    @Test
+    fun unrepresentableSelectedAlternativeIsOmittedNotShown() = runBlocking {
+        val request = validRequest()
+        val primary = sense("s-a", lemma = "comer", pos = "verb", upos = "VERB", gloss = "to eat")
+        val unusable = sense("s-b", lemma = "comer", pos = "verb", upos = "VERB", gloss = null)
+        val usable = sense("s-c", lemma = "comer", pos = "verb", upos = "VERB", gloss = "to have lunch")
+        val port = FakePort {
+            baseResult(
+                it,
+                LexicalDisposition.Selected,
+                senses = DictionarySenses(primary, listOf(unusable, usable)),
+            )
+        }
+        val outcome = LexicalLookupFlow(binding(port)).lookup(request) { true }
+
+        val presented = assertIsPresented(outcome)
+        assertEquals(LookupResolution.RESOLVED, presented.presentation.resolution)
+        assertEquals(listOf("to eat", "to have lunch"), presented.presentation.candidates.map { it.gloss })
+        assertEquals(listOf("s-a", "s-c"), presented.presentation.candidates.map { it.candidateKey })
+    }
+
+    @Test
+    fun everyUnusableTextFailureLeavesTheCacheEmpty() = runBlocking {
+        val request = validRequest()
+        val cases = listOf(
+            sense("s-null", lemma = "comer", pos = "verb", upos = "VERB", gloss = null),
+            sense("s-blank", lemma = "comer", pos = "verb", upos = "VERB", gloss = " "),
+            sense("s-broken", lemma = "comer", pos = "verb", upos = "VERB", gloss = "\uDC00y"),
+        )
+        val cache = LexicalLookupCache()
+        for (case in cases) {
+            val flow = LexicalLookupFlow(
+                binding(FakePort {
+                    baseResult(it, LexicalDisposition.Selected, senses = DictionarySenses(case, emptyList()))
+                }),
+                cache,
+            )
+            assertTrue(flow.lookup(request) { true } is LexicalLookupFlow.Outcome.Failure)
+            assertEquals(0, cache.size())
+        }
+    }
+
+    // ------------------------------------------------- deterministic staleness
+
+    @Test
+    fun blockedLookupOfAChangedSelectionIsNotPresentedAndNotCached() = runBlocking {
+        val request = validRequest()
+        val entered = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        val port = object : LexicalLookupPort {
+            val calls = java.util.concurrent.atomic.AtomicInteger()
+
+            override suspend fun analyze(request: LexicalLookupRequest): LexicalLookupResult {
+                calls.incrementAndGet()
+                entered.complete(Unit)
+                // Deterministic barrier: the test controls exactly when the old
+                // request may finish; no sleep is used for ordering.
+                release.await()
+                return selectedResult(request, primarySense(request))
+            }
+        }
+        val flow = LexicalLookupFlow(binding(port))
+        var stillCurrent = true
+        var result: LexicalLookupFlow.Outcome? = null
+
+        val job = launch(Dispatchers.Default) {
+            flow.lookup(request) { stillCurrent }.also { result = it }
+        }
+        entered.await()
+        // The user moves to another word before the old analysis completes.
+        stillCurrent = false
+        release.complete(Unit)
+        job.join()
+
+        assertTrue("a superseded result must not be presented", result is LexicalLookupFlow.Outcome.Stale)
+        assertEquals(0, flow.cacheSize())
+        assertEquals(1, port.calls.get())
+    }
+
+    @Test
+    fun completedLookupOfTheCurrentSelectionIsPresentedOnceAndCached() = runBlocking {
+        val request = validRequest()
+        val entered = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        val port = object : LexicalLookupPort {
+            val calls = java.util.concurrent.atomic.AtomicInteger()
+
+            override suspend fun analyze(request: LexicalLookupRequest): LexicalLookupResult {
+                calls.incrementAndGet()
+                entered.complete(Unit)
+                release.await()
+                return selectedResult(request, primarySense(request))
+            }
+        }
+        val flow = LexicalLookupFlow(binding(port))
+        var result: LexicalLookupFlow.Outcome? = null
+
+        val job = launch(Dispatchers.Default) {
+            flow.lookup(request) { true }.also { result = it }
+        }
+        entered.await()
+        release.complete(Unit)
+        job.join()
+
+        val presented = assertIsPresented(requireNotNull(result))
+        assertEquals(1, port.calls.get())
+        assertEquals(1, flow.cacheSize())
+        assertFalse(presented.fromCache)
     }
 
     // ---------------------------------------------------------- invalid results
@@ -597,7 +857,7 @@ class LexicalLookupWiringTest {
         lemma: String,
         pos: String,
         upos: String,
-        gloss: String,
+        gloss: String?,
         contextual: String? = null,
     ) = DictionarySense(
         sourceNamespace = "legacy",
