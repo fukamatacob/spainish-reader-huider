@@ -1,10 +1,11 @@
 # ANDROID-FEASIBILITY-01 — diagnostic APK
 
-Status: ANDROID-FEASIBILITY-01 ACCEPTED; LEXICAL-BLIND-EVAL-01 execution readiness handoff. No blind data was accessed.
+Status: ANDROID-FEASIBILITY-01 ACCEPTED; LEXICAL-BLIND-EVAL-01 INPUT-FIX-01 handoff. No blind data was accessed.
 
 Functional verification: `handoff/functional-verification-01/`.
 FV-FIX-01: `handoff/fv-fix-01/`.
 Input-only evaluator runner: `handoff/lexical-blind-eval-01/EVALUATOR-RUNNER.md`.
+INPUT-FIX-01 APK: `ba5797798b5b4824a2b3cd88d91d8a46f0a43ede19332a295f7eeef7c855f3a7`.
 
 This directory contains the source of a standalone, offline diagnostic APK. It
 is **not** production Reader Huider and does not change the production app.
@@ -17,7 +18,7 @@ is **not** production Reader Huider and does not change the production app.
 | Version | `0.1.0-android-feasibility-01` |
 | Baseline HEAD | `1f865ef2ce824f31abf2c929e941ced1cc32a3cd` |
 | Bergamot upstream | `9271618ebbdc5d21ac4dc4df9e72beb7ce644774` |
-| Frozen input-only runner APK | `7b28cf9c9d1bb3d27d444e7565ce8eb067448f06d9f658a6891e1c179c3f4bba`; 1,018,456,661 bytes |
+| Frozen input-fix runner APK | `ba5797798b5b4824a2b3cd88d91d8a46f0a43ede19332a295f7eeef7c855f3a7`; 1,018,456,661 bytes |
 | Local APK | `artifacts/ANDROID-FEASIBILITY-01/reader-huider-android-diagnostic-0.1.0-android-feasibility-01.apk` |
 
 The APK is deliberately large because it contains both accepted SimAlign ONNX

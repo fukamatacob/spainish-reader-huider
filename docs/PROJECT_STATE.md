@@ -1,11 +1,48 @@
 # Текущее состояние Spanish Reader
 
-Обновлено: 30 ноября 2026 г. (Roadmap v2; LEXICAL-EVAL-FREEZE-01-R2; ANDROID-FEASIBILITY-01 first handoff; production-код не изменён).
+## Вход в новую сессию
 
-Предыдущие записи сохранены в Git-истории. Это индекс фактического состояния, а
-не переписывание исторических результатов и не product acceptance.
+1. Прочитай [AGENTS](../AGENTS.md) и [регламент](DEVELOPMENT_WORKFLOW.md).
+   Открой [GitHub Issues](https://github.com/fukamatacob/spainish-reader-huider/issues)
+   и найди назначенную Issue с TASK. Сверь метку workflow, назначение
+   технического руководителя и решения по блокирующим prerequisites.
+2. Из Issue и TASK возьми точную базу, worktree, scope, non-scope, запреты и
+   критерии. Выполни `git status --short --branch` и
+   `git rev-parse HEAD 'HEAD^{tree}'`. Сверь доступность нужных артефактов,
+   [SPEC](../SPEC.md), [фактическую архитектуру](ARCHITECTURE.md),
+   [применимые ADR](TECHNICAL_DECISIONS.md) и
+   [gates Roadmap](ROADMAP-POC07-LEXICAL-TRANSLATION.md).
+3. Работай только после сверки назначения. Если нет Issue, доступа к
+   её фактическому состоянию или однозначного checkpoint, передай
+   техническому руководителю конкретный пробел.
 
-## Кратко
+Issues ведут оперативное состояние. Этот документ содержит маршруты входа и
+контекст checkpoint. Исторические сведения ниже отражают разные ревизии и
+границы проверки.
+
+### Checkpoints и ссылки для входа
+
+| Область | Issue и checkpoint |
+|---|---|
+| Governance, ежедневный workflow | [#87](https://github.com/fukamatacob/spainish-reader-huider/issues/87) и [#88](https://github.com/fukamatacob/spainish-reader-huider/issues/88) — ACCEPTED. Принятые checkpoints: G03-R1 [`02562c11`](https://github.com/fukamatacob/spainish-reader-huider/commit/02562c11f8ee8b66128a6b73b14064fcc994224d), G04-R1 [`4aa0450b`](https://github.com/fukamatacob/spainish-reader-huider/commit/4aa0450bf226abfc99d720be4913fc1891638fe1), G05 [`08213ec2`](https://github.com/fukamatacob/spainish-reader-huider/commit/08213ec2dd3a75552cf0de87d6afeec906dbe24c) (tree `e5edb00b9506acc0d709bb95871fedf3e8fc5746`). Назначение, база и оперативное состояние G06 — [#95](https://github.com/fukamatacob/spainish-reader-huider/issues/95). |
+| Language Core: контракт и benchmark | **#100** — ACCEPTED 6/6, SPECIFICATION CONTENT APPROVED. Code `2cd640810fa6f1552f3e43ba5aae07af2b2d54cb` / tree `ef9e28c6e01ce96797dcb67bfebf010862ac1b1f`; governance `81642bcab220655850088575bc4734e89b6eb55f` / tree `9896a4fbcece3581e2a7465eea821bd7c6687026`. Архив `LANGUAGE-CORE-CONTRACT-01-FINAL-TL.zip` 76 129 B, SHA-256 `bd0c3337bb91b64953e1520f1ad12a92c87ae2bab3331955aa97d8b49ddc95bc`; source hashes: spec `4546055…59fa`, scenarios `cb38109…b85f`. Установлено: [LANGUAGE_CORE_SPEC.md](LANGUAGE_CORE_SPEC.md), [LANGUAGE_CORE_ACCEPTANCE.md](LANGUAGE_CORE_ACCEPTANCE.md), [ADR-022](TECHNICAL_DECISIONS.md#adr-022). A01–A10 — FUTURE / NOT VERIFIED. **#99** — ACCEPTED, но benchmark методологически ограничен: PRELIMINARY DEV / AI ANNOTATED / AI ADJUDICATED / CLEAN ROOM NOT CERTIFIED / MODEL IDENTITY UNKNOWN. SEMDEV-120: 120 случаев, знаменатель 114 YES / 5 NO / 1 AMBIGUOUS, 22 расширенные единицы. Human gate отсутствует; predictions алгоритмов не оценивались; strict accuracy по benchmark не измерена. **#98** — ACCEPTED только как readiness: матрица соответствия, ADAPT/REUSE решения и порог подготовлены; семантического результата нет. Реализация архитектуры, E02 и Alpha не авторизованы; назначения — [#101](https://github.com/fukamatacob/spainish-reader-huider/issues/101) (документальная синхронизация) и [#102](https://github.com/fukamatacob/spainish-reader-huider/issues/102) (E02, waiting start gate). |
+| Восстановление назначения | Действующий TASK хранится в [`docs/tasks/`](tasks/). Публичная карточка Issue содержит ссылку на него. Без сохранённого и доступного TASK переход в `workflow:in-progress` запрещён. |
+| Нормативный вход в архитектуру | Утверждённые [LANGUAGE_CORE_SPEC.md](LANGUAGE_CORE_SPEC.md), [LANGUAGE_CORE_ACCEPTANCE.md](LANGUAGE_CORE_ACCEPTANCE.md) и [ADR-022](TECHNICAL_DECISIONS.md#adr-022). Спецификация нормативна для последующих TASK; реализация не авторизована, сценарии A01–A10 не проверены. |
+| Обязательность для этапа | Каждая Issue содержит блок «Обязательность для этапа»: `REQUIRED`, `NON_BLOCKING`, `CONDITIONAL` или `UNRESOLVED`. Значение не выводится из workflow label, приоритета или Project. Карта восстановления сохранена как разовое evidence у уполномоченного хранителя; канонические значения находятся в Issues. |
+| Native projection и независимая регрессия | [#69](https://github.com/fukamatacob/spainish-reader-huider/issues/69) — функциональное доказательство на `7c961b8962c9c88cf5dfee2065482148637c5093`. Назначение регрессии, её checkpoints и критерии — [#70](https://github.com/fukamatacob/spainish-reader-huider/issues/70), ACCEPTED как предварительное scoped evidence. Параллельность #71 и #88 завершена с приёмкой G05; разрешение для G06 и #71 зафиксировано в [#95](https://github.com/fukamatacob/spainish-reader-huider/issues/95). |
+| Связанные обязательства | [#85](https://github.com/fukamatacob/spainish-reader-huider/issues/85) — первоисточник внешнего review. [#86](https://github.com/fukamatacob/spainish-reader-huider/issues/86) — штатная воспроизводимая сборка диагностического APK. |
+| PoC 07, независимая оценка и production choice | [#75](https://github.com/fukamatacob/spainish-reader-huider/issues/75) и [#76](https://github.com/fukamatacob/spainish-reader-huider/issues/76). Контракты [ADR-017](TECHNICAL_DECISIONS.md#adr-017) и [ADR-020](TECHNICAL_DECISIONS.md#adr-020). |
+| Проверки UX 0.3.1 | [#58](https://github.com/fukamatacob/spainish-reader-huider/issues/58) — проверка бинарника. [#59](https://github.com/fukamatacob/spainish-reader-huider/issues/59) — физический D-test. |
+| Публичная история и распространение | [#45](https://github.com/fukamatacob/spainish-reader-huider/issues/45) — решение о публичном main. [#79](https://github.com/fukamatacob/spainish-reader-huider/issues/79) — лицензии и provenance. |
+| Публикация историй PoC 02/03 | [#46](https://github.com/fukamatacob/spainish-reader-huider/issues/46). Отдельная линия R1, вне критического пути development smoke. |
+
+## Исторические сведения и доказательства
+
+Снимки от 30 ноября и 1 декабря 2026 г. и более ранние checkpoints.
+Статусы в таблицах относятся к конкретному этапу и области проверки.
+Предыдущие версии сохранены в Git.
+
+### Сводка исторических checkpoints
 
 - Направление: **Spanish → English**, SPEC v0.22. Русский эксперимент INT1
   остаётся архивом, не текущим требованием.
@@ -28,6 +65,13 @@
 - Текущий `SimpleContextRanker`/`ContextualSenseSelector` — исторический
   baseline; word-specific WSD заморожен до сравнительного исследования готовых
   технологий.
+- Лингвистический эксперимент `LEXICAL-BLIND-EVAL-01` **закрыт**: исполнение
+  900 результатов принято, предварительная сравнительная оценка завершена.
+  Кандидаты: A Native — основной, B SimAlign INT8 — альтернативный,
+  C SimAlign FP32 — исключён. Производственная архитектура **не утверждена**;
+  полноценная независимая оценка **BLOCKED** (нет человеческой проверки gold).
+  Исторические desktop-эксперименты dict-xs/Bergamot на development-наборе
+  выполнены и приняты ранее; новых desktop-прогонов не требуется.
 
 ## ANDROID-FEASIBILITY-01 — диагностическая APK
 
@@ -150,6 +194,44 @@ superseded by the technical lead's cancellation and are not functional evidence.
 - No blind dataset, gold, extra inference, tuning, candidate selection or
   performance testing was performed.
 
+### LEXICAL-BLIND-EVAL-01 INPUT-FIX-01 (2026-12-01)
+
+- Review base `08c470f01d9a285e1ebc4f38790c6b5f5913c19a`; input-only runner base
+  `75a7cf27ca824a72653a606e0b0f5832163c0c5a`.
+- Input-fix commit `2cd640810fa6f1552f3e43ba5aae07af2b2d54cb` / tree
+  `ef9e28c6e01ce96797dcb67bfebf010862ac1b1f`; 2 files, +190/−43.
+- Frozen input-fix APK SHA-256
+  `ba5797798b5b4824a2b3cd88d91d8a46f0a43ede19332a295f7eeef7c855f3a7`.
+- The complete input file is validated before `ensureLoaded`/inference: strict
+  standard UTF-8, exact keys/types, non-blank unique IDs, UTF-16 bounds and
+  surrogate boundaries, exact tap surface, original-byte SHA-256. Any error
+  rejects the whole batch with line diagnostics and zero inference.
+- Candidate error counting uses `candidates.A` for A and `candidates.B` for
+  B-INT8/B-FP32; top-level status is not used.
+- Targeted invalid batches (surface, blank/duplicate ID, type, extra key,
+  UTF-16 range, invalid UTF-8, surrogate split) were rejected with no
+  measurements/results or model assets created. One targeted over-limit B-INT8
+  case had top OK, Native A OK, SimAlign B ERROR, session errors=1.
+- Four synthetic cases × A/B/C: 12/12 matched accepted Android records; export
+  ZIP SHA-256 `1892eb16e77d0015736259b7f041066ba10bf57f2ef6ee4ee9ce8f41eb62c2f0`.
+- `Export.java` inventory source hash corrected to
+  `89f8da5a74a997662dc0c6ac55519bc68329afe6b094b269321c9e54ea05e8ae`.
+- Evaluator docs require clean install, private input/gold outside development
+  access, and full export sent directly to the independent evaluator/lead.
+- No 104/114 reruns, blind/gold access, performance testing or production changes.
+
+- **Accepted 2026-12-01 by the technical lead.** Readiness and INPUT-FIX-01 are
+  **ACCEPTED**; all three candidates remain frozen and eligible for independent
+  linguistic evaluation. Accepted HEAD
+  `a5b4e81b5a092b913871f56a84f9c325227bf8ed`; runner implementation
+  `2cd640810fa6f1552f3e43ba5aae07af2b2d54cb`; frozen APK SHA-256
+  `ba5797798b5b4824a2b3cd88d91d8a46f0a43ede19332a295f7eeef7c855f3a7`.
+  The exact APK is preserved at
+  `artifacts/ANDROID-FEASIBILITY-01/reader-huider-android-input-fix.apk` and is
+  not published publicly. No rebuild, duplicate or replacement is authorized.
+  The technical lead owns the next evaluation stage; no private evaluation
+  input, gold or prediction exports were accessed.
+
 Technical constraints: the APK is ~1.0 GB because it embeds both accepted ONNX
 models; the `cmdline-tools/latest` SDK directory was repaired minimally after a
 `ClassNotFoundException`; no production app, model weights, tokenizer,
@@ -157,7 +239,124 @@ extraction algorithm or Android app integration was changed. Owner physical
 testing on Galaxy S25 Plus is **not** authorized until independent review of
 this first handoff.
 
-## Текущий исходный checkpoint
+### LEXICAL-BLIND-EVAL-01 CLOSEOUT (2026-12-01)
+
+Эксперимент закрыт техническим руководителем; документальное обновление
+разрешено. Исходные предложения, эталоны и предсказания в документацию и
+репозиторий не включаются.
+
+**Техническое исполнение — ACCEPTED.**
+
+- Замороженная APK SHA-256
+  `ba5797798b5b4824a2b3cd88d91d8a46f0a43ede19332a295f7eeef7c855f3a7`;
+  package `net.awkay.spanishreader.diagnostic`; эмулятор `emulator-5554`,
+  sdk_gphone64_arm64, Android 16 / API 36, arm64-v8a.
+- Вход `HBE-300-input.jsonl`: 52 469 байт, SHA-256
+  `5e9f5766f388572f1ed3fe9e0b0d1456ebf09d86279128148d4ec9c650d2b225`,
+  300 уникальных случаев, координаты UTF-16 проверены.
+- Данные приложения очищены (`pm clear`) до прогона; старые результаты
+  сохранены вне приложения.
+- Archive evidence: `HBE-300-EXECUTION-EVIDENCE.zip`, SHA-256
+  `b572bc2928408ef1adf3229a8cd7dbe1b0ab57e1312e54edbbf65bfad4fafa92`;
+  900 candidate-level записей, 0 технических ошибок.
+
+**Результаты прогона (candidate-level status):**
+
+| Конфигурация | Candidates | Записей | OK | ABSTAIN | ERROR |
+|---|---|---:|---:|---:|---:|
+| A — Bergamot Native + U-LONGEST | `candidates.A` | 300 | 291 | 9 | 0 |
+| B — SimAlign INT8 ArgMax | `candidates.B` | 300 | 248 | 52 | 0 |
+| C — SimAlign FP32 ArgMax | `candidates.B` | 300 | 248 | 52 | 0 |
+
+Полный машинный перевод предложения совпал у всех трёх конфигураций во всех
+300 случаях; различия возникают только на извлечении контекстного перевода.
+INT8 и FP32 совпали по статусу и тексту в 290/300.
+
+**Предварительная сравнительная оценка — COMPLETED (не финальная).**
+
+Согласованное подмножество 150 случаев (блоки 02–04; после исправления одной
+ошибки подсчёта):
+
+| Кандидат | Полностью правильные | Частично | Неправильно | Отказ | Точность выданных |
+|---|---:|---:|---:|---:|---:|
+| A Native | 111 (74,0%) | 14 | 21 | 4 | 76,03% |
+| B INT8 | 104 (69,3%) | 7 | 17 | 22 | 81,25% |
+| C FP32 | 103 (68,7%) | 7 | 17 | 23 | 81,10% |
+
+Знаменатель — 150 для каждого кандидата. Точность среди выданных ответов
+считается от числа не-ABSTAIN: A 111/146, B 104/128, C 103/127.
+
+Смешанная оценка всех 300 случаев (150 согласованных + 150 исходных
+AI-разметок, поэтому предварительная): A 216/72,0%, B 201/67,0%,
+C 200/66,7%; неправильные 45/30/30; отказы 9/52/52.
+
+**Полноценная независимая оценка качества — BLOCKED.** Ограничения:
+150 согласованных AI-эталонов и 150 несогласованных, человеческая проверка не
+проводилась. Итоговый gold не сохранялся полностью по вине технического
+руководителя; восстановление выполнено только из существующих файлов, задним
+числом эталоны не создавались.
+
+**Методология и допуск (решение владельца).** Оценивалась предварительно
+замороженная реализация. Входная input-only выборка была **разрешена к
+раскрытию техническому оператору** на этапе исполнения: без неё прогон
+невозможен. Gold оставался **закрытым** для оператора на всём этапе: оператор
+не запрашивал, не читал и не восстанавливал эталонные ответы. Это **не
+полностью изолированный blind holdout**: независимость оценки опирается на
+разделение ролей (оператор исполнения ≠ оценивающий), а не на физическую
+изоляцию входных данных. Повторное использование этого корпуса как нового
+закрытого holdout **запрещено**.
+
+**Восстановление эталонов — ACCEPTED.** Доступно 210 случаев:
+`HBE-block01-gold-draft.jsonl` (`ede032ed…cd53`, 60, статус
+`AI_DRAFT_UNREVIEWED`), `HBE-block02-gold-reviewed.jsonl` (`500677db…1432`,
+30), `HBE-block03-gold-reviewed.jsonl` (`8a36c919…f586`, 60),
+`HBE-block04-gold-reviewed.jsonl` (`85e8884b…f25a`, 60). Блок
+`HBE-0211..0300` (90 случаев) отсутствует: в переписке упомянут
+`HBE-block05-gold-draft.jsonl` (33 338 байт, `cf6ae257…`), но файл не был
+приложен. Дальнейшее восстановление прекращено.
+
+**Решение по кандидатам:**
+
+| Кандидат | Решение |
+|---|---|
+| A — Bergamot Native | Основной кандидат |
+| B — SimAlign INT8 | Альтернативный кандидат |
+| C — SimAlign FP32 | Исключён из приоритетного исследования |
+
+Финальная производственная архитектура **не утверждена**. Большее число
+правильных ответов у Native не признано победой: одновременно больше
+неправильных. FP32 не показал преимуществ, оправдывающих ресурсы.
+
+**Ключевой технический вывод:** ошибки делятся на (1) семантические ошибки
+самого Bergamot, которые выравнивание не исправит, и (2) ошибки извлечения при
+корректном MT. Разделение этих классов исследовали на ранее полученных 900 результатах
+без новых прогонов, датасетов или изменений APK.
+
+**Диагностика ошибок MT vs извлечения (агрегировано, 2026-12-01).** Пост-фактум
+анализ 120 случаев, где хотя бы один кандидат не дал полностью правильный
+перевод (смешанная AI-разметка; классификация выполнена техническим
+руководителем после получения предсказаний; первичные оценки не менялись):
+подходящий contiguous перевод уже есть в MT — 74 (61,7%), потеря значения
+самим Bergamot — 34 (28,3%), неявный/распределённый перевод — 6 (5,0%),
+неоднозначные — 6 (5,0%). Вывод: улучшение извлечения перспективнее немедленной
+замены переводчика.
+
+Отдельный дефект Native: в 17 из 291 выданных ответов границы извлечённого
+фрагмента проходят внутри английского слова; у SimAlign INT8/FP32 таких случаев
+0/248. Из этих 17: 12 неправильных, 1 частично правильный, 4 правильных.
+Причина на уровне кода не установлена.
+
+Ретроспективный потенциал комбинации A+B: хотя бы один правильный в 236/300
+(78,7%), но политики автоматического выбора ответа нет; это не ожидаемая
+точность гибрида.
+
+На момент closeout предложено read-only исследование проекции английских
+токенов/субтокенов Native в лексический span и выбор диапазона; затем отдельно
+избыточные отказы SimAlign и границы устойчивых выражений. Изменения
+реализации на момент записи не разрешались до установления системной причины. Покейсовая
+разметка и приватные артефакты разработчику не передаются.
+
+## Checkpoint сборки UX 0.3.1
 
 | Поле | Значение |
 |---|---|
@@ -222,9 +421,9 @@ Reader, User DB and WSD were not changed. R1 remains **BLOCKED** and decoupled.
 `.../v2/REVIEW-R2.md`; контракт: `.../v2/PREDICTIONS.md`; метрики:
 `.../v2/METRICS.md`.
 
-## Статусы
+## Исторический снимок результатов
 
-| Область | Фактический статус | Evidence / ограничение |
+| Область | Зафиксированный результат | Evidence / ограничение |
 |---|---|---|
 | UX-D 0.3.1 R1 | Source review **ACCEPTED** | `f73220a`, tree `a4fe049`; 164 checks в R1 |
 | UX-DEVICE-BUILD-01 | Source/build metadata **ACCEPTED** | `4772bb5`; APK `0.3.1-ux1-int1` |
@@ -232,16 +431,16 @@ Reader, User DB and WSD were not changed. R1 remains **BLOCKED** and decoupled.
 | Старая APK 0.3.1 | **NOT ACCEPTED** | `d92f01b2...f9871e`, versionCode 4; физический D-test pending/not performed |
 | INT1 | **DEVICE TESTED — PARTIAL** | Old 0.3.1 D-test не завершён; product/APK review отсутствует |
 | 0.3.2 | **NOT STARTED** | Scope-документ существует; реализация не начиналась |
-| PoC 07 (lexical translation) | **07.1 DATASET ACCEPTED FOR SMOKE; R2 CONTRACT REVIEW PENDING / NO INFERENCE** | [Roadmap v2](ROADMAP-POC07-LEXICAL-TRANSLATION.md); development v2 frozen; dict-xs/Bergamot baseline не запускались |
+| PoC 07 (lexical translation) | **EXECUTION ACCEPTED; PRELIMINARY EVAL COMPLETE; QUALITY ACCEPTANCE BLOCKED** | [Roadmap v2](ROADMAP-POC07-LEXICAL-TRANSLATION.md); HBE-300: Bergamot Native, SimAlign INT8 и SimAlign FP32. Dict-xs измерялся отдельно на development-данных |
 | Public repo migration | **ACCEPTED** | PUBLIC-REPO-SYNC-01; main не изменён |
 | Language Core audit | Основной аудит завершён; **R1 BLOCKED** | LANG-ARCH-AUDIT-01, вариант A; исторические PoC 02/03 и лицензии ещё не приняты; не блокирует dev smoke dict-xs/Bergamot |
 | Lexical eval v2 | **ACCEPTED FOR SMOKE; R2 CONTRACT READY FOR REVIEW** | LEXICAL-EVAL-FREEZE-01-R2; data checkpoint `c9eefae`; 109 single + 11 MWE; 115 tap-only + 5 given-span; gold `UNREVIEWED` |
 | Prediction contract v3 | **READY FOR INDEPENDENT R2 REVIEW** | prediction/scoring split; predicted English spans preserved; 32 tests; input/gold unchanged |
 | Lexical eval v1 | **HISTORICAL / CHANGES REQUESTED** | LEXICAL-EVAL-FREEZE-01 checkpoint `57eb430`; preserved unchanged under `v1/`; not for new experiments |
 | ANDROID-FEASIBILITY-01 | **ACCEPTED** | FV-FIX-01 accepted; fix commit `a8a2854`; 104-case post-fix predictions identical to accepted Android; negative/edge suite complete; owner performance acceptance separate |
-| LEXICAL-BLIND-EVAL-01 | **EXECUTION READY — REVIEW REQUIRED** | Frozen input-only runner `75a7cf2`; APK `7b28cf9c…`; 4-case synthetic smoke 12/12 matched; no blind/gold access |
+| LEXICAL-BLIND-EVAL-01 | **CLOSED — EXECUTION ACCEPTED; QUALITY EVAL BLOCKED** | 900 результатов принято; предварительная оценка 150 согласованных + 150 несогласованных AI-эталонов; gold recovery 210/300; финальная архитектура не утверждена |
 
-## Последний технический прогон
+## Технический прогон UX 0.3.1
 
 На `4772bb5`, emulator `reader-poc01-s25` / Android 16, airplane mode:
 
@@ -304,11 +503,10 @@ APK, English Pack, expressions, form index, dictionary DB, пользовате�
 ресурс с неразрешёнными лицензиями/provenance; распространение запрещено до
 отдельного решения.
 
-## GitHub и публикация
+## Снимок миграции GitHub и правила публикации
 
 - `main` публичного репозитория не перезаписывался и не force-push-ился.
-- Текущая audit-ветка `audit/language-core-01` публикуется отдельно от `main`;
-  default branch не меняется.
+- Audit-ветка `audit/language-core-01` опубликована отдельно от `main` в ходе миграции.
 - Публичный `main` и новая история **несвязаны**. Автоматический merge
   запрещён; смена default branch/слияние — решение владельца.
 - Приватный репозиторий сохранён; он не является основным рабочим remote.
@@ -318,7 +516,7 @@ APK, English Pack, expressions, form index, dictionary DB, пользовате�
   персональные тексты, секреты и старые PoC-ветки, не входящие в проверенную
   историю.
 
-## Известные ограничения
+## Ограничения зафиксированных проверок
 
 - Нет независимого human-reviewed лингвистического корпуса и проверенного blinded holdout; English labels — agent drafts. Будущий blind holdout/gold должен находиться вне доступа OpenCode; реальный изолированный evaluator ещё не подтверждён.
 - 257/895 (~29%) Ambiguous и 635 Resolved — outcome counts, не доказательство
@@ -338,9 +536,9 @@ APK, English Pack, expressions, form index, dictionary DB, пользовате�
   развитие заморожено.
 - PoC 02/03 — исторические PARTIAL/NEEDS MORE EVIDENCE; их метрики получены на
   provisional synthetic corpus и не являются независимым подтверждением.
-- Готовые NLP/WSD-технологии ещё не сравнивались в новом едином эксперименте;
-  архитектура не выбрана. Former disclosed holdouts — только regression;
-  independent holdout/gold недоступен исполнителю.
+- Сравнения готовых кандидатов задокументированы для development и
+  HBE-300. Production-решение требует gates [ADR-020](TECHNICAL_DECISIONS.md#adr-020).
+  Раскрытые случаи допускаются только в разрешённой регрессии.
 - Физический телефон не используется для массовой лингвистической оценки.
 - Lexical eval v2 — 120 occurrences (109 single-word, 11 MWE) из одного
   литературного произведения XIX века; 97 уникальных предложений, 31 тип
@@ -353,28 +551,11 @@ APK, English Pack, expressions, form index, dictionary DB, пользовате�
   нужно отдельное owner/legal решение. R1 отделён от критического пути
   dict-xs/Bergamot и не блокирует development smoke.
 
-## Следующие gates
-
-1. **LANG-ARCH-AUDIT-01 R1 (вариант A):** проверить лицензии и опубликовать только разрешённые оригинальные истории PoC 02/03. Статус **BLOCKED**; не блокирует независимый development smoke dict-xs/Bergamot и не входит в их критический путь.
-2. **Independent R2 contract review:** проверить prediction v3/scoring v1, сохранение predicted English evidence, semantic validation, combining-mark regression и неизменность input/gold; v1 — исторический. Dataset v2 уже accepted for smoke.
-3. **DICT-XS / BERGAMOT desktop experiments:** запускать после R2 review, на одном input hash и раздельных метриках `tap_only`/`given_span`; сохранять raw MT/alignment evidence; нейтральный baseline — отдельно при доступности PoC 02.
-4. **PoC 07:** после приёмки контрактов — изолированные desktop-эксперименты; независимые smoke при блокере R1 требуют явного решения. См. [Roadmap v2](ROADMAP-POC07-LEXICAL-TRANSLATION.md).
-5. **APK binary review:** передать бинарник согласованным каналом; до этого
-   APK acceptance **BLOCKED**.
-6. **Physical D-test:** владелец отдельно проверяет согласованные UX-сценарии
-   на S25 Plus; device acceptance не заявляется и не используется для массовой
-   лингвистической оценки.
-7. **Public main / default branch:** владелец выбирает merge/replace/default
-   branch; force-push в main запрещён.
-8. **Distribution:** отдельное решение по лицензиям/provenance English Pack.
-9. **Language quality:** независимый корпус, human review и blind holdout вне
-   доступа OpenCode.
-
 ## Обновление записи
 
-При handoff/review записывай дату, задачу, harness/модель, worktree, ветку,
-проверенный SHA, dirty/clean, артефакты, ссылки на evidence, блокеры и следующее
-действие. Не копируй секреты, личные тексты, содержимое чатов и большие данные.
-Состояние `main`, локальных веток и remote различай. При противоречии факты
-кода/тестов и утверждённая SPEC выше исторического отчёта; расхождение
-фиксируй, а не исправляй молча.
+Координатор обновляет входные ссылки и проверенные checkpoints после сверки с
+Issue и Git. Указывай scope, среду, дату, точные SHA и доступное evidence.
+Границы публичного remote, локальных веток и разрешённой передачи проверяются
+отдельно. Исторические показатели остаются привязаны к своим проверкам.
+Обязательные gates ведутся в Roadmap. Оперативные переходы, результаты
+приёмки и назначение следующей задачи фиксируются в Issue.

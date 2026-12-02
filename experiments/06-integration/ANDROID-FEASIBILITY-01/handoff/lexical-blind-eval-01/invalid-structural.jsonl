@@ -1,0 +1,7 @@
+{"case_id": "mismatch", "sentence": "El niño", "tap": {"surface": "nina", "start_utf16": 3, "end_utf16": 7}}
+{"case_id": "   ", "sentence": "El niño", "tap": {"surface": "niño", "start_utf16": 3, "end_utf16": 7}}
+{"case_id": "dup", "sentence": "El niño", "tap": {"surface": "niño", "start_utf16": 3, "end_utf16": 7}}
+{"case_id": "dup", "sentence": "El niño", "tap": {"surface": "niño", "start_utf16": 3, "end_utf16": 7}}
+{"case_id": "type", "sentence": "El niño", "tap": {"surface": "niño", "start_utf16": "3", "end_utf16": 7}}
+{"case_id": "extra", "sentence": "El niño", "tap": {"surface": "niño", "start_utf16": 3, "end_utf16": 7}, "expected": "x"}
+{"case_id": "range", "sentence": "El niño", "tap": {"surface": "niño", "start_utf16": 3, "end_utf16": 100}}

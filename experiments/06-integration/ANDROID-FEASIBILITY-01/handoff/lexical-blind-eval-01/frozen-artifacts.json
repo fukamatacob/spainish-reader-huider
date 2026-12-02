@@ -1,6 +1,6 @@
 {
   "accepted_android_implementation": "a8a285450961f74fe14c7660842ec13f34abb6ae",
-  "accepted_repository_head": "f0dce073f463a100da23e2ebf2045a3ff0e4a7b8",
+  "accepted_repository_head": "08c470f01d9a285e1ebc4f38790c6b5f5913c19a",
   "apk": {
     "bytes": 1018456661,
     "minSdk": 28,
@@ -8,8 +8,8 @@
       "arm64-v8a"
     ],
     "package": "net.awkay.spanishreader.diagnostic",
-    "path": "artifacts/ANDROID-FEASIBILITY-01/reader-huider-android-eval-readiness.apk",
-    "sha256": "7b28cf9c9d1bb3d27d444e7565ce8eb067448f06d9f658a6891e1c179c3f4bba",
+    "path": "artifacts/ANDROID-FEASIBILITY-01/reader-huider-android-input-fix.apk",
+    "sha256": "ba5797798b5b4824a2b3cd88d91d8a46f0a43ede19332a295f7eeef7c855f3a7",
     "targetSdk": 36,
     "versionCode": 1,
     "versionName": "0.1.0-android-feasibility-01"
@@ -90,6 +90,23 @@
     "commit": "9271618ebbdc5d21ac4dc4df9e72beb7ce644774",
     "submodules_verified": true
   },
+  "candidate_error_probe": {
+    "candidate_A": "OK",
+    "candidate_B": "ERROR",
+    "case": "CANDIDATE-ERROR",
+    "configuration": "B-INT8",
+    "evaluation_candidate_status": "ERROR",
+    "session_errors": 1,
+    "top_status": "OK"
+  },
+  "export_inventory_source_sha256": "89f8da5a74a997662dc0c6ac55519bc68329afe6b094b269321c9e54ea05e8ae",
+  "input_fix_commit": "2cd640810fa6f1552f3e43ba5aae07af2b2d54cb",
+  "input_fix_diff": {
+    "deletions": 43,
+    "files": 2,
+    "insertions": 190
+  },
+  "input_fix_tree": "ef9e28c6e01ce96797dcb67bfebf010862ac1b1f",
   "input_only": {
     "asset_cases": 0,
     "candidate_mapping": {
@@ -107,6 +124,20 @@
     "rejects_extra_keys": true,
     "requires_expected_outputs": false
   },
+  "input_only_runner_commit": "75a7cf27ca824a72653a606e0b0f5832163c0c5a",
+  "input_only_runner_tree": "322bde2bf66f343a884a42663f107ff481cfd055",
+  "input_validation": {
+    "candidate_error_count": "selected evaluation candidate only (A->A, B-INT8->B, B-FP32->C)",
+    "case_ids": "non-blank and unique",
+    "input_sha256": "original file bytes",
+    "keys": "exact permitted keys",
+    "rejection": "whole batch, explicit line diagnostics, zero inference",
+    "surface": "exact original sentence substring",
+    "types": "exact; offsets must be integer",
+    "utf16": "bounds and surrogate boundaries",
+    "utf8": "strict standard UTF-8 decoder REPORT",
+    "whole_file_before_inference": true
+  },
   "owner_performance_acceptance": "separate; not functional evidence",
   "runner_diff_from_accepted_head": {
     "deletions": 0,
@@ -114,8 +145,8 @@
     "files": 1,
     "insertions": 155
   },
-  "runner_implementation_commit": "75a7cf27ca824a72653a606e0b0f5832163c0c5a",
-  "runner_tree": "322bde2bf66f343a884a42663f107ff481cfd055",
+  "runner_implementation_commit": "2cd640810fa6f1552f3e43ba5aae07af2b2d54cb",
+  "runner_tree": "ef9e28c6e01ce96797dcb67bfebf010862ac1b1f",
   "runtime": {
     "abi": "arm64-v8a",
     "android": "16/API 36 emulator",
@@ -127,7 +158,7 @@
   "synthetic_smoke": {
     "all_match_accepted_android": true,
     "cases": 4,
-    "export_zip_sha256": "7c1eb0c7ebbefc4683f6a376b05377a45e4795c4bd79ccaa3023bba2a0e0c04c",
+    "export_zip_sha256": "1892eb16e77d0015736259b7f041066ba10bf57f2ef6ee4ee9ce8f41eb62c2f0",
     "input": "synthetic-input-only.jsonl",
     "input_sha256": "0c7b689bedaf0aed74ed9db200d825405aea3eda0b3c42979bca31fa6faf5787",
     "records": 12

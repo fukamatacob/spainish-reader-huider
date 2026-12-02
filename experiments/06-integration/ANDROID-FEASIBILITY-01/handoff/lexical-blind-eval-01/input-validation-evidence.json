@@ -1,0 +1,188 @@
+{
+  "candidate_error": {
+    "result": {
+      "candidates": {
+        "A": {
+          "abstention_reason": null,
+          "error": null,
+          "primary_translation": "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word",
+          "status": "OK",
+          "target_en_span": {
+            "end": 514,
+            "start": 0,
+            "surface": "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word"
+          }
+        },
+        "B": {
+          "abstention_reason": null,
+          "error": {
+            "message": "IllegalArgumentException: BPE sequence exceeds 512"
+          },
+          "primary_translation": null,
+          "status": "ERROR",
+          "target_en_span": null
+        }
+      },
+      "case_id": "CANDIDATE-ERROR",
+      "configuration": "B-INT8",
+      "error": null,
+      "evaluation_candidate": "B",
+      "evaluation_candidate_status": "ERROR",
+      "input_only": true,
+      "machine_translation": "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word wordword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word wordword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word wordword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word wordword word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word",
+      "mt_sha256": "251323a6b6d8c06a2f3e331ded569dabd623d104711c540b07fb6c9c2be3956a",
+      "phase": "eval_input",
+      "sentence": "palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra palabra",
+      "sentence_sha256": "6e95be95ab56e8cdede93ca1a0082ce26762eaa2f68f1130288798a3f205d616",
+      "session_id": "eval-input-B-INT8-c1ed7bda-de86-4894-9cad-a06950196147",
+      "source_bpe": [],
+      "source_selection": {
+        "candidate_count": 0,
+        "candidate_status": "NO_CANDIDATE",
+        "selected_is_tap": true,
+        "selected_span": {
+          "end_utf16": 7,
+          "start_utf16": 0,
+          "surface": "palabra"
+        },
+        "selector": "u_longest",
+        "status": "TAP_ONLY"
+      },
+      "status": "OK",
+      "tap": {
+        "end": 7,
+        "start": 0,
+        "surface": "palabra"
+      },
+      "target_bpe": []
+    },
+    "session": {
+      "abstains": 0,
+      "cases": 1,
+      "configuration": "B-INT8",
+      "ended_elapsed_ms": 301918062,
+      "errors": 1,
+      "evaluation_candidate": "B",
+      "input_sha256": "375b12122f617a7f21df380c6417a4af37a8e5f731b6e8c0f1dd1ed38c68a592",
+      "load": {
+        "asset_ensure_ms": 13,
+        "configuration": "B-INT8",
+        "inventory_load_ms": 0,
+        "native_init_ms": 1091,
+        "native_model_load_ms": 1091.361,
+        "native_peak_rss_kb_at_load": 1247420,
+        "onnx_file_bytes": 426358088,
+        "onnx_init_ms": 3747,
+        "onnx_sha256": "41c0e6ffd8386b746c900a971f04b172b64b922e503e6bfaf19d0a35ebc2594c",
+        "total_init_ms": 4852
+      },
+      "phase": "eval_input",
+      "pid": 14417,
+      "process_session_id": "ps-a45e2c4c-9402-43f6-ab82-3ba503cfd3c2",
+      "session_id": "eval-input-B-INT8-c1ed7bda-de86-4894-9cad-a06950196147",
+      "status": "complete"
+    }
+  },
+  "no_inference": {
+    "diagnostic_assets_present_after_rejections": false,
+    "measurements_file_present_after_rejections": false,
+    "note": "Three rejected batches were imported into a fresh app data set; only sessions.jsonl existed before the smoke, and the rejected sessions have no load/model stage.",
+    "results_file_present_after_rejections": false
+  },
+  "parser_checks": [
+    {
+      "case": "surface mismatch",
+      "observed": "tap.surface does not exactly match the sentence substring"
+    },
+    {
+      "case": "blank case_id",
+      "observed": "case_id is blank"
+    },
+    {
+      "case": "duplicate case_id",
+      "observed": "duplicate case_id: dup"
+    },
+    {
+      "case": "invalid field type",
+      "observed": "tap.start_utf16 must be an integer"
+    },
+    {
+      "case": "extra key",
+      "observed": "record keys must be exactly case_id, sentence, tap"
+    },
+    {
+      "case": "invalid UTF-16 range",
+      "observed": "tap UTF-16 range is outside the sentence"
+    },
+    {
+      "case": "invalid UTF-8",
+      "observed": "input is not valid standard UTF-8"
+    },
+    {
+      "case": "surrogate split",
+      "observed": "tap range splits a UTF-16 surrogate pair"
+    }
+  ],
+  "rejected_batches": [
+    {
+      "cases": 0,
+      "configuration": "A",
+      "ended_elapsed_ms": 301482736,
+      "errors": 6,
+      "evaluation_candidate": "A",
+      "input_bytes": 772,
+      "input_sha256": "f1c2a2f284f42cbc0b30571c43f5ac99277883e673832a3a9e921ae039b66308",
+      "phase": "eval_input",
+      "pid": 14417,
+      "process_session_id": "ps-a45e2c4c-9402-43f6-ab82-3ba503cfd3c2",
+      "session_id": "eval-input-A-5c1c5fe1-001d-4037-990d-db6a2c16d451",
+      "started_elapsed_ms": 301482635,
+      "status": "rejected",
+      "validation_errors": [
+        "line 1: tap.surface does not exactly match the sentence substring",
+        "line 2: case_id is blank",
+        "line 4: duplicate case_id: dup",
+        "line 5: tap.start_utf16 must be an integer",
+        "line 6: record keys must be exactly case_id, sentence, tap",
+        "line 7: tap UTF-16 range is outside the sentence"
+      ]
+    },
+    {
+      "cases": 0,
+      "configuration": "A",
+      "ended_elapsed_ms": 301505418,
+      "errors": 1,
+      "evaluation_candidate": "A",
+      "input_bytes": 105,
+      "input_sha256": "c1145b3c028bfeee38acdc6c69ad5c25d648d88b52791fe4455c8d1b22102785",
+      "phase": "eval_input",
+      "pid": 14417,
+      "process_session_id": "ps-a45e2c4c-9402-43f6-ab82-3ba503cfd3c2",
+      "session_id": "eval-input-A-5880ea8d-89f0-4538-b348-3bd01745c468",
+      "started_elapsed_ms": 301505370,
+      "status": "rejected",
+      "validation_errors": [
+        "input is not valid standard UTF-8"
+      ]
+    },
+    {
+      "cases": 0,
+      "configuration": "A",
+      "ended_elapsed_ms": 301538743,
+      "errors": 1,
+      "evaluation_candidate": "A",
+      "input_bytes": 112,
+      "input_sha256": "65336888effa48f7e429690141f0aaa479d1ef7f1a45699b06822d2c9e548074",
+      "phase": "eval_input",
+      "pid": 14417,
+      "process_session_id": "ps-a45e2c4c-9402-43f6-ab82-3ba503cfd3c2",
+      "session_id": "eval-input-A-517109a6-7225-4ab0-be45-9d744424271f",
+      "started_elapsed_ms": 301538710,
+      "status": "rejected",
+      "validation_errors": [
+        "line 1: tap range splits a UTF-16 surrogate pair"
+      ]
+    }
+  ],
+  "schema_version": "android-input-fix-validation-v1"
+}

@@ -9,13 +9,13 @@ Install this APK only if its SHA-256 matches:
 
 ```text
 /Users/gregorymatasov/Open Code Projects/ReaderHuider/artifacts/ANDROID-FEASIBILITY-01/reader-huider-android-eval-readiness.apk
-SHA-256 7b28cf9c9d1bb3d27d444e7565ce8eb067448f06d9f658a6891e1c179c3f4bba
+SHA-256 ba5797798b5b4824a2b3cd88d91d8a46f0a43ede19332a295f7eeef7c855f3a7
 bytes   1,018,456,661
 ```
 
 Application ID: `net.awkay.spanishreader.diagnostic`
-Implementation checkpoint: `75a7cf27ca824a72653a606e0b0f5832163c0c5a`
-Runner tree: `322bde2bf66f343a884a42663f107ff481cfd055`
+Implementation checkpoint: `2cd640810fa6f1552f3e43ba5aae07af2b2d54cb`
+Runner tree: `ef9e28c6e01ce96797dcb67bfebf010862ac1b1f`
 Accepted Android implementation: `a8a285450961f74fe14c7660842ec13f34abb6ae`
 
 The APK is self-contained and offline. It does not contain the evaluator's
@@ -34,21 +34,30 @@ One JSON object per line (JSONL). Each line must contain **only**:
 - `tap.surface`: exact surface selected by the evaluator.
 - `tap.start_utf16` / `tap.end_utf16`: half-open UTF-16 offsets.
 - No expected outputs, references, correctness labels, gold, or extra keys.
-  Extra keys are rejected and recorded as input errors.
+  Extra keys are rejected.
+- The entire batch is validated before inference. Invalid UTF-8, keys, types,
+  blank/duplicate IDs, UTF-16 boundaries or a surface mismatch reject the whole
+  batch with explicit line diagnostics; no case runs.
 
 A synthetic four-case example is in
 `handoff/lexical-blind-eval-01/synthetic-input-only.jsonl`.
 
-## Run
+## Clean installation and run
 
-1. Install the frozen APK and open **Reader Huider Diagnostics**.
+Before blind execution, uninstall any previous diagnostic build or clear its app
+data, then install this frozen APK from scratch. Do not upgrade over a
+development build.
+
+1. Verify the APK SHA-256 above, perform a clean install, and open **Reader
+   Huider Diagnostics**.
 2. Select **A**.
 3. Tap **Run input-only evaluation file (JSONL)**.
 4. Choose your private input file from the Android document picker.
 5. Wait for the session to complete; the app writes candidate-level results.
 6. Select **B-INT8**, repeat steps 3–5 with the same private input.
 7. Select **B-FP32**, repeat steps 3–5 with the same private input.
-8. Tap **Export diagnostic ZIP** and save it. Return that ZIP only.
+8. Tap **Export diagnostic ZIP** and save it. Send the full ZIP directly to the
+   independent evaluator/technical lead — **not** to the development agent.
 
 The runner maps:
 
@@ -83,9 +92,12 @@ summary.json
 - raw B/C alignment pairs where the candidate produced them.
 
 The app has no network permission. The private input is read only through the
-Android document picker and remains on the evaluator's device. The development
-agent receives only the returned export ZIP, which the evaluator may inspect and
-redact before returning if desired.
+Android document picker and remains on the evaluator's device. The private input,
+gold, and full prediction exports must remain outside development-agent access.
+The full export goes directly to the independent evaluator/technical lead. If
+implementation diagnosis is ever required, provide only a redacted subset
+explicitly approved by the evaluator; never provide the private input, gold, or
+full predictions to the development agent.
 
 ## Verification already performed
 
