@@ -77,8 +77,32 @@ class ReadOnlyLexicalLookup(private val port: LexicalLookupPort) {
             val entries = listOfNotNull(senses.primary) + senses.alternatives
             if (entries.isEmpty() || entries.any { !it.isValid() }) return "Invalid dictionary senses"
         }
-        if (disposition == LexicalDisposition.Selected && translations?.primary == null && senses?.primary == null) {
-            return "Selected disposition has no primary lexical value"
+        val contextualAbsence = contextualTranslations as? LexicalPart.Absent
+        val noDirectEquivalent = contextualAbsence?.reason == LexicalAbsence.NO_DIRECT_EQUIVALENT
+        if (noDirectEquivalent && contextualAbsence.provenance?.supportsNoDirectEquivalent() != true) {
+            return "No direct equivalent requires contextual translation provenance"
+        }
+        when (val outcome = disposition) {
+            LexicalDisposition.Selected -> {
+                if (translations?.primary == null && !senses?.primary?.gloss.isUsableLexicalText()) {
+                    return "Selected disposition has no usable primary lexical text"
+                }
+            }
+            is LexicalDisposition.Ambiguous -> {
+                val ambiguousTranslations = translations != null && translations.primary == null &&
+                    translations.alternatives.hasDistinctAlternatives()
+                val ambiguousSenses = senses != null && senses.primary == null &&
+                    senses.alternatives.hasDistinctAlternatives()
+                if (!ambiguousTranslations && !ambiguousSenses) {
+                    return "Ambiguous disposition requires distinct alternatives without a primary in a lexical part"
+                }
+            }
+            is LexicalDisposition.Abstain -> {
+                if (outcome.issue.code == LexicalIssueCode.NO_DIRECT_EQUIVALENT && !noDirectEquivalent) {
+                    return "No direct equivalent abstention requires matching contextual absence"
+                }
+            }
+            is LexicalDisposition.Error -> Unit
         }
         val analyses = morphology.availableValue()
         if (analyses != null &&
@@ -90,9 +114,7 @@ class ReadOnlyLexicalLookup(private val port: LexicalLookupPort) {
     }
 
     private fun ContextualTranslation.isValid(): Boolean {
-        if (text.isBlank() || !SpanishNormalizer.isWellFormedUtf16(text) ||
-            dictionarySenseRef?.isValid() == false
-        ) return false
+        if (!text.isUsableLexicalText() || dictionarySenseRef?.isValid() == false) return false
         val evidence = targetEvidence.availableValue() ?: return true
         return SpanishNormalizer.isWellFormedUtf16(evidence.targetText) &&
             CanonicalHash.block(evidence.targetText) == evidence.targetTextHash &&
@@ -104,6 +126,17 @@ class ReadOnlyLexicalLookup(private val port: LexicalLookupPort) {
             (reference == null || (reference.namespace == sourceNamespace && reference.isValid()))
 
     private fun DictionarySenseRef.isValid(): Boolean = namespace.isNotBlank() && opaqueId.isNotBlank()
+
+    private fun String?.isUsableLexicalText(): Boolean =
+        !isNullOrBlank() && SpanishNormalizer.isWellFormedUtf16(this)
+
+    private fun <T> List<T>.hasDistinctAlternatives(): Boolean =
+        size >= 2 && any { it != first() }
+
+    private fun LexicalProvenance.supportsNoDirectEquivalent(): Boolean =
+        role == LexicalRole.CONTEXTUAL_TRANSLATION && implementation.isNotBlank() &&
+            implementationVersion?.isBlank() != true && resource?.id?.isBlank() != true &&
+            resource?.version?.isBlank() != true
 
     private fun DictionarySense.snapshot() = copy(tags = tags.toSet())
 

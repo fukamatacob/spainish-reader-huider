@@ -346,6 +346,200 @@ class LanguageCoreSeamTest {
     }
 
     @Test
+    fun legacyResolvedWithoutEitherTranslationIsRejected() = runBlocking {
+        val oldPort = LegacyStub { WordAnalysis.Resolved(it, meaning("missing-text", gloss = null)) }
+        val lookup = ReadOnlyLexicalLookup(LegacyLanguageCoreAdapter(oldPort))
+
+        assertEquals(LexicalIssueCode.INVALID_RESULT, rejection(lookup.lookup(tapRequest())).code)
+    }
+
+    @Test
+    fun selectedRequiresUsableDesignatedTextEvenWithAUsableAlternative() = runBlocking {
+        val dictionary = provenance(LexicalRole.DICTIONARY)
+        val alternative = DictionarySense("synthetic", null, null, null, "to give", dictionary)
+        val unusableGlosses = mapOf("missing" to null, "blank" to " \t", "malformed UTF-16" to "\uD800")
+        for ((label, gloss) in unusableGlosses) {
+            val lookup = ReadOnlyLexicalLookup(FakePort {
+                LexicalLookupResult(
+                    request = it,
+                    disposition = LexicalDisposition.Selected,
+                    dictionarySenses = LexicalPart.Available(
+                        DictionarySenses(alternative.copy(gloss = gloss), listOf(alternative)),
+                        dictionary,
+                    ),
+                )
+            })
+            assertEquals(LexicalIssueCode.INVALID_RESULT, rejection(lookup.lookup(tapRequest())).code, label)
+        }
+    }
+
+    @Test
+    fun ambiguousRequiresTwoDistinctAlternativesInAnUnselectedPart() = runBlocking {
+        val request = tapRequest()
+        val ambiguous = LexicalLookupResult(request, LexicalDisposition.Ambiguous())
+        val translation = ContextualTranslation("gave", provenance(LexicalRole.CONTEXTUAL_TRANSLATION))
+        val dictionary = provenance(LexicalRole.DICTIONARY)
+        val first = DictionarySense("synthetic", DictionarySenseRef("synthetic", "A", null), null, null, "to give", dictionary)
+        val second = first.copy(reference = first.reference?.copy(opaqueId = "B"))
+        val primaryOnly = ambiguous.copy(
+            contextualTranslations = LexicalPart.Available(ContextualTranslations(translation), translation.provenance),
+        )
+        val invalid = mapOf(
+            "no lexical parts" to ambiguous,
+            "lone primary" to primaryOnly,
+            "single alternative" to ambiguous.copy(
+                dictionarySenses = LexicalPart.Available(DictionarySenses(null, listOf(first)), dictionary),
+            ),
+            "duplicate dictionary records" to ambiguous.copy(
+                dictionarySenses = LexicalPart.Available(DictionarySenses(null, listOf(first, first)), dictionary),
+            ),
+            "duplicate contextual records" to ambiguous.copy(
+                contextualTranslations = LexicalPart.Available(
+                    ContextualTranslations(null, listOf(translation, translation)),
+                    translation.provenance,
+                ),
+            ),
+            "alternatives alongside a primary in the same part" to ambiguous.copy(
+                dictionarySenses = LexicalPart.Available(DictionarySenses(first, listOf(first, second)), dictionary),
+            ),
+            "one alternative in each part" to ambiguous.copy(
+                contextualTranslations = LexicalPart.Available(
+                    ContextualTranslations(null, listOf(translation)),
+                    translation.provenance,
+                ),
+                dictionarySenses = LexicalPart.Available(DictionarySenses(null, listOf(first)), dictionary),
+            ),
+        )
+        for ((label, result) in invalid) {
+            val lookup = ReadOnlyLexicalLookup(FakePort { result })
+            val rejected = assertIs<ReadOnlyLexicalLookup.Rejected>(lookup.lookup(request), label)
+            assertEquals(LexicalIssueCode.INVALID_RESULT, rejected.issue.code, label)
+        }
+    }
+
+    @Test
+    fun ambiguousPartKeepsItsAlternativesAlongsideAnIndependentPrimary() = runBlocking {
+        val translation = ContextualTranslation("gave", provenance(LexicalRole.CONTEXTUAL_TRANSLATION))
+        val dictionary = provenance(LexicalRole.DICTIONARY)
+        val first = DictionarySense("synthetic", DictionarySenseRef("synthetic", "B", null), null, null, "to give", dictionary)
+        val second = first.copy(reference = first.reference?.copy(opaqueId = "A"))
+        val contextualPrimary = LexicalPart.Available(ContextualTranslations(translation), translation.provenance)
+        val sameGlossAlternatives = LexicalPart.Available(DictionarySenses(null, listOf(first, second)), dictionary)
+        val contextualAlternatives = LexicalPart.Available(
+            ContextualTranslations(null, listOf(translation, translation.copy(text = "handed over"))),
+            translation.provenance,
+        )
+        val dictionaryPrimary = LexicalPart.Available(DictionarySenses(first, emptyList()), dictionary)
+        val disposition = LexicalDisposition.Ambiguous("multiple readings")
+
+        for ((contextual, senses) in listOf(
+            contextualPrimary to sameGlossAlternatives,
+            contextualAlternatives to dictionaryPrimary,
+        )) {
+            val lookup = ReadOnlyLexicalLookup(FakePort {
+                LexicalLookupResult(it, disposition, contextualTranslations = contextual, dictionarySenses = senses)
+            })
+            val view = projection(lookup.lookup(tapRequest()))
+            assertEquals(disposition, view.disposition)
+            assertEquals(contextual, view.contextualTranslations)
+            assertEquals(senses, view.dictionarySenses)
+        }
+    }
+
+    @Test
+    fun noDirectEquivalentRequiresMeaningfulContextualProvenance() = runBlocking {
+        val request = tapRequest()
+        val valid = provenance(LexicalRole.CONTEXTUAL_TRANSLATION)
+        val invalid = mapOf(
+            "missing" to null,
+            "wrong role" to valid.copy(role = LexicalRole.DICTIONARY),
+            "blank implementation" to valid.copy(implementation = " "),
+            "blank implementation version" to valid.copy(implementationVersion = ""),
+            "blank resource ID" to valid.copy(resource = LexicalResource(" ", null)),
+            "blank resource version" to valid.copy(resource = LexicalResource("synthetic", "")),
+        )
+        for ((label, evidence) in invalid) {
+            val lookup = ReadOnlyLexicalLookup(FakePort {
+                LexicalLookupResult(
+                    request = it,
+                    disposition = LexicalDisposition.Abstain(LexicalIssue(LexicalIssueCode.NO_DIRECT_EQUIVALENT)),
+                    contextualTranslations = LexicalPart.Absent(LexicalAbsence.NO_DIRECT_EQUIVALENT, evidence),
+                )
+            })
+            val rejected = assertIs<ReadOnlyLexicalLookup.Rejected>(lookup.lookup(request), label)
+            assertEquals(LexicalIssueCode.INVALID_RESULT, rejected.issue.code, label)
+        }
+    }
+
+    @Test
+    fun noDirectEquivalentAbstentionRequiresMatchingContextualAbsence() = runBlocking {
+        val request = tapRequest()
+        val translation = ContextualTranslation("gave", provenance(LexicalRole.CONTEXTUAL_TRANSLATION))
+        val invalid = listOf(
+            LexicalPart.Absent(LexicalAbsence.NO_MATCH, translation.provenance),
+            LexicalPart.Available(ContextualTranslations(translation), translation.provenance),
+        )
+        for (contextual in invalid) {
+            val lookup = ReadOnlyLexicalLookup(FakePort {
+                LexicalLookupResult(
+                    request = it,
+                    disposition = LexicalDisposition.Abstain(LexicalIssue(LexicalIssueCode.NO_DIRECT_EQUIVALENT)),
+                    contextualTranslations = contextual,
+                )
+            })
+            assertEquals(LexicalIssueCode.INVALID_RESULT, rejection(lookup.lookup(request)).code)
+        }
+    }
+
+    @Test
+    fun dictionaryOnlySelectionPreservesSupportedContextualAbsenceAndOptionalParts() = runBlocking {
+        val request = tapRequest()
+        val dictionary = provenance(LexicalRole.DICTIONARY)
+        val sense = DictionarySense("synthetic", null, null, null, "to give", dictionary)
+        val senses = LexicalPart.Available(DictionarySenses(sense, emptyList()), dictionary)
+        val missingMorphology = LexicalPart.Absent(LexicalAbsence.UNAVAILABLE)
+        val evidence = LexicalProvenance(LexicalRole.CONTEXTUAL_TRANSLATION, "fake-port", null)
+        val contextVariants = listOf(
+            evidence,
+            evidence.copy(resource = LexicalResource("synthetic", null)),
+        )
+        for (contextEvidence in contextVariants) {
+            val contextual = LexicalPart.Absent(LexicalAbsence.NO_DIRECT_EQUIVALENT, contextEvidence)
+            val lookup = ReadOnlyLexicalLookup(FakePort {
+                LexicalLookupResult(
+                    request = it,
+                    disposition = LexicalDisposition.Selected,
+                    contextualTranslations = contextual,
+                    dictionarySenses = senses,
+                    morphology = missingMorphology,
+                )
+            })
+            val view = projection(lookup.lookup(request))
+            assertEquals(LexicalDisposition.Selected, view.disposition)
+            assertEquals(contextual, view.contextualTranslations)
+            assertEquals(senses, view.dictionarySenses)
+            assertEquals(missingMorphology, view.morphology)
+        }
+    }
+
+    @Test
+    fun selectedDictionaryDoesNotExcuseAnUnsupportedContextualAbsence() = runBlocking {
+        val request = tapRequest()
+        val dictionary = provenance(LexicalRole.DICTIONARY)
+        val sense = DictionarySense("synthetic", null, null, null, "to give", dictionary)
+        val lookup = ReadOnlyLexicalLookup(FakePort {
+            LexicalLookupResult(
+                request = it,
+                disposition = LexicalDisposition.Selected,
+                contextualTranslations = LexicalPart.Absent(LexicalAbsence.NO_DIRECT_EQUIVALENT),
+                dictionarySenses = LexicalPart.Available(DictionarySenses(sense, emptyList()), dictionary),
+            )
+        })
+
+        assertEquals(LexicalIssueCode.INVALID_RESULT, rejection(lookup.lookup(request)).code)
+    }
+
+    @Test
     fun consumerRejectsStaleIdentityAndInvalidSourceOrTargetEvidence() = runBlocking {
         val request = tapRequest()
         val valid = vectorResult(request)
