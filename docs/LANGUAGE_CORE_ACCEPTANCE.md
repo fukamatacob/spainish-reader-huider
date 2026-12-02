@@ -1,10 +1,15 @@
-# Проект архитектурных acceptance scenarios
+# Language Core — архитектурные acceptance scenarios (проект будущих проверок)
 
-**#100 · 2 декабря 2026 г.** A01–A10 проектируются на базе H из [SOURCE_IDENTITIES.md](SOURCE_IDENTITIES.md). `Current confirmed` ниже указывает уровень evidence. Ссылка на существующий тест без свежего запуска подтверждает наличие assertions в его исходнике. Все строки `NOT VERIFIED` относятся к целевому сценарию целиком. Команды текущего прохода и его границы приведены в [TEST_EVIDENCE.md](TEST_EVIDENCE.md).
+**LANGUAGE-CORE-CONTRACT-01 / #100 · 2 декабря 2026 г.**
+
+**Статус:** FUTURE SCENARIOS / NOT VERIFIED. Ни один сценарий A01–A10 не выполнен и не подтверждён. Документ нормативен как описание будущих проверок, а не как evidence реализации.
+
+**Provenance:** исходный документ `ACCEPTANCE_SCENARIOS.md` из архива `LANGUAGE-CORE-CONTRACT-01-FINAL-TL.zip` (SHA-256 `bd0c3337bb91b64953e1520f1ad12a92c87ae2bab3331955aa97d8b49ddc95bc`), SHA-256 источника `cb381097444790a8f66c39f8684d4c757d85066403e2ec89e9a831b7b7dab85f`. Нормативные решения — [LANGUAGE_CORE_SPEC.md](LANGUAGE_CORE_SPEC.md). Нормативный текст сценариев перенесён без изменений; изменены только заголовок, статус, provenance и цели ссылок.
+ A01–A10 проектируются на базе H из [private evidence SOURCE_IDENTITIES.md; metadata/access via #100](https://github.com/fukamatacob/spainish-reader-huider/issues/100). `Current confirmed` ниже указывает уровень evidence. Ссылка на существующий тест без свежего запуска подтверждает наличие assertions в его исходнике. Все строки `NOT VERIFIED` относятся к целевому сценарию целиком. Команды текущего прохода и его границы приведены в [private evidence TEST_EVIDENCE.md; metadata/access via #100](https://github.com/fukamatacob/spainish-reader-huider/issues/100).
 
 Общая заготовка для будущих тестов. Использовать фиксированные синтетические строки, фейки с наблюдаемым счётчиком событий, контролируемый scheduler и временное хранилище. Android harness использует отдельный app/test DB и тестовые ресурсы, определённые тестом. Сборка профиля без сетевого провайдера и counters на границе запроса показывают отсутствие попытки вызова. Сравнение состояния DB — по публичным read models и стабильному снимку строк, включая foreign keys. Фиксировать версию H/реализации, Android API/ABI, Gradle task, exit code и проверенные asserts. Реальное качество, physical D-test и лицензии проверяются отдельно по связанным obligations.
 
-Применяются нормативные D1–D5 из LANGUAGE_CORE_SPEC.md. Все сценарии остаются проектами будущих проверок.
+Применяются нормативные D1–D5 из [LANGUAGE_CORE_SPEC.md](LANGUAGE_CORE_SPEC.md). Все сценарии остаются проектами будущих проверок.
 
 ## A01 — замена MT adapter
 

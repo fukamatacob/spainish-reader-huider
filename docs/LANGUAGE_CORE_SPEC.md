@@ -1,6 +1,12 @@
-# Language Core — проект технической спецификации
+# Language Core — утверждённая техническая спецификация
 
-**LANGUAGE-CORE-CONTRACT-01 / #100 · консолидированная редакция TL · 2 декабря 2026 г.**
+**LANGUAGE-CORE-CONTRACT-01 / #100 · нормативная редакция FINAL-TL · 2 декабря 2026 г.**
+
+**Статус:** APPROVED DESIGN / SPECIFICATION CONTENT APPROVED (TL, #100). Документ нормативен для последующих TASK. Реализация архитектуры не авторизована; acceptance scenarios остаются проектами будущих проверок, NOT VERIFIED.
+
+**Provenance:** исходный документ `LANGUAGE_CORE_SPEC.md` из архива `LANGUAGE-CORE-CONTRACT-01-FINAL-TL.zip` (76 129 байт, 13 файлов, SHA-256 `bd0c3337bb91b64953e1520f1ad12a92c87ae2bab3331955aa97d8b49ddc95bc`), SHA-256 источника `4546055796ee890431fdea58d34597fed7e4f7b34533f44a87c05ce5044259fa`. Нормативный текст §0–§14 перенесён без изменений; в установленной копии изменены только заголовок, статус, provenance и цели ссылок (source-to-installed diff передаётся отдельно). См. [LANGUAGE_CORE_ACCEPTANCE.md](LANGUAGE_CORE_ACCEPTANCE.md) для сценариев и запись [#100](https://github.com/fukamatacob/spainish-reader-huider/issues/100) для метаданных и доступа к закрытому evidence.
+
+**Граница:** утверждена спецификация требований и границ, не её реализация. Продуктовый код, схемы БД и методология оценки не изменены.
 
 ## 0. Статус документа и нормативные решения TL
 
@@ -24,7 +30,7 @@ Reader Huider должен принимать смену реализации а
 
 Действуют SPEC v0.22, включая Spanish → English, офлайн-чтение, on-demand LLM, требования Alpha из §15 и применимые критерии §16. Roadmap v2 и ADR-017/020 сохраняют независимую оценку и production decision, #78 — deployment, #58–59 — контроль бинарника и физический D-test, #43 — продуктовый gate Alpha. Результат с fake/stub даёт evidence для потребителя контракта в ограниченном scope. Стадии, prerequisites, пороги и статусы Issues остаются действующими. Рабочая линия #99 изолирована.
 
-Проверка кода выполнена на `2cd640810fa6f1552f3e43ba5aae07af2b2d54cb` / tree `ef9e28c6e01ce96797dcb67bfebf010862ac1b1f`. Governance прочитан на `81642bcab220655850088575bc4734e89b6eb55f` / tree `9896a4fbcece3581e2a7465eea821bd7c6687026`. Технический результат текущего прохода и его границы описаны в [REPORT.md](REPORT.md).
+Проверка кода выполнена на `2cd640810fa6f1552f3e43ba5aae07af2b2d54cb` / tree `ef9e28c6e01ce96797dcb67bfebf010862ac1b1f`. Governance прочитан на `81642bcab220655850088575bc4734e89b6eb55f` / tree `9896a4fbcece3581e2a7465eea821bd7c6687026`. Технический результат текущего прохода и его границы описаны в [private evidence REPORT.md; metadata/access via #100](https://github.com/fukamatacob/spainish-reader-huider/issues/100).
 
 ## 2. Фактическая архитектура и риски
 
@@ -35,7 +41,7 @@ Reader Huider должен принимать смену реализации а
 - v1 хранит историю и документы в отдельном SQLite. Candidate snapshots и показанный primary фиксируются транзакционно. `LexicalIdentity` привязывает ID к версии, lexeme/sense/form UID. Rank в этот хеш не входит. Текущий `ensureLexicalUnit` сравнивает в том числе gloss, поэтому один ID с двумя разными контекстными переводами конфликтует при записи. Замена ресурса сама по себе существующие строки не переписывает, однако новые встречи могут получить другой ID.
 - В Reader есть локальный кеш на срок жизни контроллера и отбрасывание устаревших сессий. LLM имеет отдельный TTL-кеш и явную команду пользователя. Pack init представлен lazy-состоянием; некоторые ошибки дочерних ресурсов сводятся к пустому/отсутствующему индексу. Атомарная замена набора компонентов, единые версии и поведение native cancellation требуют будущей проверки.
 
-SHA, пути, символы, воспроизводимые случаи и уровни доказательств приведены в [RISK_EVIDENCE_MATRIX.md](RISK_EVIDENCE_MATRIX.md).
+SHA, пути, символы, воспроизводимые случаи и уровни доказательств приведены в [private evidence RISK_EVIDENCE_MATRIX.md; metadata/access via #100](https://github.com/fukamatacob/spainish-reader-huider/issues/100).
 
 ## 3. Целевые границы ответственности
 
@@ -137,7 +143,7 @@ SHA, пути, символы, воспроизводимые случаи и у
 
 ## 10. Проверяемые архитектурные свойства
 
-Десять будущих сценариев A01–A10 определены в [ACCEPTANCE_SCENARIOS.md](ACCEPTANCE_SCENARIOS.md). Связь со свойствами TASK:
+Десять будущих сценариев A01–A10 определены в [LANGUAGE_CORE_ACCEPTANCE.md](LANGUAGE_CORE_ACCEPTANCE.md). Связь со свойствами TASK:
 
 | Свойство | Сценарий |
 |---|---|
@@ -149,7 +155,7 @@ SHA, пути, символы, воспроизводимые случаи и у
 | Атомарные ресурсы, миграция, rollback и кеш | A04, A05, A07 |
 | Async, stale, offline и degradation | A07, A09, A10 |
 
-Подтверждённые текущие части, исторические прогоны, текущий NOT VERIFIED и future implementation указаны на уровне сценария. Проверки этого handoff описаны в [TEST_EVIDENCE.md](TEST_EVIDENCE.md).
+Подтверждённые текущие части, исторические прогоны, текущий NOT VERIFIED и future implementation указаны на уровне сценария. Проверки этого handoff описаны в [private evidence TEST_EVIDENCE.md; metadata/access via #100](https://github.com/fukamatacob/spainish-reader-huider/issues/100).
 
 ## 11. Минимальный план адаптации
 
@@ -164,11 +170,11 @@ SHA, пути, символы, воспроизводимые случаи и у
 | **REUSE / ADAPT** donor JVM tests и отдельные локальные реализации | Донор даёт проверяемый round-trip, токенизацию/сегментацию и разделение полей gloss. Текущий Reader меньше затрагивает сохранённые позиции. | Сравнить один синтетический набор на обоих путях, зафиксировать несовместимости, прогнать A08 при выборе. | #39/40, MIT notice, текущая схема контекстов. ReaderTokenizer сохраняется по D2; возможные дальнейшие изменения сегментации только после отдельной проверки #40, включая parity и совместимость истории. |
 | **IMPLEMENT** app-owned mapping/новый persistence path по отдельному решению | Переносимость pins, learning и снимков между обновлениями ресурсов. Current v1 ID остаются читаемыми. | A04, seeded upgrade/reopen/rollback, конфликтный mapping сохраняет исходные данные. | #38/#66/#77. Риск неправильного объединения. Legacy IDs сохраняются; реализация app-owned mapping и migration по отдельному #38, без массового re-key. |
 
-Миграция storage, разработка MWE detector, выбор MT и morphology runtime, обновление ресурсов и изменения текущих интерфейсов требуют отдельного назначения. Валидация аналогов и минимум адаптации обоснованы в [SOURCES.md](SOURCES.md).
+Миграция storage, разработка MWE detector, выбор MT и morphology runtime, обновление ресурсов и изменения текущих интерфейсов требуют отдельного назначения. Валидация аналогов и минимум адаптации обоснованы в [private evidence SOURCES.md; metadata/access via #100](https://github.com/fukamatacob/spainish-reader-huider/issues/100).
 
 ## 12. Границы независимой Alpha разработки
 
-[ALPHA_DEPENDENCY_MATRIX.md](ALPHA_DEPENDENCY_MATRIX.md) сверяет фактический код и Issues с текущими prerequisites. Принятая кандидатная последовательность для отдельных TASK: (a) минимальный contract/composition seam и deterministic fake с read-only потребителем без User DB schema change; (b) #19/#18/#17/#20 Library/import/resume на существующем data API без core; (c) Reader visuals/gesture/card; (d) History/Vocabulary/Learning после решений identity/persistence. Library/import могут назначаться независимо после проверки prerequisites. Ни одна реализация этим документом не авторизована; release и quality gates не меняются.
+[private evidence ALPHA_DEPENDENCY_MATRIX.md; metadata/access via #100](https://github.com/fukamatacob/spainish-reader-huider/issues/100) сверяет фактический код и Issues с текущими prerequisites. Принятая кандидатная последовательность для отдельных TASK: (a) минимальный contract/composition seam и deterministic fake с read-only потребителем без User DB schema change; (b) #19/#18/#17/#20 Library/import/resume на существующем data API без core; (c) Reader visuals/gesture/card; (d) History/Vocabulary/Learning после решений identity/persistence. Library/import могут назначаться независимо после проверки prerequisites. Ни одна реализация этим документом не авторизована; release и quality gates не меняются.
 
 Alpha остаётся устанавливаемым продуктом с реальной локальной морфологией, контекстным NLP, словарём, образовательными состояниями и фактическими критериями SPEC. Бета- и MVP-функции сохраняют свои этапы. Fake-реализация применяется в тестовом/инженерном профиле и не служит обходом gates #75/#76/#77/#78 или #43.
 
@@ -185,7 +191,7 @@ Alpha остаётся устанавливаемым продуктом с ре
 
 ## 14. Источники и проверяемые evidence
 
-- Локальные commit/tree и blob identities, назначение и условия проверки — [SOURCE_IDENTITIES.md](SOURCE_IDENTITIES.md), [REPORT.md](REPORT.md).
-- Фактические связи, риски, воспроизводимые примеры, ссылки на точные строки и тесты — [RISK_EVIDENCE_MATRIX.md](RISK_EVIDENCE_MATRIX.md), [ACCEPTANCE_SCENARIOS.md](ACCEPTANCE_SCENARIOS.md).
-- Девять первичных внешних references и варианты donor REUSE — [SOURCES.md](SOURCES.md). Реестр продуктовых Issues — [ALPHA_DEPENDENCY_MATRIX.md](ALPHA_DEPENDENCY_MATRIX.md).
-- Команды, коды возврата, среда, тестовые числа и ограничения — [TEST_EVIDENCE.md](TEST_EVIDENCE.md). Контроль целостности handoff — [SHA256SUMS](SHA256SUMS).
+- Локальные commit/tree и blob identities, назначение и условия проверки — [private evidence SOURCE_IDENTITIES.md; metadata/access via #100](https://github.com/fukamatacob/spainish-reader-huider/issues/100), [private evidence REPORT.md; metadata/access via #100](https://github.com/fukamatacob/spainish-reader-huider/issues/100).
+- Фактические связи, риски, воспроизводимые примеры, ссылки на точные строки и тесты — [private evidence RISK_EVIDENCE_MATRIX.md; metadata/access via #100](https://github.com/fukamatacob/spainish-reader-huider/issues/100), [LANGUAGE_CORE_ACCEPTANCE.md](LANGUAGE_CORE_ACCEPTANCE.md).
+- Девять первичных внешних references и варианты donor REUSE — [private evidence SOURCES.md; metadata/access via #100](https://github.com/fukamatacob/spainish-reader-huider/issues/100). Реестр продуктовых Issues — [private evidence ALPHA_DEPENDENCY_MATRIX.md; metadata/access via #100](https://github.com/fukamatacob/spainish-reader-huider/issues/100).
+- Команды, коды возврата, среда, тестовые числа и ограничения — [private evidence TEST_EVIDENCE.md; metadata/access via #100](https://github.com/fukamatacob/spainish-reader-huider/issues/100). Контроль целостности handoff — [private evidence SHA256SUMS; metadata/access via #100](https://github.com/fukamatacob/spainish-reader-huider/issues/100).
