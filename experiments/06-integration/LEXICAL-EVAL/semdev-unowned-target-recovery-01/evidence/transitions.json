@@ -1,0 +1,303 @@
+[
+ {
+  "added_edges_relevant": [
+   [
+    19,
+    19
+   ]
+  ],
+  "added_edges_total": 2,
+  "baseline_retained": [
+   18
+  ],
+  "baseline_status": "OK",
+  "candidate_abstention_reason": null,
+  "candidate_retained": [
+   18,
+   19
+  ],
+  "candidate_status": "OK",
+  "case_id": "SD01-0010",
+  "diagnosis_class": "-",
+  "published_baseline_verdict": "CORRECT",
+  "published_oracle_verdict": "CORRECT"
+ },
+ {
+  "added_edges_relevant": [
+   [
+    11,
+    8
+   ]
+  ],
+  "added_edges_total": 2,
+  "baseline_retained": [
+   9
+  ],
+  "baseline_status": "OK",
+  "candidate_abstention_reason": null,
+  "candidate_retained": [
+   8,
+   9
+  ],
+  "candidate_status": "OK",
+  "case_id": "SD01-0028",
+  "diagnosis_class": "OVERT",
+  "published_baseline_verdict": "PARTIAL",
+  "published_oracle_verdict": "PARTIAL"
+ },
+ {
+  "added_edges_relevant": [
+   [
+    6,
+    22
+   ]
+  ],
+  "added_edges_total": 4,
+  "baseline_retained": [
+   6
+  ],
+  "baseline_status": "OK",
+  "candidate_abstention_reason": "DISCONTIGUOUS_TARGET_ALIGNMENT",
+  "candidate_retained": [
+   6,
+   22
+  ],
+  "candidate_status": "ABSTAIN",
+  "case_id": "SD01-0033",
+  "diagnosis_class": "-",
+  "published_baseline_verdict": "UNSUPPORTED_GLOSS",
+  "published_oracle_verdict": "UNSUPPORTED_GLOSS"
+ },
+ {
+  "added_edges_relevant": [
+   [
+    21,
+    25
+   ]
+  ],
+  "added_edges_total": 7,
+  "baseline_retained": [
+   24
+  ],
+  "baseline_status": "OK",
+  "candidate_abstention_reason": null,
+  "candidate_retained": [
+   24,
+   25
+  ],
+  "candidate_status": "OK",
+  "case_id": "SD01-0043",
+  "diagnosis_class": "-",
+  "published_baseline_verdict": "CORRECT",
+  "published_oracle_verdict": "CORRECT"
+ },
+ {
+  "added_edges_relevant": [
+   [
+    21,
+    23
+   ]
+  ],
+  "added_edges_total": 3,
+  "baseline_retained": [
+   22,
+   24
+  ],
+  "baseline_status": "ABSTAIN",
+  "candidate_abstention_reason": null,
+  "candidate_retained": [
+   22,
+   23,
+   24
+  ],
+  "candidate_status": "OK",
+  "case_id": "SD01-0051",
+  "diagnosis_class": "MT_DEFECT",
+  "published_baseline_verdict": "ABSTAIN",
+  "published_oracle_verdict": "ABSTAIN"
+ },
+ {
+  "added_edges_relevant": [
+   [
+    2,
+    4
+   ]
+  ],
+  "added_edges_total": 4,
+  "baseline_retained": [],
+  "baseline_status": "ABSTAIN",
+  "candidate_abstention_reason": null,
+  "candidate_retained": [
+   4
+  ],
+  "candidate_status": "OK",
+  "case_id": "SD01-0059",
+  "diagnosis_class": "OVERT_SPLIT",
+  "published_baseline_verdict": "ABSTAIN",
+  "published_oracle_verdict": "INCORRECT"
+ },
+ {
+  "added_edges_relevant": [
+   [
+    5,
+    4
+   ]
+  ],
+  "added_edges_total": 2,
+  "baseline_retained": [
+   3
+  ],
+  "baseline_status": "OK",
+  "candidate_abstention_reason": null,
+  "candidate_retained": [
+   3,
+   4
+  ],
+  "candidate_status": "OK",
+  "case_id": "SD01-0074",
+  "diagnosis_class": "-",
+  "published_baseline_verdict": "CORRECT",
+  "published_oracle_verdict": "CORRECT"
+ },
+ {
+  "added_edges_relevant": [
+   [
+    4,
+    4
+   ]
+  ],
+  "added_edges_total": 3,
+  "baseline_retained": [
+   2
+  ],
+  "baseline_status": "OK",
+  "candidate_abstention_reason": "DISCONTIGUOUS_TARGET_ALIGNMENT",
+  "candidate_retained": [
+   2,
+   4
+  ],
+  "candidate_status": "ABSTAIN",
+  "case_id": "SD01-0092",
+  "diagnosis_class": "-",
+  "published_baseline_verdict": "UNSUPPORTED_GLOSS",
+  "published_oracle_verdict": "UNSUPPORTED_GLOSS"
+ },
+ {
+  "added_edges_relevant": [
+   [
+    0,
+    2
+   ]
+  ],
+  "added_edges_total": 2,
+  "baseline_retained": [],
+  "baseline_status": "ABSTAIN",
+  "candidate_abstention_reason": null,
+  "candidate_retained": [
+   2
+  ],
+  "candidate_status": "OK",
+  "case_id": "SD01-0093",
+  "diagnosis_class": "OVERT",
+  "published_baseline_verdict": "ABSTAIN",
+  "published_oracle_verdict": "ABSTAIN"
+ },
+ {
+  "added_edges_relevant": [
+   [
+    16,
+    40
+   ]
+  ],
+  "added_edges_total": 3,
+  "baseline_retained": [],
+  "baseline_status": "ABSTAIN",
+  "candidate_abstention_reason": null,
+  "candidate_retained": [
+   40
+  ],
+  "candidate_status": "OK",
+  "case_id": "SD01-0103",
+  "diagnosis_class": "OVERT",
+  "published_baseline_verdict": "ABSTAIN",
+  "published_oracle_verdict": "ABSTAIN"
+ },
+ {
+  "added_edges_relevant": [
+   [
+    2,
+    4
+   ]
+  ],
+  "added_edges_total": 5,
+  "baseline_retained": [
+   5
+  ],
+  "baseline_status": "OK",
+  "candidate_abstention_reason": null,
+  "candidate_retained": [
+   4,
+   5
+  ],
+  "candidate_status": "OK",
+  "case_id": "SD01-0106",
+  "diagnosis_class": "OVERT",
+  "published_baseline_verdict": "PARTIAL",
+  "published_oracle_verdict": "PARTIAL"
+ },
+ {
+  "added_edges_relevant": [
+   [
+    0,
+    1
+   ]
+  ],
+  "added_edges_total": 1,
+  "baseline_retained": [
+   0,
+   2
+  ],
+  "baseline_status": "ABSTAIN",
+  "candidate_abstention_reason": null,
+  "candidate_retained": [
+   0,
+   1,
+   2
+  ],
+  "candidate_status": "OK",
+  "case_id": "SD01-0114",
+  "diagnosis_class": "OVERT",
+  "published_baseline_verdict": "ABSTAIN",
+  "published_oracle_verdict": "ABSTAIN"
+ },
+ {
+  "added_edges_relevant": [
+   [
+    30,
+    33
+   ],
+   [
+    30,
+    34
+   ]
+  ],
+  "added_edges_total": 6,
+  "baseline_retained": [
+   31,
+   32
+  ],
+  "baseline_status": "OK",
+  "candidate_abstention_reason": null,
+  "candidate_retained": [
+   31,
+   32,
+   33,
+   34
+  ],
+  "candidate_status": "OK",
+  "case_id": "SD01-0117",
+  "diagnosis_class": "OVERT",
+  "published_baseline_verdict": "CORRECT",
+  "published_oracle_verdict": "ABSTAIN"
+ }
+]

@@ -1,0 +1,66 @@
+{
+  "baseline": {
+    "abstain": 23,
+    "cases": 120,
+    "ok": 97,
+    "original_pairs_total": 2920,
+    "reproduced": 120
+  },
+  "candidate": {
+    "abstain": 20,
+    "added_edges": 270,
+    "cases_with_added_edges": 105,
+    "changed_cases": [
+      "SD01-0010",
+      "SD01-0028",
+      "SD01-0033",
+      "SD01-0043",
+      "SD01-0051",
+      "SD01-0059",
+      "SD01-0074",
+      "SD01-0092",
+      "SD01-0093",
+      "SD01-0103",
+      "SD01-0106",
+      "SD01-0114",
+      "SD01-0117"
+    ],
+    "changed_primary": 13,
+    "changed_status": 7,
+    "eligible_unowned_lexical_targets": 287,
+    "error": 0,
+    "ok": 100,
+    "recovered_targets": 270,
+    "reject_reasons": {
+      "DIVERGENT_PIECE_OWNERS": 9,
+      "SOURCE_NOT_LEXICAL": 8
+    },
+    "rejected_targets": 17
+  },
+  "environment": {
+    "numpy": "1.26.4",
+    "platform": "macOS-26.5.2-arm64-arm-64bit",
+    "python": "3.11.14",
+    "threads": null
+  },
+  "hypothesis": "reverse cosine agreement recovers globally unowned lexical target words without reassigning existing links",
+  "inference": {
+    "inputs": "saved #104 records and NPZ vectors only",
+    "model_loading": false,
+    "new_mt": false,
+    "onnx_sessions": 0
+  },
+  "note": "Candidate outcomes are technical extraction results only. Semantic adjudication, oracle comparison and acceptance belong to the independent TL review; this manifest does not claim a gain.",
+  "outputs": {
+    "baseline_records_sha256": "42e6cce171ba3aeeb548d069ce851736fd04fab826855130c2b502dee86f8563",
+    "candidate_records_sha256": "e77b429fd72f3706d85ac8cef84358394ea7b7f2713a2b57f512501ad91ad711"
+  },
+  "pins": {
+    "evidence_archive_sha256": "f2364b7dcc0b62e9ba00c25cea515f70fcaff37c12748425bb0ac24db0e0fbd5",
+    "extractor_sha256": "cae79b3120b5dc0e2490993cb8d633549187f3d057bf90f411046900a548d080",
+    "input_aggregate_sha256": "bb1750fb5e4eaa8b839fc3ba377a2666b4747f99a416702e3f65c03706f68dd1",
+    "records_sha256": "bee7e5a5c5f87c709dc119123ce76f2fa5e8a2b4927cf203f0656549cbc01bd9"
+  },
+  "schema": "semdev-unowned-target-recovery-v1",
+  "task": "SEMDEV-UNOWNED-TARGET-RECOVERY-01"
+}

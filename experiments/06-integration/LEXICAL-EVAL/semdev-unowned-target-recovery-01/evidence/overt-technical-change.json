@@ -1,0 +1,176 @@
+{
+ "cases": [
+  {
+   "added_edges_for_selected_sources": [],
+   "baseline_retained": [],
+   "baseline_status": "ABSTAIN",
+   "candidate_abstention_reason": "NO_ALIGNED_TARGET_TOKEN",
+   "candidate_retained": [],
+   "candidate_status": "ABSTAIN",
+   "case_id": "SD01-0015",
+   "changed": false
+  },
+  {
+   "added_edges_for_selected_sources": [],
+   "baseline_retained": [],
+   "baseline_status": "ABSTAIN",
+   "candidate_abstention_reason": "NO_ALIGNED_TARGET_TOKEN",
+   "candidate_retained": [],
+   "candidate_status": "ABSTAIN",
+   "case_id": "SD01-0024",
+   "changed": false
+  },
+  {
+   "added_edges_for_selected_sources": [
+    [
+     11,
+     8
+    ]
+   ],
+   "baseline_retained": [
+    9
+   ],
+   "baseline_status": "OK",
+   "candidate_abstention_reason": null,
+   "candidate_retained": [
+    8,
+    9
+   ],
+   "candidate_status": "OK",
+   "case_id": "SD01-0028",
+   "changed": true
+  },
+  {
+   "added_edges_for_selected_sources": [],
+   "baseline_retained": [
+    30
+   ],
+   "baseline_status": "OK",
+   "candidate_abstention_reason": null,
+   "candidate_retained": [
+    30
+   ],
+   "candidate_status": "OK",
+   "case_id": "SD01-0061",
+   "changed": false
+  },
+  {
+   "added_edges_for_selected_sources": [],
+   "baseline_retained": [],
+   "baseline_status": "ABSTAIN",
+   "candidate_abstention_reason": "NO_ALIGNED_TARGET_TOKEN",
+   "candidate_retained": [],
+   "candidate_status": "ABSTAIN",
+   "case_id": "SD01-0068",
+   "changed": false
+  },
+  {
+   "added_edges_for_selected_sources": [
+    [
+     0,
+     2
+    ]
+   ],
+   "baseline_retained": [],
+   "baseline_status": "ABSTAIN",
+   "candidate_abstention_reason": null,
+   "candidate_retained": [
+    2
+   ],
+   "candidate_status": "OK",
+   "case_id": "SD01-0093",
+   "changed": true
+  },
+  {
+   "added_edges_for_selected_sources": [
+    [
+     16,
+     40
+    ]
+   ],
+   "baseline_retained": [],
+   "baseline_status": "ABSTAIN",
+   "candidate_abstention_reason": null,
+   "candidate_retained": [
+    40
+   ],
+   "candidate_status": "OK",
+   "case_id": "SD01-0103",
+   "changed": true
+  },
+  {
+   "added_edges_for_selected_sources": [
+    [
+     2,
+     4
+    ]
+   ],
+   "baseline_retained": [
+    5
+   ],
+   "baseline_status": "OK",
+   "candidate_abstention_reason": null,
+   "candidate_retained": [
+    4,
+    5
+   ],
+   "candidate_status": "OK",
+   "case_id": "SD01-0106",
+   "changed": true
+  },
+  {
+   "added_edges_for_selected_sources": [
+    [
+     0,
+     1
+    ]
+   ],
+   "baseline_retained": [
+    0,
+    2
+   ],
+   "baseline_status": "ABSTAIN",
+   "candidate_abstention_reason": null,
+   "candidate_retained": [
+    0,
+    1,
+    2
+   ],
+   "candidate_status": "OK",
+   "case_id": "SD01-0114",
+   "changed": true
+  },
+  {
+   "added_edges_for_selected_sources": [
+    [
+     30,
+     33
+    ],
+    [
+     30,
+     34
+    ]
+   ],
+   "baseline_retained": [
+    31,
+    32
+   ],
+   "baseline_status": "OK",
+   "candidate_abstention_reason": null,
+   "candidate_retained": [
+    31,
+    32,
+    33,
+    34
+   ],
+   "candidate_status": "OK",
+   "case_id": "SD01-0117",
+   "changed": true
+  }
+ ],
+ "changed": 6,
+ "note": "Technical extraction change only. Semantic correctness of the changed spans is not assessed here.",
+ "schema": "semdev-unowned-target-recovery-overt-v1",
+ "source": "published DIAGNOSIS.md OVERT class (10 cases)",
+ "unchanged": 4
+}
