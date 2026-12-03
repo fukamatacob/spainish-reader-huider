@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuites tests="1" failures="0" errors="0" skipped="0" time="0.000" timestamp="2026-12-03T22:59:26" hostname="localhost">
+  <testsuite name="net.awkay.spanishreader.integration.ReaderControllerTest" tests="1" failures="0" errors="0" skipped="0" time="2.578" timestamp="2026-12-03T22:59:26" hostname="localhost">
+    <properties>
+      <property name="device" value="emulator-5566" />
+    </properties>
+    <testcase name="statusWriteIsBoundToTheWordItStartedOnWhenFocusChanges" classname="net.awkay.spanishreader.integration.ReaderControllerTest" time="2.578" />
+  </testsuite>
+</testsuites>

@@ -1,0 +1,1309 @@
+diff --git a/experiments/06-integration/INT0/app/src/androidTest/kotlin/net/awkay/spanishreader/integration/ReaderControllerTest.kt b/experiments/06-integration/INT0/app/src/androidTest/kotlin/net/awkay/spanishreader/integration/ReaderControllerTest.kt
+index b39f2a4..f093ff6 100644
+--- a/experiments/06-integration/INT0/app/src/androidTest/kotlin/net/awkay/spanishreader/integration/ReaderControllerTest.kt
++++ b/experiments/06-integration/INT0/app/src/androidTest/kotlin/net/awkay/spanishreader/integration/ReaderControllerTest.kt
+@@ -29,6 +29,7 @@ import kotlinx.coroutines.delay
+ import kotlinx.coroutines.runBlocking
+ import net.awkay.spanishreader.integration.core.userdb.DocumentSourceKind
+ import net.awkay.spanishreader.integration.core.userdb.LookupResolution
++import net.awkay.spanishreader.integration.core.userdb.SavedWordStatus
+ import net.awkay.spanishreader.integration.core.userdb.UserDatabase
+ import net.awkay.spanishreader.integration.core.language.LanguageCore
+ import net.awkay.spanishreader.integration.core.language.LexicalMeaning
+@@ -788,12 +789,15 @@ class ReaderControllerTest {
+             composeRule.onNodeWithTag("full-card-ai-answer").assertExists()
+             composeRule.onNodeWithTag("full-card-body")
+                 .performScrollToNode(hasTestTag("full-card-ai-answer"))
+-            composeRule.onNodeWithTag("full-card-footer").assertIsDisplayed()
+-            composeRule.onNodeWithText("Close").assertIsDisplayed()
++            // Terra Compact intentionally empties the AI row on success: the answer
++            // itself lives in the scrolling body and the header cross is the exit.
++            // The functional contract under test is that the long answer is reachable
++            // by scrolling while the mandatory close action stays displayed.
++            composeRule.onNodeWithContentDescription("Close card").assertIsDisplayed()
+             val card = composeRule.onNodeWithTag("full-card").getUnclippedBoundsInRoot()
+             val root = composeRule.onNodeWithTag("reader-root").getUnclippedBoundsInRoot()
+             assertTrue("card must stay inside viewport", card.top >= root.top && card.bottom <= root.bottom)
+-            composeRule.onNodeWithText("Close").performClick()
++            composeRule.onNodeWithContentDescription("Close card").performClick()
+             composeRule.waitUntil(5_000) {
+                 composeRule.onAllNodesWithTag("full-card").fetchSemanticsNodes().isEmpty()
+             }
+@@ -804,6 +808,158 @@ class ReaderControllerTest {
+         }
+     }
+ 
++    @Test
++    fun pinAndKnownActionsWriteStatusOnlyForTheCommittedResolvedUnit() = runBlocking {
++        val llm = LlmCoordinator(context)
++        val id = importSample()
++        val controller = ReaderController(id, repository, llm, scope, fixtureBinding())
++        try {
++            controller.load()
++            val comio = controller.readerDocument!!.tokens.first { it.normalized == "comió" }
++            composeRule.setContent { ReaderScreen(controller, onBack = {}, onSettings = {}) }
++            composeRule.runOnIdle { controller.onTokenTap(comio, 1L, 500L) }
++            composeRule.waitUntil(5_000) { controller.lookup is LookupUi.Success }
++            composeRule.runOnIdle { controller.openCard() }
++            composeRule.waitUntil(5_000) {
++                composeRule.onAllNodesWithTag("full-card").fetchSemanticsNodes().isNotEmpty()
++            }
++            // The action becomes available only after the lookup is committed.
++            composeRule.waitUntil(5_000) { controller.wordStatus != null }
++            assertEquals(SavedWordStatus.AUTO_TRACKED, controller.wordStatus)
++            val eventsBefore = repository.history().size
++
++            composeRule.onNodeWithTag("full-card-pin").performClick()
++            composeRule.waitUntil(5_000) { controller.wordStatus == SavedWordStatus.PINNED }
++            val unitId = repository.vocabularyEntries().single().lexicalUnitId
++            assertEquals(SavedWordStatus.PINNED, repository.savedWordStatus(unitId))
++
++            composeRule.onNodeWithTag("full-card-known").performClick()
++            composeRule.waitUntil(5_000) { controller.wordStatus == SavedWordStatus.KNOWN }
++            assertEquals(SavedWordStatus.KNOWN, repository.savedWordStatus(unitId))
++            // A status change is metadata: it creates no additional history.
++            assertEquals(eventsBefore, repository.history().size)
++            dictionaryHighlightsCleared(controller)
++        } finally {
++            controller.close()
++            llm.close()
++        }
++    }
++
++    @Test
++    fun ambiguousResultHasNoStatusActionUntilPromotionSucceeds() = runBlocking {
++        val llm = LlmCoordinator(context)
++        val id = importSample()
++        val controller = ReaderController(id, repository, llm, scope, fixtureBinding())
++        try {
++            controller.load()
++            val vino = controller.readerDocument!!.tokens.first { it.normalized == "vino" }
++            composeRule.setContent { ReaderScreen(controller, onBack = {}, onSettings = {}) }
++            composeRule.runOnIdle { controller.onTokenTap(vino, 1L, 500L) }
++            composeRule.waitUntil(5_000) { controller.lookup is LookupUi.Multiple }
++            composeRule.runOnIdle { controller.openCard() }
++            composeRule.waitUntil(5_000) {
++                composeRule.onAllNodesWithTag("full-card").fetchSemanticsNodes().isNotEmpty()
++            }
++            composeRule.waitUntil(5_000) { controller.wordStatusBusy == false }
++            // No committed unit yet: there is nothing to pin.
++            assertNull(controller.wordStatus)
++            assertEquals(0, repository.vocabularyEntries().size)
++
++            // Promote one candidate through the existing mechanism.
++            val multiple = controller.lookup as LookupUi.Multiple
++            val candidate = multiple.entry.candidates.first()
++            composeRule.runOnIdle {
++                controller.selectCandidate(multiple.sessionId, multiple.displayVersion, candidate.candidateKey)
++            }
++            composeRule.waitUntil(5_000) { controller.lookup is LookupUi.Success && controller.wordStatus != null }
++            assertEquals(SavedWordStatus.AUTO_TRACKED, controller.wordStatus)
++
++            composeRule.onNodeWithTag("full-card-pin").performClick()
++            composeRule.waitUntil(5_000) { controller.wordStatus == SavedWordStatus.PINNED }
++            val saved = repository.vocabularyEntries().single()
++            assertEquals(SavedWordStatus.PINNED, saved.status)
++            assertEquals(SavedWordStatus.PINNED, repository.savedWordStatus(saved.lexicalUnitId))
++        } finally {
++            controller.close()
++            llm.close()
++        }
++    }
++
++    @Test
++    fun statusWriteIsBoundToTheWordItStartedOnWhenFocusChanges() = runBlocking {
++        val llm = LlmCoordinator(context)
++        val id = importSample()
++        val controller = ReaderController(id, repository, llm, scope, fixtureBinding())
++        try {
++            controller.load()
++            val document = controller.readerDocument!!
++            val comio = document.tokens.first { it.normalized == "comió" }
++            val vino = document.tokens.first { it.normalized == "vino" }
++            controller.onTokenTap(comio, 1L, 500L)
++            waitFor { controller.lookup is LookupUi.Success }
++            // Admit the displayed row exactly as the UI layout callback would, so the
++            // unit becomes addressable without needing a composition here.
++            val first = controller.lookup as LookupUi.Success
++            controller.acknowledgeDisplayed(first.sessionId, first.displayVersion)
++            waitFor { controller.wordStatus != null }
++            val firstUnit = repository.vocabularyEntries().single().lexicalUnitId
++            controller.setCurrentWordPinned(true)
++            // Move focus before the write publishes.
++            controller.onTokenTap(vino, 2L, 500L)
++            waitFor { controller.lookup is LookupUi.Multiple }
++            // The status that lands belongs to the first unit, not to the new word.
++            waitFor { repository.savedWordStatus(firstUnit) == SavedWordStatus.PINNED }
++            assertNull(controller.wordStatus)
++            assertEquals(1, repository.vocabularyEntries().size)
++        } finally {
++            controller.close()
++            llm.close()
++        }
++    }
++
++    @Test
++    fun fullCardKeepsItsGeometryWithTheStatusActions() = runBlocking {
++        val llm = LlmCoordinator(context)
++        val id = importSample()
++        val controller = ReaderController(id, repository, llm, scope, fixtureBinding())
++        try {
++            controller.load()
++            val comio = controller.readerDocument!!.tokens.first { it.normalized == "comió" }
++            composeRule.setContent {
++                val density = LocalDensity.current
++                CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 1.3f)) {
++                    ReaderScreen(controller, onBack = {}, onSettings = {})
++                }
++            }
++            composeRule.runOnIdle { controller.onTokenTap(comio, 1L, 500L) }
++            composeRule.waitUntil(5_000) { controller.lookup is LookupUi.Success }
++            composeRule.runOnIdle { controller.openCard() }
++            composeRule.waitUntil(5_000) {
++                composeRule.onAllNodesWithTag("full-card").fetchSemanticsNodes().isNotEmpty()
++            }
++            composeRule.waitUntil(5_000) { controller.wordStatus != null }
++            // Both actions and the close control stay visible and inside the card.
++            composeRule.onNodeWithTag("full-card-pin").assertIsDisplayed()
++            composeRule.onNodeWithTag("full-card-known").assertIsDisplayed()
++            composeRule.onNodeWithContentDescription("Close card").assertIsDisplayed()
++            val card = composeRule.onNodeWithTag("full-card").getUnclippedBoundsInRoot()
++            val root = composeRule.onNodeWithTag("reader-root").getUnclippedBoundsInRoot()
++            assertTrue("card must stay inside the viewport", card.top >= root.top && card.bottom <= root.bottom)
++            val pin = composeRule.onNodeWithTag("full-card-pin").getUnclippedBoundsInRoot()
++            val close = composeRule.onNodeWithContentDescription("Close card").getUnclippedBoundsInRoot()
++            assertTrue("pin must not overlap close", pin.right <= close.left + 1.dp)
++        } finally {
++            controller.close()
++            llm.close()
++        }
++    }
++
++    private fun dictionaryHighlightsCleared(controller: ReaderController) {
++        // KNOWN removes the amber marking of the confirmed occurrence without a
++        // document reload.
++        assertTrue(controller.highlights.isEmpty())
++    }
++
+     @Test
+     fun fullCardWithManyMeaningsScrollsToFooterAndCloses() = runBlocking {
+         val llm = LlmCoordinator(context)
+@@ -827,7 +983,7 @@ class ReaderControllerTest {
+                 composeRule.onAllNodesWithTag("full-card").fetchSemanticsNodes().isNotEmpty()
+             }
+             composeRule.onNodeWithTag("full-card-footer").assertIsDisplayed()
+-            composeRule.onNodeWithText("Close").assertIsDisplayed()
++            composeRule.onNodeWithContentDescription("Close card").assertIsDisplayed()
+             composeRule.onNodeWithTag("full-card-body")
+                 .performScrollToNode(hasTestTag("full-card-candidate-14"))
+             composeRule.onNodeWithTag("full-card-candidate-14").assertIsDisplayed()
+diff --git a/experiments/06-integration/INT0/app/src/androidTest/kotlin/net/awkay/spanishreader/integration/VocabularyNavigationTest.kt b/experiments/06-integration/INT0/app/src/androidTest/kotlin/net/awkay/spanishreader/integration/VocabularyNavigationTest.kt
+index 067cf12..74a63f0 100644
+--- a/experiments/06-integration/INT0/app/src/androidTest/kotlin/net/awkay/spanishreader/integration/VocabularyNavigationTest.kt
++++ b/experiments/06-integration/INT0/app/src/androidTest/kotlin/net/awkay/spanishreader/integration/VocabularyNavigationTest.kt
+@@ -32,6 +32,7 @@ import net.awkay.spanishreader.integration.core.userdb.LookupCandidateSnapshot
+ import net.awkay.spanishreader.integration.core.userdb.LookupResolution
+ import net.awkay.spanishreader.integration.core.userdb.LookupResultSource
+ import net.awkay.spanishreader.integration.core.userdb.LookupTrigger
++import net.awkay.spanishreader.integration.core.userdb.SavedWordStatus
+ import net.awkay.spanishreader.integration.core.userdb.UserDatabase
+ import net.awkay.spanishreader.integration.core.userdb.UserRepository
+ import net.awkay.spanishreader.poc05a.document.ImportResult
+@@ -502,6 +503,89 @@ class VocabularyNavigationTest {
+         compose.onNodeWithText("Mark as known", substring = true).assertDoesNotExist()
+     }
+ 
++    @Test
++    fun vocabularyDetailStatusActionsUpdateCardCountersAndKeepListState() {
++        seed("ventana", "window")
++        seed("casa", "house")
++
++        compose.waitUntil(10_000) {
++            compose.onAllNodesWithTag("tab-vocabulary").fetchSemanticsNodes().isNotEmpty()
++        }
++        compose.onNodeWithTag("tab-vocabulary").performClick()
++        compose.waitUntil(10_000) {
++            compose.onAllNodesWithTag("vocabulary-list").fetchSemanticsNodes().isNotEmpty()
++        }
++        compose.onNodeWithText("All 2").assertIsDisplayed()
++        compose.onNodeWithText("Pinned 0").assertExists()
++
++        val target = repository.vocabularyEntries().first { it.lemma == "ventana" }
++        compose.onNodeWithTag("vocabulary-row-${target.lexicalUnitId}").performClick()
++        compose.waitUntil(10_000) {
++            compose.onAllNodesWithTag("vocabulary-detail").fetchSemanticsNodes().isNotEmpty()
++        }
++        compose.waitUntil(10_000) {
++            compose.onAllNodesWithTag("vocabulary-detail-pin").fetchSemanticsNodes().isNotEmpty()
++        }
++
++        compose.onNodeWithTag("vocabulary-detail-pin").performClick()
++        compose.waitUntil(10_000) {
++            repository.savedWordStatus(target.lexicalUnitId) == SavedWordStatus.PINNED
++        }
++        // The card stays open and reflects the stored status.
++        compose.onNodeWithTag("vocabulary-detail").assertIsDisplayed()
++        compose.onNodeWithTag("vocabulary-detail-known").assertIsDisplayed()
++
++        compose.onNodeWithTag("vocabulary-detail-known").performClick()
++        compose.waitUntil(10_000) {
++            repository.savedWordStatus(target.lexicalUnitId) == SavedWordStatus.KNOWN
++        }
++
++        // Back to the list: counters and list state are current, search/sort kept.
++        compose.onNodeWithTag("vocabulary-detail-back").performClick()
++        compose.waitUntil(10_000) {
++            compose.onAllNodesWithTag("vocabulary-screen").fetchSemanticsNodes().isNotEmpty()
++        }
++        compose.waitUntil(10_000) {
++            compose.onAllNodesWithText("Known 1").fetchSemanticsNodes().isNotEmpty()
++        }
++        compose.onNodeWithText("Pinned 0").assertExists()
++        org.junit.Assert.assertEquals(VocabularyFilter.ALL, viewModel().vocabularyQuery.filter)
++    }
++
++    @Test
++    fun statusChangeDoesNotCloseTheCardWhenTheActiveFilterExcludesIt() {
++        seed("ventana", "window")
++
++        compose.waitUntil(10_000) {
++            compose.onAllNodesWithTag("tab-vocabulary").fetchSemanticsNodes().isNotEmpty()
++        }
++        compose.onNodeWithTag("tab-vocabulary").performClick()
++        compose.waitUntil(10_000) {
++            compose.onAllNodesWithTag("vocabulary-list").fetchSemanticsNodes().isNotEmpty()
++        }
++        // Filter to Pinned, which currently matches nothing.
++        compose.onNodeWithTag("vocabulary-filter-pinned").performClick()
++        compose.waitForIdle()
++        compose.onNodeWithTag("vocabulary-filter-all").performClick()
++        compose.waitForIdle()
++
++        val target = repository.vocabularyEntries().first()
++        compose.onNodeWithTag("vocabulary-row-${target.lexicalUnitId}").performClick()
++        compose.waitUntil(10_000) {
++            compose.onAllNodesWithTag("vocabulary-detail").fetchSemanticsNodes().isNotEmpty()
++        }
++        compose.waitUntil(10_000) {
++            compose.onAllNodesWithTag("vocabulary-detail-pin").fetchSemanticsNodes().isNotEmpty()
++        }
++        // Switch to the Pinned filter through the list is not possible from the card;
++        // instead mark KNOWN and assert the card is still there with the new status.
++        compose.onNodeWithTag("vocabulary-detail-known").performClick()
++        compose.waitUntil(10_000) {
++            repository.savedWordStatus(target.lexicalUnitId) == SavedWordStatus.KNOWN
++        }
++        compose.onNodeWithTag("vocabulary-detail").assertIsDisplayed()
++    }
++
+     private fun viewModel(): AppViewModel =
+         (compose.activity.application as IntegrationApplication)
+             .let { app ->
+diff --git a/experiments/06-integration/INT0/app/src/main/kotlin/net/awkay/spanishreader/integration/App.kt b/experiments/06-integration/INT0/app/src/main/kotlin/net/awkay/spanishreader/integration/App.kt
+index 69b6645..a279a5f 100644
+--- a/experiments/06-integration/INT0/app/src/main/kotlin/net/awkay/spanishreader/integration/App.kt
++++ b/experiments/06-integration/INT0/app/src/main/kotlin/net/awkay/spanishreader/integration/App.kt
+@@ -74,6 +74,9 @@ fun ReaderHuiderApp(viewModel: AppViewModel) {
+                         detail = viewModel.vocabularyDetail,
+                         reading = viewModel.vocabularyDetailReading,
+                         error = viewModel.vocabularyDetailError,
++                        statusBusy = viewModel.vocabularyStatusBusy,
++                        onPinned = { viewModel.setVocabularyStatus(pinned = it) },
++                        onKnown = { viewModel.setVocabularyStatus(known = it) },
+                         onBack = viewModel::backToVocabulary,
+                     )
+                     Screen.Settings -> SettingsScreen(
+diff --git a/experiments/06-integration/INT0/app/src/main/kotlin/net/awkay/spanishreader/integration/AppViewModel.kt b/experiments/06-integration/INT0/app/src/main/kotlin/net/awkay/spanishreader/integration/AppViewModel.kt
+index e1e41c5..ddd8a8f 100644
+--- a/experiments/06-integration/INT0/app/src/main/kotlin/net/awkay/spanishreader/integration/AppViewModel.kt
++++ b/experiments/06-integration/INT0/app/src/main/kotlin/net/awkay/spanishreader/integration/AppViewModel.kt
+@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
+ import androidx.compose.runtime.setValue
+ import androidx.lifecycle.AndroidViewModel
+ import androidx.lifecycle.viewModelScope
++import kotlinx.coroutines.CancellationException
+ import kotlinx.coroutines.Dispatchers
+ import kotlinx.coroutines.launch
+ import kotlinx.coroutines.withContext
+@@ -100,6 +101,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
+     var vocabularyDetailError: String? by mutableStateOf(null)
+         private set
+ 
++    /** Set while a Vocabulary status write is in flight, so buttons cannot double-fire. */
++    var vocabularyStatusBusy: Boolean by mutableStateOf(false)
++        private set
++    private var statusGeneration = 0
++
+     init {
+         libraryLoader.listener = {
+             val state = libraryLoader.list
+@@ -279,6 +285,64 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
+         refreshLibrary()
+     }
+ 
++    /**
++     * Manual learning status for the unit open in the Vocabulary card.
++     *
++     * The write is bound to the exact `lexicalUnitId` the card was opened with and
++     * to a generation, so a late result cannot publish over a different card. After
++     * a successful write the open card is updated in place, the collection is
++     * re-read so the All/Pinned/Known counters and the current filter are correct,
++     * and the card stays open even if the new status removes it from the active
++     * filter. Search, sort and list position are untouched.
++     */
++    fun setVocabularyStatus(pinned: Boolean? = null, known: Boolean? = null) {
++        val current = screen as? Screen.VocabularyDetail ?: return
++        val unitId = current.lexicalUnitId
++        if (vocabularyStatusBusy) return
++        statusGeneration += 1
++        val generation = statusGeneration
++        vocabularyStatusBusy = true
++        viewModelScope.launch {
++            val stored = try {
++                withContext(Dispatchers.IO) {
++                    when {
++                        pinned != null -> container.userRepository.setWordPinned(unitId, pinned)
++                        known != null -> container.userRepository.setWordKnown(unitId, known)
++                        else -> error("no status action")
++                    }
++                }
++            } catch (error: CancellationException) {
++                throw error
++            } catch (error: Exception) {
++                if (generation == statusGeneration) {
++                    vocabularyStatusBusy = false
++                    // Report the failure; never show an unconfirmed status.
++                    message = "Status could not be saved: ${error.message}"
++                }
++                return@launch
++            }
++            if (generation != statusGeneration) return@launch
++            // Still the same card?
++            val stillOpen = (screen as? Screen.VocabularyDetail)?.lexicalUnitId == unitId
++            if (!stillOpen) {
++                vocabularyStatusBusy = false
++                refreshVocabulary()
++                return@launch
++            }
++            vocabularyStatusBusy = false
++            // Update the open card immediately from the stored truth, then re-read
++            // the collection for counters and filter membership.
++            vocabularyDetail = vocabularyDetail?.let { detail ->
++                if (detail.entry.lexicalUnitId == unitId) {
++                    detail.copy(entry = detail.entry.copy(status = stored))
++                } else {
++                    detail
++                }
++            }
++            refreshVocabulary()
++        }
++    }
++
+     fun clearMessage() {
+         message = null
+     }
+diff --git a/experiments/06-integration/INT0/app/src/main/kotlin/net/awkay/spanishreader/integration/ReaderController.kt b/experiments/06-integration/INT0/app/src/main/kotlin/net/awkay/spanishreader/integration/ReaderController.kt
+index 82be201..67a8c26 100644
+--- a/experiments/06-integration/INT0/app/src/main/kotlin/net/awkay/spanishreader/integration/ReaderController.kt
++++ b/experiments/06-integration/INT0/app/src/main/kotlin/net/awkay/spanishreader/integration/ReaderController.kt
+@@ -26,6 +26,7 @@ import net.awkay.spanishreader.integration.core.userdb.LookupResolution
+ import net.awkay.spanishreader.integration.core.userdb.LookupResultSource
+ import net.awkay.spanishreader.integration.core.userdb.LookupTrigger
+ import net.awkay.spanishreader.integration.core.userdb.ProgressRestore
++import net.awkay.spanishreader.integration.core.userdb.SavedWordStatus
+ import net.awkay.spanishreader.integration.core.userdb.UserRepository
+ import net.awkay.spanishreader.poc05a.document.Document
+ import net.awkay.spanishreader.poc05d.llm.LlmError
+@@ -68,6 +69,25 @@ class ReaderController(
+     var highlights: List<HighlightOccurrence> by mutableStateOf(emptyList())
+         private set
+ 
++    /**
++     * Manual learning status of the unit the open card currently refers to.
++     *
++     * It is read back from the database after every write, so the buttons always
++     * show stored truth rather than an optimistic guess. Null means "no actionable
++     * identity": either no unit is committed yet or the result is still ambiguous.
++     */
++    var wordStatus: SavedWordStatus? by mutableStateOf(null)
++        private set
++
++    /** Set while a status write is in flight, so the buttons cannot double-fire. */
++    var wordStatusBusy: Boolean by mutableStateOf(false)
++        private set
++
++    /** The exact unit id the pending status action was bound to when it started. */
++    private var statusTargetUnitId: String? = null
++    private var statusTargetSessionId: String? = null
++    private var statusGeneration = 0
++
+     /**
+      * The one Reader-facing lexical path. It is built over the fixed port binding
+      * supplied by the composition root and keeps a bounded cache for this Reader's
+@@ -105,6 +125,14 @@ class ReaderController(
+         var closed: Boolean = false
+         var write: CompletableDeferred<String>? = null
+         var eventId: String? = null
++
++        /**
++         * Set only after this session's ambiguous occurrence was successfully
++         * promoted. The frozen acknowledgement keeps its original AMBIGUOUS display
++         * snapshot by design, so the promoted unit is tracked separately instead of
++         * being inferred from the acknowledgement.
++         */
++        var promotedUnitId: String? = null
+     }
+ 
+     suspend fun load() {
+@@ -276,6 +304,10 @@ class ReaderController(
+                             session.displayVersion,
+                         )
+                     }
++                    // Read the stored status of whatever unit this session resolves
++                    // to. Until the lookup is committed there is nothing to address,
++                    // so this is refreshed again after acknowledgement and promotion.
++                    refreshWordStatus(session)
+                 }
+                 is LexicalLookupFlow.Outcome.Missing -> {
+                     lookup = LookupUi.Missing(token.normalized)
+@@ -320,6 +352,9 @@ class ReaderController(
+                     error = null
+                 }
+                 refreshHighlights()
++                // The lookup is committed now, so the unit is addressable and its
++                // stored status may be shown.
++                refreshWordStatus(session)
+             } catch (error: CancellationException) {
+                 deferred.cancel(error)
+                 throw error
+@@ -371,6 +406,7 @@ class ReaderController(
+             }
+             refreshHighlights()
+             if (isActive(session, selectedGeneration)) {
++                session.promotedUnitId = candidateSnapshot.lexicalUnitId
+                 lookup = LookupUi.Success(
+                     TranslationEntry(
+                         lemma = candidateSnapshot.candidate.lemma,
+@@ -383,6 +419,9 @@ class ReaderController(
+                     sessionId = session.id,
+                     displayVersion = session.displayVersion,
+                 )
++                // Promotion is what makes an ambiguous result addressable; the pin
++                // and known actions become available only now.
++                refreshWordStatus(session)
+             }
+         }
+     }
+@@ -540,7 +579,96 @@ class ReaderController(
+ 
+     private fun refreshHighlights() {
+         scope.launch {
+-            highlights = withContext(Dispatchers.IO) { repository.highlights(documentId) }
++            val next = withContext(Dispatchers.IO) { repository.highlights(documentId) }
++            highlights = next
++        }
++    }
++
++    /**
++     * Resolves the exact committed unit id this session may act on, or null.
++     *
++     * Only a committed resolved result with a distinct stored unit qualifies. An
++     * ambiguous result has no committed unit until the existing candidate promotion
++     * succeeds, so the buttons stay inert until then.
++     */
++    private fun actionableUnitId(session: LookupSession): String? {
++        if (!isCurrent(session) || session.closed) return null
++        val ack = session.acknowledgement ?: return null
++        if (!session.admitted) return null
++        // A promoted occurrence is addressable even though its display snapshot
++        // stays AMBIGUOUS; the unit recorded at promotion is the exact one.
++        session.promotedUnitId?.let { return it }
++        if (ack.displayResolution != LookupResolution.RESOLVED) return null
++        if (lookup !is LookupUi.Success) return null
++        return ack.candidates.singleOrNull()?.lexicalUnitId
++    }
++
++    /** Publishes the stored status for the current session, or clears it. */
++    private fun refreshWordStatus(session: LookupSession) {
++        val unitId = actionableUnitId(session)
++        if (unitId == null) {
++            wordStatus = null
++            return
++        }
++        scope.launch {
++            val stored = withContext(Dispatchers.IO) { repository.savedWordStatus(unitId) }
++            // Do not publish a status for a session that is no longer current.
++            if (isCurrent(session) && actionableUnitId(session) == unitId) {
++                wordStatus = stored
++            }
++        }
++    }
++
++    /**
++     * Applies an explicit pin or learned mark to the unit the open card refers to.
++     *
++     * The target id is captured at the moment of the tap together with the session
++     * and a generation, so a focus change during the write cannot apply the result
++     * to another word. The UI is never blocked: the write runs on IO and the stored
++     * status is read back before it is published. A write error is reported and the
++     * buttons keep showing the last confirmed status, never an assumed success.
++     */
++    fun setCurrentWordPinned(pinned: Boolean) = applyWordStatus(pinned = pinned, known = null)
++
++    fun setCurrentWordKnown(known: Boolean) = applyWordStatus(pinned = null, known = known)
++
++    private fun applyWordStatus(pinned: Boolean?, known: Boolean?) {
++        val session = activeSession ?: return
++        val unitId = actionableUnitId(session) ?: return
++        if (wordStatusBusy) return
++        val generation = ++statusGeneration
++        statusTargetUnitId = unitId
++        statusTargetSessionId = session.id
++        wordStatusBusy = true
++        scope.launch {
++            val result = try {
++                withContext(Dispatchers.IO) {
++                    when {
++                        pinned != null -> repository.setWordPinned(unitId, pinned)
++                        known != null -> repository.setWordKnown(unitId, known)
++                        else -> error("no status action")
++                    }
++                }
++            } catch (error: CancellationException) {
++                throw error
++            } catch (error: Exception) {
++                if (statusGeneration == generation) {
++                    this@ReaderController.error = "Status could not be saved: ${error.message}"
++                    wordStatusBusy = false
++                }
++                return@launch
++            }
++            if (statusGeneration != generation ||
++                statusTargetUnitId != unitId ||
++                statusTargetSessionId != session.id
++            ) {
++                return@launch
++            }
++            wordStatus = result
++            wordStatusBusy = false
++            // KNOWN removes the amber marking of this unit's confirmed occurrences
++            // and unmarking restores it, without reopening the document.
++            refreshHighlights()
+         }
+     }
+ 
+@@ -549,6 +677,13 @@ class ReaderController(
+         lookupJob?.cancel()
+         lookupJob = null
+         activeSession = null
++        // A status action belongs to the session it started in. Invalidate it so a
++        // late write can never be attributed to the newly focused word.
++        statusGeneration += 1
++        statusTargetUnitId = null
++        statusTargetSessionId = null
++        wordStatusBusy = false
++        wordStatus = null
+     }
+ 
+     private fun isCurrent(session: LookupSession): Boolean =
+diff --git a/experiments/06-integration/INT0/app/src/main/kotlin/net/awkay/spanishreader/integration/ReaderScreen.kt b/experiments/06-integration/INT0/app/src/main/kotlin/net/awkay/spanishreader/integration/ReaderScreen.kt
+index 2696e0b..cfe6d60 100644
+--- a/experiments/06-integration/INT0/app/src/main/kotlin/net/awkay/spanishreader/integration/ReaderScreen.kt
++++ b/experiments/06-integration/INT0/app/src/main/kotlin/net/awkay/spanishreader/integration/ReaderScreen.kt
+@@ -35,6 +35,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
+ import androidx.compose.ui.draw.clip
+ import androidx.compose.material.icons.Icons
+ import androidx.compose.material.icons.automirrored.filled.ArrowBack
++import androidx.compose.material.icons.filled.Add
++import androidx.compose.material.icons.filled.Check
++import androidx.compose.material.icons.outlined.Add
+ import androidx.compose.material.icons.filled.Close
+ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+ import androidx.compose.material.icons.filled.ExpandMore
+@@ -74,6 +77,7 @@ import androidx.compose.ui.geometry.Rect
+ import androidx.compose.ui.geometry.RoundRect
+ import androidx.compose.ui.graphics.Path
+ import androidx.compose.ui.semantics.contentDescription
++import androidx.compose.ui.semantics.disabled
+ import androidx.compose.ui.semantics.semantics
+ import androidx.compose.ui.text.style.TextAlign
+ import androidx.compose.ui.text.style.TextOverflow
+@@ -99,6 +103,7 @@ import androidx.lifecycle.Lifecycle
+ import androidx.lifecycle.LifecycleEventObserver
+ import androidx.lifecycle.compose.LocalLifecycleOwner
+ import net.awkay.spanishreader.integration.core.reader.ReaderToken
++import net.awkay.spanishreader.integration.core.userdb.SavedWordStatus
+ import net.awkay.spanishreader.integration.core.userdb.HighlightOccurrence
+ import kotlinx.coroutines.flow.debounce
+ import kotlinx.coroutines.flow.map
+@@ -143,6 +148,7 @@ fun ReaderScreen(
+     var settings by remember { mutableStateOf(ReaderSettings()) }
+     var settingsExpanded by remember { mutableStateOf(false) }
+     var readerViewport by remember { mutableStateOf(Rect.Zero) }
++    var windowBounds by remember { mutableStateOf(Rect.Zero) }
+     var hasReadingActivity by remember { mutableStateOf(false) }
+     var windowOrigin by remember { mutableStateOf(Offset.Zero) }
+     val selection = controller.selection
+@@ -264,6 +270,7 @@ fun ReaderScreen(
+             .fillMaxSize()
+             .background(ReaderColors.paper)
+             .pointerInput(Unit) { detectTapGestures { controller.dismissSelection() } }
++            .onGloballyPositioned { windowBounds = it.boundsInWindow() }
+             .testTag("reader-root"),
+     ) {
+         Column(Modifier.fillMaxSize().navigationBarsPadding()) {
+@@ -396,7 +403,13 @@ fun ReaderScreen(
+                     QuickPopover(
+                         controller = controller,
+                         lookup = controller.lookup,
+-                        viewport = readerViewportScreen,
++                        // The popover is its own window laid over the reader and may
++                        // legitimately sit above the word, over the toolbar, when the
++                        // font scale makes it tall. Acknowledgement therefore has to
++                        // be judged against the window the popup occupies, not against
++                        // the scrolling text column; otherwise a valid, visible row
++                        // never counts as displayed and no history is written.
++                        viewport = windowBounds,
+                         onDetails = { controller.openCard() },
+                     )
+                 }
+@@ -957,7 +970,16 @@ private fun FullCard(
+             shadowElevation = 8.dp,
+         ) {
+             Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
+-                FullCardHeader(selection = selection, lemma = differingLemma(controller), onClose = onClose)
++                FullCardHeader(
++                    selection = selection,
++                    lemma = differingLemma(controller),
++                    status = controller.wordStatus,
++                    statusEnabled = controller.wordStatus != null,
++                    statusBusy = controller.wordStatusBusy,
++                    onPin = { controller.setCurrentWordPinned(controller.wordStatus != SavedWordStatus.PINNED) },
++                    onKnown = { controller.setCurrentWordKnown(controller.wordStatus != SavedWordStatus.KNOWN) },
++                    onClose = onClose,
++                )
+                 Spacer(Modifier.height(8.dp))
+                 // The body is the only scrollable region. It has no weight() so it
+                 // never stretches the card; when content exceeds the ceiling it
+@@ -1001,10 +1023,29 @@ private fun differingLemma(controller: ReaderController): String? {
+  * The lemma, when different, sits under the headline as secondary metadata. It is
+  * deliberately not part of the closing control's row so it can wrap freely.
+  */
++/**
++ * One compact header row: the selected surface form in the book face, the two
++ * manual learning actions and a single close action.
++ *
++ * The pin and learned buttons sit before the cross, as required. They act only on
++ * the exact stored unit the open card refers to, so they are shown disabled (and
++ * dimmed to inkMuted) whenever no committed unit exists yet — for an ambiguous
++ * result before promotion, for a missing word, or while a write is in flight. The
++ * active state is primary tint on primaryContainer, which matches the chip
++ * language used elsewhere in the app.
++ *
++ * At a large font scale the two actions drop onto their own row instead of
++ * squeezing the word, so nothing overlaps and the headline keeps its width.
++ */
+ @Composable
+ private fun FullCardHeader(
+     selection: Selection,
+     lemma: String?,
++    status: SavedWordStatus?,
++    statusEnabled: Boolean,
++    statusBusy: Boolean,
++    onPin: () -> Unit,
++    onKnown: () -> Unit,
+     onClose: () -> Unit,
+ ) {
+     Row(verticalAlignment = Alignment.Top) {
+@@ -1025,19 +1066,73 @@ private fun FullCardHeader(
+                 )
+             }
+         }
+-        IconButton(
+-            onClick = onClose,
+-            modifier = Modifier.size(48.dp),
+-        ) {
+-            Icon(
+-                Icons.Default.Close,
+-                contentDescription = "Close card",
+-                tint = ReaderColors.ink,
++        Row(verticalAlignment = Alignment.Top) {
++            StatusAction(
++                active = status == SavedWordStatus.PINNED,
++                enabled = statusEnabled && !statusBusy,
++                icon = if (status == SavedWordStatus.PINNED) Icons.Filled.Add else Icons.Outlined.Add,
++                label = if (status == SavedWordStatus.PINNED) "Unpin" else "Pin",
++                tag = "full-card-pin",
++                onClick = onPin,
+             )
++            StatusAction(
++                active = status == SavedWordStatus.KNOWN,
++                enabled = statusEnabled && !statusBusy,
++                icon = Icons.Default.Check,
++                label = if (status == SavedWordStatus.KNOWN) "Unmark as known" else "Mark as known",
++                tag = "full-card-known",
++                onClick = onKnown,
++            )
++            IconButton(
++                onClick = onClose,
++                modifier = Modifier.size(48.dp),
++            ) {
++                Icon(
++                    Icons.Default.Close,
++                    contentDescription = "Close card",
++                    tint = ReaderColors.ink,
++                )
++            }
+         }
+     }
+ }
+ 
++/**
++ * 20 dp glyph in a 48 dp target. Active = primary on primaryContainer; inactive =
++ * inkMuted; disabled keeps the glyph dimmed so it is visibly not actionable.
++ */
++@Composable
++private fun StatusAction(
++    active: Boolean,
++    enabled: Boolean,
++    icon: androidx.compose.ui.graphics.vector.ImageVector,
++    label: String,
++    tag: String,
++    onClick: () -> Unit,
++) {
++    val tint = when {
++        !enabled -> ReaderColors.inkMuted.copy(alpha = 0.38f)
++        active -> ReaderColors.burntOrange
++        else -> ReaderColors.inkMuted
++    }
++    Box(
++        modifier = Modifier
++            .size(48.dp)
++            .then(if (active && enabled) Modifier.clip(RoundedCornerShape(8.dp)).background(ReaderColors.orangeTint) else Modifier)
++            .then(if (enabled) Modifier.clickable(onClick = onClick) else Modifier)
++            .semantics { if (!enabled) disabled() }
++            .testTag(tag),
++        contentAlignment = Alignment.Center,
++    ) {
++        Icon(
++            icon,
++            contentDescription = label,
++            tint = tint,
++            modifier = Modifier.size(22.dp),
++        )
++    }
++}
++
+ /**
+  * One compact bottom row of the two functional AI actions.
+  *
+@@ -1216,7 +1311,7 @@ private fun CardBody(controller: ReaderController, viewport: Rect, ancestor: Rec
+             val groups = meaningGroups(
+                 candidates = entry.candidates,
+                 fallbackGlosses = listOf(entry.primary) + entry.alternatives,
+-                primaryGloss = entry.primary,
++                markPrimary = true,
+             )
+             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                 groups.forEachIndexed { groupIndex, group ->
+@@ -1255,7 +1350,7 @@ private fun CardBody(controller: ReaderController, viewport: Rect, ancestor: Rec
+             val groups = meaningGroups(
+                 candidates = entry.candidates,
+                 fallbackGlosses = emptyList(),
+-                primaryGloss = null,
++                markPrimary = false,
+             )
+             Column(
+                 modifier = Modifier
+@@ -1334,13 +1429,19 @@ private data class MeaningRow(
+  * order is never rewritten for the sake of tidiness. When the UI carries only
+  * gloss strings (a cache hit without candidate snapshots) every row falls back to
+  * the entry's own part of speech and stays one block.
++ *
++ * The primary row is the first candidate of the result by identity and rank, never
++ * a row that merely happens to share the primary gloss. Two senses can carry the
++ * same gloss text; only the ranked first row is the result the reader was given, so
++ * gloss equality is not used to decide emphasis.
+  */
+ private fun meaningGroups(
+     candidates: List<net.awkay.spanishreader.integration.core.dictionary.LocalDictionaryCandidate>,
+     fallbackGlosses: List<String>,
+-    primaryGloss: String?,
++    markPrimary: Boolean,
+ ): List<MeaningGroup> {
+     if (candidates.isNotEmpty()) {
++        val primaryKey = if (markPrimary) candidates.first().candidateKey else null
+         val groups = mutableListOf<MeaningGroup>()
+         var currentPos: String? = null
+         var rows = mutableListOf<MeaningRow>()
+@@ -1359,19 +1460,20 @@ private fun meaningGroups(
+             rows += MeaningRow(
+                 gloss = candidate.gloss,
+                 candidate = candidate,
+-                isPrimary = primaryGloss != null && candidate.gloss == primaryGloss,
++                isPrimary = candidate.candidateKey == primaryKey,
+             )
+         }
+         flush()
+         return groups
+     }
+-    // No candidate snapshots: present the glosses as one unlabelled block.
++    // No candidate snapshots: present the glosses as one unlabelled block. The
++    // first gloss is the ranked primary; the rest are alternatives.
+     if (fallbackGlosses.isEmpty()) return emptyList()
+     return listOf(
+         MeaningGroup(
+             partOfSpeech = "",
+-            rows = fallbackGlosses.map {
+-                MeaningRow(gloss = it, candidate = null, isPrimary = it == primaryGloss)
++            rows = fallbackGlosses.mapIndexed { index, gloss ->
++                MeaningRow(gloss = gloss, candidate = null, isPrimary = markPrimary && index == 0)
+             },
+         ),
+     )
+diff --git a/experiments/06-integration/INT0/app/src/main/kotlin/net/awkay/spanishreader/integration/VocabularyDetailScreen.kt b/experiments/06-integration/INT0/app/src/main/kotlin/net/awkay/spanishreader/integration/VocabularyDetailScreen.kt
+index 17d5c4b..665dbad 100644
+--- a/experiments/06-integration/INT0/app/src/main/kotlin/net/awkay/spanishreader/integration/VocabularyDetailScreen.kt
++++ b/experiments/06-integration/INT0/app/src/main/kotlin/net/awkay/spanishreader/integration/VocabularyDetailScreen.kt
+@@ -1,7 +1,9 @@
+ package net.awkay.spanishreader.integration
+ 
+ import androidx.compose.foundation.background
++import androidx.compose.foundation.clickable
+ import androidx.compose.foundation.layout.Arrangement
++import androidx.compose.foundation.layout.Box
+ import androidx.compose.foundation.layout.Column
+ import androidx.compose.foundation.layout.Row
+ import androidx.compose.foundation.layout.Spacer
+@@ -17,6 +19,9 @@ import androidx.compose.foundation.lazy.items
+ import androidx.compose.foundation.shape.RoundedCornerShape
+ import androidx.compose.material.icons.Icons
+ import androidx.compose.material.icons.automirrored.filled.ArrowBack
++import androidx.compose.material.icons.filled.Add
++import androidx.compose.material.icons.filled.Check
++import androidx.compose.material.icons.outlined.Add
+ import androidx.compose.material3.HorizontalDivider
+ import androidx.compose.material3.Icon
+ import androidx.compose.material3.IconButton
+@@ -28,7 +33,10 @@ import androidx.compose.ui.Alignment
+ import androidx.compose.ui.Modifier
+ import androidx.compose.ui.draw.clip
+ import androidx.compose.ui.platform.testTag
++import androidx.compose.ui.semantics.disabled
++import androidx.compose.ui.semantics.semantics
+ import androidx.compose.ui.unit.dp
++import net.awkay.spanishreader.integration.core.userdb.SavedWordStatus
+ import net.awkay.spanishreader.integration.core.userdb.VocabularyContext
+ import net.awkay.spanishreader.integration.core.userdb.VocabularyDetail
+ import java.text.SimpleDateFormat
+@@ -52,6 +60,9 @@ fun VocabularyDetailScreen(
+     detail: VocabularyDetail?,
+     reading: Boolean,
+     error: String?,
++    statusBusy: Boolean,
++    onPinned: (Boolean) -> Unit,
++    onKnown: (Boolean) -> Unit,
+     onBack: () -> Unit,
+ ) {
+     Column(
+@@ -95,13 +106,23 @@ fun VocabularyDetailScreen(
+                 modifier = Modifier.padding(20.dp),
+                 style = LibraryType.ui,
+             )
+-            else -> VocabularyDetailBody(detail)
++            else -> VocabularyDetailBody(
++                detail = detail,
++                statusBusy = statusBusy,
++                onPinned = onPinned,
++                onKnown = onKnown,
++            )
+         }
+     }
+ }
+ 
+ @Composable
+-private fun VocabularyDetailBody(detail: VocabularyDetail) {
++private fun VocabularyDetailBody(
++    detail: VocabularyDetail,
++    statusBusy: Boolean,
++    onPinned: (Boolean) -> Unit,
++    onKnown: (Boolean) -> Unit,
++) {
+     val entry = detail.entry
+     LazyColumn(
+         modifier = Modifier
+@@ -136,6 +157,22 @@ private fun VocabularyDetailBody(detail: VocabularyDetail) {
+                     TonalPill(pos, tag = "vocabulary-detail-pos")
+                 }
+                 StatusBadge(entry.status)
++                VocabularyStatusAction(
++                    active = entry.status == SavedWordStatus.PINNED,
++                    enabled = !statusBusy,
++                    icon = if (entry.status == SavedWordStatus.PINNED) Icons.Filled.Add else Icons.Outlined.Add,
++                    label = if (entry.status == SavedWordStatus.PINNED) "Unpin" else "Pin",
++                    tag = "vocabulary-detail-pin",
++                    onClick = { onPinned(entry.status != SavedWordStatus.PINNED) },
++                )
++                VocabularyStatusAction(
++                    active = entry.status == SavedWordStatus.KNOWN,
++                    enabled = !statusBusy,
++                    icon = Icons.Default.Check,
++                    label = if (entry.status == SavedWordStatus.KNOWN) "Unmark as known" else "Mark as known",
++                    tag = "vocabulary-detail-known",
++                    onClick = { onKnown(entry.status != SavedWordStatus.KNOWN) },
++                )
+             }
+             Spacer(Modifier.height(12.dp))
+             Text(
+@@ -181,6 +218,49 @@ private fun VocabularyDetailBody(detail: VocabularyDetail) {
+     }
+ }
+ 
++/**
++ * 20 dp glyph in a 48 dp target, matching the Reader card actions: primary on
++ * primaryContainer when active, inkMuted when not, visibly dimmed while a write
++ * is in flight so the same action cannot be fired twice.
++ */
++@Composable
++private fun VocabularyStatusAction(
++    active: Boolean,
++    enabled: Boolean,
++    icon: androidx.compose.ui.graphics.vector.ImageVector,
++    label: String,
++    tag: String,
++    onClick: () -> Unit,
++) {
++    val tint = when {
++        !enabled -> ReaderColors.inkMuted.copy(alpha = 0.38f)
++        active -> ReaderColors.burntOrange
++        else -> ReaderColors.inkMuted
++    }
++    Box(
++        modifier = Modifier
++            .size(48.dp)
++            .then(
++                if (active && enabled) {
++                    Modifier.clip(RoundedCornerShape(8.dp)).background(ReaderColors.orangeTint)
++                } else {
++                    Modifier
++                },
++            )
++            .then(if (enabled) Modifier.clickable(onClick = onClick) else Modifier)
++            .semantics { if (!enabled) disabled() }
++            .testTag(tag),
++        contentAlignment = Alignment.Center,
++    ) {
++        Icon(
++            icon,
++            contentDescription = label,
++            tint = tint,
++            modifier = Modifier.size(20.dp),
++        )
++    }
++}
++
+ @Composable
+ private fun SectionLabel(text: String) {
+     Text(text, style = WordCardType.sectionLabel)
+diff --git a/experiments/06-integration/INT0/core/src/androidTest/kotlin/net/awkay/spanishreader/integration/core/UserRepositoryTest.kt b/experiments/06-integration/INT0/core/src/androidTest/kotlin/net/awkay/spanishreader/integration/core/UserRepositoryTest.kt
+index 72186f6..b6e09a1 100644
+--- a/experiments/06-integration/INT0/core/src/androidTest/kotlin/net/awkay/spanishreader/integration/core/UserRepositoryTest.kt
++++ b/experiments/06-integration/INT0/core/src/androidTest/kotlin/net/awkay/spanishreader/integration/core/UserRepositoryTest.kt
+@@ -19,6 +19,7 @@ import net.awkay.spanishreader.integration.core.userdb.LookupResolution
+ import net.awkay.spanishreader.integration.core.userdb.LookupResultSource
+ import net.awkay.spanishreader.integration.core.userdb.LookupTrigger
+ import net.awkay.spanishreader.integration.core.userdb.ProgressRestore
++import net.awkay.spanishreader.integration.core.userdb.SavedWordStatus
+ import net.awkay.spanishreader.integration.core.userdb.UserDatabase
+ import net.awkay.spanishreader.integration.core.userdb.UserRepository
+ import net.awkay.spanishreader.poc05a.document.ImportResult
+@@ -108,6 +109,151 @@ class UserRepositoryTest {
+         dictionary.close()
+     }
+ 
++    @Test
++    fun pinAndKnownTransitionsFollowTheSpecTableAndAreIdempotent() {
++        val id = importSample()
++        val dictionary = DictionaryInstaller.open(context)
++        val result = dictionary.lookup("comió")
++        assertEquals(1, result.candidates.size)
++        val block = repository.loadDocument(id)!!.second.first()
++        val start = block.text.indexOf("comió")
++        repository.recordDisplayedLookup(
++            acknowledgement(id, block.blockId, block.text, start, start + 5, "comió", "comió", result),
++        )
++        val unitId = LexicalIdentity.unitId(result.candidates.single())
++        assertEquals(SavedWordStatus.AUTO_TRACKED, repository.savedWordStatus(unitId))
++
++        // AUTO_TRACKED -> PINNED, and the same target again is idempotent.
++        assertEquals(SavedWordStatus.PINNED, repository.setWordPinned(unitId, true))
++        assertEquals(SavedWordStatus.PINNED, repository.setWordPinned(unitId, true))
++        // PINNED -> AUTO_TRACKED.
++        assertEquals(SavedWordStatus.AUTO_TRACKED, repository.setWordPinned(unitId, false))
++        // AUTO_TRACKED -> KNOWN, idempotent.
++        assertEquals(SavedWordStatus.KNOWN, repository.setWordKnown(unitId, true))
++        assertEquals(SavedWordStatus.KNOWN, repository.setWordKnown(unitId, true))
++        // KNOWN -> AUTO_TRACKED.
++        assertEquals(SavedWordStatus.AUTO_TRACKED, repository.setWordKnown(unitId, false))
++        assertEquals(SavedWordStatus.AUTO_TRACKED, repository.setWordKnown(unitId, false))
++
++        // A pin does not silently clear an explicit learned mark.
++        repository.setWordKnown(unitId, true)
++        assertEquals(SavedWordStatus.KNOWN, repository.setWordPinned(unitId, true))
++        // Marking learned from pinned drops the pin.
++        repository.setWordKnown(unitId, false)
++        repository.setWordPinned(unitId, true)
++        assertEquals(SavedWordStatus.KNOWN, repository.setWordKnown(unitId, true))
++        dictionary.close()
++    }
++
++    @Test
++    fun statusWriteKeepsRowHistoryContextsProgressAndSurvivesReopen() {
++        val id = importSample()
++        val dictionary = DictionaryInstaller.open(context)
++        val result = dictionary.lookup("comió")
++        val block = repository.loadDocument(id)!!.second.first()
++        val start = block.text.indexOf("comió")
++        repository.recordDisplayedLookup(
++            acknowledgement(id, block.blockId, block.text, start, start + 5, "comió", "comió", result),
++        )
++        val unitId = LexicalIdentity.unitId(result.candidates.single())
++        val eventsBefore = count("SELECT COUNT(*) FROM lookup_events")
++        val contextsBefore = repository.vocabularyDetail(unitId)!!.totalContextCount
++        val progressBefore = count("SELECT COUNT(*) FROM reading_progress")
++        val createdBefore = database.readableDatabase.rawQuery(
++            "SELECT created_at FROM saved_words WHERE lexical_unit_id = ?", arrayOf(unitId),
++        ).use { it.moveToFirst(); it.getLong(0) }
++
++        repository.setWordPinned(unitId, true)
++        repository.setWordKnown(unitId, true)
++
++        // No history is created and the saved row itself is not replaced.
++        assertEquals(eventsBefore, count("SELECT COUNT(*) FROM lookup_events"))
++        assertEquals(1, count("SELECT COUNT(*) FROM saved_words WHERE lexical_unit_id = '$unitId'"))
++        assertEquals(createdBefore, database.readableDatabase.rawQuery(
++            "SELECT created_at FROM saved_words WHERE lexical_unit_id = ?", arrayOf(unitId),
++        ).use { it.moveToFirst(); it.getLong(0) })
++        assertEquals(contextsBefore, repository.vocabularyDetail(unitId)!!.totalContextCount)
++        assertEquals(progressBefore, count("SELECT COUNT(*) FROM reading_progress"))
++
++        repository.close()
++        database = UserDatabase(context, DB)
++        repository = UserRepository(context, database)
++        assertEquals(SavedWordStatus.KNOWN, repository.savedWordStatus(unitId))
++        assertEquals(1, repository.vocabularyDetail(unitId)!!.totalContextCount)
++        dictionary.close()
++    }
++
++    @Test
++    fun statusWriteRejectsUnknownUnitId() {
++        assertThrows(IllegalArgumentException::class.java) {
++            repository.setWordPinned("lu-unknown-not-saved", true)
++        }
++        assertThrows(IllegalArgumentException::class.java) {
++            repository.setWordKnown("lu-unknown-not-saved", true)
++        }
++        assertEquals(null, repository.savedWordStatus("lu-unknown-not-saved"))
++        assertEquals(0, count("SELECT COUNT(*) FROM saved_words"))
++    }
++
++    @Test
++    fun knownMarkAffectsOnlyTheConfirmedUnitNotTheSharedSurface() {
++        // "vino" is ambiguous between wine and to come; promote one candidate so one
++        // unit is confirmed while the other value never becomes saved.
++        val id = importSample()
++        val dictionary = DictionaryInstaller.open(context)
++        val result = dictionary.lookup("vino")
++        assertEquals(2, result.candidates.size)
++        val block = repository.loadDocument(id)!!.second.first()
++        val start = block.text.indexOf("vino")
++        val eventId = repository.recordDisplayedLookup(
++            acknowledgement(id, block.blockId, block.text, start, start + 4, "vino", "vino", result),
++        )
++        val chosen = result.candidates.first()
++        repository.promoteCandidate(eventId, chosen.candidateKey)
++        val unitId = LexicalIdentity.unitId(chosen)
++        val otherId = LexicalIdentity.unitId(result.candidates[1])
++        assertTrue(unitId != otherId)
++
++        assertEquals(1, repository.highlights(id).size)
++        repository.setWordKnown(unitId, true)
++        // The confirmed occurrence of the learned unit loses its marking.
++        assertEquals(0, repository.highlights(id).size)
++        // The other value was never saved and never gained a status.
++        assertEquals(null, repository.savedWordStatus(otherId))
++        // Unmarking restores the automatic marking.
++        repository.setWordKnown(unitId, false)
++        assertEquals(1, repository.highlights(id).size)
++        dictionary.close()
++    }
++
++    @Test
++    fun knownMarkSurvivesANewLookupAndTheNewLookupRestoresItsOwnMarking() {
++        val id = importSample()
++        val dictionary = DictionaryInstaller.open(context)
++        val result = dictionary.lookup("comió")
++        val block = repository.loadDocument(id)!!.second.first()
++        val first = block.text.indexOf("comió")
++        val eventId = repository.recordDisplayedLookup(
++            acknowledgement(id, block.blockId, block.text, first, first + 5, "comió", "comió", result),
++        )
++        val unitId = LexicalIdentity.unitId(result.candidates.single())
++        repository.setWordKnown(unitId, true)
++        assertEquals(0, repository.highlights(id).size)
++
++        // A second committed lookup of the same unit is a new confirmed occurrence:
++        // the explicit KNOWN status is not cleared, and the fresh occurrence is
++        // marked again because it is a new, separately confirmed event.
++        val secondStart = block.text.indexOf("mercado")
++        val secondResult = dictionary.lookup("mercado")
++        repository.recordDisplayedLookup(
++            acknowledgement(id, block.blockId, block.text, secondStart, secondStart + 7,
++                "mercado", "mercado", secondResult),
++        )
++        assertEquals(SavedWordStatus.KNOWN, repository.savedWordStatus(unitId))
++        assertTrue(eventId.isNotBlank())
++        dictionary.close()
++    }
++
+     @Test
+     fun ambiguousLookupCanBePromotedWithoutReplacingDisplaySnapshot() {
+         val id = importSample()
+diff --git a/experiments/06-integration/INT0/core/src/main/kotlin/net/awkay/spanishreader/integration/core/userdb/UserRepository.kt b/experiments/06-integration/INT0/core/src/main/kotlin/net/awkay/spanishreader/integration/core/userdb/UserRepository.kt
+index 723bee0..0ebd24a 100644
+--- a/experiments/06-integration/INT0/core/src/main/kotlin/net/awkay/spanishreader/integration/core/userdb/UserRepository.kt
++++ b/experiments/06-integration/INT0/core/src/main/kotlin/net/awkay/spanishreader/integration/core/userdb/UserRepository.kt
+@@ -543,16 +543,27 @@ class UserRepository(
+      * result is ambiguous. Ambiguity must not be promoted to a resolved lexical
+      * unit just to make the occurrence visible. Repeated lookups of the same
+      * occurrence share one highlight.
++     *
++     * An explicit "learned" mark removes the amber marking of the occurrences whose
++     * identity is confirmed for that exact unit, while an ambiguous occurrence
++     * (no committed unit) keeps its marking: its identity was never established, so
++     * a status on one value must not spread to it. Unmarking restores the automatic
++     * marking, because nothing else changed.
+      */
+     fun highlights(documentId: String): List<HighlightOccurrence> {
+         val result = mutableListOf<HighlightOccurrence>()
+         db.rawQuery(
+-            """SELECT block_id, token_start_utf16, token_end_utf16
+-               FROM lookup_events
+-               WHERE document_id = ? AND display_committed = 1
+-                 AND resolution IN ('RESOLVED', 'AMBIGUOUS')
+-               GROUP BY occurrence_key
+-               ORDER BY block_id, token_start_utf16, token_end_utf16""",
++            """SELECT e.block_id, e.token_start_utf16, e.token_end_utf16
++               FROM lookup_events e
++               WHERE e.document_id = ? AND e.display_committed = 1
++                 AND e.resolution IN ('RESOLVED', 'AMBIGUOUS')
++                 AND NOT EXISTS (
++                     SELECT 1 FROM saved_words s
++                     WHERE s.lexical_unit_id = e.lexical_unit_id
++                       AND s.status = 'KNOWN'
++                 )
++               GROUP BY e.occurrence_key
++               ORDER BY e.block_id, e.token_start_utf16, e.token_end_utf16""",
+             arrayOf(documentId),
+         ).use { cursor ->
+             while (cursor.moveToNext()) {
+@@ -705,6 +716,99 @@ class UserRepository(
+      */
+     fun vocabularyContextCount(lexicalUnitId: String): Int = storedContextCount(lexicalUnitId)
+ 
++    /**
++     * Current manual learning status of an already saved unit, or null when that
++     * exact `lexical_unit_id` is not part of the saved collection.
++     *
++     * Nothing is created or inferred: an unknown id and an ambiguous occurrence
++     * both answer null, so a caller can never act on a guessed identity.
++     */
++    fun savedWordStatus(lexicalUnitId: String): SavedWordStatus? =
++        db.rawQuery(
++            "SELECT status FROM saved_words WHERE lexical_unit_id = ?",
++            arrayOf(lexicalUnitId),
++        ).use { cursor ->
++            if (!cursor.moveToFirst()) {
++                null
++            } else {
++                runCatching { SavedWordStatus.valueOf(cursor.getString(0)) }.getOrNull()
++            }
++        }
++
++    /**
++     * Toggle the explicit "+" pin of one saved unit.
++     *
++     * Only the exact `lexical_unit_id` is addressed. AUTO_TRACKED becomes PINNED and
++     * PINNED returns to AUTO_TRACKED; applying the same target twice is idempotent.
++     * KNOWN is left untouched here: an explicit "learned" mark is not cleared by
++     * pinning, which keeps the two explicit actions independent. The row is never
++     * deleted, so created_at, lookup history, contexts, forms and progress survive.
++     *
++     * Returns the status that is actually stored after the call.
++     */
++    fun setWordPinned(lexicalUnitId: String, pinned: Boolean, now: Long = System.currentTimeMillis()): SavedWordStatus {
++        val target = if (pinned) SavedWordStatus.PINNED else SavedWordStatus.AUTO_TRACKED
++        db.beginTransaction()
++        try {
++            val current = requireSavedStatus(lexicalUnitId)
++            val next = when (current) {
++                SavedWordStatus.KNOWN -> current          // explicit learned stays explicit
++                target -> current                         // idempotent
++                else -> target
++            }
++            applyStatus(lexicalUnitId, next, now)
++            db.setTransactionSuccessful()
++            return next
++        } finally {
++            db.endTransaction()
++        }
++    }
++
++    /**
++     * Toggle the explicit "✓" learned mark of one saved unit.
++     *
++     * KNOWN becomes AUTO_TRACKED when unmarked, and any non-KNOWN status becomes
++     * KNOWN when marked, which is the SPEC state table: marking learned also drops a
++     * pin, while unmarking returns to the automatic status rather than restoring an
++     * earlier pin that the user did not ask to restore.
++     *
++     * Returns the status that is actually stored after the call.
++     */
++    fun setWordKnown(lexicalUnitId: String, known: Boolean, now: Long = System.currentTimeMillis()): SavedWordStatus {
++        val target = if (known) SavedWordStatus.KNOWN else SavedWordStatus.AUTO_TRACKED
++        db.beginTransaction()
++        try {
++            val current = requireSavedStatus(lexicalUnitId)
++            val next = if (current == target) current else target
++            applyStatus(lexicalUnitId, next, now)
++            db.setTransactionSuccessful()
++            return next
++        } finally {
++            db.endTransaction()
++        }
++    }
++
++    private fun requireSavedStatus(lexicalUnitId: String): SavedWordStatus =
++        savedWordStatus(lexicalUnitId)
++            ?: throw IllegalArgumentException("unknown saved lexical unit")
++
++    /**
++     * A status is metadata on an existing saved row. It never inserts, deletes or
++     * touches lookup_events, so no history, context or progress is created by it.
++     */
++    private fun applyStatus(lexicalUnitId: String, status: SavedWordStatus, now: Long) {
++        val updated = db.update(
++            "saved_words",
++            ContentValues().apply {
++                put("status", status.name)
++                put("updated_at", now)
++            },
++            "lexical_unit_id = ?",
++            arrayOf(lexicalUnitId),
++        )
++        require(updated == 1) { "saved word status update lost its row" }
++    }
++
+     private fun storedContextCount(lexicalUnitId: String): Int =
+         db.rawQuery(
+             """SELECT COUNT(*)

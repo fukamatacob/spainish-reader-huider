@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuites tests="1" failures="0" errors="0" skipped="0" time="0.000" timestamp="2026-12-03T23:01:59" hostname="localhost">
+  <testsuite name="net.awkay.spanishreader.integration.TerraBentoReaderTest" tests="1" failures="0" errors="0" skipped="0" time="4.136" timestamp="2026-12-03T23:01:59" hostname="localhost">
+    <properties>
+      <property name="device" value="emulator-5566" />
+    </properties>
+    <testcase name="fullCardHeightFollowsContentNotAScreenFraction" classname="net.awkay.spanishreader.integration.TerraBentoReaderTest" time="4.136" />
+  </testsuite>
+</testsuites>

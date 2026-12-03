@@ -1,0 +1,28 @@
+{
+  "android_test_ids": [
+    "net.awkay.spanishreader.integration.ReaderControllerTest#pinAndKnownActionsWriteStatusOnlyForTheCommittedResolvedUnit",
+    "net.awkay.spanishreader.integration.ReaderControllerTest#ambiguousResultHasNoStatusActionUntilPromotionSucceeds",
+    "net.awkay.spanishreader.integration.ReaderControllerTest#statusWriteIsBoundToTheWordItStartedOnWhenFocusChanges",
+    "net.awkay.spanishreader.integration.ReaderControllerTest#fullCardKeepsItsGeometryWithTheStatusActions",
+    "net.awkay.spanishreader.integration.VocabularyNavigationTest#vocabularyDetailStatusActionsUpdateCardCountersAndKeepListState",
+    "net.awkay.spanishreader.integration.VocabularyNavigationTest#statusChangeDoesNotCloseTheCardWhenTheActiveFilterExcludesIt",
+    "net.awkay.spanishreader.integration.TerraBentoReaderTest#resolvedPopoverShowsTranslationOnlyWithAccessibleExpand",
+    "net.awkay.spanishreader.integration.TerraBentoReaderTest#ambiguousPopoverKeepsExplicitChoiceWithoutArbitraryPrimary",
+    "net.awkay.spanishreader.integration.TerraBentoReaderTest#fullCardHeightFollowsContentNotAScreenFraction"
+  ],
+  "base_sha": "8642de6ead2d946584242668c8c15897884af6cd",
+  "base_tree": "682e7b21ebe7429060f14b33835fbf6c917cda67",
+  "build_variant": "debug",
+  "emulator": {
+    "adb_port": 15372,
+    "api": 36,
+    "avd": "handoff-alpha",
+    "exclusive": true,
+    "serial": "emulator-5566"
+  },
+  "jvm_test_ids": [],
+  "parameters": {},
+  "profile": "checkpoint",
+  "screenshot_scenario_ids": [],
+  "task_id": "ALPHA-PIN-KNOWN-01-checkpoint"
+}
