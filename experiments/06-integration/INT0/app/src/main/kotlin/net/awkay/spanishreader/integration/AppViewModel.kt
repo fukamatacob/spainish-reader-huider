@@ -48,6 +48,14 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      */
     var libraryError: String? by mutableStateOf(null)
         private set
+
+    /**
+     * Owns cancellation and the generation guard for Library reads, mirroring the
+     * accepted VocabularyLoader. AppViewModel only mirrors its published state.
+     */
+    private val libraryLoader = LibraryLoader(viewModelScope) {
+        withContext(Dispatchers.IO) { container.userRepository.listLibrary() }
+    }
     var history: List<LookupEventRecord> by mutableStateOf(emptyList())
         private set
     var reader: ReaderController? by mutableStateOf(null)
@@ -93,6 +101,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         private set
 
     init {
+        libraryLoader.listener = {
+            val state = libraryLoader.list
+            library = state.items
+            libraryLoading = state.reading
+            libraryError = state.error
+        }
         vocabularyLoader.listener = {
             vocabulary = vocabularyLoader.list.entries
             vocabularyReading = vocabularyLoader.list.reading
@@ -138,20 +152,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun refreshLibrary() {
-        viewModelScope.launch {
-            libraryLoading = true
-            try {
-                library = withContext(Dispatchers.IO) { container.userRepository.listLibrary() }
-                libraryError = null
-            } catch (error: Exception) {
-                // Keep the previous collection and surface the failure explicitly.
-                // Replacing it with an empty list would present a read error as a
-                // genuinely empty library, which is the defect this task fixes.
-                libraryError = error.message ?: "Library load failed"
-            } finally {
-                libraryLoading = false
-            }
-        }
+        libraryLoader.refresh()
     }
 
     fun refreshHistory() {

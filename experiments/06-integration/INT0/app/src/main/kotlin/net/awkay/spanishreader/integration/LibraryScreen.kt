@@ -234,7 +234,7 @@ private fun ContinueCard(item: LibraryItem, onClick: () -> Unit) {
             .padding(20.dp)
             .testTag("continue-card"),
     ) {
-        Text("Continue reading", style = LibraryType.label)
+        Text("Continue reading", style = LibraryType.label, color = ReaderColors.ink)
         Spacer(Modifier.height(6.dp))
         Text(
             item.document.title,
@@ -259,6 +259,7 @@ private fun ContinueCard(item: LibraryItem, onClick: () -> Unit) {
             Text(
                 "${item.document.wordCount} words",
                 style = LibraryType.meta,
+                color = ReaderColors.ink,
                 modifier = Modifier.weight(1f),
             )
             if (percent != null) {
@@ -268,7 +269,7 @@ private fun ContinueCard(item: LibraryItem, onClick: () -> Unit) {
             Text(
                 "Continue",
                 style = LibraryType.rowTitle,
-                color = ReaderColors.burntOrange,
+                color = ReaderColors.ink,
             )
         }
     }
@@ -292,9 +293,9 @@ private fun BentoAction(
     ) {
         Icon(icon, contentDescription = null, tint = ReaderColors.burntOrange)
         Spacer(Modifier.height(10.dp))
-        Text(title, style = LibraryType.rowTitle)
+        Text(title, style = LibraryType.rowTitle, color = ReaderColors.ink)
         Spacer(Modifier.height(2.dp))
-        Text(subtitle, style = LibraryType.meta)
+        Text(subtitle, style = LibraryType.meta, color = ReaderColors.ink)
     }
 }
 

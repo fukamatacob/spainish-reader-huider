@@ -3,7 +3,13 @@ package net.awkay.spanishreader.integration
 import android.content.Context
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.filterToOne
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onChildren
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.runBlocking
@@ -100,10 +106,33 @@ class LibrarySectionsTest {
             "never-opened document must appear in Want to read",
             compose.onAllNodesWithText("Sin abrir").fetchSemanticsNodes().isNotEmpty(),
         )
-        // The unfinished document is shown in Continue reading. It must not also
-        // appear again as a row under Reading now.
-        val occurrences = compose.onAllNodesWithText("En curso").fetchSemanticsNodes().size
-        assertEquals("the unfinished document must render exactly once", 1, occurrences)
+        // The unfinished document must sit INSIDE the continue card, not merely be
+        // present somewhere on the screen. Assert the card exists and that the title
+        // is a descendant of the node carrying the continue-card tag.
+        compose.onNodeWithTag("continue-card").assertExists()
+        val cardTree = compose.onAllNodesWithTag("continue-card", useUnmergedTree = true)
+        cardTree.onFirst()
+            .onChildren()
+            .filterToOne(hasText("En curso", substring = true))
+            .assertExists()
+
+        // ...and no finished document may appear in the card.
+        cardTree.onFirst()
+            .onChildren()
+            .filterToOne(hasText("Terminado", substring = true))
+            .assertDoesNotExist()
+
+        // The finished document is reachable and actually opens: clicking it must
+        // navigate to the Reader, which is the behaviour that makes it "available".
+        compose.onAllNodesWithText("Terminado").onFirst().performClick()
+        compose.waitUntil(15_000) {
+            viewModel().screen is Screen.Reader
+        }
+        compose.waitForIdle()
+        assertTrue(
+            "clicking a finished document must open the Reader",
+            viewModel().screen is Screen.Reader,
+        )
     }
 
     @Test
@@ -119,17 +148,63 @@ class LibrarySectionsTest {
             it.moveToFirst(); it.getInt(0)
         }
 
+        // Snapshot BEFORE the refresh runs. Capturing after it would already include
+        // any write the refresh itself performed, which is exactly the gap the TL
+        // flagged.
+        val before = snapshot()
+
         refreshLibrary()
-        val lookupsBefore = lookupCount()
-        val docsBefore = docCount()
 
         compose.waitUntil(15_000) {
             compose.onAllNodesWithTag("library-content").fetchSemanticsNodes().isNotEmpty()
         }
         compose.waitForIdle()
 
-        assertEquals("viewing Library must not write lookups", lookupsBefore, lookupCount())
-        assertEquals("viewing Library must not add documents", docsBefore, docCount())
+        val after = snapshot()
+        assertEquals("viewing Library must not write lookups", before.lookups, after.lookups)
+        assertEquals("viewing Library must not add documents", before.documents, after.documents)
+        assertEquals(
+            "existing progress rows must not change",
+            before.progress,
+            after.progress,
+        )
+        assertEquals(
+            "document metadata must not change",
+            before.documentMetadata,
+            after.documentMetadata,
+        )
+    }
+
+    private data class DbSnapshot(
+        val lookups: Int,
+        val documents: Int,
+        val progress: List<String>,
+        val documentMetadata: List<String>,
+    )
+
+    /** Full read-only fingerprint of the tables a Library view must never touch. */
+    private fun snapshot(): DbSnapshot {
+        val db = repository.databaseForTests()
+        fun count(sql: String) = db.rawQuery(sql, null).use { it.moveToFirst(); it.getInt(0) }
+        fun rows(sql: String) = db.rawQuery(sql, null).use { c ->
+            buildList {
+                while (c.moveToNext()) {
+                    add((0 until c.columnCount).joinToString("|") { c.getString(it) ?: "<null>" })
+                }
+            }
+        }
+        return DbSnapshot(
+            lookups = count("SELECT COUNT(*) FROM lookup_events"),
+            documents = count("SELECT COUNT(*) FROM documents"),
+            progress = rows(
+                "SELECT document_id, progress_permille, activity_seq, updated_at " +
+                    "FROM reading_progress ORDER BY document_id",
+            ),
+            documentMetadata = rows(
+                "SELECT id, title, word_count, last_opened_at, updated_at " +
+                    "FROM documents ORDER BY id",
+            ),
+        )
     }
 
     private fun viewModel(): AppViewModel =
