@@ -6,7 +6,9 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
@@ -26,6 +28,35 @@ object ReaderColors {
     val error = Color(0xFF8A3A2A)
 }
 
+/**
+ * Bundled Terra Bento typefaces.
+ *
+ * Both families ship as static instance TTF files that were instanced from the
+ * official OFL variable fonts published by Google Fonts. Licenses are kept in
+ * `assets/licenses/` and travel with the APK.
+ */
+object ReaderFonts {
+    /** UI, buttons, popover, labels and metadata. Manrope, OFL 1.1. */
+    val ui = FontFamily(
+        Font(R.font.manrope_regular, FontWeight.Normal, FontStyle.Normal),
+        Font(R.font.manrope_medium, FontWeight.Medium, FontStyle.Normal),
+        Font(R.font.manrope_semibold, FontWeight.SemiBold, FontStyle.Normal),
+        Font(R.font.manrope_bold, FontWeight.Bold, FontStyle.Normal),
+    )
+
+    /** Book text and book headlines. Literata, OFL 1.1. */
+    val book = FontFamily(
+        Font(R.font.literata_regular, FontWeight.Normal, FontStyle.Normal),
+        Font(R.font.literata_semibold, FontWeight.SemiBold, FontStyle.Normal),
+    )
+
+    /**
+     * Aa Serif/Sans keeps its meaning for the reader body: serif is Literata, and
+     * the sans alternative is Manrope, so both choices are real bundled families.
+     */
+    fun reader(serif: Boolean): FontFamily = if (serif) book else ui
+}
+
 private val LightColors = lightColorScheme(
     primary = ReaderColors.burntOrange,
     onPrimary = Color.White,
@@ -41,42 +72,50 @@ private val LightColors = lightColorScheme(
     error = ReaderColors.error,
 )
 
+/**
+ * Screen and section headlines are book faces; UI roles are Manrope. Sizes follow
+ * DESIGN_SYSTEM.md: screen title 26-30 sp, section 20-21 sp, body 14-16 sp,
+ * metadata 12-13 sp.
+ */
 private val Typography = Typography(
     headlineMedium = TextStyle(
-        fontFamily = FontFamily.Serif,
+        fontFamily = ReaderFonts.book,
         fontWeight = FontWeight.Normal,
         fontSize = 28.sp,
-        lineHeight = 34.sp,
+        lineHeight = 36.sp,
         color = ReaderColors.ink,
     ),
     headlineSmall = TextStyle(
-        fontFamily = FontFamily.Serif,
+        fontFamily = ReaderFonts.book,
         fontWeight = FontWeight.Normal,
-        fontSize = 25.sp,
-        lineHeight = 31.sp,
+        fontSize = 26.sp,
+        lineHeight = 34.sp,
         color = ReaderColors.ink,
     ),
     titleMedium = TextStyle(
-        fontFamily = FontFamily.SansSerif,
+        fontFamily = ReaderFonts.ui,
         fontWeight = FontWeight.SemiBold,
         fontSize = 17.sp,
-        lineHeight = 22.sp,
+        lineHeight = 23.sp,
         color = ReaderColors.ink,
     ),
     bodyLarge = TextStyle(
-        fontFamily = FontFamily.Serif,
+        fontFamily = ReaderFonts.book,
+        fontWeight = FontWeight.Normal,
         fontSize = 20.sp,
         lineHeight = 33.sp,
         color = ReaderColors.ink,
     ),
     bodyMedium = TextStyle(
-        fontFamily = FontFamily.SansSerif,
+        fontFamily = ReaderFonts.ui,
+        fontWeight = FontWeight.Normal,
         fontSize = 15.sp,
         lineHeight = 21.sp,
         color = ReaderColors.ink,
     ),
     labelMedium = TextStyle(
-        fontFamily = FontFamily.SansSerif,
+        fontFamily = ReaderFonts.ui,
+        fontWeight = FontWeight.Medium,
         fontSize = 12.sp,
         lineHeight = 16.sp,
         color = ReaderColors.inkMuted,
@@ -88,8 +127,12 @@ fun TerraBentoTheme(content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = LightColors, typography = Typography, content = content)
 }
 
+/**
+ * Reader body style. The default is 20 sp with the approved 1.65 line height
+ * (33 sp); the user's size setting scales the body and keeps that ratio.
+ */
 fun readerTextStyle(settings: ReaderSettings): TextStyle {
-    val family = if (settings.serif) FontFamily.Serif else FontFamily.SansSerif
+    val family = ReaderFonts.reader(settings.serif)
     return TextStyle(
         fontFamily = family,
         fontSize = settings.fontSizeSp.sp,
@@ -97,3 +140,12 @@ fun readerTextStyle(settings: ReaderSettings): TextStyle {
         color = ReaderColors.ink,
     )
 }
+
+/** Reader document headline: book face, 28-30 sp per the design system. */
+fun readerTitleStyle(): TextStyle = TextStyle(
+    fontFamily = ReaderFonts.book,
+    fontWeight = FontWeight.Normal,
+    fontSize = 28.sp,
+    lineHeight = 37.sp,
+    color = ReaderColors.ink,
+)

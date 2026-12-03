@@ -37,7 +37,9 @@ class IntegrationFlowTest {
                 compose.onAllNodesWithTag("full-card").fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithTag("quick-popover").assertExists()
-        compose.onNodeWithText("More").performClick()
+        // The popover now exposes the full card through a compact icon action with an
+        // explicit accessible name instead of a "More" text row.
+        compose.onNodeWithTag("bubble-more").performClick()
         compose.onNodeWithTag("full-card").assertExists()
         compose.onNodeWithText("Word card").assertExists()
     }
@@ -80,7 +82,7 @@ class IntegrationFlowTest {
         compose.waitUntil(10_000) {
             compose.onAllNodesWithTag("quick-popover").fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onNodeWithText("More").performClick()
+        compose.onNodeWithTag("bubble-more").performClick()
         compose.onNodeWithTag("full-card").assertExists()
         compose.onNodeWithContentDescription("Close card").performClick()
         compose.waitUntil(10_000) {
@@ -96,7 +98,7 @@ class IntegrationFlowTest {
         compose.waitUntil(10_000) {
             compose.onAllNodesWithTag("quick-popover").fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onNodeWithText("More").performClick()
+        compose.onNodeWithTag("bubble-more").performClick()
         compose.onNodeWithTag("full-card").assertExists()
         compose.onNodeWithTag("reader-root").performTouchInput {
             click(Offset(width / 2f, 120f))
@@ -114,7 +116,7 @@ class IntegrationFlowTest {
         compose.waitUntil(10_000) {
             compose.onAllNodesWithTag("quick-popover").fetchSemanticsNodes().isNotEmpty()
         }
-        compose.onNodeWithText("More").performClick()
+        compose.onNodeWithTag("bubble-more").performClick()
         compose.onNodeWithTag("full-card").assertExists()
         compose.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
         compose.waitForIdle()

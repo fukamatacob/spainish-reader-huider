@@ -6,6 +6,8 @@
         android:name=".IntegrationApplication"
         android:allowBackup="false"
         android:fullBackupContent="false"
+        android:icon="@mipmap/huider_launcher"
+        android:roundIcon="@mipmap/huider_launcher_round"
         android:label="Reader Huider"
         android:supportsRtl="true"
         android:theme="@style/Theme.ReaderHuider">

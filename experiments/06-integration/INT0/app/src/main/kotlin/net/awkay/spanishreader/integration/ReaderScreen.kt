@@ -2,6 +2,8 @@ package net.awkay.spanishreader.integration
 
 import android.os.SystemClock
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -51,14 +53,21 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -96,6 +105,12 @@ fun ReaderScreen(
     onSettings: () -> Unit,
 ) {
     val document = controller.readerDocument
+    // Animations in this composition already scale with the system setting. An
+    // explicit "remove animations" (scale 0) additionally skips the transitions so
+    // nothing is delayed.
+    val motionScope = rememberCoroutineScope()
+    val motionScale = motionScope.coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
+    val reducedMotion = motionScale == 0f
     if (document == null) {
         BackHandler(onBack = onBack)
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -314,8 +329,8 @@ fun ReaderScreen(
                     item(key = "title") {
                         Text(
                             document.title,
-                            style = MaterialTheme.typography.headlineSmall,
-                            modifier = Modifier.padding(bottom = 20.dp),
+                            style = readerTitleStyle(),
+                            modifier = Modifier.padding(bottom = 20.dp).testTag("reader-title"),
                         )
                     }
                     items(document.paragraphs, key = { it.index }) { paragraph ->
@@ -358,26 +373,35 @@ fun ReaderScreen(
 
         if (selection != null && !controller.cardVisible && anchorRect != null) {
             Popup(
-                popupPositionProvider = WordPopupPositionProvider(anchorRect, with(density) { 8.dp.toPx() }),
+                popupPositionProvider = WordPopupPositionProvider(
+                    anchor = anchorRect,
+                    gapPx = with(density) { 8.dp.toPx() },
+                    safeTopPx = with(density) { 8.dp.toPx() },
+                    safeBottomPx = with(density) { 8.dp.toPx() },
+                ),
                 properties = PopupProperties(focusable = false, dismissOnClickOutside = false),
                 onDismissRequest = { controller.dismissSelection() },
             ) {
-                QuickPopover(
-                    controller = controller,
-                    lookup = controller.lookup,
-                    viewport = readerViewportScreen,
-                    onDetails = { controller.openCard() },
-                    modifier = Modifier.widthIn(min = 132.dp, max = 280.dp),
-                )
+                PopoverMotion(reducedMotion = reducedMotion) {
+                    QuickPopover(
+                        controller = controller,
+                        lookup = controller.lookup,
+                        viewport = readerViewportScreen,
+                        onDetails = { controller.openCard() },
+                        modifier = Modifier.widthIn(min = 132.dp, max = 300.dp),
+                    )
+                }
             }
         }
         if (controller.cardVisible && selection != null) {
-            FullCard(
-                controller = controller,
-                viewport = readerViewport,
-                onClose = { controller.dismissSelection() },
-                modifier = Modifier.fillMaxSize().zIndex(2f),
-            )
+            CardMotion(reducedMotion = reducedMotion) {
+                FullCard(
+                    controller = controller,
+                    viewport = readerViewport,
+                    onClose = { controller.dismissSelection() },
+                    modifier = Modifier.fillMaxSize().zIndex(2f),
+                )
+            }
         }
         controller.error?.let { message ->
             Surface(
@@ -395,6 +419,112 @@ fun ReaderScreen(
                 }
             }
         }
+    }
+}
+
+
+/**
+ * Rounded focus bubble for a token range, built purely from the actual
+ * [TextLayoutResult]. It never changes text, size, wrapping, word spacing or line
+ * height; it only paints over glyph boxes. Multi-line ranges get one rounded
+ * segment per line so neighbouring lines are not overlapped.
+ */
+private fun focusBubblePath(
+    layout: TextLayoutResult,
+    startUtf16: Int,
+    endUtf16: Int,
+): Path? {
+    val length = layout.layoutInput.text.length
+    val start = startUtf16.coerceIn(0, length)
+    val end = endUtf16.coerceIn(start, length)
+    if (end <= start) return null
+    val firstLine = layout.getLineForOffset(start)
+    val lastLine = layout.getLineForOffset((end - 1).coerceAtLeast(start))
+    val path = Path()
+    runCatching {
+        for (line in firstLine..lastLine) {
+            val lineStart = maxOf(start, layout.getLineStart(line))
+            val lineEnd = minOf(end, layout.getLineEnd(line, visibleEnd = true))
+            if (lineEnd <= lineStart) continue
+            val left = layout.getHorizontalPosition(lineStart, usePrimaryDirection = true)
+            val right = layout.getHorizontalPosition(lineEnd, usePrimaryDirection = true)
+            val top = layout.getLineTop(line)
+            val bottom = layout.getLineBottom(line)
+            val boxLeft = min(left, right)
+            val boxRight = max(left, right)
+            // A single-word line has no trailing space to account for; a wrapped
+            // line keeps its natural end so the bubble hugs the drawn glyphs.
+            val radius = min((bottom - top) / 2f, (boxRight - boxLeft) / 2f).coerceAtLeast(0f)
+            path.addRoundRect(
+                RoundRect(
+                    left = boxLeft,
+                    top = top,
+                    right = boxRight,
+                    bottom = bottom,
+                    topLeftCornerRadius = CornerRadius(radius, radius),
+                    topRightCornerRadius = CornerRadius(radius, radius),
+                    bottomRightCornerRadius = CornerRadius(radius, radius),
+                    bottomLeftCornerRadius = CornerRadius(radius, radius),
+                ),
+            )
+        }
+    }.getOrNull() ?: return null
+    return path
+}
+
+
+/** Terra Bento motion: popover 140 ms, full card 250 ms. */
+private const val POPOVER_ANIM_MS = 140
+private const val CARD_ANIM_MS = 250
+
+/**
+ * Short popover entrance.
+ *
+ * The content is composed on the very first frame, so a ready translation is never
+ * delayed or hidden for the animation: only scale and alpha settle over 140 ms. With
+ * system animations removed the content appears at rest immediately.
+ */
+@Composable
+private fun PopoverMotion(reducedMotion: Boolean, content: @Composable () -> Unit) {
+    if (reducedMotion) {
+        content()
+        return
+    }
+    val progress = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { progress.animateTo(1f, tween(POPOVER_ANIM_MS)) }
+    Box(
+        Modifier.graphicsLayer {
+            val fraction = progress.value
+            val scale = 0.96f + 0.04f * fraction
+            scaleX = scale
+            scaleY = scale
+            alpha = 0.90f + 0.10f * fraction
+        },
+    ) {
+        content()
+    }
+}
+
+/**
+ * Full-card transition. The card is composed immediately and only its entrance is
+ * animated, so display acknowledgement still refers to the visible result.
+ */
+@Composable
+private fun CardMotion(reducedMotion: Boolean, content: @Composable () -> Unit) {
+    if (reducedMotion) {
+        content()
+        return
+    }
+    val progress = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { progress.animateTo(1f, tween(CARD_ANIM_MS)) }
+    Box(
+        Modifier.graphicsLayer {
+            val fraction = progress.value
+            alpha = 0.85f + 0.15f * fraction
+            translationY = (1f - fraction) * 48f
+        },
+    ) {
+        content()
     }
 }
 
@@ -425,7 +555,18 @@ private fun ReaderParagraphText(
             }
             .drawBehind {
                 val result = layout ?: return@drawBehind
+                val selected = selection?.takeIf { it.paragraphIndex == paragraph.index }
+                val focusRange = selected?.let {
+                    document.tokens[it.firstToken].startUtf16 to
+                        document.tokens[it.lastToken].endUtf16
+                }
+                // Learning markings are flat amber fills. The active focus replaces
+                // the marking on the same range instead of blending over it.
                 highlights.forEach { range ->
+                    val coveredByFocus = focusRange != null &&
+                        range.tokenStartUtf16 < focusRange.second &&
+                        range.tokenEndUtf16 > focusRange.first
+                    if (coveredByFocus) return@forEach
                     runCatching {
                         result.getPathForRange(
                             range.tokenStartUtf16.coerceIn(0, result.layoutInput.text.length),
@@ -433,13 +574,9 @@ private fun ReaderParagraphText(
                         )
                     }.getOrNull()?.let { drawPath(it, ReaderColors.learningHigh) }
                 }
-                val selected = selection
-                if (selected?.paragraphIndex == paragraph.index) {
-                    val first = document.tokens[selected.firstToken].startUtf16
-                    val last = document.tokens[selected.lastToken].endUtf16
-                    runCatching { result.getPathForRange(first, last) }.getOrNull()?.let {
-                        drawPath(it, ReaderColors.focus.copy(alpha = 0.92f))
-                    }
+                if (focusRange != null) {
+                    val bubble = focusBubblePath(result, focusRange.first, focusRange.second)
+                    if (bubble != null) drawPath(bubble, ReaderColors.focus)
                 }
             }
             .pointerInput(paragraph.index, style, layout) {
@@ -544,15 +681,24 @@ private fun QuickPopover(
             }
             val multiple = lookup as? LookupUi.Multiple
             val hiddenCount = multiple?.entry?.candidates?.size?.minus(3)?.coerceAtLeast(0) ?: 0
-            TextButton(
+            // Compact expand affordance. The accessible name stays explicit, and the
+            // "bubble-more" test tag is preserved for existing UI tests.
+            IconButton(
                 onClick = onDetails,
-                modifier = Modifier.align(Alignment.End).testTag("bubble-more"),
+                modifier = Modifier
+                    .align(Alignment.End)
+                    .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+                    .testTag("bubble-more"),
             ) {
-                Text(
-                    if (hiddenCount > 0) "More ($hiddenCount in full card)" else "More",
-                    color = ReaderColors.burntOrange,
+                Icon(
+                    Icons.Default.ExpandMore,
+                    contentDescription = if (hiddenCount > 0) {
+                        "Show full card, $hiddenCount more meanings"
+                    } else {
+                        "Show full card"
+                    },
+                    tint = ReaderColors.burntOrange,
                 )
-                Icon(Icons.Default.ExpandMore, contentDescription = "Show full card", tint = ReaderColors.burntOrange)
             }
         }
     }
@@ -575,13 +721,18 @@ private fun TranslationBody(
             Text("Looking up…", style = MaterialTheme.typography.bodyMedium)
         }
         is LookupUi.Success -> {
+            // Compact popover: the translation only. Lemma, POS and grammar stay in
+            // the full card, which is reachable through the expand affordance.
             val candidate = lookup.entry.candidates.firstOrNull()
             if (candidate != null && identity != null) {
                 Text(
-                    "${candidate.lemma} · ${candidate.upos}: ${candidate.gloss}",
+                    candidate.gloss,
                     style = MaterialTheme.typography.bodyLarge,
+                    maxLines = 6,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
                         .fillMaxWidth()
+                        .testTag("bubble-translation")
                         .then(
                             candidateVisibilityModifier(viewport, ancestor, identity, coordinateOffset) {
                                 onVisible(identity.first, identity.second)
@@ -589,11 +740,20 @@ private fun TranslationBody(
                         ),
                 )
             } else {
-                Text(lookup.entry.primary, style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    lookup.entry.primary,
+                    style = MaterialTheme.typography.bodyLarge,
+                    maxLines = 6,
+                    modifier = Modifier.testTag("bubble-translation"),
+                )
             }
         }
         is LookupUi.Multiple -> {
-            Text("Several possible meanings", style = MaterialTheme.typography.bodyMedium)
+            Text(
+                "Several possible meanings",
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.testTag("bubble-ambiguous-label"),
+            )
             lookup.entry.candidates.take(3).forEachIndexed { index, candidate ->
                 val visibility = if (index == 0 && identity != null) {
                     candidateVisibilityModifier(viewport, ancestor, identity, coordinateOffset) {
@@ -808,9 +968,16 @@ private fun LookupUi.sessionIdentity(): Pair<String, Int>? = when (this) {
     else -> null
 }
 
+/**
+ * Places the popover next to the word: above it when the actual popup height fits,
+ * otherwise below, and always inside the real window bounds. The popup itself is
+ * already constrained by the caller to the available viewport.
+ */
 private class WordPopupPositionProvider(
     private val anchor: Rect,
     private val gapPx: Float,
+    private val safeTopPx: Float,
+    private val safeBottomPx: Float,
 ) : PopupPositionProvider {
     override fun calculatePosition(
         anchorBounds: IntRect,
@@ -818,14 +985,30 @@ private class WordPopupPositionProvider(
         layoutDirection: LayoutDirection,
         popupContentSize: IntSize,
     ): IntOffset {
-        val minX = gapPx.toInt()
-        val maxX = (windowSize.width - popupContentSize.width - gapPx).toInt().coerceAtLeast(minX)
+        val margin = gapPx.toInt()
+        val minX = margin
+        val maxX = (windowSize.width - popupContentSize.width - margin).coerceAtLeast(minX)
+        // Prefer left alignment with the word, then clamp to the screen edges.
         val x = anchor.left.toInt().coerceIn(minX, maxX)
-        val above = anchor.top.toInt() - popupContentSize.height - gapPx.toInt()
-        val below = anchor.bottom.toInt() + gapPx.toInt()
-        val y = if (above >= gapPx) above else below
-        val maxY = (windowSize.height - popupContentSize.height - gapPx).toInt().coerceAtLeast(gapPx.toInt())
-        return IntOffset(x, y.coerceIn(gapPx.toInt(), maxY))
+
+        val topLimit = safeTopPx.toInt() + margin
+        val bottomLimit = (windowSize.height - safeBottomPx.toInt() - margin)
+            .coerceAtLeast(topLimit)
+
+        val above = anchor.top.toInt() - popupContentSize.height - margin
+        val below = anchor.bottom.toInt() + margin
+        val fitsAbove = above >= topLimit
+        val fitsBelow = below + popupContentSize.height <= bottomLimit
+        val y = when {
+            fitsAbove -> above
+            fitsBelow -> below
+            // Neither side has room: use the roomier side and let the clamped
+            // position stay inside the window.
+            anchor.top.toInt() >= windowSize.height - anchor.bottom.toInt() -> above
+            else -> below
+        }
+        val maxY = (bottomLimit - popupContentSize.height).coerceAtLeast(topLimit)
+        return IntOffset(x, y.coerceIn(topLimit, maxY))
     }
 }
 
