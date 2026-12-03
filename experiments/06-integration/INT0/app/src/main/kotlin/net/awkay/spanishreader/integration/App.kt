@@ -74,6 +74,9 @@ fun ReaderHuiderApp(viewModel: AppViewModel) {
                         detail = viewModel.vocabularyDetail,
                         reading = viewModel.vocabularyDetailReading,
                         error = viewModel.vocabularyDetailError,
+                        statusBusy = viewModel.vocabularyStatusBusy,
+                        onPinned = { viewModel.setVocabularyStatus(pinned = it) },
+                        onKnown = { viewModel.setVocabularyStatus(known = it) },
                         onBack = viewModel::backToVocabulary,
                     )
                     Screen.Settings -> SettingsScreen(

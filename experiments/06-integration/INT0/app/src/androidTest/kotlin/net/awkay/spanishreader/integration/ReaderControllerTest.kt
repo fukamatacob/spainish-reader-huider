@@ -29,6 +29,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import net.awkay.spanishreader.integration.core.userdb.DocumentSourceKind
 import net.awkay.spanishreader.integration.core.userdb.LookupResolution
+import net.awkay.spanishreader.integration.core.userdb.SavedWordStatus
 import net.awkay.spanishreader.integration.core.userdb.UserDatabase
 import net.awkay.spanishreader.integration.core.language.LanguageCore
 import net.awkay.spanishreader.integration.core.language.LexicalMeaning
@@ -789,11 +790,13 @@ class ReaderControllerTest {
             composeRule.onNodeWithTag("full-card-body")
                 .performScrollToNode(hasTestTag("full-card-ai-answer"))
             composeRule.onNodeWithTag("full-card-footer").assertIsDisplayed()
-            composeRule.onNodeWithText("Close").assertIsDisplayed()
+            // Terra Compact keeps the accessible header cross and the AI row; the
+            // duplicate textual Close was removed in the accepted design.
+            composeRule.onNodeWithContentDescription("Close card").assertIsDisplayed()
             val card = composeRule.onNodeWithTag("full-card").getUnclippedBoundsInRoot()
             val root = composeRule.onNodeWithTag("reader-root").getUnclippedBoundsInRoot()
             assertTrue("card must stay inside viewport", card.top >= root.top && card.bottom <= root.bottom)
-            composeRule.onNodeWithText("Close").performClick()
+            composeRule.onNodeWithContentDescription("Close card").performClick()
             composeRule.waitUntil(5_000) {
                 composeRule.onAllNodesWithTag("full-card").fetchSemanticsNodes().isEmpty()
             }
@@ -802,6 +805,158 @@ class ReaderControllerTest {
             controller.close()
             llm.close()
         }
+    }
+
+    @Test
+    fun pinAndKnownActionsWriteStatusOnlyForTheCommittedResolvedUnit() = runBlocking {
+        val llm = LlmCoordinator(context)
+        val id = importSample()
+        val controller = ReaderController(id, repository, llm, scope, fixtureBinding())
+        try {
+            controller.load()
+            val comio = controller.readerDocument!!.tokens.first { it.normalized == "comió" }
+            composeRule.setContent { ReaderScreen(controller, onBack = {}, onSettings = {}) }
+            composeRule.runOnIdle { controller.onTokenTap(comio, 1L, 500L) }
+            composeRule.waitUntil(5_000) { controller.lookup is LookupUi.Success }
+            composeRule.runOnIdle { controller.openCard() }
+            composeRule.waitUntil(5_000) {
+                composeRule.onAllNodesWithTag("full-card").fetchSemanticsNodes().isNotEmpty()
+            }
+            // The action becomes available only after the lookup is committed.
+            composeRule.waitUntil(5_000) { controller.wordStatus != null }
+            assertEquals(SavedWordStatus.AUTO_TRACKED, controller.wordStatus)
+            val eventsBefore = repository.history().size
+
+            composeRule.onNodeWithTag("full-card-pin").performClick()
+            composeRule.waitUntil(5_000) { controller.wordStatus == SavedWordStatus.PINNED }
+            val unitId = repository.vocabularyEntries().single().lexicalUnitId
+            assertEquals(SavedWordStatus.PINNED, repository.savedWordStatus(unitId))
+
+            composeRule.onNodeWithTag("full-card-known").performClick()
+            composeRule.waitUntil(5_000) { controller.wordStatus == SavedWordStatus.KNOWN }
+            assertEquals(SavedWordStatus.KNOWN, repository.savedWordStatus(unitId))
+            // A status change is metadata: it creates no additional history.
+            assertEquals(eventsBefore, repository.history().size)
+            dictionaryHighlightsCleared(controller)
+        } finally {
+            controller.close()
+            llm.close()
+        }
+    }
+
+    @Test
+    fun ambiguousResultHasNoStatusActionUntilPromotionSucceeds() = runBlocking {
+        val llm = LlmCoordinator(context)
+        val id = importSample()
+        val controller = ReaderController(id, repository, llm, scope, fixtureBinding())
+        try {
+            controller.load()
+            val vino = controller.readerDocument!!.tokens.first { it.normalized == "vino" }
+            composeRule.setContent { ReaderScreen(controller, onBack = {}, onSettings = {}) }
+            composeRule.runOnIdle { controller.onTokenTap(vino, 1L, 500L) }
+            composeRule.waitUntil(5_000) { controller.lookup is LookupUi.Multiple }
+            composeRule.runOnIdle { controller.openCard() }
+            composeRule.waitUntil(5_000) {
+                composeRule.onAllNodesWithTag("full-card").fetchSemanticsNodes().isNotEmpty()
+            }
+            composeRule.waitUntil(5_000) { controller.wordStatusBusy == false }
+            // No committed unit yet: there is nothing to pin.
+            assertNull(controller.wordStatus)
+            assertEquals(0, repository.vocabularyEntries().size)
+
+            // Promote one candidate through the existing mechanism.
+            val multiple = controller.lookup as LookupUi.Multiple
+            val candidate = multiple.entry.candidates.first()
+            composeRule.runOnIdle {
+                controller.selectCandidate(multiple.sessionId, multiple.displayVersion, candidate.candidateKey)
+            }
+            composeRule.waitUntil(5_000) { controller.lookup is LookupUi.Success && controller.wordStatus != null }
+            assertEquals(SavedWordStatus.AUTO_TRACKED, controller.wordStatus)
+
+            composeRule.onNodeWithTag("full-card-pin").performClick()
+            composeRule.waitUntil(5_000) { controller.wordStatus == SavedWordStatus.PINNED }
+            val saved = repository.vocabularyEntries().single()
+            assertEquals(SavedWordStatus.PINNED, saved.status)
+            assertEquals(SavedWordStatus.PINNED, repository.savedWordStatus(saved.lexicalUnitId))
+        } finally {
+            controller.close()
+            llm.close()
+        }
+    }
+
+    @Test
+    fun statusWriteIsBoundToTheWordItStartedOnWhenFocusChanges() = runBlocking {
+        val llm = LlmCoordinator(context)
+        val id = importSample()
+        val controller = ReaderController(id, repository, llm, scope, fixtureBinding())
+        try {
+            controller.load()
+            val document = controller.readerDocument!!
+            val comio = document.tokens.first { it.normalized == "comió" }
+            val vino = document.tokens.first { it.normalized == "vino" }
+            controller.onTokenTap(comio, 1L, 500L)
+            waitFor { controller.lookup is LookupUi.Success }
+            // Admit the displayed row exactly as the UI layout callback would, so the
+            // unit becomes addressable without needing a composition here.
+            val first = controller.lookup as LookupUi.Success
+            controller.acknowledgeDisplayed(first.sessionId, first.displayVersion)
+            waitFor { controller.wordStatus != null }
+            val firstUnit = repository.vocabularyEntries().single().lexicalUnitId
+            controller.setCurrentWordPinned(true)
+            // Move focus before the write publishes.
+            controller.onTokenTap(vino, 2L, 500L)
+            waitFor { controller.lookup is LookupUi.Multiple }
+            // The status that lands belongs to the first unit, not to the new word.
+            waitFor { repository.savedWordStatus(firstUnit) == SavedWordStatus.PINNED }
+            assertNull(controller.wordStatus)
+            assertEquals(1, repository.vocabularyEntries().size)
+        } finally {
+            controller.close()
+            llm.close()
+        }
+    }
+
+    @Test
+    fun fullCardKeepsItsGeometryWithTheStatusActions() = runBlocking {
+        val llm = LlmCoordinator(context)
+        val id = importSample()
+        val controller = ReaderController(id, repository, llm, scope, fixtureBinding())
+        try {
+            controller.load()
+            val comio = controller.readerDocument!!.tokens.first { it.normalized == "comió" }
+            composeRule.setContent {
+                val density = LocalDensity.current
+                CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale = 1.3f)) {
+                    ReaderScreen(controller, onBack = {}, onSettings = {})
+                }
+            }
+            composeRule.runOnIdle { controller.onTokenTap(comio, 1L, 500L) }
+            composeRule.waitUntil(5_000) { controller.lookup is LookupUi.Success }
+            composeRule.runOnIdle { controller.openCard() }
+            composeRule.waitUntil(5_000) {
+                composeRule.onAllNodesWithTag("full-card").fetchSemanticsNodes().isNotEmpty()
+            }
+            composeRule.waitUntil(5_000) { controller.wordStatus != null }
+            // Both actions and the close control stay visible and inside the card.
+            composeRule.onNodeWithTag("full-card-pin").assertIsDisplayed()
+            composeRule.onNodeWithTag("full-card-known").assertIsDisplayed()
+            composeRule.onNodeWithContentDescription("Close card").assertIsDisplayed()
+            val card = composeRule.onNodeWithTag("full-card").getUnclippedBoundsInRoot()
+            val root = composeRule.onNodeWithTag("reader-root").getUnclippedBoundsInRoot()
+            assertTrue("card must stay inside the viewport", card.top >= root.top && card.bottom <= root.bottom)
+            val pin = composeRule.onNodeWithTag("full-card-pin").getUnclippedBoundsInRoot()
+            val close = composeRule.onNodeWithContentDescription("Close card").getUnclippedBoundsInRoot()
+            assertTrue("pin must not overlap close", pin.right <= close.left + 1.dp)
+        } finally {
+            controller.close()
+            llm.close()
+        }
+    }
+
+    private fun dictionaryHighlightsCleared(controller: ReaderController) {
+        // KNOWN removes the amber marking of the confirmed occurrence without a
+        // document reload.
+        assertTrue(controller.highlights.isEmpty())
     }
 
     @Test
@@ -827,7 +982,7 @@ class ReaderControllerTest {
                 composeRule.onAllNodesWithTag("full-card").fetchSemanticsNodes().isNotEmpty()
             }
             composeRule.onNodeWithTag("full-card-footer").assertIsDisplayed()
-            composeRule.onNodeWithText("Close").assertIsDisplayed()
+            composeRule.onNodeWithContentDescription("Close card").assertIsDisplayed()
             composeRule.onNodeWithTag("full-card-body")
                 .performScrollToNode(hasTestTag("full-card-candidate-14"))
             composeRule.onNodeWithTag("full-card-candidate-14").assertIsDisplayed()

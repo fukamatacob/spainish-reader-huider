@@ -543,16 +543,27 @@ class UserRepository(
      * result is ambiguous. Ambiguity must not be promoted to a resolved lexical
      * unit just to make the occurrence visible. Repeated lookups of the same
      * occurrence share one highlight.
+     *
+     * An explicit "learned" mark removes the amber marking of the occurrences whose
+     * identity is confirmed for that exact unit, while an ambiguous occurrence
+     * (no committed unit) keeps its marking: its identity was never established, so
+     * a status on one value must not spread to it. Unmarking restores the automatic
+     * marking, because nothing else changed.
      */
     fun highlights(documentId: String): List<HighlightOccurrence> {
         val result = mutableListOf<HighlightOccurrence>()
         db.rawQuery(
-            """SELECT block_id, token_start_utf16, token_end_utf16
-               FROM lookup_events
-               WHERE document_id = ? AND display_committed = 1
-                 AND resolution IN ('RESOLVED', 'AMBIGUOUS')
-               GROUP BY occurrence_key
-               ORDER BY block_id, token_start_utf16, token_end_utf16""",
+            """SELECT e.block_id, e.token_start_utf16, e.token_end_utf16
+               FROM lookup_events e
+               WHERE e.document_id = ? AND e.display_committed = 1
+                 AND e.resolution IN ('RESOLVED', 'AMBIGUOUS')
+                 AND NOT EXISTS (
+                     SELECT 1 FROM saved_words s
+                     WHERE s.lexical_unit_id = e.lexical_unit_id
+                       AND s.status = 'KNOWN'
+                 )
+               GROUP BY e.occurrence_key
+               ORDER BY e.block_id, e.token_start_utf16, e.token_end_utf16""",
             arrayOf(documentId),
         ).use { cursor ->
             while (cursor.moveToNext()) {
@@ -704,6 +715,99 @@ class UserRepository(
      * It lets the card state honestly how many stored sentences exist.
      */
     fun vocabularyContextCount(lexicalUnitId: String): Int = storedContextCount(lexicalUnitId)
+
+    /**
+     * Current manual learning status of an already saved unit, or null when that
+     * exact `lexical_unit_id` is not part of the saved collection.
+     *
+     * Nothing is created or inferred: an unknown id and an ambiguous occurrence
+     * both answer null, so a caller can never act on a guessed identity.
+     */
+    fun savedWordStatus(lexicalUnitId: String): SavedWordStatus? =
+        db.rawQuery(
+            "SELECT status FROM saved_words WHERE lexical_unit_id = ?",
+            arrayOf(lexicalUnitId),
+        ).use { cursor ->
+            if (!cursor.moveToFirst()) {
+                null
+            } else {
+                runCatching { SavedWordStatus.valueOf(cursor.getString(0)) }.getOrNull()
+            }
+        }
+
+    /**
+     * Toggle the explicit "+" pin of one saved unit.
+     *
+     * Only the exact `lexical_unit_id` is addressed. AUTO_TRACKED becomes PINNED and
+     * PINNED returns to AUTO_TRACKED; applying the same target twice is idempotent.
+     * KNOWN is left untouched here: an explicit "learned" mark is not cleared by
+     * pinning, which keeps the two explicit actions independent. The row is never
+     * deleted, so created_at, lookup history, contexts, forms and progress survive.
+     *
+     * Returns the status that is actually stored after the call.
+     */
+    fun setWordPinned(lexicalUnitId: String, pinned: Boolean, now: Long = System.currentTimeMillis()): SavedWordStatus {
+        val target = if (pinned) SavedWordStatus.PINNED else SavedWordStatus.AUTO_TRACKED
+        db.beginTransaction()
+        try {
+            val current = requireSavedStatus(lexicalUnitId)
+            val next = when (current) {
+                SavedWordStatus.KNOWN -> current          // explicit learned stays explicit
+                target -> current                         // idempotent
+                else -> target
+            }
+            applyStatus(lexicalUnitId, next, now)
+            db.setTransactionSuccessful()
+            return next
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    /**
+     * Toggle the explicit "✓" learned mark of one saved unit.
+     *
+     * KNOWN becomes AUTO_TRACKED when unmarked, and any non-KNOWN status becomes
+     * KNOWN when marked, which is the SPEC state table: marking learned also drops a
+     * pin, while unmarking returns to the automatic status rather than restoring an
+     * earlier pin that the user did not ask to restore.
+     *
+     * Returns the status that is actually stored after the call.
+     */
+    fun setWordKnown(lexicalUnitId: String, known: Boolean, now: Long = System.currentTimeMillis()): SavedWordStatus {
+        val target = if (known) SavedWordStatus.KNOWN else SavedWordStatus.AUTO_TRACKED
+        db.beginTransaction()
+        try {
+            val current = requireSavedStatus(lexicalUnitId)
+            val next = if (current == target) current else target
+            applyStatus(lexicalUnitId, next, now)
+            db.setTransactionSuccessful()
+            return next
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    private fun requireSavedStatus(lexicalUnitId: String): SavedWordStatus =
+        savedWordStatus(lexicalUnitId)
+            ?: throw IllegalArgumentException("unknown saved lexical unit")
+
+    /**
+     * A status is metadata on an existing saved row. It never inserts, deletes or
+     * touches lookup_events, so no history, context or progress is created by it.
+     */
+    private fun applyStatus(lexicalUnitId: String, status: SavedWordStatus, now: Long) {
+        val updated = db.update(
+            "saved_words",
+            ContentValues().apply {
+                put("status", status.name)
+                put("updated_at", now)
+            },
+            "lexical_unit_id = ?",
+            arrayOf(lexicalUnitId),
+        )
+        require(updated == 1) { "saved word status update lost its row" }
+    }
 
     private fun storedContextCount(lexicalUnitId: String): Int =
         db.rawQuery(

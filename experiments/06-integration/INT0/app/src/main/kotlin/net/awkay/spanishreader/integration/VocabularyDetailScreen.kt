@@ -1,7 +1,9 @@
 package net.awkay.spanishreader.integration
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -17,6 +19,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -28,7 +33,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import net.awkay.spanishreader.integration.core.userdb.SavedWordStatus
 import net.awkay.spanishreader.integration.core.userdb.VocabularyContext
 import net.awkay.spanishreader.integration.core.userdb.VocabularyDetail
 import java.text.SimpleDateFormat
@@ -52,6 +60,9 @@ fun VocabularyDetailScreen(
     detail: VocabularyDetail?,
     reading: Boolean,
     error: String?,
+    statusBusy: Boolean,
+    onPinned: (Boolean) -> Unit,
+    onKnown: (Boolean) -> Unit,
     onBack: () -> Unit,
 ) {
     Column(
@@ -95,13 +106,23 @@ fun VocabularyDetailScreen(
                 modifier = Modifier.padding(20.dp),
                 style = LibraryType.ui,
             )
-            else -> VocabularyDetailBody(detail)
+            else -> VocabularyDetailBody(
+                detail = detail,
+                statusBusy = statusBusy,
+                onPinned = onPinned,
+                onKnown = onKnown,
+            )
         }
     }
 }
 
 @Composable
-private fun VocabularyDetailBody(detail: VocabularyDetail) {
+private fun VocabularyDetailBody(
+    detail: VocabularyDetail,
+    statusBusy: Boolean,
+    onPinned: (Boolean) -> Unit,
+    onKnown: (Boolean) -> Unit,
+) {
     val entry = detail.entry
     LazyColumn(
         modifier = Modifier
@@ -136,6 +157,22 @@ private fun VocabularyDetailBody(detail: VocabularyDetail) {
                     TonalPill(pos, tag = "vocabulary-detail-pos")
                 }
                 StatusBadge(entry.status)
+                VocabularyStatusAction(
+                    active = entry.status == SavedWordStatus.PINNED,
+                    enabled = !statusBusy,
+                    icon = if (entry.status == SavedWordStatus.PINNED) Icons.Filled.Star else Icons.Outlined.StarBorder,
+                    label = if (entry.status == SavedWordStatus.PINNED) "Unpin" else "Pin",
+                    tag = "vocabulary-detail-pin",
+                    onClick = { onPinned(entry.status != SavedWordStatus.PINNED) },
+                )
+                VocabularyStatusAction(
+                    active = entry.status == SavedWordStatus.KNOWN,
+                    enabled = !statusBusy,
+                    icon = Icons.Default.Check,
+                    label = if (entry.status == SavedWordStatus.KNOWN) "Unmark as known" else "Mark as known",
+                    tag = "vocabulary-detail-known",
+                    onClick = { onKnown(entry.status != SavedWordStatus.KNOWN) },
+                )
             }
             Spacer(Modifier.height(12.dp))
             Text(
@@ -178,6 +215,49 @@ private fun VocabularyDetailBody(detail: VocabularyDetail) {
             VocabularyContextRow(context)
             HorizontalDivider(color = ReaderColors.outline)
         }
+    }
+}
+
+/**
+ * 20 dp glyph in a 48 dp target, matching the Reader card actions: primary on
+ * primaryContainer when active, inkMuted when not, visibly dimmed while a write
+ * is in flight so the same action cannot be fired twice.
+ */
+@Composable
+private fun VocabularyStatusAction(
+    active: Boolean,
+    enabled: Boolean,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    tag: String,
+    onClick: () -> Unit,
+) {
+    val tint = when {
+        !enabled -> ReaderColors.inkMuted.copy(alpha = 0.38f)
+        active -> ReaderColors.burntOrange
+        else -> ReaderColors.inkMuted
+    }
+    Box(
+        modifier = Modifier
+            .size(48.dp)
+            .then(
+                if (active && enabled) {
+                    Modifier.clip(RoundedCornerShape(8.dp)).background(ReaderColors.orangeTint)
+                } else {
+                    Modifier
+                },
+            )
+            .then(if (enabled) Modifier.clickable(onClick = onClick) else Modifier)
+            .semantics { if (!enabled) disabled() }
+            .testTag(tag),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            icon,
+            contentDescription = label,
+            tint = tint,
+            modifier = Modifier.size(20.dp),
+        )
     }
 }
 

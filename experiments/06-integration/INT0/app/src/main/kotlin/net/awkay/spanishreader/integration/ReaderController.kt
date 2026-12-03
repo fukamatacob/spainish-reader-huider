@@ -26,6 +26,7 @@ import net.awkay.spanishreader.integration.core.userdb.LookupResolution
 import net.awkay.spanishreader.integration.core.userdb.LookupResultSource
 import net.awkay.spanishreader.integration.core.userdb.LookupTrigger
 import net.awkay.spanishreader.integration.core.userdb.ProgressRestore
+import net.awkay.spanishreader.integration.core.userdb.SavedWordStatus
 import net.awkay.spanishreader.integration.core.userdb.UserRepository
 import net.awkay.spanishreader.poc05a.document.Document
 import net.awkay.spanishreader.poc05d.llm.LlmError
@@ -69,6 +70,25 @@ class ReaderController(
         private set
 
     /**
+     * Manual learning status of the unit the open card currently refers to.
+     *
+     * It is read back from the database after every write, so the buttons always
+     * show stored truth rather than an optimistic guess. Null means "no actionable
+     * identity": either no unit is committed yet or the result is still ambiguous.
+     */
+    var wordStatus: SavedWordStatus? by mutableStateOf(null)
+        private set
+
+    /** Set while a status write is in flight, so the buttons cannot double-fire. */
+    var wordStatusBusy: Boolean by mutableStateOf(false)
+        private set
+
+    /** The exact unit id the pending status action was bound to when it started. */
+    private var statusTargetUnitId: String? = null
+    private var statusTargetSessionId: String? = null
+    private var statusGeneration = 0
+
+    /**
      * The one Reader-facing lexical path. It is built over the fixed port binding
      * supplied by the composition root and keeps a bounded cache for this Reader's
      * lifetime. There is no direct legacy-language-core call in the controller.
@@ -105,6 +125,14 @@ class ReaderController(
         var closed: Boolean = false
         var write: CompletableDeferred<String>? = null
         var eventId: String? = null
+
+        /**
+         * Set only after this session's ambiguous occurrence was successfully
+         * promoted. The frozen acknowledgement keeps its original AMBIGUOUS display
+         * snapshot by design, so the promoted unit is tracked separately instead of
+         * being inferred from the acknowledgement.
+         */
+        var promotedUnitId: String? = null
     }
 
     suspend fun load() {
@@ -276,6 +304,10 @@ class ReaderController(
                             session.displayVersion,
                         )
                     }
+                    // Read the stored status of whatever unit this session resolves
+                    // to. Until the lookup is committed there is nothing to address,
+                    // so this is refreshed again after acknowledgement and promotion.
+                    refreshWordStatus(session)
                 }
                 is LexicalLookupFlow.Outcome.Missing -> {
                     lookup = LookupUi.Missing(token.normalized)
@@ -320,6 +352,9 @@ class ReaderController(
                     error = null
                 }
                 refreshHighlights()
+                // The lookup is committed now, so the unit is addressable and its
+                // stored status may be shown.
+                refreshWordStatus(session)
             } catch (error: CancellationException) {
                 deferred.cancel(error)
                 throw error
@@ -371,6 +406,7 @@ class ReaderController(
             }
             refreshHighlights()
             if (isActive(session, selectedGeneration)) {
+                session.promotedUnitId = candidateSnapshot.lexicalUnitId
                 lookup = LookupUi.Success(
                     TranslationEntry(
                         lemma = candidateSnapshot.candidate.lemma,
@@ -383,6 +419,9 @@ class ReaderController(
                     sessionId = session.id,
                     displayVersion = session.displayVersion,
                 )
+                // Promotion is what makes an ambiguous result addressable; the pin
+                // and known actions become available only now.
+                refreshWordStatus(session)
             }
         }
     }
@@ -540,7 +579,96 @@ class ReaderController(
 
     private fun refreshHighlights() {
         scope.launch {
-            highlights = withContext(Dispatchers.IO) { repository.highlights(documentId) }
+            val next = withContext(Dispatchers.IO) { repository.highlights(documentId) }
+            highlights = next
+        }
+    }
+
+    /**
+     * Resolves the exact committed unit id this session may act on, or null.
+     *
+     * Only a committed resolved result with a distinct stored unit qualifies. An
+     * ambiguous result has no committed unit until the existing candidate promotion
+     * succeeds, so the buttons stay inert until then.
+     */
+    private fun actionableUnitId(session: LookupSession): String? {
+        if (!isCurrent(session) || session.closed) return null
+        val ack = session.acknowledgement ?: return null
+        if (!session.admitted) return null
+        // A promoted occurrence is addressable even though its display snapshot
+        // stays AMBIGUOUS; the unit recorded at promotion is the exact one.
+        session.promotedUnitId?.let { return it }
+        if (ack.displayResolution != LookupResolution.RESOLVED) return null
+        if (lookup !is LookupUi.Success) return null
+        return ack.candidates.singleOrNull()?.lexicalUnitId
+    }
+
+    /** Publishes the stored status for the current session, or clears it. */
+    private fun refreshWordStatus(session: LookupSession) {
+        val unitId = actionableUnitId(session)
+        if (unitId == null) {
+            wordStatus = null
+            return
+        }
+        scope.launch {
+            val stored = withContext(Dispatchers.IO) { repository.savedWordStatus(unitId) }
+            // Do not publish a status for a session that is no longer current.
+            if (isCurrent(session) && actionableUnitId(session) == unitId) {
+                wordStatus = stored
+            }
+        }
+    }
+
+    /**
+     * Applies an explicit pin or learned mark to the unit the open card refers to.
+     *
+     * The target id is captured at the moment of the tap together with the session
+     * and a generation, so a focus change during the write cannot apply the result
+     * to another word. The UI is never blocked: the write runs on IO and the stored
+     * status is read back before it is published. A write error is reported and the
+     * buttons keep showing the last confirmed status, never an assumed success.
+     */
+    fun setCurrentWordPinned(pinned: Boolean) = applyWordStatus(pinned = pinned, known = null)
+
+    fun setCurrentWordKnown(known: Boolean) = applyWordStatus(pinned = null, known = known)
+
+    private fun applyWordStatus(pinned: Boolean?, known: Boolean?) {
+        val session = activeSession ?: return
+        val unitId = actionableUnitId(session) ?: return
+        if (wordStatusBusy) return
+        val generation = ++statusGeneration
+        statusTargetUnitId = unitId
+        statusTargetSessionId = session.id
+        wordStatusBusy = true
+        scope.launch {
+            val result = try {
+                withContext(Dispatchers.IO) {
+                    when {
+                        pinned != null -> repository.setWordPinned(unitId, pinned)
+                        known != null -> repository.setWordKnown(unitId, known)
+                        else -> error("no status action")
+                    }
+                }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                if (statusGeneration == generation) {
+                    this@ReaderController.error = "Status could not be saved: ${error.message}"
+                    wordStatusBusy = false
+                }
+                return@launch
+            }
+            if (statusGeneration != generation ||
+                statusTargetUnitId != unitId ||
+                statusTargetSessionId != session.id
+            ) {
+                return@launch
+            }
+            wordStatus = result
+            wordStatusBusy = false
+            // KNOWN removes the amber marking of this unit's confirmed occurrences
+            // and unmarking restores it, without reopening the document.
+            refreshHighlights()
         }
     }
 
@@ -549,6 +677,13 @@ class ReaderController(
         lookupJob?.cancel()
         lookupJob = null
         activeSession = null
+        // A status action belongs to the session it started in. Invalidate it so a
+        // late write can never be attributed to the newly focused word.
+        statusGeneration += 1
+        statusTargetUnitId = null
+        statusTargetSessionId = null
+        wordStatusBusy = false
+        wordStatus = null
     }
 
     private fun isCurrent(session: LookupSession): Boolean =

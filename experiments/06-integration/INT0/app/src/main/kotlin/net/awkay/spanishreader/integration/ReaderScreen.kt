@@ -35,7 +35,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.outlined.AutoAwesome
@@ -74,6 +77,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -99,6 +103,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import net.awkay.spanishreader.integration.core.reader.ReaderToken
+import net.awkay.spanishreader.integration.core.userdb.SavedWordStatus
 import net.awkay.spanishreader.integration.core.userdb.HighlightOccurrence
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.map
@@ -957,7 +962,16 @@ private fun FullCard(
             shadowElevation = 8.dp,
         ) {
             Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
-                FullCardHeader(selection = selection, lemma = differingLemma(controller), onClose = onClose)
+                FullCardHeader(
+                    selection = selection,
+                    lemma = differingLemma(controller),
+                    status = controller.wordStatus,
+                    statusEnabled = controller.wordStatus != null,
+                    statusBusy = controller.wordStatusBusy,
+                    onPin = { controller.setCurrentWordPinned(controller.wordStatus != SavedWordStatus.PINNED) },
+                    onKnown = { controller.setCurrentWordKnown(controller.wordStatus != SavedWordStatus.KNOWN) },
+                    onClose = onClose,
+                )
                 Spacer(Modifier.height(8.dp))
                 // The body is the only scrollable region. It has no weight() so it
                 // never stretches the card; when content exceeds the ceiling it
@@ -1001,10 +1015,29 @@ private fun differingLemma(controller: ReaderController): String? {
  * The lemma, when different, sits under the headline as secondary metadata. It is
  * deliberately not part of the closing control's row so it can wrap freely.
  */
+/**
+ * One compact header row: the selected surface form in the book face, the two
+ * manual learning actions and a single close action.
+ *
+ * The pin and learned buttons sit before the cross, as required. They act only on
+ * the exact stored unit the open card refers to, so they are shown disabled (and
+ * dimmed to inkMuted) whenever no committed unit exists yet — for an ambiguous
+ * result before promotion, for a missing word, or while a write is in flight. The
+ * active state is primary tint on primaryContainer, which matches the chip
+ * language used elsewhere in the app.
+ *
+ * At a large font scale the two actions drop onto their own row instead of
+ * squeezing the word, so nothing overlaps and the headline keeps its width.
+ */
 @Composable
 private fun FullCardHeader(
     selection: Selection,
     lemma: String?,
+    status: SavedWordStatus?,
+    statusEnabled: Boolean,
+    statusBusy: Boolean,
+    onPin: () -> Unit,
+    onKnown: () -> Unit,
     onClose: () -> Unit,
 ) {
     Row(verticalAlignment = Alignment.Top) {
@@ -1025,16 +1058,70 @@ private fun FullCardHeader(
                 )
             }
         }
-        IconButton(
-            onClick = onClose,
-            modifier = Modifier.size(48.dp),
-        ) {
-            Icon(
-                Icons.Default.Close,
-                contentDescription = "Close card",
-                tint = ReaderColors.ink,
+        Row(verticalAlignment = Alignment.Top) {
+            StatusAction(
+                active = status == SavedWordStatus.PINNED,
+                enabled = statusEnabled && !statusBusy,
+                icon = if (status == SavedWordStatus.PINNED) Icons.Filled.Star else Icons.Outlined.StarBorder,
+                label = if (status == SavedWordStatus.PINNED) "Unpin" else "Pin",
+                tag = "full-card-pin",
+                onClick = onPin,
             )
+            StatusAction(
+                active = status == SavedWordStatus.KNOWN,
+                enabled = statusEnabled && !statusBusy,
+                icon = Icons.Default.Check,
+                label = if (status == SavedWordStatus.KNOWN) "Unmark as known" else "Mark as known",
+                tag = "full-card-known",
+                onClick = onKnown,
+            )
+            IconButton(
+                onClick = onClose,
+                modifier = Modifier.size(48.dp),
+            ) {
+                Icon(
+                    Icons.Default.Close,
+                    contentDescription = "Close card",
+                    tint = ReaderColors.ink,
+                )
+            }
         }
+    }
+}
+
+/**
+ * 20 dp glyph in a 48 dp target. Active = primary on primaryContainer; inactive =
+ * inkMuted; disabled keeps the glyph dimmed so it is visibly not actionable.
+ */
+@Composable
+private fun StatusAction(
+    active: Boolean,
+    enabled: Boolean,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    tag: String,
+    onClick: () -> Unit,
+) {
+    val tint = when {
+        !enabled -> ReaderColors.inkMuted.copy(alpha = 0.38f)
+        active -> ReaderColors.burntOrange
+        else -> ReaderColors.inkMuted
+    }
+    Box(
+        modifier = Modifier
+            .size(48.dp)
+            .then(if (active && enabled) Modifier.clip(RoundedCornerShape(8.dp)).background(ReaderColors.orangeTint) else Modifier)
+            .then(if (enabled) Modifier.clickable(onClick = onClick) else Modifier)
+            .semantics { if (!enabled) disabled() }
+            .testTag(tag),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            icon,
+            contentDescription = label,
+            tint = tint,
+            modifier = Modifier.size(22.dp),
+        )
     }
 }
 
@@ -1216,7 +1303,7 @@ private fun CardBody(controller: ReaderController, viewport: Rect, ancestor: Rec
             val groups = meaningGroups(
                 candidates = entry.candidates,
                 fallbackGlosses = listOf(entry.primary) + entry.alternatives,
-                primaryGloss = entry.primary,
+                markPrimary = true,
             )
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 groups.forEachIndexed { groupIndex, group ->
@@ -1255,7 +1342,7 @@ private fun CardBody(controller: ReaderController, viewport: Rect, ancestor: Rec
             val groups = meaningGroups(
                 candidates = entry.candidates,
                 fallbackGlosses = emptyList(),
-                primaryGloss = null,
+                markPrimary = false,
             )
             Column(
                 modifier = Modifier
@@ -1334,13 +1421,19 @@ private data class MeaningRow(
  * order is never rewritten for the sake of tidiness. When the UI carries only
  * gloss strings (a cache hit without candidate snapshots) every row falls back to
  * the entry's own part of speech and stays one block.
+ *
+ * The primary row is the first candidate of the result by identity and rank, never
+ * a row that merely happens to share the primary gloss. Two senses can carry the
+ * same gloss text; only the ranked first row is the result the reader was given, so
+ * gloss equality is not used to decide emphasis.
  */
 private fun meaningGroups(
     candidates: List<net.awkay.spanishreader.integration.core.dictionary.LocalDictionaryCandidate>,
     fallbackGlosses: List<String>,
-    primaryGloss: String?,
+    markPrimary: Boolean,
 ): List<MeaningGroup> {
     if (candidates.isNotEmpty()) {
+        val primaryKey = if (markPrimary) candidates.first().candidateKey else null
         val groups = mutableListOf<MeaningGroup>()
         var currentPos: String? = null
         var rows = mutableListOf<MeaningRow>()
@@ -1359,19 +1452,20 @@ private fun meaningGroups(
             rows += MeaningRow(
                 gloss = candidate.gloss,
                 candidate = candidate,
-                isPrimary = primaryGloss != null && candidate.gloss == primaryGloss,
+                isPrimary = candidate.candidateKey == primaryKey,
             )
         }
         flush()
         return groups
     }
-    // No candidate snapshots: present the glosses as one unlabelled block.
+    // No candidate snapshots: present the glosses as one unlabelled block. The
+    // first gloss is the ranked primary; the rest are alternatives.
     if (fallbackGlosses.isEmpty()) return emptyList()
     return listOf(
         MeaningGroup(
             partOfSpeech = "",
-            rows = fallbackGlosses.map {
-                MeaningRow(gloss = it, candidate = null, isPrimary = it == primaryGloss)
+            rows = fallbackGlosses.mapIndexed { index, gloss ->
+                MeaningRow(gloss = gloss, candidate = null, isPrimary = markPrimary && index == 0)
             },
         ),
     )

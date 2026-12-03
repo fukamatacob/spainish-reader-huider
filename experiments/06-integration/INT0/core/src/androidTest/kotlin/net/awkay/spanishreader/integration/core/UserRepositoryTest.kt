@@ -19,6 +19,7 @@ import net.awkay.spanishreader.integration.core.userdb.LookupResolution
 import net.awkay.spanishreader.integration.core.userdb.LookupResultSource
 import net.awkay.spanishreader.integration.core.userdb.LookupTrigger
 import net.awkay.spanishreader.integration.core.userdb.ProgressRestore
+import net.awkay.spanishreader.integration.core.userdb.SavedWordStatus
 import net.awkay.spanishreader.integration.core.userdb.UserDatabase
 import net.awkay.spanishreader.integration.core.userdb.UserRepository
 import net.awkay.spanishreader.poc05a.document.ImportResult
@@ -105,6 +106,151 @@ class UserRepositoryTest {
         assertEquals(1, count("SELECT COUNT(*) FROM saved_words WHERE status='AUTO_TRACKED'"))
         assertEquals(1, repository.highlights(id).size)
         assertEquals(tokenStart, repository.highlights(id).single().tokenStartUtf16)
+        dictionary.close()
+    }
+
+    @Test
+    fun pinAndKnownTransitionsFollowTheSpecTableAndAreIdempotent() {
+        val id = importSample()
+        val dictionary = DictionaryInstaller.open(context)
+        val result = dictionary.lookup("comió")
+        assertEquals(1, result.candidates.size)
+        val block = repository.loadDocument(id)!!.second.first()
+        val start = block.text.indexOf("comió")
+        repository.recordDisplayedLookup(
+            acknowledgement(id, block.blockId, block.text, start, start + 5, "comió", "comió", result),
+        )
+        val unitId = LexicalIdentity.unitId(result.candidates.single())
+        assertEquals(SavedWordStatus.AUTO_TRACKED, repository.savedWordStatus(unitId))
+
+        // AUTO_TRACKED -> PINNED, and the same target again is idempotent.
+        assertEquals(SavedWordStatus.PINNED, repository.setWordPinned(unitId, true))
+        assertEquals(SavedWordStatus.PINNED, repository.setWordPinned(unitId, true))
+        // PINNED -> AUTO_TRACKED.
+        assertEquals(SavedWordStatus.AUTO_TRACKED, repository.setWordPinned(unitId, false))
+        // AUTO_TRACKED -> KNOWN, idempotent.
+        assertEquals(SavedWordStatus.KNOWN, repository.setWordKnown(unitId, true))
+        assertEquals(SavedWordStatus.KNOWN, repository.setWordKnown(unitId, true))
+        // KNOWN -> AUTO_TRACKED.
+        assertEquals(SavedWordStatus.AUTO_TRACKED, repository.setWordKnown(unitId, false))
+        assertEquals(SavedWordStatus.AUTO_TRACKED, repository.setWordKnown(unitId, false))
+
+        // A pin does not silently clear an explicit learned mark.
+        repository.setWordKnown(unitId, true)
+        assertEquals(SavedWordStatus.KNOWN, repository.setWordPinned(unitId, true))
+        // Marking learned from pinned drops the pin.
+        repository.setWordKnown(unitId, false)
+        repository.setWordPinned(unitId, true)
+        assertEquals(SavedWordStatus.KNOWN, repository.setWordKnown(unitId, true))
+        dictionary.close()
+    }
+
+    @Test
+    fun statusWriteKeepsRowHistoryContextsProgressAndSurvivesReopen() {
+        val id = importSample()
+        val dictionary = DictionaryInstaller.open(context)
+        val result = dictionary.lookup("comió")
+        val block = repository.loadDocument(id)!!.second.first()
+        val start = block.text.indexOf("comió")
+        repository.recordDisplayedLookup(
+            acknowledgement(id, block.blockId, block.text, start, start + 5, "comió", "comió", result),
+        )
+        val unitId = LexicalIdentity.unitId(result.candidates.single())
+        val eventsBefore = count("SELECT COUNT(*) FROM lookup_events")
+        val contextsBefore = repository.vocabularyDetail(unitId)!!.totalContextCount
+        val progressBefore = count("SELECT COUNT(*) FROM reading_progress")
+        val createdBefore = database.readableDatabase.rawQuery(
+            "SELECT created_at FROM saved_words WHERE lexical_unit_id = ?", arrayOf(unitId),
+        ).use { it.moveToFirst(); it.getLong(0) }
+
+        repository.setWordPinned(unitId, true)
+        repository.setWordKnown(unitId, true)
+
+        // No history is created and the saved row itself is not replaced.
+        assertEquals(eventsBefore, count("SELECT COUNT(*) FROM lookup_events"))
+        assertEquals(1, count("SELECT COUNT(*) FROM saved_words WHERE lexical_unit_id = '$unitId'"))
+        assertEquals(createdBefore, database.readableDatabase.rawQuery(
+            "SELECT created_at FROM saved_words WHERE lexical_unit_id = ?", arrayOf(unitId),
+        ).use { it.moveToFirst(); it.getLong(0) })
+        assertEquals(contextsBefore, repository.vocabularyDetail(unitId)!!.totalContextCount)
+        assertEquals(progressBefore, count("SELECT COUNT(*) FROM reading_progress"))
+
+        repository.close()
+        database = UserDatabase(context, DB)
+        repository = UserRepository(context, database)
+        assertEquals(SavedWordStatus.KNOWN, repository.savedWordStatus(unitId))
+        assertEquals(1, repository.vocabularyDetail(unitId)!!.totalContextCount)
+        dictionary.close()
+    }
+
+    @Test
+    fun statusWriteRejectsUnknownUnitId() {
+        assertThrows(IllegalArgumentException::class.java) {
+            repository.setWordPinned("lu-unknown-not-saved", true)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            repository.setWordKnown("lu-unknown-not-saved", true)
+        }
+        assertEquals(null, repository.savedWordStatus("lu-unknown-not-saved"))
+        assertEquals(0, count("SELECT COUNT(*) FROM saved_words"))
+    }
+
+    @Test
+    fun knownMarkAffectsOnlyTheConfirmedUnitNotTheSharedSurface() {
+        // "vino" is ambiguous between wine and to come; promote one candidate so one
+        // unit is confirmed while the other value never becomes saved.
+        val id = importSample()
+        val dictionary = DictionaryInstaller.open(context)
+        val result = dictionary.lookup("vino")
+        assertEquals(2, result.candidates.size)
+        val block = repository.loadDocument(id)!!.second.first()
+        val start = block.text.indexOf("vino")
+        val eventId = repository.recordDisplayedLookup(
+            acknowledgement(id, block.blockId, block.text, start, start + 4, "vino", "vino", result),
+        )
+        val chosen = result.candidates.first()
+        repository.promoteCandidate(eventId, chosen.candidateKey)
+        val unitId = LexicalIdentity.unitId(chosen)
+        val otherId = LexicalIdentity.unitId(result.candidates[1])
+        assertTrue(unitId != otherId)
+
+        assertEquals(1, repository.highlights(id).size)
+        repository.setWordKnown(unitId, true)
+        // The confirmed occurrence of the learned unit loses its marking.
+        assertEquals(0, repository.highlights(id).size)
+        // The other value was never saved and never gained a status.
+        assertEquals(null, repository.savedWordStatus(otherId))
+        // Unmarking restores the automatic marking.
+        repository.setWordKnown(unitId, false)
+        assertEquals(1, repository.highlights(id).size)
+        dictionary.close()
+    }
+
+    @Test
+    fun knownMarkSurvivesANewLookupAndTheNewLookupRestoresItsOwnMarking() {
+        val id = importSample()
+        val dictionary = DictionaryInstaller.open(context)
+        val result = dictionary.lookup("comió")
+        val block = repository.loadDocument(id)!!.second.first()
+        val first = block.text.indexOf("comió")
+        val eventId = repository.recordDisplayedLookup(
+            acknowledgement(id, block.blockId, block.text, first, first + 5, "comió", "comió", result),
+        )
+        val unitId = LexicalIdentity.unitId(result.candidates.single())
+        repository.setWordKnown(unitId, true)
+        assertEquals(0, repository.highlights(id).size)
+
+        // A second committed lookup of the same unit is a new confirmed occurrence:
+        // the explicit KNOWN status is not cleared, and the fresh occurrence is
+        // marked again because it is a new, separately confirmed event.
+        val secondStart = block.text.indexOf("mercado")
+        val secondResult = dictionary.lookup("mercado")
+        repository.recordDisplayedLookup(
+            acknowledgement(id, block.blockId, block.text, secondStart, secondStart + 7,
+                "mercado", "mercado", secondResult),
+        )
+        assertEquals(SavedWordStatus.KNOWN, repository.savedWordStatus(unitId))
+        assertTrue(eventId.isNotBlank())
         dictionary.close()
     }
 

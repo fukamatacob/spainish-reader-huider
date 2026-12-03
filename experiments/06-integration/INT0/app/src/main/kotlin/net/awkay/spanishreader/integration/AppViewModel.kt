@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -99,6 +100,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         private set
     var vocabularyDetailError: String? by mutableStateOf(null)
         private set
+
+    /** Set while a Vocabulary status write is in flight, so buttons cannot double-fire. */
+    var vocabularyStatusBusy: Boolean by mutableStateOf(false)
+        private set
+    private var statusGeneration = 0
 
     init {
         libraryLoader.listener = {
@@ -277,6 +283,64 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun showLibraryFromVocabulary() {
         screen = Screen.Library
         refreshLibrary()
+    }
+
+    /**
+     * Manual learning status for the unit open in the Vocabulary card.
+     *
+     * The write is bound to the exact `lexicalUnitId` the card was opened with and
+     * to a generation, so a late result cannot publish over a different card. After
+     * a successful write the open card is updated in place, the collection is
+     * re-read so the All/Pinned/Known counters and the current filter are correct,
+     * and the card stays open even if the new status removes it from the active
+     * filter. Search, sort and list position are untouched.
+     */
+    fun setVocabularyStatus(pinned: Boolean? = null, known: Boolean? = null) {
+        val current = screen as? Screen.VocabularyDetail ?: return
+        val unitId = current.lexicalUnitId
+        if (vocabularyStatusBusy) return
+        statusGeneration += 1
+        val generation = statusGeneration
+        vocabularyStatusBusy = true
+        viewModelScope.launch {
+            val stored = try {
+                withContext(Dispatchers.IO) {
+                    when {
+                        pinned != null -> container.userRepository.setWordPinned(unitId, pinned)
+                        known != null -> container.userRepository.setWordKnown(unitId, known)
+                        else -> error("no status action")
+                    }
+                }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                if (generation == statusGeneration) {
+                    vocabularyStatusBusy = false
+                    // Report the failure; never show an unconfirmed status.
+                    message = "Status could not be saved: ${error.message}"
+                }
+                return@launch
+            }
+            if (generation != statusGeneration) return@launch
+            // Still the same card?
+            val stillOpen = (screen as? Screen.VocabularyDetail)?.lexicalUnitId == unitId
+            if (!stillOpen) {
+                vocabularyStatusBusy = false
+                refreshVocabulary()
+                return@launch
+            }
+            vocabularyStatusBusy = false
+            // Update the open card immediately from the stored truth, then re-read
+            // the collection for counters and filter membership.
+            vocabularyDetail = vocabularyDetail?.let { detail ->
+                if (detail.entry.lexicalUnitId == unitId) {
+                    detail.copy(entry = detail.entry.copy(status = stored))
+                } else {
+                    detail
+                }
+            }
+            refreshVocabulary()
+        }
     }
 
     fun clearMessage() {

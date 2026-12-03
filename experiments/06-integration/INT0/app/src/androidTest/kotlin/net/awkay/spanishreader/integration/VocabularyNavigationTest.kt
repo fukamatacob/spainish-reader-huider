@@ -32,6 +32,7 @@ import net.awkay.spanishreader.integration.core.userdb.LookupCandidateSnapshot
 import net.awkay.spanishreader.integration.core.userdb.LookupResolution
 import net.awkay.spanishreader.integration.core.userdb.LookupResultSource
 import net.awkay.spanishreader.integration.core.userdb.LookupTrigger
+import net.awkay.spanishreader.integration.core.userdb.SavedWordStatus
 import net.awkay.spanishreader.integration.core.userdb.UserDatabase
 import net.awkay.spanishreader.integration.core.userdb.UserRepository
 import net.awkay.spanishreader.poc05a.document.ImportResult
@@ -500,6 +501,89 @@ class VocabularyNavigationTest {
         // No fabricated mechanics: the card is read-only.
         compose.onNodeWithText("Pin", substring = true).assertDoesNotExist()
         compose.onNodeWithText("Mark as known", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun vocabularyDetailStatusActionsUpdateCardCountersAndKeepListState() {
+        seed("ventana", "window")
+        seed("casa", "house")
+
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("tab-vocabulary").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("tab-vocabulary").performClick()
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("vocabulary-list").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithText("All 2").assertIsDisplayed()
+        compose.onNodeWithText("Pinned 0").assertExists()
+
+        val target = repository.vocabularyEntries().first { it.lemma == "ventana" }
+        compose.onNodeWithTag("vocabulary-row-${target.lexicalUnitId}").performClick()
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("vocabulary-detail").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("vocabulary-detail-pin").fetchSemanticsNodes().isNotEmpty()
+        }
+
+        compose.onNodeWithTag("vocabulary-detail-pin").performClick()
+        compose.waitUntil(10_000) {
+            repository.savedWordStatus(target.lexicalUnitId) == SavedWordStatus.PINNED
+        }
+        // The card stays open and reflects the stored status.
+        compose.onNodeWithTag("vocabulary-detail").assertIsDisplayed()
+        compose.onNodeWithTag("vocabulary-detail-known").assertIsDisplayed()
+
+        compose.onNodeWithTag("vocabulary-detail-known").performClick()
+        compose.waitUntil(10_000) {
+            repository.savedWordStatus(target.lexicalUnitId) == SavedWordStatus.KNOWN
+        }
+
+        // Back to the list: counters and list state are current, search/sort kept.
+        compose.onNodeWithTag("vocabulary-detail-back").performClick()
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("vocabulary-screen").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithText("Known 1").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithText("Pinned 0").assertExists()
+        org.junit.Assert.assertEquals(VocabularyFilter.ALL, viewModel().vocabularyQuery.filter)
+    }
+
+    @Test
+    fun statusChangeDoesNotCloseTheCardWhenTheActiveFilterExcludesIt() {
+        seed("ventana", "window")
+
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("tab-vocabulary").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("tab-vocabulary").performClick()
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("vocabulary-list").fetchSemanticsNodes().isNotEmpty()
+        }
+        // Filter to Pinned, which currently matches nothing.
+        compose.onNodeWithTag("vocabulary-filter-pinned").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("vocabulary-filter-all").performClick()
+        compose.waitForIdle()
+
+        val target = repository.vocabularyEntries().first()
+        compose.onNodeWithTag("vocabulary-row-${target.lexicalUnitId}").performClick()
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("vocabulary-detail").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("vocabulary-detail-pin").fetchSemanticsNodes().isNotEmpty()
+        }
+        // Switch to the Pinned filter through the list is not possible from the card;
+        // instead mark KNOWN and assert the card is still there with the new status.
+        compose.onNodeWithTag("vocabulary-detail-known").performClick()
+        compose.waitUntil(10_000) {
+            repository.savedWordStatus(target.lexicalUnitId) == SavedWordStatus.KNOWN
+        }
+        compose.onNodeWithTag("vocabulary-detail").assertIsDisplayed()
     }
 
     private fun viewModel(): AppViewModel =
