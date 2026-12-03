@@ -26,6 +26,9 @@ object ReaderColors {
     val learningHigh = Color(0xFFF3E7BC)
     val progressTrack = Color(0xFFDCD1C3)
     val error = Color(0xFF8A3A2A)
+
+    /** Approved Terra Bento surface for the Continue reading card. */
+    val continueSurface = Color(0xFFE9DBCD)
 }
 
 /**
@@ -149,6 +152,80 @@ fun readerTitleStyle(): TextStyle = TextStyle(
     lineHeight = 37.sp,
     color = ReaderColors.ink,
 )
+
+/**
+ * Library-specific typographic roles.
+ *
+ * They are kept separate from the global [Typography] on purpose: the global roles
+ * feed the accepted Reader and Vocabulary screens, and changing them there would be
+ * an unrequested regression. These roles follow DESIGN_SYSTEM.md §"Типографика":
+ * screen title 26-30 sp semibold, section title 20-21 sp semibold, UI 14-16 sp,
+ * metadata 12-13 sp, book title 26-30 sp book face.
+ */
+object LibraryType {
+    /** Screen title "Reader Huider": Manrope Semibold 28 sp. */
+    val screenTitle = TextStyle(
+        fontFamily = ReaderFonts.ui,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 28.sp,
+        lineHeight = 34.sp,
+        color = ReaderColors.ink,
+    )
+
+    /** Book title inside Continue reading: Literata 27 sp. */
+    val bookTitle = TextStyle(
+        fontFamily = ReaderFonts.book,
+        fontWeight = FontWeight.Normal,
+        fontSize = 27.sp,
+        lineHeight = 35.sp,
+        color = ReaderColors.ink,
+    )
+
+    /** Section headings: Manrope Semibold 20 sp. */
+    val sectionTitle = TextStyle(
+        fontFamily = ReaderFonts.ui,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 20.sp,
+        lineHeight = 26.sp,
+        color = ReaderColors.ink,
+    )
+
+    /** Row title and primary UI text: Manrope Medium 16 sp. */
+    val rowTitle = TextStyle(
+        fontFamily = ReaderFonts.ui,
+        fontWeight = FontWeight.Medium,
+        fontSize = 16.sp,
+        lineHeight = 22.sp,
+        color = ReaderColors.ink,
+    )
+
+    /** Secondary UI text and bento subtitles: Manrope Regular 14 sp. */
+    val ui = TextStyle(
+        fontFamily = ReaderFonts.ui,
+        fontWeight = FontWeight.Normal,
+        fontSize = 14.sp,
+        lineHeight = 19.sp,
+        color = ReaderColors.ink,
+    )
+
+    /** Metadata (word count, percent, labels): Manrope 13 sp. */
+    val meta = TextStyle(
+        fontFamily = ReaderFonts.ui,
+        fontWeight = FontWeight.Normal,
+        fontSize = 13.sp,
+        lineHeight = 17.sp,
+        color = ReaderColors.inkMuted,
+    )
+
+    /** Small label above a title, e.g. "Continue reading": Manrope 12 sp. */
+    val label = TextStyle(
+        fontFamily = ReaderFonts.ui,
+        fontWeight = FontWeight.Medium,
+        fontSize = 12.sp,
+        lineHeight = 16.sp,
+        color = ReaderColors.inkMuted,
+    )
+}
 
 /**
  * Compact popover text. The popover is UI, not book text: Manrope 16 sp with a

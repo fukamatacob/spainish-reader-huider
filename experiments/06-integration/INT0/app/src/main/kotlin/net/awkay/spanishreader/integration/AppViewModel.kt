@@ -34,6 +34,20 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         private set
     var library: List<LibraryItem> by mutableStateOf(emptyList())
         private set
+
+    /**
+     * True while a Library read is in flight. Kept separate from [library] so an
+     * empty list during the first load is not shown as a confirmed empty library.
+     */
+    var libraryLoading: Boolean by mutableStateOf(false)
+        private set
+
+    /**
+     * Non-null when the last Library read failed. The list is left untouched in that
+     * case, so a failed refresh never turns a populated library into "empty".
+     */
+    var libraryError: String? by mutableStateOf(null)
+        private set
     var history: List<LookupEventRecord> by mutableStateOf(emptyList())
         private set
     var reader: ReaderController? by mutableStateOf(null)
@@ -125,11 +139,17 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun refreshLibrary() {
         viewModelScope.launch {
-            library = try {
-                withContext(Dispatchers.IO) { container.userRepository.listLibrary() }
+            libraryLoading = true
+            try {
+                library = withContext(Dispatchers.IO) { container.userRepository.listLibrary() }
+                libraryError = null
             } catch (error: Exception) {
-                message = "Library load failed: ${error.message}"
-                emptyList()
+                // Keep the previous collection and surface the failure explicitly.
+                // Replacing it with an empty list would present a read error as a
+                // genuinely empty library, which is the defect this task fixes.
+                libraryError = error.message ?: "Library load failed"
+            } finally {
+                libraryLoading = false
             }
         }
     }

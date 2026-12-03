@@ -7,10 +7,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
@@ -22,11 +24,16 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -205,20 +212,20 @@ fun VocabularyScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
-                .height(64.dp),
+                .height(72.dp),
         ) {
             NavigationTab(
                 label = "Library",
-                icon = Icons.AutoMirrored.Filled.List,
+                icon = Icons.AutoMirrored.Outlined.List,
                 active = false,
-                modifier = Modifier.weight(1f).testTag("tab-library"),
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("tab-library"),
                 onClick = onLibrary,
             )
             NavigationTab(
                 label = "Vocabulary",
-                icon = Icons.Default.Search,
+                icon = Icons.Outlined.Search,
                 active = true,
-                modifier = Modifier.weight(1f).testTag("tab-vocabulary"),
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("tab-vocabulary"),
                 onClick = {},
             )
         }
@@ -345,19 +352,41 @@ internal fun NavigationTab(
 ) {
     Column(
         modifier = modifier
-            .fillMaxSize()
-            .clickable(onClick = onClick),
+            // fillMaxWidth + fillMaxHeight, NOT fillMaxSize: inside a Row whose
+            // height is not tightly constrained, fillMaxSize expands to the parent's
+            // maximum height and would push the whole screen content away.
+            .fillMaxWidth()
+            .fillMaxHeight()
+            // Explicit selected state for TalkBack; the colour alone is not a
+            // state a screen reader can announce.
+            .semantics { selected = active }
+            .clickable(
+                onClick = onClick,
+                role = Role.Tab,
+            )
+            .heightIn(min = 48.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Icon(
-            icon,
-            contentDescription = label,
-            tint = if (active) ReaderColors.burntOrange else ReaderColors.inkMuted,
-        )
+        // Soft tonal indicator behind the active icon. Drawn as a pill so the
+        // selected tab is distinguishable without relying on colour alone.
+        Box(
+            modifier = Modifier
+                .clip(RoundedCornerShape(999.dp))
+                .background(if (active) ReaderColors.orangeTint else Color.Transparent)
+                .padding(horizontal = 14.dp, vertical = 3.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                icon,
+                contentDescription = null,
+                tint = if (active) ReaderColors.burntOrange else ReaderColors.inkMuted,
+            )
+        }
+        Spacer(Modifier.height(2.dp))
         Text(
             label,
-            style = MaterialTheme.typography.labelMedium,
+            style = LibraryType.label,
             color = if (active) ReaderColors.burntOrange else ReaderColors.inkMuted,
         )
     }

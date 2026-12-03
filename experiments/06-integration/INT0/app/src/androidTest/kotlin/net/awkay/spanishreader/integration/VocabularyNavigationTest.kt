@@ -393,6 +393,36 @@ class VocabularyNavigationTest {
         Unit
     }
 
+    @Test
+    fun systemBackFromVocabularyRootReturnsToLibrary() {
+        seed("ventana", "window")
+
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("tab-vocabulary").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("tab-vocabulary").performClick()
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("vocabulary-list").fetchSemanticsNodes().isNotEmpty()
+        }
+        org.junit.Assert.assertTrue(viewModel().screen is Screen.Vocabulary)
+
+        // System Android Back on the Vocabulary ROOT. This used to be ignored.
+        compose.runOnUiThread {
+            compose.activity.onBackPressedDispatcher.onBackPressed()
+        }
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("library-content").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.waitForIdle()
+
+        org.junit.Assert.assertTrue(
+            "system Back on the Vocabulary root must return to Library",
+            viewModel().screen is Screen.Library,
+        )
+        org.junit.Assert.assertNull(viewModel().vocabularyDetail)
+        org.junit.Assert.assertFalse(viewModel().vocabularyDetailReading)
+    }
+
     companion object {
         private const val UI_DB = "vocabulary-ui-test.db"
 
