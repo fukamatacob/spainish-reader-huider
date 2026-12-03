@@ -2,7 +2,10 @@ package net.awkay.spanishreader.integration
 
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -192,6 +195,196 @@ class TerraBentoReaderTest {
             controller.close()
         }
     }
+
+    @Test
+    fun fullCardOpensAtAboutTwoThirdsOfTheScreen() = runBlocking<Unit> {
+        val controller = controllerFor(fixtureCore())
+        try {
+            val token = controller.readerDocument!!.tokens.first { it.normalized == "comió" }
+            composeRule.setContent { ReaderScreen(controller, onBack = {}, onSettings = {}) }
+            composeRule.runOnIdle { controller.onTokenTap(token, 1L, 500L) }
+            composeRule.waitUntil(10_000) { controller.lookup is LookupUi.Success }
+            composeRule.runOnIdle { controller.openCard() }
+            composeRule.waitUntil(10_000) {
+                composeRule.onAllNodesWithTag("full-card").fetchSemanticsNodes().isNotEmpty()
+            }
+            composeRule.waitForIdle()
+
+            val card = composeRule.onNodeWithTag("full-card").getUnclippedBoundsInRoot()
+            val root = composeRule.onNodeWithTag("reader-root").getUnclippedBoundsInRoot()
+            val fraction = (card.bottom - card.top) / (root.bottom - root.top)
+            // SPEC §5.2 proposed 60-70%; this check pins the approved 65-70% band
+            // and would fail on the previous 82% implementation.
+            assertTrue("card height fraction was $fraction", fraction in 0.63f..0.72f)
+        } finally {
+            controller.close()
+        }
+    }
+
+    @Test
+    fun resolvedFullCardLeadsWithTranslationAndKeepsMeaningsOnSeparateRows() = runBlocking<Unit> {
+        val meaning = net.awkay.spanishreader.integration.core.language.LexicalMeaning(
+            meaningId = "comer:eat",
+            form = "comió",
+            lemma = "comer",
+            pos = "VERB",
+            upos = "VERB",
+            translation = "ate",
+            sourceId = "test",
+            sourceVersion = "1",
+            licenseId = "test-only",
+        )
+        val alternative = meaning.copy(meaningId = "comer:consume", translation = "consumed")
+        val core = object : net.awkay.spanishreader.integration.core.language.LanguageCore {
+            override val version = "terrabento-fullcard"
+            override suspend fun analyze(
+                target: net.awkay.spanishreader.integration.core.language.WordTarget,
+            ): net.awkay.spanishreader.integration.core.language.WordAnalysis =
+                net.awkay.spanishreader.integration.core.language.WordAnalysis.Resolved(
+                    target,
+                    meaning,
+                    alternatives = listOf(alternative),
+                )
+        }
+        val controller = controllerFor(core)
+        try {
+            val token = controller.readerDocument!!.tokens.first { it.normalized == "comió" }
+            composeRule.setContent { ReaderScreen(controller, onBack = {}, onSettings = {}) }
+            composeRule.runOnIdle { controller.onTokenTap(token, 1L, 500L) }
+            composeRule.waitUntil(10_000) { controller.lookup is LookupUi.Success }
+            composeRule.runOnIdle { controller.openCard() }
+            composeRule.waitUntil(10_000) {
+                composeRule.onAllNodesWithTag("full-card").fetchSemanticsNodes().isNotEmpty()
+            }
+            composeRule.waitForIdle()
+
+            // The selected surface form is the headline.
+            composeRule.onNodeWithTag("full-card-word").assertIsDisplayed()
+            // The resolved translation is its own prominent element, not merged
+            // into the lemma line.
+            composeRule.onNodeWithTag("full-card-translation").assertIsDisplayed()
+            // Lemma and POS are secondary metadata, present but separate.
+            composeRule.onNodeWithTag("full-card-lemma").assertExists()
+            // An alternative meaning is a row of its own, not "a · b" in one string.
+            composeRule.onNodeWithTag("full-card-alternative-0").assertExists()
+            composeRule.onAllNodesWithText("Other meanings: ate · consumed")
+                .assertCountEquals(0)
+        } finally {
+            controller.close()
+        }
+    }
+
+    @Test
+    fun ambiguousFullCardKeepsExplicitChoiceAndNoPrimaryMeaning() = runBlocking<Unit> {
+        val core = object : net.awkay.spanishreader.integration.core.language.LanguageCore {
+            override val version = "terrabento-ambiguous-fullcard"
+            override suspend fun analyze(
+                target: net.awkay.spanishreader.integration.core.language.WordTarget,
+            ): net.awkay.spanishreader.integration.core.language.WordAnalysis =
+                net.awkay.spanishreader.integration.core.language.WordAnalysis.Ambiguous(
+                    target,
+                    listOf(
+                        meaning("comio:ate", "ATE", "ate"),
+                        meaning("comio:consumed", "ATE", "consumed"),
+                    ),
+                )
+        }
+        val controller = controllerFor(core)
+        try {
+            val token = controller.readerDocument!!.tokens.first { it.normalized == "comió" }
+            composeRule.setContent { ReaderScreen(controller, onBack = {}, onSettings = {}) }
+            composeRule.runOnIdle { controller.onTokenTap(token, 1L, 500L) }
+            composeRule.waitUntil(10_000) { controller.lookup is LookupUi.Multiple }
+            composeRule.runOnIdle { controller.openCard() }
+            composeRule.waitUntil(10_000) {
+                composeRule.onAllNodesWithTag("full-card").fetchSemanticsNodes().isNotEmpty()
+            }
+            composeRule.waitForIdle()
+
+            composeRule.onNodeWithTag("full-card-candidate-0").assertExists()
+            composeRule.onNodeWithTag("full-card-candidate-1").assertExists()
+            // No artificial primary translation block for an ambiguous result.
+            composeRule.onAllNodesWithTag("full-card-translation").assertCountEquals(0)
+        } finally {
+            controller.close()
+        }
+    }
+
+    @Test
+    fun fullCardAtFontScale13KeepsFooterAndCloseReachable() = runBlocking<Unit> {
+        val meanings = (1..15).map { index ->
+            net.awkay.spanishreader.integration.core.language.LexicalMeaning(
+                meaningId = "comer:$index",
+                form = "comió",
+                lemma = "comer",
+                pos = "VERB",
+                upos = "VERB",
+                translation = "meaning $index",
+                sourceId = "test",
+                sourceVersion = "1",
+                licenseId = "test-only",
+            )
+        }
+        val core = object : net.awkay.spanishreader.integration.core.language.LanguageCore {
+            override val version = "terrabento-font-scale"
+            override suspend fun analyze(
+                target: net.awkay.spanishreader.integration.core.language.WordTarget,
+            ): net.awkay.spanishreader.integration.core.language.WordAnalysis =
+                net.awkay.spanishreader.integration.core.language.WordAnalysis.Ambiguous(target, meanings)
+        }
+        val controller = controllerFor(core)
+        try {
+            val token = controller.readerDocument!!.tokens.first { it.normalized == "comió" }
+            composeRule.setContent {
+                val density = androidx.compose.ui.platform.LocalDensity.current
+                androidx.compose.runtime.CompositionLocalProvider(
+                    androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(
+                        density.density,
+                        fontScale = 1.3f,
+                    ),
+                ) {
+                    ReaderScreen(controller, onBack = {}, onSettings = {})
+                }
+            }
+            composeRule.runOnIdle { controller.onTokenTap(token, 1L, 500L) }
+            composeRule.waitUntil(10_000) { controller.lookup is LookupUi.Multiple }
+            composeRule.runOnIdle { controller.openCard() }
+            composeRule.waitUntil(10_000) {
+                composeRule.onAllNodesWithTag("full-card").fetchSemanticsNodes().isNotEmpty()
+            }
+            composeRule.waitForIdle()
+
+            composeRule.onNodeWithTag("full-card-footer").assertIsDisplayed()
+            composeRule.onNodeWithContentDescription("Close card").assertIsDisplayed()
+            // Long content scrolls inside the body while the mandatory footer stays.
+            composeRule.onNodeWithTag("full-card-body")
+                .performScrollToNode(hasTestTag("full-card-candidate-14"))
+            composeRule.onNodeWithTag("full-card-candidate-14").assertIsDisplayed()
+            composeRule.onNodeWithTag("full-card-footer").assertIsDisplayed()
+
+            val card = composeRule.onNodeWithTag("full-card").getUnclippedBoundsInRoot()
+            val root = composeRule.onNodeWithTag("reader-root").getUnclippedBoundsInRoot()
+            assertTrue("card must stay inside the viewport", card.top >= root.top && card.bottom <= root.bottom)
+        } finally {
+            controller.close()
+        }
+    }
+
+    private fun meaning(
+        id: String,
+        upos: String,
+        gloss: String,
+    ) = net.awkay.spanishreader.integration.core.language.LexicalMeaning(
+        meaningId = id,
+        form = "comió",
+        lemma = "comer",
+        pos = upos,
+        upos = upos,
+        translation = gloss,
+        sourceId = "test",
+        sourceVersion = "1",
+        licenseId = "test-only",
+    )
 
     companion object {
         private const val DB = "terrabento-reader-test.db"

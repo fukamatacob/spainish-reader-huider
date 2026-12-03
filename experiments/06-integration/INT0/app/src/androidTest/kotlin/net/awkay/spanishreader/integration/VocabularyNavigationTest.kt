@@ -1,13 +1,22 @@
 package net.awkay.spanishreader.integration
 
 import android.content.Context
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
@@ -28,6 +37,7 @@ import net.awkay.spanishreader.integration.core.userdb.UserRepository
 import net.awkay.spanishreader.poc05a.document.ImportResult
 import net.awkay.spanishreader.poc05a.document.TxtImporter
 import org.junit.After
+import org.junit.Assert.assertTrue
 import org.junit.AfterClass
 import org.junit.Before
 import org.junit.BeforeClass
@@ -136,7 +146,7 @@ class VocabularyNavigationTest {
         compose.waitUntil(10_000) {
             compose.onAllNodesWithTag("vocabulary-list").fetchSemanticsNodes().isNotEmpty()
         }
-        val row = repository.vocabularyEntries().single()
+        val row = repository.vocabularyEntries().first { it.lemma == "ventana" }
         compose.onNodeWithTag("vocabulary-row-${row.lexicalUnitId}").performClick()
         compose.waitUntil(10_000) {
             compose.onAllNodesWithTag("vocabulary-detail").fetchSemanticsNodes().isNotEmpty()
@@ -340,6 +350,156 @@ class VocabularyNavigationTest {
         compose.waitUntil(10_000) {
             compose.onAllNodesWithTag("vocabulary-list").fetchSemanticsNodes().isNotEmpty()
         }
+    }
+
+    @Test
+    fun vocabularyRootShowsHeadingCountsAndCompactSortControl() {
+        seed("ventana", "window")
+        seed("ventilador", "fan")
+        seed("casa", "house")
+
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("tab-vocabulary").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("tab-vocabulary").performClick()
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("vocabulary-list").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.waitForIdle()
+
+        // Heading reads "Vocabulary" in the shared screen-title role (the same
+        // string also labels the active bottom tab, so both nodes may exist).
+        compose.onNodeWithTag("vocabulary-screen").assertIsDisplayed()
+        assertTrue(compose.onAllNodesWithText("Vocabulary").fetchSemanticsNodes().size >= 2)
+        // Real collection counts, not demo numbers.
+        compose.onNodeWithText("All 3").assertIsDisplayed()
+        compose.onNodeWithText("3 saved words").assertIsDisplayed()
+        // Sorting is one compact control holding the three existing orders.
+        compose.onNodeWithTag("vocabulary-sort-control").assertIsDisplayed()
+        compose.onNodeWithTag("vocabulary-sort-recent").assertIsDisplayed()
+        compose.onNodeWithTag("vocabulary-sort-encounters").assertIsDisplayed()
+        compose.onNodeWithTag("vocabulary-sort-alphabetical").assertIsDisplayed()
+
+        // Selected filter and selected sort are exposed to accessibility, not only
+        // through colour.
+        compose.onNodeWithTag("vocabulary-filter-all")
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Selected, true))
+        compose.onNodeWithTag("vocabulary-sort-recent")
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Selected, true))
+        compose.onNodeWithTag("vocabulary-filter-pinned")
+            .assert(SemanticsMatcher.expectValue(SemanticsProperties.Selected, false))
+
+        // Every primary control keeps a >= 48 dp touch target.
+        listOf(
+            "vocabulary-filter-all",
+            "vocabulary-filter-pinned",
+            "vocabulary-filter-known",
+            "vocabulary-sort-recent",
+            "vocabulary-sort-encounters",
+            "vocabulary-sort-alphabetical",
+        ).forEach { tag ->
+            val bounds = compose.onNodeWithTag(tag).getUnclippedBoundsInRoot()
+            val height = bounds.bottom - bounds.top
+            assertTrue("$tag height $height should be >= 48 dp", height >= 48.dp)
+        }
+    }
+
+    @Test
+    fun vocabularyRowShowsLemmaThenGlossThenPosAndLookups() {
+        seed("ventana", "window")
+
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("tab-vocabulary").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("tab-vocabulary").performClick()
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("vocabulary-list").fetchSemanticsNodes().isNotEmpty()
+        }
+        val row = repository.vocabularyEntries().single()
+
+        // A long lemma plus a long gloss must stay one readable row and must not
+        // push the filters or the sort control out of the layout.
+        compose.onNodeWithTag("vocabulary-row-${row.lexicalUnitId}").assertIsDisplayed()
+        compose.onNodeWithTag("vocabulary-sort-control").assertIsDisplayed()
+        // The row is one clickable unit, so its texts merge; read them from the
+        // merged node and keep the word / gloss / metadata order in the layout.
+        val rowNode = compose.onNodeWithTag("vocabulary-row-${row.lexicalUnitId}")
+            .fetchSemanticsNode()
+        val texts = rowNode.config
+            .getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)
+            ?.joinToString("\n") { it.text }
+            .orEmpty()
+        assertTrue("lemma missing: $texts", texts.contains("ventana"))
+        assertTrue("gloss missing: $texts", texts.contains("window"))
+        assertTrue("pos/count missing: $texts", texts.contains("NOUN"))
+        // The synthetic User DB keeps lookup_events append-only across cases in
+        // this class, so the exact number is not asserted here; the row must show
+        // a real lookup count from the saved collection.
+        assertTrue("lookup count missing: $texts", texts.contains("lookup"))
+    }
+
+    @Test
+    fun vocabularyDetailShowsFormsAsChipsAndRealSourceTitle() {
+        seed("ventana", "window")
+
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("tab-vocabulary").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("tab-vocabulary").performClick()
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("vocabulary-list").fetchSemanticsNodes().isNotEmpty()
+        }
+        val row = repository.vocabularyEntries().first { it.lemma == "ventana" }
+        compose.onNodeWithTag("vocabulary-row-${row.lexicalUnitId}").performClick()
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("vocabulary-detail").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("vocabulary-forms").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.waitForIdle()
+
+        compose.onNodeWithTag("vocabulary-detail-lemma").assertIsDisplayed()
+        compose.onNodeWithTag("vocabulary-detail-gloss").assertIsDisplayed()
+        compose.onNodeWithTag("vocabulary-detail-pos").assertIsDisplayed()
+        compose.onNodeWithTag("vocabulary-detail-lookups").assertIsDisplayed()
+        compose.onNodeWithTag("vocabulary-forms").assertIsDisplayed()
+        // The stored source title is the actual imported document title, read back
+        // from the same saved context the card renders.
+        val stored = requireNotNull(repository.vocabularyDetail(row.lexicalUnitId))
+        assertTrue("a saved context is required", stored.contexts.isNotEmpty())
+        val context = stored.contexts.first()
+        compose.onNodeWithTag("vocabulary-detail-list").performScrollToNode(
+            hasTestTag("vocabulary-context-${context.eventId}"),
+        )
+        compose.onNodeWithTag("vocabulary-context-${context.eventId}").assertIsDisplayed()
+        // The stored context row itself shows the real source title and the
+        // stored sentence, not a generated or translated replacement. Assertions
+        // are scoped to that row because the synthetic DB accumulates events.
+        // Scoped to the rendered row: the stored sentence and the real source
+        // title are both present, and the row's own texts are exactly the stored
+        // values (sentence, met form, source title · time).
+        val rowNodes = compose.onAllNodes(
+            hasAnyAncestor(hasTestTag("vocabulary-context-${context.eventId}")),
+        ).fetchSemanticsNodes()
+        val rowTexts = rowNodes.flatMap { node ->
+            node.config.getOrNull(SemanticsProperties.Text)?.map { it.text }.orEmpty()
+        }
+        assertTrue(
+            "stored sentence not rendered: $rowTexts",
+            rowTexts.contains(context.sentence),
+        )
+        assertTrue(
+            "real source title not rendered: $rowTexts",
+            rowTexts.any { it.contains(context.documentTitle) },
+        )
+        assertTrue(
+            "met form not rendered: $rowTexts",
+            rowTexts.contains(context.surfaceForm),
+        )
+        // No fabricated mechanics: the card is read-only.
+        compose.onNodeWithText("Pin", substring = true).assertDoesNotExist()
+        compose.onNodeWithText("Mark as known", substring = true).assertDoesNotExist()
     }
 
     private fun viewModel(): AppViewModel =

@@ -228,6 +228,69 @@ object LibraryType {
 }
 
 /**
+ * Typographic roles shared by the Vocabulary list, the Vocabulary card and the
+ * Reader FullCard.
+ *
+ * These three surfaces show the same three things in the same order: a saved or
+ * selected word, its translation, and secondary lexical metadata. Sharing the
+ * roles keeps that hierarchy identical without introducing a component framework:
+ * every surface still composes its own layout from Text and the existing tokens.
+ */
+object WordCardType {
+    /**
+     * The saved unit or the selected surface form. Literata, as the book face, so
+     * the word reads as the source text rather than as a UI label.
+     */
+    val wordHeadline = TextStyle(
+        fontFamily = ReaderFonts.book,
+        fontWeight = FontWeight.Normal,
+        fontSize = 30.sp,
+        lineHeight = 38.sp,
+        color = ReaderColors.ink,
+    )
+
+    /** List row lemma: Manrope Semibold 19 sp, the first level of the row. */
+    val rowLemma = TextStyle(
+        fontFamily = ReaderFonts.ui,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 19.sp,
+        lineHeight = 25.sp,
+        color = ReaderColors.ink,
+    )
+
+    /**
+     * The resolved translation. It is the main information on both the Reader
+     * FullCard and the Vocabulary card, so it is Manrope Medium 19 sp with room to
+     * wrap instead of a caption.
+     */
+    val translation = TextStyle(
+        fontFamily = ReaderFonts.ui,
+        fontWeight = FontWeight.Medium,
+        fontSize = 19.sp,
+        lineHeight = 27.sp,
+        color = ReaderColors.ink,
+    )
+
+    /** An alternative meaning on its own row: readable, but one step down. */
+    val alternative = TextStyle(
+        fontFamily = ReaderFonts.ui,
+        fontWeight = FontWeight.Normal,
+        fontSize = 15.sp,
+        lineHeight = 22.sp,
+        color = ReaderColors.ink,
+    )
+
+    /** Small section label above a grouped block ("Forms", "Saved contexts"). */
+    val sectionLabel = TextStyle(
+        fontFamily = ReaderFonts.ui,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 13.sp,
+        lineHeight = 18.sp,
+        color = ReaderColors.inkMuted,
+    )
+}
+
+/**
  * Compact popover text. The popover is UI, not book text: Manrope 16 sp with a
  * 22 sp line height, medium weight so a single short gloss reads as a label
  * rather than a paragraph. Used by the resolved quick popover only.

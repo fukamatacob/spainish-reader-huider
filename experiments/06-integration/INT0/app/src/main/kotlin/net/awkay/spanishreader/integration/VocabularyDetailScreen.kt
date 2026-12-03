@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -19,9 +20,10 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -34,9 +36,16 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * Read-only Vocabulary card. It shows the saved unit and the stored contexts of
- * that exact `lexical_unit_id` and adds no actions: pin/known are displayed as
- * existing statuses only, and no Reader jump or text generation is offered here.
+ * Read-only Vocabulary card in the Terra Bento composition.
+ *
+ * It shows the saved unit and the stored contexts of that exact `lexical_unit_id`
+ * and adds no actions: pin/known are displayed as existing statuses only, and no
+ * Reader jump or text generation is offered here.
+ *
+ * The hierarchy follows SPEC §11.2: the unit first, then its saved gloss, then the
+ * read-only metadata, then the forms actually met, then the stored contexts. Every
+ * value comes from the existing read models; nothing about morphology, examples or
+ * source offsets is inferred.
  */
 @Composable
 fun VocabularyDetailScreen(
@@ -55,29 +64,36 @@ fun VocabularyDetailScreen(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 8.dp),
+                .padding(start = 4.dp, end = 20.dp, top = 8.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(onClick = onBack, modifier = Modifier.testTag("vocabulary-detail-back")) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back to vocabulary")
+            IconButton(
+                onClick = onBack,
+                modifier = Modifier.size(48.dp).testTag("vocabulary-detail-back"),
+            ) {
+                Icon(
+                    Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Back to vocabulary",
+                    tint = ReaderColors.ink,
+                )
             }
-            Text("Word", style = MaterialTheme.typography.headlineSmall)
+            Text("Saved word", style = LibraryType.sectionTitle)
         }
         when {
             reading -> Text(
                 "Reading saved word…",
                 modifier = Modifier.padding(20.dp),
-                style = MaterialTheme.typography.bodyMedium,
+                style = LibraryType.ui,
             )
             error != null -> Column(Modifier.padding(20.dp)) {
-                Text("Vocabulary could not be read", style = MaterialTheme.typography.titleMedium)
+                Text("Vocabulary could not be read", style = LibraryType.sectionTitle)
                 Spacer(Modifier.height(6.dp))
-                Text(error, style = MaterialTheme.typography.bodyMedium, color = ReaderColors.error)
+                Text(error, style = LibraryType.ui, color = ReaderColors.error)
             }
             detail == null -> Text(
                 "This saved word is no longer available.",
                 modifier = Modifier.padding(20.dp),
-                style = MaterialTheme.typography.bodyMedium,
+                style = LibraryType.ui,
             )
             else -> VocabularyDetailBody(detail)
         }
@@ -88,50 +104,62 @@ fun VocabularyDetailScreen(
 private fun VocabularyDetailBody(detail: VocabularyDetail) {
     val entry = detail.entry
     LazyColumn(
-        modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp),
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(horizontal = 20.dp)
+            .testTag("vocabulary-detail-list"),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 24.dp),
     ) {
         item {
-            Spacer(Modifier.height(4.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(entry.lemma, style = MaterialTheme.typography.headlineMedium)
-                Spacer(Modifier.width(10.dp))
-                StatusBadge(entry.status)
-            }
+            Text(
+                entry.lemma,
+                style = WordCardType.wordHeadline,
+                modifier = Modifier.testTag("vocabulary-detail-lemma"),
+            )
             val gloss = entry.gloss
             if (!gloss.isNullOrBlank()) {
                 Spacer(Modifier.height(6.dp))
-                Text(gloss, style = MaterialTheme.typography.titleMedium, color = ReaderColors.ink)
+                Text(
+                    gloss,
+                    style = WordCardType.translation,
+                    modifier = Modifier.testTag("vocabulary-detail-gloss"),
+                )
             }
-            val pos = entry.upos?.takeIf { it.isNotBlank() } ?: entry.pos?.takeIf { it.isNotBlank() }
-            if (pos != null) {
-                Spacer(Modifier.height(4.dp))
-                Text(pos, style = MaterialTheme.typography.labelMedium, color = ReaderColors.inkMuted)
+            Spacer(Modifier.height(12.dp))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                val pos = entry.upos?.takeIf { it.isNotBlank() }
+                    ?: entry.pos?.takeIf { it.isNotBlank() }
+                if (pos != null) {
+                    TonalPill(pos, tag = "vocabulary-detail-pos")
+                }
+                StatusBadge(entry.status)
             }
             Spacer(Modifier.height(12.dp))
             Text(
                 plural(entry.encounterCount, "successful lookup", "successful lookups"),
-                style = MaterialTheme.typography.bodyMedium,
+                style = WordCardType.sectionLabel,
+                color = ReaderColors.ink,
+                modifier = Modifier.testTag("vocabulary-detail-lookups"),
             )
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(20.dp))
         }
         if (entry.forms.isNotEmpty()) {
             item {
-                SectionTitle("Forms you met")
-                Text(
-                    entry.forms.joinToString(" · "),
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.testTag("vocabulary-forms"),
-                )
-                Spacer(Modifier.height(16.dp))
+                SectionLabel("Forms you met")
+                FormsRow(entry.forms)
+                Spacer(Modifier.height(20.dp))
             }
         }
         item {
-            SectionTitle("Saved contexts")
+            SectionLabel("Saved contexts")
             val total = detail.totalContextCount
             if (total > detail.contexts.size) {
                 Text(
                     "Showing the latest ${detail.contexts.size} of $total saved contexts.",
-                    style = MaterialTheme.typography.labelMedium,
+                    style = LibraryType.meta,
                     color = ReaderColors.inkMuted,
                     modifier = Modifier.testTag("vocabulary-context-limit"),
                 )
@@ -140,50 +168,78 @@ private fun VocabularyDetailBody(detail: VocabularyDetail) {
             if (detail.contexts.isEmpty()) {
                 Text(
                     "No stored sentence for this word yet.",
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = LibraryType.ui,
                     color = ReaderColors.inkMuted,
                 )
-                Spacer(Modifier.height(8.dp))
             }
+            Spacer(Modifier.height(4.dp))
         }
         items(detail.contexts, key = { it.eventId }) { context ->
-            VocabularyContextCard(context)
+            VocabularyContextRow(context)
             HorizontalDivider(color = ReaderColors.outline)
         }
-        item { Spacer(Modifier.height(24.dp)) }
     }
 }
 
 @Composable
-private fun SectionTitle(text: String) {
-    Text(text, style = MaterialTheme.typography.titleMedium)
-    Spacer(Modifier.height(6.dp))
+private fun SectionLabel(text: String) {
+    Text(text, style = WordCardType.sectionLabel)
+    Spacer(Modifier.height(8.dp))
+}
+
+/**
+ * Wrapping tonal elements for the encountered forms. A word can have many forms,
+ * so they flow onto further lines instead of being joined into one string that
+ * would run past the screen edge.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FormsRow(forms: List<String>) {
+    FlowRow(
+        modifier = Modifier.fillMaxWidth().testTag("vocabulary-forms"),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        forms.forEach { form ->
+            TonalPill(form)
+        }
+    }
 }
 
 @Composable
-private fun VocabularyContextCard(context: VocabularyContext) {
+private fun TonalPill(text: String, tag: String? = null) {
+    Text(
+        text,
+        modifier = Modifier
+            .clip(RoundedCornerShape(999.dp))
+            .background(ReaderColors.clay)
+            .padding(horizontal = 10.dp, vertical = 4.dp)
+            .then(if (tag != null) Modifier.testTag(tag) else Modifier),
+        style = LibraryType.meta,
+        color = ReaderColors.ink,
+    )
+}
+
+/**
+ * One stored context: the saved sentence, the form met in it, and the actual
+ * source title with the stored timestamp. Nothing here is translated or
+ * repositioned: the sentence is exactly what the User DB kept.
+ */
+@Composable
+private fun VocabularyContextRow(context: VocabularyContext) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 12.dp)
+            .padding(vertical = 14.dp)
             .testTag("vocabulary-context-${context.eventId}"),
     ) {
-        Text(context.sentence, style = MaterialTheme.typography.bodyMedium)
+        Text(context.sentence, style = LibraryType.ui, color = ReaderColors.ink)
+        Spacer(Modifier.height(8.dp))
+        TonalPill(context.surfaceForm)
         Spacer(Modifier.height(6.dp))
-        Row(
-            modifier = Modifier
-                .clip(RoundedCornerShape(999.dp))
-                .background(ReaderColors.clay)
-                .padding(horizontal = 8.dp, vertical = 2.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(context.surfaceForm, style = MaterialTheme.typography.labelMedium)
-        }
-        Spacer(Modifier.height(4.dp))
         Text(
             "${context.documentTitle} · ${format(context.occurredAt)}",
-            style = MaterialTheme.typography.labelMedium,
+            style = LibraryType.meta,
             color = ReaderColors.inkMuted,
         )
     }
