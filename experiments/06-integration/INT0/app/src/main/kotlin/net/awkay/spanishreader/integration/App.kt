@@ -117,7 +117,11 @@ fun ReaderHuiderApp(viewModel: AppViewModel) {
         }
     }
     // ReaderScreen owns its back handling so it can save the current anchor first.
-    if (viewModel.screen != Screen.Library && viewModel.screen !is Screen.Reader) {
-        BackHandler { viewModel.showLibrary() }
+    // The Vocabulary card must also use its own exit path: a system Back has to
+    // invalidate the active detail request exactly like the in-card arrow does.
+    when (val current = viewModel.screen) {
+        is Screen.VocabularyDetail -> BackHandler { viewModel.backToVocabulary() }
+        Screen.Library, is Screen.Reader, Screen.Vocabulary -> Unit
+        Screen.Import, Screen.History, Screen.Settings -> BackHandler { viewModel.showLibrary() }
     }
 }

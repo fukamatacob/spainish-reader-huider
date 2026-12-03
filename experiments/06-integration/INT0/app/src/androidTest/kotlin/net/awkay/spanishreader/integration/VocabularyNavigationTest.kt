@@ -248,6 +248,100 @@ class VocabularyNavigationTest {
         compose.onNodeWithText("vent").assertIsDisplayed()
     }
 
+
+    @Test
+    fun systemBackFromDetailReturnsToVocabularyAndInvalidatesTheRequest() {
+        seed("ventana", "window")
+        seed("ventilador", "fan")
+        seed("casa", "house")
+
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("tab-vocabulary").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("tab-vocabulary").performClick()
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("vocabulary-list").fetchSemanticsNodes().isNotEmpty()
+        }
+
+        // Select parameters that must survive the system Back.
+        compose.onNodeWithTag("vocabulary-sort-encounters").performClick()
+        compose.onNodeWithTag("vocabulary-search").performTextInput("vent")
+        compose.waitForIdle()
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("vocabulary-list").fetchSemanticsNodes().isNotEmpty()
+        }
+
+        val target = repository.vocabularyEntries().first { it.lemma == "ventilador" }
+        compose.onNodeWithTag("vocabulary-row-${target.lexicalUnitId}").performClick()
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("vocabulary-detail").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.waitUntil(10_000) {
+            viewModel().vocabularyDetail?.entry?.lexicalUnitId == target.lexicalUnitId
+        }
+
+        // System Android Back, not the in-card arrow.
+        compose.runOnUiThread {
+            compose.activity.onBackPressedDispatcher.onBackPressed()
+        }
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("vocabulary-screen").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.waitForIdle()
+
+        // Vocabulary, not Library; the previous defect sent the user to Library.
+        org.junit.Assert.assertTrue(
+            "system Back must return to Vocabulary",
+            viewModel().screen is Screen.Vocabulary,
+        )
+        org.junit.Assert.assertNull(
+            "the card request must be invalidated on exit",
+            viewModel().vocabularyDetail,
+        )
+        org.junit.Assert.assertFalse(viewModel().vocabularyDetailReading)
+        org.junit.Assert.assertNull(viewModel().vocabularyDetailError)
+        val query = viewModel().vocabularyQuery
+        org.junit.Assert.assertEquals("vent", query.search)
+        org.junit.Assert.assertEquals(VocabularySort.ENCOUNTERS, query.sort)
+        compose.onNodeWithText("vent").assertIsDisplayed()
+    }
+
+    @Test
+    fun systemBackWhileTheCardIsStillLoadingKeepsTheListConsistent() {
+        seed("ventana", "window")
+        seed("casa", "house")
+
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("tab-vocabulary").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("tab-vocabulary").performClick()
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("vocabulary-list").fetchSemanticsNodes().isNotEmpty()
+        }
+
+        val target = repository.vocabularyEntries().first { it.lemma == "ventana" }
+        compose.onNodeWithTag("vocabulary-row-${target.lexicalUnitId}").performClick()
+        // Press Back as soon as the card screen exists, without waiting for the read.
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("vocabulary-detail").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.runOnUiThread {
+            compose.activity.onBackPressedDispatcher.onBackPressed()
+        }
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("vocabulary-screen").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.waitForIdle()
+
+        org.junit.Assert.assertTrue(viewModel().screen is Screen.Vocabulary)
+        org.junit.Assert.assertNull(viewModel().vocabularyDetail)
+        org.junit.Assert.assertFalse(viewModel().vocabularyDetailReading)
+        // The list still works after the interrupted card read.
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("vocabulary-list").fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
     private fun viewModel(): AppViewModel =
         (compose.activity.application as IntegrationApplication)
             .let { app ->

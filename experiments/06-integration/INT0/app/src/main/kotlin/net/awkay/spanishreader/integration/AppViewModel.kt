@@ -83,10 +83,28 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             vocabulary = vocabularyLoader.list.entries
             vocabularyReading = vocabularyLoader.list.reading
             vocabularyError = vocabularyLoader.list.error
-            vocabularyDetail = vocabularyLoader.detail.detail
-            vocabularyDetailReading = vocabularyLoader.detail.reading
-            vocabularyDetailError = vocabularyLoader.detail.error
+            publishDetailState()
         }
+    }
+
+    /**
+     * Detail state is published only when the current screen is the card the result
+     * belongs to. A result for another unit, or any result arriving while the user is
+     * elsewhere, never touches the shared detail fields.
+     */
+    private fun publishDetailState() {
+        val state = vocabularyLoader.detail
+        val expected = state.requestedUnitId ?: run {
+            vocabularyDetail = null
+            vocabularyDetailReading = false
+            vocabularyDetailError = null
+            return
+        }
+        val current = screen as? Screen.VocabularyDetail
+        if (current == null || current.lexicalUnitId != expected) return
+        vocabularyDetail = state.detail
+        vocabularyDetailReading = state.reading
+        vocabularyDetailError = state.error
     }
 
     /**
@@ -150,6 +168,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun showLibrary() {
+        // Any route out of the card must invalidate its request, not only the arrow
+        // and the system Back handled in App.kt.
+        if (screen is Screen.VocabularyDetail) {
+            vocabularyLoader.cancelDetail()
+            publishDetailState()
+        }
         val controller = reader
         if (controller == null) {
             screen = Screen.Library
@@ -189,6 +213,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      */
     fun showVocabulary() {
         screen = Screen.Vocabulary
+        // Entering the list drops any card request left over from a previous session.
+        vocabularyLoader.cancelDetail()
+        publishDetailState()
         refreshVocabulary()
     }
 
@@ -213,6 +240,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun openVocabularyDetail(lexicalUnitId: String) {
         screen = Screen.VocabularyDetail(lexicalUnitId)
         vocabularyLoader.openDetail(lexicalUnitId)
+        // The loader publishes synchronously on open; re-check so the new card starts
+        // from a clean loading state even if the previous card left values behind.
+        publishDetailState()
     }
 
     /** Returns to the list with the filter, search, sort and scroll position intact. */
@@ -220,6 +250,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         screen = Screen.Vocabulary
         // Invalidating on exit is what makes a late result invisible.
         vocabularyLoader.cancelDetail()
+        publishDetailState()
     }
 
     fun showLibraryFromVocabulary() {
