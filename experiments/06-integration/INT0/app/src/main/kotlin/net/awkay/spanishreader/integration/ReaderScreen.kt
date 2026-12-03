@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -831,9 +832,10 @@ private fun AmbiguousPopoverBody(
     ) {
         Column(
             modifier = Modifier
-                .widthIn(max = 234.dp)
-                .heightIn(max = 150.dp)
-                .verticalScroll(rememberScrollState()),
+                // Width follows the content, never the ceiling: the column wraps
+                // to its widest meaning (each row is intrinsic), and only a gloss
+                // longer than the cap wraps inside it.
+                .widthIn(max = 234.dp),
         ) {
             lookup.entry.candidates.take(3).forEachIndexed { index, candidate ->
                 val visibility = if (index == 0 && identity != null) {
@@ -843,21 +845,23 @@ private fun AmbiguousPopoverBody(
                 } else {
                     Modifier
                 }
-                TextButton(
-                    onClick = { onSelect(candidate) },
+                Row(
                     modifier = Modifier
-                        .fillMaxWidth()
+                        // No fillMaxWidth: the row hugs its own translation while
+                        // still keeping a 48 dp selection target.
                         .then(visibility)
+                        .heightIn(min = 48.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable { onSelect(candidate) }
+                        .padding(horizontal = 8.dp)
                         .testTag("bubble-candidate-$index"),
-                    contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
                         candidate.gloss,
                         style = readerPopoverStyle(),
                         textAlign = TextAlign.Start,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 8.dp),
+                        modifier = Modifier.widthIn(max = 218.dp),
                     )
                 }
             }
