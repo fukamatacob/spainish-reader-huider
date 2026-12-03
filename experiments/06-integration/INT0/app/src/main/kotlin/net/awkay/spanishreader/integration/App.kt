@@ -41,6 +41,7 @@ fun ReaderHuiderApp(viewModel: AppViewModel) {
                         onFile = { fileLauncher.launch(arrayOf("text/plain")) },
                         onHistory = viewModel::showHistory,
                         onSettings = viewModel::showSettings,
+                        onVocabulary = viewModel::showVocabulary,
                     )
                     Screen.Import -> ImportScreen(
                         busy = viewModel.busy,
@@ -50,6 +51,30 @@ fun ReaderHuiderApp(viewModel: AppViewModel) {
                     Screen.History -> HistoryScreen(
                         items = viewModel.history,
                         onBack = viewModel::showLibrary,
+                    )
+                    Screen.Vocabulary -> VocabularyScreen(
+                        state = viewModel.vocabulary?.let {
+                            VocabularyProjection.list(it, viewModel.vocabularyQuery)
+                        },
+                        reading = viewModel.vocabularyReading,
+                        error = viewModel.vocabularyError,
+                        filter = viewModel.vocabularyQuery.filter,
+                        search = viewModel.vocabularyQuery.search,
+                        sort = viewModel.vocabularyQuery.sort,
+                        listState = viewModel.vocabularyListState,
+                        onFilter = viewModel::setVocabularyFilter,
+                        onSearch = viewModel::setVocabularySearch,
+                        onSort = viewModel::setVocabularySort,
+                        onOpen = viewModel::openVocabularyDetail,
+                        onLibrary = viewModel::showLibraryFromVocabulary,
+                        onHistory = viewModel::showHistory,
+                        onSettings = viewModel::showSettings,
+                    )
+                    is Screen.VocabularyDetail -> VocabularyDetailScreen(
+                        detail = viewModel.vocabularyDetail,
+                        reading = viewModel.vocabularyDetailReading,
+                        error = viewModel.vocabularyDetailError,
+                        onBack = viewModel::backToVocabulary,
                     )
                     Screen.Settings -> SettingsScreen(
                         keyConfigured = viewModel.keyConfigured,

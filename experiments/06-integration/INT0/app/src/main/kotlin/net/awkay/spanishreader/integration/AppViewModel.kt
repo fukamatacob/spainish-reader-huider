@@ -23,6 +23,8 @@ sealed interface Screen {
     data object Import : Screen
     data object History : Screen
     data object Settings : Screen
+    data object Vocabulary : Screen
+    data class VocabularyDetail(val lexicalUnitId: String) : Screen
     data class Reader(val documentId: String) : Screen
 }
 
@@ -42,6 +44,29 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         private set
     var keyConfigured: Boolean by mutableStateOf(false)
         private set
+
+    /** Whole read-only Vocabulary collection; null until the first successful read. */
+    var vocabulary: List<net.awkay.spanishreader.integration.core.userdb.VocabularyEntry>? by mutableStateOf(null)
+        private set
+    var vocabularyReading: Boolean by mutableStateOf(false)
+        private set
+    var vocabularyError: String? by mutableStateOf(null)
+        private set
+    var vocabularyQuery: VocabularyQuery by mutableStateOf(VocabularyQuery())
+        private set
+    var vocabularyDetail: net.awkay.spanishreader.integration.core.userdb.VocabularyDetail? by mutableStateOf(null)
+        private set
+    var vocabularyDetailReading: Boolean by mutableStateOf(false)
+        private set
+    var vocabularyDetailError: String? by mutableStateOf(null)
+        private set
+
+    /**
+     * List scroll position survives detail navigation and Library switches for the
+     * lifetime of the ViewModel. The screen owns the LazyListState instance so the
+     * position is not recreated on recomposition.
+     */
+    val vocabularyListState = androidx.compose.foundation.lazy.LazyListState()
 
     init {
         refreshLibrary()
@@ -127,6 +152,73 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun showSettings() {
         refreshKeyState()
         screen = Screen.Settings
+    }
+
+    /**
+     * Read-only Vocabulary entry point. It never writes to the User DB, and it does
+     * not require a Language Core binding: the collection comes entirely from the
+     * saved user data.
+     */
+    fun showVocabulary() {
+        screen = Screen.Vocabulary
+        refreshVocabulary()
+    }
+
+    fun refreshVocabulary() {
+        vocabularyReading = true
+        viewModelScope.launch {
+            try {
+                vocabulary = withContext(Dispatchers.IO) { container.userRepository.vocabularyEntries() }
+                vocabularyError = null
+            } catch (error: Exception) {
+                // A read failure must stay distinguishable from an empty collection.
+                vocabularyError = "Read failed: ${error.message}"
+            } finally {
+                vocabularyReading = false
+            }
+        }
+    }
+
+    fun setVocabularyFilter(filter: VocabularyFilter) {
+        vocabularyQuery = vocabularyQuery.copy(filter = filter)
+    }
+
+    fun setVocabularySearch(search: String) {
+        vocabularyQuery = vocabularyQuery.copy(search = search)
+    }
+
+    fun setVocabularySort(sort: VocabularySort) {
+        vocabularyQuery = vocabularyQuery.copy(sort = sort)
+    }
+
+    fun openVocabularyDetail(lexicalUnitId: String) {
+        vocabularyDetail = null
+        vocabularyDetailError = null
+        vocabularyDetailReading = true
+        screen = Screen.VocabularyDetail(lexicalUnitId)
+        viewModelScope.launch {
+            try {
+                vocabularyDetail = withContext(Dispatchers.IO) {
+                    container.userRepository.vocabularyDetail(lexicalUnitId)
+                }
+            } catch (error: Exception) {
+                vocabularyDetailError = "Read failed: ${error.message}"
+            } finally {
+                vocabularyDetailReading = false
+            }
+        }
+    }
+
+    /** Returns to the list with the filter, search, sort and scroll position intact. */
+    fun backToVocabulary() {
+        screen = Screen.Vocabulary
+        vocabularyDetail = null
+        vocabularyDetailError = null
+    }
+
+    fun showLibraryFromVocabulary() {
+        screen = Screen.Library
+        refreshLibrary()
     }
 
     fun clearMessage() {

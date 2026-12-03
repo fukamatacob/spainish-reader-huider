@@ -12,9 +12,23 @@ import net.awkay.spanishreader.integration.core.language.contract.ReadOnlyLexica
 import net.awkay.spanishreader.integration.core.userdb.UserRepository
 import java.io.Closeable
 
-class AppContainer(context: Context) : Closeable {
+class AppContainer(
+    context: Context,
+    /**
+     * Test-only database name override. Production always uses the default file; the
+     * override lets instrumentation isolate synthetic rows in their own DB file so
+     * the immutable-snapshot protections never have to be weakened.
+     */
+    databaseName: String? = null,
+) : Closeable {
     private val appContext = context.applicationContext
-    val userRepository: UserRepository by lazy { UserRepository(appContext) }
+    val userRepository: UserRepository by lazy {
+        if (databaseName == null) {
+            UserRepository(appContext)
+        } else {
+            UserRepository(appContext, net.awkay.spanishreader.integration.core.userdb.UserDatabase(appContext, databaseName))
+        }
+    }
     val llm: LlmCoordinator by lazy { LlmCoordinator(appContext) }
 
     private data class LanguageCoreState(val core: LanguageCore?, val error: String?)

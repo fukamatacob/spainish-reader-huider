@@ -20,7 +20,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -35,6 +37,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.testTag
 import net.awkay.spanishreader.integration.core.userdb.LibraryItem
 
 @Composable
@@ -45,6 +48,7 @@ fun LibraryScreen(
     onFile: () -> Unit,
     onHistory: () -> Unit,
     onSettings: () -> Unit,
+    onVocabulary: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -63,6 +67,9 @@ fun LibraryScreen(
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.headlineMedium,
             )
+            IconButton(onClick = onHistory, modifier = Modifier.testTag("library-history")) {
+                Icon(Icons.Default.History, contentDescription = "Lookup history", tint = ReaderColors.ink)
+            }
             IconButton(onClick = onSettings) {
                 Icon(Icons.Default.Settings, contentDescription = "Settings", tint = ReaderColors.ink)
             }
@@ -133,19 +140,19 @@ fun LibraryScreen(
                 .navigationBarsPadding()
                 .height(64.dp),
         ) {
-            NavigationItem(
+            NavigationTab(
                 label = "Library",
-                icon = Icons.Default.FolderOpen,
+                icon = Icons.AutoMirrored.Filled.List,
                 active = true,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.weight(1f).testTag("tab-library"),
                 onClick = {},
             )
-            NavigationItem(
-                label = "History",
-                icon = Icons.Default.History,
+            NavigationTab(
+                label = "Vocabulary",
+                icon = Icons.Default.Search,
                 active = false,
-                modifier = Modifier.weight(1f),
-                onClick = onHistory,
+                modifier = Modifier.weight(1f).testTag("tab-vocabulary"),
+                onClick = onVocabulary,
             )
         }
     }
@@ -216,32 +223,4 @@ private fun LibraryRow(item: LibraryItem, onClick: () -> Unit) {
         }
     }
     HorizontalDivider(color = ReaderColors.outline)
-}
-
-@Composable
-private fun NavigationItem(
-    label: String,
-    icon: ImageVector,
-    active: Boolean,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit,
-) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .clickable(onClick = onClick),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Icon(
-            icon,
-            contentDescription = label,
-            tint = if (active) ReaderColors.burntOrange else ReaderColors.inkMuted,
-        )
-        Text(
-            label,
-            style = MaterialTheme.typography.labelMedium,
-            color = if (active) ReaderColors.burntOrange else ReaderColors.inkMuted,
-        )
-    }
 }

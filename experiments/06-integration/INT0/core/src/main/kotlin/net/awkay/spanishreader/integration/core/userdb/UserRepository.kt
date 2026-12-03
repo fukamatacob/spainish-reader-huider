@@ -39,6 +39,12 @@ class UserRepository(
 ) : Closeable {
     private val db: SQLiteDatabase get() = database.writableDatabase
 
+    /**
+     * Test-only handle for seeding and clearing synthetic rows. It is a plain
+     * accessor: no schema, admission or identity logic changes.
+     */
+    fun databaseForTests(): SQLiteDatabase = db
+
     private val lifetimeLock = Any()
     private var processLifetimeOrdinal = 0
     private val progressLocks = ConcurrentHashMap<String, ReentrantLock>()
@@ -556,8 +562,7 @@ class UserRepository(
         return result
     }
 
-    fun history(limit: Int = 100): List<LookupEventRecord> {
-        val result = mutableListOf<LookupEventRecord>()
+    fun history(limit: Int = 100): List<LookupEventRecord> {        val result = mutableListOf<LookupEventRecord>()
         db.rawQuery(
             """SELECT e.id, e.document_id, d.title, e.surface_form, e.resolution, e.occurred_at,
                       l.lemma, l.gloss_snapshot,
@@ -588,6 +593,110 @@ class UserRepository(
             }
         }
         return result
+    }
+
+    /**
+     * Read-only Vocabulary composition. `saved_words` is the source of the
+     * collection; lexical units that exist only as unchosen ambiguous candidates
+     * are excluded. Encounter counts and last-encounter times cover the whole
+     * collection, not only the visible window, and count only committed resolved
+     * events attributed to the exact `lexical_unit_id`.
+     *
+     * A single grouped statement supplies the list rows, so there is no N+1 query
+     * per entry.
+     */
+    fun vocabularyEntries(): List<VocabularyEntry> {
+        val result = mutableListOf<VocabularyEntry>()
+        db.rawQuery(
+            """SELECT l.id, l.lemma, l.gloss_snapshot, l.display_form, l.pos, l.upos,
+                      s.status,
+                      COALESCE(e.encounters, 0) AS encounters,
+                      e.last_encounter
+               FROM saved_words s
+               JOIN lexical_units l ON l.id = s.lexical_unit_id
+               LEFT JOIN (
+                   SELECT lexical_unit_id,
+                          COUNT(*) AS encounters,
+                          MAX(occurred_at) AS last_encounter
+                   FROM lookup_events
+                   WHERE display_committed = 1
+                     AND resolution = 'RESOLVED'
+                     AND lexical_unit_id IS NOT NULL
+                   GROUP BY lexical_unit_id
+               ) e ON e.lexical_unit_id = l.id
+               ORDER BY COALESCE(e.last_encounter, 0) DESC, l.normalized_lemma, l.id""",
+            null,
+        ).use { cursor ->
+            while (cursor.moveToNext()) {
+                val unitId = cursor.getString(0)
+                result += VocabularyEntry(
+                    lexicalUnitId = unitId,
+                    lemma = cursor.getString(1),
+                    gloss = cursor.getNullableString(2),
+                    displayForm = cursor.getString(3),
+                    pos = cursor.getNullableString(4),
+                    upos = cursor.getNullableString(5),
+                    status = runCatching { SavedWordStatus.valueOf(cursor.getString(6)) }
+                        .getOrDefault(SavedWordStatus.AUTO_TRACKED),
+                    encounterCount = cursor.getInt(7),
+                    lastEncounterAt = cursor.getNullableLong(8),
+                    forms = emptyList(),
+                )
+            }
+        }
+        if (result.isEmpty()) return result
+
+        // One grouped read for every encountered form of the whole collection.
+        val forms = mutableMapOf<String, MutableList<String>>()
+        db.rawQuery(
+            """SELECT lexical_unit_id, surface_form, COUNT(*) AS uses
+               FROM lookup_events
+               WHERE display_committed = 1
+                 AND resolution = 'RESOLVED'
+                 AND lexical_unit_id IS NOT NULL
+               GROUP BY lexical_unit_id, surface_form
+               ORDER BY lexical_unit_id, uses DESC, surface_form""",
+            null,
+        ).use { cursor ->
+            while (cursor.moveToNext()) {
+                forms.getOrPut(cursor.getString(0)) { mutableListOf() } += cursor.getString(1)
+            }
+        }
+        return result.map { entry -> entry.copy(forms = forms[entry.lexicalUnitId].orEmpty()) }
+    }
+
+    /**
+     * Read-only detail for one exact vocabulary unit. Contexts come from the
+     * committed resolved events attributed to that same unit; no other unit's
+     * contexts are mixed in and nothing is generated or re-translated.
+     */
+    fun vocabularyDetail(lexicalUnitId: String): VocabularyDetail? {
+        val entries = vocabularyEntries()
+        val entry = entries.firstOrNull { it.lexicalUnitId == lexicalUnitId } ?: return null
+        val contexts = mutableListOf<VocabularyContext>()
+        db.rawQuery(
+            """SELECT e.id, e.surface_form, e.context_sentence, e.document_id, d.title, e.occurred_at
+               FROM lookup_events e
+               JOIN documents d ON d.id = e.document_id
+               WHERE e.display_committed = 1
+                 AND e.resolution = 'RESOLVED'
+                 AND e.lexical_unit_id = ?
+               ORDER BY e.occurred_at DESC, e.id
+               LIMIT ?""",
+            arrayOf(lexicalUnitId, VOCABULARY_CONTEXT_LIMIT.toString()),
+        ).use { cursor ->
+            while (cursor.moveToNext()) {
+                contexts += VocabularyContext(
+                    eventId = cursor.getString(0),
+                    surfaceForm = cursor.getString(1),
+                    sentence = cursor.getString(2),
+                    documentId = cursor.getString(3),
+                    documentTitle = cursor.getString(4),
+                    occurredAt = cursor.getLong(5),
+                )
+            }
+        }
+        return VocabularyDetail(entry, contexts)
     }
 
     private fun ensureLexicalUnit(candidate: LocalDictionaryCandidate, now: Long): String {
@@ -1051,6 +1160,9 @@ class UserRepository(
         const val TEXT_BATCH_CHARS = 200_000
         const val BLOCK_BATCH_ROWS = 500
         const val BLOCK_METADATA_PAGE = 500
+
+        /** Upper bound for stored contexts shown in one Vocabulary card. */
+        const val VOCABULARY_CONTEXT_LIMIT = 200
     }
 }
 
