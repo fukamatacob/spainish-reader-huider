@@ -149,3 +149,16 @@ fun readerTitleStyle(): TextStyle = TextStyle(
     lineHeight = 37.sp,
     color = ReaderColors.ink,
 )
+
+/**
+ * Compact popover text. The popover is UI, not book text: Manrope 16 sp with a
+ * 22 sp line height, medium weight so a single short gloss reads as a label
+ * rather than a paragraph. Used by the resolved quick popover only.
+ */
+fun readerPopoverStyle(): TextStyle = TextStyle(
+    fontFamily = ReaderFonts.ui,
+    fontWeight = FontWeight.Medium,
+    fontSize = 16.sp,
+    lineHeight = 22.sp,
+    color = ReaderColors.ink,
+)

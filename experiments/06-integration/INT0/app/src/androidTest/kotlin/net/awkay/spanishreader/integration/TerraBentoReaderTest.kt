@@ -2,15 +2,18 @@ package net.awkay.spanishreader.integration
 
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.runBlocking
 import net.awkay.spanishreader.integration.core.language.contract.ReadOnlyLexicalLookup
 import net.awkay.spanishreader.integration.core.language.contract.LegacyLanguageCoreAdapter
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -140,6 +143,51 @@ class TerraBentoReaderTest {
             composeRule.onNodeWithTag("bubble-candidate-0").assertExists()
             composeRule.onNodeWithTag("bubble-candidate-1").assertExists()
             composeRule.onNodeWithTag("bubble-translation").assertDoesNotExist()
+        } finally {
+            controller.close()
+        }
+    }
+
+    @Test
+    fun resolvedPopoverStaysCompactForAShortGloss() = runBlocking<Unit> {
+        val core = object : net.awkay.spanishreader.integration.core.language.LanguageCore {
+            override val version = "terrabento-compact"
+            override suspend fun analyze(
+                target: net.awkay.spanishreader.integration.core.language.WordTarget,
+            ): net.awkay.spanishreader.integration.core.language.WordAnalysis =
+                net.awkay.spanishreader.integration.core.language.WordAnalysis.Resolved(
+                    target,
+                    net.awkay.spanishreader.integration.core.language.LexicalMeaning(
+                        meaningId = "tarde:late",
+                        form = "tarde",
+                        lemma = "tarde",
+                        pos = "ADV",
+                        upos = "ADV",
+                        translation = "late",
+                        sourceId = "test",
+                        sourceVersion = "1",
+                        licenseId = "test-only",
+                    ),
+                )
+        }
+        val controller = controllerFor(core)
+        try {
+            val token = controller.readerDocument!!.tokens.first { it.normalized == "mercado" }
+            composeRule.setContent { ReaderScreen(controller, onBack = {}, onSettings = {}) }
+            composeRule.runOnIdle { controller.onTokenTap(token, 1L, 500L) }
+            composeRule.waitUntil(10_000) { controller.lookup is LookupUi.Success }
+            composeRule.waitForIdle()
+
+            val popover = composeRule.onNodeWithTag("quick-popover")
+                .getUnclippedBoundsInRoot()
+            val width = popover.right - popover.left
+            val height = popover.bottom - popover.top
+            // Regression guard for POPOVER-FIX-01: a single short gloss must not be
+            // stretched to the 300 dp ceiling and must stay a one-line row.
+            assertTrue("short popover height $height should be <= 64 dp", height <= 64.dp)
+            assertTrue("short popover width $width should stay under the ceiling", width <= 300.dp)
+            // The expand action is a real 48 dp touch target in the same row.
+            composeRule.onNodeWithContentDescription("Show full card").assertExists()
         } finally {
             controller.close()
         }

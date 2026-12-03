@@ -388,7 +388,6 @@ fun ReaderScreen(
                         lookup = controller.lookup,
                         viewport = readerViewportScreen,
                         onDetails = { controller.openCard() },
-                        modifier = Modifier.widthIn(min = 132.dp, max = 300.dp),
                     )
                 }
             }
@@ -633,6 +632,8 @@ private fun QuickPopover(
     val popupScreenBounds = remember(popupBounds, popupOrigin) {
         popupBounds.translate(popupOrigin)
     }
+    val multiple = lookup as? LookupUi.Multiple
+    val hiddenCount = multiple?.entry?.candidates?.size?.minus(3)?.coerceAtLeast(0) ?: 0
     Surface(
         modifier = modifier
             .pointerInput(Unit) { detectTapGestures { } }
@@ -650,105 +651,130 @@ private fun QuickPopover(
             },
         shape = RoundedCornerShape(10.dp),
         color = ReaderColors.floating,
-        tonalElevation = 1.dp,
-        shadowElevation = 3.dp,
+        // No tonal elevation: the approved floating surface must stay the exact
+        // approved colour instead of being tinted by an overlay.
+        tonalElevation = 0.dp,
+        shadowElevation = 2.dp,
         border = androidx.compose.foundation.BorderStroke(1.dp, ReaderColors.outline),
     ) {
-        Column(Modifier.padding(12.dp)) {
-            Column(
-                modifier = Modifier
-                    .heightIn(max = 360.dp)
-                    .verticalScroll(rememberScrollState()),
-            ) {
-                TranslationBody(
-                    lookup = lookup,
-                    viewport = viewport,
-                    ancestor = popupScreenBounds,
-                    coordinateOffset = popupOrigin,
-                    onVisible = { sessionId, version ->
-                        controller.acknowledgeDisplayed(sessionId, version)
-                    },
-                    onSelect = { candidate ->
-                        lookup.sessionIdentity()?.let { identity ->
-                            controller.selectCandidate(
-                                identity.first,
-                                identity.second,
-                                candidate.candidateKey,
-                            )
-                        }
-                    },
-                )
-            }
-            val multiple = lookup as? LookupUi.Multiple
-            val hiddenCount = multiple?.entry?.candidates?.size?.minus(3)?.coerceAtLeast(0) ?: 0
-            // Compact expand affordance. The accessible name stays explicit, and the
-            // "bubble-more" test tag is preserved for existing UI tests.
-            IconButton(
-                onClick = onDetails,
-                modifier = Modifier
-                    .align(Alignment.End)
-                    .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
-                    .testTag("bubble-more"),
-            ) {
-                Icon(
-                    Icons.Default.ExpandMore,
-                    contentDescription = if (hiddenCount > 0) {
-                        "Show full card, $hiddenCount more meanings"
-                    } else {
-                        "Show full card"
-                    },
-                    tint = ReaderColors.burntOrange,
-                )
-            }
+        when (lookup) {
+            is LookupUi.Success -> ResolvedPopoverRow(
+                lookup = lookup,
+                viewport = viewport,
+                ancestor = popupScreenBounds,
+                coordinateOffset = popupOrigin,
+                onVisible = { sessionId, version ->
+                    controller.acknowledgeDisplayed(sessionId, version)
+                },
+                onDetails = onDetails,
+                hiddenCount = 0,
+            )
+            is LookupUi.Multiple -> AmbiguousPopoverBody(
+                lookup = lookup,
+                viewport = viewport,
+                ancestor = popupScreenBounds,
+                coordinateOffset = popupOrigin,
+                onVisible = { sessionId, version ->
+                    controller.acknowledgeDisplayed(sessionId, version)
+                },
+                onSelect = { candidate ->
+                    lookup.sessionIdentity()?.let { identity ->
+                        controller.selectCandidate(
+                            identity.first,
+                            identity.second,
+                            candidate.candidateKey,
+                        )
+                    }
+                },
+                onDetails = onDetails,
+                hiddenCount = hiddenCount,
+            )
+            else -> StatusPopoverRow(lookup = lookup, onDetails = onDetails, hiddenCount = 0)
         }
     }
 }
 
+/**
+ * Resolved result: translation and the expand affordance side by side.
+ *
+ * The surface is sized by its content (no fillMaxWidth), so a short gloss gives a
+ * compact popover instead of one stretched to the maximum width. Only a long
+ * translation wraps, and then it is capped by the viewport and scrolls.
+ */
 @Composable
-private fun TranslationBody(
-    lookup: LookupUi,
+private fun ResolvedPopoverRow(
+    lookup: LookupUi.Success,
+    viewport: Rect,
+    ancestor: Rect,
+    coordinateOffset: Offset,
+    onVisible: (String, Int) -> Unit,
+    onDetails: () -> Unit,
+    hiddenCount: Int,
+) {
+    val candidate = lookup.entry.candidates.firstOrNull()
+    val identity = lookup.sessionIdentity()
+    Row(
+        modifier = Modifier.padding(start = 14.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (candidate != null && identity != null) {
+            Text(
+                candidate.gloss,
+                style = readerPopoverStyle(),
+                maxLines = 6,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .widthIn(max = 234.dp)
+                    .heightIn(max = 132.dp)
+                    .verticalScroll(rememberScrollState())
+                    .testTag("bubble-translation")
+                    .then(
+                        candidateVisibilityModifier(viewport, ancestor, identity, coordinateOffset) {
+                            onVisible(identity.first, identity.second)
+                        },
+                    ),
+            )
+        } else {
+            Text(
+                lookup.entry.primary,
+                style = readerPopoverStyle(),
+                maxLines = 6,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .widthIn(max = 234.dp)
+                    .heightIn(max = 132.dp)
+                    .verticalScroll(rememberScrollState())
+                    .testTag("bubble-translation"),
+            )
+        }
+        ExpandButton(onClick = onDetails, hiddenCount = hiddenCount)
+    }
+}
+
+/**
+ * Ambiguous result: its own explicit composition. It is deliberately not forced
+ * into the single-line resolved model; the label and the candidate list stay
+ * readable and no candidate is promoted to a primary meaning.
+ */
+@Composable
+private fun AmbiguousPopoverBody(
+    lookup: LookupUi.Multiple,
     viewport: Rect,
     ancestor: Rect,
     coordinateOffset: Offset,
     onVisible: (String, Int) -> Unit,
     onSelect: (net.awkay.spanishreader.integration.core.dictionary.LocalDictionaryCandidate) -> Unit,
+    onDetails: () -> Unit,
+    hiddenCount: Int,
 ) {
     val identity = lookup.sessionIdentity()
-    when (lookup) {
-        LookupUi.Idle, is LookupUi.Loading -> Row(verticalAlignment = Alignment.CenterVertically) {
-            CircularProgressIndicator(modifier = Modifier.width(14.dp).height(14.dp), strokeWidth = 2.dp)
-            Spacer(Modifier.width(8.dp))
-            Text("Looking up…", style = MaterialTheme.typography.bodyMedium)
-        }
-        is LookupUi.Success -> {
-            // Compact popover: the translation only. Lemma, POS and grammar stay in
-            // the full card, which is reachable through the expand affordance.
-            val candidate = lookup.entry.candidates.firstOrNull()
-            if (candidate != null && identity != null) {
-                Text(
-                    candidate.gloss,
-                    style = MaterialTheme.typography.bodyLarge,
-                    maxLines = 6,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("bubble-translation")
-                        .then(
-                            candidateVisibilityModifier(viewport, ancestor, identity, coordinateOffset) {
-                                onVisible(identity.first, identity.second)
-                            },
-                        ),
-                )
-            } else {
-                Text(
-                    lookup.entry.primary,
-                    style = MaterialTheme.typography.bodyLarge,
-                    maxLines = 6,
-                    modifier = Modifier.testTag("bubble-translation"),
-                )
-            }
-        }
-        is LookupUi.Multiple -> {
+    Column(modifier = Modifier.padding(start = 14.dp, end = 4.dp, top = 10.dp, bottom = 6.dp)) {
+        Column(
+            modifier = Modifier
+                .widthIn(max = 282.dp)
+                .heightIn(max = 360.dp)
+                .verticalScroll(rememberScrollState()),
+        ) {
             Text(
                 "Several possible meanings",
                 style = MaterialTheme.typography.bodyMedium,
@@ -776,8 +802,64 @@ private fun TranslationBody(
                 }
             }
         }
-        is LookupUi.Missing -> Text("English translation not found.", style = MaterialTheme.typography.bodyMedium)
-        is LookupUi.Failure -> Text(lookup.message, style = MaterialTheme.typography.bodyMedium, color = ReaderColors.error)
+        Row(modifier = Modifier.align(Alignment.End)) {
+            ExpandButton(onClick = onDetails, hiddenCount = hiddenCount)
+        }
+    }
+}
+
+/** Loading / missing / failure status with the same compact expand affordance. */
+@Composable
+private fun StatusPopoverRow(lookup: LookupUi, onDetails: () -> Unit, hiddenCount: Int) {
+    Row(
+        modifier = Modifier.padding(start = 14.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        when (lookup) {
+            LookupUi.Idle, is LookupUi.Loading -> Row(verticalAlignment = Alignment.CenterVertically) {
+                CircularProgressIndicator(modifier = Modifier.width(14.dp).height(14.dp), strokeWidth = 2.dp)
+                Spacer(Modifier.width(8.dp))
+                Text("Looking up…", style = MaterialTheme.typography.bodyMedium)
+            }
+            is LookupUi.Missing -> Text(
+                "English translation not found.",
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.widthIn(max = 234.dp),
+            )
+            is LookupUi.Failure -> Text(
+                lookup.message,
+                style = MaterialTheme.typography.bodyMedium,
+                color = ReaderColors.error,
+                modifier = Modifier.widthIn(max = 234.dp),
+            )
+            else -> Unit
+        }
+        ExpandButton(onClick = onDetails, hiddenCount = hiddenCount)
+    }
+}
+
+/**
+ * Compact expand action: a 20 dp glyph inside a 48 dp touch target. The
+ * accessible name stays explicit and the `bubble-more` test tag is preserved.
+ */
+@Composable
+private fun ExpandButton(onClick: () -> Unit, hiddenCount: Int) {
+    IconButton(
+        onClick = onClick,
+        modifier = Modifier
+            .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+            .testTag("bubble-more"),
+    ) {
+        Icon(
+            Icons.Default.ExpandMore,
+            contentDescription = if (hiddenCount > 0) {
+                "Show full card, $hiddenCount more meanings"
+            } else {
+                "Show full card"
+            },
+            tint = ReaderColors.burntOrange,
+            modifier = Modifier.width(20.dp).height(20.dp),
+        )
     }
 }
 
