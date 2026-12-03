@@ -35,10 +35,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.outlined.AutoAwesome
@@ -148,6 +148,7 @@ fun ReaderScreen(
     var settings by remember { mutableStateOf(ReaderSettings()) }
     var settingsExpanded by remember { mutableStateOf(false) }
     var readerViewport by remember { mutableStateOf(Rect.Zero) }
+    var windowBounds by remember { mutableStateOf(Rect.Zero) }
     var hasReadingActivity by remember { mutableStateOf(false) }
     var windowOrigin by remember { mutableStateOf(Offset.Zero) }
     val selection = controller.selection
@@ -269,6 +270,7 @@ fun ReaderScreen(
             .fillMaxSize()
             .background(ReaderColors.paper)
             .pointerInput(Unit) { detectTapGestures { controller.dismissSelection() } }
+            .onGloballyPositioned { windowBounds = it.boundsInWindow() }
             .testTag("reader-root"),
     ) {
         Column(Modifier.fillMaxSize().navigationBarsPadding()) {
@@ -401,7 +403,13 @@ fun ReaderScreen(
                     QuickPopover(
                         controller = controller,
                         lookup = controller.lookup,
-                        viewport = readerViewportScreen,
+                        // The popover is its own window laid over the reader and may
+                        // legitimately sit above the word, over the toolbar, when the
+                        // font scale makes it tall. Acknowledgement therefore has to
+                        // be judged against the window the popup occupies, not against
+                        // the scrolling text column; otherwise a valid, visible row
+                        // never counts as displayed and no history is written.
+                        viewport = windowBounds,
                         onDetails = { controller.openCard() },
                     )
                 }
@@ -1062,7 +1070,7 @@ private fun FullCardHeader(
             StatusAction(
                 active = status == SavedWordStatus.PINNED,
                 enabled = statusEnabled && !statusBusy,
-                icon = if (status == SavedWordStatus.PINNED) Icons.Filled.Star else Icons.Outlined.StarBorder,
+                icon = if (status == SavedWordStatus.PINNED) Icons.Filled.Add else Icons.Outlined.Add,
                 label = if (status == SavedWordStatus.PINNED) "Unpin" else "Pin",
                 tag = "full-card-pin",
                 onClick = onPin,

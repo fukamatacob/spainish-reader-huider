@@ -19,9 +19,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.outlined.StarBorder
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -160,7 +160,7 @@ private fun VocabularyDetailBody(
                 VocabularyStatusAction(
                     active = entry.status == SavedWordStatus.PINNED,
                     enabled = !statusBusy,
-                    icon = if (entry.status == SavedWordStatus.PINNED) Icons.Filled.Star else Icons.Outlined.StarBorder,
+                    icon = if (entry.status == SavedWordStatus.PINNED) Icons.Filled.Add else Icons.Outlined.Add,
                     label = if (entry.status == SavedWordStatus.PINNED) "Unpin" else "Pin",
                     tag = "vocabulary-detail-pin",
                     onClick = { onPinned(entry.status != SavedWordStatus.PINNED) },
