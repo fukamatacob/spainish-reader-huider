@@ -49,8 +49,9 @@ object VocabularyProjection {
 
     /**
      * Search covers the saved lemma, the saved gloss and the encountered forms.
-     * Matching is case-insensitive and accent-tolerant through the shared
-     * normalizer, and returns the form that matched so the row can show it.
+     * Matching is case-insensitive and NFC-normalized through the shared
+     * `SpanishNormalizer` policy, which preserves diacritics. Accents are not
+     * folded, so "cafe" does not match "café".
      */
     fun matchedForm(entry: VocabularyEntry, search: String): String? {
         val needle = normalizeQuery(search)

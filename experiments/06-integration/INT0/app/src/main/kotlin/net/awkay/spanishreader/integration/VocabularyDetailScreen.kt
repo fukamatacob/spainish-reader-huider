@@ -127,6 +127,16 @@ private fun VocabularyDetailBody(detail: VocabularyDetail) {
         }
         item {
             SectionTitle("Saved contexts")
+            val total = detail.totalContextCount
+            if (total > detail.contexts.size) {
+                Text(
+                    "Showing the latest ${detail.contexts.size} of $total saved contexts.",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = ReaderColors.inkMuted,
+                    modifier = Modifier.testTag("vocabulary-context-limit"),
+                )
+                Spacer(Modifier.height(6.dp))
+            }
             if (detail.contexts.isEmpty()) {
                 Text(
                     "No stored sentence for this word yet.",

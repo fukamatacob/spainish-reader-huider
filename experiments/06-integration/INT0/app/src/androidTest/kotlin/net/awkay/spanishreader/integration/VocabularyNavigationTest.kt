@@ -7,6 +7,8 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -150,6 +152,108 @@ class VocabularyNavigationTest {
         null,
     ).use { if (it.moveToFirst()) it.getInt(0) else -1 }
 
+
+    @Test
+    fun listPositionSearchFilterAndSortSurviveDetailRoundTrip() {
+        // Enough synthetic entries that the list really scrolls.
+        repeat(24) { index ->
+            seed("palabra${index.toString().padStart(2, '0')}", "meaning $index")
+        }
+        // One canonical ordering check plus a distinct unit to open.
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("tab-vocabulary").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("tab-vocabulary").performClick()
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("vocabulary-list").fetchSemanticsNodes().isNotEmpty()
+        }
+
+        compose.onNodeWithTag("vocabulary-filter-pinned").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("vocabulary-filter-all").performClick()
+        compose.waitForIdle()
+        compose.onNodeWithTag("vocabulary-sort-alphabetical").performClick()
+        compose.waitForIdle()
+
+        // Scroll down so the first row is no longer at the top.
+        val rows = repository.vocabularyEntries()
+        val target = rows.first { it.lemma == "palabra20" }
+        compose.onNodeWithTag("vocabulary-list").performScrollToNode(
+            hasTestTag("vocabulary-row-${target.lexicalUnitId}"),
+        )
+        compose.waitForIdle()
+
+        val stateBefore = viewModel().vocabularyListState
+        val indexBefore = stateBefore.firstVisibleItemIndex
+        val offsetBefore = stateBefore.firstVisibleItemScrollOffset
+        org.junit.Assert.assertTrue("the list must be scrolled away from the top", indexBefore > 0)
+
+        compose.onNodeWithTag("vocabulary-row-${target.lexicalUnitId}").performClick()
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("vocabulary-detail").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("vocabulary-detail-back").performClick()
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("vocabulary-screen").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.waitForIdle()
+
+        val stateAfter = viewModel().vocabularyListState
+        org.junit.Assert.assertEquals(indexBefore, stateAfter.firstVisibleItemIndex)
+        org.junit.Assert.assertEquals(offsetBefore, stateAfter.firstVisibleItemScrollOffset)
+        // Sort order is the one that was selected before opening the card.
+        org.junit.Assert.assertEquals(VocabularySort.ALPHABETICAL, viewModel().vocabularyQuery.sort)
+        // The row is still reachable after returning.
+        compose.onNodeWithTag("vocabulary-list").performScrollToNode(
+            hasTestTag("vocabulary-row-${target.lexicalUnitId}"),
+        )
+    }
+
+    @Test
+    fun searchFilterAndSortSurviveDetailRoundTrip() {
+        seed("ventana", "window")
+        seed("ventilador", "fan")
+        seed("casa", "house")
+
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("tab-vocabulary").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("tab-vocabulary").performClick()
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("vocabulary-list").fetchSemanticsNodes().isNotEmpty()
+        }
+
+        compose.onNodeWithTag("vocabulary-sort-encounters").performClick()
+        compose.onNodeWithTag("vocabulary-search").performTextInput("vent")
+        compose.waitForIdle()
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("vocabulary-list").fetchSemanticsNodes().isNotEmpty()
+        }
+
+        val target = repository.vocabularyEntries().first { it.lemma == "ventilador" }
+        compose.onNodeWithTag("vocabulary-row-${target.lexicalUnitId}").performClick()
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("vocabulary-detail").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("vocabulary-detail-back").performClick()
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("vocabulary-screen").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.waitForIdle()
+
+        val query = viewModel().vocabularyQuery
+        org.junit.Assert.assertEquals("vent", query.search)
+        org.junit.Assert.assertEquals(VocabularySort.ENCOUNTERS, query.sort)
+        org.junit.Assert.assertEquals(VocabularyFilter.ALL, query.filter)
+        compose.onNodeWithText("vent").assertIsDisplayed()
+    }
+
+    private fun viewModel(): AppViewModel =
+        (compose.activity.application as IntegrationApplication)
+            .let { app ->
+                androidx.lifecycle.ViewModelProvider(compose.activity)[AppViewModel::class.java]
+            }
+
     private fun databaseForTests() = repository.databaseForTests()
 
     private fun seed(surface: String, gloss: String) = runBlocking {
@@ -211,6 +315,11 @@ class VocabularyNavigationTest {
         @AfterClass
         fun tearDownClass() {
             val context = ApplicationProvider.getApplicationContext<Context>()
+            val application = context.applicationContext as IntegrationApplication
+            // Close the container bound to the synthetic DB and restore the normal
+            // configuration BEFORE deleting the file. Otherwise the process would keep
+            // a container pointing at a deleted database for every later test.
+            application.restoreProductionContainer()
             context.deleteDatabase(UI_DB)
         }
     }

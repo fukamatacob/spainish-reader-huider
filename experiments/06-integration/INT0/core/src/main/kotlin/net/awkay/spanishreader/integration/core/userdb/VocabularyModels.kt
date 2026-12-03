@@ -35,4 +35,9 @@ data class VocabularyContext(
 data class VocabularyDetail(
     val entry: VocabularyEntry,
     val contexts: List<VocabularyContext>,
+    /**
+     * Total stored contexts for this unit. It can exceed `contexts.size` because the
+     * card shows at most `VOCABULARY_CONTEXT_LIMIT` most recent ones.
+     */
+    val totalContextCount: Int = contexts.size,
 )

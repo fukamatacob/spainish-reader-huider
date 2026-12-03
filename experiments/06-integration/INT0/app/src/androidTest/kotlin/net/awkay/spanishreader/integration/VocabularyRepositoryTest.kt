@@ -313,6 +313,50 @@ class VocabularyRepositoryTest {
         assertEquals("La ventana está abierta.", repository.vocabularyDetail(entry.lexicalUnitId)!!.contexts.single().sentence)
     }
 
+
+    @Test
+    fun contextsBeyondTheDisplayLimitAreReportedButTruncatedInOrder() = runBlocking {
+        val documentId = importText("La ventana está abierta. El niño comió una manzana.")
+        val window = candidate("ventana:window", "ventana", "window")
+        val eat = candidate("comer:ate", "comer", "ate")
+        repeat(205) { index ->
+            record(documentId, "ventana", window, now = 10_000L + index)
+        }
+        record(documentId, "comió", eat, now = 50_000)
+
+        val entries = repository.vocabularyEntries()
+        val windowEntry = entries.first { it.lemma == "ventana" }
+        assertEquals("the encounter count stays complete", 205, windowEntry.encounterCount)
+
+        val detail = repository.vocabularyDetail(windowEntry.lexicalUnitId)!!
+        assertEquals("only the display window is returned", 200, detail.contexts.size)
+        assertEquals("the true total is reported", 205, detail.totalContextCount)
+        assertEquals(205, repository.vocabularyContextCount(windowEntry.lexicalUnitId))
+
+        // Newest first, with the newest timestamp at the head.
+        val times = detail.contexts.map { it.occurredAt }
+        assertEquals(times.sortedDescending(), times)
+        assertEquals(10_000L + 204, times.first())
+
+        // No context of another unit leaked in.
+        assertTrue(detail.contexts.all { it.sentence.contains("ventana") || it.surfaceForm == "ventana" })
+        assertTrue(detail.contexts.none { it.surfaceForm == "comió" })
+
+        // Stored data is unchanged by the read.
+        assertEquals(206, countRows("lookup_events"))
+        assertEquals(205, windowEntry.encounterCount)
+    }
+
+    @Test
+    fun contextLimitDoesNotHideTheTotalForASmallCollection() = runBlocking {
+        val documentId = importText("La ventana está abierta.")
+        record(documentId, "ventana", candidate("ventana:window", "ventana", "window"))
+        val entry = repository.vocabularyEntries().single()
+        val detail = repository.vocabularyDetail(entry.lexicalUnitId)!!
+        assertEquals(1, detail.contexts.size)
+        assertEquals(1, detail.totalContextCount)
+    }
+
     // ---------------------------------------------------------------- helpers
 
     private fun countRows(table: String): Int =

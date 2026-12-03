@@ -15,6 +15,16 @@ class IntegrationApplication : Application() {
         this.container = container
     }
 
+    /**
+     * Restores the production container after an isolated test run. Called before the
+     * synthetic DB file is deleted so nothing keeps pointing at a removed database.
+     */
+    fun restoreProductionContainer() {
+        val production = AppContainer(this)
+        if (this::container.isInitialized) this.container.close()
+        this.container = production
+    }
+
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)

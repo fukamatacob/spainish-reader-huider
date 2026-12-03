@@ -45,6 +45,23 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     var keyConfigured: Boolean by mutableStateOf(false)
         private set
 
+    /**
+     * Vocabulary reads go through [VocabularyLoader], which owns request identity and
+     * cancellation. The composition root only mirrors its published state here.
+     */
+    private val vocabularyLoader = VocabularyLoader(
+        viewModelScope,
+        object : VocabularySource {
+            override suspend fun entries() = withContext(Dispatchers.IO) {
+                container.userRepository.vocabularyEntries()
+            }
+
+            override suspend fun detail(lexicalUnitId: String) = withContext(Dispatchers.IO) {
+                container.userRepository.vocabularyDetail(lexicalUnitId)
+            }
+        },
+    )
+
     /** Whole read-only Vocabulary collection; null until the first successful read. */
     var vocabulary: List<net.awkay.spanishreader.integration.core.userdb.VocabularyEntry>? by mutableStateOf(null)
         private set
@@ -60,6 +77,17 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         private set
     var vocabularyDetailError: String? by mutableStateOf(null)
         private set
+
+    init {
+        vocabularyLoader.listener = {
+            vocabulary = vocabularyLoader.list.entries
+            vocabularyReading = vocabularyLoader.list.reading
+            vocabularyError = vocabularyLoader.list.error
+            vocabularyDetail = vocabularyLoader.detail.detail
+            vocabularyDetailReading = vocabularyLoader.detail.reading
+            vocabularyDetailError = vocabularyLoader.detail.error
+        }
+    }
 
     /**
      * List scroll position survives detail navigation and Library switches for the
@@ -165,18 +193,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun refreshVocabulary() {
-        vocabularyReading = true
-        viewModelScope.launch {
-            try {
-                vocabulary = withContext(Dispatchers.IO) { container.userRepository.vocabularyEntries() }
-                vocabularyError = null
-            } catch (error: Exception) {
-                // A read failure must stay distinguishable from an empty collection.
-                vocabularyError = "Read failed: ${error.message}"
-            } finally {
-                vocabularyReading = false
-            }
-        }
+        // A newer refresh cancels the older one and wins by generation, so a slow
+        // earlier read can never overwrite a newer collection.
+        vocabularyLoader.refreshList()
     }
 
     fun setVocabularyFilter(filter: VocabularyFilter) {
@@ -192,28 +211,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun openVocabularyDetail(lexicalUnitId: String) {
-        vocabularyDetail = null
-        vocabularyDetailError = null
-        vocabularyDetailReading = true
         screen = Screen.VocabularyDetail(lexicalUnitId)
-        viewModelScope.launch {
-            try {
-                vocabularyDetail = withContext(Dispatchers.IO) {
-                    container.userRepository.vocabularyDetail(lexicalUnitId)
-                }
-            } catch (error: Exception) {
-                vocabularyDetailError = "Read failed: ${error.message}"
-            } finally {
-                vocabularyDetailReading = false
-            }
-        }
+        vocabularyLoader.openDetail(lexicalUnitId)
     }
 
     /** Returns to the list with the filter, search, sort and scroll position intact. */
     fun backToVocabulary() {
         screen = Screen.Vocabulary
-        vocabularyDetail = null
-        vocabularyDetailError = null
+        // Invalidating on exit is what makes a late result invisible.
+        vocabularyLoader.cancelDetail()
     }
 
     fun showLibraryFromVocabulary() {

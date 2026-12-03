@@ -696,8 +696,24 @@ class UserRepository(
                 )
             }
         }
-        return VocabularyDetail(entry, contexts)
+        return VocabularyDetail(entry, contexts, totalContextCount = storedContextCount(lexicalUnitId))
     }
+
+    /**
+     * Total committed resolved contexts of one unit, independent of the display cap.
+     * It lets the card state honestly how many stored sentences exist.
+     */
+    fun vocabularyContextCount(lexicalUnitId: String): Int = storedContextCount(lexicalUnitId)
+
+    private fun storedContextCount(lexicalUnitId: String): Int =
+        db.rawQuery(
+            """SELECT COUNT(*)
+               FROM lookup_events
+               WHERE display_committed = 1
+                 AND resolution = 'RESOLVED'
+                 AND lexical_unit_id = ?""",
+            arrayOf(lexicalUnitId),
+        ).use { cursor -> if (cursor.moveToFirst()) cursor.getInt(0) else 0 }
 
     private fun ensureLexicalUnit(candidate: LocalDictionaryCandidate, now: Long): String {
         val identity = LexicalIdentity.forCandidate(candidate)
