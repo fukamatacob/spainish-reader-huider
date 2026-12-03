@@ -288,6 +288,46 @@ object WordCardType {
         lineHeight = 18.sp,
         color = ReaderColors.inkMuted,
     )
+
+    /**
+     * Terra Compact meaning text inside a part-of-speech block: Manrope 18 sp,
+     * enough authority to read as the translation but smaller than the surface
+     * form so a card with several meanings still stays short.
+     */
+    val compactMeaning = TextStyle(
+        fontFamily = ReaderFonts.ui,
+        fontWeight = FontWeight.Normal,
+        fontSize = 18.sp,
+        lineHeight = 24.sp,
+        color = ReaderColors.ink,
+    )
+
+    /** The resolved primary meaning: same family, one step stronger. */
+    val compactPrimary = TextStyle(
+        fontFamily = ReaderFonts.ui,
+        fontWeight = FontWeight.Medium,
+        fontSize = 18.sp,
+        lineHeight = 24.sp,
+        color = ReaderColors.ink,
+    )
+
+    /** Left grammar column of a Compact block: Manrope 12 sp, muted. */
+    val grammarLabel = TextStyle(
+        fontFamily = ReaderFonts.ui,
+        fontWeight = FontWeight.Medium,
+        fontSize = 12.sp,
+        lineHeight = 16.sp,
+        color = ReaderColors.inkMuted,
+    )
+
+    /** Compact card headline: Literata 28 sp for the selected surface form. */
+    val compactHeadline = TextStyle(
+        fontFamily = ReaderFonts.book,
+        fontWeight = FontWeight.Normal,
+        fontSize = 28.sp,
+        lineHeight = 34.sp,
+        color = ReaderColors.ink,
+    )
 }
 
 /**

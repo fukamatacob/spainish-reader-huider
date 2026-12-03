@@ -41,7 +41,7 @@ class IntegrationFlowTest {
         // explicit accessible name instead of a "More" text row.
         compose.onNodeWithTag("bubble-more").performClick()
         compose.onNodeWithTag("full-card").assertExists()
-        compose.onNodeWithText("Word card").assertExists()
+        compose.onNodeWithTag("full-card-word").assertExists()
     }
 
     @Test

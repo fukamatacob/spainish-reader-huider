@@ -750,7 +750,9 @@ class ReaderControllerTest {
             composeRule.waitUntil(5_000) {
                 composeRule.onAllNodesWithTag("full-card").fetchSemanticsNodes().isNotEmpty()
             }
-            composeRule.onNodeWithText("Word card").assertExists()
+            // Terra Compact: the surface word is the headline; the old "Word card"
+            // eyebrow was removed.
+            composeRule.onNodeWithTag("full-card-word").assertExists()
             Unit
         } finally {
             controller.close()

@@ -1,5 +1,9 @@
 package net.awkay.spanishreader.integration
 
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onAllNodesWithText
@@ -141,11 +145,15 @@ class TerraBentoReaderTest {
             composeRule.waitForIdle()
 
             // Explicit ambiguity plus selectable candidates, never a single fake
-            // "correct" translation.
-            composeRule.onNodeWithTag("bubble-ambiguous-label").assertIsDisplayed()
+            // "correct" translation. The service heading is gone; the compact
+            // surface shows translations only, and the ambiguity is carried by
+            // the candidate set itself.
             composeRule.onNodeWithTag("bubble-candidate-0").assertExists()
             composeRule.onNodeWithTag("bubble-candidate-1").assertExists()
+            composeRule.onAllNodesWithTag("bubble-ambiguous-label").assertCountEquals(0)
             composeRule.onNodeWithTag("bubble-translation").assertDoesNotExist()
+            // No repeated lemma/POS text inside a candidate row.
+            composeRule.onAllNodesWithText("manzana · NOUN: apple").assertCountEquals(0)
         } finally {
             controller.close()
         }
@@ -197,7 +205,7 @@ class TerraBentoReaderTest {
     }
 
     @Test
-    fun fullCardOpensAtAboutTwoThirdsOfTheScreen() = runBlocking<Unit> {
+    fun fullCardHeightFollowsContentNotAScreenFraction() = runBlocking<Unit> {
         val controller = controllerFor(fixtureCore())
         try {
             val token = controller.readerDocument!!.tokens.first { it.normalized == "comió" }
@@ -213,9 +221,12 @@ class TerraBentoReaderTest {
             val card = composeRule.onNodeWithTag("full-card").getUnclippedBoundsInRoot()
             val root = composeRule.onNodeWithTag("reader-root").getUnclippedBoundsInRoot()
             val fraction = (card.bottom - card.top) / (root.bottom - root.top)
-            // SPEC §5.2 proposed 60-70%; this check pins the approved 65-70% band
-            // and would fail on the previous 82% implementation.
-            assertTrue("card height fraction was $fraction", fraction in 0.63f..0.72f)
+            // Terra Compact is content-sized. A single resolved meaning must come
+            // out clearly shorter than the old 82% sheet and shorter than the 70%
+            // rule of the previous iteration; it only grows with real content.
+            assertTrue("single-meaning card took $fraction of the viewport", fraction < 0.55f)
+            // The card is bottom-anchored.
+            assertTrue("card must sit at the bottom", card.bottom <= root.bottom + 1.dp)
         } finally {
             controller.close()
         }
@@ -260,15 +271,19 @@ class TerraBentoReaderTest {
 
             // The selected surface form is the headline.
             composeRule.onNodeWithTag("full-card-word").assertIsDisplayed()
-            // The resolved translation is its own prominent element, not merged
-            // into the lemma line.
+            // The resolved translation is its own prominent element inside the
+            // first meaning block, not merged into the lemma line.
             composeRule.onNodeWithTag("full-card-translation").assertIsDisplayed()
-            // Lemma and POS are secondary metadata, present but separate.
+            // The differing lemma stays as secondary metadata.
             composeRule.onNodeWithTag("full-card-lemma").assertExists()
             // An alternative meaning is a row of its own, not "a · b" in one string.
             composeRule.onNodeWithTag("full-card-alternative-0").assertExists()
+            composeRule.onAllNodesWithText("Other meanings").assertCountEquals(0)
             composeRule.onAllNodesWithText("Other meanings: ate · consumed")
                 .assertCountEquals(0)
+            // The old eyebrow and duplicate text Close are gone.
+            composeRule.onAllNodesWithText("Word card").assertCountEquals(0)
+            composeRule.onAllNodesWithTag("full-card-close").assertCountEquals(0)
         } finally {
             controller.close()
         }
@@ -305,6 +320,14 @@ class TerraBentoReaderTest {
             composeRule.onNodeWithTag("full-card-candidate-1").assertExists()
             // No artificial primary translation block for an ambiguous result.
             composeRule.onAllNodesWithTag("full-card-translation").assertCountEquals(0)
+            // The ambiguity still reaches accessibility even though the visual
+            // service headings are removed.
+            composeRule.onNodeWithTag("full-card-ambiguous")
+                .assert(SemanticsMatcher("ambiguous state is announced") {
+                    (it.config.getOrNull(SemanticsProperties.ContentDescription) ?: emptyList())
+                        .any { line -> line.contains("Several possible meanings") }
+                })
+            composeRule.onAllNodesWithText("Several possible meanings").assertCountEquals(0)
         } finally {
             controller.close()
         }
