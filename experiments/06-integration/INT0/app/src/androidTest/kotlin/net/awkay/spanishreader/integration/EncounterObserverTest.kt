@@ -231,6 +231,104 @@ class EncounterObserverTest {
     }
 
     @Test
+    fun aContinuouslyOpenOverlayNeverQualifiesAnything() {
+        val clock = FakeClock()
+        val observer = scrolledObserver(clock)
+        val text = "Ayer comió una manzana."
+        val p = paragraph(0, text)
+        observer.rebindCandidates(
+            listOf(p),
+            listOf(ConfirmedOccurrence(p.blockId, 5, 10, "lu-a", 3, "event-1")),
+            identity,
+        )
+        val layout = textLayout(text)
+        val viewport = layout.viewportFitting()
+
+        // The popover opens and then stays open for a long time.
+        observer.setOverlayVisible(true)
+        repeat(30) {
+            clock.now += 1_000
+            observer.observe(mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading)
+        }
+        // Nothing accumulated while it was showing.
+        observer.setOverlayVisible(false)
+        clock.now += 100
+        assertTrue(
+            "a continuously open overlay must not leave a prepared visit behind",
+            observer.observe(mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading)
+                .none { it is EncounterUpdate.Prepared },
+        )
+    }
+
+    @Test
+    fun anOverlayThatReopensAfterEachPassStillBlocksQualification() {
+        val clock = FakeClock()
+        val observer = scrolledObserver(clock)
+        val text = "Ayer comió una manzana."
+        val p = paragraph(0, text)
+        observer.rebindCandidates(
+            listOf(p),
+            listOf(ConfirmedOccurrence(p.blockId, 5, 10, "lu-a", 3, "event-1")),
+            identity,
+        )
+        val layout = textLayout(text)
+        val viewport = layout.viewportFitting()
+        // A lookup that repeatedly becomes Loading is exactly the case where a one-shot
+        // invalidation would let the timer restart while the popover is still visible.
+        repeat(20) { step ->
+            observer.setOverlayVisible(true)
+            clock.now += 500
+            observer.observe(
+                mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport,
+                reading.copy(lookupInFlight = step % 2 == 0),
+            )
+            observer.setOverlayVisible(false)
+            clock.now += 200
+            observer.observe(mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading)
+            observer.setOverlayVisible(true)
+        }
+        assertTrue(
+            observer.observe(mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading)
+                .none { it is EncounterUpdate.Prepared },
+        )
+    }
+
+    @Test
+    fun aVisibleAfterSettleSentenceIsNotWrittenByAnUnrelatedDisappearance() {
+        val clock = FakeClock()
+        val observer = scrolledObserver(clock)
+        val text = "Ayer comió una manzana."
+        val p = paragraph(0, text)
+        observer.rebindCandidates(
+            listOf(p),
+            listOf(ConfirmedOccurrence(p.blockId, 5, 10, "lu-a", 3, "event-1")),
+            identity,
+        )
+        val layout = textLayout(text)
+        val viewport = layout.viewportFitting()
+        observer.observe(mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading)
+        clock.now = 2_000
+        assertTrue(
+            observer.observe(mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading)
+                .any { it is EncounterUpdate.Prepared },
+        )
+
+        // A small gesture that ends with the sentence still visible.
+        observer.onUserScrollStarted()
+        observer.observe(mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading)
+        observer.onUserScrollStopped()
+        observer.observe(mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading)
+
+        // Later the paragraph is simply not composed. This is the LazyColumn disposal
+        // case and must produce no encounter.
+        val result = observer.observe(emptyMap(), emptyMap(), viewport, reading)
+        assertTrue(
+            "an unrelated disappearance must not commit",
+            result.none { it is EncounterUpdate.Committed },
+        )
+    }
+
+    @Test
     fun modalCardDropsAndRestartsTheDwell() {
         val clock = FakeClock()
         val observer = scrolledObserver(clock)

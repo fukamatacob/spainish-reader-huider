@@ -817,6 +817,297 @@ class EncounterPersistenceTest {
         assertFalse("a recorded reset is not historical", reset!!.isHistorical)
     }
 
+    // ------------------------------------------- R2-01 highlight projection
+
+    @Test
+    fun fiveEncountersMakeNoneThenPinRestoresHighAndUnpinReturnsToNone() {
+        val fixture = importAndResolve()
+        val unitId = fixture.unitId
+        val db = repository.databaseForTests()
+        // The fixture's lookups share one paragraph each; use the eligible ones so the
+        // reset sentence is not written.
+        val writable = repository.confirmedOccurrences(fixture.documentId)
+            .filter { source ->
+                repository.resetSentences(unitId).none { it.blockId == source.blockId }
+            }
+        var state = repository.encounterState(unitId)!!
+        var written = 0
+        writable.forEach { source ->
+            if (written >= 5) return@forEach
+            val block = repository.loadDocument(fixture.documentId)!!.second
+                .first { it.blockId == source.blockId }
+            val bounds = SentenceSegmenter.boundsAt(
+                block.text, source.tokenStartUtf16, source.tokenEndUtf16,
+            )
+            val result = repository.recordEncounter(
+                SentenceKey(
+                    lexicalUnitId = unitId,
+                    documentId = fixture.documentId,
+                    contentHash = fixture.contentHash,
+                    documentModelVersion = "0.2",
+                    blocksRevision = 1,
+                    blockOrdinal = block.ordinal,
+                    blockTextHash = block.blockTextHash,
+                    sentenceStartUtf16 = bounds.startUtf16,
+                    sentenceEndUtf16 = bounds.endUtf16,
+                    blockId = block.blockId,
+                ),
+                source.evidenceLookupEventId,
+                state.epoch,
+            )
+            if (result is EncounterWrite.Inserted) {
+                written = result.state.encounterCount
+                state = result.state
+            }
+        }
+        assertTrue("five encounters must be reachable; written=$written", written >= 5)
+
+        // R2-01: the projection itself is NONE, and no amber occurrence is returned.
+        assertTrue(
+            "at n>=5 the confirmed occurrences are not marked",
+            repository.highlights(fixture.documentId).none { it.lexicalUnitId == unitId },
+        )
+
+        // Pin -> always HIGH, even though decay reached NONE.
+        repository.setWordPinned(unitId, true)
+        val pinned = repository.highlights(fixture.documentId).filter { it.lexicalUnitId == unitId }
+        assertTrue("a pinned unit is still marked after full decay", pinned.isNotEmpty())
+        assertTrue("a pinned unit is always HIGH", pinned.all { it.intensity == LearningIntensity.HIGH })
+
+        // Unpin -> the automatic cycle resumes at NONE; the pin did not reset the count.
+        repository.setWordPinned(unitId, false)
+        assertEquals(SavedWordStatus.AUTO_TRACKED, repository.savedWordStatus(unitId))
+        assertTrue(
+            "after unpin the fully decayed unit is unmarked again",
+            repository.highlights(fixture.documentId).none { it.lexicalUnitId == unitId },
+        )
+        assertTrue(db.isOpen)
+    }
+
+    @Test
+    fun aMixedResolvedAndUnresolvedSpanStaysHighWithoutAttribution() {
+        val fixture = importAndResolve()
+        val target = fixture.eligible().first()
+        val db = repository.databaseForTests()
+        // A second, independent ambiguous display on the very same exact span.
+        val ambiguousId = "event-mixed-${System.nanoTime()}"
+        db.execSQL(
+            "INSERT INTO lookup_events (id, document_id, block_id, block_text_hash, occurrence_key, " +
+                "token_start_utf16, token_end_utf16, surface_form, normalized_form, context_sentence, " +
+                "display_payload_hash, display_committed, display_resolution, display_lexical_unit_id, " +
+                "candidate_count, resolution, resolution_source, lexical_unit_id, dictionary_version, " +
+                "result_source, trigger, occurred_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'comió', 'comió', " +
+                "'ctx', ?, 0, 'AMBIGUOUS', NULL, 2, 'AMBIGUOUS', NULL, NULL, 'int0-dict-v1', " +
+                "'LOCAL_DICTIONARY', 'SINGLE_TAP', 500)",
+            arrayOf<Any?>(
+                ambiguousId, fixture.documentId, target.block.blockId, target.block.blockTextHash,
+                "occ-mixed-$ambiguousId", target.tokenStartUtf16, target.tokenEndUtf16,
+                "payload-mixed-$ambiguousId",
+            ),
+        )
+        val unitForCandidate = db.rawQuery(
+            "SELECT lexical_unit_id FROM lookup_candidates WHERE event_id = ? LIMIT 1",
+            arrayOf(target.eventId),
+        ).use { c -> if (c.moveToFirst()) c.getString(0) else null }
+        repeat(2) { rank ->
+            db.execSQL(
+                "INSERT INTO lookup_candidates (event_id, candidate_key, rank, lexeme_uid, sense_uid, " +
+                    "form_uid, lexical_unit_id, lemma, pos, upos, gloss, dictionary_version) " +
+                    "VALUES (?, ?, ?, 'l', 's', 'f', ?, 'comer', 'verb', 'VERB', 'ate', 'int0-dict-v1')",
+                arrayOf<Any?>(ambiguousId, "mixed-$rank", rank, unitForCandidate),
+            )
+        }
+        db.execSQL("UPDATE lookup_events SET display_committed = 1 WHERE id = ?", arrayOf(ambiguousId))
+
+        // Even with the unit PINNED, the independent ambiguity must stay HIGH and must not
+        // be attributed to the confirmed unit.
+        repository.setWordPinned(fixture.unitId, true)
+        val span = repository.highlights(fixture.documentId).firstOrNull {
+            it.blockId == target.block.blockId &&
+                it.tokenStartUtf16 == target.tokenStartUtf16 &&
+                it.tokenEndUtf16 == target.tokenEndUtf16
+        }
+        assertNotNull("the mixed span is still marked", span)
+        assertNull("the independent ambiguity is never attributed", span!!.lexicalUnitId)
+        assertEquals(LearningIntensity.HIGH, span.intensity)
+    }
+
+    // ----------------------------------------------- R2-03 identity eligibility
+
+    @Test
+    fun repeatedConfirmedEventsOfOneUnitAndSpanKeepTheCandidate() {
+        val fixture = importAndResolve()
+        val target = fixture.eligible().first()
+        val db = repository.databaseForTests()
+        // A second committed RESOLVED event for the SAME unit on the SAME exact span.
+        val repeatId = "event-repeat-${System.nanoTime()}"
+        db.execSQL(
+            "INSERT INTO lookup_events (id, document_id, block_id, block_text_hash, occurrence_key, " +
+                "token_start_utf16, token_end_utf16, surface_form, normalized_form, context_sentence, " +
+                "display_payload_hash, display_committed, display_resolution, display_lexical_unit_id, " +
+                "candidate_count, resolution, resolution_source, lexical_unit_id, dictionary_version, " +
+                "result_source, trigger, occurred_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'comió', 'comió', " +
+                "'ctx', ?, 0, 'RESOLVED', ?, 1, 'RESOLVED', 'DIRECT', ?, 'int0-dict-v1', " +
+                "'LOCAL_DICTIONARY', 'SINGLE_TAP', 600)",
+            arrayOf<Any?>(
+                repeatId, fixture.documentId, target.block.blockId, target.block.blockTextHash,
+                "occ-repeat-$repeatId", target.tokenStartUtf16, target.tokenEndUtf16,
+                "payload-repeat-$repeatId", fixture.unitId, fixture.unitId,
+            ),
+        )
+        db.execSQL(
+            "INSERT INTO lookup_candidates (event_id, candidate_key, rank, lexeme_uid, sense_uid, " +
+                "form_uid, lexical_unit_id, lemma, pos, upos, gloss, dictionary_version) VALUES " +
+                "(?, 'repeat', 0, 'l', 's', 'f', ?, 'comer', 'verb', 'VERB', 'ate', 'int0-dict-v1')",
+            arrayOf<Any?>(repeatId, fixture.unitId),
+        )
+        db.execSQL("UPDATE lookup_events SET display_committed = 1 WHERE id = ?", arrayOf(repeatId))
+
+        // One unit, one span: not a conflict, so the candidate survives.
+        val identities = repository.spanIdentities(fixture.documentId)
+        val span = identities.entries.firstOrNull {
+            it.key.blockId == target.block.blockId &&
+                it.key.startUtf16 == target.tokenStartUtf16 &&
+                it.key.endUtf16 == target.tokenEndUtf16
+        }
+        assertNotNull(span)
+        assertEquals(setOf(fixture.unitId), span!!.value.unitIds)
+        assertFalse(span.value.hasUnresolvedAmbiguity)
+        val sources = repository.confirmedOccurrences(fixture.documentId)
+        assertTrue(
+            "the repeated confirmation still yields exactly one candidate for that span",
+            sources.count {
+                it.blockId == target.block.blockId &&
+                    it.tokenStartUtf16 == target.tokenStartUtf16 &&
+                    it.tokenEndUtf16 == target.tokenEndUtf16
+            } == 1,
+        )
+        // Deterministic evidence: repeated reads pick the same event.
+        val first = sources.first { it.blockId == target.block.blockId }
+        val second = repository.confirmedOccurrences(fixture.documentId)
+            .first { it.blockId == target.block.blockId }
+        assertEquals(first.evidenceLookupEventId, second.evidenceLookupEventId)
+    }
+
+    @Test
+    fun twoDifferentUnitsInOneSentenceAreIndependentCandidates() {
+        val fixture = importAndResolve()
+        val target = fixture.eligible().first()
+        val db = repository.databaseForTests()
+        // A second confirmed word in the SAME sentence but at a different exact range.
+        val otherId = "lu-other-${System.nanoTime()}"
+        db.execSQL(
+            "INSERT INTO lexical_units (id, identity_key, unit_kind, lemma, normalized_lemma, upos, " +
+                "pos, dictionary_lexeme_uid, dictionary_sense_uid, dictionary_form_uid, " +
+                "dictionary_version, gloss_snapshot, display_form, created_at, updated_at) " +
+                "VALUES (?, ?, 'LEXEME_SENSE', 'manzana', 'manzana', 'NOUN', 'noun', 'lx', 'sx', " +
+                "'fx', 'int0-dict-v1', 'apple', 'manzana', 1, 1)",
+            arrayOf(otherId, "identity-$otherId"),
+        )
+        db.execSQL("INSERT OR IGNORE INTO saved_words (lexical_unit_id, status, created_at, updated_at) " +
+            "VALUES (?, 'AUTO_TRACKED', 1, 1)", arrayOf(otherId))
+        db.execSQL("INSERT OR IGNORE INTO learning_epochs (lexical_unit_id, epoch) VALUES (?, 0)", arrayOf(otherId))
+
+        val blockText = target.block.text
+        val otherStart = blockText.indexOf("manzana")
+        assertTrue("fixture must contain another word", otherStart >= 0)
+        val otherEnd = otherStart + "manzana".length
+        val eventId = "event-other-${System.nanoTime()}"
+        db.execSQL(
+            "INSERT INTO lookup_events (id, document_id, block_id, block_text_hash, occurrence_key, " +
+                "token_start_utf16, token_end_utf16, surface_form, normalized_form, context_sentence, " +
+                "display_payload_hash, display_committed, display_resolution, display_lexical_unit_id, " +
+                "candidate_count, resolution, resolution_source, lexical_unit_id, dictionary_version, " +
+                "result_source, trigger, occurred_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'manzana', 'manzana', " +
+                "'ctx', ?, 0, 'RESOLVED', ?, 1, 'RESOLVED', 'DIRECT', ?, 'int0-dict-v1', " +
+                "'LOCAL_DICTIONARY', 'SINGLE_TAP', 700)",
+            arrayOf<Any?>(
+                eventId, fixture.documentId, target.block.blockId, target.block.blockTextHash,
+                "occ-other-$eventId", otherStart, otherEnd, "payload-other-$eventId", otherId, otherId,
+            ),
+        )
+        db.execSQL(
+            "INSERT INTO lookup_candidates (event_id, candidate_key, rank, lexeme_uid, sense_uid, " +
+                "form_uid, lexical_unit_id, lemma, pos, upos, gloss, dictionary_version) VALUES " +
+                "(?, 'other', 0, 'lx', 'sx', 'fx', ?, 'manzana', 'noun', 'NOUN', 'apple', 'int0-dict-v1')",
+            arrayOf<Any?>(eventId, otherId),
+        )
+        db.execSQL("UPDATE lookup_events SET display_committed = 1 WHERE id = ?", arrayOf(eventId))
+
+        val sources = repository.confirmedOccurrences(fixture.documentId)
+            .filter { it.blockId == target.block.blockId }
+        assertEquals(
+            "two different words in one sentence are two candidates",
+            2,
+            sources.map { it.lexicalUnitId }.toSet().size,
+        )
+        assertTrue("both units are present", sources.any { it.lexicalUnitId == fixture.unitId })
+        assertTrue("both units are present", sources.any { it.lexicalUnitId == otherId })
+    }
+
+    // -------------------------------- R2-04 durable deduplication / reset identity
+
+    @Test
+    fun aRejectedStaleEpochDoesNotPermanentlySuppressTheSentence() {
+        val fixture = importAndResolve()
+        val capturedEpoch = fixture.epoch
+        val key = fixture.key(0)
+        val event = fixture.eventFor(0)
+        // Qualify against the old epoch, then start a new cycle.
+        val after = fixture.resolveAgain(laterThan = 900_000)
+        assertTrue(after.epoch > capturedEpoch)
+        val rejected = repository.recordEncounter(key, event, capturedEpoch, 1_000)
+        assertTrue(rejected is EncounterWrite.Rejected)
+        assertEquals(RejectReason.STALE_EPOCH, (rejected as EncounterWrite.Rejected).reason)
+
+        // The sentence was never stored, and a fresh qualified write in the new cycle is
+        // still possible.
+        assertEquals(0, repository.encounterState(fixture.unitId)!!.encounterCount)
+        val removed = repository.resetSentences(fixture.unitId)
+            .none { it.blockId == key.blockId && it.sentenceStartUtf16 == key.sentenceStartUtf16 }
+        if (removed) {
+            val retry = repository.recordEncounter(key, event, after.epoch, 2_000)
+            assertTrue(
+                "a rejected write must not become permanent dedup; got $retry",
+                retry is EncounterWrite.Inserted,
+            )
+        }
+    }
+
+    @Test
+    fun resetSentenceComparisonUsesCanonicalDocumentAndRevisionIdentity() {
+        val fixture = importAndResolve()
+        val reset = repository.resetSentences(fixture.unitId).first()
+        // The stored reset carries the full canonical identity of its document and block.
+        assertEquals(fixture.documentId, reset.documentId)
+        assertEquals(fixture.contentHash, reset.contentHash)
+        assertEquals("0.2", reset.documentModelVersion)
+        assertEquals(1, reset.blocksRevision)
+        assertTrue(reset.blockOrdinal >= 0)
+        assertTrue(reset.blockTextHash.isNotEmpty())
+
+        val matching = SentenceKey(
+            lexicalUnitId = fixture.unitId,
+            documentId = reset.documentId,
+            contentHash = reset.contentHash,
+            documentModelVersion = reset.documentModelVersion,
+            blocksRevision = reset.blocksRevision,
+            blockOrdinal = reset.blockOrdinal,
+            blockTextHash = reset.blockTextHash,
+            sentenceStartUtf16 = reset.sentenceStartUtf16,
+            sentenceEndUtf16 = reset.sentenceEndUtf16,
+            blockId = reset.blockId,
+        )
+        assertTrue("the exact canonical key matches", reset.matches(matching))
+        // A different document, revision or block text must not match even with equal
+        // block id and offsets.
+        assertFalse(reset.matches(matching.copy(documentId = "other-document")))
+        assertFalse(reset.matches(matching.copy(contentHash = "other-hash")))
+        assertFalse(reset.matches(matching.copy(blocksRevision = 2)))
+        assertFalse(reset.matches(matching.copy(blockTextHash = "other-block-hash")))
+        assertFalse(reset.matches(matching.copy(blockOrdinal = 99)))
+    }
+
     // --------------------------------------------------------------- fixtures
 
     private fun schemaOf(freshV1ThenUpgrade: Boolean): Map<String, List<String>> {

@@ -308,8 +308,14 @@ class EncounterStore(private val db: SQLiteDatabase) {
             val epoch = epochRow(unitId)?.epoch ?: 0
             val status = savedStatus(unitId) ?: return@forEach
             if (!DecayPolicy.accumulatesEncounters(status)) return@forEach
+            // Several committed RESOLVED events for the same unit and the same exact span
+            // are one identity confirmed more than once, not a conflict. Pick the latest
+            // confirmation deterministically: the same row every time, independent of
+            // SQLite row order.
             val evidence = evidenceEventsForSpan(documentId, span, unitId)
-            val evidenceEventId = evidence.singleOrNull()?.eventId ?: return@forEach
+            val evidenceEventId = evidence.maxWithOrNull(
+                compareBy<EncounterEvidence> { it.confirmedAt }.thenBy { it.eventId },
+            )?.eventId ?: return@forEach
             result += ConfirmedEncounterSource(
                 lexicalUnitId = unitId,
                 blockId = span.blockId,
@@ -335,7 +341,13 @@ class EncounterStore(private val db: SQLiteDatabase) {
         val result = mutableListOf<EncounterEvidence>()
         db.rawQuery(
             """SELECT e.id, e.block_text_hash, e.token_start_utf16, e.token_end_utf16,
-                      e.resolution, e.display_committed, e.lexical_unit_id
+                      e.resolution, e.display_committed, e.lexical_unit_id,
+                      COALESCE(
+                          CASE e.resolution_source
+                              WHEN 'USER_SELECTED' THEN e.selected_at
+                              ELSE e.occurred_at
+                          END,
+                          e.occurred_at) AS confirmed_at
                FROM lookup_events e
                WHERE e.document_id = ?
                  AND e.block_id = ?
@@ -344,7 +356,7 @@ class EncounterStore(private val db: SQLiteDatabase) {
                  AND e.display_committed = 1
                  AND e.resolution = 'RESOLVED'
                  AND e.lexical_unit_id = ?
-               ORDER BY e.occurred_at, e.id""",
+               ORDER BY confirmed_at, e.id""",
             arrayOf(
                 documentId, span.blockId,
                 span.startUtf16.toString(), span.endUtf16.toString(), lexicalUnitId,
@@ -359,6 +371,7 @@ class EncounterStore(private val db: SQLiteDatabase) {
                     resolution = cursor.getString(4),
                     displayCommitted = cursor.getInt(5) != 0,
                     lexicalUnitId = cursor.getString(6),
+                    confirmedAt = cursor.getLong(7),
                 )
             }
         }
@@ -585,14 +598,16 @@ class EncounterStore(private val db: SQLiteDatabase) {
                 if (start == null || end == null) {
                     null
                 } else {
+                    val blockId = cursor.getString(2)
+                    val resetEventId = if (cursor.isNull(1)) null else cursor.getString(1)
                     ResetSentence(
                         epoch = cursor.getInt(0),
-                        resetEventId = if (cursor.isNull(1)) null else cursor.getString(1),
-                        blockId = cursor.getString(2),
+                        resetEventId = resetEventId,
+                        blockId = blockId,
                         sentenceStartUtf16 = start,
                         sentenceEndUtf16 = end,
                         isHistorical = false,
-                    )
+                    ).withCanonicalIdentity(resetEventId, blockId)
                 }
             }
         }
@@ -663,11 +678,59 @@ class EncounterStore(private val db: SQLiteDatabase) {
                     sentenceStartUtf16 = bounds.startUtf16,
                     sentenceEndUtf16 = bounds.endUtf16,
                     isHistorical = true,
-                )
+                ).withCanonicalIdentity(null, event.blockId, event.documentId)
             }
         }
         return result.values.toList()
     }
+
+    /**
+     * Fills the canonical identity of a reset sentence from the stored event, block and
+     * document. Nothing is invented: a missing row leaves the identity incomplete, and
+     * an incomplete identity never matches an encounter key.
+     */
+    private fun ResetSentence.withCanonicalIdentity(
+        eventId: String?,
+        blockId: String,
+        documentId: String? = null,
+    ): ResetSentence {
+        val resolvedDocumentId = documentId ?: eventId?.let { eventDocumentId(it) } ?: return this
+        val revision = documentRevision(resolvedDocumentId) ?: return this
+        val block = blockIdentity(resolvedDocumentId, blockId) ?: return this
+        return copy(
+            documentId = resolvedDocumentId,
+            contentHash = revision.first,
+            documentModelVersion = revision.second,
+            blocksRevision = revision.third,
+            blockOrdinal = block.first,
+            blockTextHash = block.second,
+        )
+    }
+
+    private fun eventDocumentId(eventId: String): String? =
+        db.rawQuery(
+            "SELECT document_id FROM lookup_events WHERE id = ?",
+            arrayOf(eventId),
+        ).use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
+
+    private fun documentRevision(documentId: String): Triple<String, String, Int>? =
+        db.rawQuery(
+            "SELECT content_hash, document_model_version, blocks_revision FROM documents WHERE id = ?",
+            arrayOf(documentId),
+        ).use { cursor ->
+            if (!cursor.moveToFirst()) null else Triple(
+                cursor.getString(0), cursor.getString(1), cursor.getInt(2),
+            )
+        }
+
+    private fun blockIdentity(documentId: String, blockId: String): Pair<Int, String>? =
+        db.rawQuery(
+            "SELECT ordinal, block_text_hash FROM document_blocks " +
+                "WHERE document_id = ? AND block_id = ?",
+            arrayOf(documentId, blockId),
+        ).use { cursor ->
+            if (!cursor.moveToFirst()) null else cursor.getInt(0) to cursor.getString(1)
+        }
 
     // --------------------------------------------------------------- helpers
 
@@ -748,6 +811,8 @@ data class EncounterEvidence(
     val resolution: String,
     val displayCommitted: Boolean,
     val lexicalUnitId: String?,
+    /** Confirmation moment: `selected_at` for a promotion, `occurred_at` otherwise. */
+    val confirmedAt: Long = 0,
 )
 
 /** A sentence that must not become an encounter of the current cycle. */
@@ -758,9 +823,32 @@ data class ResetSentence(
     val sentenceStartUtf16: Int,
     val sentenceEndUtf16: Int,
     val isHistorical: Boolean,
+    /**
+     * Canonical document identity of the reset occurrence. It comes from the stored
+     * exactly like an encounter key, so a reset recorded against a different document,
+     * revision or block text can never suppress an unrelated sentence that happens to
+     * share a block id and offsets.
+     */
+    val documentId: String = "",
+    val contentHash: String = "",
+    val documentModelVersion: String = "",
+    val blocksRevision: Int = -1,
+    val blockOrdinal: Int = -1,
+    val blockTextHash: String = "",
 ) {
+    /**
+     * Full canonical comparison. The offsets alone are not an identity: two documents,
+     * two revisions of one document, or two blocks can legitimately contain the same
+     * block id and the same sentence range.
+     */
     fun matches(key: SentenceKey): Boolean =
-        blockId == key.blockId &&
+        documentId == key.documentId &&
+            blockId == key.blockId &&
+            contentHash == key.contentHash &&
+            documentModelVersion == key.documentModelVersion &&
+            blocksRevision == key.blocksRevision &&
+            blockOrdinal == key.blockOrdinal &&
+            blockTextHash == key.blockTextHash &&
             sentenceStartUtf16 == key.sentenceStartUtf16 &&
             sentenceEndUtf16 == key.sentenceEndUtf16
 }

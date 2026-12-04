@@ -48,6 +48,9 @@ class EncounterObserver(private val clock: MonotonicClock) {
      */
     private var programmaticScroll: Boolean = false
 
+    /** True while a covering surface (quick popover or card) is shown. */
+    private var overlayVisible: Boolean = false
+
     val isReady: Boolean get() = tracker != null
 
     fun start(identity: ReaderIdentity, committed: Set<String>, pinnedUnits: Set<String>) {
@@ -67,6 +70,7 @@ class EncounterObserver(private val clock: MonotonicClock) {
         tracker = null
         candidatesByParagraph = emptyMap()
         programmaticScroll = false
+        overlayVisible = false
     }
 
     /**
@@ -159,8 +163,24 @@ class EncounterObserver(private val clock: MonotonicClock) {
         tracker?.invalidateLifecycle()
     }
 
+    /** The persistent covering-surface predicate, fed by the screen each pass. */
+    fun setOverlayVisible(visible: Boolean) {
+        overlayVisible = visible
+        if (visible) tracker?.invalidateModal()
+    }
+
     fun updatePinnedUnits(units: Set<String>) {
         tracker?.updatePinnedUnits(units)
+    }
+
+    /** The durable write succeeded: the sentence is now permanently spent. */
+    fun confirmCommitted(candidate: SentenceCandidate) {
+        tracker?.confirmCommitted(candidate)
+    }
+
+    /** The write was rejected or failed: release the pending marker, with no retry. */
+    fun releasePending(candidate: SentenceCandidate) {
+        tracker?.releasePending(candidate)
     }
 
     /** A real gesture began: movement cancels every unprepared dwell. */
@@ -214,12 +234,26 @@ class EncounterObserver(private val clock: MonotonicClock) {
                 // Both edges must be inside the actual viewport; the half-pixel
                 // tolerance only absorbs float rounding, not a clipped line.
                 val inside = top >= viewport.top - 0.5f && bottom <= viewport.bottom + 0.5f
-                measurements += SentenceMeasurement(sentence, inside)
+                // Real geometry travels with the measurement so the policy can prove an
+                // exit instead of inferring it from a missing paragraph.
+                measurements += SentenceMeasurement(
+                    candidate = sentence,
+                    fullyInsideViewport = inside,
+                    measured = true,
+                    topPx = top,
+                    bottomPx = bottom,
+                )
             }
         }
         if (programmaticScroll) {
             // Measured while a restore owns the position: never accumulate or commit.
             active.onProgrammaticScroll()
+            return emptyList()
+        }
+        if (overlayVisible) {
+            // A persistent cover (the quick popover or a card) is modal for as long as it
+            // is shown, not just at the moment it opens.
+            active.invalidateModal()
             return emptyList()
         }
         return active.update(

@@ -293,6 +293,51 @@ class EncounterReaderTest {
         assertEquals(0, repository.encounterState(unitId)!!.encounterCount)
     }
 
+    @Test
+    fun aLongOpenPopoverProducesNoNewQualifiedVisit() = runBlocking<Unit> {
+        val id = importDocument(syntheticText())
+        val controller = controllerFor(id)
+        controller.load()
+        composeRule.setContent {
+            ReaderScreen(controller = controller, onBack = {}, onSettings = {})
+        }
+        composeRule.waitForIdle()
+
+        val tokens = controller.readerDocument!!.tokens.filter { it.normalized == "comió" }
+        tokens.take(2).forEachIndexed { index, token ->
+            controller.onTokenTap(token, nowMillis = 10L + index, doubleTapWindow = 300L)
+            val lookup = awaitLookup(controller)
+            controller.acknowledgeDisplayed(lookup.first, lookup.second)
+            awaitHistory(index + 1)
+            controller.dismissSelection()
+        }
+        controller.refreshEncounterCandidates()
+        composeRule.waitForIdle()
+        val unitId = repository.confirmedOccurrences(id).first().lexicalUnitId
+        val before = repository.encounterState(unitId)!!.encounterCount
+
+        // Open a real quick popover and leave it showing while the clock advances well
+        // past the threshold. It must behave as a persistent modal surface.
+        val focused = controller.readerDocument!!.tokens.first { it.normalized == "comió" }
+        controller.onTokenTap(focused, nowMillis = 1_000L, doubleTapWindow = 300L)
+        awaitLookup(controller)
+        repeat(40) {
+            clock.now += 500
+            composeRule.mainClock.advanceTimeBy(500)
+            composeRule.waitForIdle()
+        }
+        // A gesture that leaves the popover open must not turn into a write.
+        composeRule.onNodeWithTag("reader-list").performTouchInput { swipeUp() }
+        repeat(6) { composeRule.waitForIdle() }
+        assertEquals(
+            "a continuously open popover must produce no qualified encounter",
+            before,
+            repository.encounterState(unitId)!!.encounterCount,
+        )
+        controller.dismissSelection()
+        composeRule.waitForIdle()
+    }
+
     // ----------------------------------------------------------------- helpers
 
     private suspend fun awaitLookup(controller: ReaderController): Pair<String, Int> {

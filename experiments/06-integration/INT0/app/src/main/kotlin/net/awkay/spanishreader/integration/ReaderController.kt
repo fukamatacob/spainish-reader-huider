@@ -131,6 +131,9 @@ class ReaderController(
     /** True while the settings sheet covers the Reader. */
     private var settingsOpen: Boolean = false
 
+    /** True while the quick popover or the full card covers the text. */
+    private var overlayVisible: Boolean = false
+
     /** True while an anchor restore owns the scroll position. */
     private var restoringPosition: Boolean = false
 
@@ -746,7 +749,7 @@ class ReaderController(
             state = EncounterForegroundState(
                 resumed = readerResumed,
                 windowFocused = windowFocused,
-                cardOpen = cardVisible || settingsOpen,
+                cardOpen = cardVisible || settingsOpen || overlayVisible,
                 lookupInFlight = lookup is LookupUi.Loading,
             ),
         )
@@ -784,11 +787,29 @@ class ReaderController(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
+                // The write did not happen, so the sentence is not permanently spent.
+                encounterObserver.releasePending(candidate)
                 if (isEncounterLifetimeCurrent(lifetime)) {
                     this@ReaderController.error =
                         "Encounter could not be recorded: ${error.message}"
                 }
                 return@launch
+            }
+            // The tracker keeps the sentence pending until the database confirms it.
+            // An inserted row and a confirmed duplicate are both durable; a rejection or
+            // a thrown error releases the pending marker so a later, separately qualified
+            // visit of the same sentence is allowed again.
+            when (result) {
+                is EncounterWrite.Inserted -> {
+                    encounterObserver.confirmCommitted(candidate)
+                }
+                is EncounterWrite.Duplicate -> {
+                    encounterObserver.confirmCommitted(candidate)
+                }
+                is EncounterWrite.Rejected -> {
+                    encounterObserver.releasePending(candidate)
+                }
+                else -> encounterObserver.releasePending(candidate)
             }
             // A result for a closed or replaced Reader must not publish anything.
             if (!isEncounterLifetimeCurrent(lifetime)) return@launch
@@ -822,9 +843,15 @@ class ReaderController(
         if (!focused) encounterObserver.invalidateLifecycle()
     }
 
-    /** The quick popover just appeared; it covers the text while shown. */
-    fun onPopoverOpened() {
-        encounterObserver.invalidateModal()
+    /**
+     * The covering surfaces that stay on screen: the quick popover and the full card.
+     * This is a persistent predicate, not a one-shot event, so a timer can never restart
+     * while such a surface is still showing.
+     */
+    fun onOverlayVisibilityChanged(overlayVisible: Boolean) {
+        if (this.overlayVisible == overlayVisible) return
+        this.overlayVisible = overlayVisible
+        encounterObserver.setOverlayVisible(overlayVisible)
     }
 
     /** The settings sheet is a covering modal surface, not reading time. */

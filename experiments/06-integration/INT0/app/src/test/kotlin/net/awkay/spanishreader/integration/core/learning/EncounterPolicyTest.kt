@@ -38,10 +38,35 @@ class EncounterPolicyTest {
         evidenceLookupEventId = evidence,
     )
 
+    /**
+     * A measured observation. [topPx]/[bottomPx] are real window coordinates so the
+     * policy can prove an exit from geometry rather than from a missing paragraph.
+     */
     private fun measurement(
         sentence: SentenceCandidate = candidate(),
         visible: Boolean = true,
-    ) = SentenceMeasurement(sentence, visible)
+        top: Float = 0f,
+        bottom: Float = 40f,
+    ) = SentenceMeasurement(
+        candidate = sentence,
+        fullyInsideViewport = visible,
+        measured = true,
+        topPx = top,
+        bottomPx = bottom,
+    )
+
+    /** A paragraph that is not composed at all: no geometry, so no proof of exit. */
+    private fun absent() = emptyList<SentenceMeasurement>()
+
+    /** The same sentence measured while scrolled out of the viewport. */
+    private fun scrolledOut(sentence: SentenceCandidate = candidate()) =
+        SentenceMeasurement(
+            candidate = sentence,
+            fullyInsideViewport = false,
+            measured = true,
+            topPx = -5_000f,
+            bottomPx = -4_960f,
+        )
 
     private val reading = EncounterForegroundState(
         resumed = true,
@@ -50,12 +75,13 @@ class EncounterPolicyTest {
         lookupInFlight = false,
     )
 
-    /** A tracker that has already completed one real user gesture. */
+    /** A tracker that has already completed one real user gesture and its settle pass. */
     private fun scrolledTracker(): EncounterTracker {
         val tracker = EncounterTracker(identity)
         tracker.onUserScrollStarted()
         tracker.update(emptyList(), 1, 0, reading)
         tracker.onUserScrollStopped()
+        tracker.update(emptyList(), 1, 1, reading)
         return tracker
     }
 
@@ -111,11 +137,18 @@ class EncounterPolicyTest {
         assertEquals(1, prepared.count { it is EncounterUpdate.Prepared })
         assertEquals(1, tracker.preparedCount())
 
-        // A *subsequent* gesture takes it away.
+        // A *subsequent* gesture takes it away: during the gesture the sentence is
+        // measured as scrolled out, and the settle snapshot confirms it.
         tracker.onUserScrollStarted()
-        val committed = tracker.observeAt(emptyList(), now = 12_100)
-        assertEquals(1, committed.count { it is EncounterUpdate.Committed })
-        assertTrue(tracker.hasCommitted(sentence))
+        val during = tracker.observeAt(listOf(scrolledOut(sentence)), now = 12_050)
+        val duringCommitted = during.count { it is EncounterUpdate.Committed }
+        tracker.onUserScrollStopped()
+        val committed = tracker.observeAt(absent(), now = 12_100)
+        // The geometry-out observation during the gesture is already the proof, so the
+        // commit is announced exactly once and the settle adds nothing.
+        assertEquals("must commit during geom-out", 1, duringCommitted)
+        assertEquals(0, committed.count { it is EncounterUpdate.Committed })
+        assertTrue("durable confirmation pending until the write returns", !tracker.hasCommitted(sentence))
     }
 
     @Test
@@ -213,14 +246,17 @@ class EncounterPolicyTest {
         tracker.observeAt(listOf(measurement(first)), now = 0)
         tracker.observeAt(listOf(measurement(first)), now = 2_000)
         tracker.onUserScrollStarted()
-        assertEquals(1, tracker.observeAt(emptyList(), now = 2_100)
-            .count { it is EncounterUpdate.Committed })
+        val firstCommit = tracker.observeAt(listOf(scrolledOut(first)), now = 2_050)
         tracker.onUserScrollStopped()
+        tracker.observeAt(absent(), now = 2_100)
+        assertEquals(1, firstCommit.count { it is EncounterUpdate.Committed })
 
         tracker.observeAt(listOf(measurement(second)), now = 3_000)
         tracker.observeAt(listOf(measurement(second)), now = 5_000)
         tracker.onUserScrollStarted()
-        val secondCommit = tracker.observeAt(emptyList(), now = 5_100)
+        val secondCommit = tracker.observeAt(listOf(scrolledOut(second)), now = 5_050)
+        tracker.onUserScrollStopped()
+        tracker.observeAt(absent(), now = 5_100)
         assertEquals(1, secondCommit.count { it is EncounterUpdate.Committed })
         assertEquals(
             second,
@@ -447,6 +483,142 @@ class EncounterPolicyTest {
         tracker.observeAt(listOf(measurement(sentence)), now = 0)
         assertTrue(tracker.observeAt(listOf(measurement(sentence)), now = 5_000)
             .none { it is EncounterUpdate.Prepared })
+    }
+
+    // ------------------------------------------- R2-02 gesture ownership
+
+    @Test
+    fun aLaterGestureThatEndsWithTheSentenceStillVisibleExpiresThePermission() {
+        val tracker = scrolledTracker()
+        val sentence = candidate()
+        tracker.observeAt(listOf(measurement(sentence)), now = 0)
+        tracker.observeAt(listOf(measurement(sentence)), now = 2_000)
+        assertEquals(1, tracker.preparedCount())
+
+        // A small gesture: the sentence is still fully visible in its settle snapshot.
+        tracker.onUserScrollStarted()
+        tracker.observeAt(listOf(measurement(sentence)), now = 2_050)
+        tracker.onUserScrollStopped()
+        tracker.observeAt(listOf(measurement(sentence)), now = 2_100)
+
+        // Later, the paragraph is simply disposed and never composed again. That is not
+        // a user scroll, so nothing may be written.
+        val later = tracker.observeAt(absent(), now = 2_200)
+        assertTrue("arbitrary disappearance must not commit", later.none { it is EncounterUpdate.Committed })
+        assertFalse(tracker.hasCommitted(sentence))
+    }
+
+    @Test
+    fun onlyTheGestureThatMeasuredTheExitCanCommit() {
+        val tracker = scrolledTracker()
+        val sentence = candidate()
+        tracker.observeAt(listOf(measurement(sentence)), now = 0)
+        tracker.observeAt(listOf(measurement(sentence)), now = 2_000)
+
+        // Gesture A keeps the sentence visible and settles.
+        tracker.onUserScrollStarted()
+        tracker.observeAt(listOf(measurement(sentence)), now = 2_050)
+        tracker.onUserScrollStopped()
+        tracker.observeAt(listOf(measurement(sentence)), now = 2_100)
+
+        // Gesture B never measures the sentence, then it vanishes. No proof, no write.
+        tracker.onUserScrollStarted()
+        tracker.onUserScrollStopped()
+        val result = tracker.observeAt(absent(), now = 2_200)
+        assertTrue(result.none { it is EncounterUpdate.Committed })
+    }
+
+    @Test
+    fun aSentenceMeasuredOutsideItsOwnGestureCommitsOnce() {
+        val tracker = scrolledTracker()
+        val sentence = candidate()
+        tracker.observeAt(listOf(measurement(sentence)), now = 0)
+        tracker.observeAt(listOf(measurement(sentence)), now = 2_000)
+        tracker.onUserScrollStarted()
+        val during = tracker.observeAt(listOf(scrolledOut(sentence)), now = 2_050)
+        tracker.onUserScrollStopped()
+        val settle = tracker.observeAt(absent(), now = 2_100)
+        assertEquals(1, during.count { it is EncounterUpdate.Committed })
+        // The settle pass must not repeat the same write.
+        assertEquals(0, settle.count { it is EncounterUpdate.Committed })
+    }
+
+    @Test
+    fun programmaticMoveIsNotAGestureAndCancelsPreparedVisits() {
+        val tracker = scrolledTracker()
+        val sentence = candidate()
+        tracker.observeAt(listOf(measurement(sentence)), now = 0)
+        tracker.observeAt(listOf(measurement(sentence)), now = 2_000)
+        assertEquals(1, tracker.preparedCount())
+        val dropped = tracker.onProgrammaticScroll()
+        assertEquals(1, dropped.count { it is EncounterUpdate.Dropped })
+        assertEquals(0, tracker.preparedCount())
+        val result = tracker.observeAt(absent(), now = 2_100)
+        assertTrue(result.none { it is EncounterUpdate.Committed })
+    }
+
+    // -------------------------------- R2-04 pending versus durable deduplication
+
+    @Test
+    fun aRejectedWriteReleasesPendingAndAllowsALaterQualifiedVisit() {
+        val tracker = scrolledTracker()
+        val sentence = candidate()
+        tracker.observeAt(listOf(measurement(sentence)), now = 0)
+        tracker.observeAt(listOf(measurement(sentence)), now = 2_000)
+
+        tracker.onUserScrollStarted()
+        val commit = tracker.observeAt(listOf(scrolledOut(sentence)), now = 2_050)
+        tracker.onUserScrollStopped()
+        tracker.observeAt(absent(), now = 2_100)
+        assertEquals(1, commit.count { it is EncounterUpdate.Committed })
+        assertTrue("the write is pending, not durable", tracker.isPending(sentence))
+        assertFalse(tracker.hasCommitted(sentence))
+
+        // The database rejected the write (a stale epoch, for example).
+        tracker.releasePending(sentence)
+        assertFalse(tracker.isPending(sentence))
+        assertFalse("a rejection must not become permanent dedup", tracker.hasCommitted(sentence))
+
+        // A new, separately qualified visit of the same sentence is allowed again.
+        tracker.onUserScrollStarted()
+        tracker.observeAt(absent(), now = 3_000)
+        tracker.onUserScrollStopped()
+        tracker.observeAt(absent(), now = 3_050)
+        tracker.observeAt(listOf(measurement(sentence)), now = 4_000)
+        assertTrue(
+            "the same sentence can be prepared again",
+            tracker.observeAt(listOf(measurement(sentence)), now = 6_000)
+                .any { it is EncounterUpdate.Prepared },
+        )
+    }
+
+    @Test
+    fun aConfirmedDuplicateBecomesPermanentDedup() {
+        val tracker = scrolledTracker()
+        val sentence = candidate()
+        tracker.observeAt(listOf(measurement(sentence)), now = 0)
+        tracker.observeAt(listOf(measurement(sentence)), now = 2_000)
+        tracker.onUserScrollStarted()
+        tracker.observeAt(listOf(scrolledOut(sentence)), now = 2_050)
+        tracker.onUserScrollStopped()
+        tracker.observeAt(absent(), now = 2_100)
+        assertTrue(tracker.isPending(sentence))
+
+        // The database answers with a confirmed duplicate: that is durable evidence.
+        tracker.confirmCommitted(sentence)
+        assertFalse(tracker.isPending(sentence))
+        assertTrue(tracker.hasCommitted(sentence))
+
+        // No later visit of the same sentence may be prepared.
+        tracker.onUserScrollStarted()
+        tracker.observeAt(absent(), now = 3_000)
+        tracker.onUserScrollStopped()
+        tracker.observeAt(absent(), now = 3_050)
+        tracker.observeAt(listOf(measurement(sentence)), now = 4_000)
+        assertTrue(
+            tracker.observeAt(listOf(measurement(sentence)), now = 8_000)
+                .none { it is EncounterUpdate.Prepared },
+        )
     }
 
     @Test

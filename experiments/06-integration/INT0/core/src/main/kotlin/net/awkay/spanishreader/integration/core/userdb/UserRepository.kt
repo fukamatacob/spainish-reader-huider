@@ -644,44 +644,49 @@ class UserRepository(
             val confirmed = spanRows.filter {
                 it.resolution == LookupResolution.RESOLVED.name && it.lexicalUnitId != null
             }
+            val unresolved = spanRows.any {
+                it.resolution != LookupResolution.RESOLVED.name || it.lexicalUnitId == null
+            }
             val distinctUnits = confirmed.mapNotNull { it.lexicalUnitId }.toSet()
             val first = spanRows.first()
-            when {
-                // Independent, still-unresolved ambiguity keeps its marking and is never
-                // attributed to a guessed unit, so it cannot decay or become KNOWN.
-                distinctUnits.isEmpty() -> result += HighlightOccurrence(
+
+            // Precedence 1 and 2: an independent unresolved ambiguity, or a conflict of
+            // two values on one exact span, is always HIGH and is never attributed to a
+            // unit. A PINNED or KNOWN status on some other unit must not hide it, because
+            // the independent marking has no established identity to gate.
+            if (distinctUnits.size != 1 || unresolved) {
+                result += HighlightOccurrence(
                     first.blockId, first.startUtf16, first.endUtf16,
                     lexicalUnitId = null, intensity = LearningIntensity.HIGH,
                 )
+                return@forEach
+            }
 
-                // Two values on one exact span: no attribution is safe.
-                distinctUnits.size > 1 -> result += HighlightOccurrence(
+            // Precedence 3: a PINNED unit is always HIGH for its confirmed marking.
+            val unitId = distinctUnits.single()
+            val state = states[unitId] ?: return@forEach
+            if (state.status == SavedWordStatus.PINNED) {
+                result += HighlightOccurrence(
                     first.blockId, first.startUtf16, first.endUtf16,
-                    lexicalUnitId = null, intensity = LearningIntensity.HIGH,
+                    lexicalUnitId = unitId, intensity = LearningIntensity.HIGH,
                 )
+                return@forEach
+            }
 
-                else -> {
-                    val unitId = distinctUnits.single()
-                    val state = states[unitId] ?: return@forEach
-                    // The marking of an occurrence confirmed strictly after the manual
-                    // KNOWN mark is reactivated: the user met the word again after
-                    // declaring it learned. The KNOWN status itself stays stored, and
-                    // the reactivated marking then takes part in normal decay.
-                    val reactivated = knownSince[unitId]?.let { knownAt ->
-                        latestConfirmedUnitAt(spanRows, unitId) > knownAt
-                    } ?: false
-                    val level = if (state.status == SavedWordStatus.KNOWN && !reactivated) {
-                        LearningIntensity.NONE
-                    } else {
-                        state.automaticIntensity
-                    }
-                    if (level != LearningIntensity.NONE) {
-                        result += HighlightOccurrence(
-                            first.blockId, first.startUtf16, first.endUtf16,
-                            lexicalUnitId = unitId, intensity = level,
-                        )
-                    }
-                }
+            // Precedence 4: KNOWN suppresses occurrences confirmed before (or at) the
+            // manual mark, and is reactivated by a strictly later confirmation.
+            val reactivated = knownSince[unitId]?.let { knownAt ->
+                latestConfirmedUnitAt(spanRows, unitId) > knownAt
+            } ?: false
+            if (state.status == SavedWordStatus.KNOWN && !reactivated) return@forEach
+
+            // Precedence 5: every other confirmed occurrence uses the automatic level.
+            val level = state.automaticIntensity
+            if (level != LearningIntensity.NONE) {
+                result += HighlightOccurrence(
+                    first.blockId, first.startUtf16, first.endUtf16,
+                    lexicalUnitId = unitId, intensity = level,
+                )
             }
         }
         return result.sortedWith(

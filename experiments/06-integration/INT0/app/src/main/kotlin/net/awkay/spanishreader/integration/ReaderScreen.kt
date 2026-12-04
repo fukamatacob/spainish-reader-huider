@@ -261,11 +261,12 @@ fun ReaderScreen(
     LaunchedEffect(settingsExpanded) {
         controller.onSettingsVisibilityChanged(settingsExpanded)
     }
-    // The quick popover is a covering surface too: showing it ends the current
-    // stationary-dwell observation period.
-    val popoverVisible = selection != null && !controller.cardVisible
-    LaunchedEffect(popoverVisible) {
-        if (popoverVisible) controller.onPopoverOpened()
+    // The quick popover and the full card are covering surfaces for as long as they are
+    // shown. This is a persistent predicate: while true the policy sees a modal overlay
+    // on every observation, so no timer can restart underneath it.
+    val overlayVisible = selection != null
+    LaunchedEffect(overlayVisible) {
+        controller.onOverlayVisibilityChanged(overlayVisible)
     }
     // Qualification follows the actual viewport: every settled list position measures
     // the visible sentences in one batch, so a frame never runs a query per glyph.

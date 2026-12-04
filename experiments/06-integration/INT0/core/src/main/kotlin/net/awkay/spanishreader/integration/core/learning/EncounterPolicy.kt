@@ -64,6 +64,9 @@ enum class InterruptionKind {
 
     /** The text moved: time must never accumulate while scrolling. */
     MOVEMENT,
+
+    /** A programmatic move (anchor restore, app-driven jump) is not reading activity. */
+    PROGRAMMATIC,
 }
 
 /**
@@ -149,11 +152,26 @@ data class ReaderIdentity(
  * What the geometry layer knows about one sentence on the current frame. It is
  * supplied by the app from the real `TextLayoutResult`; the policy never guesses
  * geometry from text length.
+ *
+ * [measured] is the important distinction: when the paragraph is not composed (a
+ * LazyColumn disposes off-screen items) there is **no** geometry at all, and an
+ * absent measurement must never be read as "the sentence left the viewport".
+ *
+ * [topPx]/[bottomPx] are window coordinates, used to prove displacement out of the
+ * viewport when the paragraph is disposed before the settle pass.
  */
 data class SentenceMeasurement(
     val candidate: SentenceCandidate,
     val fullyInsideViewport: Boolean,
-)
+    val measured: Boolean = true,
+    val topPx: Float = Float.NaN,
+    val bottomPx: Float = Float.NaN,
+) {
+    val hasGeometry: Boolean get() = measured && !topPx.isNaN() && !bottomPx.isNaN()
+}
+
+/** Last known vertical geometry of one sentence, in window coordinates. */
+data class SentenceGeometry(val topPx: Float, val bottomPx: Float)
 
 /**
  * The continuous-visibility state of one sentence for one confirmed unit.
@@ -170,6 +188,12 @@ data class EncounterVisit(
     val generation: Int,
     val dwellStartedAtMs: Long,
     val dwellGesture: Int,
+    /**
+     * The one gesture that currently owns the permission to write this visit, or null.
+     * It is set only when a real gesture starts and is cleared when that gesture
+     * settles without proving the sentence left the viewport.
+     */
+    val armedGesture: Int? = null,
 ) {
     val lexicalUnitId: String get() = candidate.lexicalUnitId
 }
@@ -211,8 +235,15 @@ class EncounterTracker(initialIdentity: ReaderIdentity) {
     /** Visits that are accumulating continuous visibility right now. */
     private val active = LinkedHashMap<String, EncounterVisit>()
 
-    /** Sentences already written in this reading cycle. */
+    /** Sentences already written in this reading cycle, confirmed by the database. */
     private val spent = LinkedHashSet<String>()
+
+    /**
+     * Sentences announced as committed but not yet confirmed durable. A pending entry
+     * blocks a duplicate announcement, but it is released again when the write is
+     * rejected or fails, so a failed write never becomes a permanent suppression.
+     */
+    private val pending = LinkedHashSet<String>()
 
     /** PINNED units never accumulate: the pin is the user's own decision. */
     private var pinnedUnits: Set<String> = emptySet()
@@ -230,6 +261,22 @@ class EncounterTracker(initialIdentity: ReaderIdentity) {
 
     /** True once at least one real user gesture has completed. */
     private var hasScrolled: Boolean = false
+
+    /** Candidate ids that had real geometry during the current gesture. */
+    private val gestureMeasured = LinkedHashSet<String>()
+
+    /** Of those, the ids that were fully visible on their last observation. */
+    private val lastMeasurementVisible = LinkedHashMap<String, Boolean>()
+
+    /** Whether each measured id was present in the most recent observation. */
+    private val lastMeasurementPresent = LinkedHashMap<String, Boolean>()
+
+    /**
+     * The one gesture whose settle observation may still decide a commit, or null.
+     * Exactly one observation after the gesture stops is allowed; every later
+     * observation is unrelated to that gesture and must not write.
+     */
+    private var settlePendingGesture: Int? = null
 
     var identity: ReaderIdentity = initialIdentity
         private set
@@ -260,6 +307,28 @@ class EncounterTracker(initialIdentity: ReaderIdentity) {
     fun hasCommitted(candidate: SentenceCandidate): Boolean =
         spent.contains(candidate.stableId)
 
+    /** True while a commit for [candidate] is announced but not yet confirmed. */
+    fun isPending(candidate: SentenceCandidate): Boolean =
+        pending.contains(candidate.stableId)
+
+    /**
+     * The durable write for [candidate] succeeded (inserted or a confirmed duplicate).
+     * Only now does the sentence become permanently spent.
+     */
+    fun confirmCommitted(candidate: SentenceCandidate) {
+        pending.remove(candidate.stableId)
+        spent += candidate.stableId
+    }
+
+    /**
+     * The durable write for [candidate] was rejected or failed. The pending marker is
+     * released without any retry; a later, separately qualified visit of the same
+     * sentence is allowed again.
+     */
+    fun releasePending(candidate: SentenceCandidate) {
+        pending.remove(candidate.stableId)
+    }
+
     /**
      * Only PINNED blocks accumulation. A KNOWN unit still accumulates, because a
      * later confirmed lookup reactivates its automatic marking and that reactivated
@@ -283,6 +352,7 @@ class EncounterTracker(initialIdentity: ReaderIdentity) {
      */
     fun seedCommitted(committed: Set<String>) {
         spent.clear()
+        pending.clear()
         spent += committed
         prepared.keys.toList().forEach { id ->
             if (spent.contains(id)) {
@@ -297,39 +367,86 @@ class EncounterTracker(initialIdentity: ReaderIdentity) {
      * not accumulate while the text is moving, and a gesture may never be the one that
      * both starts and ends a dwell.
      */
+    /**
+     * A real user gesture began. Movement cancels every *unprepared* dwell and arms the
+     * already prepared ones for this specific gesture only.
+     *
+     * Arming is deliberately per gesture: the permission to write a prepared sentence
+     * belongs to the gesture that is in flight now, and expires when that gesture settles
+     * without carrying the sentence out of the viewport.
+     */
     fun onUserScrollStarted(): List<EncounterUpdate> {
         gestureInProgress = true
         gestureIndex += 1
         hasScrolled = true
+        settlePendingGesture = null
+        gestureMeasured.clear()
+        lastMeasurementVisible.clear()
         val results = mutableListOf<EncounterUpdate>()
         active.entries.toList().forEach { (id, visit) ->
-            if (prepared.containsKey(id)) return@forEach
+            if (prepared.containsKey(id)) {
+                // This gesture now owns the decision for the prepared visit.
+                val armed = visit.copy(armedGesture = gestureIndex)
+                active[id] = armed
+                prepared[id] = armed
+                return@forEach
+            }
             active.remove(id)
             results += EncounterUpdate.Dropped(visit.candidate, InterruptionKind.MOVEMENT)
+        }
+        prepared.keys.toList().forEach { id ->
+            val visit = prepared[id] ?: return@forEach
+            if (visit.armedGesture == gestureIndex) return@forEach
+            prepared[id] = visit.copy(armedGesture = gestureIndex)
         }
         return results
     }
 
     /**
-     * The gesture (and its fling) stopped. From this moment the Reader is stationary
-     * again, so a fresh continuous-visibility dwell may start.
+     * The gesture and its fling stopped. Any arming from this gesture that did not prove
+     * an exit is revoked: a prepared sentence that is still visible after the settle must
+     * not be written by a later unrelated event.
      */
-    fun onUserScrollStopped() {
+    fun onUserScrollStopped(): List<EncounterUpdate> {
         gestureInProgress = false
+        // The very next observation is the gesture's settle snapshot and may decide a
+        // commit from the geometry seen during this gesture. Anything after it is
+        // unrelated and expires the permission.
+        settlePendingGesture = gestureIndex
+        return emptyList()
+    }
+
+    /**
+     * Drops any arming or geometry that belonged to a gesture which is no longer current.
+     * Called at the start of an observation that is not that gesture's settle pass.
+     */
+    private fun expireFinishedGesture() {
+        // While a gesture is in flight its ownership is current, not finished.
+        if (gestureInProgress) return
+        // The single observation after the gesture stops is that gesture's settle pass.
+        if (settlePendingGesture != null && settlePendingGesture == gestureIndex) return
+        if (gestureMeasured.isEmpty() && prepared.none { it.value.armedGesture != null }) return
+        gestureMeasured.clear()
+        lastMeasurementVisible.clear()
+        prepared.entries.toList().forEach { (id, visit) ->
+            if (visit.armedGesture != null) prepared[id] = visit.copy(armedGesture = null)
+        }
+        active.entries.toList().forEach { (id, visit) ->
+            if (visit.armedGesture != null) active[id] = visit.copy(armedGesture = null)
+        }
     }
 
     /** A programmatic move (anchor restore, app-driven jump) is not reading activity. */
     fun onProgrammaticScroll(): List<EncounterUpdate> {
         gestureInProgress = false
-        return dropEverything(InterruptionKind.LAYOUT)
+        return dropEverything(InterruptionKind.PROGRAMMATIC)
     }
 
     /**
      * Applies one viewport observation.
      *
-     * @param measurements every measured sentence of a confirmed unit. A sentence
-     *        that is absent is "not visible".
-     * @param generation the current layout generation.
+     * @param measurements every candidate the caller could measure. A candidate missing
+     *        from this list has no geometry at all; that is never evidence of exit.
      * @param state lifecycle/focus/modal/lookup predicate.
      */
     fun update(
@@ -347,12 +464,22 @@ class EncounterTracker(initialIdentity: ReaderIdentity) {
             return dropEverything(reason)
         }
 
+        expireFinishedGesture()
+        val isSettlePass = settlePendingGesture == gestureIndex
         val results = mutableListOf<EncounterUpdate>()
         val visible = LinkedHashMap<String, SentenceMeasurement>(measurements.size)
         measurements.forEach { measurement ->
             if (measurement.fullyInsideViewport) {
                 visible[measurement.candidate.stableId] = measurement
             }
+        }
+        lastMeasurementPresent.keys.toList().forEach { lastMeasurementPresent[it] = false }
+        measurements.forEach { measurement ->
+            if (!measurement.hasGeometry) return@forEach
+            val id = measurement.candidate.stableId
+            gestureMeasured += id
+            lastMeasurementVisible[id] = measurement.fullyInsideViewport
+            lastMeasurementPresent[id] = true
         }
 
         // 1. A change of geometry invalidates every timer measured against the old one.
@@ -363,31 +490,53 @@ class EncounterTracker(initialIdentity: ReaderIdentity) {
             results += EncounterUpdate.Dropped(visit.candidate, InterruptionKind.LAYOUT)
         }
 
-        // 2. A sentence that left the viewport. Only a prepared visit taken away by a
-        //    *later* user gesture is evidence; everything else is dropped. Elapsed time
-        //    is never used as a substitute for preparation, and a vanished layout
-        //    measurement is never treated as a user scroll.
-        active.entries.toList().forEach { (id, visit) ->
-            if (visible.containsKey(id)) return@forEach
-            active.remove(id)
-            val preparedVisit = prepared.remove(id)
-            // The write needs a gesture strictly later than the one that preceded the
-            // dwell. That gesture may be in progress or already settled.
-            val takenAwayByLaterGesture =
-                preparedVisit != null && gestureIndex > preparedVisit.dwellGesture
-            when {
-                preparedVisit != null && takenAwayByLaterGesture && !isSuppressed(preparedVisit.candidate) -> {
-                    spent += id
-                    results += EncounterUpdate.Committed(preparedVisit)
-                }
-                else -> results += EncounterUpdate.Dropped(visit.candidate, InterruptionKind.VISIBILITY)
-            }
-        }
+        // 2. A prepared visit is decided by the settle snapshot of the gesture that owns
+        //    it, never by an arbitrary later observation. While the owning gesture is
+        //    still in flight the visit is simply held: movement has already revoked the
+        //    dwell for unprepared visits, but a prepared one keeps its claim until the
+        //    gesture can be evaluated.
+        val owningGesture = prepared.values.mapNotNull { it.armedGesture }.toSet()
+        val deciding = isSettlePass && owningGesture.contains(gestureIndex)
         prepared.entries.toList().forEach { (id, visit) ->
             if (visible.containsKey(id)) return@forEach
-            prepared.remove(id)
-            if (!results.any { it is EncounterUpdate.Committed && it.visit.candidate.stableId == id }) {
-                results += EncounterUpdate.Dropped(visit.candidate, InterruptionKind.VISIBILITY)
+            val ownsThisGesture = visit.armedGesture == gestureIndex
+            when {
+                // A prepared sentence seen outside the viewport during its own gesture is
+                // already proven; the settle snapshot confirms it.
+                ownsThisGesture && exitProven(id) && !isSuppressed(visit.candidate) -> {
+                    prepared.remove(id)
+                    active.remove(id)
+                    pending += id
+                    results += EncounterUpdate.Committed(visit)
+                }
+                // Without a proving gesture, a prepared sentence that stops being composed
+                // is dropped. That includes the LazyColumn disposal case, which is not
+                // evidence of a user scroll.
+                !gestureInProgress || (deciding && ownsThisGesture) -> {
+                    prepared.remove(id)
+                    active.remove(id)
+                    results += EncounterUpdate.Dropped(visit.candidate, InterruptionKind.VISIBILITY)
+                }
+                // Otherwise: gesture still running, leave the claim untouched.
+                else -> Unit
+            }
+        }
+        active.entries.toList().forEach { (id, visit) ->
+            if (visible.containsKey(id)) return@forEach
+            if (prepared.containsKey(id)) return@forEach
+            active.remove(id)
+            results += EncounterUpdate.Dropped(visit.candidate, InterruptionKind.VISIBILITY)
+        }
+
+        if (isSettlePass) {
+            // The settle snapshot has now been consumed; a later observation can never
+            // retroactively write this gesture.
+            settlePendingGesture = null
+            prepared.entries.toList().forEach { (id, visit) ->
+                if (visit.armedGesture != null) prepared[id] = visit.copy(armedGesture = null)
+            }
+            active.entries.toList().forEach { (id, visit) ->
+                if (visit.armedGesture != null) active[id] = visit.copy(armedGesture = null)
             }
         }
 
@@ -398,21 +547,19 @@ class EncounterTracker(initialIdentity: ReaderIdentity) {
         visible.values.forEach { measurement ->
             val candidate = measurement.candidate
             if (isSuppressed(candidate)) return@forEach
-            val existing = active[candidate.stableId]
-            if (existing == null) {
-                val visit = EncounterVisit(
-                    candidate = candidate,
-                    generation = generation,
-                    dwellStartedAtMs = nowMs,
-                    dwellGesture = gestureIndex,
-                )
-                active[candidate.stableId] = visit
-                results += EncounterUpdate.Accumulating(visit)
-            }
+            if (active.containsKey(candidate.stableId)) return@forEach
+            val visit = EncounterVisit(
+                candidate = candidate,
+                generation = generation,
+                dwellStartedAtMs = nowMs,
+                dwellGesture = gestureIndex,
+            )
+            active[candidate.stableId] = visit
+            results += EncounterUpdate.Accumulating(visit)
         }
 
         // 4. Promote dwells that reached the threshold. Prepared is an observation, not
-        //    a write: it still needs a later user scroll that takes the sentence away.
+        //    a write: it still needs a later user gesture that takes the sentence away.
         active.values.toList().forEach { visit ->
             if (prepared.containsKey(visit.candidate.stableId)) return@forEach
             if (isSuppressed(visit.candidate)) return@forEach
@@ -423,6 +570,39 @@ class EncounterTracker(initialIdentity: ReaderIdentity) {
         }
         return results
     }
+
+    /**
+     * Positive evidence that the sentence really left the viewport during the owning
+     * gesture.
+     *
+     * Two acceptable proofs:
+     *  - it was measured during this gesture and its final geometry is outside the
+     *    viewport, or
+     *  - it was measured during this gesture while visible and is now absent from the
+     *    composed measurements, which can only happen when the gesture carried it out.
+     *
+     * A sentence that was only ever absent — the LazyColumn disposal case — proves
+     * nothing, so an unrelated layout change can never turn into a write.
+     */
+    /**
+     * Positive proof that the owning gesture carried the sentence out.
+     *
+     * Either it was measured during this gesture and the last geometry was *outside*
+     * the viewport, or it was measured during this gesture while visible and has since
+     * left the composed set. A candidate first seen only in this gesture's settle pass
+     * (no earlier geometry) is not proof; that is the LazyColumn disposal case.
+     */
+    private fun exitProven(id: String): Boolean {
+        if (id !in gestureMeasured) return false
+        val lastVisible = lastMeasurementVisible[id]
+        return when (lastVisible) {
+            false -> true   // measured outside during this gesture
+            true -> !lastMeasurementPresent[id].orFalse() // left after being visible
+            null -> false
+        }
+    }
+
+    private fun Boolean?.orFalse(): Boolean = this == true
 
     /** Drops every timer without writing anything; used by interruptions. */
     private fun dropEverything(reason: InterruptionKind): List<EncounterUpdate> {
@@ -437,7 +617,9 @@ class EncounterTracker(initialIdentity: ReaderIdentity) {
     }
 
     private fun isSuppressed(candidate: SentenceCandidate): Boolean =
-        spent.contains(candidate.stableId) || candidate.lexicalUnitId in pinnedUnits
+        spent.contains(candidate.stableId) ||
+            pending.contains(candidate.stableId) ||
+            candidate.lexicalUnitId in pinnedUnits
 }
 
 /**
