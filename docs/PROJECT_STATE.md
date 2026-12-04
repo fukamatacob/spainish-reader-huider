@@ -629,6 +629,22 @@ rule-based historical baseline. Аудит: [LANG-ARCH-AUDIT-01](audits/LANG-ARC
 `experiments/06-integration/INT1/ARCHITECTURE.md` и `ACCEPTANCE.md` —
 исторические, не действующий English contract.
 
+### Research-код направления main (не production)
+
+Изолированные исследовательские модули под `experiments/06-integration/LEXICAL-EVAL/`,
+принятые TL и не входящие в продуктовую сборку:
+
+| Артефакт | Роль |
+|---|---|
+| `semdev03_identity.py` | единственный статический профиль идентичности SEMDEV-03 (`SD03-`, 240, input hash, приватный корень, ярлык авторизации, обе схемы); загружается тремя модулями по явному пути под фиксированным именем, origin проверяется в каждом загрузчике |
+| `recovery-independent-dev-01/run_semdev.py` | замороженный orchestration runner: один Bergamot-батч, U-LONGEST, Mutual ArgMax, sealed baseline, лимиты запросов и ONNX-вызовов |
+| `recovery-independent-dev-01/replay_candidate.py` | model-free paired replay с двухфазным baseline-first гейтом |
+| `anchored-target-span-01/anchored_span.py` | структурно ограниченное расширение целевого span: только рёбра от выбранных source-индексов и только внутри максимальной непрерывной лексической компоненты, содержащей исходный span |
+
+Все модули работают только с сохранёнными векторами; ни один не загружает
+модели при импорте или в тестах. Продуктовый код, APK и Language Core ими не
+затрагиваются.
+
 ## APK и данные
 
 | Поле | Старая 0.3.1 | UX test build |
