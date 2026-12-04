@@ -2,6 +2,7 @@ package net.awkay.spanishreader.integration
 
 import android.app.Application
 import android.net.Uri
+import android.provider.OpenableColumns
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -15,9 +16,17 @@ import net.awkay.spanishreader.integration.core.userdb.DocumentSourceKind
 import net.awkay.spanishreader.integration.core.userdb.LibraryItem
 import net.awkay.spanishreader.integration.core.userdb.LookupEventRecord
 import net.awkay.spanishreader.poc05a.document.Document
+import net.awkay.spanishreader.poc05a.document.EncodingPolicy
 import net.awkay.spanishreader.poc05a.document.ImportResult
 import net.awkay.spanishreader.poc05a.document.TxtImporter
+import net.awkay.spanishreader.poc05a.document.storedWordCount
 import java.io.IOException
+
+/** A picked file waiting for the user to confirm replacing the current draft. */
+data class PendingFileImport(val uri: Uri)
+
+/** Same bound the pre-existing TXT path enforced. */
+private const val MAX_TXT_BYTES = 5 * 1024 * 1024
 
 sealed interface Screen {
     data object Library : Screen
@@ -249,6 +258,225 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun showImport() {
         screen = Screen.Import
+        // Recover the preview for a draft restored from a previous visit.
+        val draft = importDraft
+        if (draft != null) preview(draft) else publishPreview(ImportPreview.Empty)
+    }
+
+    // ------------------------------------------------------------ import editor
+
+    /**
+     * The one preparation draft. It survives Back/reopen because it belongs to the
+     * ViewModel, and it is intentionally not persisted anywhere else.
+     */
+    var importDraft: ImportDraft? by mutableStateOf(null)
+        private set
+
+    /** What the editor should show for [importDraft]. */
+    var importPreview: ImportPreview by mutableStateOf(ImportPreview.Empty)
+        private set
+
+    /** Set while a TXT file is being read and decoded, before the editor opens. */
+    var importPreparing: Boolean by mutableStateOf(false)
+        private set
+
+    /** Set while a commit is in flight, so Start reading and Save for later cannot double-fire. */
+    var importSaving: Boolean by mutableStateOf(false)
+        private set
+
+    /** A file was picked while a nonempty draft existed; the user must decide. */
+    var pendingFileImport: PendingFileImport? by mutableStateOf(null)
+        private set
+
+    private var importGeneration = 0
+    private var previewGeneration = 0
+
+    /**
+     * Opens Paste in the shared editor. An existing draft is kept so Back and reopen do
+     * not lose it; only the source kind is guaranteed to be a paste when there was none.
+     */
+    fun showPasteEditor() {
+        if (importDraft == null) {
+            importDraft = ImportDraft(
+                sourceKind = DocumentSourceKind.PASTE,
+                sourceName = PASTE_SOURCE_NAME,
+                title = "",
+                text = "",
+            )
+        }
+        showImport()
+    }
+
+    fun setImportTitle(title: String) {
+        val draft = importDraft ?: return
+        importDraft = draft.copy(title = title, titleIsSuggested = false)
+        schedulePreview()
+    }
+
+    fun setImportText(text: String) {
+        val draft = importDraft ?: return
+        val title = if (draft.titleIsSuggested) suggestedPasteTitle(text) else draft.title
+        importDraft = draft.copy(text = text, title = title)
+        schedulePreview()
+    }
+
+    fun clearImportText() {
+        val draft = importDraft ?: return
+        val title = if (draft.titleIsSuggested) "" else draft.title
+        importDraft = draft.copy(text = "", title = title)
+        schedulePreview()
+    }
+
+    /** Back from the editor keeps the draft, exactly as the TASK requires. */
+    fun leaveImportEditor() {
+        previewGeneration += 1
+        showLibrary()
+    }
+
+    /**
+     * Reads and decodes a picked TXT off the main thread and opens it in the same
+     * editor without any DB write.
+     *
+     * Nothing is read when the user cancels, and a file picked while a nonempty draft
+     * exists is not applied silently: it waits for an explicit replace confirmation.
+     */
+    fun importTxt(uri: Uri) {
+        val existing = importDraft
+        if (existing.hasUnsavedText()) {
+            pendingFileImport = PendingFileImport(uri)
+            return
+        }
+        loadFileIntoEditor(uri)
+    }
+
+    fun confirmReplaceWithPendingFile() {
+        val pending = pendingFileImport ?: return
+        pendingFileImport = null
+        loadFileIntoEditor(pending.uri)
+    }
+
+    fun cancelReplaceWithPendingFile() {
+        // Keep the current draft untouched; the picked file is simply not opened.
+        pendingFileImport = null
+    }
+
+    private fun loadFileIntoEditor(uri: Uri) {
+        importGeneration += 1
+        val generation = importGeneration
+        viewModelScope.launch {
+            importPreparing = true
+            try {
+                val loaded = withContext(Dispatchers.IO) { readTxtFile(uri) }
+                if (generation != importGeneration) return@launch
+                importDraft = loaded
+                screen = Screen.Import
+                preview(loaded)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                if (generation != importGeneration) return@launch
+                // A failed read must not destroy the draft the user already had.
+                message = error.message ?: "TXT import failed"
+            } finally {
+                if (generation == importGeneration) importPreparing = false
+            }
+        }
+    }
+
+    /**
+     * Start reading: commit once, then open the resulting ID.
+     *
+     * A repository duplicate returns the existing ID, so an already-stored text opens
+     * with its original title, history and progress instead of being reset.
+     */
+    fun startReadingImport() {
+        commitImport(openAfterCommit = true)
+    }
+
+    /** Save for later: commit once, then return to Library without opening or marking it. */
+    fun saveImportForLater() {
+        commitImport(openAfterCommit = false)
+    }
+
+    private fun commitImport(openAfterCommit: Boolean) {
+        if (importSaving) return
+        val draft = importDraft ?: return
+        importGeneration += 1
+        val generation = importGeneration
+        viewModelScope.launch {
+            importSaving = true
+            try {
+                val document = withContext(Dispatchers.IO) {
+                    when (val prepared = prepareImport(draft)) {
+                        is ImportPreparation.Invalid -> throw IllegalArgumentException(prepared.message)
+                        is ImportPreparation.Ready -> prepared.document
+                    }
+                }
+                requireImportableDocument(document)
+                val id = withContext(Dispatchers.IO) {
+                    container.userRepository.importDocument(document, draft.sourceKind)
+                }
+                // Only a commit that actually landed clears the draft.
+                if (generation != importGeneration) return@launch
+                importDraft = null
+                publishPreview(ImportPreview.Empty)
+                if (openAfterCommit) {
+                    openDocument(id)
+                } else {
+                    showLibrary()
+                }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                // The draft and its text stay exactly as they were.
+                if (generation == importGeneration) {
+                    publishPreview(ImportPreview.Invalid(error.message ?: "Import failed"))
+                    message = error.message ?: "Import failed"
+                }
+            } finally {
+                if (generation == importGeneration) importSaving = false
+            }
+        }
+    }
+
+    private fun schedulePreview() {
+        previewGeneration += 1
+        val generation = previewGeneration
+        val draft = importDraft ?: run {
+            publishPreview(ImportPreview.Empty)
+            return
+        }
+        if (draft.text.isBlank()) {
+            publishPreview(ImportPreview.Empty)
+            return
+        }
+        publishPreview(ImportPreview.Checking)
+        viewModelScope.launch {
+            val prepared = withContext(Dispatchers.IO) { prepareImport(draft) }
+            // A newer keystroke already owns the preview; a late parse must not land.
+            if (generation != previewGeneration) return@launch
+            publishPreview(
+                when (prepared) {
+                    is ImportPreparation.Invalid -> ImportPreview.Invalid(prepared.message)
+                    is ImportPreparation.Ready -> ImportPreview.Ready(
+                        prepared.document,
+                        prepared.document.storedWordCount(),
+                    )
+                },
+            )
+        }
+    }
+
+    private fun preview(draft: ImportDraft) {
+        if (draft.text.isBlank()) {
+            publishPreview(ImportPreview.Empty)
+            return
+        }
+        schedulePreview()
+    }
+
+    private fun publishPreview(preview: ImportPreview) {
+        importPreview = preview
     }
 
     fun showHistory() {
@@ -376,90 +604,56 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         message = null
     }
 
-    fun importText(text: String, title: String?) {
-        if (text.isBlank()) {
-            message = "Text is empty"
-            return
-        }
-        viewModelScope.launch {
-            busy = true
-            try {
-                val document = withContext(Dispatchers.IO) {
-                    when (val result = TxtImporter.importText(text, "pasted.txt", title)) {
-                        is ImportResult.Success -> result.document
-                        is ImportResult.Failure -> throw IllegalArgumentException(result.error.message)
-                    }
-                }
-                requireImportableDocument(document)
-                val id = withContext(Dispatchers.IO) {
-                    container.userRepository.importDocument(document, DocumentSourceKind.PASTE)
-                }
-                refreshLibrary()
-                openDocument(id)
-            } catch (error: Exception) {
-                message = error.message ?: "Import failed"
-            } finally {
-                busy = false
+    /**
+     * Reads one TXT with the existing bounded reader and decode policy: strict
+     * BOM/UTF first, then the explicit Windows-1252 fallback that records its warning.
+     *
+     * The decoded [Document] is kept as the draft's original so an untouched file is
+     * stored with exactly the contract it was decoded with. This performs no DB write.
+     */
+    private fun readTxtFile(uri: Uri): ImportDraft {
+        val resolver = getApplication<Application>().contentResolver
+        val bytes = resolver.openInputStream(uri)?.use { input ->
+            val buffer = ByteArray(MAX_TXT_BYTES + 1)
+            var read = 0
+            while (read < buffer.size) {
+                val count = input.read(buffer, read, buffer.size - read)
+                if (count < 0) break
+                read += count
             }
-        }
-    }
+            if (read > MAX_TXT_BYTES) throw IOException("TXT is larger than 5 MiB")
+            buffer.copyOf(read)
+        } ?: throw IOException("Could not open the selected file")
 
-    fun importTxt(uri: Uri) {
-        viewModelScope.launch {
-            busy = true
-            try {
-                val bytes = withContext(Dispatchers.IO) {
-                    getApplication<Application>().contentResolver.openInputStream(uri)?.use { input ->
-                        val buffer = ByteArray(5 * 1024 * 1024 + 1)
-                        var read = 0
-                        while (read < buffer.size) {
-                            val count = input.read(buffer, read, buffer.size - read)
-                            if (count < 0) break
-                            read += count
-                        }
-                        if (read > 5 * 1024 * 1024) throw IOException("TXT is larger than 5 MiB")
-                        buffer.copyOf(read)
-                    } ?: throw IOException("Could not open the selected file")
+        val name = resolver.query(uri, null, null, null, null)?.use { cursor ->
+            val index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+            if (index >= 0 && cursor.moveToFirst()) cursor.getString(index) else null
+        } ?: uri.lastPathSegment?.substringAfterLast('/')?.takeIf { it.isNotBlank() }
+        ?: "import.txt"
+
+        val document = when (val strict = TxtImporter.importBytes(bytes, name, null)) {
+            is ImportResult.Success -> strict.document
+            is ImportResult.Failure -> {
+                val fallback = TxtImporter.importBytes(
+                    bytes, name, null,
+                    policy = EncodingPolicy.WINDOWS_1252_FALLBACK,
+                )
+                when (fallback) {
+                    is ImportResult.Success -> fallback.document
+                    is ImportResult.Failure -> throw IllegalArgumentException(strict.error.message)
                 }
-                val name = withContext(Dispatchers.IO) {
-                    getApplication<Application>().contentResolver.query(uri, null, null, null, null)?.use { cursor ->
-                        val index = cursor.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
-                        if (index >= 0 && cursor.moveToFirst()) cursor.getString(index) else null
-                    }
-                } ?: "import.txt"
-                var encodingWarning: String? = null
-                val document = withContext(Dispatchers.IO) {
-                    when (val strict = TxtImporter.importBytes(bytes, name, null)) {
-                        is ImportResult.Success -> strict.document
-                        is ImportResult.Failure -> {
-                            val fallback = TxtImporter.importBytes(
-                                bytes, name, null,
-                                policy = net.awkay.spanishreader.poc05a.document.EncodingPolicy.WINDOWS_1252_FALLBACK,
-                            )
-                            when (fallback) {
-                                is ImportResult.Success -> {
-                                    encodingWarning = "TXT was decoded as Windows-1252 with ambiguity warning: " +
-                                        fallback.document.warnings.joinToString { it.code }
-                                    fallback.document
-                                }
-                                is ImportResult.Failure -> throw IllegalArgumentException(strict.error.message)
-                            }
-                        }
-                    }
-                }
-                requireImportableDocument(document)
-                encodingWarning?.let { message = it }
-                val id = withContext(Dispatchers.IO) {
-                    container.userRepository.importDocument(document, DocumentSourceKind.TXT)
-                }
-                refreshLibrary()
-                openDocument(id)
-            } catch (error: Exception) {
-                message = error.message ?: "TXT import failed"
-            } finally {
-                busy = false
             }
         }
+
+        return ImportDraft(
+            sourceKind = DocumentSourceKind.TXT,
+            sourceName = name,
+            title = document.title,
+            text = document.sourceText,
+            original = document,
+            // A file's own title is the author's, not a running suggestion.
+            titleIsSuggested = false,
+        )
     }
 
     fun saveKey(key: String) {
@@ -498,9 +692,5 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 }
 
 internal fun requireImportableDocument(document: Document) {
-    val blocks = document.chapters.flatMap { it.blocks }
-    if (blocks.isEmpty()) throw IllegalArgumentException("Text contains no readable paragraph")
-    require(!document.sourceText.contains('\u0000')) { "NUL is not supported in text documents" }
-    require(blocks.none { it.text.contains('\u0000') }) { "NUL is not supported in text documents" }
-    ReaderSupport.requireSupported(document)
+    importProblem(document)?.let { throw IllegalArgumentException(it) }
 }

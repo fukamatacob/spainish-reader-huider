@@ -26,6 +26,7 @@ import net.awkay.spanishreader.poc05a.document.Document
 import net.awkay.spanishreader.poc05a.document.DocumentSource
 import net.awkay.spanishreader.poc05a.document.EncodingKind
 import net.awkay.spanishreader.poc05a.document.SourceKind
+import net.awkay.spanishreader.poc05a.document.storedWordCount
 import java.io.Closeable
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
@@ -72,7 +73,7 @@ class UserRepository(
         )
         findActiveDocumentByHash(contentHash)?.let { return it }
         val id = UUID.randomUUID().toString()
-        val wordCount = document.content.split(Regex("\\s+")).count { it.isNotBlank() }
+        val wordCount = document.storedWordCount()
         db.beginTransaction()
         try {
             db.insertOrThrow("documents", null, ContentValues().apply {

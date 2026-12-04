@@ -20,6 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 
 @Composable
@@ -37,16 +38,25 @@ fun ReaderHuiderApp(viewModel: AppViewModel) {
                     Screen.Library -> LibraryScreen(
                         viewModel = viewModel,
                         onOpen = viewModel::openDocument,
-                        onPaste = viewModel::showImport,
+                        onPaste = viewModel::showPasteEditor,
                         onFile = { fileLauncher.launch(arrayOf("text/plain")) },
                         onHistory = viewModel::showHistory,
                         onSettings = viewModel::showSettings,
                         onVocabulary = viewModel::showVocabulary,
                     )
                     Screen.Import -> ImportScreen(
-                        busy = viewModel.busy,
-                        onBack = viewModel::showLibrary,
-                        onSave = viewModel::importText,
+                        draft = viewModel.importDraft,
+                        preview = viewModel.importPreview,
+                        preparing = viewModel.importPreparing,
+                        saving = viewModel.importSaving,
+                        sourceNote = viewModel.importDraft?.let { importSourceNote(it) },
+                        onBack = viewModel::leaveImportEditor,
+                        onTitleChange = viewModel::setImportTitle,
+                        onTextChange = viewModel::setImportText,
+                        onUseSample = { viewModel.setImportText(sampleImportText()) },
+                        onClear = viewModel::clearImportText,
+                        onStartReading = viewModel::startReadingImport,
+                        onSaveForLater = viewModel::saveImportForLater,
                     )
                     Screen.History -> HistoryScreen(
                         items = viewModel.history,
@@ -116,6 +126,31 @@ fun ReaderHuiderApp(viewModel: AppViewModel) {
                         text = { Text(message) },
                         confirmButton = {
                             TextButton(onClick = viewModel::clearMessage) { Text("OK") }
+                        },
+                    )
+                }
+                // A picked file never silently discards a draft the user already wrote.
+                viewModel.pendingFileImport?.let { _ ->
+                    AlertDialog(
+                        onDismissRequest = viewModel::cancelReplaceWithPendingFile,
+                        title = { Text("Replace the current text?") },
+                        text = {
+                            Text(
+                                "You already have unsaved text in this editor. Loading the selected file " +
+                                    "replaces it, and the current draft will be lost.",
+                            )
+                        },
+                        confirmButton = {
+                            TextButton(
+                                onClick = viewModel::confirmReplaceWithPendingFile,
+                                modifier = Modifier.testTag("import-replace-confirm"),
+                            ) { Text("Replace") }
+                        },
+                        dismissButton = {
+                            TextButton(
+                                onClick = viewModel::cancelReplaceWithPendingFile,
+                                modifier = Modifier.testTag("import-replace-cancel"),
+                            ) { Text("Cancel") }
                         },
                     )
                 }

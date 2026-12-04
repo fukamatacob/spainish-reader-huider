@@ -24,7 +24,8 @@ class IntegrationFlowTest {
     fun pasteSampleOpenReaderLookupAndCard() {
         compose.onNodeWithText("Paste text").performClick()
         compose.onNodeWithText("Use sample text").performClick()
-        compose.onNodeWithText("Save and read").performClick()
+        waitForImportPreview()
+        compose.onNodeWithText("Start reading").performClick()
 
         compose.waitUntil(10_000) {
             compose.onAllNodesWithTag("reader-paragraph-0").fetchSemanticsNodes().isNotEmpty()
@@ -126,12 +127,21 @@ class IntegrationFlowTest {
         compose.onNodeWithTag("reader-paragraph-0").assertExists()
     }
 
+    /** The preview and its word count are prepared off the main thread. */
+    private fun waitForImportPreview() {
+        compose.waitUntil(15_000) {
+            compose.onAllNodesWithTag("import-word-count").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.waitForIdle()
+    }
+
     private fun openSampleReader() {
         repeat(4) {
             if (compose.onAllNodesWithText("Paste text").fetchSemanticsNodes().isNotEmpty()) {
                 compose.onNodeWithText("Paste text").performClick()
                 compose.onNodeWithText("Use sample text").performClick()
-                compose.onNodeWithText("Save and read").performClick()
+                waitForImportPreview()
+                compose.onNodeWithText("Start reading").performClick()
                 compose.waitUntil(10_000) {
                     compose.onAllNodesWithTag("reader-paragraph-0").fetchSemanticsNodes().isNotEmpty()
                 }
