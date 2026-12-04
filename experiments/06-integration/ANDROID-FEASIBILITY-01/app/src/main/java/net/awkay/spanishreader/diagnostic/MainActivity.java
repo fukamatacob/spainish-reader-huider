@@ -99,11 +99,13 @@ public final class MainActivity extends Activity {
         TextView selectorLabel = section("Configuration");
         root.addView(selectorLabel);
         configSpinner = new Spinner(this);
+        Config[] selectable = Config.selectable();
+        String[] labels = new String[selectable.length];
+        for (int i = 0; i < selectable.length; i++) {
+            labels[i] = selectable[i].label + " — " + selectable[i].description;
+        }
         ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
-                android.R.layout.simple_spinner_item, new String[]{
-                Config.A.label + " — " + Config.A.description,
-                Config.B_INT8.label + " — " + Config.B_INT8.description,
-                Config.B_FP32.label + " — " + Config.B_FP32.description});
+                android.R.layout.simple_spinner_item, labels);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         configSpinner.setAdapter(adapter);
         Config selected = app.selectedConfig();
@@ -111,7 +113,7 @@ public final class MainActivity extends Activity {
         configSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                Config chosen = Config.values()[position];
+                Config chosen = Config.selectable()[position];
                 app.selectConfig(chosen);
                 refreshStatus();
             }
@@ -730,12 +732,21 @@ public final class MainActivity extends Activity {
     private static String evaluationCandidate(Config config) {
         if (config == Config.A) return "A";
         if (config == Config.B_INT8) return "B";
+        if (config == Config.B_INT8_ANCHORED) return "B-ANCHORED";
         return "C";
     }
 
     private void runParity() {
         Config config = app.selectedConfig();
         if (busy) return;
+        if (config.experimental()) {
+            // The frozen parity fixture has expectations for A, B-INT8 and
+            // B-FP32 only. Refusing keeps the accepted parity contract intact
+            // instead of silently scoring a different candidate.
+            log("Parity: " + config.label + " has no frozen expectations; "
+                    + "use the cold smoke run to exercise the anchored mode.");
+            return;
+        }
         setBusy(true);
         log("Parity " + config.label + ": starting 17 cases");
         executor.execute(() -> {

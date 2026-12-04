@@ -1,0 +1,139 @@
+{
+  "android_smoke": {
+    "bergamot_ms": 2765,
+    "bergamot_requests_per_case": 1,
+    "both_results_present": true,
+    "cold_init_ms": 37495,
+    "device": "emulator reader-poc01-s25, Android 16, arm64-v8a",
+    "error_then_success": {
+      "followup_abstains": 1,
+      "followup_cases": 4,
+      "followup_errors": 0,
+      "rejected_before_inference": true
+    },
+    "existing_modes_unchanged": {
+      "A": true,
+      "B-FP32": "source untouched",
+      "B-INT8": true
+    },
+    "mode": "B-INT8-ANCHORED",
+    "native_init_ms": 555,
+    "network_access": false,
+    "onnx_init_ms": 33778,
+    "onnx_session_run_per_case": 1,
+    "simalign_ms": 238,
+    "synthetic_cases": 4,
+    "synthetic_outcomes": {
+      "SYN-001": "OK/OK",
+      "SYN-002": "OK/OK",
+      "SYN-003": "OK/OK",
+      "SYN-004": "OK/ABSTAIN"
+    },
+    "utf16_roundtrip": true
+  },
+  "apk": {
+    "bytes": 1011825818,
+    "debug_build": true,
+    "native_library_matches_accepted_build": true,
+    "native_library_sha256": "1a600710a30d8f7bd667188b7c9ff0ca6f67b153773832a69438b161aa20eb82",
+    "published": false,
+    "sha256": "9b47bc9632e5fa5c3841facf093de4cb018307253b0c6d43920da1726b208c65"
+  },
+  "checkpoint": {
+    "base_commit": "ac4badd1794a8c82e88f7bc75a209568e3ed5063",
+    "branch": "work/lc-android-anchored-experimental-01",
+    "research_tag": "lc-research-anchored-v1",
+    "research_tag_sha": "c6ab0c51b49d97c405e4e54f41bfaa372df5bed5"
+  },
+  "implementation": {
+    "algorithm_changed": false,
+    "extra_onnx_calls": 0,
+    "extra_tokenizations_for_anchored": 0,
+    "modified": [
+      "Config.java",
+      "SimAlign.java",
+      "Pipeline.java",
+      "MainActivity.java",
+      "ModelAssets.java"
+    ],
+    "new_component": "AnchoredTargetSpan.java (pure JVM, no Android/JNI/ONNX)",
+    "untouched": [
+      "adapter.py",
+      "simalign_core.py",
+      "anchored_span.py",
+      "model assets",
+      "Tokenizer.java",
+      "UInventory.java",
+      "Export.java",
+      "Metrics.java",
+      "Stats.java",
+      "Json.java",
+      "NativeBergamot.java",
+      "ReadingActivity.java"
+    ]
+  },
+  "inference_authorization": {
+    "only_synthetic_smoke_cases": true,
+    "performance_benchmark": false,
+    "semantic_evaluation": false,
+    "semdev03_bulk_inference": false
+  },
+  "jvm_tests": {
+    "assertions": 71,
+    "failed": 0,
+    "scenarios": [
+      "left/right/both extension",
+      "consecutive tokens",
+      "unsupported lexical gap",
+      "disconnected component",
+      "punctuation between lexical tokens",
+      "unselected source endpoint",
+      "already-owned target",
+      "divergent BPE owners",
+      "ties within and across source words",
+      "zero/negative/non-finite similarity",
+      "original edge preservation",
+      "no proposals",
+      "ABSTAIN and ERROR without success-only fields",
+      "malformed indices/shapes/maps",
+      "UTF-16 supplementary",
+      "OK-to-non-OK invariant"
+    ]
+  },
+  "note": "Functional parity only. No claim of improved translation quality on Android. Text-free aggregate: counts and identities only, no sentences, MT output, tokens, tensors or case-level verdicts.",
+  "numerical_differences": {
+    "affects_decisions": false,
+    "cause": "JVM double accumulation versus NumPy float32 reduction",
+    "compared_max_cosine_values": 486,
+    "differing": 439,
+    "epsilon_or_new_thresholds": false,
+    "max_absolute_delta": 2.665392968559388e-07
+  },
+  "public_safe": true,
+  "semdev03_same_input_replay": {
+    "admitted_edges": 25,
+    "attempted": 217,
+    "candidate_abstain": 23,
+    "candidate_ok": 217,
+    "changed_primary": 24,
+    "identical": [
+      "proposed",
+      "eligible",
+      "admitted",
+      "rejected",
+      "candidate word pairs",
+      "statuses",
+      "abstention reasons",
+      "selected source indices",
+      "target span offsets",
+      "primary"
+    ],
+    "loads_model": false,
+    "performs_inference": false,
+    "rows": 240,
+    "structural_mismatches": 0
+  },
+  "stage": "experimental-android-integration",
+  "status": "READY FOR TL REVIEW",
+  "task": "LC-ANDROID-ANCHORED-01"
+}

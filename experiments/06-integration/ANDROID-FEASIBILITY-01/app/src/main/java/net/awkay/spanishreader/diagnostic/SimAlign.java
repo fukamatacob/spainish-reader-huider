@@ -33,12 +33,27 @@ final class SimAlign implements AutoCloseable {
         final List<String> targetBpe;
         final int[][] pairs;
         final long modelRunMs;
+        /**
+         * The transformed similarity that produced {@code pairs}, plus both
+         * BPE-to-word maps. Exposed so the anchored post-processing can reuse the
+         * single ONNX pass and the single tokenization instead of recomputing
+         * either. These arrays are only referenced by the caller for the current
+         * case; {@link SimAlign#align} builds fresh ones per call and nothing is
+         * retained between requests.
+         */
+        final double[][] similarity;
+        final int[] sourceBpeToWord;
+        final int[] targetBpeToWord;
 
-        Result(List<String> sourceBpe, List<String> targetBpe, int[][] pairs, long modelRunMs) {
+        Result(List<String> sourceBpe, List<String> targetBpe, int[][] pairs, long modelRunMs,
+               double[][] similarity, int[] sourceBpeToWord, int[] targetBpeToWord) {
             this.sourceBpe = sourceBpe;
             this.targetBpe = targetBpe;
             this.pairs = pairs;
             this.modelRunMs = modelRunMs;
+            this.similarity = similarity;
+            this.sourceBpeToWord = sourceBpeToWord;
+            this.targetBpeToWord = targetBpeToWord;
         }
     }
 
@@ -114,7 +129,9 @@ final class SimAlign implements AutoCloseable {
         }
         long runMs = (System.nanoTime() - started) / 1_000_000L;
 
-        List<int[]> bpePairs = alignBpe(hidden, sourceBpe.size(), targetBpe.size());
+        BpeAlignment bpeAlignment = alignBpe(hidden, sourceBpe.size(), targetBpe.size());
+        List<int[]> bpePairs = bpeAlignment.pairs;
+        double[][] similarity = bpeAlignment.similarity;
         int[] sourceB2W = new int[sourceBpe.size()];
         int cursor = 0;
         for (int w = 0; w < sourceWords.size(); w++) {
@@ -137,7 +154,8 @@ final class SimAlign implements AutoCloseable {
             mapped.add(new int[]{Integer.parseInt(parts[0]), Integer.parseInt(parts[1])});
         }
         mapped.sort((a, b) -> a[0] != b[0] ? Integer.compare(a[0], b[0]) : Integer.compare(a[1], b[1]));
-        return new Result(sourceBpe, targetBpe, mapped.toArray(new int[0][]), runMs);
+        return new Result(sourceBpe, targetBpe, mapped.toArray(new int[0][]), runMs,
+                similarity, sourceB2W, targetB2W);
     }
 
     private int[] tokenizeIds(List<String> pieces) {
@@ -152,7 +170,18 @@ final class SimAlign implements AutoCloseable {
         return tokenizer.vocabId(piece);
     }
 
-    private static List<int[]> alignBpe(float[][][] hidden, int sourceCount, int targetCount) {
+    /** The BPE-level ArgMax result together with the similarity it came from. */
+    private static final class BpeAlignment {
+        final List<int[]> pairs;
+        final double[][] similarity;
+
+        BpeAlignment(List<int[]> pairs, double[][] similarity) {
+            this.pairs = pairs;
+            this.similarity = similarity;
+        }
+    }
+
+    private static BpeAlignment alignBpe(float[][][] hidden, int sourceCount, int targetCount) {
         // hidden: [2, sequence, 768]. Exclude [CLS] and [SEP].
         double[][] sim = new double[sourceCount][targetCount];
         for (int i = 0; i < sourceCount; i++) {
@@ -198,7 +227,7 @@ final class SimAlign implements AutoCloseable {
             if (backward[j] == i) pairs.add(new int[]{i, j});
         }
         pairs.sort((a, b) -> a[0] != b[0] ? Integer.compare(a[0], b[0]) : Integer.compare(a[1], b[1]));
-        return pairs;
+        return new BpeAlignment(pairs, sim);
     }
 
     static int[] overlappingSourceIndices(List<Tokenizer.Token> tokens, int start, int end) {

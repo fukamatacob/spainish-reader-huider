@@ -105,8 +105,9 @@ final class ModelAssets {
         ensureTokenizer(progress);
         File target = simalignOnnx(config);
         ensureDir(target.getParentFile());
-        for (Config other : Config.values()) {
-            if (other.usesSimAlign && other != config) {
+        for (Config other : Config.selectable()) {
+            if (other.usesSimAlign && other != config
+                    && !other.onnxAsset.equals(config.onnxAsset)) {
                 File otherFile = simalignOnnx(other);
                 if (otherFile.exists() && !otherFile.delete()) {
                     throw new IOException("cannot remove previous ONNX model " + otherFile);

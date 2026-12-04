@@ -130,6 +130,12 @@ final class Pipeline implements AutoCloseable {
         String mtSha;
         Candidate a = new Candidate();
         Candidate b;
+        /**
+         * The anchored candidate, present only in the experimental anchored mode.
+         * It is a third, independent result: a failure here never overwrites or
+         * hides the SimAlign baseline result in {@link #b}.
+         */
+        Candidate anchored;
         boolean usesAlign;
         boolean bImpacted;
         String status;
@@ -142,6 +148,15 @@ final class Pipeline implements AutoCloseable {
         long totalMs;
         String[] sourceBpe = new String[0];
         String[] targetBpe = new String[0];
+        /** Intermediates of the single SimAlign pass, when it produced one. */
+        AlignInputs alignInputs;
+        /** Anchored evidence, present only in the experimental mode. */
+        int[][] anchoredPairs;
+        int[][] anchoredProposed;
+        int[] anchoredEligible;
+        int[] anchoredAdmitted;
+        int[] anchoredComponent;
+        List<AnchoredTargetSpan.Rejected> anchoredRejected;
 
         String measurementJson(String configLabel, String sessionId, String processSessionId, int pid) {
             return "{"
@@ -178,11 +193,49 @@ final class Pipeline implements AutoCloseable {
                     + ",\"source_selection\":" + (selection == null ? "null" : selectionJson(selection))
                     + ",\"machine_translation\":" + Json.quote(mt)
                     + ",\"mt_sha256\":" + Json.quote(mtSha)
-                    + ",\"candidates\":{\"A\":" + a.json() + (b == null ? "" : ",\"B\":" + b.json()) + "}"
+                    + ",\"candidates\":{\"A\":" + a.json() + (b == null ? "" : ",\"B\":" + b.json())
+                    + (anchored == null ? "" : ",\"anchored\":" + anchored.json()) + "}"
+                    + (anchored == null ? "" : ",\"anchored_evidence\":" + anchoredEvidenceJson())
                     + ",\"source_bpe\":" + stringArray(sourceBpe)
                     + ",\"target_bpe\":" + stringArray(targetBpe)
                     + ",\"status\":" + Json.quote(status)
                     + ",\"error\":" + (error == null ? "null" : Json.quote(error))
+                    + "}";
+        }
+
+        /** Text-free anchored evidence: indices and reasons only, never text. */
+        String anchoredEvidenceJson() {
+            if (anchored == null) return "null";
+            String proposed = anchoredProposed == null ? "[]"
+                    : pairsJson(anchoredProposed);
+            String eligible = anchoredEligible == null ? "[]"
+                    : pairsJson(flatToPairs(anchoredEligible));
+            String admitted = anchoredAdmitted == null ? "[]"
+                    : pairsJson(flatToPairs(anchoredAdmitted));
+            String component = anchoredComponent == null ? "[]"
+                    : intArrayJson(anchoredComponent);
+            String pairs = anchoredPairs == null ? "null" : pairsJson(anchoredPairs);
+            StringBuilder rejected = new StringBuilder("[]");
+            if (anchoredRejected != null) {
+                rejected = new StringBuilder("[");
+                for (int i = 0; i < anchoredRejected.size(); i++) {
+                    if (i > 0) rejected.append(',');
+                    rejected.append("{\"edge\":[")
+                            .append(anchoredRejected.get(i).edge[0]).append(',')
+                            .append(anchoredRejected.get(i).edge[1])
+                            .append("],\"reason\":")
+                            .append(Json.quote(anchoredRejected.get(i).reason)).append('}');
+                }
+                rejected.append(']');
+            }
+            return "{"
+                    + "\"attempted\":" + (anchoredPairs != null)
+                    + ",\"proposed_edges\":" + proposed
+                    + ",\"eligible_edges\":" + eligible
+                    + ",\"admitted_edges\":" + admitted
+                    + ",\"component\":" + component
+                    + ",\"candidate_pairs\":" + pairs
+                    + ",\"rejected\":" + rejected
                     + "}";
         }
     }
@@ -277,7 +330,9 @@ final class Pipeline implements AutoCloseable {
         result.sentence = sentence;
         result.a = new Candidate();
         boolean alignEnabled = loadedConfig != null && loadedConfig.usesSimAlign;
+        boolean anchoredEnabled = loadedConfig != null && loadedConfig.usesAnchored;
         result.b = alignEnabled ? new Candidate() : null;
+        result.anchored = anchoredEnabled ? new Candidate() : null;
         result.usesAlign = alignEnabled;
         long totalStart = SystemClock.elapsedRealtimeNanos();
         try {
@@ -324,12 +379,23 @@ final class Pipeline implements AutoCloseable {
                     android.util.Log.e("DiagnosticPipeline", "SimAlign failed", alignError);
                 }
             }
+            if (anchoredEnabled) {
+                // A separate try block: an anchored failure is recorded in its own
+                // candidate and must never hide a valid SimAlign baseline.
+                try {
+                    runAnchored(result, targetTokens(result.mt));
+                } catch (Throwable anchoredError) {
+                    result.anchored.markError(message(anchoredError));
+                    android.util.Log.e("DiagnosticPipeline", "Anchored failed", anchoredError);
+                }
+            }
             result.status = topStatus(result.a, result.b);
         } catch (Throwable error) {
             android.util.Log.e("DiagnosticPipeline", "process failed", error);
             result.error = message(error);
             result.a.markError(result.error);
             if (result.b != null) result.b.markError(result.error);
+            if (result.anchored != null) result.anchored.markError(result.error);
             result.status = "ERROR";
         }
         result.totalMs = elapsedMs(totalStart);
@@ -376,6 +442,98 @@ final class Pipeline implements AutoCloseable {
             result.b.status = "ABSTAIN";
             result.b.reason = extraction.reason;
         }
+        // Hand the already-computed intermediates to the anchored step. Nothing is
+        // stored on the Pipeline: the reference dies with this case's result.
+        result.alignInputs = new AlignInputs(sourceIndices, aligned, extraction, sourceWords.size());
+    }
+
+    /** Intermediates of one SimAlign pass, reused by the anchored step. */
+    private static final class AlignInputs {
+        final int[] sourceIndices;
+        final SimAlign.Result aligned;
+        final SimAlign.Extraction baseline;
+        final int sourceWordCount;
+
+        AlignInputs(int[] sourceIndices, SimAlign.Result aligned,
+                    SimAlign.Extraction baseline, int sourceWordCount) {
+            this.sourceIndices = sourceIndices;
+            this.aligned = aligned;
+            this.baseline = baseline;
+            this.sourceWordCount = sourceWordCount;
+        }
+    }
+
+    /**
+     * Run the anchored candidate over the intermediates of the SimAlign pass.
+     *
+     * <p>No second ONNX call and no second tokenization: the similarity matrix and
+     * both BPE-to-word maps come from the single {@code align()} call. When the
+     * SimAlign baseline did not reach a real alignment (no overlap, no lexical
+     * source, or an align error) the anchored candidate preserves that outcome
+     * instead of inventing one.
+     */
+    private void runAnchored(CaseResult result, List<Tokenizer.Token> targetTokens) {
+        if (result.anchored == null) return;
+        AlignInputs inputs = result.alignInputs;
+        if (inputs == null) {
+            // The baseline never produced an alignment. Mirror its abstention
+            // exactly; an absent baseline is not an invitation to propose.
+            result.anchored.status = "ABSTAIN";
+            result.anchored.reason = result.b != null && result.b.reason != null
+                    ? result.b.reason : "NO_SIMILARITY_EVIDENCE";
+            return;
+        }
+        List<Tokenizer.Token> sourceTokens = Tokenizer.tokenize(result.sentence);
+        List<AnchoredTargetSpan.Token> source = anchoredTokens(sourceTokens);
+        List<AnchoredTargetSpan.Token> target = anchoredTokens(targetTokens);
+
+        SimAlign.Extraction baseline = inputs.baseline;
+        AnchoredTargetSpan.Baseline baselineInput = "OK".equals(baseline.status)
+                ? AnchoredTargetSpan.Baseline.ok(baseline.surface, baseline.start, baseline.end,
+                        baseline.retainedTargetIndices)
+                : AnchoredTargetSpan.Baseline.preserved(baseline.status, baseline.reason);
+
+        AnchoredTargetSpan.Result anchored = AnchoredTargetSpan.apply(
+                result.mt,
+                source,
+                target,
+                inputs.aligned.similarity,
+                inputs.aligned.sourceBpeToWord,
+                inputs.aligned.targetBpeToWord,
+                inputs.aligned.pairs,
+                inputs.sourceIndices,
+                baselineInput,
+                inputs.sourceWordCount);
+
+        result.anchoredPairs = anchored.candidatePairs;
+        result.anchoredProposed = anchored.proposedPairs;
+        result.anchoredEligible = anchored.eligibleEdges;
+        result.anchoredAdmitted = anchored.admittedEdges;
+        result.anchoredComponent = anchored.anchoredComponent;
+        result.anchoredRejected = anchored.rejectedProposals;        if ("OK".equals(anchored.candidate.status)) {
+            result.anchored.status = "OK";
+            result.anchored.span = new Span(anchored.candidate.surface,
+                    anchored.candidate.start, anchored.candidate.end);
+            result.anchored.primary = anchored.candidate.surface;
+            result.anchored.pairs = anchored.candidatePairs;
+        } else {
+            result.anchored.status = anchored.candidate.status;
+            result.anchored.reason = anchored.candidate.reason;
+            result.anchored.pairs = anchored.candidatePairs;
+        }
+    }
+
+    private static List<AnchoredTargetSpan.Token> anchoredTokens(List<Tokenizer.Token> tokens) {
+        List<AnchoredTargetSpan.Token> out = new ArrayList<>(tokens.size());
+        for (Tokenizer.Token token : tokens) {
+            out.add(new AnchoredTargetSpan.Token(token.index, token.surface,
+                    token.start, token.end, token.lexical));
+        }
+        return out;
+    }
+
+    private static int[][] flatten(int[][] pairs) {
+        return pairs;
     }
 
     private static List<Tokenizer.Token> targetTokens(String text) {
@@ -642,6 +800,23 @@ final class Pipeline implements AutoCloseable {
         for (int i = 0; i < values.length; i++) {
             if (i > 0) out.append(',');
             out.append(Json.quote(values[i]));
+        }
+        return out.append(']').toString();
+    }
+
+    /** Flattened [s0,t0,s1,t1,...] evidence to pair rows. */
+    static int[][] flatToPairs(int[] flat) {
+        int[][] out = new int[flat.length / 2][];
+        for (int i = 0; i < out.length; i++) out[i] = new int[]{flat[2 * i], flat[2 * i + 1]};
+        return out;
+    }
+
+    static String intArrayJson(int[] values) {
+        if (values == null) return "[]";
+        StringBuilder out = new StringBuilder("[");
+        for (int i = 0; i < values.length; i++) {
+            if (i > 0) out.append(',');
+            out.append(values[i]);
         }
         return out.append(']').toString();
     }

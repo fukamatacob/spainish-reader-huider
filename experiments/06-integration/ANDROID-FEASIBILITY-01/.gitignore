@@ -12,6 +12,8 @@ reference/build_parity_reference.py
 # Build and local artifacts
 app/build/
 build/
+# LC-ANDROID-ANCHORED-01 private verification outputs
+artifacts/
 .gradle/
 local-artifacts/
 handoff/*.zip
