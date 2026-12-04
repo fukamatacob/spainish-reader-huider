@@ -1,6 +1,6 @@
 # Текущее состояние Spanish Reader
 
-Обновлено: 30 ноября 2026 г. (Roadmap v2; LEXICAL-EVAL-FREEZE-01-R2; ANDROID-FEASIBILITY-01 first handoff; production-код не изменён).
+Обновлено: 4 декабря 2026 г. (RECOVERY-INDEPENDENT-DEV-01 Stage D/E завершены: Recovery REJECTED FOR PROMOTION; Roadmap v2; LEXICAL-EVAL-FREEZE-01-R2; production-код не изменён).
 
 Предыдущие записи сохранены в Git-истории. Это индекс фактического состояния, а
 не переписывание исторических результатов и не product acceptance.
@@ -240,6 +240,55 @@ Reader, User DB and WSD were not changed. R1 remains **BLOCKED** and decoupled.
 | Lexical eval v1 | **HISTORICAL / CHANGES REQUESTED** | LEXICAL-EVAL-FREEZE-01 checkpoint `57eb430`; preserved unchanged under `v1/`; not for new experiments |
 | ANDROID-FEASIBILITY-01 | **ACCEPTED** | FV-FIX-01 accepted; fix commit `a8a2854`; 104-case post-fix predictions identical to accepted Android; negative/edge suite complete; owner performance acceptance separate |
 | LEXICAL-BLIND-EVAL-01 | **EXECUTION READY — REVIEW REQUIRED** | Frozen input-only runner `75a7cf2`; APK `7b28cf9c…`; 4-case synthetic smoke 12/12 matched; no blind/gold access |
+| RECOVERY-INDEPENDENT-DEV-01 | **COMPLETE — Recovery REJECTED FOR PROMOTION** | Stage D handoff `7ccd4e3` на чекпоинте `0e15c9d`; SEMDEV-02 240 входов; semantic stage E выполнен TL; #124 и #125 закрыты |
+
+## RECOVERY-INDEPENDENT-DEV-01 — итог Stage D/E
+
+| Поле | Значение |
+|---|---|
+| Execution checkpoint | `0e15c9d5756ecf56baf4278b8a5726090ab5692d` / tree `da249ff53ef75d1e37f69f6014d4000581a0b534` |
+| Handoff commit | `7ccd4e33c6b6a71e13fa23991efc007123db7a5d` (только README + text-free агрегат) |
+| Branch / worktree | `research/recovery-independent-dev-01` / `worktrees/recovery-independent-dev-01` |
+| Вход | `SEMDEV-02-STAGE-A-INPUT.zip` `784a5def…`; `input.jsonl` `67ef077b…`; 240 записей SD02-0001…0240 |
+| Baseline | Mutual ArgMax + U-LONGEST: 208 OK / 32 ABSTAIN / 0 ERROR |
+| Candidate | + fixed Recovery: 203 OK / 37 ABSTAIN / 0 ERROR |
+| Технические изменения | 432 добавленных ребра в 186 строках; 27 отклонённых целей; 9 изменённых статусов; 33 изменённых primary |
+| Execution | 1 батч Bergamot, 240/240 переводов, 240/240 ONNX, 0 warmup, 0 retry, 0 inference в replay |
+| Baseline seal | 248/248; replay seal 2/2; 240 NPZ |
+| Приватный архив Stage D | `RECOVERY-INDEPENDENT-DEV-01-STAGE-D-EVIDENCE.zip`, 94 336 525 B, `59e77036…`, 265 файлов |
+| Приватный архив ревью TL | `SEMDEV-02-STAGE-D-TL-PRIVATE.zip`, 72 578 B, `76ada49b…`, 17/17 сумм (остаётся у TL) |
+| Публичный агрегат | `evidence-d/summary.json` |
+
+**Семантическая оценка (229 случаев YES, один AI-проход TL, не blind holdout):**
+
+| Метрика | Baseline | Recovery |
+|---|---:|---:|
+| CORRECT | 175 | 182 |
+| PARTIAL | 14 | 5 |
+| INCORRECT | 15 | 12 |
+| ABSTAIN | 25 | 30 |
+| Strict accuracy | 76,42 % | 79,48 % |
+| Coverage | 89,08 % | 86,90 % |
+| Selective accuracy | 85,78 % | 91,46 % |
+
+**Пороги:** чистый прирост +7 (≥7) PASS; новые INCORRECT 1 (≤2) PASS; ordinary
++2 PASS; новые неподдержанные NO 0 и необоснованные AMBIGUOUS 0 PASS;
+**регрессии CORRECT 6 при лимите ≤2 — FAIL**. Все шесть условий обязательны.
+
+**Причина регрессий:** все семь переходов `OK→ABSTAIN` вызваны новыми
+релевантными рёбрами, создающими лексические разрывы
+(`DISCONTIGUOUS_TARGET_ALIGNMENT`); шесть из них были ранее правильными.
+
+**Решение TL:** Recovery **REJECTED FOR PROMOTION**; Mutual ArgMax и
+U-LONGEST остаются действующим исследовательским baseline. Интеграция в
+продукт не авторизована. Подгонка под SEMDEV-02 (fallback на старый перевод,
+ослабление проверки разрывов, тюнинг порогов) запрещена. Новых инженерных
+заданий не назначено.
+
+**Ограничения оценки:** один AI-проход семантической разметки, известная
+методология, узнаваемые повторяющиеся контексты, без человеческой валидации;
+это development-оценка, не blind holdout. Техническое расхождение Mac/Linux —
+только поле `max_cosine`, максимум 3,58e-7 в 157 строках; решений не меняет.
 
 ## Последний технический прогон
 
