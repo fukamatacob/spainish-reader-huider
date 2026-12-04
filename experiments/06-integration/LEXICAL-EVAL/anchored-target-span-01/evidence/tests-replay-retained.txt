@@ -65,6 +65,6 @@ test_unexpected_diagnostic_array_names_are_accepted_for_error_rows (test_runner_
 test_unreadable_diagnostic_archive_blocks_before_recovery (test_runner_error_integration.RunnerProducedErrorEvidenceTestCase.test_unreadable_diagnostic_archive_blocks_before_recovery) ... ok
 
 ----------------------------------------------------------------------
-Ran 63 tests in 13.324s
+Ran 63 tests in 12.745s
 
 OK

@@ -18,7 +18,13 @@ test_missing_baseline_is_rejected (test_anchored_span.ReplayContractTestCase.tes
 test_output_must_be_a_direct_child_of_the_private_root (test_anchored_span.ReplayContractTestCase.test_output_must_be_a_direct_child_of_the_private_root) ... ok
 test_pinned_constants (test_anchored_span.ReplayContractTestCase.test_pinned_constants) ... ok
 test_baseline_abstain_is_unchanged_and_not_attempted (test_anchored_span.UnchangedAbstainAndErrorTestCase.test_baseline_abstain_is_unchanged_and_not_attempted) ... ok
-test_upstream_failure_row_is_preserved (test_anchored_span.UnchangedAbstainAndErrorTestCase.test_upstream_failure_row_is_preserved) ... ok
+test_failure_with_detail_preserves_the_detail_string (test_anchored_span.UnchangedAbstainAndErrorTestCase.test_failure_with_detail_preserves_the_detail_string) ... ok
+test_failure_with_partial_tensor_diagnostics_is_preserved (test_anchored_span.UnchangedAbstainAndErrorTestCase.test_failure_with_partial_tensor_diagnostics_is_preserved) ... ok
+test_failure_without_tensors_reports_no_diagnostics (test_anchored_span.UnchangedAbstainAndErrorTestCase.test_failure_without_tensors_reports_no_diagnostics) ... ok
+test_success_row_without_selection_is_rejected (test_anchored_span.UnchangedAbstainAndErrorTestCase.test_success_row_without_selection_is_rejected) ... ok
+test_upstream_failure_never_dispatches_recovery (test_anchored_span.UnchangedAbstainAndErrorTestCase.test_upstream_failure_never_dispatches_recovery) ... ok
+test_upstream_failure_row_is_preserved (test_anchored_span.UnchangedAbstainAndErrorTestCase.test_upstream_failure_row_is_preserved)
+A real R2 failure entry has no baseline_extraction or baseline_pairs. ... ok
 test_mixed_selection_keeps_only_selected_owner (test_anchored_span.UnselectedSourceTestCase.test_mixed_selection_keeps_only_selected_owner) ... ok
 test_proposal_from_unselected_source_word_is_rejected (test_anchored_span.UnselectedSourceTestCase.test_proposal_from_unselected_source_word_is_rejected) ... ok
 test_baseline_and_candidate_offsets_are_self_consistent (test_anchored_span.Utf16ExtractionTestCase.test_baseline_and_candidate_offsets_are_self_consistent) ... ok
@@ -26,6 +32,6 @@ test_exact_utf16_offsets_across_a_supplementary_character (test_anchored_span.Ut
 test_all_ok_fixtures_stay_ok (test_anchored_span.ZeroNewAbstentionsTestCase.test_all_ok_fixtures_stay_ok) ... ok
 
 ----------------------------------------------------------------------
-Ran 26 tests in 0.007s
+Ran 31 tests in 0.012s
 
 OK

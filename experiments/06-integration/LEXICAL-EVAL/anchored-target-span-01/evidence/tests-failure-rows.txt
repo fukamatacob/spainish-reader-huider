@@ -1,0 +1,20 @@
+/Users/gregorymatasov/Open Code Projects/ReaderHuider/worktrees/simalign-desktop-01/experiments/06-integration/LEXICAL-EVAL/simalign-desktop-01/simalign_core.py:24: DeprecationWarning: invalid escape sequence '\p'
+  "[\p{L}\p{M}\p{N}]+(?:['’][\p{L}\p{M}\p{N}]+)*|[^\s]; original text "
+test_a_failure_without_a_selection_is_supported (test_failure_rows.AnchoredFailureReplayTestCase.test_a_failure_without_a_selection_is_supported)
+An upstream failure that never chose a source must still replay. ... ok
+test_candidate_error_count_matches_the_baseline (test_failure_rows.AnchoredFailureReplayTestCase.test_candidate_error_count_matches_the_baseline) ... ok
+test_every_failed_input_is_present_in_the_paired_output (test_failure_rows.AnchoredFailureReplayTestCase.test_every_failed_input_is_present_in_the_paired_output) ... ok
+test_failure_diagnostics_are_reported_in_the_manifest (test_failure_rows.AnchoredFailureReplayTestCase.test_failure_diagnostics_are_reported_in_the_manifest) ... ok
+test_failures_are_preserved_in_both_configurations (test_failure_rows.AnchoredFailureReplayTestCase.test_failures_are_preserved_in_both_configurations) ... ok
+test_malformed_partial_diagnostics_are_preserved_as_saved (test_failure_rows.AnchoredFailureReplayTestCase.test_malformed_partial_diagnostics_are_preserved_as_saved) ... ok
+test_missing_tensors_are_supported (test_failure_rows.AnchoredFailureReplayTestCase.test_missing_tensors_are_supported)
+A failure with no recorded tensor inventory must replay unchanged. ... ok
+test_recovery_is_never_dispatched_for_a_failed_row (test_failure_rows.AnchoredFailureReplayTestCase.test_recovery_is_never_dispatched_for_a_failed_row) ... ok
+test_seal_covers_the_paired_output (test_failure_rows.AnchoredFailureReplayTestCase.test_seal_covers_the_paired_output) ... ok
+test_success_rows_still_run_the_frozen_anchored_algorithm (test_failure_rows.AnchoredFailureReplayTestCase.test_success_rows_still_run_the_frozen_anchored_algorithm) ... ok
+test_the_real_baseline_really_contains_failure_rows (test_failure_rows.AnchoredFailureReplayTestCase.test_the_real_baseline_really_contains_failure_rows) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.637s
+
+OK

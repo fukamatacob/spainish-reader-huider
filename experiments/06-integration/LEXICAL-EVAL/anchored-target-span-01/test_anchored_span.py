@@ -8,6 +8,7 @@ extractor. No corpus, model, ONNX session or gold is involved.
 from __future__ import annotations
 
 import json
+import hashlib
 import tempfile
 import unittest
 from pathlib import Path
@@ -19,6 +20,7 @@ import anchored_span as S
 
 A = S.A
 core = S.core
+R = S.R
 
 
 # ---------------------------------------------------------------------------
@@ -124,6 +126,69 @@ def make_entry(
         "baseline_extraction": baseline,
         "upstream_failure": upstream_failure,
         "tensor_file": None,
+    }
+
+
+def failure_row(
+    *,
+    case_id: str,
+    sentence: str,
+    detail: str | None = None,
+    tensors: dict | None = None,
+    reason: str = "ALIGNMENT_OR_EXTRACTION_ERROR",
+) -> dict:
+    """A baseline row shaped exactly like a real runner-persisted ERROR record.
+
+    Mirrors ``run_semdev``'s failure branch: the extraction carries only the
+    status/reason/target_span/primary_translation keys (plus ``detail`` when the
+    runner recorded one); the alignment block carries only
+    ``onnx_session_run_calls`` and, when the failure happened after the paired
+    call, the partial ``tensors`` inventory. There is no
+    ``selected_source_indices``, no MT probe and no tensor file for a failure
+    that never reached the paired call.
+    """
+    extraction = {
+        "status": "ERROR",
+        "reason": reason,
+        "target_span": None,
+        "primary_translation": None,
+    }
+    if detail is not None:
+        extraction["detail"] = detail
+    alignment: dict = {"onnx_session_run_calls": 1 if tensors is not None else 0}
+    if tensors is not None:
+        alignment["tensors"] = tensors
+    return {
+        "case_id": case_id,
+        "sentence": sentence,
+        "sentence_sha256": core.sha256_text(sentence),
+        "tap": {"surface": "limones", "start_utf16": 3, "end_utf16": 10},
+        "input_record_sha256": "0" * 64,
+        "model_input_sha256": "0" * 64,
+        "input_mode": "tap_only",
+        "given_span": None,
+        "source_selection": {
+            "status": "TAP_ONLY",
+            "selected_span": {
+                "surface": "limones",
+                "start_utf16": 3,
+                "end_utf16": 10,
+            },
+            "selected_is_tap": True,
+            "tap_token_indices": [1, 1],
+            "candidate_count": 0,
+            "candidates": [],
+        },
+        "mt": {
+            "status": "OK",
+            "mt_text": "Bees love lemons",
+            "mt_sha256": core.sha256_text("Bees love lemons"),
+            "mt_provenance": "bergamot_probe.translation",
+            "probe_line": 1,
+            "probe_line_sha256": "c" * 64,
+        },
+        "alignment": alignment,
+        "extraction": extraction,
     }
 
 
@@ -503,28 +568,142 @@ class UnchangedAbstainAndErrorTestCase(unittest.TestCase):
         self.assertFalse(result["changed_primary"])
 
     def test_upstream_failure_row_is_preserved(self) -> None:
-        entry = make_entry(
-            source_surfaces=["el", "gato"],
-            target_surfaces=["the", "cat"],
-            baseline_pairs=[],
-            selected=[0],
-            upstream_failure=True,
-        )
-        entry["baseline_extraction"] = {
-            "status": "ERROR",
-            "reason": "MISSING_PROBE_RECORD",
-            "target_span": None,
-            "primary_translation": None,
-        }
+        """A real R2 failure entry has no baseline_extraction or baseline_pairs."""
+        row = failure_row(case_id="SD02-0007", sentence="🐝 limones lejos")
+        entry = R._validate_error_row(row, 7, Path("/nonexistent"), {})
+        # The real contract, asserted rather than assumed.
+        self.assertTrue(entry["upstream_failure"])
+        self.assertNotIn("baseline_extraction", entry)
+        self.assertNotIn("baseline_pairs", entry)
+        self.assertNotIn("case", entry)
+        self.assertNotIn("sim", entry)
+        self.assertNotIn("selected_source_indices", entry["row"]["alignment"])
+
         result = S.run_case(entry)
         self.assertTrue(result["upstream_failure"])
         self.assertEqual(result["baseline_status"], "ERROR")
         self.assertEqual(result["candidate_status"], "ERROR")
-        self.assertEqual(result["candidate_extraction"]["reason"], "MISSING_PROBE_RECORD")
-        self.assertEqual(result["baseline_extraction"]["reason"], "MISSING_PROBE_RECORD")
+        self.assertEqual(result["baseline_reason"], "ALIGNMENT_OR_EXTRACTION_ERROR")
+        self.assertEqual(result["candidate_reason"], "ALIGNMENT_OR_EXTRACTION_ERROR")
+        self.assertEqual(
+            result["baseline_extraction"],
+            {
+                "status": "ERROR",
+                "reason": "ALIGNMENT_OR_EXTRACTION_ERROR",
+                "target_span": None,
+                "primary_translation": None,
+            },
+        )
+        self.assertEqual(result["candidate_extraction"], result["baseline_extraction"])
+        self.assertIsNone(result["baseline_target_span"])
+        self.assertIsNone(result["candidate_target_span"])
+        self.assertIsNone(result["baseline_word_pairs"])
+        self.assertIsNone(result["candidate_word_pairs"])
+        self.assertEqual(result["selected_source_indices"], [])
         self.assertEqual(result["proposed_edges"], [])
         self.assertEqual(result["admitted_edges"], [])
         self.assertFalse(result["candidate_attempted"])
+        self.assertFalse(result["changed_status"])
+        self.assertFalse(result["changed_primary"])
+
+    def test_upstream_failure_never_dispatches_recovery(self) -> None:
+        row = failure_row(case_id="SD02-0008", sentence="🐝 limones lejos")
+        entry = R._validate_error_row(row, 8, Path("/nonexistent"), {})
+        with patch.object(
+            A, "recover_unowned_targets", side_effect=AssertionError("Recovery ran")
+        ):
+            result = S.run_case(entry)
+        self.assertEqual(result["recovery_audit"], [])
+
+    def test_failure_with_detail_preserves_the_detail_string(self) -> None:
+        row = failure_row(
+            case_id="SD02-0009",
+            sentence="🐝 limones lejos",
+            detail="attention mask out of range",
+        )
+        entry = R._validate_error_row(row, 9, Path("/nonexistent"), {})
+        result = S.run_case(entry)
+        self.assertEqual(
+            result["baseline_extraction"]["detail"], "attention mask out of range"
+        )
+        self.assertEqual(result["candidate_extraction"]["detail"], result["baseline_extraction"]["detail"])
+
+    def test_failure_with_partial_tensor_diagnostics_is_preserved(self) -> None:
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name).resolve()
+            tensors_dir = root / "tensors"
+            tensors_dir.mkdir()
+            path = tensors_dir / "010.npz"
+            # A genuinely malformed partial feed: mismatched batch shapes and a
+            # float token_type_ids. The successful-feed contract would reject it;
+            # an ERROR row must still replay it as recorded diagnostics.
+            np.savez(
+                path,
+                feed_input_ids=np.zeros((1, 5), dtype=np.int64),
+                feed_attention_mask=np.zeros((2, 5), dtype=np.int64),
+                feed_token_type_ids=np.zeros((2, 5), dtype=np.float32),
+            )
+            arrays = {}
+            with np.load(path, allow_pickle=False) as loaded:
+                for array_name in loaded.files:
+                    array = loaded[array_name]
+                    arrays[array_name] = {
+                        "shape": list(array.shape),
+                        "dtype": array.dtype.str,
+                        "sha256": hashlib.sha256(array.tobytes()).hexdigest(),
+                    }
+            sealed = R.sha256_file(path)
+            row = failure_row(
+                case_id="SD02-0010",
+                sentence="🐝 limones lejos",
+                tensors={
+                    "path": "tensors/010.npz",
+                    "sha256": sealed,
+                    "arrays": arrays,
+                },
+            )
+            entry = R._validate_error_row(
+                row, 10, tensors_dir, {"tensors/010.npz": sealed}
+            )
+            self.assertEqual(entry["tensor_file"], "010.npz")
+            result = S.run_case(entry)
+            diagnostics = result["partial_tensor_evidence"]
+            self.assertEqual(diagnostics["path"], "tensors/010.npz")
+            self.assertEqual(diagnostics["sha256"], sealed)
+            self.assertEqual(
+                set(diagnostics["arrays"]), set(arrays)
+            )
+            self.assertEqual(diagnostics["arrays"]["feed_input_ids"]["shape"], [1, 5])
+            self.assertEqual(
+                diagnostics["arrays"]["feed_attention_mask"]["shape"], [2, 5]
+            )
+            self.assertEqual(
+                diagnostics["arrays"]["feed_token_type_ids"]["dtype"], "<f4"
+            )
+            self.assertEqual(result["tensor_file"], "010.npz")
+            self.assertEqual(result["onnx_session_run_calls"], 1)
+            self.assertFalse(result["candidate_attempted"])
+
+    def test_failure_without_tensors_reports_no_diagnostics(self) -> None:
+        row = failure_row(case_id="SD02-0011", sentence="🐝 limones lejos")
+        entry = R._validate_error_row(row, 11, Path("/nonexistent"), {})
+        self.assertIsNone(entry["tensor_file"])
+        result = S.run_case(entry)
+        self.assertIsNone(result["partial_tensor_evidence"])
+        self.assertIsNone(result["tensor_file"])
+        self.assertFalse(result["candidate_attempted"])
+
+    def test_success_row_without_selection_is_rejected(self) -> None:
+        entry = make_entry(
+            source_surfaces=["de", "casa"],
+            target_surfaces=["the", "house"],
+            baseline_pairs=[[0, 0]],
+            selected=[0],
+        )
+        entry["case"].pop("selected_source_indices")
+        entry["row"]["alignment"].pop("selected_source_indices")
+        with self.assertRaisesRegex(S.AnchoredError, "no selected source indices"):
+            S.run_case(entry)
 
 
 class Utf16ExtractionTestCase(unittest.TestCase):

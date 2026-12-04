@@ -35,6 +35,13 @@
     "onnx_sessions": 0,
     "source": "saved baseline vectors only"
   },
+  "failure_rows": {
+    "note": "The frozen SEMDEV-02 evidence contains no upstream failure row; the R1 failure path is exercised by a separate full replay over a real runner-produced baseline (test_failure_rows).",
+    "upstream_failure_reasons": {},
+    "upstream_failures": 0,
+    "upstream_failures_with_tensor": 0,
+    "upstream_failures_without_tensor": 0
+  },
   "input": {
     "baseline_archive_sha256": "59e77036abf9d9afa0981599d0f4d1ae470b22fe41dc04fbcc7a9c2b5812e401",
     "baseline_records_sha256": "05c60e1955fd6ab39041700893df2c2c97da0b010880d0b1a8653ba5877198d3",
@@ -56,6 +63,16 @@
   },
   "note": "Aggregate technical counts and identities only. No sentences, MT output, primary translations, raw vectors, semantic scoring or gold. Development screening on an already-examined set, not independent validation. Not a semantic improvement claim.",
   "public_safe": true,
+  "r1_correction": {
+    "algorithm_changed": false,
+    "defect": "run_case read success-only baseline fields before checking upstream_failure",
+    "fix": "check upstream_failure first; preserve failures via accepted R2 _failure_evidence",
+    "issue": 127,
+    "paired_records_sha256": "0f1e88ffd3a12fcfafeb006ae2b9cdff9d56fd403b69126fbd612989fdc2a1f2",
+    "parity_achieved": true,
+    "parity_required": true,
+    "semantic_re_evaluation": false
+  },
   "runtime": {
     "numpy": "1.26.4",
     "python": "3.11.14",

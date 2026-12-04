@@ -284,52 +284,77 @@ def candidate_pairs(
     return pairs
 
 
+def failure_case(entry: Mapping[str, Any]) -> dict[str, Any]:
+    """Preserve an accepted R2 upstream failure; never propose or extract.
+
+    An accepted R2 failure entry carries only ``case_id``, ``row``,
+    ``upstream_failure``, ``tensor_file`` and ``baseline_word_pairs: None``;
+    ``onnx_session_run_calls`` and ``partial_tensor_evidence`` are present when
+    the runner persisted diagnostics. There is no ``baseline_extraction`` key,
+    no ``baseline_pairs`` and usually no selected source indices or tensors, so
+    this path must not read success-only fields.
+
+    The preserved extraction and reason are produced by the accepted R2
+    ``_failure_evidence`` itself, so the failure contract is not re-implemented.
+    """
+    failure = R._failure_evidence(entry)
+    preserved = failure["baseline_extraction"]
+    return {
+        "case_id": failure["case_id"],
+        "input": failure["input"],
+        "source_selection": failure["source_selection"],
+        "upstream_failure": True,
+        "baseline_status": "ERROR",
+        "candidate_status": "ERROR",
+        "baseline_extraction": preserved,
+        "candidate_extraction": failure["candidate_extraction"],
+        "baseline_primary_translation": None,
+        "candidate_primary_translation": None,
+        "baseline_target_span": preserved.get("target_span"),
+        "candidate_target_span": preserved.get("target_span"),
+        "selected_source_indices": list(case_selection(entry)),
+        "baseline_word_pairs": None,
+        "candidate_word_pairs": None,
+        "proposed_edges": [],
+        "admitted_edges": [],
+        "rejected_proposals": [],
+        "anchor_target_tokens": [],
+        "anchored_component": [],
+        "component_diagnostics": None,
+        "recovery_audit": [],
+        "added_edges": [],
+        "changed_status": False,
+        "changed_primary": False,
+        "candidate_attempted": False,
+        "baseline_reason": failure["baseline_reason"],
+        "candidate_reason": failure["candidate_reason"],
+        "onnx_session_run_calls": failure["onnx_session_run_calls"],
+        "partial_tensor_evidence": failure["partial_tensor_evidence"],
+        "tensor_file": entry.get("tensor_file"),
+    }
+
+
 def run_case(entry: Mapping[str, Any]) -> dict[str, Any]:
     """Produce one anchored paired row from one validated baseline entry."""
     row = entry["row"]
+    if entry.get("upstream_failure"):
+        # Checked first: a real R2 failure entry has no success-only fields.
+        return failure_case(entry)
+
     case_id = row["case_id"]
     baseline_extraction = entry["baseline_extraction"]
     baseline_status = baseline_extraction["status"]
     baseline_pairs = entry["baseline_pairs"]
-
-    if entry["upstream_failure"] or baseline_status not in {"OK", "ABSTAIN"}:
-        # Preserve an explicit failure exactly; never attempt recovery.
-        preserved = dict(baseline_extraction)
-        return {
-            "case_id": case_id,
-            "input": R._input_evidence(row),
-            "source_selection": row["source_selection"],
-            "upstream_failure": True,
-            "baseline_status": baseline_status,
-            "candidate_status": baseline_status,
-            "baseline_extraction": baseline_extraction,
-            "candidate_extraction": preserved,
-            "baseline_primary_translation": baseline_extraction.get(
-                "primary_translation"
-            ),
-            "candidate_primary_translation": baseline_extraction.get(
-                "primary_translation"
-            ),
-            "baseline_target_span": baseline_extraction.get("target_span"),
-            "candidate_target_span": baseline_extraction.get("target_span"),
-            "selected_source_indices": list(case_selection(entry)),
-            "baseline_word_pairs": baseline_pairs,
-            "candidate_word_pairs": baseline_pairs,
-            "proposed_edges": [],
-            "admitted_edges": [],
-            "rejected_proposals": [],
-            "anchor_target_tokens": [],
-            "anchored_component": [],
-            "component_diagnostics": None,
-            "recovery_audit": [],
-            "added_edges": [],
-            "changed_status": False,
-            "changed_primary": False,
-            "candidate_attempted": False,
-        }
+    if baseline_status not in {"OK", "ABSTAIN"}:
+        # A non-OK status without the upstream failure flag violates the R2
+        # contract; fail closed rather than guessing a preserved outcome.
+        raise AnchoredError(
+            f"{case_id}: non-OK baseline status {baseline_status!r} without "
+            "an upstream failure entry"
+        )
 
     case = entry["case"]
-    selected = list(case["selected_source_indices"])
+    selected = list(case_selection(entry))
     if baseline_status == "ABSTAIN":
         # This candidate does not attempt to recover missing translations.
         return {
@@ -427,10 +452,24 @@ def run_case(entry: Mapping[str, Any]) -> dict[str, Any]:
 
 
 def case_selection(entry: Mapping[str, Any]) -> Sequence[int]:
+    """Selected source indices when recorded; empty for a failed R2 row.
+
+    The accepted R2 failure contract does not require ``selected_source_indices``
+    in the alignment block, so a missing block or key yields an empty list rather
+    than a KeyError. Successful rows still require the frozen value.
+    """
     case = entry.get("case")
     if case is not None and "selected_source_indices" in case:
         return case["selected_source_indices"]
-    return entry["row"]["alignment"]["selected_source_indices"]
+    alignment = entry["row"].get("alignment") or {}
+    selected = alignment.get("selected_source_indices")
+    if selected is None:
+        _require(
+            entry.get("upstream_failure") is True,
+            f"{entry['row']['case_id']}: success row has no selected source indices",
+        )
+        return []
+    return selected
 
 
 # ---------------------------------------------------------------------------
@@ -482,9 +521,27 @@ def replay(
     )
 
     attempted = [row for row in rows if row["candidate_attempted"]]
+    failures = [row for row in rows if row["upstream_failure"]]
+    failure_reasons: dict[str, int] = {}
+    for row in failures:
+        failure_reasons[row["baseline_reason"]] = (
+            failure_reasons.get(row["baseline_reason"], 0) + 1
+        )
     baseline_ok = [row for row in rows if row["baseline_status"] == "OK"]
     counts = {
         "rows": len(rows),
+        "success_rows": len(rows) - len(failures),
+        "upstream_failures": len(failures),
+        "upstream_failure_reasons": dict(sorted(failure_reasons.items())),
+        "upstream_failures_with_tensor": sum(
+            row["partial_tensor_evidence"] is not None for row in failures
+        ),
+        "upstream_failures_without_tensor": sum(
+            row["partial_tensor_evidence"] is None for row in failures
+        ),
+        "upstream_failures_without_selection": sum(
+            not row["selected_source_indices"] for row in failures
+        ),
         "baseline_ok": sum(row["baseline_status"] == "OK" for row in rows),
         "baseline_abstain": sum(row["baseline_status"] == "ABSTAIN" for row in rows),
         "baseline_error": sum(row["baseline_status"] == "ERROR" for row in rows),
@@ -524,9 +581,29 @@ def replay(
         "baseline OK accounting is inconsistent",
     )
     _require(
+        counts["success_rows"] + counts["upstream_failures"] == counts["rows"],
+        "paired row accounting is incomplete",
+    )
+    _require(
         counts["candidate_ok"] + counts["candidate_abstain"] + counts["candidate_error"]
         == counts["rows"],
         "candidate accounting is incomplete",
+    )
+    _require(
+        counts["candidate_error"] == counts["baseline_error"],
+        "a failed baseline row changed its status",
+    )
+    _require(
+        all(row["proposed_edges"] == [] and row["admitted_edges"] == [] for row in failures),
+        "a failed row carried anchored proposals",
+    )
+    _require(
+        all(
+            not row["candidate_attempted"]
+            and row["baseline_extraction"] == row["candidate_extraction"]
+            for row in failures
+        ),
+        "a failed row was re-attempted or altered",
     )
     _require(
         counts["candidate_abstain"] <= counts["baseline_abstain"]
@@ -563,6 +640,9 @@ def replay(
                 ),
                 "complete": True,
                 "validated_rows": len(entries),
+                "success_rows": counts["success_rows"],
+                "upstream_failures": counts["upstream_failures"],
+                "upstream_failure_reasons": counts["upstream_failure_reasons"],
                 "unsealed_extras": sorted(unsealed_extras),
             },
             "counts": counts,

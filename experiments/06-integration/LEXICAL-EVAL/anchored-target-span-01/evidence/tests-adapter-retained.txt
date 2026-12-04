@@ -46,6 +46,6 @@ test_unchanged_extractor_returns_contiguous_span (test_adapter.ValidationTestCas
 test_validate_pairs_rejects_non_integer_and_malformed (test_adapter.ValidationTestCase.test_validate_pairs_rejects_non_integer_and_malformed) ... ok
 
 ----------------------------------------------------------------------
-Ran 46 tests in 0.010s
+Ran 46 tests in 0.007s
 
 OK
