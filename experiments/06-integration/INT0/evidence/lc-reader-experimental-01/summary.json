@@ -17,6 +17,15 @@
     "research_tag": "lc-research-anchored-v1",
     "research_tag_sha": "c6ab0c51b49d97c405e4e54f41bfaa372df5bed5"
   },
+  "handoff": {
+    "base": "f890dfd2c2352fa2cb50d04535fc5931b2960495",
+    "branch": "work/lc-reader-experimental-01",
+    "changed_files": 36,
+    "commit": "9e6d134a208fa56e2476f5ac2a68a992df6d4088",
+    "deletions": 2,
+    "insertions": 6216,
+    "tree": "f9cffc228327c5ad290927a2c78563cdd5fdd9e6"
+  },
   "measurements": {
     "anchored_ms": [
       2,
