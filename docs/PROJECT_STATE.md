@@ -683,6 +683,18 @@ rule-based historical baseline. Аудит: [LANG-ARCH-AUDIT-01](audits/LANG-ARC
 Поэтому клон в произвольный каталог нельзя считать рабочим: worktree обязан
 лежать рядом с перечисленными. Это свойство принятого кода, а не дефект Stage C.
 
+**Арифметика тестов по этапам (проверена по журналам).** Числа 109, 151 и 186
+легко перепутать, потому что этапы накладываются:
+
+| Этап | Состав | Итого |
+|---|---|---:|
+| R2 (`recovery-independent-dev-01`) | adapter 46, run_semdev 17, replay 35, runner-error 11 | **109** |
+| R1 (`anchored-target-span-01`) | adapter 46, anchored 31, failure-rows 11, replay 63 | **151** |
+| Stage C (`anchored-independent-dev-01`) | R1-состав плюс identity 35 и run_semdev 17 | **186** |
+
+`combined-tests.txt` в R2 — это не отдельный набор, а те же 63 (17 + 35 + 11),
+поэтому при подсчёте учитывается один раз.
+
 **Проверка отсутствия ML-зависимостей.** Импорт `anchored_span` с добавленными
 путями не загружает `onnxruntime`, `onnx` или `torch` — проверено по
 `sys.modules` после импорта. Это подтверждает заявление из синтетического
