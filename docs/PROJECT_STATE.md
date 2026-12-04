@@ -415,6 +415,34 @@ Mac-ассетов; в документации TL ограничение нез
 `00c31085…`; файл попадает в `artifacts/ANCHORED-INDEPENDENT-DEV-01/stage-d-input/`
 (каталог создан, покрыт `.gitignore`) только при полном совпадении.
 
+**Точные команды Stage D для SEMDEV-03** (проверены по фактическому `--help`;
+пути указаны для worktree `anchored-independent-dev-01`):
+
+```sh
+PY=<pinned venv>/bin/python
+WORKTREE="/Users/gregorymatasov/Open Code Projects/ReaderHuider/worktrees/anchored-independent-dev-01"
+PRIVATE="$WORKTREE/artifacts/ANCHORED-INDEPENDENT-DEV-01"
+
+# 1. runtime manifest строится самим модулем
+"$PY" -B -c 'import sys; sys.path.insert(0, "'"$WORKTREE"'/experiments/06-integration/LEXICAL-EVAL/recovery-independent-dev-01"); import run_semdev as r; open("'"$PRIVATE"'/runtime-manifest.json","wb").write(r.json_bytes(r.manifest_identity()))'
+
+# 2. baseline: один Bergamot-батч, ярлык только semdev03-authorized
+"$PY" -B "$WORKTREE/experiments/06-integration/LEXICAL-EVAL/recovery-independent-dev-01/run_semdev.py" \
+  --input "$PRIVATE/stage-d-input/input.jsonl" \
+  --manifest "$PRIVATE/runtime-manifest.json" \
+  --output "$PRIVATE/stage-d-run1" \
+  --execution-mode semdev03-authorized
+
+# 3. anchored replay, model-free
+"$PY" -B "$WORKTREE/experiments/06-integration/LEXICAL-EVAL/anchored-target-span-01/anchored_span.py" \
+  --records "$PRIVATE/stage-d-run1/records.jsonl" \
+  --tensors "$PRIVATE/stage-d-run1/tensors" \
+  --output "$PRIVATE/replay1"
+```
+
+Выходные каталоги обязаны быть новыми прямыми потомками `$PRIVATE` — replay
+отвергает любой другой путь. Запуск не начинать без отдельного GO TL.
+
 Приоритет TL: сначала Stage B — передача `SEMDEV-03-STAGE-B-ANNOTATION-PACKET.zip`
 двум независимым аннотаторам через отдельные чаты, прикрепляя архив напрямую из
 Library. Передача входов исполнителю — после фиксации эталона.
