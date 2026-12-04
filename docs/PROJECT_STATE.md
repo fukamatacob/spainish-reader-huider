@@ -428,7 +428,7 @@ Mac-ассетов; в документации TL ограничение нез
 пути указаны для worktree `anchored-independent-dev-01`):
 
 ```sh
-PY=<pinned venv>/bin/python
+PY="/Users/gregorymatasov/Open Code Projects/ReaderHuider/worktrees/aligner-compact-01/experiments/06-integration/LEXICAL-EVAL/aligner-compact-01/.venv-onnx/bin/python"
 WORKTREE="/Users/gregorymatasov/Open Code Projects/ReaderHuider/worktrees/anchored-independent-dev-01"
 PRIVATE="$WORKTREE/artifacts/ANCHORED-INDEPENDENT-DEV-01"
 
