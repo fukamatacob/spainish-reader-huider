@@ -1,0 +1,54 @@
+[
+  {
+    "direction": "alpha",
+    "file": "AGENTS.md",
+    "branch": "development/alpha-encounters-01",
+    "head": "37e37df0c26e5af9499538bdbe76973717740dfb",
+    "upstream_cache": "37e37df0c26e5af9499538bdbe76973717740dfb",
+    "remote": "37e37df0c26e5af9499538bdbe76973717740dfb",
+    "local_sha256": "50319df39ac6f9bd2006a483dfdd7caf230d5bc8ff1018d7218820f8752adc5a",
+    "head_sha256": "50319df39ac6f9bd2006a483dfdd7caf230d5bc8ff1018d7218820f8752adc5a",
+    "remote_sha256": "50319df39ac6f9bd2006a483dfdd7caf230d5bc8ff1018d7218820f8752adc5a",
+    "stage4_sha256": null,
+    "stage4_role_line_local": false
+  },
+  {
+    "direction": "alpha",
+    "file": "docs/DEVELOPMENT_WORKFLOW.md",
+    "branch": "development/alpha-encounters-01",
+    "head": "37e37df0c26e5af9499538bdbe76973717740dfb",
+    "upstream_cache": "37e37df0c26e5af9499538bdbe76973717740dfb",
+    "remote": "37e37df0c26e5af9499538bdbe76973717740dfb",
+    "local_sha256": "6fd0dbfc5f80c335dee5305660b32e071d522d20a3211e0a08815b210551b2df",
+    "head_sha256": "6fd0dbfc5f80c335dee5305660b32e071d522d20a3211e0a08815b210551b2df",
+    "remote_sha256": "6fd0dbfc5f80c335dee5305660b32e071d522d20a3211e0a08815b210551b2df",
+    "stage4_sha256": "3c3197e6243275986104cd774bc6fb5472024864d2588b702f9e62d3ec870179",
+    "stage4_role_line_local": false
+  },
+  {
+    "direction": "main",
+    "file": "AGENTS.md",
+    "branch": "research/anchored-target-span-01",
+    "head": "29aff2bb536b05619160c52310b86553a9c476f5",
+    "upstream_cache": "29aff2bb536b05619160c52310b86553a9c476f5",
+    "remote": "29aff2bb536b05619160c52310b86553a9c476f5",
+    "local_sha256": "e75f4e1ddea60d12e8b7de256a65b107aea5de320c53d4aab8b7d0e9c5df71f5",
+    "head_sha256": "e75f4e1ddea60d12e8b7de256a65b107aea5de320c53d4aab8b7d0e9c5df71f5",
+    "remote_sha256": "e75f4e1ddea60d12e8b7de256a65b107aea5de320c53d4aab8b7d0e9c5df71f5",
+    "stage4_sha256": null,
+    "stage4_role_line_local": false
+  },
+  {
+    "direction": "main",
+    "file": "docs/DEVELOPMENT_WORKFLOW.md",
+    "branch": "research/anchored-target-span-01",
+    "head": "29aff2bb536b05619160c52310b86553a9c476f5",
+    "upstream_cache": "29aff2bb536b05619160c52310b86553a9c476f5",
+    "remote": "29aff2bb536b05619160c52310b86553a9c476f5",
+    "local_sha256": "c99bb3c8537a226049012fcb932cd68029f13f835160fe266ecb8aab913282a5",
+    "head_sha256": "c99bb3c8537a226049012fcb932cd68029f13f835160fe266ecb8aab913282a5",
+    "remote_sha256": "c99bb3c8537a226049012fcb932cd68029f13f835160fe266ecb8aab913282a5",
+    "stage4_sha256": "93bafd89530156eab6656b8d58bff244f9eabf446bdce61c9f4ad41022f54356",
+    "stage4_role_line_local": false
+  }
+]

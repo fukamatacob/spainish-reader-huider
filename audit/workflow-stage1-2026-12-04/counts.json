@@ -1,0 +1,50 @@
+{
+  "from_msk": "2026-12-04T06:00:00.000+03:00",
+  "cutoff_msk": "2026-12-04T13:01:35.503+03:00",
+  "sessions": {
+    "alpha-coordinator": {
+      "tokens": {
+        "input": 1973826,
+        "output": 147116,
+        "reasoning": 145034,
+        "cache_read": 104527104,
+        "cache_write": 0
+      },
+      "token_rows": 438,
+      "messages": 501
+    },
+    "alpha-executor": {
+      "tokens": {
+        "input": 3288999,
+        "output": 448238,
+        "reasoning": 158410,
+        "cache_read": 315818752,
+        "cache_write": 0
+      },
+      "token_rows": 716,
+      "messages": 731
+    },
+    "main-coordinator": {
+      "tokens": {
+        "input": 2341818,
+        "output": 220413,
+        "reasoning": 32620,
+        "cache_read": 190195456,
+        "cache_write": 0
+      },
+      "token_rows": 703,
+      "messages": 749
+    },
+    "main-executor": {
+      "tokens": {
+        "input": 1623469,
+        "output": 335006,
+        "reasoning": 658028,
+        "cache_read": 130675712,
+        "cache_write": 0
+      },
+      "token_rows": 640,
+      "messages": 662
+    }
+  }
+}
