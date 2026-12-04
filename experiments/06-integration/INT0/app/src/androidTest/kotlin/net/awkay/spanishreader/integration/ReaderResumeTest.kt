@@ -2,7 +2,10 @@ package net.awkay.spanishreader.integration
 
 import android.content.Context
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.CompletableDeferred
@@ -17,6 +20,7 @@ import org.junit.AfterClass
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -58,14 +62,16 @@ class ReaderResumeTest {
             it.moveToFirst(); it.getInt(0)
         }
 
+    /**
+     * Waits until the Reader is loaded for [expectId]. It deliberately does not wait for
+     * paragraph 0: after a real anchor restore that paragraph has scrolled away, and
+     * waiting for it would contradict the behaviour under test.
+     */
     private fun awaitReader(expectId: String) {
         compose.waitUntil(20_000) {
             val screen = viewModel().screen
             val controller = viewModel().reader
             screen is Screen.Reader && screen.documentId == expectId && controller?.document != null
-        }
-        compose.waitUntil(20_000) {
-            compose.onAllNodesWithTag("reader-paragraph-0").fetchSemanticsNodes().isNotEmpty()
         }
         compose.waitForIdle()
     }
@@ -76,25 +82,46 @@ class ReaderResumeTest {
      * actually restored.
      */
     @Test
-    fun startupOpensTheLatestUnfinishedTextAtItsSavedOffset() {
-        val expectedOffset = 7
+    fun startupOpensTheLatestUnfinishedTextAndActuallyShowsTheSavedPosition() {
         compose.waitUntil(20_000) { viewModel().startupResumeDecided }
         awaitReader(RESUME_ID)
 
         val screen = viewModel().screen as Screen.Reader
         assertEquals(RESUME_ID, screen.documentId)
 
-        // The anchor is a real nonzero saved offset, not the top of the document.
-        val controller = requireNotNull(viewModel().reader)
-        val anchor = requireNotNull(controller.pendingAnchor) { "a saved anchor must be restored" }
-        assertEquals(expectedOffset, anchor.offsetInBlockUtf16)
-        assertTrue("the restored offset must be nonzero", anchor.offsetInBlockUtf16 > 0)
+        // The saved position is a request until the Reader consumes it. Waiting for the
+        // consumption is what distinguishes "asked to restore" from "restored".
+        compose.waitUntil(20_000) { viewModel().reader?.pendingAnchor == null }
+        compose.waitForIdle()
 
-        // Auto-resume must not have overwritten the saved anchor.
+        // The target paragraph must be the one on screen, not merely composed somewhere
+        // far below the fold. Its top must sit at/above the viewport and its body must be
+        // visible: geometry, not just node existence.
+        val targetTag = "reader-paragraph-$ANCHOR_PARAGRAPH"
+        compose.waitUntil(20_000) {
+            compose.onAllNodesWithTag(targetTag).fetchSemanticsNodes().isNotEmpty()
+        }
+        val root = compose.onNodeWithTag("reader-root").getUnclippedBoundsInRoot()
+        val target = compose.onNodeWithTag(targetTag).getUnclippedBoundsInRoot()
+        assertTrue(
+            "the restored paragraph must be at the top of the viewport, was ${target.top} vs root ${root.top}",
+            target.top <= root.top + VIEWPORT_TOP_TOLERANCE,
+        )
+        assertTrue(
+            "the restored paragraph must be visible, not just composed",
+            target.bottom > root.top,
+        )
+
+        // The first paragraph must have scrolled away: this is what makes the anchor
+        // outside the initial viewport meaningful.
+        compose.onNodeWithTag("reader-paragraph-0").assertDoesNotExist()
+
+        // The stored block and offset are the ones the fixture saved, unchanged.
         val progress = requireNotNull(repository.loadProgress(RESUME_ID))
-        assertEquals(expectedOffset, progress.anchorOffsetUtf16)
+        assertEquals(ANCHOR_OFFSET, progress.anchorOffsetUtf16)
+        assertEquals(resumeBlockId, progress.anchorBlockId)
 
-        // ...and it must not create lookups or learning events.
+        // ...and startup must not create lookups or learning events.
         assertEquals("startup must not write lookup history", 0, count("lookup_events"))
         assertEquals("startup must not create encounters", 0, count("learning_encounters"))
     }
@@ -126,19 +153,36 @@ class ReaderResumeTest {
     fun rotationKeepsTheCurrentScreenAndDoesNotResumeAgain() {
         compose.waitUntil(20_000) { viewModel().startupResumeDecided }
         awaitReader(RESUME_ID)
-        val before = requireNotNull(viewModel().reader)
-        assertTrue(viewModel().startupResumeDecided)
-
-        compose.runOnUiThread { viewModel().showLibrary() }
-        compose.waitUntil(20_000) { viewModel().screen is Screen.Library }
+        compose.waitUntil(20_000) { viewModel().reader?.pendingAnchor == null }
         compose.waitForIdle()
 
-        // Returning to Library then letting the Activity settle must not reopen anything.
+        // A real configuration change: the Activity is recreated and the ViewModel must
+        // survive it, keeping the Reader the user is in.
+        val before = requireNotNull(viewModel().reader)
+        val documentIdBefore = (viewModel().screen as Screen.Reader).documentId
+        compose.activityRule.scenario.recreate()
+        compose.waitForIdle()
+        compose.waitUntil(20_000) {
+            compose.onAllNodesWithTag("reader-paragraph-$ANCHOR_PARAGRAPH")
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+
+        assertSame("the ViewModel must survive rotation", before, viewModel().reader)
+        val after = viewModel().screen
+        assertTrue("rotation must stay in the Reader", after is Screen.Reader)
+        assertEquals(documentIdBefore, (after as Screen.Reader).documentId)
+        // The startup decision is already consumed, so the recreated Activity cannot
+        // trigger a second auto-open.
+        assertTrue(viewModel().startupResumeDecided)
+
+        // And leaving afterwards still does not resume, which proves nothing queued up
+        // behind the recreation.
+        compose.runOnUiThread { viewModel().showLibrary() }
+        compose.waitUntil(20_000) { viewModel().screen is Screen.Library }
         compose.waitUntil(20_000) { !viewModel().libraryLoading }
         compose.waitForIdle()
         assertTrue(viewModel().screen is Screen.Library)
         assertNull(viewModel().reader)
-        assertNotNull(before)
     }
 
     companion object {
@@ -149,6 +193,28 @@ class ReaderResumeTest {
         private val RESUME_ID: String get() = resumeId
 
         /** Latest opened, unfinished: the one that must be resumed. */
+        /**
+         * Paragraph index the saved anchor points at. Chosen so that at least a full
+         * screen of text precedes it and it cannot be in the initial viewport.
+         */
+        /**
+         * A restored line may sit slightly below the very top of the list because the
+         * title row precedes the paragraphs. This bounds that offset without accepting a
+         * different paragraph as "restored".
+         */
+        private val VIEWPORT_TOP_TOLERANCE = 240.dp
+
+        private const val ANCHOR_PARAGRAPH = 12
+        private const val ANCHOR_OFFSET = 9
+
+        /**
+         * A long document: 30 paragraphs, all distinct, so a rendered paragraph is
+         * unambiguous and the saved anchor is far below the fold.
+         */
+        private val LONG_TEXT: String = (0 until 30).joinToString("\n\n") { i ->
+            "Párrafo número $i sobre la casa y el río que crecía despacio por la tarde."
+        }
+
         private const val RESUME_TITLE = "En curso"
         private const val FINISHED_TITLE = "Terminado"
         private const val UNREAD_TITLE = "Sin abrir"
@@ -162,22 +228,24 @@ class ReaderResumeTest {
             application.installTestContainer(AppContainer(application, UI_DB))
             val repository = application.container.userRepository
 
-            // Unfinished and most recently opened: the resume candidate.
-            resumeId = importDoc(repository, RESUME_TITLE, "La casa estaba sola.\n\nEl río crecía despacio.", opened = 4_000)
+            // Unfinished and most recently opened: the resume candidate. It is long
+            // enough that the saved anchor is well outside the initial viewport, so the
+            // test can tell a real restore from "paragraph 0 happens to be visible".
+            resumeId = importDoc(repository, RESUME_TITLE, LONG_TEXT, opened = 4_000)
             val db = repository.databaseForTests()
             resumeBlockId = db.rawQuery(
-                "SELECT block_id FROM document_blocks WHERE document_id = ? ORDER BY ordinal LIMIT 1",
-                arrayOf(resumeId),
+                "SELECT block_id FROM document_blocks WHERE document_id = ? AND ordinal = ? LIMIT 1",
+                arrayOf(resumeId, ANCHOR_PARAGRAPH.toString()),
             ).use { if (it.moveToFirst()) it.getString(0) else "block" }
             db.execSQL(
                 """INSERT OR REPLACE INTO reading_progress
                    (document_id, anchor_block_id, anchor_offset_utf16, content_hash,
                     document_model_version, blocks_revision, reader_lifetime_ordinal,
                     activity_seq, progress_permille, anchor_status, updated_at)
-                   SELECT id, ?, 7, content_hash, document_model_version, blocks_revision,
-                          1, 1, 350, 'VALID', 900
+                   SELECT id, ?, ?, content_hash, document_model_version, blocks_revision,
+                          1, 1, 750, 'VALID', 900
                    FROM documents WHERE id = ?""",
-                arrayOf<Any?>(resumeBlockId, resumeId),
+                arrayOf<Any?>(resumeBlockId, ANCHOR_OFFSET, resumeId),
             )
 
             // Finished but created later: must never be chosen.

@@ -39,7 +39,15 @@ fun ReaderHuiderApp(viewModel: AppViewModel) {
                         viewModel = viewModel,
                         onOpen = viewModel::openDocument,
                         onPaste = viewModel::showPasteEditor,
-                        onFile = { fileLauncher.launch(arrayOf("text/plain")) },
+                        onFile = {
+                            // The picker is an explicit user action, so the startup
+                            // decision is consumed *before* it opens. Otherwise a slow
+                            // first snapshot could open the Reader while the system
+                            // picker is in front, and a cancelled pick would return the
+                            // user into that Reader against their own choice.
+                            viewModel.consumeStartupResumeForExplicitAction()
+                            fileLauncher.launch(arrayOf("text/plain"))
+                        },
                         onHistory = viewModel::showHistory,
                         onSettings = viewModel::showSettings,
                         onVocabulary = viewModel::showVocabulary,

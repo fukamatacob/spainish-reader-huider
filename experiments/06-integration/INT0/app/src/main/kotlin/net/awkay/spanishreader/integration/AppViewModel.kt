@@ -261,6 +261,19 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         startupResumePending = false
     }
 
+    /**
+     * Consumes the one-shot startup decision for an explicit action that starts outside
+     * the ViewModel.
+     *
+     * The system file picker is launched from the composition, so `importTxt` only runs
+     * after the picker returns. The decision must be taken when the user presses the
+     * button, not when a URI comes back, or a slow first snapshot could open the Reader
+     * behind the picker and a cancelled pick could leave the user there.
+     */
+    fun consumeStartupResumeForExplicitAction() {
+        consumeStartupResume()
+    }
+
     fun refreshHistory() {
         viewModelScope.launch {
             history = try {
