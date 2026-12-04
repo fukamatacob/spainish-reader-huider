@@ -53,6 +53,12 @@ class ImportDraftStore(
      */
     internal var beforeWriteForTest: (() -> Unit)? = null
 
+    /** Runs after [AtomicFile.startWrite] and before any bytes are written. */
+    internal var afterStartWriteForTest: (() -> Unit)? = null
+
+    /** Runs after [AtomicFile.finishWrite] and before the readback verification. */
+    internal var beforeVerifyForTest: (() -> Unit)? = null
+
     /** What was found on disk. */
     sealed interface LoadResult {
         /** No snapshot exists. */
@@ -81,21 +87,51 @@ class ImportDraftStore(
      * draft": silently discarding a user's text would be worse than an explicit error.
      */
     fun load(): LoadResult {
-        if (!file.exists()) return LoadResult.Missing
+        // No `file.exists()` precheck: AtomicFile.openRead() is what restores a backup
+        // when the base file is missing, so checking the base file first would skip the
+        // recovery path and report "missing" for a recoverable snapshot.
         val bytes = try {
-            atomicFile.readFully()
+            readBounded()
         } catch (error: IOException) {
-            return LoadResult.Failed(error.message ?: "Could not read the saved draft")
+            return if (!hasAnySnapshotFile()) {
+                LoadResult.Missing
+            } else {
+                LoadResult.Failed(error.message ?: "Could not read the saved draft")
+            }
+        } ?: return if (hasAnySnapshotFile()) {
+            LoadResult.Corrupt("Saved draft is larger than the supported limit")
+        } else {
+            LoadResult.Missing
         }
-        if (bytes.size > MAX_FILE_BYTES) {
-            return LoadResult.Corrupt("Saved draft is larger than the supported limit")
-        }
+
         return try {
             LoadResult.Loaded(decode(String(bytes, Charsets.UTF_8)))
         } catch (error: Exception) {
             LoadResult.Corrupt(error.message ?: "Saved draft is not readable")
         }
     }
+
+    /**
+     * Reads at most [MAX_FILE_BYTES] bytes, through [AtomicFile] so a backup is restored
+     * first. Returns null when the file exceeds the bound; the caller must never allocate
+     * an arbitrarily large buffer for a file it has not bounded.
+     */
+    private fun readBounded(): ByteArray? = atomicFile.openRead().use { input ->
+        val buffer = ByteArray(MAX_FILE_BYTES + 1)
+        var read = 0
+        while (read < buffer.size) {
+            val count = input.read(buffer, read, buffer.size - read)
+            if (count < 0) break
+            read += count
+        }
+        if (read > MAX_FILE_BYTES) null else buffer.copyOf(read)
+    }
+
+    /** True when either the base file or AtomicFile's backup exists. */
+    private fun hasAnySnapshotFile(): Boolean = file.exists() || backupFile().exists()
+
+    /** AtomicFile's recoverable backup file. */
+    private fun backupFile(): File = File(file.path + ".bak")
 
     /**
      * Writes the snapshot atomically.
@@ -131,13 +167,16 @@ class ImportDraftStore(
         return try {
             beforeWriteForTest?.invoke()
             stream = atomicFile.startWrite()
+            afterStartWriteForTest?.invoke()
             stream.write(payload)
             atomicFile.finishWrite(stream)
             // AtomicFile.finishWrite does not surface a failed replace, so confirm the
-            // snapshot really landed. Reporting success for a write that did not happen
-            // would let the editor navigate away believing the draft was kept.
-            if (!file.isFile || file.length() != payload.size.toLong()) {
-                SaveResult.Failed("The saved draft could not be written")
+            // snapshot really landed by reading it back and comparing the exact bytes.
+            // A length-only check would accept a same-size corrupted replacement.
+            beforeVerifyForTest?.invoke()
+            val written = readBounded()
+            if (written == null || !written.contentEquals(payload)) {
+                SaveResult.Failed("The saved draft could not be verified after writing")
             } else {
                 SaveResult.Saved
             }
@@ -147,11 +186,20 @@ class ImportDraftStore(
         }
     }
 
-    /** Removes the snapshot; a missing file is already the desired state. */
+    /**
+     * Removes the snapshot and confirms both recoverable files are gone.
+     *
+     * A missing file is already the desired state. Reporting success without confirming
+     * the delete would let a stale draft be restored later.
+     */
     fun clear(): SaveResult = try {
         beforeWriteForTest?.invoke()
         atomicFile.delete()
-        SaveResult.Saved
+        if (hasAnySnapshotFile()) {
+            SaveResult.Failed("The saved draft could not be removed")
+        } else {
+            SaveResult.Saved
+        }
     } catch (error: Exception) {
         SaveResult.Failed(error.message ?: "Could not clear the saved draft")
     }
@@ -385,30 +433,47 @@ fun ImportDraft.toSnapshot(): ImportDraftSnapshot = ImportDraftSnapshot(
  * an untouched file already goes through, so the restored draft cannot diverge from one
  * that stayed in memory. It does not re-read the URI and does not re-decode bytes.
  */
-fun ImportDraftSnapshot.toDraft(): ImportDraft {
-    val restoredOriginal = original?.let { stored ->
-        val parsed = when (val result = TxtImporter.importText(
+/**
+ * Rebuilds the live draft, or reports why the TXT provenance could not be rebuilt.
+ *
+ * Failure is explicit rather than a silently null `original`: dropping provenance would
+ * turn an untouched file into a re-labelled one on the next save. This is CPU work, so
+ * the caller must run it off the main thread.
+ */
+sealed interface DraftRestore {
+    data class Restored(val draft: ImportDraft) : DraftRestore
+    data class Failed(val reason: String) : DraftRestore
+}
+
+fun ImportDraftSnapshot.toDraft(): DraftRestore {
+    val restoredOriginal = if (original == null) {
+        null
+    } else {
+        val stored = original
+        when (val result = TxtImporter.importText(
             stored.sourceText,
             stored.source.name,
             stored.title,
         )) {
-            is ImportResult.Success -> result.document
-            is ImportResult.Failure -> null
+            is ImportResult.Success -> result.document.copy(
+                source = stored.source,
+                encoding = stored.encoding,
+                hadBom = stored.hadBom,
+                ambiguousEncoding = stored.ambiguousEncoding,
+                warnings = stored.warnings,
+            )
+            is ImportResult.Failure ->
+                return DraftRestore.Failed(result.error.message ?: "Saved TXT could not be rebuilt")
         }
-        parsed?.copy(
-            source = stored.source,
-            encoding = stored.encoding,
-            hadBom = stored.hadBom,
-            ambiguousEncoding = stored.ambiguousEncoding,
-            warnings = stored.warnings,
-        )
     }
-    return ImportDraft(
-        sourceKind = sourceKind,
-        sourceName = sourceName,
-        title = title,
-        text = text,
-        original = restoredOriginal,
-        titleIsSuggested = titleIsSuggested,
+    return DraftRestore.Restored(
+        ImportDraft(
+            sourceKind = sourceKind,
+            sourceName = sourceName,
+            title = title,
+            text = text,
+            original = restoredOriginal,
+            titleIsSuggested = titleIsSuggested,
+        ),
     )
 }

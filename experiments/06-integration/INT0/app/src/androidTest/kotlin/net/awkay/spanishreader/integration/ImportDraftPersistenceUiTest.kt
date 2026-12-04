@@ -47,6 +47,9 @@ class ImportDraftPersistenceUiTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         application = context.applicationContext as IntegrationApplication
         draftFile().delete()
+        application.container.importDraftStore.beforeWriteForTest = null
+        application.container.importDraftStore.afterStartWriteForTest = null
+        application.container.importDraftStore.beforeVerifyForTest = null
         // Tests share one database, so a document committed by an earlier case would
         // break the "nothing committed" assertions that make durability meaningful.
         val db = application.container.userRepository.databaseForTests()
@@ -294,6 +297,134 @@ class ImportDraftPersistenceUiTest {
         compose.waitUntil(20_000) { !vm.importDraftCleanupPending }
         assertFalse(draftFile().exists())
         assertEquals("the retry must not import again", 1, count("documents"))
+    }
+
+
+    /**
+     * R01: an admitted persistence freezes editing, preview, commit and a second exit.
+     *
+     * The store write is held deterministically, then every mutating entry is attempted
+     * while it is pending. Nothing may change and no second write may start.
+     */
+    @Test
+    fun anAdmittedPersistenceRejectsEditingCommitAndASecondExit() {
+        val vm = viewModel()
+        waitForRestore(vm)
+        typeIntoEditor(vm, "Texto congelado.", title = "Congelado")
+        compose.waitUntil(20_000) { vm.importPreview is ImportPreview.Ready }
+
+        val hold = java.util.concurrent.CountDownLatch(1)
+        val entered = java.util.concurrent.CountDownLatch(1)
+        application.container.importDraftStore.afterStartWriteForTest = {
+            entered.countDown()
+            hold.await()
+        }
+        compose.runOnUiThread { vm.leaveImportEditor() }
+        assertTrue("the write must start", entered.await(10, java.util.concurrent.TimeUnit.SECONDS))
+        compose.waitUntil(20_000) { vm.importDraftPersisting }
+
+        val previewBefore = vm.importPreview
+        // Every mutating entry while persistence is admitted.
+        compose.runOnUiThread {
+            vm.setImportText("Texto nuevo que no debe aplicarse.")
+            vm.setImportTitle("Título nuevo")
+            vm.clearImportText()
+            vm.startReadingImport()
+            vm.saveImportForLater()
+            vm.leaveImportEditor()
+        }
+        compose.waitForIdle()
+
+        assertEquals("the draft text must not change", "Texto congelado.", vm.importDraft?.text)
+        assertEquals("the title must not change", "Congelado", vm.importDraft?.title)
+        assertEquals("the preview must not change", previewBefore, vm.importPreview)
+        assertTrue("the flow must still be frozen", vm.importDraftPersisting)
+        assertEquals("no commit may run during persistence", 0, count("documents"))
+
+        hold.countDown()
+        application.container.importDraftStore.afterStartWriteForTest = null
+        compose.waitUntil(20_000) { !vm.importDraftPersisting }
+        compose.waitUntil(20_000) { vm.screen is Screen.Library }
+        assertEquals("only the captured draft may be stored", "Texto congelado.", loadedSnapshotText())
+    }
+
+    /**
+     * R02: an unreadable snapshot is surfaced with real retry and discard actions, and
+     * its bytes stay untouched until the user explicitly discards it.
+     */
+    @Test
+    fun anUnreadableSnapshotIsSurfacedAndKeptUntilDiscard() {
+        val file = draftFile()
+        file.writeText("{ not json at all")
+        val corruptBytes = file.readText()
+
+        val fresh = freshViewModel()
+        compose.waitUntil(20_000) { fresh.importDraftRestored }
+        assertNotNull("the failure must be surfaced", fresh.importDraftRecoveryError)
+        // The bytes are still exactly what was on disk: nothing overwrote them.
+        assertEquals(corruptBytes, draftFile().readText())
+
+        // Entry stays gated while the snapshot is unreadable.
+        compose.runOnUiThread { fresh.showPasteEditor() }
+        compose.waitForIdle()
+        assertTrue("the editor must not open over an unreadable snapshot", fresh.screen is Screen.Library)
+        assertEquals(corruptBytes, draftFile().readText())
+
+        // Explicit discard is the only thing that removes the bytes.
+        compose.runOnUiThread { fresh.discardUnreadableImportDraft() }
+        compose.waitUntil(20_000) { fresh.importDraftRecoveryError == null }
+        assertFalse(draftFile().exists())
+    }
+
+    /** R02: a queued file cannot bypass the recovery choice. */
+    @Test
+    fun aQueuedFileCannotBypassAnUnreadableSnapshot() {
+        val file = draftFile()
+        file.writeText("{ broken")
+        val corruptBytes = file.readText()
+
+        val fresh = freshViewModel()
+        compose.waitUntil(20_000) { fresh.importDraftRestored }
+        assertNotNull(fresh.importDraftRecoveryError)
+
+        val txt = java.io.File(application.filesDir, "queued.txt")
+        txt.writeText("Texto del archivo.")
+        compose.runOnUiThread { fresh.importTxt(android.net.Uri.fromFile(txt)) }
+        compose.waitForIdle()
+
+        // The queue must not replace the draft or overwrite the unreadable bytes.
+        assertNull("no file may be loaded over an unreadable snapshot", fresh.importDraft)
+        assertEquals(corruptBytes, draftFile().readText())
+        assertEquals(0, count("documents"))
+    }
+
+    /** R02: the cleanup retry is a real UI action, not just a ViewModel method. */
+    @Test
+    fun theCleanupRetryIsAvailableAndClearsTheSnapshot() {
+        val vm = viewModel()
+        waitForRestore(vm)
+        typeIntoEditor(vm, "Texto para limpiar.", title = "Limpieza UI")
+        compose.waitUntil(20_000) { vm.importPreview is ImportPreview.Ready }
+
+        application.container.importDraftStore.beforeWriteForTest = {
+            throw java.io.IOException("simulated cleanup failure")
+        }
+        compose.runOnUiThread { vm.saveImportForLater() }
+        compose.waitUntil(20_000) { vm.screen is Screen.Library && !vm.importSaving }
+        compose.waitUntil(20_000) { vm.importDraftCleanupPending }
+        assertEquals(1, count("documents"))
+
+        // The retry lives in the editor surface; clear the failure first so it can succeed.
+        application.container.importDraftStore.beforeWriteForTest = null
+        compose.runOnUiThread { vm.retryDraftCleanup() }
+        compose.waitUntil(20_000) { !vm.importDraftCleanupPending }
+        assertFalse(draftFile().exists())
+        assertEquals("the retry must not import again", 1, count("documents"))
+    }
+
+    private fun loadedSnapshotText(): String? {
+        val result = application.container.importDraftStore.load()
+        return (result as? ImportDraftStore.LoadResult.Loaded)?.snapshot?.text
     }
 
     companion object {

@@ -604,8 +604,17 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     var importDraftRestoring: Boolean by mutableStateOf(false)
         private set
 
-    /** Non-null when a saved draft exists but could not be read. */
+    /**
+     * Non-null when a saved draft exists but could not be read.
+     *
+     * While this is set, import entry and the replacement dialog stay gated and the
+     * snapshot bytes are left untouched until the user chooses retry or discard.
+     */
     var importDraftRecoveryError: String? by mutableStateOf(null)
+        private set
+
+    /** True while a recovery retry is running. */
+    var importDraftRecovering: Boolean by mutableStateOf(false)
         private set
 
     /** Set while the snapshot is being written on explicit editor exit. */
@@ -616,8 +625,20 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     var importDraftCleanupPending: Boolean by mutableStateOf(false)
         private set
 
-    /** True while the editor must ignore edits and Back because a commit was admitted. */
-    val importBusy: Boolean get() = importSaving
+    /**
+     * True while the import flow is frozen: an admitted commit or an admitted draft
+     * persistence. Every mutating entry and every Back route reads this, so the UI cannot
+     * edit, preview, commit or leave while the store is writing.
+     */
+    val importBusy: Boolean get() = importSaving || importDraftPersisting
+
+    /**
+     * Serializes every store operation (load, save, clear, discard, cleanup).
+     *
+     * The store itself is not re-entrant: a save and a clear racing would let the older
+     * result win. One mutex means a stale retry can never delete a newer snapshot.
+     */
+    private val draftStoreMutex = kotlinx.coroutines.sync.Mutex()
 
     init {
         // Started here, after every piece of import state is initialized. A ViewModel
@@ -627,36 +648,18 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     /**
-     * Reads the saved draft once, off the main thread.
+     * Reads the saved draft once, entirely off the main thread.
      *
-     * It never navigates and never blocks Library: the result only populates the draft
-     * that a later entry point will use. A corrupt or unreadable snapshot is reported
-     * instead of being treated as "no draft", so unreadable text is never silently
-     * replaced.
+     * Loading and TXT reconstruction both happen on IO: reconstruction parses the decoded
+     * source, which is CPU work that must not run on Main. A failed reconstruction is a
+     * recovery error, not a silent loss of provenance. Nothing navigates and Library
+     * stays usable; only import entry waits for the restore.
      */
     private fun restoreImportDraftOnce() {
         importDraftRestoring = true
         viewModelScope.launch {
             try {
-                val loaded = withContext(Dispatchers.IO) { container.importDraftStore.load() }
-                when (loaded) {
-                    is ImportDraftStore.LoadResult.Loaded -> {
-                        // A loaded draft is only adopted when nothing was typed yet.
-                        if (importDraft == null) {
-                            val restoredDraft = loaded.snapshot.toDraft()
-                            importDraft = restoredDraft
-                            // The preview is derived state, never stored. Recompute it with
-                            // the same single worker the editor uses, so a restored draft
-                            // shows the same word count and validity as a live one.
-                            preview(restoredDraft)
-                        }
-                    }
-                    ImportDraftStore.LoadResult.Missing -> Unit
-                    is ImportDraftStore.LoadResult.Corrupt ->
-                        importDraftRecoveryError = loaded.reason
-                    is ImportDraftStore.LoadResult.Failed ->
-                        importDraftRecoveryError = loaded.reason
-                }
+                applyRestoreOutcome(loadSavedDraft())
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
@@ -665,38 +668,130 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 importDraftRestoring = false
                 importDraftRestored = true
             }
-            // A file picked while the restore was still running must not be dropped: now
-            // that the draft is settled, the normal replacement decision can run.
-            val pending = pendingFileImport
-            if (pending != null) {
-                pendingFileImport = null
-                importTxt(pending.uri)
+            resumeQueuedFileAfterRestore()
+        }
+    }
+
+    /** The restore outcome, including "nothing was saved". */
+    private sealed interface RestoreOutcome {
+        data class Restored(val draft: ImportDraft) : RestoreOutcome
+        data object NothingSaved : RestoreOutcome
+        data class Unreadable(val reason: String) : RestoreOutcome
+    }
+
+    /**
+     * Loads and reconstructs the saved draft entirely on IO, under the store mutex.
+     *
+     * Reconstruction is CPU work (it parses the decoded TXT source), so it belongs with
+     * the load rather than on Main after it.
+     */
+    private suspend fun loadSavedDraft(): RestoreOutcome = withContext(Dispatchers.IO) {
+        draftStoreMutex.withLock {
+            when (val loaded = container.importDraftStore.load()) {
+                is ImportDraftStore.LoadResult.Loaded -> when (val rebuilt = loaded.snapshot.toDraft()) {
+                    is DraftRestore.Restored -> RestoreOutcome.Restored(rebuilt.draft)
+                    is DraftRestore.Failed -> RestoreOutcome.Unreadable(rebuilt.reason)
+                }
+                ImportDraftStore.LoadResult.Missing -> RestoreOutcome.NothingSaved
+                is ImportDraftStore.LoadResult.Corrupt -> RestoreOutcome.Unreadable(loaded.reason)
+                is ImportDraftStore.LoadResult.Failed -> RestoreOutcome.Unreadable(loaded.reason)
             }
+        }
+    }
+
+    /** Adopts a restore result only when nothing was typed in the meantime. */
+    private fun applyRestoreOutcome(outcome: RestoreOutcome) {
+        when (outcome) {
+            is RestoreOutcome.Restored -> {
+                if (importDraft == null) {
+                    importDraft = outcome.draft
+                    preview(outcome.draft)
+                }
+            }
+            RestoreOutcome.NothingSaved -> Unit
+            is RestoreOutcome.Unreadable -> importDraftRecoveryError = outcome.reason
+        }
+    }
+
+    /** A file picked while the restore ran must not be dropped. */
+    private fun resumeQueuedFileAfterRestore() {
+        val pending = pendingFileImport ?: return
+        // While the snapshot is unreadable, the queue must not bypass the recovery choice.
+        if (importDraftRecoveryError != null) return
+        pendingFileImport = null
+        importTxt(pending.uri)
+    }
+
+    /** Retries the restore after a failure, without touching the stored bytes. */
+    fun retryImportDraftRecovery() {
+        if (importDraftRecovering || importDraftPersisting) return
+        importDraftRecoveryError = null
+        importDraftRecovering = true
+        viewModelScope.launch {
+            try {
+                applyRestoreOutcome(loadSavedDraft())
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                importDraftRecoveryError = error.message ?: "Could not restore the saved draft"
+            } finally {
+                importDraftRecovering = false
+                importDraftRestored = true
+            }
+            resumeQueuedFileAfterRestore()
         }
     }
 
     /** Retries clearing a snapshot left behind by a committed import. */
     fun retryDraftCleanup() {
-        if (!importDraftCleanupPending) return
+        if (!importDraftCleanupPending || importDraftPersisting) return
+        // Freeze the flow for the same reason a save does: the clear owns the store.
+        importDraftPersisting = true
         viewModelScope.launch {
-            val result = withContext(Dispatchers.IO) { container.importDraftStore.clear() }
-            when (result) {
-                ImportDraftStore.SaveResult.Saved -> importDraftCleanupPending = false
-                is ImportDraftStore.SaveResult.Failed ->
-                    message = "Saved draft could not be cleared: ${result.reason}"
+            try {
+                val result = withContext(Dispatchers.IO) {
+                    draftStoreMutex.withLock { container.importDraftStore.clear() }
+                }
+                when (result) {
+                    ImportDraftStore.SaveResult.Saved -> importDraftCleanupPending = false
+                    is ImportDraftStore.SaveResult.Failed ->
+                        message = "Saved draft could not be cleared: ${result.reason}"
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                message = "Saved draft could not be cleared: ${error.message ?: "unknown error"}"
+            } finally {
+                importDraftPersisting = false
             }
         }
     }
 
-    /** Explicitly discards an unreadable snapshot so the user can start clean. */
+    /**
+     * Explicitly discards an unreadable snapshot so the user can start clean.
+     *
+     * This is the only path that removes bytes the store could not read; until the user
+     * chooses it, the file is left exactly as it is.
+     */
     fun discardUnreadableImportDraft() {
-        if (importDraftPersisting) return
+        if (importDraftPersisting || importDraftRecovering) return
+        importDraftPersisting = true
         viewModelScope.launch {
-            val result = withContext(Dispatchers.IO) { container.importDraftStore.clear() }
-            when (result) {
-                ImportDraftStore.SaveResult.Saved -> importDraftRecoveryError = null
-                is ImportDraftStore.SaveResult.Failed ->
-                    message = "Could not discard the saved draft: ${result.reason}"
+            try {
+                val result = withContext(Dispatchers.IO) {
+                    draftStoreMutex.withLock { container.importDraftStore.clear() }
+                }
+                when (result) {
+                    ImportDraftStore.SaveResult.Saved -> importDraftRecoveryError = null
+                    is ImportDraftStore.SaveResult.Failed ->
+                        message = "Could not discard the saved draft: ${result.reason}"
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                message = "Could not discard the saved draft: ${error.message ?: "unknown error"}"
+            } finally {
+                importDraftPersisting = false
             }
         }
     }
@@ -707,10 +802,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      */
     fun showPasteEditor() {
         consumeStartupResume()
-        // An admitted commit owns the flow; a competing entry must not start.
-        if (importSaving) return
-        // A restore that has not settled would be overwritten by a fresh empty draft.
-        if (!importDraftRestored) return
+        // An admitted commit or persistence owns the flow; a competing entry must not start.
+        if (importBusy) return
+        // A restore that has not settled would be overwritten by a fresh empty draft, and
+        // an unreadable snapshot must not be replaced until the user chooses what to do.
+        if (!importDraftRestored || importDraftRecoveryError != null) return
         // A paste session invalidates any file read or preview still in flight.
         importOwner.begin()
         importPreparing = false
@@ -727,14 +823,14 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun setImportTitle(title: String) {
-        if (importSaving) return
+        if (importBusy) return
         val draft = importDraft ?: return
         importDraft = draft.copy(title = title, titleIsSuggested = false)
         schedulePreview()
     }
 
     fun setImportText(text: String) {
-        if (importSaving) return
+        if (importBusy) return
         val draft = importDraft ?: return
         val title = if (draft.titleIsSuggested) suggestedPasteTitle(text) else draft.title
         importDraft = draft.copy(text = text, title = title)
@@ -742,7 +838,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun clearImportText() {
-        if (importSaving) return
+        if (importBusy) return
         val draft = importDraft ?: return
         val title = if (draft.titleIsSuggested) "" else draft.title
         importDraft = draft.copy(text = "", title = title)
@@ -757,7 +853,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      * A draft is kept; an in-flight read's result is discarded, not applied.
      */
     fun leaveImportEditor() {
-        if (importSaving || importDraftPersisting) return
+        if (importBusy) return
         // Cancel anything in flight first, then freeze and capture the draft that is
         // actually on screen. Nothing may publish between capture and navigation.
         importOwner.begin()
@@ -767,7 +863,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         importDraftPersisting = true
         viewModelScope.launch {
             try {
-                val result = withContext(Dispatchers.IO) { persistOrClear(draft) }
+                // The whole store operation runs under the same mutex as load/clear, so a
+                // stale retry or a concurrent cleanup cannot interleave with this write.
+                val result = withContext(Dispatchers.IO) {
+                    draftStoreMutex.withLock { persistOrClear(draft) }
+                }
                 when (result) {
                     is ImportDraftStore.SaveResult.Saved -> showLibrary()
                     is ImportDraftStore.SaveResult.Failed -> {
@@ -806,7 +906,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      */
     fun importTxt(uri: Uri) {
         consumeStartupResume()
-        if (importSaving) return
+        if (importBusy) return
+        // An unreadable snapshot must be dealt with by the user first. Loading a file now
+        // would overwrite bytes that could still be recoverable.
+        if (importDraftRecoveryError != null) return
         // Same gate: the saved draft must be read before a file can replace it.
         if (!importDraftRestored) {
             pendingFileImport = PendingFileImport(uri)
@@ -821,7 +924,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun confirmReplaceWithPendingFile() {
-        if (importSaving) return
+        if (importBusy) return
+        // Same gate as the picker: no replacement while the saved draft is unreadable.
+        if (importDraftRecoveryError != null) return
         val pending = pendingFileImport ?: return
         pendingFileImport = null
         loadFileIntoEditor(pending.uri)
@@ -839,7 +944,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      * draft stays untouched until the read actually succeeds.
      */
     private fun loadFileIntoEditor(uri: Uri) {
-        if (importSaving) return
+        if (importBusy) return
         val retainedDraft = importDraft
         val token = importOwner.begin()
         importPreview = ImportPreview.Empty
@@ -898,7 +1003,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      * stuck behind a busy flag.
      */
     private fun commitImport(openAfterCommit: Boolean) {
-        if (importSaving) return
+        if (importBusy) return
         val draft = importDraft ?: return
         val token = importOwner.begin()
         importSaving = true
@@ -982,7 +1087,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      * a clear, a save or leaving the editor.
      */
     private fun schedulePreview() {
-        if (importSaving) return
+        if (importBusy) return
         // An edit supersedes any file read that is still in flight. Clearing the flag
         // here is what keeps "Reading file…" from outliving the cancelled read.
         importPreparing = false

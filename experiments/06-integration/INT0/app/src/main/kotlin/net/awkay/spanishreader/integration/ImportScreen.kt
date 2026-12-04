@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -28,6 +29,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -58,8 +60,15 @@ fun ImportScreen(
     preview: ImportPreview,
     preparing: Boolean,
     saving: Boolean,
+    persisting: Boolean,
+    recovering: Boolean,
+    recoveryError: String?,
+    cleanupPending: Boolean,
     sourceNote: String?,
     onBack: () -> Unit,
+    onRetryRecovery: () -> Unit,
+    onDiscardRecovery: () -> Unit,
+    onRetryCleanup: () -> Unit,
     onTitleChange: (String) -> Unit,
     onTextChange: (String) -> Unit,
     onUseSample: () -> Unit,
@@ -71,7 +80,10 @@ fun ImportScreen(
     val title = draft?.title.orEmpty()
     val ready = preview as? ImportPreview.Ready
     val invalid = preview as? ImportPreview.Invalid
-    val canSave = ready != null && !saving && !preparing
+    // Persistence freezes the whole editor, not just Back: a write in flight owns the
+    // draft, so editing or committing now could let an older snapshot win.
+    val frozen = saving || persisting
+    val canSave = ready != null && !frozen && !preparing && recoveryError == null
 
     Column(
         modifier = Modifier
@@ -87,7 +99,7 @@ fun ImportScreen(
                 onClick = onBack,
                 // The toolbar arrow and system Back share one exit path, and neither
                 // is available while an admitted commit is in flight.
-                enabled = !saving,
+                enabled = !frozen,
                 modifier = Modifier.heightIn(min = 48.dp).testTag("import-back"),
             ) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
@@ -109,6 +121,67 @@ fun ImportScreen(
                 style = MaterialTheme.typography.bodyMedium,
                 color = ReaderColors.inkMuted,
             )
+            // A saved draft that could not be read is surfaced with explicit choices.
+            // Until the user discards it, the stored bytes are never overwritten.
+            recoveryError?.let { reason ->
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(ReaderColors.orangeTint)
+                        .padding(12.dp)
+                        .testTag("import-recovery-banner"),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text(
+                        "A saved draft could not be restored.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = ReaderColors.ink,
+                    )
+                    Text(
+                        reason,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = ReaderColors.inkMuted,
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(
+                            onClick = onRetryRecovery,
+                            enabled = !recovering && !persisting,
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("import-recovery-retry"),
+                        ) { Text(if (recovering) "Retrying…" else "Retry") }
+                        TextButton(
+                            onClick = onDiscardRecovery,
+                            enabled = !recovering && !persisting,
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("import-recovery-discard"),
+                        ) { Text("Discard") }
+                    }
+                }
+            }
+
+            // A committed import whose snapshot cleanup failed is retryable on its own.
+            if (cleanupPending) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(ReaderColors.orangeTint)
+                        .padding(12.dp)
+                        .testTag("import-cleanup-banner"),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Text(
+                        "The document was saved, but its draft copy could not be removed.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = ReaderColors.ink,
+                    )
+                    TextButton(
+                        onClick = onRetryCleanup,
+                        enabled = !persisting,
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("import-cleanup-retry"),
+                    ) { Text("Try again") }
+                }
+            }
+
             sourceNote?.let { note ->
                 Text(
                     note,
@@ -123,26 +196,26 @@ fun ImportScreen(
                 onValueChange = onTitleChange,
                 label = { Text("Title") },
                 singleLine = true,
-                enabled = !saving && !preparing,
+                enabled = !frozen && !preparing,
                 modifier = Modifier.fillMaxWidth().testTag("import-title"),
             )
             OutlinedTextField(
                 value = text,
                 onValueChange = onTextChange,
                 label = { Text("Spanish text") },
-                enabled = !saving && !preparing,
+                enabled = !frozen && !preparing,
                 minLines = 12,
                 modifier = Modifier.fillMaxWidth().testTag("import-text"),
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TextButton(
                     onClick = onUseSample,
-                    enabled = !saving && !preparing,
+                    enabled = !frozen && !preparing,
                     modifier = Modifier.heightIn(min = 48.dp),
                 ) { Text("Use sample text") }
                 TextButton(
                     onClick = onClear,
-                    enabled = !saving && !preparing && text.isNotEmpty(),
+                    enabled = !frozen && !preparing && text.isNotEmpty(),
                     modifier = Modifier.heightIn(min = 48.dp),
                 ) { Text("Clear") }
             }
