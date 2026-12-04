@@ -1,0 +1,37 @@
+{
+  "android_test_ids": [
+    "net.awkay.spanishreader.integration.ReadingModeReaderTest#switchingModesChangesOnlyThePaintedAmber",
+    "net.awkay.spanishreader.integration.ReadingModeReaderTest#aLookupInReadingStillWritesHistoryAndShowsFocus",
+    "net.awkay.spanishreader.integration.ReadingModeReaderTest#pinnedWordIsHiddenInReadingAndShownInLearning",
+    "net.awkay.spanishreader.integration.ReadingModeReaderTest#preferencesSurviveReopeningTheReader",
+    "net.awkay.spanishreader.integration.ReadingPreferencesStoreTest#missingValuesFallBackToLearningNormal",
+    "net.awkay.spanishreader.integration.ReadingPreferencesStoreTest#aSavedPreferenceRoundTripsAcrossStoreInstances",
+    "net.awkay.spanishreader.integration.ReadingPreferencesStoreTest#bothValuesAreRetainedIndependently",
+    "net.awkay.spanishreader.integration.ReadingPreferencesStoreTest#anUnrecognisedOrCorruptedValueFallsBackWithoutThrowing",
+    "net.awkay.spanishreader.integration.ReadingPreferencesStoreTest#aPartiallyCorruptedFileKeepsTheValidHalf",
+    "net.awkay.spanishreader.integration.TerraBentoReaderTest#resolvedPopoverShowsTranslationOnlyWithAccessibleExpand"
+  ],
+  "base_sha": "b6206f45e4fc962db3316f8822452f3bed7cd58a",
+  "base_tree": "b3879b8036c04aeeb77a82480ba04dd8ab23c2f3",
+  "build_variant": "debug",
+  "emulator": {
+    "adb_port": 15372,
+    "api": 36,
+    "avd": "handoff-alpha",
+    "exclusive": true,
+    "serial": "emulator-5566"
+  },
+  "jvm_test_ids": [
+    "net.awkay.spanishreader.integration.ReadingModeMappingTest#readingHidesEveryPersistentMarkingIncludingPinsAndAmbiguity",
+    "net.awkay.spanishreader.integration.ReadingModeMappingTest#learningNormalIsExactlyThePersistedLevel",
+    "net.awkay.spanishreader.integration.ReadingModeMappingTest#learningSubtleAttenuatesByOneStepAndSaturatesAtNone",
+    "net.awkay.spanishreader.integration.ReadingModeMappingTest#learningOffHidesEverything",
+    "net.awkay.spanishreader.integration.ReadingModeMappingTest#theWholeMatrixMatchesTheFrozenTable",
+    "net.awkay.spanishreader.integration.ReadingModeMappingTest#mappingIsPureAndNeverAmendsTheLevel",
+    "net.awkay.spanishreader.integration.ReadingModeMappingTest#intensityIsRetainedIndependentlyOfTheMode"
+  ],
+  "parameters": {},
+  "profile": "checkpoint",
+  "screenshot_scenario_ids": [],
+  "task_id": "ALPHA-READING-MODES-01-checkpoint"
+}

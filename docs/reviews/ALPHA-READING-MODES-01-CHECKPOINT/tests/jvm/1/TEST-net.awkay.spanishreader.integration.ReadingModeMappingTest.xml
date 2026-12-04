@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="net.awkay.spanishreader.integration.ReadingModeMappingTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-04T10:45:09.681Z" hostname="127.0.0.1" time="0.013">
+  <properties/>
+  <testcase name="mappingIsPureAndNeverAmendsTheLevel" classname="net.awkay.spanishreader.integration.ReadingModeMappingTest" time="0.001"/>
+  <testcase name="learningNormalIsExactlyThePersistedLevel" classname="net.awkay.spanishreader.integration.ReadingModeMappingTest" time="0.0"/>
+  <testcase name="learningOffHidesEverything" classname="net.awkay.spanishreader.integration.ReadingModeMappingTest" time="0.0"/>
+  <testcase name="intensityIsRetainedIndependentlyOfTheMode" classname="net.awkay.spanishreader.integration.ReadingModeMappingTest" time="0.0"/>
+  <testcase name="theWholeMatrixMatchesTheFrozenTable" classname="net.awkay.spanishreader.integration.ReadingModeMappingTest" time="0.004"/>
+  <testcase name="readingHidesEveryPersistentMarkingIncludingPinsAndAmbiguity" classname="net.awkay.spanishreader.integration.ReadingModeMappingTest" time="0.001"/>
+  <testcase name="learningSubtleAttenuatesByOneStepAndSaturatesAtNone" classname="net.awkay.spanishreader.integration.ReadingModeMappingTest" time="0.002"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuites tests="1" failures="0" errors="0" skipped="0" time="0.000" timestamp="2026-12-04T10:46:35" hostname="localhost">
+  <testsuite name="net.awkay.spanishreader.integration.ReadingModeReaderTest" tests="1" failures="0" errors="0" skipped="0" time="3.882" timestamp="2026-12-04T10:46:35" hostname="localhost">
+    <properties>
+      <property name="device" value="emulator-5566" />
+    </properties>
+    <testcase name="preferencesSurviveReopeningTheReader" classname="net.awkay.spanishreader.integration.ReadingModeReaderTest" time="3.882" />
+  </testsuite>
+</testsuites>

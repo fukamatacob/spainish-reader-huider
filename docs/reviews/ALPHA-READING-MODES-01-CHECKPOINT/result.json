@@ -1,0 +1,1654 @@
+{
+  "apk": {
+    "build_assets": [
+      {
+        "apk_entry": "assets/int0-dictionary-v1.db",
+        "sha256": "8f4df65303d601e9f99b111985f82e455c25ca1bf4392b19776b4bbb8efdd15a"
+      },
+      {
+        "apk_entry": "assets/int1-english-expressions.tsv",
+        "sha256": "07c8013c267fcd73ad0d1dd8d9c943c7bbe55d3faa7ebd67be6ff078d68096ef"
+      },
+      {
+        "apk_entry": "assets/int1-english-forms.tsv",
+        "sha256": "721730124b49216709b4e4c03a746b901a1337f2128329d86043e5ece825c5d6"
+      },
+      {
+        "apk_entry": "assets/int1-english-pack.tsv",
+        "sha256": "bd3ef0786b0aa95368f2e3ce99edc7fb3447dd6f2e1bda8db7218ba18ea5d598"
+      }
+    ],
+    "package": "net.awkay.spanishreader.integration",
+    "sha256": "61ea2fecae5147f4568077b224d6d04041fece0c1baf3937a1216d675ac0604c",
+    "signer_sha256": "d918f15699f0ac491cec1f67c222a1d34f05d05080760fa685eb49bf7f7f1cae",
+    "version_code": "5",
+    "version_name": "0.3.1-ux1-int1"
+  },
+  "base_sha": "b6206f45e4fc962db3316f8822452f3bed7cd58a",
+  "base_tree": "b3879b8036c04aeeb77a82480ba04dd8ab23c2f3",
+  "build_assets": {
+    "in_apk": [
+      {
+        "apk_entry": "assets/int0-dictionary-v1.db",
+        "sha256": "8f4df65303d601e9f99b111985f82e455c25ca1bf4392b19776b4bbb8efdd15a"
+      },
+      {
+        "apk_entry": "assets/int1-english-expressions.tsv",
+        "sha256": "07c8013c267fcd73ad0d1dd8d9c943c7bbe55d3faa7ebd67be6ff078d68096ef"
+      },
+      {
+        "apk_entry": "assets/int1-english-forms.tsv",
+        "sha256": "721730124b49216709b4e4c03a746b901a1337f2128329d86043e5ece825c5d6"
+      },
+      {
+        "apk_entry": "assets/int1-english-pack.tsv",
+        "sha256": "bd3ef0786b0aa95368f2e3ce99edc7fb3447dd6f2e1bda8db7218ba18ea5d598"
+      }
+    ],
+    "installed": [
+      {
+        "path": "int0-dictionary-v1.db",
+        "sha256": "8f4df65303d601e9f99b111985f82e455c25ca1bf4392b19776b4bbb8efdd15a"
+      },
+      {
+        "path": "int1-english-pack.tsv",
+        "sha256": "bd3ef0786b0aa95368f2e3ce99edc7fb3447dd6f2e1bda8db7218ba18ea5d598"
+      },
+      {
+        "path": "int1-english-expressions.tsv",
+        "sha256": "07c8013c267fcd73ad0d1dd8d9c943c7bbe55d3faa7ebd67be6ff078d68096ef"
+      },
+      {
+        "path": "int1-english-forms.tsv",
+        "sha256": "721730124b49216709b4e4c03a746b901a1337f2128329d86043e5ece825c5d6"
+      }
+    ],
+    "manifest_version": "006d540+assets-1",
+    "source": "~/Open Code Projects/ReaderHuider/worktrees/alpha/experiments/06-integration/INT0/core/src/main/assets",
+    "verified_source": [
+      {
+        "bytes": 36864,
+        "path": "int0-dictionary-v1.db",
+        "sha256": "8f4df65303d601e9f99b111985f82e455c25ca1bf4392b19776b4bbb8efdd15a"
+      },
+      {
+        "bytes": 14508036,
+        "path": "int1-english-pack.tsv",
+        "sha256": "bd3ef0786b0aa95368f2e3ce99edc7fb3447dd6f2e1bda8db7218ba18ea5d598"
+      },
+      {
+        "bytes": 1360276,
+        "path": "int1-english-expressions.tsv",
+        "sha256": "07c8013c267fcd73ad0d1dd8d9c943c7bbe55d3faa7ebd67be6ff078d68096ef"
+      },
+      {
+        "bytes": 11652551,
+        "path": "int1-english-forms.tsv",
+        "sha256": "721730124b49216709b4e4c03a746b901a1337f2128329d86043e5ece825c5d6"
+      }
+    ]
+  },
+  "commit": "b6206f45e4fc962db3316f8822452f3bed7cd58a",
+  "device_identity": {
+    "adb_port": 15372,
+    "adb_sha256": "a1c4253c2f7336dd3e600689aef1c451ca0c74a614ea8495a79058fcd7299de3",
+    "api": 36,
+    "avd": "handoff-alpha",
+    "boot_id": "17a9d16d-bb02-4a5e-89ef-7ec1b4fe73d2",
+    "build_fingerprint": "google/sdk_gphone64_arm64/emu64a:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys",
+    "exclusive": true,
+    "serial": "emulator-5566"
+  },
+  "environment": {
+    "alpha_key": "~/.android/debug.keystore",
+    "build_assets": "~/Open Code Projects/ReaderHuider/worktrees/alpha/experiments/06-integration/INT0/core/src/main/assets",
+    "gradle_home": "~/Open Code Projects/ReaderHuider/main/.cache/gradle-handoff-alpha",
+    "java": "~/Open Code Projects/ReaderHuider/main/.cache/tools/jdk21/Contents/Home",
+    "sdk": "~/Open Code Projects/ReaderHuider/artifacts/ALPHA-SDK/sdk"
+  },
+  "id": "e6fbb1d8decf423d9d03c796b8a9aa9f",
+  "inputs": {
+    "adb_route": "6fb46b007c5d80265c35b597de0e298cc6a8aef141efac4aab53678acc59bc6d",
+    "build_assets": {
+      "manifest_sha256": "02281c3fdb677f27fe458dc4d156ef98ac51f7b704b93a0a348c92f23a6b567c",
+      "manifest_version": "006d540+assets-1",
+      "verified": [
+        {
+          "path": "int0-dictionary-v1.db",
+          "sha256": "8f4df65303d601e9f99b111985f82e455c25ca1bf4392b19776b4bbb8efdd15a"
+        },
+        {
+          "path": "int1-english-pack.tsv",
+          "sha256": "bd3ef0786b0aa95368f2e3ce99edc7fb3447dd6f2e1bda8db7218ba18ea5d598"
+        },
+        {
+          "path": "int1-english-expressions.tsv",
+          "sha256": "07c8013c267fcd73ad0d1dd8d9c943c7bbe55d3faa7ebd67be6ff078d68096ef"
+        },
+        {
+          "path": "int1-english-forms.tsv",
+          "sha256": "721730124b49216709b4e4c03a746b901a1337f2128329d86043e5ece825c5d6"
+        }
+      ]
+    },
+    "build_configuration": {
+      "app/build.gradle.kts": "fa2e46766775c012e1ec59873c2a2c6658c6b00c7e13d18e690750df27cfee92",
+      "build.gradle.kts": "3e07b2edbed65526e9e8e9ace8494daaa1ed2f9e1ed0bab3162eee17a1c667db",
+      "core/build.gradle.kts": "3f6302c0b246068c1ae3a91743c2ef0aea3947ea80d93eb3a75145d4245d6ffb",
+      "llm/build.gradle.kts": "eb7eecba81792956f93b810569e56bb0d7966c156ae0ea83aa40a181c5830614",
+      "secure/build.gradle.kts": "b4a11db26c0e452dc781b7db6decef1599589dc345a26dcee765dade9bdb996f",
+      "settings.gradle.kts": "d938f7549ef88e47fe545c7bd06d608e10aa1b6943f3fdff0af61ab9123a662d"
+    },
+    "debug_signing_key": "c62e80f4226f18a9d89b469a1424ad6f8961795d66c1ce089d53cf288eb731ed",
+    "dependencies": "6a2321fd191deb402bd7b3967f61795887773407f5cc4a2a78cf2081cf99d6fe",
+    "expected_apk_signer": "d918f15699f0ac491cec1f67c222a1d34f05d05080760fa685eb49bf7f7f1cae",
+    "git": "git version 2.50.1 (Apple Git-155)",
+    "implementation": {
+      "assets.py": "e6ff689f946b954a133a515cb169c4375e2e4ae0317e9e2967edc369c851c03b",
+      "evidence.py": "ca5a9d90ce7cd696c213a509c713bd9ea9137c1dbc9ad05446cbf401422becb3",
+      "handoff": "913efa6c10257a295f0ac9fc3e44392a666e3db3a29f1dbf5bada26ebddf6cc4",
+      "inventory.json": "d8878023a1534e3b6fa603fbfba08be33e7335f54c1c71887bdc2bb2749d936d",
+      "pipeline.py": "afd6d2af08fcfe599321fef2524f06c0e67aa1fb56daf6677d982995ddd823f4"
+    },
+    "init": "5c6036ddf27cf070f66d6b383f2c677cba7f999d45a9f2a4b63b9bb9724fc6d7",
+    "java": "openjdk version \"21.0.13.1\" 2026-11-17 LTS\nOpenJDK Runtime Environment Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS)\nOpenJDK 64-Bit Server VM Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS, mixed mode, sharing)",
+    "jdk": "44ae79b3644433d004621e1571b6ac907c292c83393f72d3fa0376107915a184",
+    "platform": [
+      "Darwin",
+      "25.5.0",
+      "Darwin Kernel Version 25.5.0: Tue Jun  9 22:27:52 PDT 2026; root:xnu-12377.121.10~1/RELEASE_ARM64_T8112",
+      "arm64"
+    ],
+    "report_hosts": "b69b2c741be48691edabe3771c644c70473ccd6aa8effd9f17cc07fa129917f9",
+    "sdk": {
+      "build-tools": "e4164df3741825f3483f08892635f3416ee9bc6df54920207450da425575177f",
+      "platform-tools": "70d70170c8c85890334c20a3bbe9c836c36ef8895aaff79d4d1aa4e9a2e32c61",
+      "platforms": "4a04e8fea84c641fe3a06f0210183c13c8f9ea80c915c419794833c8684a8eda"
+    },
+    "tree": "b3879b8036c04aeeb77a82480ba04dd8ab23c2f3",
+    "wrapper_distribution": "2856afa2cac15e02e8220515b1c8f43e0bffd30fc97cbc2c14fda54afd4725b9"
+  },
+  "plan_sha256": "8dfeb6d3f24ed89168af0272919ec88f77d8d792373dda36d9e4a0bac351fad3",
+  "profile": "checkpoint",
+  "schema": 1,
+  "stage": "package",
+  "stages": {
+    "android": {
+      "artifacts": {
+        "tests/android/1/run1-TEST-handoff-alpha(AVD) - 16.xml": "77a29bac04b0fab5afc9a3611df556809c2838abd847f9485f4140ba57396b7a",
+        "tests/android/1/run10-TEST-handoff-alpha(AVD) - 16.xml": "70a30c87491d1da14f00990935d9e33fd2183d44ced928ef73ff4777b99472a0",
+        "tests/android/1/run2-TEST-handoff-alpha(AVD) - 16.xml": "a128c2154d6172f8adb8b72a2f379e34d7e23ad1728b7cb32657d315c01cdcb9",
+        "tests/android/1/run3-TEST-handoff-alpha(AVD) - 16.xml": "2917239a6c4a0f244d15eaa80d9ff8e49ebc4bc7393482ba8df35cc06cba712b",
+        "tests/android/1/run4-TEST-handoff-alpha(AVD) - 16.xml": "32ed5e9f0e1decdc6ab454de880b4f498d50fa8c8972b83db0658ff849b6a410",
+        "tests/android/1/run5-TEST-handoff-alpha(AVD) - 16.xml": "f29d840120f39dc7611912e4fc0e9ebe7f49bb48ade1bae50c76d48f4e6f5662",
+        "tests/android/1/run6-TEST-handoff-alpha(AVD) - 16.xml": "4b7c8c260f55eb1d17a15414c800dc03d77b388896b134f23ebcb8c81dbcb95a",
+        "tests/android/1/run7-TEST-handoff-alpha(AVD) - 16.xml": "c2d0f82af093e1c151e3d74e58cc995a0bfee59ea8188a70bf60d9278674a6e1",
+        "tests/android/1/run8-TEST-handoff-alpha(AVD) - 16.xml": "3de613a1b9293d1c64f87196b45ca78a10fc158a07a20f546fc3aa1539ddf6e3",
+        "tests/android/1/run9-TEST-handoff-alpha(AVD) - 16.xml": "d4bc175079e6470dcfb971eb0323e5ea4b83fa77edd9d46a3365f17dd30e67c7"
+      },
+      "attempts": [
+        {
+          "commands": [
+            {
+              "argv": [
+                "~/Open Code Projects/ReaderHuider/artifacts/ALPHA-SDK/sdk/platform-tools/adb",
+                "-P",
+                "15372",
+                "devices"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/android-1-01.log",
+              "pid": 67537,
+              "seconds": 0.016
+            },
+            {
+              "argv": [
+                "~/Open Code Projects/ReaderHuider/artifacts/ALPHA-SDK/sdk/platform-tools/adb",
+                "-P",
+                "15372",
+                "-s",
+                "emulator-5566",
+                "shell",
+                "getprop",
+                "ro.boot.qemu.avd_name"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/android-1-02.log",
+              "pid": 67538,
+              "seconds": 0.024
+            },
+            {
+              "argv": [
+                "~/Open Code Projects/ReaderHuider/artifacts/ALPHA-SDK/sdk/platform-tools/adb",
+                "-P",
+                "15372",
+                "-s",
+                "emulator-5566",
+                "shell",
+                "getprop",
+                "ro.build.version.sdk"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/android-1-03.log",
+              "pid": 67539,
+              "seconds": 0.027
+            },
+            {
+              "argv": [
+                "~/Open Code Projects/ReaderHuider/artifacts/ALPHA-SDK/sdk/platform-tools/adb",
+                "-P",
+                "15372",
+                "-s",
+                "emulator-5566",
+                "shell",
+                "getprop",
+                "sys.boot_completed"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/android-1-04.log",
+              "pid": 67540,
+              "seconds": 0.025
+            },
+            {
+              "argv": [
+                "~/Open Code Projects/ReaderHuider/artifacts/ALPHA-SDK/sdk/platform-tools/adb",
+                "-P",
+                "15372",
+                "-s",
+                "emulator-5566",
+                "shell",
+                "cat",
+                "/proc/sys/kernel/random/boot_id"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/android-1-05.log",
+              "pid": 67541,
+              "seconds": 0.028
+            },
+            {
+              "argv": [
+                "~/Open Code Projects/ReaderHuider/artifacts/ALPHA-SDK/sdk/platform-tools/adb",
+                "-P",
+                "15372",
+                "-s",
+                "emulator-5566",
+                "shell",
+                "getprop",
+                "ro.build.fingerprint"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/android-1-06.log",
+              "pid": 67542,
+              "seconds": 0.026
+            },
+            {
+              "argv": [
+                "~/Open Code Projects/ReaderHuider/worktrees/android-handoff-b6206f45e4fc962db3316f8822452f3bed7cd58a/experiments/06-integration/INT0/gradlew",
+                "--offline",
+                "--no-daemon",
+                "--console=plain",
+                "--build-cache",
+                "--no-configuration-cache",
+                "--no-watch-fs",
+                "--project-cache-dir",
+                "~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/gradle-project",
+                "--init-script",
+                "~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/isolate.gradle",
+                "-Dhandoff.build.root=~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/build",
+                "-Dhandoff.alpha.keystore=~/.android/debug.keystore",
+                "-Pkotlin.project.persistent.dir=~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/kotlin-project",
+                ":app:connectedDebugAndroidTest",
+                "--rerun",
+                "-Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true",
+                "-Pandroid.testInstrumentationRunnerArguments.class=net.awkay.spanishreader.integration.ReadingModeReaderTest#switchingModesChangesOnlyThePaintedAmber"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/android-1-07.log",
+              "pid": 67543,
+              "seconds": 29.199
+            },
+            {
+              "argv": [
+                "~/Open Code Projects/ReaderHuider/worktrees/android-handoff-b6206f45e4fc962db3316f8822452f3bed7cd58a/experiments/06-integration/INT0/gradlew",
+                "--offline",
+                "--no-daemon",
+                "--console=plain",
+                "--build-cache",
+                "--no-configuration-cache",
+                "--no-watch-fs",
+                "--project-cache-dir",
+                "~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/gradle-project",
+                "--init-script",
+                "~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/isolate.gradle",
+                "-Dhandoff.build.root=~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/build",
+                "-Dhandoff.alpha.keystore=~/.android/debug.keystore",
+                "-Pkotlin.project.persistent.dir=~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/kotlin-project",
+                ":app:connectedDebugAndroidTest",
+                "--rerun",
+                "-Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true",
+                "-Pandroid.testInstrumentationRunnerArguments.class=net.awkay.spanishreader.integration.ReadingModeReaderTest#aLookupInReadingStillWritesHistoryAndShowsFocus"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/android-1-08.log",
+              "pid": 67683,
+              "seconds": 17.929
+            },
+            {
+              "argv": [
+                "~/Open Code Projects/ReaderHuider/worktrees/android-handoff-b6206f45e4fc962db3316f8822452f3bed7cd58a/experiments/06-integration/INT0/gradlew",
+                "--offline",
+                "--no-daemon",
+                "--console=plain",
+                "--build-cache",
+                "--no-configuration-cache",
+                "--no-watch-fs",
+                "--project-cache-dir",
+                "~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/gradle-project",
+                "--init-script",
+                "~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/isolate.gradle",
+                "-Dhandoff.build.root=~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/build",
+                "-Dhandoff.alpha.keystore=~/.android/debug.keystore",
+                "-Pkotlin.project.persistent.dir=~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/kotlin-project",
+                ":app:connectedDebugAndroidTest",
+                "--rerun",
+                "-Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true",
+                "-Pandroid.testInstrumentationRunnerArguments.class=net.awkay.spanishreader.integration.ReadingModeReaderTest#pinnedWordIsHiddenInReadingAndShownInLearning"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/android-1-09.log",
+              "pid": 67751,
+              "seconds": 19.59
+            },
+            {
+              "argv": [
+                "~/Open Code Projects/ReaderHuider/worktrees/android-handoff-b6206f45e4fc962db3316f8822452f3bed7cd58a/experiments/06-integration/INT0/gradlew",
+                "--offline",
+                "--no-daemon",
+                "--console=plain",
+                "--build-cache",
+                "--no-configuration-cache",
+                "--no-watch-fs",
+                "--project-cache-dir",
+                "~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/gradle-project",
+                "--init-script",
+                "~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/isolate.gradle",
+                "-Dhandoff.build.root=~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/build",
+                "-Dhandoff.alpha.keystore=~/.android/debug.keystore",
+                "-Pkotlin.project.persistent.dir=~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/kotlin-project",
+                ":app:connectedDebugAndroidTest",
+                "--rerun",
+                "-Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true",
+                "-Pandroid.testInstrumentationRunnerArguments.class=net.awkay.spanishreader.integration.ReadingModeReaderTest#preferencesSurviveReopeningTheReader"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/android-1-10.log",
+              "pid": 67820,
+              "seconds": 19.33
+            },
+            {
+              "argv": [
+                "~/Open Code Projects/ReaderHuider/worktrees/android-handoff-b6206f45e4fc962db3316f8822452f3bed7cd58a/experiments/06-integration/INT0/gradlew",
+                "--offline",
+                "--no-daemon",
+                "--console=plain",
+                "--build-cache",
+                "--no-configuration-cache",
+                "--no-watch-fs",
+                "--project-cache-dir",
+                "~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/gradle-project",
+                "--init-script",
+                "~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/isolate.gradle",
+                "-Dhandoff.build.root=~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/build",
+                "-Dhandoff.alpha.keystore=~/.android/debug.keystore",
+                "-Pkotlin.project.persistent.dir=~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/kotlin-project",
+                ":app:connectedDebugAndroidTest",
+                "--rerun",
+                "-Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true",
+                "-Pandroid.testInstrumentationRunnerArguments.class=net.awkay.spanishreader.integration.ReadingPreferencesStoreTest#missingValuesFallBackToLearningNormal"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/android-1-11.log",
+              "pid": 67922,
+              "seconds": 15.895
+            },
+            {
+              "argv": [
+                "~/Open Code Projects/ReaderHuider/worktrees/android-handoff-b6206f45e4fc962db3316f8822452f3bed7cd58a/experiments/06-integration/INT0/gradlew",
+                "--offline",
+                "--no-daemon",
+                "--console=plain",
+                "--build-cache",
+                "--no-configuration-cache",
+                "--no-watch-fs",
+                "--project-cache-dir",
+                "~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/gradle-project",
+                "--init-script",
+                "~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/isolate.gradle",
+                "-Dhandoff.build.root=~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/build",
+                "-Dhandoff.alpha.keystore=~/.android/debug.keystore",
+                "-Pkotlin.project.persistent.dir=~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/kotlin-project",
+                ":app:connectedDebugAndroidTest",
+                "--rerun",
+                "-Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true",
+                "-Pandroid.testInstrumentationRunnerArguments.class=net.awkay.spanishreader.integration.ReadingPreferencesStoreTest#aSavedPreferenceRoundTripsAcrossStoreInstances"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/android-1-12.log",
+              "pid": 67991,
+              "seconds": 12.346
+            },
+            {
+              "argv": [
+                "~/Open Code Projects/ReaderHuider/worktrees/android-handoff-b6206f45e4fc962db3316f8822452f3bed7cd58a/experiments/06-integration/INT0/gradlew",
+                "--offline",
+                "--no-daemon",
+                "--console=plain",
+                "--build-cache",
+                "--no-configuration-cache",
+                "--no-watch-fs",
+                "--project-cache-dir",
+                "~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/gradle-project",
+                "--init-script",
+                "~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/isolate.gradle",
+                "-Dhandoff.build.root=~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/build",
+                "-Dhandoff.alpha.keystore=~/.android/debug.keystore",
+                "-Pkotlin.project.persistent.dir=~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/kotlin-project",
+                ":app:connectedDebugAndroidTest",
+                "--rerun",
+                "-Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true",
+                "-Pandroid.testInstrumentationRunnerArguments.class=net.awkay.spanishreader.integration.ReadingPreferencesStoreTest#bothValuesAreRetainedIndependently"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/android-1-13.log",
+              "pid": 68063,
+              "seconds": 11.496
+            },
+            {
+              "argv": [
+                "~/Open Code Projects/ReaderHuider/worktrees/android-handoff-b6206f45e4fc962db3316f8822452f3bed7cd58a/experiments/06-integration/INT0/gradlew",
+                "--offline",
+                "--no-daemon",
+                "--console=plain",
+                "--build-cache",
+                "--no-configuration-cache",
+                "--no-watch-fs",
+                "--project-cache-dir",
+                "~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/gradle-project",
+                "--init-script",
+                "~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/isolate.gradle",
+                "-Dhandoff.build.root=~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/build",
+                "-Dhandoff.alpha.keystore=~/.android/debug.keystore",
+                "-Pkotlin.project.persistent.dir=~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/kotlin-project",
+                ":app:connectedDebugAndroidTest",
+                "--rerun",
+                "-Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true",
+                "-Pandroid.testInstrumentationRunnerArguments.class=net.awkay.spanishreader.integration.ReadingPreferencesStoreTest#anUnrecognisedOrCorruptedValueFallsBackWithoutThrowing"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/android-1-14.log",
+              "pid": 68133,
+              "seconds": 11.996
+            },
+            {
+              "argv": [
+                "~/Open Code Projects/ReaderHuider/worktrees/android-handoff-b6206f45e4fc962db3316f8822452f3bed7cd58a/experiments/06-integration/INT0/gradlew",
+                "--offline",
+                "--no-daemon",
+                "--console=plain",
+                "--build-cache",
+                "--no-configuration-cache",
+                "--no-watch-fs",
+                "--project-cache-dir",
+                "~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/gradle-project",
+                "--init-script",
+                "~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/isolate.gradle",
+                "-Dhandoff.build.root=~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/build",
+                "-Dhandoff.alpha.keystore=~/.android/debug.keystore",
+                "-Pkotlin.project.persistent.dir=~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/kotlin-project",
+                ":app:connectedDebugAndroidTest",
+                "--rerun",
+                "-Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true",
+                "-Pandroid.testInstrumentationRunnerArguments.class=net.awkay.spanishreader.integration.ReadingPreferencesStoreTest#aPartiallyCorruptedFileKeepsTheValidHalf"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/android-1-15.log",
+              "pid": 68233,
+              "seconds": 11.76
+            },
+            {
+              "argv": [
+                "~/Open Code Projects/ReaderHuider/worktrees/android-handoff-b6206f45e4fc962db3316f8822452f3bed7cd58a/experiments/06-integration/INT0/gradlew",
+                "--offline",
+                "--no-daemon",
+                "--console=plain",
+                "--build-cache",
+                "--no-configuration-cache",
+                "--no-watch-fs",
+                "--project-cache-dir",
+                "~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/gradle-project",
+                "--init-script",
+                "~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/isolate.gradle",
+                "-Dhandoff.build.root=~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/build",
+                "-Dhandoff.alpha.keystore=~/.android/debug.keystore",
+                "-Pkotlin.project.persistent.dir=~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/kotlin-project",
+                ":app:connectedDebugAndroidTest",
+                "--rerun",
+                "-Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true",
+                "-Pandroid.testInstrumentationRunnerArguments.class=net.awkay.spanishreader.integration.TerraBentoReaderTest#resolvedPopoverShowsTranslationOnlyWithAccessibleExpand"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/android-1-16.log",
+              "pid": 68299,
+              "seconds": 17.14
+            },
+            {
+              "argv": [
+                "~/Open Code Projects/ReaderHuider/artifacts/ALPHA-SDK/sdk/platform-tools/adb",
+                "-P",
+                "15372",
+                "devices"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/android-1-17.log",
+              "pid": 68377,
+              "seconds": 0.023
+            },
+            {
+              "argv": [
+                "~/Open Code Projects/ReaderHuider/artifacts/ALPHA-SDK/sdk/platform-tools/adb",
+                "-P",
+                "15372",
+                "-s",
+                "emulator-5566",
+                "shell",
+                "getprop",
+                "ro.boot.qemu.avd_name"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/android-1-18.log",
+              "pid": 68378,
+              "seconds": 0.072
+            },
+            {
+              "argv": [
+                "~/Open Code Projects/ReaderHuider/artifacts/ALPHA-SDK/sdk/platform-tools/adb",
+                "-P",
+                "15372",
+                "-s",
+                "emulator-5566",
+                "shell",
+                "getprop",
+                "ro.build.version.sdk"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/android-1-19.log",
+              "pid": 68379,
+              "seconds": 0.04
+            },
+            {
+              "argv": [
+                "~/Open Code Projects/ReaderHuider/artifacts/ALPHA-SDK/sdk/platform-tools/adb",
+                "-P",
+                "15372",
+                "-s",
+                "emulator-5566",
+                "shell",
+                "getprop",
+                "sys.boot_completed"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/android-1-20.log",
+              "pid": 68380,
+              "seconds": 0.068
+            },
+            {
+              "argv": [
+                "~/Open Code Projects/ReaderHuider/artifacts/ALPHA-SDK/sdk/platform-tools/adb",
+                "-P",
+                "15372",
+                "-s",
+                "emulator-5566",
+                "shell",
+                "cat",
+                "/proc/sys/kernel/random/boot_id"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/android-1-21.log",
+              "pid": 68381,
+              "seconds": 0.052
+            },
+            {
+              "argv": [
+                "~/Open Code Projects/ReaderHuider/artifacts/ALPHA-SDK/sdk/platform-tools/adb",
+                "-P",
+                "15372",
+                "-s",
+                "emulator-5566",
+                "shell",
+                "getprop",
+                "ro.build.fingerprint"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/android-1-22.log",
+              "pid": 68382,
+              "seconds": 0.069
+            },
+            {
+              "argv": [
+                "~/Open Code Projects/ReaderHuider/artifacts/ALPHA-SDK/sdk/platform-tools/adb",
+                "-P",
+                "15372",
+                "-s",
+                "emulator-5566",
+                "shell",
+                "pm",
+                "path",
+                "net.awkay.spanishreader.integration"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/android-1-23.log",
+              "pid": 68383,
+              "seconds": 0.031
+            },
+            {
+              "argv": [
+                "~/Open Code Projects/ReaderHuider/artifacts/ALPHA-SDK/sdk/platform-tools/adb",
+                "-P",
+                "15372",
+                "-s",
+                "emulator-5566",
+                "shell",
+                "sha256sum",
+                "/data/app/~~mZhp2lQ3EYiTCDxkp60I0A==/net.awkay.spanishreader.integration-eziFglwGzadaLzm3WmIsvg==/base.apk"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/android-1-24.log",
+              "pid": 68384,
+              "seconds": 0.047
+            },
+            {
+              "argv": [
+                "~/Open Code Projects/ReaderHuider/artifacts/ALPHA-SDK/sdk/platform-tools/adb",
+                "-P",
+                "15372",
+                "-s",
+                "emulator-5566",
+                "shell",
+                "dumpsys",
+                "package",
+                "net.awkay.spanishreader.integration"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/android-1-25.log",
+              "pid": 68385,
+              "seconds": 0.043
+            }
+          ],
+          "gradle_exit": 0,
+          "number": 1,
+          "outcomes": {
+            "net.awkay.spanishreader.integration.ReadingModeReaderTest#aLookupInReadingStillWritesHistoryAndShowsFocus": {
+              "outcome": "passed",
+              "seconds": "3.299"
+            },
+            "net.awkay.spanishreader.integration.ReadingModeReaderTest#pinnedWordIsHiddenInReadingAndShownInLearning": {
+              "outcome": "passed",
+              "seconds": "4.738"
+            },
+            "net.awkay.spanishreader.integration.ReadingModeReaderTest#preferencesSurviveReopeningTheReader": {
+              "outcome": "passed",
+              "seconds": "3.882"
+            },
+            "net.awkay.spanishreader.integration.ReadingModeReaderTest#switchingModesChangesOnlyThePaintedAmber": {
+              "outcome": "passed",
+              "seconds": "8.252"
+            },
+            "net.awkay.spanishreader.integration.ReadingPreferencesStoreTest#aPartiallyCorruptedFileKeepsTheValidHalf": {
+              "outcome": "passed",
+              "seconds": "0.001"
+            },
+            "net.awkay.spanishreader.integration.ReadingPreferencesStoreTest#aSavedPreferenceRoundTripsAcrossStoreInstances": {
+              "outcome": "passed",
+              "seconds": "0.000"
+            },
+            "net.awkay.spanishreader.integration.ReadingPreferencesStoreTest#anUnrecognisedOrCorruptedValueFallsBackWithoutThrowing": {
+              "outcome": "passed",
+              "seconds": "0.001"
+            },
+            "net.awkay.spanishreader.integration.ReadingPreferencesStoreTest#bothValuesAreRetainedIndependently": {
+              "outcome": "passed",
+              "seconds": "0.001"
+            },
+            "net.awkay.spanishreader.integration.ReadingPreferencesStoreTest#missingValuesFallBackToLearningNormal": {
+              "outcome": "passed",
+              "seconds": "0.001"
+            },
+            "net.awkay.spanishreader.integration.TerraBentoReaderTest#resolvedPopoverShowsTranslationOnlyWithAccessibleExpand": {
+              "outcome": "passed",
+              "seconds": "3.081"
+            }
+          },
+          "raw_xml": {
+            "tests/android/1/run1-TEST-handoff-alpha(AVD) - 16.xml": "77a29bac04b0fab5afc9a3611df556809c2838abd847f9485f4140ba57396b7a",
+            "tests/android/1/run10-TEST-handoff-alpha(AVD) - 16.xml": "70a30c87491d1da14f00990935d9e33fd2183d44ced928ef73ff4777b99472a0",
+            "tests/android/1/run2-TEST-handoff-alpha(AVD) - 16.xml": "a128c2154d6172f8adb8b72a2f379e34d7e23ad1728b7cb32657d315c01cdcb9",
+            "tests/android/1/run3-TEST-handoff-alpha(AVD) - 16.xml": "2917239a6c4a0f244d15eaa80d9ff8e49ebc4bc7393482ba8df35cc06cba712b",
+            "tests/android/1/run4-TEST-handoff-alpha(AVD) - 16.xml": "32ed5e9f0e1decdc6ab454de880b4f498d50fa8c8972b83db0658ff849b6a410",
+            "tests/android/1/run5-TEST-handoff-alpha(AVD) - 16.xml": "f29d840120f39dc7611912e4fc0e9ebe7f49bb48ade1bae50c76d48f4e6f5662",
+            "tests/android/1/run6-TEST-handoff-alpha(AVD) - 16.xml": "4b7c8c260f55eb1d17a15414c800dc03d77b388896b134f23ebcb8c81dbcb95a",
+            "tests/android/1/run7-TEST-handoff-alpha(AVD) - 16.xml": "c2d0f82af093e1c151e3d74e58cc995a0bfee59ea8188a70bf60d9278674a6e1",
+            "tests/android/1/run8-TEST-handoff-alpha(AVD) - 16.xml": "3de613a1b9293d1c64f87196b45ca78a10fc158a07a20f546fc3aa1539ddf6e3",
+            "tests/android/1/run9-TEST-handoff-alpha(AVD) - 16.xml": "d4bc175079e6470dcfb971eb0323e5ea4b83fa77edd9d46a3365f17dd30e67c7"
+          },
+          "seconds": 167.43,
+          "started_epoch": 1796381110.77712,
+          "tested_apk_sha256": "61ea2fecae5147f4568077b224d6d04041fece0c1baf3937a1216d675ac0604c"
+        }
+      ],
+      "status": "ok"
+    },
+    "build": {
+      "artifacts": {
+        "app.apk": "61ea2fecae5147f4568077b224d6d04041fece0c1baf3937a1216d675ac0604c"
+      },
+      "attempts": [
+        {
+          "commands": [
+            {
+              "argv": [
+                "~/Open Code Projects/ReaderHuider/worktrees/android-handoff-b6206f45e4fc962db3316f8822452f3bed7cd58a/experiments/06-integration/INT0/gradlew",
+                "--offline",
+                "--no-daemon",
+                "--console=plain",
+                "--build-cache",
+                "--no-configuration-cache",
+                "--no-watch-fs",
+                "--project-cache-dir",
+                "~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/gradle-project",
+                "--init-script",
+                "~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/isolate.gradle",
+                "-Dhandoff.build.root=~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/build",
+                "-Dhandoff.alpha.keystore=~/.android/debug.keystore",
+                "-Pkotlin.project.persistent.dir=~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/kotlin-project",
+                ":app:assembleDebug"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/build-1-01.log",
+              "pid": 67404,
+              "seconds": 20.348
+            },
+            {
+              "argv": [
+                "~/Open Code Projects/ReaderHuider/artifacts/ALPHA-SDK/sdk/build-tools/36.0.0/aapt",
+                "dump",
+                "badging",
+                "~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/build/app/outputs/apk/debug/app-debug.apk"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/build-1-02.log",
+              "pid": 67484,
+              "seconds": 0.092
+            },
+            {
+              "argv": [
+                "~/Open Code Projects/ReaderHuider/artifacts/ALPHA-SDK/sdk/build-tools/36.0.0/apksigner",
+                "verify",
+                "--print-certs",
+                "~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/build/app/outputs/apk/debug/app-debug.apk"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/build-1-03.log",
+              "pid": 67485,
+              "seconds": 0.204
+            }
+          ],
+          "number": 1,
+          "seconds": 20.902,
+          "started_epoch": 1796381079.4165828
+        }
+      ],
+      "status": "ok"
+    },
+    "device": {
+      "artifacts": {},
+      "attempts": [
+        {
+          "commands": [
+            {
+              "argv": [
+                "~/Open Code Projects/ReaderHuider/artifacts/ALPHA-SDK/sdk/platform-tools/adb",
+                "-P",
+                "15372",
+                "devices"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/device-1-01.log",
+              "pid": 67531,
+              "seconds": 0.019
+            },
+            {
+              "argv": [
+                "~/Open Code Projects/ReaderHuider/artifacts/ALPHA-SDK/sdk/platform-tools/adb",
+                "-P",
+                "15372",
+                "-s",
+                "emulator-5566",
+                "shell",
+                "getprop",
+                "ro.boot.qemu.avd_name"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/device-1-02.log",
+              "pid": 67532,
+              "seconds": 0.029
+            },
+            {
+              "argv": [
+                "~/Open Code Projects/ReaderHuider/artifacts/ALPHA-SDK/sdk/platform-tools/adb",
+                "-P",
+                "15372",
+                "-s",
+                "emulator-5566",
+                "shell",
+                "getprop",
+                "ro.build.version.sdk"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/device-1-03.log",
+              "pid": 67533,
+              "seconds": 0.032
+            },
+            {
+              "argv": [
+                "~/Open Code Projects/ReaderHuider/artifacts/ALPHA-SDK/sdk/platform-tools/adb",
+                "-P",
+                "15372",
+                "-s",
+                "emulator-5566",
+                "shell",
+                "getprop",
+                "sys.boot_completed"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/device-1-04.log",
+              "pid": 67534,
+              "seconds": 0.027
+            },
+            {
+              "argv": [
+                "~/Open Code Projects/ReaderHuider/artifacts/ALPHA-SDK/sdk/platform-tools/adb",
+                "-P",
+                "15372",
+                "-s",
+                "emulator-5566",
+                "shell",
+                "cat",
+                "/proc/sys/kernel/random/boot_id"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/device-1-05.log",
+              "pid": 67535,
+              "seconds": 0.027
+            },
+            {
+              "argv": [
+                "~/Open Code Projects/ReaderHuider/artifacts/ALPHA-SDK/sdk/platform-tools/adb",
+                "-P",
+                "15372",
+                "-s",
+                "emulator-5566",
+                "shell",
+                "getprop",
+                "ro.build.fingerprint"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/device-1-06.log",
+              "pid": 67536,
+              "seconds": 0.025
+            }
+          ],
+          "number": 1,
+          "seconds": 0.318,
+          "started_epoch": 1796381110.45877
+        }
+      ],
+      "status": "ok"
+    },
+    "jvm": {
+      "artifacts": {
+        "tests/jvm/1/TEST-net.awkay.spanishreader.integration.ReadingModeMappingTest.xml": "27df7fdb04815f225f5d862bb5848fcced98942ad5f3a0e00f1bd74596169c27"
+      },
+      "attempts": [
+        {
+          "commands": [
+            {
+              "argv": [
+                "~/Open Code Projects/ReaderHuider/worktrees/android-handoff-b6206f45e4fc962db3316f8822452f3bed7cd58a/experiments/06-integration/INT0/gradlew",
+                "--offline",
+                "--no-daemon",
+                "--console=plain",
+                "--build-cache",
+                "--no-configuration-cache",
+                "--no-watch-fs",
+                "--project-cache-dir",
+                "~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/gradle-project",
+                "--init-script",
+                "~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/isolate.gradle",
+                "-Dhandoff.build.root=~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/build",
+                "-Dhandoff.alpha.keystore=~/.android/debug.keystore",
+                "-Pkotlin.project.persistent.dir=~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/kotlin-project",
+                ":app:testDebugUnitTest",
+                "--rerun",
+                "--tests",
+                "net.awkay.spanishreader.integration.ReadingModeMappingTest.readingHidesEveryPersistentMarkingIncludingPinsAndAmbiguity",
+                "--tests",
+                "net.awkay.spanishreader.integration.ReadingModeMappingTest.learningNormalIsExactlyThePersistedLevel",
+                "--tests",
+                "net.awkay.spanishreader.integration.ReadingModeMappingTest.learningSubtleAttenuatesByOneStepAndSaturatesAtNone",
+                "--tests",
+                "net.awkay.spanishreader.integration.ReadingModeMappingTest.learningOffHidesEverything",
+                "--tests",
+                "net.awkay.spanishreader.integration.ReadingModeMappingTest.theWholeMatrixMatchesTheFrozenTable",
+                "--tests",
+                "net.awkay.spanishreader.integration.ReadingModeMappingTest.mappingIsPureAndNeverAmendsTheLevel",
+                "--tests",
+                "net.awkay.spanishreader.integration.ReadingModeMappingTest.intensityIsRetainedIndependentlyOfTheMode"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/jvm-1-01.log",
+              "pid": 67491,
+              "seconds": 10.129
+            }
+          ],
+          "gradle_exit": 0,
+          "number": 1,
+          "outcomes": {
+            "net.awkay.spanishreader.integration.ReadingModeMappingTest#intensityIsRetainedIndependentlyOfTheMode": {
+              "outcome": "passed",
+              "seconds": "0.0"
+            },
+            "net.awkay.spanishreader.integration.ReadingModeMappingTest#learningNormalIsExactlyThePersistedLevel": {
+              "outcome": "passed",
+              "seconds": "0.0"
+            },
+            "net.awkay.spanishreader.integration.ReadingModeMappingTest#learningOffHidesEverything": {
+              "outcome": "passed",
+              "seconds": "0.0"
+            },
+            "net.awkay.spanishreader.integration.ReadingModeMappingTest#learningSubtleAttenuatesByOneStepAndSaturatesAtNone": {
+              "outcome": "passed",
+              "seconds": "0.002"
+            },
+            "net.awkay.spanishreader.integration.ReadingModeMappingTest#mappingIsPureAndNeverAmendsTheLevel": {
+              "outcome": "passed",
+              "seconds": "0.001"
+            },
+            "net.awkay.spanishreader.integration.ReadingModeMappingTest#readingHidesEveryPersistentMarkingIncludingPinsAndAmbiguity": {
+              "outcome": "passed",
+              "seconds": "0.001"
+            },
+            "net.awkay.spanishreader.integration.ReadingModeMappingTest#theWholeMatrixMatchesTheFrozenTable": {
+              "outcome": "passed",
+              "seconds": "0.004"
+            }
+          },
+          "raw_xml": {
+            "tests/jvm/1/TEST-net.awkay.spanishreader.integration.ReadingModeMappingTest.xml": "27df7fdb04815f225f5d862bb5848fcced98942ad5f3a0e00f1bd74596169c27"
+          },
+          "seconds": 10.138,
+          "started_epoch": 1796381100.3194509
+        }
+      ],
+      "status": "ok"
+    },
+    "package": {
+      "artifacts": {
+        "source/change.diff": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "source/shallow": "505aeb4491a56da6daffaf2b36f0392a59f51ccfbbf33d6dc998af07f6c25518",
+        "source/source.bundle": "8545c43905491aaa9437263d54dd0eb860cd2521bdf611e41b3ecd1aaae57de9"
+      },
+      "attempts": [
+        {
+          "commands": [
+            {
+              "argv": [
+                "git",
+                "-c",
+                "core.hooksPath=/dev/null",
+                "-C",
+                "~/Open Code Projects/ReaderHuider/worktrees/android-handoff-b6206f45e4fc962db3316f8822452f3bed7cd58a",
+                "rev-parse",
+                "--absolute-git-dir"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/package-1-01.log",
+              "pid": 68386,
+              "seconds": 0.016
+            },
+            {
+              "argv": [
+                "git",
+                "-c",
+                "core.hooksPath=/dev/null",
+                "-C",
+                "~/Open Code Projects/ReaderHuider/worktrees/android-handoff-b6206f45e4fc962db3316f8822452f3bed7cd58a",
+                "rev-parse",
+                "--path-format=absolute",
+                "--git-common-dir"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/package-1-02.log",
+              "pid": 68387,
+              "seconds": 0.014
+            },
+            {
+              "argv": [
+                "git",
+                "-c",
+                "core.hooksPath=/dev/null",
+                "-C",
+                "~/Open Code Projects/ReaderHuider/worktrees/android-handoff-b6206f45e4fc962db3316f8822452f3bed7cd58a",
+                "rev-parse",
+                "--show-toplevel"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/package-1-03.log",
+              "pid": 68388,
+              "seconds": 0.014
+            },
+            {
+              "argv": [
+                "git",
+                "-c",
+                "core.hooksPath=/dev/null",
+                "-C",
+                "~/Open Code Projects/ReaderHuider/worktrees/android-handoff-b6206f45e4fc962db3316f8822452f3bed7cd58a",
+                "rev-parse",
+                "--abbrev-ref",
+                "HEAD"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/package-1-04.log",
+              "pid": 68389,
+              "seconds": 0.013
+            },
+            {
+              "argv": [
+                "git",
+                "-c",
+                "core.hooksPath=/dev/null",
+                "-C",
+                "~/Open Code Projects/ReaderHuider/worktrees/android-handoff-b6206f45e4fc962db3316f8822452f3bed7cd58a",
+                "rev-parse",
+                "HEAD",
+                "HEAD^{tree}",
+                "b6206f45e4fc962db3316f8822452f3bed7cd58a^{commit}",
+                "b6206f45e4fc962db3316f8822452f3bed7cd58a^{tree}"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/package-1-05.log",
+              "pid": 68390,
+              "seconds": 0.016
+            },
+            {
+              "argv": [
+                "git",
+                "-c",
+                "core.hooksPath=/dev/null",
+                "-C",
+                "~/Open Code Projects/ReaderHuider/worktrees/android-handoff-b6206f45e4fc962db3316f8822452f3bed7cd58a",
+                "merge-base",
+                "--is-ancestor",
+                "b6206f45e4fc962db3316f8822452f3bed7cd58a",
+                "b6206f45e4fc962db3316f8822452f3bed7cd58a"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/package-1-06.log",
+              "pid": 68391,
+              "seconds": 0.015
+            },
+            {
+              "argv": [
+                "git",
+                "-c",
+                "core.hooksPath=/dev/null",
+                "-C",
+                "~/Open Code Projects/ReaderHuider/worktrees/android-handoff-b6206f45e4fc962db3316f8822452f3bed7cd58a",
+                "status",
+                "--porcelain=v1",
+                "--untracked-files=no",
+                "--ignore-submodules=none",
+                "--",
+                "."
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/package-1-07.log",
+              "pid": 68392,
+              "seconds": 0.172
+            },
+            {
+              "argv": [
+                "git",
+                "-c",
+                "core.hooksPath=/dev/null",
+                "-C",
+                "~/Open Code Projects/ReaderHuider/worktrees/android-handoff-b6206f45e4fc962db3316f8822452f3bed7cd58a",
+                "ls-files",
+                "--others",
+                "--exclude-standard",
+                "--",
+                "."
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/package-1-08.log",
+              "pid": 68393,
+              "seconds": 0.022
+            },
+            {
+              "argv": [
+                "git",
+                "-c",
+                "core.hooksPath=/dev/null",
+                "-C",
+                "~/Open Code Projects/ReaderHuider/worktrees/android-handoff-b6206f45e4fc962db3316f8822452f3bed7cd58a",
+                "ls-files",
+                "--others",
+                "--ignored",
+                "--exclude-standard",
+                "--",
+                "."
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/package-1-09.log",
+              "pid": 68394,
+              "seconds": 0.019
+            },
+            {
+              "argv": [
+                "git",
+                "-c",
+                "core.hooksPath=/dev/null",
+                "-C",
+                "~/Open Code Projects/ReaderHuider/worktrees/android-handoff-b6206f45e4fc962db3316f8822452f3bed7cd58a",
+                "ls-files",
+                "-v"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/package-1-10.log",
+              "pid": 68395,
+              "seconds": 0.019
+            },
+            {
+              "argv": [
+                "git",
+                "-c",
+                "core.hooksPath=/dev/null",
+                "-C",
+                "~/Open Code Projects/ReaderHuider/worktrees/android-handoff-b6206f45e4fc962db3316f8822452f3bed7cd58a",
+                "ls-files",
+                "--stage",
+                "--",
+                "experiments/06-integration/INT0"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/package-1-11.log",
+              "pid": 68396,
+              "seconds": 0.018
+            },
+            {
+              "argv": [
+                "git",
+                "--version"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/package-1-12.log",
+              "pid": 68404,
+              "seconds": 0.023
+            },
+            {
+              "argv": [
+                "~/Open Code Projects/ReaderHuider/main/.cache/tools/jdk21/Contents/Home/bin/java",
+                "-version"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/package-1-13.log",
+              "pid": 68405,
+              "seconds": 0.068
+            },
+            {
+              "argv": [
+                "git",
+                "-c",
+                "core.hooksPath=/dev/null",
+                "-C",
+                "~/Open Code Projects/ReaderHuider/worktrees/android-handoff-b6206f45e4fc962db3316f8822452f3bed7cd58a",
+                "diff",
+                "--no-ext-diff",
+                "--no-textconv",
+                "--binary",
+                "b6206f45e4fc962db3316f8822452f3bed7cd58a",
+                "b6206f45e4fc962db3316f8822452f3bed7cd58a",
+                "--"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/package-1-14.log",
+              "pid": 68406,
+              "seconds": 0.021
+            },
+            {
+              "argv": [
+                "git",
+                "init",
+                "--bare",
+                "~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/seed-1.git"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/package-1-15.log",
+              "pid": 68407,
+              "seconds": 0.028
+            },
+            {
+              "argv": [
+                "git",
+                "-C",
+                "~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/seed-1.git",
+                "fetch",
+                "--depth=1",
+                "--no-tags",
+                "~/Open Code Projects/ReaderHuider/worktrees/android-handoff-b6206f45e4fc962db3316f8822452f3bed7cd58a",
+                "b6206f45e4fc962db3316f8822452f3bed7cd58a:refs/heads/handoff-target"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/package-1-16.log",
+              "pid": 68408,
+              "seconds": 0.257
+            },
+            {
+              "argv": [
+                "git",
+                "-C",
+                "~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/seed-1.git",
+                "bundle",
+                "create",
+                "~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/source-1.bundle",
+                "refs/heads/handoff-target"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/package-1-17.log",
+              "pid": 68415,
+              "seconds": 0.044
+            },
+            {
+              "argv": [
+                "git",
+                "init",
+                "--bare",
+                "~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/verify-1.git"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/package-1-18.log",
+              "pid": 68417,
+              "seconds": 0.029
+            },
+            {
+              "argv": [
+                "git",
+                "-C",
+                "~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/verify-1.git",
+                "fetch",
+                "--no-tags",
+                "~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/source-1.bundle",
+                "refs/heads/handoff-target:refs/heads/handoff-target"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/package-1-19.log",
+              "pid": 68418,
+              "seconds": 0.157
+            },
+            {
+              "argv": [
+                "git",
+                "-C",
+                "~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/verify-1.git",
+                "rev-parse",
+                "refs/heads/handoff-target",
+                "refs/heads/handoff-target^{tree}",
+                "b6206f45e4fc962db3316f8822452f3bed7cd58a^{tree}"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/package-1-20.log",
+              "pid": 68423,
+              "seconds": 0.032
+            },
+            {
+              "argv": [
+                "git",
+                "-C",
+                "~/Open Code Projects/ReaderHuider/artifacts/android-handoff/20261204-134435-534578-checkpoint-b6206f45e4/.work/verify-1.git",
+                "fsck",
+                "--connectivity-only",
+                "--no-dangling"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/package-1-21.log",
+              "pid": 68424,
+              "seconds": 0.053
+            }
+          ],
+          "number": 1,
+          "seconds": 4.119,
+          "started_epoch": 1796381278.2084868
+        }
+      ],
+      "status": "ok"
+    },
+    "preflight": {
+      "artifacts": {},
+      "attempts": [
+        {
+          "commands": [
+            {
+              "argv": [
+                "~/Open Code Projects/ReaderHuider/main/.cache/tools/jdk21/Contents/Home/bin/keytool",
+                "-exportcert",
+                "-keystore",
+                "~/.android/debug.keystore",
+                "-alias",
+                "androiddebugkey",
+                "-storepass",
+                "android"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/preflight-1-01.log",
+              "pid": 67360,
+              "seconds": 0.329
+            },
+            {
+              "argv": [
+                "git",
+                "-c",
+                "core.hooksPath=/dev/null",
+                "-C",
+                "~/Open Code Projects/ReaderHuider/worktrees/android-handoff-b6206f45e4fc962db3316f8822452f3bed7cd58a",
+                "rev-parse",
+                "--absolute-git-dir"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/preflight-1-02.log",
+              "pid": 67367,
+              "seconds": 0.02
+            },
+            {
+              "argv": [
+                "git",
+                "-c",
+                "core.hooksPath=/dev/null",
+                "-C",
+                "~/Open Code Projects/ReaderHuider/worktrees/android-handoff-b6206f45e4fc962db3316f8822452f3bed7cd58a",
+                "rev-parse",
+                "--path-format=absolute",
+                "--git-common-dir"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/preflight-1-03.log",
+              "pid": 67368,
+              "seconds": 0.012
+            },
+            {
+              "argv": [
+                "git",
+                "-c",
+                "core.hooksPath=/dev/null",
+                "-C",
+                "~/Open Code Projects/ReaderHuider/worktrees/android-handoff-b6206f45e4fc962db3316f8822452f3bed7cd58a",
+                "rev-parse",
+                "--show-toplevel"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/preflight-1-04.log",
+              "pid": 67369,
+              "seconds": 0.012
+            },
+            {
+              "argv": [
+                "git",
+                "-c",
+                "core.hooksPath=/dev/null",
+                "-C",
+                "~/Open Code Projects/ReaderHuider/worktrees/android-handoff-b6206f45e4fc962db3316f8822452f3bed7cd58a",
+                "rev-parse",
+                "--abbrev-ref",
+                "HEAD"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/preflight-1-05.log",
+              "pid": 67370,
+              "seconds": 0.014
+            },
+            {
+              "argv": [
+                "git",
+                "-c",
+                "core.hooksPath=/dev/null",
+                "-C",
+                "~/Open Code Projects/ReaderHuider/worktrees/android-handoff-b6206f45e4fc962db3316f8822452f3bed7cd58a",
+                "rev-parse",
+                "HEAD",
+                "HEAD^{tree}",
+                "b6206f45e4fc962db3316f8822452f3bed7cd58a^{commit}",
+                "b6206f45e4fc962db3316f8822452f3bed7cd58a^{tree}"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/preflight-1-06.log",
+              "pid": 67371,
+              "seconds": 0.019
+            },
+            {
+              "argv": [
+                "git",
+                "-c",
+                "core.hooksPath=/dev/null",
+                "-C",
+                "~/Open Code Projects/ReaderHuider/worktrees/android-handoff-b6206f45e4fc962db3316f8822452f3bed7cd58a",
+                "merge-base",
+                "--is-ancestor",
+                "b6206f45e4fc962db3316f8822452f3bed7cd58a",
+                "b6206f45e4fc962db3316f8822452f3bed7cd58a"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/preflight-1-07.log",
+              "pid": 67372,
+              "seconds": 0.014
+            },
+            {
+              "argv": [
+                "git",
+                "-c",
+                "core.hooksPath=/dev/null",
+                "-C",
+                "~/Open Code Projects/ReaderHuider/worktrees/android-handoff-b6206f45e4fc962db3316f8822452f3bed7cd58a",
+                "status",
+                "--porcelain=v1",
+                "--untracked-files=no",
+                "--ignore-submodules=none",
+                "--",
+                "."
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/preflight-1-08.log",
+              "pid": 67373,
+              "seconds": 0.082
+            },
+            {
+              "argv": [
+                "git",
+                "-c",
+                "core.hooksPath=/dev/null",
+                "-C",
+                "~/Open Code Projects/ReaderHuider/worktrees/android-handoff-b6206f45e4fc962db3316f8822452f3bed7cd58a",
+                "ls-files",
+                "--others",
+                "--exclude-standard",
+                "--",
+                "."
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/preflight-1-09.log",
+              "pid": 67374,
+              "seconds": 0.02
+            },
+            {
+              "argv": [
+                "git",
+                "-c",
+                "core.hooksPath=/dev/null",
+                "-C",
+                "~/Open Code Projects/ReaderHuider/worktrees/android-handoff-b6206f45e4fc962db3316f8822452f3bed7cd58a",
+                "ls-files",
+                "--others",
+                "--ignored",
+                "--exclude-standard",
+                "--",
+                "."
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/preflight-1-10.log",
+              "pid": 67376,
+              "seconds": 0.02
+            },
+            {
+              "argv": [
+                "git",
+                "-c",
+                "core.hooksPath=/dev/null",
+                "-C",
+                "~/Open Code Projects/ReaderHuider/worktrees/android-handoff-b6206f45e4fc962db3316f8822452f3bed7cd58a",
+                "ls-files",
+                "-v"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/preflight-1-11.log",
+              "pid": 67377,
+              "seconds": 0.018
+            },
+            {
+              "argv": [
+                "git",
+                "-c",
+                "core.hooksPath=/dev/null",
+                "-C",
+                "~/Open Code Projects/ReaderHuider/worktrees/android-handoff-b6206f45e4fc962db3316f8822452f3bed7cd58a",
+                "ls-files",
+                "--stage",
+                "--",
+                "experiments/06-integration/INT0"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/preflight-1-12.log",
+              "pid": 67378,
+              "seconds": 0.019
+            },
+            {
+              "argv": [
+                "git",
+                "--version"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/preflight-1-13.log",
+              "pid": 67401,
+              "seconds": 0.016
+            },
+            {
+              "argv": [
+                "~/Open Code Projects/ReaderHuider/main/.cache/tools/jdk21/Contents/Home/bin/java",
+                "-version"
+              ],
+              "exit": 0,
+              "launching": false,
+              "log": "logs/preflight-1-14.log",
+              "pid": 67402,
+              "seconds": 0.034
+            }
+          ],
+          "number": 1,
+          "seconds": 3.874,
+          "started_epoch": 1796381075.541709
+        }
+      ],
+      "status": "ok"
+    }
+  },
+  "status": "READY_FOR_REVIEW",
+  "task_id": "ALPHA-READING-MODES-01-checkpoint",
+  "tree": "b3879b8036c04aeeb77a82480ba04dd8ab23c2f3",
+  "worktree": "~/Open Code Projects/ReaderHuider/worktrees/android-handoff-b6206f45e4fc962db3316f8822452f3bed7cd58a"
+}
