@@ -792,3 +792,22 @@ APK, English Pack, expressions, form index, dictionary DB, пользовате�
 Состояние `main`, локальных веток и remote различай. При противоречии факты
 кода/тестов и утверждённая SPEC выше исторического отчёта; расхождение
 фиксируй, а не исправляй молча.
+
+### Запись handoff по направлению main — 4 декабря 2026
+
+| Поле | Значение |
+|---|---|
+| Задачи | `RECOVERY-INDEPENDENT-DEV-01` (#121, #122, #124, #125), `ANCHORED-TARGET-SPAN-01` (#126, #127), `ANCHORED-INDEPENDENT-DEV-01` Stage C (#128, #129) |
+| Модель/harness | Bergamot en-es INT8, SimAlign INT8, pinned venv Python 3.11.14; синтетические прогоны без загрузки моделей |
+| Worktree / ветки | `recovery-independent-dev-01` (`research/recovery-independent-dev-01`), `anchored-target-span-01` (`research/anchored-target-span-01`), `anchored-independent-dev-01` (`research/anchored-independent-dev-01`) |
+| Проверенные SHA | `0e15c9d` (R2), `29aff2b` (Anchored R1), `1c46dc6` (Stage C / R1) |
+| Состояние деревьев | все три clean; `docs/DEVELOPMENT_WORKFLOW.md` — известная незакоммиченная модификация, не относится к задаче |
+| Remote | все три ветки запушены, локальный HEAD совпадает с origin |
+| Артефакты | `RECOVERY-INDEPENDENT-DEV-01-STAGE-D-EVIDENCE.zip`, `ANCHORED-TARGET-SPAN-01-EVIDENCE.zip`, `ANCHORED-TARGET-SPAN-01-R1-EVIDENCE.zip`, `ANCHORED-INDEPENDENT-DEV-01-SOURCE.zip` — в `~/Downloads/HBE-300-run/private-evidence/` |
+| Evidence в репозитории | text-free агрегаты `evidence/*.json` и журналы тестов; приватных данных нет |
+| Блокер | SEMDEV-03 Stage B: аннотацию может запустить только владелец (два чистых чата вне проекта, пакет из Library, возврат результатов) |
+| Следующее действие | после фиксации эталона — передать `input.jsonl` каналом gzip+Base64, затем Stage D по отдельному GO TL |
+
+Расхождений между кодом, тестами и утверждённой SPEC по этому направлению не
+обнаружено: 186 тестов проходят, паритет SEMDEV-02 воспроизводится побайтово,
+алгоритмические функции не изменены относительно принятых checkpoint.
