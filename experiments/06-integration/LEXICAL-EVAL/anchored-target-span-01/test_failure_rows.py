@@ -90,7 +90,7 @@ class AnchoredFailureReplayTestCase(unittest.TestCase):
         cls._temp.cleanup()
 
     def failure_ids(self) -> list[str]:
-        return [f"SD02-{index:04d}" for index in self.baseline["kinds"]]
+        return [f"SD03-{index:04d}" for index in self.baseline["kinds"]]
 
     def test_the_real_baseline_really_contains_failure_rows(self) -> None:
         errors = [
@@ -110,7 +110,7 @@ class AnchoredFailureReplayTestCase(unittest.TestCase):
         self.assertEqual(len(self.rows), 240)
         self.assertEqual(
             [row["case_id"] for row in self.rows],
-            [f"SD02-{index:04d}" for index in range(1, 241)],
+            [f"SD03-{index:04d}" for index in range(1, 241)],
         )
         self.assertEqual(self.manifest["counts"]["rows"], 240)
         self.assertEqual(
@@ -197,7 +197,7 @@ class AnchoredFailureReplayTestCase(unittest.TestCase):
 
     def test_malformed_partial_diagnostics_are_preserved_as_saved(self) -> None:
         for index, kind in self.baseline["kinds"].items():
-            row = self.paired[f"SD02-{index:04d}"]
+            row = self.paired[f"SD03-{index:04d}"]
             diagnostics = row["partial_tensor_evidence"]
             if kind == "overlength":
                 # The empty persisted archive is reported as no diagnostics.
@@ -224,13 +224,13 @@ class AnchoredFailureReplayTestCase(unittest.TestCase):
         shape_index = next(
             index for index, kind in self.baseline["kinds"].items() if kind == "shape"
         )
-        shape = self.paired[f"SD02-{shape_index:04d}"]["partial_tensor_evidence"]
+        shape = self.paired[f"SD03-{shape_index:04d}"]["partial_tensor_evidence"]
         self.assertEqual(shape["arrays"]["feed_input_ids"]["shape"][0], 1)
         self.assertEqual(shape["arrays"]["feed_attention_mask"]["shape"][0], 2)
         dtype_index = next(
             index for index, kind in self.baseline["kinds"].items() if kind == "dtype"
         )
-        dtype = self.paired[f"SD02-{dtype_index:04d}"]["partial_tensor_evidence"]
+        dtype = self.paired[f"SD03-{dtype_index:04d}"]["partial_tensor_evidence"]
         self.assertEqual(dtype["arrays"]["feed_token_type_ids"]["dtype"], "<f4")
 
     def test_failure_diagnostics_are_reported_in_the_manifest(self) -> None:

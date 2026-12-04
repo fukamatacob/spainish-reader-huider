@@ -6,7 +6,7 @@ the real runner persists malformed-feed diagnostic NPZ archives before it
 validates them. The resulting sealed 240-row baseline is then passed unchanged
 through ``replay_candidate.replay``.
 
-No model, ONNX session, corpus, gold or SEMDEV-02 prediction is involved.
+No model, ONNX session, corpus, gold or SEMDEV-03 prediction is involved.
 """
 
 from __future__ import annotations
@@ -178,7 +178,7 @@ def build_runner_baseline(root: Path) -> dict:
             sentence = f"🐝 limones {MARKER[kind]} {index:04d} lejos"
         else:
             sentence = f"🐝 limones {index:04d} lejos"
-        rows.append(doubles.input_row(case_id=f"SD02-{index:04d}", sentence=sentence))
+        rows.append(doubles.input_row(case_id=f"SD03-{index:04d}", sentence=sentence))
 
     raw = canonical_input_bytes(rows)
     cases = run.load_cases(raw, mwe, core, expected_hash=run.digest(raw), count=240)
@@ -265,7 +265,7 @@ class RunnerProducedErrorEvidenceTestCase(unittest.TestCase):
         self.assertEqual(len(errors), len(MALFORMED_KINDS))
         by_kind: dict[str, dict] = {}
         for index, kind in self.baseline["kinds"].items():
-            row = errors[f"SD02-{index:04d}"]
+            row = errors[f"SD03-{index:04d}"]
             self.assertEqual(row["extraction"]["reason"], ERROR_REASON)
             tensors = row["alignment"].get("tensors")
             if kind == "overlength":
@@ -292,7 +292,7 @@ class RunnerProducedErrorEvidenceTestCase(unittest.TestCase):
         self.assertEqual(self.manifest["counts"]["rows"], 240)
         self.assertEqual(
             list(self.paired),
-            [f"SD02-{index:04d}" for index in range(1, 241)],
+            [f"SD03-{index:04d}" for index in range(1, 241)],
         )
         self.assertEqual(
             self.manifest["counts"]["success_rows"]
@@ -305,7 +305,7 @@ class RunnerProducedErrorEvidenceTestCase(unittest.TestCase):
 
     def test_malformed_error_rows_are_preserved_in_both_configurations(self) -> None:
         for index, kind in self.baseline["kinds"].items():
-            row = self.paired[f"SD02-{index:04d}"]
+            row = self.paired[f"SD03-{index:04d}"]
             with self.subTest(kind=kind):
                 self.assertTrue(row["upstream_failure"])
                 self.assertEqual(row["baseline_status"], "ERROR")
@@ -329,7 +329,7 @@ class RunnerProducedErrorEvidenceTestCase(unittest.TestCase):
             )
         # The seven malformed-feed cases are ERROR in the runner's own output, so
         # they cannot appear among the rows Recovery was dispatched for.
-        failed = {f"SD02-{index:04d}" for index in self.baseline["kinds"]}
+        failed = {f"SD03-{index:04d}" for index in self.baseline["kinds"]}
         succeeded = {
             row["case_id"]
             for row in self.baseline["rows"]
@@ -340,7 +340,7 @@ class RunnerProducedErrorEvidenceTestCase(unittest.TestCase):
 
     def test_partial_diagnostics_are_reported_as_saved(self) -> None:
         for index, kind in self.baseline["kinds"].items():
-            row = self.paired[f"SD02-{index:04d}"]
+            row = self.paired[f"SD03-{index:04d}"]
             diagnostics = row["partial_tensor_evidence"]
             with self.subTest(kind=kind):
                 if kind == "overlength":
@@ -359,7 +359,7 @@ class RunnerProducedErrorEvidenceTestCase(unittest.TestCase):
         shape_index = next(
             index for index, kind in self.baseline["kinds"].items() if kind == "shape"
         )
-        arrays = self.paired[f"SD02-{shape_index:04d}"]["partial_tensor_evidence"]["arrays"]
+        arrays = self.paired[f"SD03-{shape_index:04d}"]["partial_tensor_evidence"]["arrays"]
         self.assertEqual(arrays["feed_input_ids"]["shape"][0], 1)
         self.assertEqual(arrays["feed_attention_mask"]["shape"][0], 2)
         self.assertEqual(arrays["feed_input_ids"]["dtype"], "<i8")
@@ -478,7 +478,7 @@ class RunnerProducedErrorEvidenceTestCase(unittest.TestCase):
         pairs = {
             item["case_id"]: item for item in read_rows(output / "paired-records.jsonl")
         }
-        diagnostics = pairs[f"SD02-{shape_index:04d}"]["partial_tensor_evidence"]
+        diagnostics = pairs[f"SD03-{shape_index:04d}"]["partial_tensor_evidence"]
         self.assertIn("feed_unexpected_ids", diagnostics["arrays"])
         markers = set(MARKER.values())
         for tokens in calls:

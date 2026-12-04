@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage D candidate replay over saved SEMDEV-02 baseline evidence.
+"""Candidate replay over saved SEMDEV-03 baseline evidence.
 
 This module never calls Bergamot, ONNX or any model. It consumes the baseline
 records produced by run_semdev.py in two strictly separated phases:
@@ -35,16 +35,42 @@ from typing import Any, Mapping, Sequence
 
 import numpy as np
 
-EXPECTED_CASES = 240
-CASE_ID_PREFIX = "SD02-"
-INPUT_SHA256 = "67ef077b8ba3c2ad0b6ff797a24e0391cc01935d7e86a65a25d4337896b60fca"
-SCHEMA = "recovery-independent-dev-paired-v2"
-
 HERE = Path(__file__).resolve().parent
 # The paired evidence contains sentence and MT text, so it is a private
 # artifact. The worktree root keeps that path inside the ignored artifacts tree.
 WORKTREE = HERE.parents[3]
-PRIVATE = WORKTREE / "artifacts/RECOVERY-INDEPENDENT-DEV-01"
+
+# --- Dataset identity (single static profile, no configuration) -------------
+IDENTITY_PATH = HERE.parent / "semdev03_identity.py"
+IDENTITY_MODULE_NAME = "anchored_independent_dev_identity"
+
+
+def _load_identity(path=IDENTITY_PATH):
+    existing = sys.modules.get(IDENTITY_MODULE_NAME)
+    if existing is not None:
+        return existing
+    if not path.is_file():
+        raise ImportError(f"identity profile missing at {path}")
+    spec = importlib.util.spec_from_file_location(IDENTITY_MODULE_NAME, path)
+    if spec is None or spec.loader is None:
+        raise ImportError("cannot build identity loader")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[IDENTITY_MODULE_NAME] = module
+    try:
+        spec.loader.exec_module(module)
+    except BaseException:
+        sys.modules.pop(IDENTITY_MODULE_NAME, None)
+        raise
+    return module
+
+
+IDENTITY = _load_identity()
+DATASET_ID = IDENTITY.DATASET_ID
+EXPECTED_CASES = IDENTITY.EXPECTED_CASES
+CASE_ID_PREFIX = IDENTITY.CASE_ID_PREFIX
+INPUT_SHA256 = IDENTITY.INPUT_SHA256
+SCHEMA = IDENTITY.PAIRED_SCHEMA
+PRIVATE = IDENTITY.PRIVATE
 EXPERIMENT_ROOT = HERE.parent
 # The designated research adapter. Loading by explicit path keeps the CLI free
 # of sys.path/PYTHONPATH assumptions and forbids any same-named module from

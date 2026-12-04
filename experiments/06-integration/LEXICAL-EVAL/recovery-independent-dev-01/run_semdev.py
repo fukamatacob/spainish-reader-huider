@@ -30,14 +30,45 @@ UPSTREAM = SIM / ".simalign-src" / "simalign"
 INVENTORY = WORKTREES / "mwe-source-unit-01" / EXPERIMENTS / "mwe-source-unit-01"
 BUNDLE = COMPACT / "local-artifacts/model/truncated-8layer"
 VENV = COMPACT / ".venv-onnx"
-PRIVATE = WORKTREE / "artifacts/RECOVERY-INDEPENDENT-DEV-01"
-INPUT_SHA256 = "67ef077b8ba3c2ad0b6ff797a24e0391cc01935d7e86a65a25d4337896b60fca"
-COUNT = 240
+
+# --- Dataset identity (single static profile, no configuration) -------------
+# The profile lives beside this module in the shared LEXICAL-EVAL directory and
+# is loaded by explicit path, so the runner, the accepted replay and the
+# anchored replay share exactly one frozen identity.
+IDENTITY_PATH = BASE / "semdev03_identity.py"
+IDENTITY_MODULE_NAME = "anchored_independent_dev_identity"
+
+
+def _load_identity(path=IDENTITY_PATH):
+    existing = sys.modules.get(IDENTITY_MODULE_NAME)
+    if existing is not None:
+        return existing
+    if not path.is_file():
+        raise ImportError(f"identity profile missing at {path}")
+    spec = importlib.util.spec_from_file_location(IDENTITY_MODULE_NAME, path)
+    if spec is None or spec.loader is None:
+        raise ImportError("cannot build identity loader")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[IDENTITY_MODULE_NAME] = module
+    try:
+        spec.loader.exec_module(module)
+    except BaseException:
+        sys.modules.pop(IDENTITY_MODULE_NAME, None)
+        raise
+    return module
+
+
+IDENTITY = _load_identity()
+DATASET_ID = IDENTITY.DATASET_ID
+CASE_ID_PREFIX = IDENTITY.CASE_ID_PREFIX
+COUNT = IDENTITY.EXPECTED_CASES
+INPUT_SHA256 = IDENTITY.INPUT_SHA256
+AUTHORIZATION = IDENTITY.AUTHORIZATION
+SCHEMA = IDENTITY.RUNTIME_SCHEMA
+PRIVATE = IDENTITY.PRIVATE
 MAX_LENGTH = 512
 HIDDEN_SIZE = 768
 VOCAB_SIZE = 119547
-AUTHORIZATION = "stage-d-authorized"
-SCHEMA = "recovery-independent-dev-runtime-v1"
 UPSTREAM_COMMIT = "ca1932a3655e54880f6f92b73c59100c171c31da"
 VERSIONS = {
     "torch": "2.2.2", "numpy": "1.26.4", "scipy": "1.13.1", "sklearn": "1.5.2",
@@ -266,8 +297,8 @@ def load_cases(raw, mwe, core, *, expected_hash=INPUT_SHA256, count=COUNT):
                 or any(ord(char) < 32 or ord(char) == 127 for char in case_id)
                 or case_id == "__WARMUP__"):
             raise RunError("invalid input case ID")
-        if not case_id.startswith("SD02-") or len(case_id) != 9 or not case_id[5:].isdigit():
-            raise RunError("case ID is outside the SEMDEV-02 namespace")
+        if not IDENTITY.is_case_id(case_id):
+            raise RunError(f"case ID is outside the {DATASET_ID} namespace")
         if not isinstance(sentence, str) or not sentence.strip() or "\0" in sentence:
             raise RunError("invalid input sentence")
         if case_id in ids or sentence in sentences:
@@ -290,6 +321,15 @@ def load_cases(raw, mwe, core, *, expected_hash=INPUT_SHA256, count=COUNT):
             "input_record_sha256": digest(line),
         }
         cases.append({**envelope, "model_input_sha256": core.model_input_sha256(envelope)})
+    # The frozen namespace must appear complete and in order whenever the full
+    # dataset size is requested. Synthetic tests pass a smaller ``count`` with a
+    # substituted hash, which is the existing test-only mechanism and stays
+    # available without being reachable from the production CLI.
+    if count == IDENTITY.EXPECTED_CASES:
+        try:
+            IDENTITY.check_ordered_case_ids([case["case_id"] for case in cases])
+        except IDENTITY.IdentityError as error:
+            raise RunError(str(error)) from error
     return cases
 
 

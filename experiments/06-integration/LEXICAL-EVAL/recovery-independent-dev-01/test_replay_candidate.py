@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Executable synthetic tests for the Stage D paired replay.
 
-No corpus, no model, no ONNX, no real SEMDEV-02 input. Every test builds a
+No corpus, no model, no ONNX, no real SEMDEV-03 input. Every test builds a
 complete sealed 240-row synthetic baseline and drives the actual orchestration
 path (``replay_candidate.replay`` and the real CLI entry point) with hand-built
 records, NPZ tensors and provider doubles only.
@@ -263,7 +263,7 @@ def _selection(tokens, tap: tuple[int, int]) -> dict[str, object]:
 
 def build_case(number: int, template: Template, tensor_dir: Path) -> dict[str, object]:
     """Build one internally consistent baseline row and its NPZ evidence."""
-    case_id = f"SD02-{number:04d}"
+    case_id = f"SD03-{number:04d}"
     sentence = " ".join(template.source_surfaces)
     tokens = A.core.tokenize(sentence)
     if [token["surface"] for token in tokens] != template.source_surfaces:
@@ -474,7 +474,7 @@ class Fixture:
         self.private = self.root / "artifacts" / "RECOVERY-INDEPENDENT-DEV-01"
         self.private.mkdir(parents=True, mode=0o700)
         self.output = self.private / "paired"
-        # Synthetic evidence cannot carry the frozen SEMDEV-02 input hash or the
+        # Synthetic evidence cannot carry the frozen SEMDEV-03 input hash or the
         # real private root, so tests substitute both module constants. The
         # production CLI has no such parameter and always checks the frozen
         # identity and the ignored artifacts directory.
@@ -535,9 +535,10 @@ class CleanProcessCliTestCase(unittest.TestCase):
         fixture = Fixture()
         self.addCleanup(fixture.close)
         # The production CLI writes only inside the worktree's ignored private
-        # root, which Stage D preparation creates. The fixture patches
-        # ``R.PRIVATE`` in-process only, so the subprocess sees the real path.
-        private = R.HERE.parents[3] / "artifacts/RECOVERY-INDEPENDENT-DEV-01"
+        # root, which the synthetic pipeline preparation creates. The fixture
+        # patches ``R.PRIVATE`` in-process only, so the subprocess sees the real
+        # path; read it from the frozen profile, which is never patched.
+        private = R.IDENTITY.PRIVATE
         created = not private.exists()
         private.mkdir(parents=True, mode=0o700, exist_ok=True)
         if created:
@@ -561,7 +562,7 @@ class CleanProcessCliTestCase(unittest.TestCase):
             text=True,
             timeout=300,
         )
-        # The production CLI pins the frozen SEMDEV-02 input identity, so a
+        # The production CLI pins the frozen SEMDEV-03 input identity, so a
         # synthetic baseline must stop in Phase 1 before creating any output.
         # This proves the real CLI loads the designated adapter and reaches the
         # baseline gate with no test-side path help.
@@ -662,7 +663,7 @@ class CompleteReplayTestCase(unittest.TestCase):
         self.assertEqual(len(rows), 240)
         self.assertEqual(
             [row["case_id"] for row in rows],
-            [f"SD02-{index:04d}" for index in range(1, 241)],
+            [f"SD03-{index:04d}" for index in range(1, 241)],
         )
         self.assertEqual(
             sum(row["upstream_failure"] for row in rows),
@@ -672,7 +673,7 @@ class CompleteReplayTestCase(unittest.TestCase):
     def test_complete_paired_output_carries_actual_translations_and_extractions(self) -> None:
         self.replay()
         rows = {row["case_id"]: row for row in _read_rows(self.fixture.output / "paired-records.jsonl")}
-        gain = rows["SD02-0017"]
+        gain = rows["SD03-0017"]
         self.assertEqual(gain["sentence"], "de casa 0017")
         self.assertEqual(gain["mt_text"], "of house dog")
         self.assertEqual(gain["baseline_primary_translation"], "dog")
@@ -700,7 +701,7 @@ class CompleteReplayTestCase(unittest.TestCase):
         self.assertEqual(gain["source_selection"]["status"], "TAP_ONLY")
         self.assertEqual(gain["selected_source_indices"], [1])
 
-        trim = rows["SD02-0009"]
+        trim = rows["SD03-0009"]
         self.assertEqual(trim["baseline_status"], "OK")
         self.assertEqual(trim["baseline_primary_translation"], "house")
         self.assertEqual(trim["baseline_extraction"]["linked_target_indices"], [0, 1, 2])
@@ -716,7 +717,7 @@ class CompleteReplayTestCase(unittest.TestCase):
     def test_upstream_error_without_npz_is_preserved_in_both_configurations(self) -> None:
         manifest = self.replay()
         rows = {row["case_id"]: row for row in _read_rows(self.fixture.output / "paired-records.jsonl")}
-        failure = rows["SD02-0013"]
+        failure = rows["SD03-0013"]
         self.assertTrue(failure["upstream_failure"])
         self.assertEqual(failure["baseline_status"], "ERROR")
         self.assertEqual(failure["candidate_status"], "ERROR")
@@ -742,7 +743,7 @@ class CompleteReplayTestCase(unittest.TestCase):
     def test_partial_error_tensors_are_validated_against_their_identity(self) -> None:
         manifest = self.replay()
         rows = {row["case_id"]: row for row in _read_rows(self.fixture.output / "paired-records.jsonl")}
-        failure = rows["SD02-0015"]
+        failure = rows["SD03-0015"]
         self.assertTrue(failure["upstream_failure"])
         self.assertEqual(failure["baseline_reason"], "ALIGNMENT_OR_EXTRACTION_ERROR")
         self.assertEqual(failure["candidate_status"], "ERROR")
@@ -1021,10 +1022,10 @@ class ActualAdapterPathTestCase(unittest.TestCase):
 class IdentityTestCase(unittest.TestCase):
     def test_pinned_identity_constants(self) -> None:
         self.assertEqual(R.EXPECTED_CASES, 240)
-        self.assertEqual(R.CASE_ID_PREFIX, "SD02-")
+        self.assertEqual(R.CASE_ID_PREFIX, "SD03-")
         self.assertEqual(
             R.INPUT_SHA256,
-            "67ef077b8ba3c2ad0b6ff797a24e0391cc01935d7e86a65a25d4337896b60fca",
+            "00c310854befcc98915b7fb85b30d8929ac227c3fe7f930e0f23ffd9b5b8b1bc",
         )
 
     def test_out_of_sequence_case_ids_are_rejected(self) -> None:
@@ -1032,7 +1033,7 @@ class IdentityTestCase(unittest.TestCase):
             root = Path(name).resolve()
             lines = [
                 json.dumps(
-                    {"case_id": f"SD02-{index:04d}", "extraction": {"status": "OK"}}
+                    {"case_id": f"SD03-{index:04d}", "extraction": {"status": "OK"}}
                 )
                 for index in range(1, 241)
             ]

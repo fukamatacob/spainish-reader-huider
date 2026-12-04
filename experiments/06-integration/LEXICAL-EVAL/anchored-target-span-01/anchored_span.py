@@ -27,7 +27,7 @@ filling and no fallback: an OK baseline that becomes non-OK is an invariant
 violation and stops the run.
 
 This module never loads a model. It reuses the accepted R2 baseline validation
-and the saved SEMDEV-02 vectors only.
+and the saved SEMDEV-03 vectors only.
 """
 
 from __future__ import annotations
@@ -50,14 +50,35 @@ RECOVERY_DIR = EXPERIMENT_ROOT / "recovery-independent-dev-01"
 # editing or re-implementing any of them.
 REPLAY_MODULE_NAME = "anchored_span_accepted_r2_replay"
 
-SCHEMA = "anchored-target-span-paired-v1"
-TASK = "ANCHORED-TARGET-SPAN-01"
-EXPECTED_CASES = 240
-CASE_ID_PREFIX = "SD02-"
-INPUT_SHA256 = "67ef077b8ba3c2ad0b6ff797a24e0391cc01935d7e86a65a25d4337896b60fca"
+# --- Dataset identity (single static profile, no configuration) -------------
+# The same profile the runner and the accepted replay load, so all three
+# modules agree on the dataset identity by construction.
+IDENTITY_PATH = EXPERIMENT_ROOT / "semdev03_identity.py"
+IDENTITY_MODULE_NAME = "anchored_independent_dev_identity"
 
-WORKTREE = HERE.parents[3]
-PRIVATE = WORKTREE / "artifacts/ANCHORED-TARGET-SPAN-01"
+
+def _load_identity(path=IDENTITY_PATH):
+    import importlib.util
+
+    existing = sys.modules.get(IDENTITY_MODULE_NAME)
+    if existing is not None:
+        return existing
+    if not path.is_file():
+        raise AnchoredError(f"identity profile missing at {path}")
+    spec = importlib.util.spec_from_file_location(IDENTITY_MODULE_NAME, path)
+    if spec is None or spec.loader is None:
+        raise AnchoredError("cannot build identity loader")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[IDENTITY_MODULE_NAME] = module
+    try:
+        spec.loader.exec_module(module)
+    except BaseException:
+        sys.modules.pop(IDENTITY_MODULE_NAME, None)
+        raise
+    return module
+
+
+IDENTITY = None  # bound below, after the error classes exist
 
 REASON_UNSELECTED_SOURCE = "UNSELECTED_SOURCE_WORD"
 REASON_DISCONNECTED = "DISCONNECTED_TARGET_COMPONENT"
@@ -75,6 +96,18 @@ class InvariantViolation(AnchoredError):
 def _require(condition: Any, message: str) -> None:
     if not condition:
         raise AnchoredError(message)
+
+
+# Bound after AnchoredError exists so a missing or foreign profile fails with
+# this module's own error type.
+IDENTITY = _load_identity()
+DATASET_ID = IDENTITY.DATASET_ID
+SCHEMA = IDENTITY.PAIRED_SCHEMA
+TASK = "ANCHORED-INDEPENDENT-DEV-01"
+EXPECTED_CASES = IDENTITY.EXPECTED_CASES
+CASE_ID_PREFIX = IDENTITY.CASE_ID_PREFIX
+INPUT_SHA256 = IDENTITY.INPUT_SHA256
+PRIVATE = IDENTITY.PRIVATE
 
 
 def _load_accepted_replay():

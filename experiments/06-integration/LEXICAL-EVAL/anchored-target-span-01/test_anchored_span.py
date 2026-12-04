@@ -66,7 +66,7 @@ def make_entry(
     baseline_pairs: list[list[int]],
     selected: list[int],
     sim: np.ndarray | None = None,
-    case_id: str = "SD02-0001",
+    case_id: str = "SD03-0001",
     upstream_failure: bool = False,
 ) -> dict:
     """Build one validated-looking entry using the real extractor."""
@@ -372,7 +372,7 @@ class PunctuationGapTestCase(unittest.TestCase):
         )
         self.assertEqual(baseline["status"], "OK")
         row = {
-            "case_id": "SD02-0001",
+            "case_id": "SD03-0001",
             "sentence": "de casa roja",
             "sentence_sha256": core.sha256_text("de casa roja"),
             "tap": {
@@ -399,10 +399,10 @@ class PunctuationGapTestCase(unittest.TestCase):
             "alignment": {"selected_source_indices": [0]},
         }
         return {
-            "case_id": "SD02-0001",
+            "case_id": "SD03-0001",
             "row": row,
             "case": {
-                "case_id": "SD02-0001",
+                "case_id": "SD03-0001",
                 "mt_text": target_text,
                 "source_tokens": source_tokens,
                 "target_tokens": target_tokens,
@@ -569,7 +569,7 @@ class UnchangedAbstainAndErrorTestCase(unittest.TestCase):
 
     def test_upstream_failure_row_is_preserved(self) -> None:
         """A real R2 failure entry has no baseline_extraction or baseline_pairs."""
-        row = failure_row(case_id="SD02-0007", sentence="🐝 limones lejos")
+        row = failure_row(case_id="SD03-0007", sentence="🐝 limones lejos")
         entry = R._validate_error_row(row, 7, Path("/nonexistent"), {})
         # The real contract, asserted rather than assumed.
         self.assertTrue(entry["upstream_failure"])
@@ -607,7 +607,7 @@ class UnchangedAbstainAndErrorTestCase(unittest.TestCase):
         self.assertFalse(result["changed_primary"])
 
     def test_upstream_failure_never_dispatches_recovery(self) -> None:
-        row = failure_row(case_id="SD02-0008", sentence="🐝 limones lejos")
+        row = failure_row(case_id="SD03-0008", sentence="🐝 limones lejos")
         entry = R._validate_error_row(row, 8, Path("/nonexistent"), {})
         with patch.object(
             A, "recover_unowned_targets", side_effect=AssertionError("Recovery ran")
@@ -617,7 +617,7 @@ class UnchangedAbstainAndErrorTestCase(unittest.TestCase):
 
     def test_failure_with_detail_preserves_the_detail_string(self) -> None:
         row = failure_row(
-            case_id="SD02-0009",
+            case_id="SD03-0009",
             sentence="🐝 limones lejos",
             detail="attention mask out of range",
         )
@@ -654,7 +654,7 @@ class UnchangedAbstainAndErrorTestCase(unittest.TestCase):
                     }
             sealed = R.sha256_file(path)
             row = failure_row(
-                case_id="SD02-0010",
+                case_id="SD03-0010",
                 sentence="🐝 limones lejos",
                 tensors={
                     "path": "tensors/010.npz",
@@ -685,7 +685,7 @@ class UnchangedAbstainAndErrorTestCase(unittest.TestCase):
             self.assertFalse(result["candidate_attempted"])
 
     def test_failure_without_tensors_reports_no_diagnostics(self) -> None:
-        row = failure_row(case_id="SD02-0011", sentence="🐝 limones lejos")
+        row = failure_row(case_id="SD03-0011", sentence="🐝 limones lejos")
         entry = R._validate_error_row(row, 11, Path("/nonexistent"), {})
         self.assertIsNone(entry["tensor_file"])
         result = S.run_case(entry)
@@ -720,9 +720,9 @@ class Utf16ExtractionTestCase(unittest.TestCase):
         baseline = A.extract(target_text, target_tokens, [[0, 2]], 3, [0])
         self.assertEqual(baseline["status"], "OK")
         entry = {
-            "case_id": "SD02-0001",
+            "case_id": "SD03-0001",
             "row": {
-                "case_id": "SD02-0001",
+                "case_id": "SD03-0001",
                 "sentence": "de casa roja",
                 "sentence_sha256": core.sha256_text("de casa roja"),
                 "tap": {
@@ -749,7 +749,7 @@ class Utf16ExtractionTestCase(unittest.TestCase):
                 "alignment": {"selected_source_indices": [0]},
             },
             "case": {
-                "case_id": "SD02-0001",
+                "case_id": "SD03-0001",
                 "mt_text": target_text,
                 "source_tokens": source_tokens,
                 "target_tokens": target_tokens,
@@ -915,8 +915,8 @@ class ReplayContractTestCase(unittest.TestCase):
 
     def test_pinned_constants(self) -> None:
         self.assertEqual(S.EXPECTED_CASES, 240)
-        self.assertEqual(S.INPUT_SHA256, "67ef077b8ba3c2ad0b6ff797a24e0391cc01935d7e86a65a25d4337896b60fca")
-        self.assertEqual(S.CASE_ID_PREFIX, "SD02-")
+        self.assertEqual(S.INPUT_SHA256, "00c310854befcc98915b7fb85b30d8929ac227c3fe7f930e0f23ffd9b5b8b1bc")
+        self.assertEqual(S.CASE_ID_PREFIX, "SD03-")
 
 
 if __name__ == "__main__":

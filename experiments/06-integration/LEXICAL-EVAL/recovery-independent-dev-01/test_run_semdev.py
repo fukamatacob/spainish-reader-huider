@@ -125,7 +125,7 @@ class FakeSession:
         return [result]
 
 
-def input_row(case_id="SD02-0001", sentence="🐝 limones", tap=None):
+def input_row(case_id="SD03-0001", sentence="🐝 limones", tap=None):
     if tap is None:
         tap = {"surface": "limones", "start_utf16": 3, "end_utf16": 10}
     return {"case_id": case_id, "sentence": sentence, "tap": tap}
@@ -167,7 +167,7 @@ class RunTests(unittest.TestCase):
         self.assertIsNone(actual["given_span"])
         self.assertEqual(actual["input_record_sha256"], run.digest(raw[:-1]))
         self.assertEqual(actual["model_input_sha256"], self.core.model_input_sha256(actual))
-        self.assertEqual(self.adapter.make_request(actual), ("SD02-0001", 5, 12))
+        self.assertEqual(self.adapter.make_request(actual), ("SD03-0001", 5, 12))
         with self.assertRaisesRegex(run.RunError, "SHA-256"):
             run.load_cases(raw, self.mwe, self.core, expected_hash="0" * 64, count=1)
 
@@ -195,7 +195,7 @@ class RunTests(unittest.TestCase):
         with self.assertRaisesRegex(run.RunError, "duplicate input ID or sentence"):
             self.load(input_bytes([row, other]), 2)
         with self.assertRaisesRegex(run.RunError, "duplicate input ID or sentence"):
-            self.load(input_bytes([row, {**row, "case_id": "SD02-0002"}]), 2)
+            self.load(input_bytes([row, {**row, "case_id": "SD03-0002"}]), 2)
 
     def test_punctuation_tap_is_rejected_at_preflight(self):
         row = input_row(sentence="Hola.", tap={"surface": ".", "start_utf16": 4, "end_utf16": 5})
@@ -238,7 +238,7 @@ class RunTests(unittest.TestCase):
 
     def test_probe_errors_missing_duplicate_unexpected_and_source_mismatch(self):
         cases = [
-            input_row(case_id=f"SD02-{index:04d}", sentence=f"🐝 limones {index}")
+            input_row(case_id=f"SD03-{index:04d}", sentence=f"🐝 limones {index}")
             for index in range(6)
         ]
         payload = input_bytes([
@@ -288,8 +288,8 @@ class RunTests(unittest.TestCase):
         self.assertEqual(results[row["case_id"]]["reason"], "MISSING_PROBE_RECORD")
 
     def test_all_inputs_without_warmup_or_retry_and_exact_mt_provenance(self):
-        rows = [input_row(case_id=f"SD02-{index:04d}", sentence=f"🐝 limones {index}")
-                for index in range(run.COUNT)]
+        rows = [input_row(case_id=f"SD03-{index:04d}", sentence=f"🐝 limones {index}")
+                for index in range(1, run.COUNT + 1)]
         cases = self.load(input_bytes(rows), run.COUNT)
         runtime, session, _ = synthetic_alignment(self.core)
         invocations = []
