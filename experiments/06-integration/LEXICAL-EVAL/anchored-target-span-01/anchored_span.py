@@ -57,15 +57,29 @@ IDENTITY_PATH = EXPERIMENT_ROOT / "semdev03_identity.py"
 IDENTITY_MODULE_NAME = "anchored_independent_dev_identity"
 
 
+def _identity_origin(path=IDENTITY_PATH):
+    """The canonical profile path derived by this module, resolved once."""
+    return Path(path).resolve()
+
+
 def _load_identity(path=IDENTITY_PATH):
     import importlib.util
 
+    origin = _identity_origin(path)
     existing = sys.modules.get(IDENTITY_MODULE_NAME)
     if existing is not None:
+        # Verify the actual origin here, not via the module's own method: a
+        # foreign module could otherwise vouch for itself.
+        actual = getattr(existing, "__file__", None)
+        if actual is None or Path(actual).resolve() != origin:
+            raise AnchoredError(
+                f"{IDENTITY_MODULE_NAME}: already loaded from {actual!r}, "
+                f"expected {str(origin)!r}"
+            )
         return existing
-    if not path.is_file():
-        raise AnchoredError(f"identity profile missing at {path}")
-    spec = importlib.util.spec_from_file_location(IDENTITY_MODULE_NAME, path)
+    if not origin.is_file():
+        raise AnchoredError(f"identity profile missing at {origin}")
+    spec = importlib.util.spec_from_file_location(IDENTITY_MODULE_NAME, origin)
     if spec is None or spec.loader is None:
         raise AnchoredError("cannot build identity loader")
     module = importlib.util.module_from_spec(spec)
@@ -75,6 +89,14 @@ def _load_identity(path=IDENTITY_PATH):
     except BaseException:
         sys.modules.pop(IDENTITY_MODULE_NAME, None)
         raise
+    # Verify the designated origin for the newly loaded module as well.
+    actual = getattr(module, "__file__", None)
+    if actual is None or Path(actual).resolve() != origin:
+        sys.modules.pop(IDENTITY_MODULE_NAME, None)
+        raise AnchoredError(
+            f"{IDENTITY_MODULE_NAME}: loaded from {actual!r}, "
+            f"expected {str(origin)!r}"
+        )
     return module
 
 

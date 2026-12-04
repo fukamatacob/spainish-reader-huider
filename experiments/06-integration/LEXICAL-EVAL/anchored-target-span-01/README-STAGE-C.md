@@ -128,22 +128,24 @@ $PY -B -m unittest discover -s anchored-target-span-01 -p 'test_*.py'
 | **Accepted pipeline subtotal** | **105** |
 | `test_adapter` (unchanged dependency) | 46 |
 | **Accepted total** | **151** |
-| `test_identity` (**new**) | **30** |
-| **Grand total** | **181** |
+| `test_identity` (30 at Stage C, +5 in R1) | **35** |
+| **Grand total** | **186** |
 
-All 151 accepted tests pass, and the 30 new tests pass. No accepted test was
+All 151 accepted tests pass, and all 35 identity tests pass. No accepted test was
 deleted or skipped.
 
-The 30 new tests cover: authorized profile values; exactly one identity module;
-complete ordered namespace; **identical profile identity across all three
+The 35 identity tests cover: authorized profile values; exactly one identity
+module; complete ordered namespace; **identical profile identity across all three
 modules**; module constants deriving from the profile; runtime manifest
 identity; the authorized private root; and negative cases for the old SD02
 namespace (whole file and a single embedded ID), wrong input hash, wrong count,
 duplicate IDs, reordered IDs, a missing ID, out-of-range and below-range IDs,
 unpadded/wrong-width/lowercase IDs, the gate firing before any runtime load, an
 incompatible runtime schema and input identity, the previous
-`stage-d-authorized` label, and the direct-child private output restriction in
-all three modules.
+`stage-d-authorized` label, the direct-child private output restriction in all
+three modules, and the R1 additions: real foreign-module rejection through each
+actual loader, self-vouching rejection, canonical origin agreement, and the two
+real `main()` ordering tests.
 
 The adapter's own 46 tests also run unchanged, giving 151 accepted tests in
 total, all passing.
@@ -201,6 +203,15 @@ asserted case rather than a code claim.
 8. `test_run_semdev.py`: the 240-row fixture now uses `range(1, COUNT+1)` for
    the same reason.
 
+### R1 additions (base `01e97bf`)
+
+9. Three `_load_identity()` implementations: origin verification on the reuse
+   path and on newly loaded modules, via a module-local `_identity_origin()`.
+   No other loader behaviour changed.
+10. `test_identity.py`: the ineffective identity-only assertion is replaced by
+    real foreign-module rejection tests, and a new `MainOrderingTestCase` drives
+    the actual `main()` entry point. +5 tests.
+
 No other file in the repository changed.
 
 ## Prohibitions observed
@@ -222,3 +233,62 @@ documentation and text-free aggregates are pushed.
 
 Real inference requires separate technical-lead authorization after technical
 acceptance and the Stage B reference freeze.
+
+## R1 — identity origin and regression-test correction (issue 129)
+
+**Defect.** Each of the three `_load_identity()` implementations returned an
+existing `sys.modules[anchored_independent_dev_identity]` entry without checking
+where it came from. The profile's own `verify_location()` existed but was never
+reached on the reuse path, because all three modules re-implemented loading
+instead of calling the profile's `load()`. A foreign module preloaded under the
+fixed name was therefore accepted silently. Reproduced on the base commit: all
+three loaders returned `DATASET_ID='FOREIGN'`.
+
+**Fix.** Every loader now derives the canonical profile path itself and verifies
+`module.__file__` against it:
+
+- on **reuse** of an existing `sys.modules` entry, before returning it;
+- on a **newly loaded** module, before returning it (popping the entry on
+  failure).
+
+Rejection happens when the origin is missing (`__file__ is None`) or foreign.
+The check is performed by the calling module, never delegated to the candidate
+module's own method, so a foreign module that defines a permissive
+`verify_location()` cannot vouch for itself. The legitimate module, whose
+`__file__` is the canonical path, is still shared as one object across all three
+modules — the loaders return the same instance rather than reloading.
+
+**Tests.** The ineffective identity-only assertion is replaced by real negative
+regression tests:
+
+- a genuinely foreign module file is inserted under the fixed name and each of
+  the three actual loaders is invoked; all three reject it, the message names
+  both origins, and the foreign object is still registered afterwards (rejection
+  is a refusal, not a silent swap);
+- `sys.modules` is restored in `finally`, and all three loaders then return the
+  legitimate shared profile again;
+- a foreign module that defines a permissive `verify_location()` is still
+  rejected, proving the loader does not trust self-reported validation;
+- the canonical origin derived independently by each loader is compared.
+
+A new `MainOrderingTestCase` exercises the **actual `main()` entry point**, not
+`load_cases` directly. With a 240-row synthetic input whose case IDs are valid
+format but wrongly ordered (and a second case using the old `SD02-` namespace),
+it patches only `check_environment`, `load_pinned` and `probe_batch`, plus the
+`load_cases` def-time defaults that `main()` reads. Any attempt to load an
+unrelated pinned module (inventory, compact aligner, compact common, SimAlign),
+create a tokenizer, open an ONNX session or run the probe raises immediately.
+The tests assert the specific ordering error, an empty "reached" list and that
+no output directory was created. Disabling the ordering gate makes both tests
+fail, so they are load-bearing rather than vacuous.
+
+Verified source-module loading and runtime preflight still precede `load_cases`;
+their order was not changed.
+
+**Frozen.** Compared with the R1 base `01e97bf`, the profile file is
+byte-identical, the `PINS` block (20 pins) and `VERSIONS` block are
+byte-identical, and 40 frozen functions across the three modules — including
+`load_cases` and `main` — are byte-identical. `adapter.py` and
+`simalign_core.py` are unchanged. Only the three loaders changed.
+
+Evidence: `artifacts/ANCHORED-INDEPENDENT-DEV-01/evidence/source-comparison-r1.txt`.

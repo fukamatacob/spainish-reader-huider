@@ -15,6 +15,7 @@ import json
 import sys
 import tempfile
 import unittest
+import uuid
 from pathlib import Path
 from unittest.mock import patch
 
@@ -400,11 +401,233 @@ class IdentityOriginTestCase(unittest.TestCase):
         self.assertEqual(R.IDENTITY_MODULE_NAME, "anchored_independent_dev_identity")
         self.assertEqual(S.IDENTITY_MODULE_NAME, "anchored_independent_dev_identity")
 
-    def test_a_foreign_profile_module_is_not_silently_accepted(self) -> None:
-        # All three modules must resolve the same already-loaded module object;
-        # a second, different profile cannot appear under the fixed name.
+    def test_legitimate_profile_is_shared_not_reloaded(self) -> None:
+        # One shared object for every legitimate pipeline import, and every
+        # loader returns that same object rather than reloading it.
         self.assertIs(run.IDENTITY, R.IDENTITY)
         self.assertIs(R.IDENTITY, S.IDENTITY)
+        sys.modules.get(run.IDENTITY_MODULE_NAME)
+        self.assertIs(sys.modules[run.IDENTITY_MODULE_NAME], run.IDENTITY)
+        for loader in (run._load_identity, R._load_identity, S._load_identity):
+            self.assertIs(loader(), run.IDENTITY)
+
+    def test_every_loader_rejects_a_foreign_module_in_sys_modules(self) -> None:
+        """The real defect: a preloaded module was returned without origin checks."""
+        name = run.IDENTITY_MODULE_NAME
+        saved = sys.modules[name]
+        try:
+            with tempfile.TemporaryDirectory() as directory:
+                foreign_path = Path(directory).resolve() / "foreign_profile.py"
+                foreign_path.write_text(
+                    "DATASET_ID = 'FOREIGN'\n"
+                    "CASE_ID_PREFIX = 'XX-'\n"
+                    "EXPECTED_CASES = 1\n"
+                    "INPUT_SHA256 = '" + "0" * 64 + "'\n",
+                    encoding="utf-8",
+                )
+                spec = importlib.util.spec_from_file_location(name, foreign_path)
+                foreign = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(foreign)
+                self.assertEqual(foreign.DATASET_ID, "FOREIGN")
+                sys.modules[name] = foreign
+
+                for label, loader, error in (
+                    ("run_semdev", run._load_identity, ImportError),
+                    ("replay_candidate", R._load_identity, ImportError),
+                    ("anchored_span", S._load_identity, S.AnchoredError),
+                ):
+                    with self.subTest(loader=label):
+                        with self.assertRaises(error) as caught:
+                            loader()
+                        message = str(caught.exception)
+                        self.assertIn(name, message)
+                        self.assertIn("foreign_profile.py", message)
+                        self.assertIn("semdev03_identity.py", message)
+                # The foreign module must still be the one registered: rejection
+                # is a refusal to accept it, not a silent replacement.
+                self.assertIs(sys.modules[name], foreign)
+        finally:
+            sys.modules[name] = saved
+        # State is restored: the legitimate profile is usable again.
+        self.assertIs(sys.modules[name], saved)
+        for loader in (run._load_identity, R._load_identity, S._load_identity):
+            self.assertIs(loader(), saved)
+
+    def test_a_foreign_module_cannot_vouch_for_itself(self) -> None:
+        """A foreign module with a self-validating method is still rejected.
+
+        The loaders must derive the origin independently. If they delegated to
+        ``module.verify_location(module)``, this foreign module — which returns
+        success from that method — would be accepted.
+        """
+        name = run.IDENTITY_MODULE_NAME
+        saved = sys.modules[name]
+        try:
+            with tempfile.TemporaryDirectory() as directory:
+                foreign_path = Path(directory).resolve() / "self_vouching.py"
+                foreign_path.write_text(
+                    "DATASET_ID = 'FOREIGN'\n"
+                    "def verify_location(module):\n"
+                    "    return None\n",
+                    encoding="utf-8",
+                )
+                spec = importlib.util.spec_from_file_location(name, foreign_path)
+                foreign = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(foreign)
+                self.assertIsNone(foreign.verify_location(foreign))
+                sys.modules[name] = foreign
+
+                for label, loader, error in (
+                    ("run_semdev", run._load_identity, ImportError),
+                    ("replay_candidate", R._load_identity, ImportError),
+                    ("anchored_span", S._load_identity, S.AnchoredError),
+                ):
+                    with self.subTest(loader=label):
+                        with self.assertRaises(error):
+                            loader()
+        finally:
+            sys.modules[name] = saved
+        self.assertIs(sys.modules[name], saved)
+
+    def test_both_loaders_derive_the_same_canonical_origin(self) -> None:
+        expected = (HERE.parent / "semdev03_identity.py").resolve()
+        for loader in (run._identity_origin, R._identity_origin, S._identity_origin):
+            self.assertEqual(loader(), expected)
+            self.assertEqual(loader(run.IDENTITY_PATH), expected)
+        self.assertEqual(Path(run.IDENTITY.__file__).resolve(), expected)
+
+
+class MainOrderingTestCase(unittest.TestCase):
+    """The real main() must reject bad case-ID order before any model work.
+
+    Verified source-module loading and runtime preflight are allowed to precede
+    ``load_cases``; the assertion is that nothing after it — inventory load,
+    tokenizer load, ONNX session creation, probe execution or inference — runs.
+    """
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.mwe = verified_module("mwe_core", "mwe_core")
+        cls.core = verified_module("simalign_core", "simalign_core")
+        cls.adapter = verified_module("run_bergamot", "bergamot_adapter")
+
+    def setUp(self) -> None:
+        self._temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._temp.cleanup)
+        self.root = Path(self._temp.name).resolve()
+
+    def workload(self, rows):
+        """Record every step that must not happen for a rejected order."""
+        reached: list[str] = []
+
+        def forbidden(label):
+            def call(*args, **kwargs):
+                reached.append(label)
+                raise AssertionError(f"{label} ran before case-ID validation")
+            return call
+
+        def fake_probe(*args, **kwargs):
+            reached.append("probe")
+            raise AssertionError("probe ran before case-ID validation")
+
+        raw = b"".join(run.json_bytes(row) + b"\n" for row in rows)
+        input_path = self.root / "input.jsonl"
+        input_path.write_bytes(raw)
+        manifest_path = self.root / "runtime-manifest.json"
+        manifest_path.write_bytes(
+            (json.dumps(run.manifest_identity(), indent=2) + "\n").encode("utf-8")
+        )
+        output = run.PRIVATE / f"synthetic-order-probe-{uuid.uuid4().hex[:12]}"
+        created = not run.PRIVATE.exists()
+        run.PRIVATE.mkdir(parents=True, mode=0o700, exist_ok=True)
+        if created:
+            self.addCleanup(lambda: run.PRIVATE.rmdir())
+        self.addCleanup(
+            lambda: output.is_dir() and not any(output.iterdir()) and output.rmdir()
+        )
+        self.assertFalse(output.exists(), "stale probe output")
+        # main() calls load_cases with no arguments, so the synthetic hash and
+        # count must come from the def-time defaults. This is the same test-only
+        # mechanism the accepted runner fixture uses, applied where the CLI reads
+        # it; the production defaults on disk are untouched.
+        defaults = dict(run.load_cases.__kwdefaults__)
+        run.load_cases.__kwdefaults__.update(
+            expected_hash=run.digest(raw), count=len(rows)
+        )
+        self.addCleanup(run.load_cases.__kwdefaults__.update, defaults)
+        patches = [
+            patch.object(run, "check_environment", lambda: {"double": True}),
+            patch.object(run, "load_pinned", self._pinned),
+            patch.object(run, "probe_batch", fake_probe),
+        ]
+        return input_path, manifest_path, output, reached, patches
+
+    def _pinned(self, name, role, *, package=False):
+        """Return the accepted verified modules; block loader/runtime ones."""
+        if role == "mwe_core":
+            return self.mwe
+        if role == "simalign_core":
+            return self.core
+        if role == "bergamot_adapter":
+            return self.adapter
+        raise AssertionError(f"{role} loaded before case-ID validation")
+
+    def test_main_rejects_disordered_case_ids_before_any_model_work(self) -> None:
+        rows = [
+            {
+                "case_id": f"SD03-{index:04d}",
+                "sentence": f"🐝 limones {index}",
+                "tap": {"surface": "limones", "start_utf16": 3, "end_utf16": 10},
+            }
+            for index in range(1, run.COUNT + 1)
+        ]
+        # Swap two adjacent case IDs: still 240 unique, valid-format IDs.
+        rows[10], rows[11] = rows[11], rows[10]
+        input_path, manifest_path, output, reached, patches = self.workload(rows)
+        for item in patches:
+            item.start()
+            self.addCleanup(item.stop)
+        with patch.object(
+            run.importlib, "import_module", side_effect=AssertionError("runtime import")
+        ):
+            with self.assertRaises(run.RunError) as caught:
+                run.main(
+                    [
+                        "--input", str(input_path),
+                        "--manifest", str(manifest_path),
+                        "--output", str(output),
+                        "--execution-mode", run.AUTHORIZATION,
+                    ]
+                )
+        self.assertIn("not in the frozen order", str(caught.exception))
+        self.assertEqual(reached, [], f"work ran before validation: {reached}")
+        self.assertFalse(output.exists())
+
+    def test_main_rejects_the_old_namespace_before_any_model_work(self) -> None:
+        rows = [
+            {
+                "case_id": f"SD02-{index:04d}",
+                "sentence": f"🐝 limones {index}",
+                "tap": {"surface": "limones", "start_utf16": 3, "end_utf16": 10},
+            }
+            for index in range(1, run.COUNT + 1)
+        ]
+        input_path, manifest_path, output, reached, patches = self.workload(rows)
+        for item in patches:
+            item.start()
+            self.addCleanup(item.stop)
+        with self.assertRaises(run.RunError) as caught:
+            run.main(
+                [
+                    "--input", str(input_path),
+                    "--manifest", str(manifest_path),
+                    "--output", str(output),
+                    "--execution-mode", run.AUTHORIZATION,
+                ]
+            )
+        self.assertIn("SEMDEV-03 namespace", str(caught.exception))
+        self.assertEqual(reached, [])
+        self.assertFalse(output.exists())
 
 
 if __name__ == "__main__":
