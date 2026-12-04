@@ -244,7 +244,7 @@ Reader, User DB and WSD were not changed. R1 remains **BLOCKED** and decoupled.
 | ANCHORED-TARGET-SPAN-01 | **R1 ACCEPTED; алгоритм FROZEN — eligible for independent validation** | Checkpoint `29aff2b`; #126 и #127 закрыты; semantic screening 7/7 PASS, CORRECT 175 → **186**, strict 76,42 % → **81,22 %**, регрессии **1**, новых INCORRECT **0**, OK→ABSTAIN **0**; внедрение в продукт NOT AUTHORIZED |
 | SEMDEV-03 | **Stage A INPUT FROZEN; Stage B READY FOR ANNOTATION** | Подготовлено TL без задачи OpenCode; `input.jsonl` `00c31085…`; 240 случаев, 205 документов, 0 пересечений; inference и интеграция NOT AUTHORIZED |
 
-### ANCHORED-TARGET-SPAN-01 — активный эксперимент
+### ANCHORED-TARGET-SPAN-01 — завершённый эксперимент (FROZEN)
 
 Структурно ограниченное расширение уже существующего целевого span вместо
 глобального восстановления связей. Если baseline не OK — результат не
@@ -293,12 +293,11 @@ alignment-рёбра сохраняются. Переход `OK → ABSTAIN/ERRO
 | `ANCHORED-TARGET-SPAN-01-R1-EVIDENCE.zip` | 153 736 B | `fb9d5263…` |
 | `ANCHORED-TARGET-SPAN-01-R1-SOURCE.zip` | 31 176 B | `c02e584d…` |
 
-Независимая валидация — следующий этап: TL готовит новую выборку 240 случаев
-из неиспользованных документов UD Spanish-AnCora с исключением всех документов
-SEMDEV-01 и SEMDEV-02. Inference не запускается до приёмки входного
-замороженного набора и эталонной разметки. Интеграция в продукт не
-авторизована. Baseline Mutual ArgMax + U-LONGEST сохраняется до независимых
-результатов.
+Независимая валидация — следующий этап. Выборка уже сформирована TL и
+зафиксирована как SEMDEV-03 Stage A (см. ниже). Inference не запускается до
+приёмки входного замороженного набора и эталонной разметки. Интеграция в
+продукт не авторизована. Baseline Mutual ArgMax + U-LONGEST сохраняется до
+независимых результатов.
 
 **Терминология (уточнение TL):** ACCEPTED относится к технической реализации
 R1 и завершённому эксперименту, а не к выбору алгоритма для продукта.
