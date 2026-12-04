@@ -7,6 +7,10 @@
 
 ## Кратко
 
+Актуальное назначение и статус — в [GitHub Issues](https://github.com/fukamatacob/spainish-reader-huider/issues).
+Общие указания — в [AGENTS](../AGENTS.md). Ниже — checkpoints и исторические
+результаты в границах соответствующей проверки.
+
 - Направление: **Spanish → English**, SPEC v0.22. Русский эксперимент INT1
   остаётся архивом, не текущим требованием.
 - Канонический публичный репозиторий:
@@ -299,10 +303,8 @@ rule-based historical baseline. Аудит: [LANG-ARCH-AUDIT-01](audits/LANG-ARC
 | versionCode / versionName | `4` / `0.3.1-int1` | `5` / `0.3.1-ux1-int1` |
 | Status | not accepted; D-test pending | not accepted; independent APK review blocked |
 
-APK, English Pack, expressions, form index, dictionary DB, пользовательские
-тексты, screenshots, logs и test XML не входят в Git. English Pack — внутренний
-ресурс с неразрешёнными лицензиями/provenance; распространение запрещено до
-отдельного решения.
+Актуальные правила обмена рабочими материалами и ограничения доступа —
+в [регламенте](DEVELOPMENT_WORKFLOW.md#обмен-материалами).
 
 ## GitHub и публикация
 
@@ -372,9 +374,5 @@ APK, English Pack, expressions, form index, dictionary DB, пользовате�
 
 ## Обновление записи
 
-При handoff/review записывай дату, задачу, harness/модель, worktree, ветку,
-проверенный SHA, dirty/clean, артефакты, ссылки на evidence, блокеры и следующее
-действие. Не копируй секреты, личные тексты, содержимое чатов и большие данные.
-Состояние `main`, локальных веток и remote различай. При противоречии факты
-кода/тестов и утверждённая SPEC выше исторического отчёта; расхождение
-фиксируй, а не исправляй молча.
+При изменении проверенного checkpoint актуализируй входные ссылки и границы
+проверки. Оперативные результаты, блокеры и решения остаются в Issue.
