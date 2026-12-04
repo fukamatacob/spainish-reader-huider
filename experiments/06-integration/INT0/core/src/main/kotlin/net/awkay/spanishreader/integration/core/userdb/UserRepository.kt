@@ -218,55 +218,44 @@ class UserRepository(
      * title short-circuits before any write, so it cannot move `updated_at`.
      */
     fun renameDocument(documentId: String, newTitle: String): RenameResult {
-        validateTitle(newTitle)?.let { return RenameResult.Invalid(it) }
-        val effective = newTitle.trim()
+        // Validation runs on the raw value: an outer newline or tab is a rejected title,
+        // not something to trim away silently.
+        DocumentTitleRules.problem(newTitle)?.let { return RenameResult.Invalid(it) }
+        val effective = DocumentTitleRules.effectiveTitle(newTitle)
 
-        val existing = db.rawQuery(
-            "SELECT title FROM documents WHERE id = ? AND deleted_at IS NULL",
-            arrayOf(documentId),
-        ).use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
-            ?: return RenameResult.NotFound
+        // One transaction serializes competing writers: the read that decides "unchanged"
+        // and the write that applies the change observe the same row state, so a lost race
+        // cannot be mistaken for a missing document.
+        db.beginTransaction()
+        try {
+            val existing = db.rawQuery(
+                "SELECT title FROM documents WHERE id = ? AND deleted_at IS NULL",
+                arrayOf(documentId),
+            ).use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
+                ?: run {
+                    db.setTransactionSuccessful()
+                    return RenameResult.NotFound
+                }
 
-        if (existing == effective) return RenameResult.Unchanged
+            if (existing == effective) {
+                db.setTransactionSuccessful()
+                return RenameResult.Unchanged
+            }
 
-        val updated = db.update(
-            "documents",
-            ContentValues().apply {
-                put("title", effective)
-                put("updated_at", System.currentTimeMillis())
-            },
-            "id = ? AND deleted_at IS NULL AND title = ?",
-            arrayOf(documentId, existing),
-        )
-        // A concurrent rename changed the row between the read and the write: report the
-        // state we actually observed instead of claiming success.
-        return if (updated == 1) RenameResult.Renamed else renameAfterLostRace(documentId, effective)
-    }
-
-    /** Re-reads after a lost compare-and-set so the result still describes reality. */
-    private fun renameAfterLostRace(documentId: String, effective: String): RenameResult {
-        val current = db.rawQuery(
-            "SELECT title FROM documents WHERE id = ? AND deleted_at IS NULL",
-            arrayOf(documentId),
-        ).use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
-            ?: return RenameResult.NotFound
-        return if (current == effective) RenameResult.Unchanged else RenameResult.NotFound
-    }
-
-    /**
-     * Returns an actionable message when [title] cannot be stored, or null when it can.
-     *
-     * Only outer whitespace is trimmed; interior spacing, accents and length are kept
-     * exactly as typed. Blank, NUL and line-break/control characters are rejected rather
-     * than silently cleaned, so a saved title is always what the user saw.
-     */
-    private fun validateTitle(title: String): String? {
-        val trimmed = title.trim()
-        if (trimmed.isEmpty()) return "Title cannot be empty"
-        if (trimmed.contains('\u0000')) return "Title cannot contain NUL"
-        val offending = trimmed.firstOrNull { it == '\n' || it == '\r' || it.isISOControl() }
-        if (offending != null) return "Title cannot contain line breaks or control characters"
-        return null
+            db.update(
+                "documents",
+                ContentValues().apply {
+                    put("title", effective)
+                    put("updated_at", System.currentTimeMillis())
+                },
+                "id = ? AND deleted_at IS NULL",
+                arrayOf(documentId),
+            )
+            db.setTransactionSuccessful()
+            return RenameResult.Renamed
+        } finally {
+            db.endTransaction()
+        }
     }
 
     fun touchDocument(documentId: String, now: Long = System.currentTimeMillis()) {
