@@ -50,6 +50,7 @@ class ImportDraftPersistenceUiTest {
         application.container.importDraftStore.beforeWriteForTest = null
         application.container.importDraftStore.afterStartWriteForTest = null
         application.container.importDraftStore.beforeVerifyForTest = null
+        application.container.importDraftStore.beforeLoadForTest = null
         // Tests share one database, so a document committed by an earlier case would
         // break the "nothing committed" assertions that make durability meaningful.
         val db = application.container.userRepository.databaseForTests()
@@ -155,23 +156,35 @@ class ImportDraftPersistenceUiTest {
         assertEquals(8, ready.wordCount)
     }
 
-    /** A successful commit clears the snapshot, so a later fresh ViewModel is empty. */
+    /**
+     * A successful commit clears a snapshot that really existed beforehand.
+     *
+     * The snapshot is persisted first, then verified on disk, so "cleared" is meaningful
+     * rather than the absence of something that was never written.
+     */
     @Test
-    fun aSuccessfulSaveClearsTheSavedSnapshot() {
+    fun aSuccessfulSaveClearsThePreseededSavedSnapshot() {
         val vm = viewModel()
         waitForRestore(vm)
         typeIntoEditor(vm, "Texto que se guarda.", title = "Guardado")
         compose.waitUntil(20_000) { vm.importPreview is ImportPreview.Ready }
 
+        // Persist the draft and confirm the snapshot really is on disk.
+        compose.runOnUiThread { vm.leaveImportEditor() }
+        waitForSnapshot()
+        assertTrue("the fixture must have a real snapshot", draftFile().isFile)
+
+        // Re-enter and commit that same draft.
+        compose.runOnUiThread { vm.showPasteEditor() }
+        compose.waitUntil(20_000) { vm.importPreview is ImportPreview.Ready }
         compose.runOnUiThread { vm.saveImportForLater() }
         compose.waitUntil(20_000) { vm.screen is Screen.Library && !vm.importSaving }
         compose.waitUntil(20_000) { !draftFile().exists() }
 
         assertEquals(1, count("documents"))
-
         val restored = freshViewModel()
         waitForRestore(restored)
-        assertNull("a committed draft must not come back", restored.importDraft)
+        assertNull("a committed snapshot must not come back", restored.importDraft)
     }
 
     /** A transient commit failure keeps the draft so the user can retry. */
@@ -267,38 +280,86 @@ class ImportDraftPersistenceUiTest {
 
 
     /**
-     * A failed snapshot cleanup is reported distinctly and never rolls back the import.
+     * A failed snapshot cleanup keeps the document, and the Library notice retries it.
      *
-     * The document write already committed, so the only correct behaviour is to keep the
-     * committed id, report the cleanup failure, and leave the cleanup retryable.
+     * The snapshot is persisted before the commit, so the cleanup has something real to
+     * remove. The retry is clicked in the actual Library UI, not called on the ViewModel.
      */
     @Test
-    fun aFailedSnapshotCleanupDoesNotUndoTheCommittedImport() {
+    fun aFailedSnapshotCleanupKeepsTheDocumentAndTheLibraryRetryClearsIt() {
         val vm = viewModel()
         waitForRestore(vm)
         typeIntoEditor(vm, "Texto que se guarda igualmente.", title = "Limpieza")
         compose.waitUntil(20_000) { vm.importPreview is ImportPreview.Ready }
+        // Persist first so the post-commit cleanup has a real file to fail on.
+        compose.runOnUiThread { vm.leaveImportEditor() }
+        waitForSnapshot()
+        assertTrue(draftFile().isFile)
 
-        // Make only the post-commit clear fail.
+        compose.runOnUiThread { vm.showPasteEditor() }
+        compose.waitUntil(20_000) { vm.importPreview is ImportPreview.Ready }
         application.container.importDraftStore.beforeWriteForTest = {
             throw java.io.IOException("simulated cleanup failure")
         }
         compose.runOnUiThread { vm.saveImportForLater() }
         compose.waitUntil(20_000) { vm.screen is Screen.Library && !vm.importSaving }
+        compose.waitUntil(20_000) { vm.importDraftCleanupPending }
         compose.waitForIdle()
 
         assertEquals("the document must still be committed", 1, count("documents"))
-        assertTrue("the cleanup failure must be reported as pending", vm.importDraftCleanupPending)
-        assertNotNull("the committed id must be preserved", vm.library.singleOrNull()?.document?.id)
+        assertTrue(draftFile().isFile)
+        // The notice and its action are reachable from Library.
+        compose.onNodeWithTag("library-draft-notice").assertExists()
+        compose.onNodeWithTag("library-cleanup-retry").assertExists()
 
-        // Retry succeeds once the seam is cleared, and the snapshot disappears.
+        // Click the real button, not the ViewModel method.
         application.container.importDraftStore.beforeWriteForTest = null
-        compose.runOnUiThread { vm.retryDraftCleanup() }
+        compose.onNodeWithTag("library-cleanup-retry").performClick()
         compose.waitUntil(20_000) { !vm.importDraftCleanupPending }
         assertFalse(draftFile().exists())
         assertEquals("the retry must not import again", 1, count("documents"))
     }
 
+    /**
+     * R01: a stale cleanup retry must never delete a newer snapshot.
+     *
+     * The commit cleanup fails, then a newer draft is persisted over the old one. The old
+     * pending intent must be invalidated, not allowed to delete the new text.
+     */
+    @Test
+    fun aStaleCleanupRetryNeverDeletesANewerSnapshot() {
+        val vm = viewModel()
+        waitForRestore(vm)
+        typeIntoEditor(vm, "Primer borrador.", title = "Primero")
+        compose.waitUntil(20_000) { vm.importPreview is ImportPreview.Ready }
+        compose.runOnUiThread { vm.leaveImportEditor() }
+        waitForSnapshot()
+
+        // Commit with a failing cleanup, leaving a pending intent against this snapshot.
+        compose.runOnUiThread { vm.showPasteEditor() }
+        compose.waitUntil(20_000) { vm.importPreview is ImportPreview.Ready }
+        application.container.importDraftStore.beforeWriteForTest = {
+            throw java.io.IOException("simulated cleanup failure")
+        }
+        compose.runOnUiThread { vm.saveImportForLater() }
+        compose.waitUntil(20_000) { vm.importDraftCleanupPending }
+        application.container.importDraftStore.beforeWriteForTest = null
+
+        // A newer draft is written, replacing the snapshot the cleanup referred to.
+        compose.runOnUiThread { vm.showPasteEditor() }
+        compose.waitForIdle()
+        typeIntoEditor(vm, "Segundo borrador, más nuevo.", title = "Segundo")
+        compose.runOnUiThread { vm.leaveImportEditor() }
+        compose.waitUntil(20_000) { !vm.importDraftPersisting }
+        val newer = loadedSnapshotText()
+        assertEquals("Segundo borrador, más nuevo.", newer)
+
+        // The stale retry must not delete that newer snapshot.
+        compose.runOnUiThread { vm.retryDraftCleanup() }
+        compose.waitUntil(20_000) { !vm.importDraftPersisting }
+        compose.waitForIdle()
+        assertEquals("the newer draft must survive a stale retry", newer, loadedSnapshotText())
+    }
 
     /**
      * R01: an admitted persistence freezes editing, preview, commit and a second exit.
@@ -425,6 +486,138 @@ class ImportDraftPersistenceUiTest {
     private fun loadedSnapshotText(): String? {
         val result = application.container.importDraftStore.load()
         return (result as? ImportDraftStore.LoadResult.Loaded)?.snapshot?.text
+    }
+
+
+    /**
+     * R02: over a corrupt snapshot the Library itself offers Retry and Discard, and the
+     * user clicks them there.
+     *
+     * The Activity's own ViewModel is used, because that is what renders the screen a
+     * user actually sees. Its restore is forced to re-read the corrupt file the test
+     * wrote, so the notice is exercised through the real composition.
+     */
+    @Test
+    fun aColdStartOnLibraryOffersRealRecoveryActions() {
+        draftFile().writeText("{ corrupt on purpose")
+        val corruptBytes = draftFile().readText()
+        val vm = viewModel()
+        // Re-read the corrupt file through the same restore path a cold start uses.
+        compose.runOnUiThread { vm.retryImportDraftRecovery() }
+        compose.waitUntil(20_000) { !vm.importDraftRecovering && vm.importDraftRecoveryError != null }
+        compose.waitForIdle()
+
+        // The notice and both actions are visible on Library, without entering the editor.
+        assertTrue("Library must be the current screen", vm.screen is Screen.Library)
+        compose.onNodeWithTag("library-draft-notice").assertExists()
+        compose.onNodeWithTag("library-recovery-retry").assertExists()
+        compose.onNodeWithTag("library-recovery-discard").assertExists()
+
+        // Retry against an unchanged corrupt file fails again but must not delete bytes.
+        compose.onNodeWithTag("library-recovery-retry").performClick()
+        compose.waitUntil(20_000) { !vm.importDraftRecovering }
+        compose.waitForIdle()
+        assertNotNull("an unreadable snapshot must still be reported", vm.importDraftRecoveryError)
+        assertEquals("retry must not modify the bytes", corruptBytes, draftFile().readText())
+
+        // Discard is the explicit action that removes it.
+        compose.onNodeWithTag("library-recovery-discard").performClick()
+        compose.waitUntil(20_000) { vm.importDraftRecoveryError == null }
+        compose.waitForIdle()
+        assertFalse(draftFile().exists())
+    }
+
+    /** R02: a file queued before the restore is confirmed only after it settles. */
+    @Test
+    fun aFileQueuedDuringTheRestoreIsConfirmedOnlyAfterItSettles() {
+        // Seed a readable snapshot so the queue has something real to compare against.
+        val writer = viewModel()
+        waitForRestore(writer)
+        typeIntoEditor(writer, "Borrador inicial.", title = "Inicial")
+        compose.runOnUiThread { writer.leaveImportEditor() }
+        waitForSnapshot()
+        compose.waitForIdle()
+
+        val txt = java.io.File(application.filesDir, "queued-after-restore.txt")
+        txt.writeText("Texto del archivo en cola.")
+
+        // Hold the restore deterministically so the pick really lands before it settles.
+        val entered = java.util.concurrent.CountDownLatch(1)
+        val release = java.util.concurrent.CountDownLatch(1)
+        application.container.importDraftStore.beforeLoadForTest = {
+            entered.countDown()
+            release.await()
+        }
+        val cold = freshViewModel()
+        assertTrue("the restore must start", entered.await(10, java.util.concurrent.TimeUnit.SECONDS))
+        compose.waitUntil(20_000) { cold.importDraftRestoring }
+
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            cold.importTxt(android.net.Uri.fromFile(txt))
+        }
+        // While the restore is running, the pick is queued and no confirmation appears.
+        compose.waitForIdle()
+        assertTrue(
+            "a pick before restore must sit in the queue, not the confirmation",
+            cold.pendingFileImport == null,
+        )
+        assertTrue("the pick must be remembered", cold.queuedFileImport != null)
+
+        release.countDown()
+        application.container.importDraftStore.beforeLoadForTest = null
+
+        compose.waitUntil(20_000) { cold.importDraftRestored }
+        compose.waitForIdle()
+        // Now it becomes a replacement decision, because the restored draft has text.
+        compose.waitUntil(20_000) { cold.pendingFileImport != null }
+        assertEquals("the restored draft must still be intact", "Borrador inicial.", cold.importDraft?.text)
+
+        // The real dialog is rendered for the Activity's ViewModel, so exercise the same
+        // state there and click the composed node.
+        val activityVm = viewModel()
+        compose.waitUntil(20_000) { activityVm.importDraftRestored }
+        compose.runOnUiThread {
+            activityVm.showPasteEditor()
+            activityVm.setImportText("Borrador en el editor.")
+            activityVm.importTxt(android.net.Uri.fromFile(txt))
+        }
+        compose.waitUntil(20_000) { activityVm.pendingFileImport != null }
+        compose.waitForIdle()
+        compose.onNodeWithTag("import-replace-cancel").performClick()
+        compose.waitUntil(20_000) { activityVm.pendingFileImport == null }
+        compose.waitForIdle()
+        assertEquals("cancelling must keep the editor draft", "Borrador en el editor.", activityVm.importDraft?.text)
+        }
+
+    /** R02: a delayed retry keeps the entry gate closed for its whole duration. */
+    @Test
+    fun aDelayedRecoveryRetryKeepsTheEntryGateClosed() {
+        draftFile().writeText("{ corrupt")
+        val cold = freshViewModel()
+        compose.waitUntil(20_000) { cold.importDraftRestored }
+        assertNotNull(cold.importDraftRecoveryError)
+
+        // Hold the retry's load so the gate can be observed while it is running.
+        val entered = java.util.concurrent.CountDownLatch(1)
+        val release = java.util.concurrent.CountDownLatch(1)
+        application.container.importDraftStore.beforeLoadForTest = {
+            entered.countDown()
+            release.await()
+        }
+        compose.runOnUiThread { cold.retryImportDraftRecovery() }
+        assertTrue("the retry must start", entered.await(10, java.util.concurrent.TimeUnit.SECONDS))
+        compose.waitUntil(20_000) { cold.importDraftRecovering }
+
+        assertTrue("entry must stay closed during a retry", !cold.importDraftEntryAllowed())
+        compose.runOnUiThread { cold.showPasteEditor() }
+        compose.waitForIdle()
+        assertTrue("the editor must not open during a retry", cold.screen is Screen.Library)
+
+        release.countDown()
+        application.container.importDraftStore.beforeLoadForTest = null
+        compose.waitUntil(20_000) { !cold.importDraftRecovering }
+        compose.waitForIdle()
+        assertNotNull("the corrupt snapshot is still reported", cold.importDraftRecoveryError)
     }
 
     companion object {

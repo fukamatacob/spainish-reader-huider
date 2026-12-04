@@ -138,6 +138,19 @@ fun LibraryScreen(
                 .padding(horizontal = 20.dp)
                 .testTag("library-content"),
         ) {
+            // Recovery and cleanup actions must be reachable without being forced into the
+            // editor: a cold start on Library with an unreadable snapshot otherwise has no
+            // route to Retry or Discard.
+            LibraryDraftNotice(
+                recoveryError = viewModel.importDraftRecoveryError,
+                recovering = viewModel.importDraftRecovering,
+                cleanupPending = viewModel.importDraftCleanupPending,
+                persisting = viewModel.importDraftPersisting,
+                onRetryRecovery = viewModel::retryImportDraftRecovery,
+                onDiscardRecovery = viewModel::discardUnreadableImportDraft,
+                onRetryCleanup = viewModel::retryDraftCleanup,
+            )
+
             val searching = viewModel.librarySearchOpen
             // The search field stays visible in search mode, including for a blank
             // query. A blank query is not a search: the exact home sections render below
@@ -433,6 +446,70 @@ private fun LibraryHomeSections(
         error = error,
         onRetry = onRetry,
     )
+}
+
+
+/**
+ * The saved-draft notice shown on Library itself.
+ *
+ * It is compact and non-blocking: Library stays fully usable, and the user is not pushed
+ * into the editor. Both the recovery choice and the post-commit cleanup retry live here
+ * because that is where a cold start lands.
+ */
+@Composable
+private fun LibraryDraftNotice(
+    recoveryError: String?,
+    recovering: Boolean,
+    cleanupPending: Boolean,
+    persisting: Boolean,
+    onRetryRecovery: () -> Unit,
+    onDiscardRecovery: () -> Unit,
+    onRetryCleanup: () -> Unit,
+) {
+    if (recoveryError == null && !cleanupPending) return
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(bottom = 16.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(ReaderColors.orangeTint)
+            .padding(12.dp)
+            .testTag("library-draft-notice"),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        if (recoveryError != null) {
+            Text(
+                "A saved draft could not be restored.",
+                style = LibraryType.rowTitle,
+                color = ReaderColors.ink,
+            )
+            Text(recoveryError, style = LibraryType.meta, color = ReaderColors.inkMuted)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(
+                    onClick = onRetryRecovery,
+                    enabled = !recovering && !persisting,
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("library-recovery-retry"),
+                ) { Text(if (recovering) "Retrying…" else "Retry") }
+                TextButton(
+                    onClick = onDiscardRecovery,
+                    enabled = !recovering && !persisting,
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("library-recovery-discard"),
+                ) { Text("Discard") }
+            }
+        }
+        if (cleanupPending) {
+            Text(
+                "A saved document left its draft copy behind.",
+                style = LibraryType.rowTitle,
+                color = ReaderColors.ink,
+            )
+            TextButton(
+                onClick = onRetryCleanup,
+                enabled = !persisting && !recovering,
+                modifier = Modifier.heightIn(min = 48.dp).testTag("library-cleanup-retry"),
+            ) { Text("Remove draft copy") }
+        }
+    }
 }
 
 private const val READING_NOW_COLLAPSED = 3

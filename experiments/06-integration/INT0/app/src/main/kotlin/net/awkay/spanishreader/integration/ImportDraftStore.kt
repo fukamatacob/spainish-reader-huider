@@ -59,6 +59,9 @@ class ImportDraftStore(
     /** Runs after [AtomicFile.finishWrite] and before the readback verification. */
     internal var beforeVerifyForTest: (() -> Unit)? = null
 
+    /** Runs at the start of [load], so a test can hold a restore open deterministically. */
+    internal var beforeLoadForTest: (() -> Unit)? = null
+
     /** What was found on disk. */
     sealed interface LoadResult {
         /** No snapshot exists. */
@@ -87,6 +90,7 @@ class ImportDraftStore(
      * draft": silently discarding a user's text would be worse than an explicit error.
      */
     fun load(): LoadResult {
+        beforeLoadForTest?.invoke()
         // No `file.exists()` precheck: AtomicFile.openRead() is what restores a backup
         // when the base file is missing, so checking the base file first would skip the
         // recovery path and report "missing" for a recoverable snapshot.

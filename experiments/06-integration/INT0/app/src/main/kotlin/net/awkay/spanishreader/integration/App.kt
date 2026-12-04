@@ -45,13 +45,19 @@ fun ReaderHuiderApp(viewModel: AppViewModel) {
                         onOpen = viewModel::openDocument,
                         onPaste = viewModel::showPasteEditor,
                         onFile = {
-                            // The picker is an explicit user action, so the startup
-                            // decision is consumed *before* it opens. Otherwise a slow
-                            // first snapshot could open the Reader while the system
-                            // picker is in front, and a cancelled pick would return the
-                            // user into that Reader against their own choice.
-                            viewModel.consumeStartupResumeForExplicitAction()
-                            fileLauncher.launch(arrayOf("text/plain"))
+                            // The picker is gated on the saved draft being readable: while
+                            // the restore has not settled, or a retry is running, or the
+                            // snapshot is unreadable, picking a file could replace bytes
+                            // that are still recoverable.
+                            if (viewModel.importDraftEntryAllowed()) {
+                                // The picker is an explicit user action, so the startup
+                                // decision is consumed *before* it opens. Otherwise a slow
+                                // first snapshot could open the Reader while the system
+                                // picker is in front, and a cancelled pick would return the
+                                // user into that Reader against their own choice.
+                                viewModel.consumeStartupResumeForExplicitAction()
+                                fileLauncher.launch(arrayOf("text/plain"))
+                            }
                         },
                         onHistory = viewModel::showHistory,
                         onSettings = viewModel::showSettings,
@@ -163,7 +169,11 @@ fun ReaderHuiderApp(viewModel: AppViewModel) {
                     )
                 }
                 // A picked file never silently discards a draft the user already wrote.
-                viewModel.pendingFileImport?.let { _ ->
+                // Only a pick that survived the restore is a replacement decision. A pick
+                // queued during the restore must not show this dialog.
+                viewModel.pendingFileImport
+                    ?.takeIf { viewModel.importDraftEntryAllowed() }
+                    ?.let { _ ->
                     AlertDialog(
                         onDismissRequest = viewModel::cancelReplaceWithPendingFile,
                         title = { Text("Replace the current text?") },

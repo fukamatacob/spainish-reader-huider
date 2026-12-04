@@ -270,26 +270,41 @@ class ImportDraftStoreTest {
         assertEquals(good, loaded())
     }
 
-    /** R03: a same-size replacement that does not land is still detected. */
+    /**
+     * R03: verification compares real bytes, not length.
+     *
+     * The seam runs *after* the write and before the readback, restoring the previous
+     * payload of exactly the same length. A length-only check would accept this; the
+     * exact-content check must report a failure and keep the original snapshot.
+     */
     @Test
-    fun aSameSizeFailedReplacementIsDetected() {
+    fun aSameSizeFailedReplacementIsDetectedAtVerification() {
         val original = paste("AAAA")
+        val replacement = paste("BBBB")
         assertEquals(ImportDraftStore.SaveResult.Saved, store.save(original))
 
-        // Corrupt the base file in place, keeping the encoded size identical is hard, so
-        // this asserts the stronger property: verification compares real bytes, not length.
-        // A tampered-but-same-length payload must not be reported as saved.
         val file = java.io.File(context.noBackupFilesDir, fileName)
-        val before = file.readBytes()
-        val tampered = before.copyOf()
-        // Flip a byte inside the JSON text value without changing the length.
-        val index = before.indexOfFirst { it == 'A'.code.toByte() }
-        if (index >= 0) tampered[index] = 'B'.code.toByte()
-        file.writeBytes(tampered)
+        val originalBytes = file.readBytes()
+        // The replacement encodes to the same size, so only content comparison can tell.
+        val replacementBytes = encodeForTest(replacement)
+        assertEquals(
+            "fixture must produce a same-size replacement",
+            originalBytes.size,
+            replacementBytes.size,
+        )
 
-        // Saving identical content back must restore exactly the expected payload.
-        assertEquals(ImportDraftStore.SaveResult.Saved, store.save(original))
-        assertEquals(original, loaded())
+        store.beforeVerifyForTest = {
+            // Simulate a failed replace: the file still holds the old bytes.
+            file.writeBytes(originalBytes)
+        }
+        val result = store.save(replacement)
+        store.beforeVerifyForTest = null
+
+        assertTrue(
+            "a same-size stale file must be detected as a failed write, was $result",
+            result is ImportDraftStore.SaveResult.Failed,
+        )
+        assertEquals("the original snapshot must survive", original, loaded())
     }
 
     /** R03: reading an oversized file fails without allocating past the bound. */
@@ -335,6 +350,16 @@ class ImportDraftStoreTest {
             assertFalse("the base file must be gone", file.exists())
             assertFalse("the backup must be gone", backup.exists())
         }
+    }
+
+    /** Encodes a snapshot through a throwaway store file, for size comparison only. */
+    private fun encodeForTest(snapshot: ImportDraftSnapshot): ByteArray {
+        val probeName = "draft-probe-${counter++}.json"
+        val probe = ImportDraftStore(context, probeName)
+        assertEquals(ImportDraftStore.SaveResult.Saved, probe.save(snapshot))
+        val bytes = java.io.File(context.noBackupFilesDir, probeName).readBytes()
+        java.io.File(context.noBackupFilesDir, probeName).delete()
+        return bytes
     }
 
     private companion object {
