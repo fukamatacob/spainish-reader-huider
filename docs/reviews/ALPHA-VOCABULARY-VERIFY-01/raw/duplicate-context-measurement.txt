@@ -1,0 +1,1 @@
+PROBE|lookup_events=3|encounterCount=3|storedContexts=3|visibleContexts=3|distinctSentences=1
