@@ -861,7 +861,7 @@ APK, English Pack, expressions, form index, dictionary DB, пользовате�
 | Модель/harness | Bergamot en-es INT8, SimAlign INT8, pinned venv Python 3.11.14; синтетические прогоны без загрузки моделей |
 | Worktree / ветки | `recovery-independent-dev-01` (`research/recovery-independent-dev-01`), `anchored-target-span-01` (`research/anchored-target-span-01`), `anchored-independent-dev-01` (`research/anchored-independent-dev-01`) |
 | Проверенные SHA | `0e15c9d` (R2), `29aff2b` (Anchored R1), `1c46dc6` (Stage C / R1) |
-| Состояние деревьев | все три clean; `docs/DEVELOPMENT_WORKFLOW.md` — известная незакоммиченная модификация, не относится к задаче |
+| Состояние деревьев | все три clean; `docs/DEVELOPMENT_WORKFLOW.md` в `recovery-independent-dev-01` — известная незакоммиченная модификация (одна строка: добавлена роль «Координатор обеспечивает взаимодействие TL и исполнителя и ведёт существующий TaskTracker»), не относится к задаче и по указанию TL не трогается |
 | Remote | все три ветки запушены, локальный HEAD совпадает с origin |
 | Артефакты | `RECOVERY-INDEPENDENT-DEV-01-STAGE-D-EVIDENCE.zip`, `ANCHORED-TARGET-SPAN-01-EVIDENCE.zip`, `ANCHORED-TARGET-SPAN-01-R1-EVIDENCE.zip`, `ANCHORED-INDEPENDENT-DEV-01-SOURCE.zip` — в `~/Downloads/HBE-300-run/private-evidence/` |
 | Evidence в репозитории | text-free агрегаты `evidence/*.json` и журналы тестов; приватных данных нет |
