@@ -241,7 +241,7 @@ Reader, User DB and WSD were not changed. R1 remains **BLOCKED** and decoupled.
 | ANDROID-FEASIBILITY-01 | **ACCEPTED** | FV-FIX-01 accepted; fix commit `a8a2854`; 104-case post-fix predictions identical to accepted Android; negative/edge suite complete; owner performance acceptance separate |
 | LEXICAL-BLIND-EVAL-01 | **EXECUTION READY — REVIEW REQUIRED** | Frozen input-only runner `75a7cf2`; APK `7b28cf9c…`; 4-case synthetic smoke 12/12 matched; no blind/gold access |
 | RECOVERY-INDEPENDENT-DEV-01 | **COMPLETE — Recovery REJECTED FOR PROMOTION** | Stage D handoff `7ccd4e3` на чекпоинте `0e15c9d`; SEMDEV-02 240 входов; semantic stage E выполнен TL; #124 и #125 закрыты |
-| ANCHORED-TARGET-SPAN-01 | **IN PROGRESS — implementation started** | #126; база `7ccd4e3`, чекпоинт `0e15c9d`; ветка `research/anchored-target-span-01`; критерии TL зафиксированы до исполнения |
+| ANCHORED-TARGET-SPAN-01 | **SEMANTIC SCREENING PASSED — R1 defect fix in progress** | #126 / #127; база `1b9d437`; semantic: CORRECT 175 → **186** (+11), strict 76,42 % → **81,22 %**, регрессии **1**, новых INCORRECT **0**, переходов OK→ABSTAIN **0**; все 7 критериев PASS; independent validation не авторизована |
 
 ### ANCHORED-TARGET-SPAN-01 — активный эксперимент
 
@@ -261,6 +261,27 @@ alignment-рёбра сохраняются. Переход `OK → ABSTAIN/ERRO
 регрессии CORRECT ≤2; новые INCORRECT ≤2; ordinary не хуже; новых
 неподдержанных NO и необоснованных AMBIGUOUS — 0; переходов
 `OK → ABSTAIN/ERROR` — 0.
+
+**Результат semantic screening (development, не независимая валидация):**
+
+| Метрика | Baseline | Global Recovery | Anchored |
+|---|---:|---:|---:|
+| CORRECT | 175 | 182 | **186** |
+| PARTIAL | 14 | 5 | 6 |
+| INCORRECT | 15 | 12 | 12 |
+| ABSTAIN | 25 | 30 | 25 |
+| Strict accuracy | 76,42 % | 79,48 % | **81,22 %** |
+| Coverage | 89,08 % | 86,90 % | **89,08 %** |
+| Selective accuracy | 85,78 % | 91,46 % | 91,18 % |
+
+Все 7 критериев PASS: прирост +11, регрессии 1, новые INCORRECT 0, ordinary +6,
+нули по NO/AMBIGUOUS, ноль переходов статуса. Технически 208 OK / 32 ABSTAIN /
+0 ERROR в обеих конфигурациях, допущено 27 рёбер в 25 строках.
+
+Алгоритм заморожен. Открыт R1 (#127): узкое исправление ERROR-контракта в
+`run_case()`, где `baseline_extraction` читается до проверки `upstream_failure`;
+на реальных ERROR-записях R2 это дало бы `KeyError`. Паритет 240 решений
+обязателен. Независимая валидация и интеграция в продукт не авторизованы.
 
 ## RECOVERY-INDEPENDENT-DEV-01 — итог Stage D/E
 
