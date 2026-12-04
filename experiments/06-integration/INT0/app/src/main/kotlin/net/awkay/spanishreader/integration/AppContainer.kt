@@ -20,6 +20,11 @@ class AppContainer(
      * the immutable-snapshot protections never have to be weakened.
      */
     databaseName: String? = null,
+    /**
+     * Test-only draft snapshot name. Production always uses the fixed production file,
+     * so instrumentation can never read or overwrite a real user draft.
+     */
+    draftFileName: String = ImportDraftStore.FILE_NAME,
 ) : Closeable {
     private val appContext = context.applicationContext
     val userRepository: UserRepository by lazy {
@@ -30,6 +35,14 @@ class AppContainer(
         }
     }
     val llm: LlmCoordinator by lazy { LlmCoordinator(appContext) }
+
+    /**
+     * The saved import draft. It is outside the User DB on purpose: a draft is not a
+     * document until the user commits it, and a >2M-char draft must not enter the schema.
+     */
+    val importDraftStore: ImportDraftStore by lazy {
+        ImportDraftStore(appContext, draftFileName)
+    }
 
     /**
      * App-private display preferences (reading mode and marking intensity). They are

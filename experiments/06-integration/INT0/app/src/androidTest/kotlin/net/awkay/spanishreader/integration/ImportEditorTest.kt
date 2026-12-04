@@ -45,6 +45,16 @@ class ImportEditorTest {
         context = ApplicationProvider.getApplicationContext()
         repository = (context.applicationContext as IntegrationApplication).container.userRepository
         clearRows()
+        // The ViewModel and Activity are shared across tests, so a previous case can leave
+        // the editor open or a draft populated. Reset to a clean Library before each case.
+        compose.runOnUiThread {
+            val vm = viewModel()
+            vm.dismissRename()
+            vm.closeLibrarySearch()
+            vm.leaveImportEditor()
+        }
+        compose.waitUntil(20_000) { viewModel().screen is Screen.Library }
+        compose.waitForIdle()
     }
 
     private fun clearRows() {
@@ -62,8 +72,15 @@ class ImportEditorTest {
             it.moveToFirst(); it.getInt(0)
         }
 
-    /** Opens the paste editor and waits for its asynchronous preview. */
+    /**
+     * Opens the paste editor and waits for its asynchronous preview.
+     *
+     * Import entry is gated on the one-time draft restore, so the click is only made once
+     * the ViewModel reports the restore settled. These tests exercise the editor itself,
+     * not the gate, which ImportDraftPersistenceUiTest covers.
+     */
     private fun openPasteEditor() {
+        compose.waitUntil(15_000) { viewModel().importDraftRestored }
         compose.waitUntil(15_000) {
             compose.onAllNodesWithText("Paste text").fetchSemanticsNodes().isNotEmpty()
         }
@@ -305,13 +322,20 @@ class ImportEditorTest {
     companion object {
         private const val UI_DB = "import-editor-ui.db"
 
+        /**
+         * This class has its own draft snapshot. Otherwise a draft persisted by one test
+         * would be restored into the next, which is the behaviour this suite is not about.
+         */
+        private const val DRAFT_FILE = "import-editor-ui-draft.json"
+
         @JvmStatic
         @BeforeClass
         fun setUpClass() {
             val context = ApplicationProvider.getApplicationContext<Context>()
             context.deleteDatabase(UI_DB)
+            java.io.File(context.noBackupFilesDir, DRAFT_FILE).delete()
             val application = context.applicationContext as IntegrationApplication
-            application.installTestContainer(AppContainer(application, UI_DB))
+            application.installTestContainer(AppContainer(application, UI_DB, draftFileName = DRAFT_FILE))
         }
 
         @JvmStatic
@@ -321,6 +345,7 @@ class ImportEditorTest {
             val application = context.applicationContext as IntegrationApplication
             application.restoreProductionContainer()
             context.deleteDatabase(UI_DB)
+            java.io.File(context.noBackupFilesDir, DRAFT_FILE).delete()
         }
     }
 }
