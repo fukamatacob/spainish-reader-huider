@@ -1,0 +1,92 @@
+{
+  "task": "RECOVERY-INDEPENDENT-DEV-01",
+  "stage": "stage-d",
+  "status": "READY FOR REVIEW",
+  "public_safe": true,
+  "note": "Aggregate technical counts and identities only. No sentences, MT output, primary translations, raw vectors or semantic scoring. These counts are not a semantic improvement claim.",
+  "source": {
+    "commit": "0e15c9d5756ecf56baf4278b8a5726090ab5692d",
+    "parent": "fb4346932b7a5dcc5a9cfe7a73f689f26b366bed",
+    "tree": "da249ff53ef75d1e37f69f6014d4000581a0b534",
+    "branch": "research/recovery-independent-dev-01"
+  },
+  "input": {
+    "archive_sha256": "784a5def8b87014ebe2efb31f5d6218502ada52f40773fa9622d354b06aba295",
+    "input_sha256": "67ef077b8ba3c2ad0b6ff797a24e0391cc01935d7e86a65a25d4337896b60fca",
+    "records": 240,
+    "case_id_range": ["SD02-0001", "SD02-0240"]
+  },
+  "configurations": {
+    "baseline": "Mutual ArgMax + U-LONGEST",
+    "candidate": "Mutual ArgMax + U-LONGEST + fixed Recovery",
+    "shared": ["MT", "embeddings", "tokenization", "source selection", "extractor"]
+  },
+  "baseline": {"ok": 208, "abstain": 32, "error": 0},
+  "candidate": {"ok": 203, "abstain": 37, "error": 0},
+  "transitions": {
+    "OK->OK": 201,
+    "OK->ABSTAIN": 7,
+    "ABSTAIN->OK": 2,
+    "ABSTAIN->ABSTAIN": 30
+  },
+  "technical_change": {
+    "changed_status": 9,
+    "changed_primary": 33,
+    "changed_status_case_ids": [
+      "SD02-0026",
+      "SD02-0031",
+      "SD02-0049",
+      "SD02-0073",
+      "SD02-0097",
+      "SD02-0098",
+      "SD02-0216",
+      "SD02-0224",
+      "SD02-0229"
+    ],
+    "added_edges": 432,
+    "rows_with_added_edges": 186,
+    "recovered_targets": 432,
+    "rejected_targets": 27,
+    "reject_reasons": {
+      "DIVERGENT_PIECE_OWNERS": 9,
+      "SOURCE_NOT_LEXICAL": 18
+    }
+  },
+  "execution": {
+    "bergamot_subprocess_batches": 1,
+    "mt_requests_submitted": 240,
+    "mt_request_cap": 240,
+    "paired_onnx_forward_calls": 240,
+    "onnx_call_cap": 240,
+    "warmup_requests": 0,
+    "retries": 0,
+    "replay_bergamot_calls": 0,
+    "replay_onnx_sessions": 0,
+    "replay_models_loaded": 0
+  },
+  "evidence": {
+    "baseline_sealed": true,
+    "baseline_sha256sums_entries": 248,
+    "baseline_npz_files": 240,
+    "paired_rows": 240,
+    "paired_sealed": true,
+    "private_archive_name": "RECOVERY-INDEPENDENT-DEV-01-STAGE-D-EVIDENCE.zip",
+    "private_archive_sha256": "59e77036abf9d9afa0981599d0f4d1ae470b22fe41dc04fbcc7a9c2b5812e401",
+    "private_archive_bytes": 94336525,
+    "private_archive_storage": "/Users/gregorymatasov/Downloads/HBE-300-run/private-evidence/RECOVERY-INDEPENDENT-DEV-01-STAGE-D-EVIDENCE.zip",
+    "contents_public": false,
+    "semantic_gold_present": false,
+    "stage_b_references_present": false
+  },
+  "runtime": {
+    "python": "3.11.14",
+    "numpy": "1.26.4",
+    "scipy": "1.13.1",
+    "sklearn": "1.5.2",
+    "torch": "2.2.2",
+    "transformers": "4.44.2",
+    "tokenizers": "0.19.1",
+    "onnxruntime": "1.19.2",
+    "regex": "2.5.147"
+  }
+}

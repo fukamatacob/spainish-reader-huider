@@ -1,7 +1,7 @@
-# RECOVERY-INDEPENDENT-DEV-01 — Stage C / R1+R2
+# RECOVERY-INDEPENDENT-DEV-01 — Stage C / R1+R2, Stage D executed
 
-Status: **READY FOR REVIEW** — implementation and synthetic tests only.
-No SEMDEV-02 predictions, no model loading, no inference, no semantic evaluation.
+Status: **READY FOR REVIEW** — one frozen Stage D comparative run executed.
+Semantic evaluation and promotion remain with the technical lead.
 
 Base commit: `9f58c5306a3b609f59b1cd3125b42412525a232b` (#124, Stage C); R2 base
 `fb4346932b7a5dcc5a9cfe7a73f689f26b366bed`.
@@ -209,11 +209,11 @@ $PY -B -m unittest discover -s experiments/06-integration/LEXICAL-EVAL/recovery-
 Committed logs, exit codes, environment and the development parity summary are
 in [`evidence-r1/`](evidence-r1/README.md).
 
-## Stage D invocation (not authorized)
+## Stage D invocation (executed once, under explicit TL authorization)
 
 The runtime manifest is the canonical `run_semdev.manifest_identity()` object
-serialised with the runner's own `json_bytes`; Stage D preparation writes it
-from the same module so role pins cannot drift:
+serialised with the runner's own `json_bytes`, so role pins cannot drift. The
+exact commands executed for the frozen run were:
 
 ```
 PY=/Users/gregorymatasov/Open Code Projects/ReaderHuider/worktrees/aligner-compact-01/experiments/06-integration/LEXICAL-EVAL/aligner-compact-01/.venv-onnx/bin/python
@@ -235,8 +235,36 @@ cd "$STAGE_A" && unzip -o SEMDEV-02-STAGE-A-INPUT.zip input.jsonl -d "$PRIVATE/s
 ```
 
 The replay output must be a new direct child of `$PRIVATE`; the command fails
-closed otherwise. Stage D needs separate TL authorization and nothing here has
-been executed against real data.
+closed otherwise. These commands were run exactly once. Re-executing them
+requires fresh authorization and new output directories; the run is not
+idempotent by design.
+
+## Stage D — executed frozen comparative run
+
+Checkpoint `0e15c9d5756ecf56baf4278b8a5726090ab5692d`. One shared Bergamot +
+ONNX inference run over the frozen 240-input SEMDEV-02 set, then a model-free
+candidate replay over the saved vectors.
+
+| Metric | Baseline | Candidate |
+|---|---:|---:|
+| OK | 208 | 203 |
+| ABSTAIN | 32 | 37 |
+| ERROR | 0 | 0 |
+
+Transitions: `OK->OK` 201, `OK->ABSTAIN` 7, `ABSTAIN->OK` 2,
+`ABSTAIN->ABSTAIN` 30. Changed status 9; changed primary 33. Added edges 432
+across 186 rows; 432 targets recovered and 27 rejected (9
+`DIVERGENT_PIECE_OWNERS`, 18 `SOURCE_NOT_LEXICAL`).
+
+Execution: 1 Bergamot subprocess batch, 240 of 240 translation requests, 240 of
+240 paired ONNX calls, 0 warmup, 0 retries, and zero inference during replay.
+
+Text-free aggregates are in [`evidence-d/summary.json`](evidence-d/summary.json).
+The text-bearing technical evidence is a private archive held outside the
+repository; it contains no semantic gold and no Stage B references.
+
+These are technical extraction counts. They are **not** a semantic improvement
+claim; paired semantic evaluation belongs to independent review.
 
 ## R2 source-only handoff bundle
 
