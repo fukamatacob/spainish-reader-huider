@@ -667,6 +667,13 @@ rule-based historical baseline. Аудит: [LANG-ARCH-AUDIT-01](audits/LANG-ARC
 | `recovery-independent-dev-01/replay_candidate.py` | `recovery-independent-dev-01`, `anchored-independent-dev-01` |
 | `anchored-target-span-01/anchored_span.py` | `anchored-target-span-01`, `anchored-independent-dev-01` |
 
+**Сверка алгоритма между ветками.** Файл `anchored_span.py` существует в двух
+ветках и различается по байтам, но различие строго локализовано: AST-сравнение
+показывает 14 общих функций, из которых **0 различаются**, и две добавленные —
+`_identity_origin` и `_load_identity` (проверка происхождения профиля в
+Stage C / R1). Алгоритмическая часть — построение компоненты, фильтрация по
+выбранным source, слияние рёбер — побайтно одинакова в обеих ветках.
+
 | Артефакт | Роль |
 |---|---|
 | `semdev03_identity.py` | единственный статический профиль идентичности SEMDEV-03 (`SD03-`, 240, input hash, приватный корень, ярлык авторизации, обе схемы); загружается тремя модулями по явному пути под фиксированным именем, origin проверяется в каждом загрузчике |
