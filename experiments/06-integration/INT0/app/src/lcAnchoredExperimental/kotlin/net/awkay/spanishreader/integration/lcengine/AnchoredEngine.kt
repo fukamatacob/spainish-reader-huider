@@ -65,6 +65,34 @@ class AnchoredEngine private constructor(
         val selectionMs: Long,
     )
 
+    /**
+     * The intermediates a single request actually used, offered to an optional
+     * diagnostics sink after routing. Capturing does not run any inference.
+     */
+    data class Intermediates(
+        val mt: String,
+        val sourceTokens: List<Tokenizer.Token>,
+        val targetTokens: List<Tokenizer.Token>,
+        val selectedIndices: IntArray,
+        val similarity: Array<DoubleArray>,
+        val sourceBpeToWord: IntArray,
+        val targetBpeToWord: IntArray,
+        val pairs: Array<IntArray>,
+        val baseline: SimAlign.Extraction,
+        val status: String,
+        val reason: String?,
+        val surface: String?,
+        val start: Int,
+        val end: Int,
+        val attempted: Boolean,
+        val changedPrimary: Boolean,
+        val proposed: Array<IntArray>,
+        val eligible: IntArray,
+        val admitted: IntArray,
+        val component: IntArray,
+        val candidatePairs: Array<IntArray>,
+    )
+
     /** Descriptive measurements; not production thresholds. */
     data class Measurements(
         val coldInitMs: Long,
@@ -96,6 +124,10 @@ class AnchoredEngine private constructor(
     private val execution = Mutex()
     private val bergamotRequests = AtomicInteger()
     private val onnxRuns = AtomicInteger()
+    /** Optional diagnostics sink; replaced by the verification harness only. */
+    @Volatile
+    var intermediateSink: ((Intermediates) -> Unit)? = null
+
     @Volatile private var lastBergamotMs = -1L
     @Volatile private var lastSimAlignMs = -1L
     @Volatile private var lastAnchoredMs = -1L
@@ -262,6 +294,32 @@ class AnchoredEngine private constructor(
             val anchoredMs = SystemClock.elapsedRealtime() - anchoredStarted
             lastAnchoredMs = anchoredMs
 
+            // Offer the intermediates of this very request to an optional sink.
+            // No extra inference, tokenization or session run happens here.
+            intermediateSink?.invoke(Intermediates(
+                mt = mt,
+                sourceTokens = sourceTokens,
+                targetTokens = targetTokens,
+                selectedIndices = selectedIndices,
+                similarity = aligned.similarity,
+                sourceBpeToWord = aligned.sourceBpeToWord,
+                targetBpeToWord = aligned.targetBpeToWord,
+                pairs = aligned.pairs,
+                baseline = baseline,
+                status = routed.status,
+                reason = routed.reason,
+                surface = routed.surface,
+                start = routed.start,
+                end = routed.end,
+                attempted = routed.attempted,
+                changedPrimary = routed.changedPrimary,
+                proposed = routed.proposed,
+                eligible = routed.eligible,
+                admitted = routed.admitted,
+                component = routed.component,
+                candidatePairs = routed.pairs ?: emptyArray(),
+            ))
+
             val outcome = Outcome(
                 status = routed.status,
                 reason = routed.reason,
@@ -273,9 +331,10 @@ class AnchoredEngine private constructor(
                 selectedIsTap = selected.selectedIsTap,
                 selectedStart = selected.start,
                 selectedEnd = selected.end,
-                sourceSegments = selectedIndices.map {
-                    intArrayOf(sourceTokens[it].start, sourceTokens[it].end)
-                },
+                // One exact, continuous source span for the U-LONGEST unit. The
+                // individual overlapping token indices above are what alignment
+                // consumes; they are never reported as a segmented unit.
+                sourceSegments = listOf(intArrayOf(selected.start, selected.end)),
                 primary = routed.surface,
                 targetText = mt,
                 targetStart = routed.start,

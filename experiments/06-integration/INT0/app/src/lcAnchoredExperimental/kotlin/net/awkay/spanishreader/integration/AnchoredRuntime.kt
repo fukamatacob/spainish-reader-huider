@@ -21,6 +21,11 @@ interface AnchoredRuntime {
         val detectedKind: String,
         /** TAP_ONLY, EXPRESSION_SELECTED or AMBIGUOUS. */
         val selectionStatus: String,
+        /**
+         * Exactly one continuous span of the selected source unit. For an
+         * expression it covers the whole expression, including its internal
+         * spaces and punctuation, and never splits into per-word segments.
+         */
         val sourceSegments: List<IntArray>,
         val primary: String?,
         val targetText: String?,

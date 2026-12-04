@@ -197,36 +197,30 @@ class AnchoredAdapterContractTest {
             detectedForm = "A pesar de",
             detectedKind = "MULTIWORD",
             selectionStatus = "EXPRESSION_SELECTED",
-            sourceSegments = listOf(
-                intArrayOf(0, 1),
-                intArrayOf(2, 7),
-                intArrayOf(8, 10),
-            ),
+            sourceSegments = listOf(intArrayOf(0, 10)),
         ))
         val result = runBlockingAnalysis(runtime, request).result
         val unit = (result.detectedUnit as LexicalPart.Available).value
 
         assertEquals("A pesar de", unit.form)
         assertEquals(DetectedUnitKind.MULTIWORD, unit.kind)
-        assertEquals(3, unit.sourceSegments.size)
-        assertEquals(0, unit.sourceSegments[0].startUtf16)
-        assertEquals("A", unit.sourceSegments[0].surface)
-        assertEquals(2, unit.sourceSegments[1].startUtf16)
-        assertEquals("pesar", unit.sourceSegments[1].surface)
-        assertEquals(8, unit.sourceSegments[2].startUtf16)
-        assertEquals("de", unit.sourceSegments[2].surface)
-        // Every segment is a real slice of the block.
-        for (segment in unit.sourceSegments) {
-            assertEquals(segment.surface,
-                block.substring(segment.startUtf16, segment.endUtf16))
-        }
-        assertEquals(tap, unit.sourceSegments[1].startUtf16)
+        // One continuous unit: exactly one span covering the whole expression,
+        // including the internal spaces.
+        assertEquals(1, unit.sourceSegments.size)
+        val span = unit.sourceSegments.single()
+        assertEquals(0, span.startUtf16)
+        assertEquals(10, span.endUtf16)
+        assertEquals("A pesar de", span.surface)
+        assertEquals(span.surface, block.substring(span.startUtf16, span.endUtf16))
+        assertTrue("the tapped word lies inside the one span",
+            tap >= span.startUtf16 && tap < span.endUtf16)
     }
 
     @Test
-    fun aTokenJoinThatIsNotTheSourceSubstringIsRejected() {
-        // The engine claimed "a pesar de" but the segments cover "A pesar de todo".
-        // A plausible surface must not be invented for wrong coordinates.
+    fun aSegmentedExpressionIsNotAcceptedAsADiscontinuousUnit() {
+        // Per-word segmentation of a continuous expression is not a valid
+        // representation: the unit must be one exact span, never a discontinuous
+        // list of word segments.
         val block = "A pesar de todo, la ventana está abierta."
         val request = tapRequest(block, "pesar")
         val runtime = FakeRuntime(okOutcome(
@@ -236,12 +230,26 @@ class AnchoredAdapterContractTest {
                 intArrayOf(0, 1),
                 intArrayOf(2, 7),
                 intArrayOf(8, 10),
-                intArrayOf(11, 15),
             ),
         ))
         val result = runBlockingAnalysis(runtime, request).result
         val disposition = result.disposition as LexicalDisposition.Error
         assertEquals(LexicalIssueCode.INVALID_RESULT, disposition.issue.code)
+    }
+
+    @Test
+    fun aContinuousSpanThatIsNotTheSourceSubstringIsRejected() {
+        // A plausible surface must not be invented for wrong coordinates.
+        val block = "A pesar de todo, la ventana está abierta."
+        val request = tapRequest(block, "pesar")
+        val runtime = FakeRuntime(okOutcome(
+            detectedForm = "A pesar de",
+            detectedKind = "MULTIWORD",
+            sourceSegments = listOf(intArrayOf(0, 15)),
+        ))
+        val result = runBlockingAnalysis(runtime, request).result
+        assertEquals(LexicalIssueCode.INVALID_RESULT,
+            (result.disposition as LexicalDisposition.Error).issue.code)
     }
 
     @Test
@@ -370,6 +378,81 @@ class AnchoredAdapterContractTest {
         }
         assertTrue(outcome is ReadOnlyLexicalLookup.Rejected)
         assertEquals(0, runtime.calls.get())
+    }
+
+    // -------------------------------------------------- validation order (R2)
+
+    @Test
+    fun aGateRejectionNeverCallsTheRuntime() {
+        // Each invalid request is rejected by ReadOnlyLexicalLookup before the
+        // request-local port runs; the runtime must therefore see zero calls.
+        val runtime = FakeRuntime(okOutcome())
+        val adapter = AnchoredLanguageCoreAdapter(runtime)
+
+        // 1. Invalid document identity (the accepted contract requires a
+        // non-blank document identity, not a recomputation of the content hash).
+        val wrongIdentity = request("La ventana está abierta.", "ventana")
+            .copy(documentId = "")
+        // 2. Wrong document revision.
+        val wrongRevision = request("La ventana está abierta.", "ventana")
+            .copy(blocksRevision = 0)
+        // 3. Invalid UTF-16 in the hint (splits a surrogate pair).
+        val invalidUtf16 = request("La ventana está abierta.", "ventana").let { base ->
+            val hint = base.tokenHint!!
+            base.copy(tokenHint = LexicalSpan(hint.startUtf16, hint.endUtf16 + 1, hint.surface))
+        }
+        // 4. Incompatible context.
+        val badContext = request("La ventana está abierta.", "ventana")
+            .copy(contextText = "otra cosa")
+        // 5. Incompatible tap (outside the block).
+        val badTap = request("La ventana está abierta.", "ventana").copy(originalTapUtf16 = 999)
+        // 6. A selected span on a LEXICAL_TAP request.
+        val selectionOnTap = request("La ventana está abierta.", "ventana")
+            .copy(selectedSpan = LexicalSpan(3, 10, "ventana"))
+
+        val invalid = listOf(
+            "identity" to wrongIdentity,
+            "revision" to wrongRevision,
+            "utf16" to invalidUtf16,
+            "context" to badContext,
+            "tap" to badTap,
+            "selectionOnTap" to selectionOnTap,
+        )
+        for ((label, candidate) in invalid) {
+            val validated = runBlocking { adapter.analyzeValidated(candidate) }
+            assertTrue("$label must be rejected before admission", validated is
+                AnchoredLanguageCoreAdapter.Validated.Rejected)
+            assertNull("$label must not have run", (validated as
+                AnchoredLanguageCoreAdapter.Validated.Rejected).analysis)
+        }
+        assertEquals("no invalid request may reach the runtime", 0, runtime.calls.get())
+    }
+
+    @Test
+    fun aValidRequestReachesTheRuntimeExactlyOnce() {
+        val runtime = FakeRuntime(okOutcome())
+        val validated = runBlocking {
+            AnchoredLanguageCoreAdapter(runtime)
+                .analyzeValidated(request("La ventana está abierta.", "ventana"))
+        }
+        assertTrue(validated is AnchoredLanguageCoreAdapter.Validated.Projection)
+        assertEquals("a valid request runs exactly once", 1, runtime.calls.get())
+    }
+
+    @Test
+    fun theProjectionIsBuiltFromTheValidatedResultNotFromASecondEvaluation() {
+        // The runtime is consulted once; the displayed projection is the object
+        // the accepted gate validated, and the observation belongs to it.
+        val runtime = FakeRuntime(okOutcome())
+        val validated = runBlocking {
+            AnchoredLanguageCoreAdapter(runtime)
+                .analyzeValidated(request("La ventana está abierta.", "ventana"))
+        } as AnchoredLanguageCoreAdapter.Validated.Projection
+        assertEquals(1, runtime.calls.get())
+        assertEquals(validated.analysis.result.disposition, validated.projection.disposition)
+        assertEquals("window", (validated.projection.contextualTranslations as
+            LexicalPart.Available).value.primary!!.text)
+        assertNotNull(validated.analysis.observation)
     }
 
     @Test

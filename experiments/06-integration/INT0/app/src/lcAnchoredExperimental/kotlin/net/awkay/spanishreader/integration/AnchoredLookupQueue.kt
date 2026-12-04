@@ -61,6 +61,10 @@ class AnchoredLookupQueue(
     private val execution = Mutex()
     private val sequence = AtomicInteger()
 
+    /** Set by [close]: no new request may be admitted and nothing is published. */
+    @Volatile
+    private var closed = false
+
     fun nextId(prefix: String = "anchored"): String = "$prefix-${sequence.incrementAndGet()}"
 
     /**
@@ -68,8 +72,10 @@ class AnchoredLookupQueue(
      * switch is ordered against publication.
      */
     fun submit(entry: Entry) {
-        current = entry
         synchronized(lock) {
+            // A terminal queue never admits another request.
+            if (closed) return
+            current = entry
             pending = entry
             // A live worker will pick the slot up on its next loop iteration.
             if (worker == null) pump()
@@ -85,19 +91,32 @@ class AnchoredLookupQueue(
      * never dropped by a stale invalidation.
      */
     fun invalidate(sessionToken: String? = null) {
-        val wanted = current
-        if (sessionToken != null && wanted != null && wanted.sessionToken != sessionToken) {
-            // A stale invalidation must not cancel a newer session's request.
-            val waiting = synchronized(lock) { pending }
-            if (waiting != null && waiting.sessionToken != sessionToken) return
+        synchronized(lock) {
+            // A stale session must not touch a newer request, whether it is
+            // running or waiting. The check is on the current identity alone, so
+            // it holds even when there is no pending entry at all.
+            val wanted = current
+            if (sessionToken != null && wanted != null && wanted.sessionToken != sessionToken) {
+                return
+            }
+            if (sessionToken != null && wanted == null) {
+                // Nothing is current; a stale invalidation has nothing to drop.
+                return
+            }
+            current = null
+            pending = null
         }
-        current = null
-        synchronized(lock) { pending = null }
     }
 
-    /** Stop the consumer. The provider owns this queue for the process lifetime. */
+    /**
+     * Terminal close: no further request is admitted, the waiting request is
+     * dropped, and no result may be published afterwards. The provider owns this
+     * queue for the process lifetime.
+     */
     fun close() {
         synchronized(lock) {
+            closed = true
+            current = null
             pending = null
             worker?.cancel()
             worker = null
@@ -153,8 +172,9 @@ class AnchoredLookupQueue(
     private suspend fun publish(entry: Entry, view: ContextualTranslationSeam.View) {
         withContext(publishDispatcher) {
             // Checked on the reader thread: a request submitted after this point
-            // replaces the identity before any later publication can pass.
-            if (!isCurrent(entry)) return@withContext
+            // replaces the identity before any later publication can pass, and a
+            // terminal close suppresses every remaining result.
+            if (closed || !isCurrent(entry)) return@withContext
             entry.publish(view)
         }
     }

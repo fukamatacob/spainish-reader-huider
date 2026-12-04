@@ -204,6 +204,81 @@ class AnchoredLifecycleTest {
         assertNull(lease.use { Unit })
     }
 
+    @Test
+    fun aCancelledOperationStillReleasesTheLeaseWhenItEnds() = runTest {
+        var closed = 0
+        val lease = AnchoredRuntimeLease { closed += 1 }
+        val started = CompletableDeferred<Unit>()
+
+        val job = launch {
+            lease.use {
+                started.complete(Unit)
+                // Suspends indefinitely; cancellation ends the block through its
+                // finally, so the lease must still reach zero.
+                kotlinx.coroutines.awaitCancellation()
+            }
+        }
+        runCurrent()
+        started.await()
+        assertTrue(lease.busy)
+
+        lease.release()
+        assertEquals("release waits for the cancelled operation to unwind", 0, closed)
+
+        job.cancel()
+        runCurrent()
+        assertEquals("the cancelled operation releases the lease", 1, closed)
+        assertNull("a released lease forbids reuse", lease.use { Unit })
+    }
+
+    @Test
+    fun aTerminalReleaseForbidsReuseEvenWhileItWasBusy() = runTest {
+        var closed = 0
+        val lease = AnchoredRuntimeLease { closed += 1 }
+        val gate = CompletableDeferred<Unit>()
+
+        val job = launch { lease.use { gate.await() } }
+        runCurrent()
+        lease.release()
+        gate.complete(Unit)
+        runCurrent()
+
+        assertEquals(1, closed)
+        assertTrue(lease.isReleased)
+        assertNull("no operation may start after a terminal release", lease.use { Unit })
+        job.join()
+    }
+
+    @Test
+    fun theRuntimeHolderCreatesOneInstanceAndReleasesItOnce() = runTest {
+        var created = 0
+        var released = 0
+        val holder = AnchoredRuntimeHolder(
+            create = {
+                created += 1
+                object : AnchoredRuntime {
+                    override fun unavailableReason(): String? = null
+                    override suspend fun analyze(
+                        contextText: String, tapStart: Int, tapEnd: Int,
+                        isStillWanted: () -> Boolean,
+                    ) = AnchoredRuntime.Observation.Dropped
+                }
+            },
+            closeRuntime = { released += 1 },
+        )
+
+        val first = holder.runtime()
+        val second = holder.runtime()
+        assertNotNull(first)
+        assertTrue("one runtime per process", first === second)
+        assertEquals(1, created)
+
+        holder.release()
+        holder.release()
+        assertEquals("released exactly once", 1, released)
+        assertNull("no runtime after release", holder.runtime())
+    }
+
     // ------------------------------------------------------------- error paths
 
     @Test
@@ -241,6 +316,53 @@ class AnchoredLifecycleTest {
 
         assertEquals(newer.contextText, runtime.started.last())
         assertTrue(published.any { it.requestId?.startsWith("session-new") == true })
+    }
+
+    @Test
+    fun aStaleInvalidationDoesNotCancelANewerRunningRequestWithoutPending() = runTest {
+        // The newer request is already running and nothing is waiting. A late
+        // invalidation from the previous session must not touch it.
+        val runtime = ControlledRuntime(scope = this)
+        val queue = queue(runtime, this)
+        val published = CopyOnWriteArrayList<ContextualTranslationSeam.View>()
+        val newer = request("La puerta está abierta.")
+
+        val gate = runtime.block(newer)
+        queue.submit(entry("session-new", newer, published))
+        runCurrent()
+        assertEquals("the newer request is running", 1, runtime.started.size)
+
+        // No pending exists at this point.
+        queue.invalidate("session-old")
+        gate.complete(Unit)
+        runCurrent()
+
+        assertEquals(newer.contextText, runtime.started.last())
+        assertTrue("the newer request still publishes",
+            published.any { it.requestId?.startsWith("session-new") == true })
+    }
+
+    @Test
+    fun aClosedQueueAdmitsNothingAndPublishesNothing() = runTest {
+        val runtime = ControlledRuntime(scope = this)
+        val queue = queue(runtime, this)
+        val published = CopyOnWriteArrayList<ContextualTranslationSeam.View>()
+        val running = request("La ventana está abierta.")
+        val later = request("La puerta está abierta.")
+
+        val gate = runtime.block(running)
+        queue.submit(entry("session-a", running, published))
+        runCurrent()
+        queue.close()
+
+        // Neither the running result nor a new submission may appear.
+        gate.complete(Unit)
+        runCurrent()
+        queue.submit(entry("session-b", later, published))
+        runCurrent()
+
+        assertTrue("a terminal queue publishes nothing", published.isEmpty())
+        assertEquals("no request starts after close", 1, runtime.started.size)
     }
 
     @Test

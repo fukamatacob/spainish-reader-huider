@@ -2,60 +2,57 @@ package net.awkay.spanishreader.integration.lcengine
 
 import java.io.File
 import java.util.Base64
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 
 /**
- * Same-intermediate comparison for one case that actually extended on Android.
+ * Same-intermediate comparison against the capture taken by the real Reader
+ * request.
  *
- * <p>The device test writes the exact similarity matrix (raw IEEE-754 bits), both
- * BPE-to-word maps, the word pairs and the token lists it used. This JVM test
- * re-runs {@link AnchoredCandidateRouting} on precisely those inputs. If the
- * decision matches, the JVM and Android implementations decide identically on
- * identical intermediates, so any remaining difference is upstream numeric input
- * rather than the routing logic.
- *
- * <p>The capture is a local, text-bearing artifact; the test is skipped when it
- * is absent, as in a clean checkout.
+ * <p>The device test offers the intermediates the engine itself used for that
+ * request; this test replays the routing on exactly those arrays and compares
+ * the parts the TL named: proposed / eligible / admitted edges, candidate pairs,
+ * status, target span, attempted and changedPrimary.
  */
 class AnchoredSameIntermediateTest {
 
     // Gradle runs unit tests with the module directory as the working directory.
-    private val captureFile = File(
-        "../artifacts/lc-reader-experimental-01/anchored-same-intermediate.txt")
+    private val captureDir = File("../artifacts/lc-reader-experimental-01")
+
 
     @Test
-    fun theJvmDecidesTheSameOnTheAndroidIntermediates() {
-        assumeTrue("the device capture is not present", captureFile.isFile)
-        val capture = Capture(captureFile.readLines())
+    fun theJvmDecidesTheSameOnTheRequestIntermediates() {
+        val files = captureDir.listFiles()
+            ?.filter { it.name.startsWith("anchored-same-intermediate-") && it.name.endsWith(".txt") }
+            ?.sortedBy { it.name }
+            ?: emptyList()
+        assumeTrue("the device captures are not present", files.isNotEmpty())
+        for (file in files) {
+            compareOne(Capture(file.readLines()), file.name)
+        }
+    }
+
+    private fun compareOne(capture: Capture, label: String) {
 
         val sourceCount = capture.int("source_count")
-        val targetCount = capture.int("target_count")
-        val rows = capture.int("similarity_rows")
-        val columns = capture.int("similarity_columns")
-
-        val selected = IntArray(numberCount(capture, "selected")) {
-            capture.int("selected[$it]")
-        }
-        // A BPE map has one entry per subword piece, not per word.
+        val selected = IntArray(count(capture, "selected")) { capture.int("selected[$it]") }
         val sourceMap = IntArray(capture.int("source_map_count")) {
             capture.int("source_map[$it]")
         }
         val targetMap = IntArray(capture.int("target_map_count")) {
             capture.int("target_map[$it]")
         }
-        val pairs = Array(capture.int("pair_count")) { index ->
-            intArrayOf(capture.int("pair[$index][0]"), capture.int("pair[$index][1]"))
-        }
-        val similarity = Array(rows) { row ->
-            DoubleArray(columns) { column ->
+        val pairs = capture.pairs("pair_count", "pair")
+        val similarity = Array(capture.int("similarity_rows")) { row ->
+            DoubleArray(capture.int("similarity_columns")) { column ->
                 java.lang.Double.longBitsToDouble(capture.long("sim[$row][$column]"))
             }
         }
         val sourceTokens = tokens(capture, "source_token", sourceCount)
-        val targetTokens = tokens(capture, "target_token", targetCount)
+        val targetTokens = tokens(capture, "target_token", capture.int("target_count"))
         val targetWordTokens = targetTokens.map {
             Tokenizer.Token(it.index, it.surface, it.surface, it.start, it.end, it.lexical)
         }
@@ -63,7 +60,6 @@ class AnchoredSameIntermediateTest {
         val mt = capture.string("mt")
         val baseline = SimAlign.extractTargetSpan(mt, targetWordTokens, pairs,
             sourceCount, selected)
-
         val routed = AnchoredCandidateRouting.compute(
             mt, sourceTokens, targetTokens,
             AnchoredCandidateRouting.Inputs(selected, sourceCount, pairs,
@@ -79,32 +75,44 @@ class AnchoredSameIntermediateTest {
             ),
         )
 
-        assertEquals("status must agree on identical intermediates",
-            capture.string("android_status"), routed.status)
-        assertEquals("the decided surface must agree",
-            capture.string("android_surface").ifEmpty { null }, routed.surface)
-        assertEquals("the decided start must agree",
-            capture.int("android_start"), routed.start)
-        assertEquals("the decided end must agree",
-            capture.int("android_end"), routed.end)
-        assertEquals("changedPrimary must agree",
+        // Status and target span.
+        assertEquals("$label status", capture.string("android_status"), routed.status)
+        assertEquals("$label surface", capture.string("android_surface").ifEmpty { null }, routed.surface)
+        assertEquals("$label start", capture.int("android_start"), routed.start)
+        assertEquals("$label end", capture.int("android_end"), routed.end)
+
+        // Facts.
+        assertEquals("$label attempted", capture.int("android_attempted") == 1, routed.attempted)
+        assertEquals("$label changedPrimary",
             capture.int("android_changed_primary") == 1, routed.changedPrimary)
-        assertTrue("this capture is an actually-extended case", routed.changedPrimary)
+        assertTrue("$label must be an actually-extended case", routed.changedPrimary)
+
+        // Edges and pairs.
+        assertArrayEquals("$label proposed edges", capture.pairs("proposed_count", "proposed"),
+            routed.proposed)
+        assertArrayEquals("$label eligible edges", capture.ints("eligible_count", "eligible"),
+            routed.eligible)
+        assertArrayEquals("$label admitted edges", capture.ints("admitted_count", "admitted"),
+            routed.admitted)
+        assertArrayEquals("$label anchored component", capture.ints("component_count", "component"),
+            routed.component)
+        assertArrayEquals("$label candidate pairs",
+            capture.pairs("candidate_pair_count", "candidate_pair"), routed.pairs)
     }
 
-    /** Counts scalar entries such as {@code selected[i]}. */
-    private fun numberCount(capture: Capture, prefix: String): Int {
+    private fun count(capture: Capture, prefix: String): Int {
         var index = 0
         while (capture.intOrNull("$prefix[$index]") != null) index++
         return index
     }
 
-    /** Pairs are stored as {@code pair[i][0]} / {@code pair[i][1]}. */
-    private fun pairCount(capture: Capture): Int {
-        var index = 0
-        while (capture.intOrNull("pair[$index][0]") != null) index++
-        return index
-    }
+    private fun Capture.ints(countName: String, prefix: String): IntArray =
+        IntArray(int(countName)) { int("$prefix[$it]") }
+
+    private fun Capture.pairs(countName: String, prefix: String): Array<IntArray> =
+        Array(int(countName)) { index ->
+            intArrayOf(int("$prefix[$index][0]"), int("$prefix[$index][1]"))
+        }
 
     private fun tokens(capture: Capture, prefix: String, size: Int): List<AnchoredTargetSpan.Token> =
         (0 until size).map { index ->
@@ -117,7 +125,7 @@ class AnchoredSameIntermediateTest {
             )
         }
 
-    /** Minimal reader for the line-oriented {@code S\\tname\\tbase64} format. */
+    /** Minimal reader for the line-oriented {@code S\ttab name\ttab base64} format. */
     private class Capture(lines: List<String>) {
         private val scalars = HashMap<String, String>()
         private val numbers = HashMap<String, Long>()

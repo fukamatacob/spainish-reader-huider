@@ -1,224 +1,258 @@
 {
-  "apk": {
-    "bytes": 473741440,
-    "published": false,
-    "sha256": "93f33cdba95d0cb643460d86f88cac0c8c4d07293a62b611fcee5fcd28ace42e"
-  },
-  "build_isolation": {
-    "experimental_engine_entries": 9,
-    "fp32_included": false,
+  "assets_and_isolation": {
+    "atomic_install": true,
     "ordinary_apk_bytes": 21576401,
-    "ordinary_engine_entries": 0
+    "ordinary_engine_entries": 0,
+    "release_exclusion": "AGP beforeVariants",
+    "verified_assets": 9,
+    "verified_by_hash": true
   },
   "checkpoint": {
+    "base": "7c060bba279f24bf3f1a256d57d1cfdc9536bb01",
     "normative_implementation": "f9c8e29b178ab76af0c44dce332886c73f7f2fa3",
-    "product_base": "f890dfd2c2352fa2cb50d04535fc5931b2960495",
-    "product_tree": "e3f9c61dfcf4b1174ae7c65dcbb65bb5cdb52d6f",
-    "research_tag": "lc-research-anchored-v1",
-    "research_tag_sha": "c6ab0c51b49d97c405e4e54f41bfaa372df5bed5"
+    "research_tag": "lc-research-anchored-v1 = c6ab0c51b49d97c405e4e54f41bfaa372df5bed5"
   },
-  "handoff": {
-    "base": "f890dfd2c2352fa2cb50d04535fc5931b2960495",
-    "branch": "work/lc-reader-experimental-01",
-    "changed_files": 36,
-    "commit": "9e6d134a208fa56e2476f5ac2a68a992df6d4088",
-    "deletions": 2,
-    "insertions": 6216,
-    "tree": "f9cffc228327c5ad290927a2c78563cdd5fdd9e6"
-  },
-  "measurements": {
-    "anchored_ms": [
-      2,
-      0,
-      2,
-      1,
-      3,
-      1,
-      1,
-      1,
-      1,
-      0,
-      0,
-      9
-    ],
-    "apk_bytes": 473741440,
-    "bergamot_ms": [
-      532,
-      980,
-      136,
-      109,
-      289,
-      30,
-      16,
-      50,
-      55,
-      135,
-      43,
-      340
-    ],
-    "bergamot_requests": 6,
-    "cold_init_ms": [
-      4609,
-      4611,
-      5873,
-      12198,
-      5753
-    ],
-    "counters_at_real_call_sites": true,
-    "library_loads_used_as_counter": false,
-    "memory_after_load_kb": [
-      832848,
-      825136,
-      832588,
-      804328
-    ],
-    "memory_before_load_kb": [
-      242908,
-      238824,
-      236764,
-      214448
-    ],
-    "onnx_session_runs": 6,
-    "request_to_result_ms": [
-      532,
-      980,
-      136,
-      109,
-      135
-    ],
-    "runtime_assets_bytes": 465979450,
-    "simalign_ms": [
-      41,
-      454,
-      52,
-      60,
-      135,
-      14,
-      50,
-      32,
-      67,
-      34,
-      33,
-      118
-    ]
-  },
-  "note": "Text-free aggregate: counts, identities and timings only. No sentence text, MT output, user data or device output is included.",
+  "note": "Text-free aggregate. Per-case measurements are tied to the exact case and run that produced them; no sentence text, MT output or user data.",
   "prohibitions": {
-    "cloud_calls": false,
-    "language_core_contract_modified": false,
-    "legacy_translation_logic_modified": false,
-    "models_or_alignment_rules_modified": false,
-    "research_branch_or_tag_modified": false,
+    "models_or_thresholds_modified": false,
+    "new_benchmark_or_bulk_inference": false,
+    "public_contract_modified": false,
+    "research_sources_modified": false,
+    "semantic_evaluation": false,
     "u_longest_modified": false,
-    "user_db_schema_modified": false
+    "user_db_or_legacy_logic_modified": false
   },
   "public_safe": true,
-  "r01_u_longest": {
-    "detected_form": "exact context substring including original spacing and punctuation",
-    "inventory_max_tokens": 16,
-    "inventory_sequences": 92365,
-    "inventory_sha256": "3f5f94e3faca733fa25f7d586c461cdec842fca2f434d68192ce1532c0c4a18e",
-    "ported": "UInventory (body byte-identical, visibility/package only)",
-    "preserved_rules": [
-      "TAP_ONLY",
-      "EXPRESSION_SELECTED",
-      "AMBIGUOUS",
-      "NO_SOURCE_TOKEN_OVERLAP",
-      "NO_LEXICAL_SOURCE_TOKEN"
+  "r2_1_validation_order": {
+    "display": "the returned validated projection",
+    "invalid_requests_runtime_calls": 0,
+    "observation": "carried separately, same request only",
+    "port": "request-local port; evaluate runs only after admission",
+    "precomputed_result_via_fake_port": false,
+    "regression_cases": [
+      "document identity",
+      "document revision",
+      "invalid UTF-16",
+      "incompatible context",
+      "incompatible tap",
+      "selectedSpan on LEXICAL_TAP",
+      "valid request"
     ],
-    "real_multiword_verified": true,
-    "sequence": [
-      "tokenize context",
-      "UInventory.select",
-      "overlapping source indices",
-      "Bergamot",
-      "SimAlign",
-      "Anchored"
-    ],
-    "token_overlap_substituted_for_u_longest": false
+    "valid_requests_runtime_calls": 1,
+    "validator": "ReadOnlyLexicalLookup before analyze"
   },
-  "r02_validated_result": {
-    "distinguishes": [
-      "ERROR",
-      "RESOURCE_UNAVAILABLE",
-      "ABSTAIN"
-    ],
-    "mutable_last_evidence_for_ui": false,
-    "public_contract_changed": false,
-    "reader_path": "LexicalLookupRequestFactory -> AnchoredLanguageCoreAdapter.analyzeValidated -> ReadOnlyLexicalLookup",
-    "request_validation_before_inference": true
+  "r2_2_source_unit": {
+    "continuous_unit_spans": 1,
+    "exact_surface_with_spacing_and_punctuation": true,
+    "segmentation_into_words": false,
+    "source_token_indices_kept_for_alignment": true,
+    "u_longest_changed": false
   },
-  "r03_source_projection": {
-    "coordinate_rule": "context-relative + contextStartInBlock = block-local",
-    "kind_classification": [
-      "WORD",
-      "MULTIWORD"
-    ],
-    "malformed_runtime_data": "rejected as INVALID_RESULT, never surfaced plausibly",
-    "output_asserted_on": [
-      "block-local spans",
-      "surfaces",
-      "exact block slices"
-    ]
-  },
-  "r04_lifecycle": {
+  "r2_3_lifecycle": {
+    "cancellation_returns_lease": true,
     "card_close_unloads_models": false,
-    "currency": "Reader session identity + request identity",
-    "managed_tests": 6,
-    "native_call_torn_down_on_cancel": false,
-    "publication_thread": "Main",
-    "queue": "one running, one waiting, newer replaces waiting",
-    "release_after_actual_completion": true,
-    "resident_runtime_per_process": true
-  },
-  "r05_assets_and_isolation": {
-    "atomic_install": true,
-    "experimental_applicationId": "net.awkay.spanishreader.integration.anchored",
-    "ordinary_applicationId": "net.awkay.spanishreader.integration",
-    "partial_copy_handling": "temp file + SHA-256 + rename, .part removed on failure",
-    "release_exclusion": "AGP beforeVariants disables every release variant",
-    "release_exclusion_by_task_name": false,
-    "size_alone_accepted_as_integrity": false,
-    "verified_assets": 9,
-    "verified_bytes": true
-  },
-  "r06_verification": {
-    "abstain": "DISCONTIGUOUS_TARGET_ALIGNMENT and NO_LEXICAL_SOURCE_TOKEN distinct",
-    "android_span_extension_not_reproduced": [
-      "SD03-0026"
+    "lease_covers_load_and_execution": true,
+    "one_owner_per_process": true,
+    "reader_lifecycle": [
+      {
+        "check": "READER_DESTROY",
+        "observed": "contextual=null"
+      },
+      {
+        "check": "DOCUMENT_SWITCH",
+        "observed": "new reader contextual=null"
+      },
+      {
+        "check": "CARD_CLOSE",
+        "observed": "contextual=null"
+      },
+      {
+        "check": "WORD_CHANGE",
+        "observed": "detected=caf\u00e9 state=OK"
+      },
+      {
+        "check": "LEGACY_COEXIST",
+        "observed": "legacy=ate (preterite of comer) experimental=OK"
+      },
+      {
+        "check": "NO_DB_WRITES",
+        "observed": "history=0 vocabulary=0"
+      },
+      {
+        "check": "READER_DESTROY",
+        "observed": "contextual=null"
+      },
+      {
+        "check": "DOCUMENT_SWITCH",
+        "observed": "new reader contextual=null"
+      },
+      {
+        "check": "CARD_CLOSE",
+        "observed": "contextual=null"
+      },
+      {
+        "check": "WORD_CHANGE",
+        "observed": "detected=caf\u00e9 state=OK"
+      },
+      {
+        "check": "LEGACY_COEXIST",
+        "observed": "legacy=ate (preterite of comer) experimental=OK"
+      },
+      {
+        "check": "NO_DB_WRITES",
+        "observed": "history=0 vocabulary=0"
+      }
     ],
-    "android_span_extension_reproduced": [
-      "SD03-0012"
-    ],
-    "nfd": "exact combining sequence preserved",
-    "offline": true,
-    "real_reader_multiword": "selected and displayed as a multiword unit",
-    "real_reader_path_verified": true,
-    "resident_runtime": true,
-    "same_intermediate_jvm_vs_android": "identical decision on SD03-0012",
-    "semdev03_cases": [
-      "SD03-0012",
-      "SD03-0026"
-    ],
-    "semdev03_selection": "first two by case_id with changed_primary=true and non-empty admitted_edges",
-    "supplementary": "UTF-16 bounds preserved at emoji boundary",
-    "synthetic_cases": [
-      "SYN-001",
-      "SYN-002",
-      "SYN-003",
-      "SYN-004"
-    ]
+    "reader_tests_use_real_provider_and_queue": true,
+    "release_after_all_admitted_operations": true,
+    "relies_on_onTerminate": false,
+    "reuse_after_release": false,
+    "stale_session_invalidation_ignored": true,
+    "stale_test_no_pending": true,
+    "terminal_close_admits_nothing": true,
+    "terminal_close_publishes_nothing": true
   },
-  "revision": "R2 (changes requested R01-R06)",
+  "r2_4_android_verification": {
+    "assigned_cases": 6,
+    "cases": [
+      {
+        "anchored_ms": 0,
+        "bergamot_ms": 13,
+        "bergamot_requests": 1,
+        "case": "SYN-001",
+        "cold_init_ms": 2118,
+        "multiword": false,
+        "onnx_session_runs": 1,
+        "request_to_result_ms": 56,
+        "rss_kb": 832092,
+        "simalign_ms": 13,
+        "span_extended": false,
+        "state": "OK",
+        "tap_end_utf16": 7,
+        "tap_length_utf16": 4,
+        "tap_start_utf16": 3,
+        "translation_present": true
+      },
+      {
+        "anchored_ms": 0,
+        "bergamot_ms": 34,
+        "bergamot_requests": 1,
+        "case": "SYN-002",
+        "cold_init_ms": 2118,
+        "multiword": false,
+        "onnx_session_runs": 1,
+        "request_to_result_ms": 53,
+        "rss_kb": 832092,
+        "simalign_ms": 11,
+        "span_extended": false,
+        "state": "OK",
+        "tap_end_utf16": 7,
+        "tap_length_utf16": 4,
+        "tap_start_utf16": 3,
+        "translation_present": true
+      },
+      {
+        "anchored_ms": 1,
+        "bergamot_ms": 9,
+        "bergamot_requests": 1,
+        "case": "SYN-003",
+        "cold_init_ms": 2118,
+        "multiword": false,
+        "onnx_session_runs": 1,
+        "request_to_result_ms": 27,
+        "rss_kb": 832092,
+        "simalign_ms": 11,
+        "span_extended": false,
+        "state": "OK",
+        "tap_end_utf16": 8,
+        "tap_length_utf16": 5,
+        "tap_start_utf16": 3,
+        "translation_present": true
+      },
+      {
+        "anchored_ms": 0,
+        "bergamot_ms": 11,
+        "bergamot_requests": 1,
+        "case": "SYN-004",
+        "cold_init_ms": 2118,
+        "multiword": false,
+        "onnx_session_runs": 1,
+        "request_to_result_ms": 27,
+        "rss_kb": 832092,
+        "simalign_ms": 9,
+        "span_extended": false,
+        "state": "ABSTAIN",
+        "tap_end_utf16": 6,
+        "tap_length_utf16": 6,
+        "tap_start_utf16": 0,
+        "translation_present": true
+      },
+      {
+        "anchored_ms": 0,
+        "bergamot_ms": 44,
+        "bergamot_requests": 1,
+        "case": "SD03-0012",
+        "cold_init_ms": 2118,
+        "multiword": false,
+        "onnx_session_runs": 1,
+        "request_to_result_ms": 82,
+        "rss_kb": 832092,
+        "simalign_ms": 34,
+        "span_extended": true,
+        "state": "OK",
+        "tap_end_utf16": 65,
+        "tap_length_utf16": 3,
+        "tap_start_utf16": 62,
+        "translation_present": true
+      },
+      {
+        "anchored_ms": 1,
+        "bergamot_ms": 46,
+        "bergamot_requests": 1,
+        "case": "SD03-0026",
+        "cold_init_ms": 2118,
+        "multiword": false,
+        "onnx_session_runs": 1,
+        "request_to_result_ms": 112,
+        "rss_kb": 832092,
+        "simalign_ms": 36,
+        "span_extended": true,
+        "state": "OK",
+        "tap_end_utf16": 132,
+        "tap_length_utf16": 7,
+        "tap_start_utf16": 125,
+        "translation_present": true
+      }
+    ],
+    "compared_parts": [
+      "proposed edges",
+      "eligible edges",
+      "admitted edges",
+      "candidate pairs",
+      "status",
+      "target span",
+      "attempted",
+      "changedPrimary"
+    ],
+    "completed_cases": 6,
+    "consumer_path": "ReaderController + installed provider + real queue + real runtime",
+    "extra_inference_for_capture": false,
+    "hardcoded_tap_lengths_used": false,
+    "incomplete_cases": 0,
+    "index_of_or_first_match_used": false,
+    "original_utf16_offsets_used": true,
+    "physical_gesture_automation": false,
+    "same_intermediate_jvm_comparison": "identical for both extended cases"
+  },
+  "revision": "R2 (narrow correction)",
   "status": "READY FOR TL REVIEW",
   "task": "LC-READER-EXPERIMENTAL-01",
   "tests": {
-    "adapter_contract": 25,
+    "adapter_contract": 29,
     "device_anchored": 10,
-    "device_touched_reader": 44,
-    "experimental_app_total": 236,
+    "experimental_app_total": 245,
     "failures": 0,
-    "lifecycle_jvm": 12,
+    "lifecycle_jvm": 17,
     "ordinary_app_core_llm_secure": "BUILD SUCCESSFUL",
     "same_intermediate": 1,
     "source_selection": 10

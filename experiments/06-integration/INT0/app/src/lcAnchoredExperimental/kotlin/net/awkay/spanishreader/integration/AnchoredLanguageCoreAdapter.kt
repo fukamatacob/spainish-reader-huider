@@ -53,7 +53,12 @@ class AnchoredLanguageCoreAdapter(
         val rejected: Boolean = false,
     )
 
-    /** The validated projection, or the rejection that prevented it. */
+    /**
+     * The validated projection, or the rejection that prevented it.
+     *
+     * <p>[Rejected] carries an analysis only when the request was admitted and the
+     * *result* was rejected; a request rejected before admission never ran.
+     */
     sealed interface Validated {
         data class Projection(
             val analysis: Analysis,
@@ -63,6 +68,7 @@ class AnchoredLanguageCoreAdapter(
         data class Rejected(
             val request: LexicalLookupRequest,
             val issue: LexicalIssue,
+            val analysis: Analysis? = null,
         ) : Validated
     }
 
@@ -87,16 +93,24 @@ class AnchoredLanguageCoreAdapter(
         request: LexicalLookupRequest,
         isStillWanted: () -> Boolean = { true },
     ): Validated {
-        val analysis = evaluate(request, isStillWanted)
-        return when (
-            val outcome = ReadOnlyLexicalLookup(object : LexicalLookupPort {
-                override suspend fun analyze(request: LexicalLookupRequest) = analysis.result
-            }).lookup(request)
-        ) {
+        // The accepted validator owns the decision. Evaluation happens only when
+        // ReadOnlyLexicalLookup calls this request-local port, i.e. after the
+        // request passed its own validation; no result is pre-computed and handed
+        // to the gate. The analysis is retained only for the request that produced
+        // it, so the card can show the observation next to the same projection.
+        var analysis: Analysis? = null
+        val port = object : LexicalLookupPort {
+            override suspend fun analyze(request: LexicalLookupRequest): LexicalLookupResult {
+                val produced = evaluate(request, isStillWanted)
+                analysis = produced
+                return produced.result
+            }
+        }
+        return when (val outcome = ReadOnlyLexicalLookup(port).lookup(request)) {
             is ReadOnlyLexicalLookup.Projection ->
-                Validated.Projection(analysis, outcome)
+                Validated.Projection(requireNotNull(analysis), outcome)
             is ReadOnlyLexicalLookup.Rejected ->
-                Validated.Rejected(request, outcome.issue)
+                Validated.Rejected(request, outcome.issue, analysis)
         }
     }
 
@@ -351,49 +365,42 @@ class AnchoredLanguageCoreAdapter(
         generation: String?,
     ): SourceProjection {
         val form = value.detectedForm ?: return SourceProjection(null)
-        val segments = value.sourceSegments
-        if (segments.isEmpty()) return SourceProjection(null, "Detected source span has no segments")
-
-        val clipped = ArrayList<LexicalSpan>(segments.size)
-        for (segment in segments) {
-            if (segment.size != 2) return SourceProjection(null, "Malformed source segment")
-            val relativeStart = segment[0]
-            val relativeEnd = segment[1]
-            if (relativeStart < 0 || relativeEnd <= relativeStart ||
-                relativeEnd > request.contextText.length
-            ) {
-                return SourceProjection(null, "Source segment is outside the context")
-            }
-            if (!request.contextText.isUtf16Boundary(relativeStart) ||
-                !request.contextText.isUtf16Boundary(relativeEnd)
-            ) {
-                return SourceProjection(null, "Source segment splits a UTF-16 surrogate pair")
-            }
-            val start = relativeStart + request.contextStartInBlock
-            val end = relativeEnd + request.contextStartInBlock
-            if (end > request.blockText.length) {
-                return SourceProjection(null, "Source segment is outside the block")
-            }
-            clipped += LexicalSpan(start, end, request.blockText.substring(start, end))
+        val spans = value.sourceSegments
+        // A U-LONGEST expression is one continuous source unit. The engine reports
+        // its single exact span; the individual token indices are used only for
+        // alignment and never become a discontinuous unit here.
+        if (spans.size != 1 || spans.single().size != 2) {
+            return SourceProjection(null, "A continuous source unit needs exactly one span")
         }
-        val first = clipped.first().startUtf16
-        val last = clipped.last().endUtf16
-        if (clipped.any { it.startUtf16 < first } ||
-            clipped.zipWithNext().any { (left, right) -> right.startUtf16 < left.endUtf16 }
+        val relativeStart = spans.single()[0]
+        val relativeEnd = spans.single()[1]
+        if (relativeStart < 0 || relativeEnd <= relativeStart ||
+            relativeEnd > request.contextText.length
         ) {
-            return SourceProjection(null, "Source segments are not ordered and disjoint")
+            return SourceProjection(null, "Source span is outside the context")
+        }
+        if (!request.contextText.isUtf16Boundary(relativeStart) ||
+            !request.contextText.isUtf16Boundary(relativeEnd)
+        ) {
+            return SourceProjection(null, "Source span splits a UTF-16 surrogate pair")
+        }
+        val start = relativeStart + request.contextStartInBlock
+        val end = relativeEnd + request.contextStartInBlock
+        if (end > request.blockText.length) {
+            return SourceProjection(null, "Source span is outside the block")
         }
         // The detected form must be the exact source substring, including the
         // original spaces and punctuation — never a token join.
-        if (request.blockText.substring(first, last) != form) {
+        if (request.blockText.substring(start, end) != form) {
             return SourceProjection(null, "Detected form does not match the source span")
         }
         val kind = when (value.detectedKind) {
             "MULTIWORD" -> DetectedUnitKind.MULTIWORD
             "WORD" -> DetectedUnitKind.WORD
-            else -> if (clipped.size > 1) DetectedUnitKind.MULTIWORD else DetectedUnitKind.WORD
+            else -> DetectedUnitKind.WORD
         }
-        return SourceProjection(DetectedLexicalUnit(form, kind, clipped))
+        return SourceProjection(
+            DetectedLexicalUnit(form, kind, listOf(LexicalSpan(start, end, form))))
     }
 
     private class TargetProjection(
@@ -447,7 +454,7 @@ class AnchoredLanguageCoreAdapter(
 
     companion object {
         const val IMPLEMENTATION = "anchored-language-core-adapter"
-        const val VERSION = "2"
+        const val VERSION = "3"
         const val RESOURCE_ID = "anchored-simalign-int8-u-inventory"
     }
 }

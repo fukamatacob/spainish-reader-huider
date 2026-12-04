@@ -39,6 +39,10 @@ class EngineAnchoredRuntime(
     /** Warm the runtime without running inference; used by managed tests. */
     suspend fun prepare(): String? = engine.ensureLoaded()
 
+    /** True once the lease terminally released the runtime. */
+    val released: Boolean
+        get() = lease.isReleased
+
     override suspend fun analyze(
         contextText: String,
         tapStart: Int,
@@ -46,24 +50,35 @@ class EngineAnchoredRuntime(
         isStillWanted: () -> Boolean,
     ): AnchoredRuntime.Observation {
         if (!isStillWanted()) return AnchoredRuntime.Observation.Dropped
-        val loadProblem = engine.ensureLoaded()
-        if (loadProblem != null) return AnchoredRuntime.Observation.Unavailable(loadProblem)
-
+        // The lease covers the load as well as the inference: a release that
+        // arrives during a slow first load must wait for it instead of closing a
+        // half-initialised runtime.
         val observation = lease.use {
-            engine.analyze(
+            val loadProblem = engine.ensureLoaded()
+            if (loadProblem != null) return@use LoadResult.Unavailable(loadProblem)
+            when (val analyzed = engine.analyze(
                 isStillWanted = isStillWanted,
                 contextText = contextText,
                 tapStart = tapStart,
                 tapEnd = tapEnd,
-            )
+            )) {
+                is AnchoredEngine.Analyzed.Dropped -> LoadResult.Dropped
+                is AnchoredEngine.Analyzed.Unavailable -> LoadResult.Unavailable(analyzed.message)
+                is AnchoredEngine.Analyzed.Ready -> LoadResult.Ready(analyzed.outcome, engine.generation)
+            }
         } ?: return AnchoredRuntime.Observation.Dropped
         return when (observation) {
-            is AnchoredEngine.Analyzed.Dropped -> AnchoredRuntime.Observation.Dropped
-            is AnchoredEngine.Analyzed.Unavailable ->
-                AnchoredRuntime.Observation.Unavailable(observation.message)
-            is AnchoredEngine.Analyzed.Ready -> AnchoredRuntime.Observation.Ready(
-                observation.outcome.toRuntimeOutcome(), engine.generation)
+            LoadResult.Dropped -> AnchoredRuntime.Observation.Dropped
+            is LoadResult.Unavailable -> AnchoredRuntime.Observation.Unavailable(observation.message)
+            is LoadResult.Ready -> AnchoredRuntime.Observation.Ready(
+                observation.outcome.toRuntimeOutcome(), observation.generation)
         }
+    }
+
+    private sealed interface LoadResult {
+        data object Dropped : LoadResult
+        data class Unavailable(val message: String) : LoadResult
+        data class Ready(val outcome: AnchoredEngine.Outcome, val generation: String?) : LoadResult
     }
 
     private fun AnchoredEngine.Outcome.toRuntimeOutcome() = AnchoredRuntime.Outcome(

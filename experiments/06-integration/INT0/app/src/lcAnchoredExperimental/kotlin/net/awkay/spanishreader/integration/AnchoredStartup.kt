@@ -18,6 +18,9 @@ object AnchoredStartup {
         if (ContextualTranslationSeam.provider != null) return
         ContextualTranslationSeam.install(AnchoredSeamProvider(application))
     }
+
+    /** True when the production provider is currently installed. */
+    fun isInstalled(): Boolean = ContextualTranslationSeam.provider != null
 }
 
 /**
@@ -32,8 +35,15 @@ private class AnchoredSeamProvider(application: Application) :
     ContextualTranslationSeam.Provider {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    private val runtime = EngineAnchoredRuntime(application)
-    private val adapter = AnchoredLanguageCoreAdapter(runtime)
+
+    // One resident runtime per process, obtained from the process owner. A new
+    // provider (a new Reader, a new document) receives the same instance; a card
+    // close never unloads it.
+    private val runtime: AnchoredRuntime? = AnchoredProcessRuntime.runtime {
+        EngineAnchoredRuntime(application)
+    }
+    private val adapter = AnchoredLanguageCoreAdapter(
+        runtime ?: ReleasedRuntime)
     private val queue = AnchoredLookupQueue(
         analyze = { request, isStillWanted -> adapter.analyzeValidated(request, isStillWanted) },
         scope = scope,
@@ -44,7 +54,7 @@ private class AnchoredSeamProvider(application: Application) :
     override val actionLabel: String = "Context translation (experimental)"
 
     override fun isAvailable(tokenText: String): Boolean =
-        tokenText.isNotBlank() && runtime.unavailableReason() == null
+        tokenText.isNotBlank() && runtime?.unavailableReason() == null
 
     override fun request(
         sessionToken: String,
@@ -96,4 +106,21 @@ private class AnchoredSeamProvider(application: Application) :
     override fun invalidate(sessionToken: String) {
         queue.invalidate(sessionToken)
     }
+}
+
+/**
+ * The runtime after a terminal release. It serves nothing and never starts an
+ * inference; it exists so the provider can stay constructed without reviving a
+ * closed runtime.
+ */
+private object ReleasedRuntime : AnchoredRuntime {
+    override fun unavailableReason(): String = "experimental runtime released"
+
+    override suspend fun analyze(
+        contextText: String,
+        tapStart: Int,
+        tapEnd: Int,
+        isStillWanted: () -> Boolean,
+    ): AnchoredRuntime.Observation = AnchoredRuntime.Observation.Unavailable(
+        "experimental runtime released")
 }
