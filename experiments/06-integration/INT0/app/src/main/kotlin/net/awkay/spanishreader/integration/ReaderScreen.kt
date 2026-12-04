@@ -226,32 +226,40 @@ fun ReaderScreen(
     // reader. The frozen policy must ignore programmatic scrolling as reading activity
     // and must cancel in-flight visits when it happens.
     var restoring by remember { mutableStateOf(controller.pendingAnchor != null) }
-    // True once the list has actually consumed a scroll delta of USER origin. A
-    // touch-down alone proves nothing: Compose reports the real origin on the nested
-    // scroll path, so only a consumed UserInput delta reaches this flag. It stays set
-    // for the rest of the movement episode and is cleared by a programmatic move or an
-    // anchor restore.
-    var userScrollDeltaConsumed by remember { mutableStateOf(false) }
+    // Provenance of the scroll episode that is running right now. It is scoped to that
+    // episode: a delta of user origin authorizes it, and the authorization dies with the
+    // episode so a later programmatic move can never inherit it.
+    val scrollProvenance = remember { ScrollEpisodeProvenance() }
     LaunchedEffect(controller.pendingAnchor) {
         if (controller.pendingAnchor != null) {
             restoring = true
             // An anchor restore is not reading activity and never inherits provenance.
-            userScrollDeltaConsumed = false
+            scrollProvenance.reset()
         }
     }
     LaunchedEffect(listState) {
         snapshotFlow { listState.isScrollInProgress }
             .collect { scrolling ->
                 if (scrolling) {
-                    // A movement is reading activity only when the list really consumed a
-                    // user-origin scroll delta. `isScrollInProgress` also reports
-                    // app-driven moves, so provenance comes from the nested scroll path.
-                    val userDriven = userScrollDeltaConsumed && !restoring
-                    if (userDriven) hasReadingActivity = true
-                    controller.onEncounterScrollStarted(userDriven = userDriven)
+                    // An episode is reading activity only when the list really consumed a
+                    // user-origin delta. The flag may arrive after this transition, so an
+                    // unauthorized episode is deferred and announced later by
+                    // onConsumedUserDelta.
+                    if (restoring) {
+                        controller.onEncounterScrollStarted(userDriven = false)
+                    } else if (scrollProvenance.onScrollStarted()) {
+                        hasReadingActivity = true
+                        controller.onEncounterScrollStarted(userDriven = true)
+                    }
                 } else {
-                    // The gesture (and fling) ended: the Reader is stationary again, and
-                    // only now may a continuous-visibility dwell start.
+                    // The gesture (and fling) ended. An episode that never earned user
+                    // provenance is a programmatic move and must cancel, not qualify.
+                    val wasProgrammatic = scrollProvenance.onScrollSettled()
+                    if (wasProgrammatic) {
+                        controller.onEncounterScrollStarted(userDriven = false)
+                    }
+                    // The Reader is stationary again, and only now may a continuous
+                    // visibility dwell start.
                     controller.onEncounterScrollStopped()
                     controller.observeViewport(
                         layouts = layouts.toMap(),
@@ -373,6 +381,7 @@ fun ReaderScreen(
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
+            scrollProvenance.reset()
             controller.stopEncounters()
         }
     }
@@ -471,10 +480,18 @@ fun ReaderScreen(
                                         available: Offset,
                                         source: NestedScrollSource,
                                     ): Offset {
-                                        if (source == NestedScrollSource.UserInput &&
-                                            (consumed.y != 0f || available.y != 0f)
-                                        ) {
-                                            userScrollDeltaConsumed = true
+                                        // Only a NON-ZERO CONSUMED delta of user origin
+                                        // proves a user movement: `available` is the part
+                                        // still up for grabs, not movement that happened.
+                                        if (source == NestedScrollSource.UserInput) {
+                                            val firstProof = scrollProvenance
+                                                .onConsumedUserDelta(consumed.y)
+                                            if (firstProof && !restoring) {
+                                                hasReadingActivity = true
+                                                controller.onEncounterScrollStarted(
+                                                    userDriven = true,
+                                                )
+                                            }
                                         }
                                         return Offset.Zero
                                     }

@@ -338,6 +338,51 @@ class EncounterReaderTest {
         composeRule.waitForIdle()
     }
 
+    @Test
+    fun aProgrammaticScrollAfterAUserScrollDoesNotInheritProvenance() = runBlocking<Unit> {
+        val id = importDocument(syntheticText())
+        val controller = controllerFor(id)
+        controller.load()
+        composeRule.setContent {
+            ReaderScreen(controller = controller, onBack = {}, onSettings = {})
+        }
+        composeRule.waitForIdle()
+
+        val tokens = controller.readerDocument!!.tokens.filter { it.normalized == "comió" }
+        tokens.take(2).forEachIndexed { index, token ->
+            controller.onTokenTap(token, nowMillis = 10L + index, doubleTapWindow = 300L)
+            val lookup = awaitLookup(controller)
+            controller.acknowledgeDisplayed(lookup.first, lookup.second)
+            awaitHistory(index + 1)
+            controller.dismissSelection()
+        }
+        controller.refreshEncounterCandidates()
+        composeRule.waitForIdle()
+        val unitId = repository.confirmedOccurrences(id).first().lexicalUnitId
+
+        // Episode 1: a genuine user scroll, which may legitimately qualify a sentence.
+        dwell()
+        swipe(SwipeDirection.UP)
+        composeRule.waitForIdle()
+        val afterUser = repository.encounterState(unitId)!!.encounterCount
+
+        // Let the list come to rest well past the dwell threshold, then run a purely
+        // programmatic move with no user delta at all. Whatever it does to the viewport,
+        // it must not add a qualified encounter.
+        dwell()
+        composeRule.onNodeWithTag("reader-list").performScrollToNode(
+            androidx.compose.ui.test.hasTestTag("reader-paragraph-9"),
+        )
+        dwell()
+        swipe(SwipeDirection.DOWN)
+        composeRule.waitForIdle()
+        assertEquals(
+            "a programmatic move must not inherit the previous episode's provenance",
+            afterUser,
+            repository.encounterState(unitId)!!.encounterCount,
+        )
+    }
+
     // ----------------------------------------------------------------- helpers
 
     private suspend fun awaitLookup(controller: ReaderController): Pair<String, Int> {
