@@ -18,3 +18,5 @@ app/src/lcAnchoredExperimental/jniLibs/
 app/src/lcAnchoredExperimental/test/resources/
 # Local text-bearing verification output (screenshots, smoke records).
 artifacts/
+# Closed SEMDEV-03 inputs, provisioned locally for device verification only.
+artifacts/lc-reader-experimental-01/semdev03-inputs.tsv

@@ -1,16 +1,7 @@
 package net.awkay.spanishreader.integration
 
 import android.content.Context
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import net.awkay.spanishreader.integration.lcengine.AnchoredEngine
-import net.awkay.spanishreader.integration.lcengine.Tokenizer
 
 /**
  * The production [AnchoredRuntime]: a thin Android binding over the resident
@@ -25,16 +16,16 @@ import net.awkay.spanishreader.integration.lcengine.Tokenizer
  *   never merely because a coroutine was cancelled;
  * * bounded: a request that is not wanted is dropped, and no unbounded queue is
  *   ever built.
+ *
+ * <p>The model stays resident for the process. Closing a card never unloads it;
+ * only the owner's teardown does, and only once the running operation finished.
  */
 class EngineAnchoredRuntime(
     context: Context,
-    private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
 ) : AnchoredRuntime {
 
     private val engine = AnchoredEngine.obtain(context)
-    private val lifecycle = Mutex()
-    private var inFlight = 0
-    private var closed = false
+    private val lease = AnchoredRuntimeLease { engine.close() }
 
     override fun unavailableReason(): String? = engine.unavailableReason
 
@@ -42,44 +33,36 @@ class EngineAnchoredRuntime(
     val generation: String?
         get() = engine.generation
 
+    /** Descriptive measurements of the resident runtime. */
+    fun measurements(): AnchoredEngine.Measurements = engine.measurements()
+
+    /** Warm the runtime without running inference; used by managed tests. */
+    suspend fun prepare(): String? = engine.ensureLoaded()
+
     override suspend fun analyze(
         contextText: String,
-        relativeStart: Int,
-        relativeEnd: Int,
-        hintSurface: String,
+        tapStart: Int,
+        tapEnd: Int,
+        isStillWanted: () -> Boolean,
     ): AnchoredRuntime.Observation {
+        if (!isStillWanted()) return AnchoredRuntime.Observation.Dropped
         val loadProblem = engine.ensureLoaded()
         if (loadProblem != null) return AnchoredRuntime.Observation.Unavailable(loadProblem)
 
-        val sourceTokens = Tokenizer.tokenize(contextText)
-        // The target side is tokenized by the engine from its own translation,
-        // so the runtime passes only the source context and the selected span.
-        val selected = sourceTokens
-            .filter { it.start < relativeEnd && it.end > relativeStart }
-            .map { it.index }
-            .toIntArray()
-        lifecycle.withLock { inFlight++ }
-        try {
-            val analyzed = engine.analyze(
-                isStillWanted = { !closed },
+        val observation = lease.use {
+            engine.analyze(
+                isStillWanted = isStillWanted,
                 contextText = contextText,
-                selected = selected,
-                sourceTokens = sourceTokens,
+                tapStart = tapStart,
+                tapEnd = tapEnd,
             )
-            return when (analyzed) {
-                is AnchoredEngine.Analyzed.Dropped -> AnchoredRuntime.Observation.Dropped
-                is AnchoredEngine.Analyzed.Unavailable ->
-                    AnchoredRuntime.Observation.Unavailable(analyzed.message)
-                is AnchoredEngine.Analyzed.Ready -> AnchoredRuntime.Observation.Ready(
-                    analyzed.outcome.toRuntimeOutcome(), engine.generation)
-            }
-        } finally {
-            lifecycle.withLock {
-                inFlight--
-                if (closed && inFlight == 0) {
-                    engine.close()
-                }
-            }
+        } ?: return AnchoredRuntime.Observation.Dropped
+        return when (observation) {
+            is AnchoredEngine.Analyzed.Dropped -> AnchoredRuntime.Observation.Dropped
+            is AnchoredEngine.Analyzed.Unavailable ->
+                AnchoredRuntime.Observation.Unavailable(observation.message)
+            is AnchoredEngine.Analyzed.Ready -> AnchoredRuntime.Observation.Ready(
+                observation.outcome.toRuntimeOutcome(), engine.generation)
         }
     }
 
@@ -87,6 +70,8 @@ class EngineAnchoredRuntime(
         status = status,
         reason = reason,
         detectedForm = detectedForm,
+        detectedKind = detectedKind,
+        selectionStatus = selectionStatus,
         sourceSegments = sourceSegments,
         primary = primary,
         targetText = targetText,
@@ -104,10 +89,9 @@ class EngineAnchoredRuntime(
      * completion; a cancelled coroutine therefore cannot tear down a live native
      * engine.
      */
-    suspend fun release() {
-        lifecycle.withLock {
-            closed = true
-            if (inFlight == 0) engine.close()
-        }
-    }
+    override suspend fun release() = lease.release()
+
+    /** True while an operation that actually started still holds the lease. */
+    val busy: Boolean
+        get() = lease.busy
 }

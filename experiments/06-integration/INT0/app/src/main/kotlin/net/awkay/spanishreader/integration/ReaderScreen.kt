@@ -953,8 +953,13 @@ private fun ContextualTranslationBlock(controller: ReaderController) {
                     Text(view.text ?: "No translation", style = MaterialTheme.typography.bodyMedium)
                     view.detectedForm?.let {
                         Spacer(Modifier.height(2.dp))
-                        Text("source: $it" + if (view.spanExtended) " · span extended" else "",
-                            style = LibraryType.ui, color = ReaderColors.inkMuted)
+                        Text(
+                            "source: $it" +
+                                if (view.multiword) " · multiword" else "" +
+                                if (view.spanExtended) " · span extended" else "",
+                            style = LibraryType.ui,
+                            color = ReaderColors.inkMuted,
+                        )
                     }
                     view.detail?.let {
                         Spacer(Modifier.height(2.dp))

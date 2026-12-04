@@ -38,6 +38,8 @@ public final class SimAlign implements AutoCloseable {
     private final OrtEnvironment environment;
     private final OrtSession session;
     private final Tokenizer tokenizer;
+    /** Counted immediately before the real {@code session.run} call. */
+    private final Runnable onSessionRun;
 
     public static final class Result {
         public final List<String> sourceBpe;
@@ -60,11 +62,12 @@ public final class SimAlign implements AutoCloseable {
         }
     }
 
-    public SimAlign(File model, File vocab, int threads) throws Exception {
+    public SimAlign(File model, File vocab, int threads, Runnable onSessionRun) throws Exception {
         tokenizer = new Tokenizer();
         try (FileInputStream in = new FileInputStream(vocab)) {
             tokenizer.loadVocab(in);
         }
+        this.onSessionRun = onSessionRun == null ? () -> { } : onSessionRun;
         environment = OrtEnvironment.getEnvironment();
         OrtSession.SessionOptions options = new OrtSession.SessionOptions();
         options.setIntraOpNumThreads(threads);
@@ -126,6 +129,8 @@ public final class SimAlign implements AutoCloseable {
             feed.put("input_ids", ids);
             feed.put("attention_mask", mask);
             feed.put("token_type_ids", types);
+            // Counted at the real call site, before the operation starts.
+            onSessionRun.run();
             try (OrtSession.Result result = session.run(feed)) {
                 hidden = (float[][][]) result.get(0).getValue();
             }

@@ -9,8 +9,8 @@ package net.awkay.spanishreader.integration
  * exists. The experimental source set registers the implementation at startup.
  *
  * <p>Everything crossing this interface is a plain type. The provider owns the
- * experimental card; the Reader owns the accepted request factory and the
- * displayed paragraph, and supplies them for one explicit request only.
+ * experimental queue and runtime; the Reader owns the accepted request factory
+ * and the displayed paragraph, and supplies them for one explicit request only.
  */
 object ContextualTranslationSeam {
 
@@ -20,8 +20,10 @@ object ContextualTranslationSeam {
         val state: String,
         /** The contextual translation when the state is OK. */
         val text: String? = null,
-        /** The detected source form, when the engine reported one. */
+        /** The exact detected source form, when the engine reported one. */
         val detectedForm: String? = null,
+        /** True when U-LONGEST selected a multiword source unit. */
+        val multiword: Boolean = false,
         /** An exact reason or message; never a substituted conclusion. */
         val detail: String? = null,
         /** True when the anchored span differs from the accepted baseline span. */
@@ -38,15 +40,14 @@ object ContextualTranslationSeam {
         fun isAvailable(tokenText: String): Boolean
 
         /**
-         * Run one explicit request.
+         * Submit one explicit request.
          *
+         * @param sessionToken identity of the Reader session the request belongs
+         *   to; a request from an older session is never published.
          * @param publish receives every state, including LOADING.
-         * @param factory the accepted request factory for the open document.
-         * @param paragraphId block id of the displayed paragraph.
-         * @param paragraphText exact text of that paragraph.
-         * @param invalidate a token the Reader can use to supersede the request.
          */
         fun request(
+            sessionToken: String,
             blockIndex: Int,
             tokenText: String,
             tokenStartUtf16: Int,
@@ -59,7 +60,15 @@ object ContextualTranslationSeam {
             publish: (View) -> Unit,
         )
 
-        fun invalidate()
+        /**
+         * Invalidate every request of this Reader session. The waiting request is
+         * dropped; a running native call is allowed to finish, but its result is
+         * never published.
+         */
+        fun invalidate(sessionToken: String)
+
+        /** True while a load/inference for the session is actually running. */
+        fun isBusy(sessionToken: String): Boolean = false
     }
 
     @Volatile

@@ -1,22 +1,18 @@
 package net.awkay.spanishreader.integration
 
-import java.util.concurrent.atomic.AtomicInteger
-import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import net.awkay.spanishreader.integration.core.language.contract.ContextualTranslations
 import net.awkay.spanishreader.integration.core.language.contract.DetectedLexicalUnit
 import net.awkay.spanishreader.integration.core.language.contract.DetectedUnitKind
-import net.awkay.spanishreader.integration.core.language.contract.DictionarySenses
 import net.awkay.spanishreader.integration.core.language.contract.LexicalAbsence
 import net.awkay.spanishreader.integration.core.language.contract.LexicalDisposition
 import net.awkay.spanishreader.integration.core.language.contract.LexicalIssueCode
+import net.awkay.spanishreader.integration.core.language.contract.LexicalLookupRequest
 import net.awkay.spanishreader.integration.core.language.contract.LexicalPart
 import net.awkay.spanishreader.integration.core.language.contract.LexicalRequestKind
 import net.awkay.spanishreader.integration.core.language.contract.LexicalSpan
 import net.awkay.spanishreader.integration.core.language.contract.ReadOnlyLexicalLookup
 import net.awkay.spanishreader.integration.core.language.contract.TargetSpanEvidence
+import net.awkay.spanishreader.integration.core.model.CanonicalHash
 import net.awkay.spanishreader.integration.core.reader.ReaderTokenizer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -26,12 +22,16 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * LC-READER-EXPERIMENTAL-01 contract tests for the experimental adapter.
+ * LC-READER-EXPERIMENTAL-01 R02/R03 contract tests for the experimental adapter.
  *
  * <p>A controlled [AnchoredRuntime] supplies the engine outcome, so the adapter's
- * own behaviour is what is measured: coordinate conversion, typed rejections,
- * absence handling and the read-only validation gate. No Android API, no ONNX
- * Runtime and no model.
+ * own behaviour is what is measured: coordinate conversion in both directions,
+ * typed rejections, absence handling and the read-only validation gate. No
+ * Android API, no ONNX Runtime and no model.
+ *
+ * <p>Every coordinate assertion is made on the adapter's *output* — the
+ * block-local spans and surfaces in the returned [LexicalLookupResult] — not
+ * merely on what the runtime received.
  */
 class AnchoredAdapterContractTest {
 
@@ -42,37 +42,44 @@ class AnchoredAdapterContractTest {
         val block = "Primera frase. La ventana está abierta."
         val request = request(block, "ventana")
         val runtime = FakeRuntime(okOutcome())
-        val evidence = requireNotNull(adapter(runtime).lastEvidenceAfter(request))
-        val observation = evidence.observation as AnchoredRuntime.Observation.Ready
+        val analysis = runBlockingAnalysis(runtime, request)
+        val observation = analysis.observation!!.outcome
 
         val tokenStart = request.tokenHint!!.startUtf16
         val expectedStart = tokenStart - request.contextStartInBlock
-        assertEquals("the token must be converted to the context window", expectedStart.toLong(),
-            runtime.lastStart.toLong())
-        assertEquals("ventana",
-            request.contextText.substring(runtime.lastStart, runtime.lastEnd))
+        assertEquals("the token must be converted to the context window",
+            expectedStart, runtime.lastStart)
+        assertEquals("ventana", request.contextText.substring(runtime.lastStart, runtime.lastEnd))
         assertEquals(expectedStart + "ventana".length, runtime.lastEnd)
-        assertEquals("ventana", observation.outcome.detectedForm ?: "ventana")
+        assertEquals("ventana", observation.detectedForm)
     }
 
     @Test
-    fun nonZeroContextStartIsHonoured() {
+    fun nonZeroContextStartProducesBlockLocalOutputSpans() {
         val block = "Primera. Segunda. La ventana está abierta."
         val request = request(block, "ventana")
-        assertTrue("the fixture must have a non-zero context start",
-            request.contextStartInBlock > 0)
+        assertTrue("the fixture must have a non-zero context start", request.contextStartInBlock > 0)
         val runtime = FakeRuntime(okOutcome())
-        adapter(runtime).lastEvidenceAfter(request)
-        assertEquals((request.tokenHint!!.startUtf16 - request.contextStartInBlock).toLong(),
-            runtime.lastStart.toLong())
+        val result = runBlockingAnalysis(runtime, request).result
+        val unit = (result.detectedUnit as LexicalPart.Available).value
+
+        // The runtime reported context-relative spans; the result must be block-local.
+        assertEquals(request.tokenHint!!.startUtf16, unit.sourceSegments.single().startUtf16)
+        assertEquals(request.tokenHint!!.endUtf16, unit.sourceSegments.single().endUtf16)
+        assertEquals("ventana", unit.sourceSegments.single().surface)
+        assertEquals("ventana", unit.form)
+        assertEquals(DetectedUnitKind.WORD, unit.kind)
+        // And it must still be a real slice of the block.
+        assertEquals(unit.form, block.substring(
+            unit.sourceSegments.single().startUtf16, unit.sourceSegments.single().endUtf16))
     }
 
     @Test
-    fun tokenOnTheWrongContextRangeIsRejectedWithoutInference() = runBlocking {
+    fun tokenOnTheWrongContextRangeIsRejectedWithoutInference() {
         val block = "La ventana está abierta."
         val request = request(block, "ventana", shiftHint = 1)
         val runtime = FakeRuntime(okOutcome())
-        val result = adapter(runtime).analyze(request)
+        val result = runBlockingAnalysis(runtime, request).result
 
         assertEquals(0, runtime.calls.get())
         assertTrue(result.disposition is LexicalDisposition.Error)
@@ -83,34 +90,34 @@ class AnchoredAdapterContractTest {
     // ------------------------------------------------------------- rejections
 
     @Test
-    fun selectionKindIsUnsupportedBeforeInference() = runBlocking {
+    fun selectionKindIsUnsupportedBeforeInference() {
         val runtime = FakeRuntime(okOutcome())
         val request = request("La ventana está abierta.", "ventana").copy(
             kind = LexicalRequestKind.LEXICAL_SELECTION,
             selectedSpan = LexicalSpan(3, 10, "ventana"),
         )
-        val result = AnchoredLanguageCoreAdapter(runtime).analyze(request)
+        val result = runBlocking { AnchoredLanguageCoreAdapter(runtime).analyze(request) }
         assertEquals(0, runtime.calls.get())
         assertEquals(LexicalIssueCode.UNSUPPORTED_KIND,
             (result.disposition as LexicalDisposition.Error).issue.code)
     }
 
     @Test
-    fun foreignLanguageIsUnsupportedBeforeInference() = runBlocking {
+    fun foreignLanguageIsUnsupportedBeforeInference() {
         val runtime = FakeRuntime(okOutcome())
-        val request = request("La ventana está abierta.", "ventana").copy(
-            targetLanguageTag = "fr")
-        val result = AnchoredLanguageCoreAdapter(runtime).analyze(request)
+        val request = request("La ventana está abierta.", "ventana").copy(targetLanguageTag = "fr")
+        val result = runBlocking { AnchoredLanguageCoreAdapter(runtime).analyze(request) }
         assertEquals(0, runtime.calls.get())
         assertEquals(LexicalIssueCode.UNSUPPORTED_LANGUAGE,
             (result.disposition as LexicalDisposition.Error).issue.code)
     }
 
     @Test
-    fun unavailableRuntimeIsReportedAsResourceUnavailable() = runBlocking {
+    fun unavailableRuntimeIsReportedAsResourceUnavailable() {
         val runtime = FakeRuntime(okOutcome()).apply { unavailable = "assets missing" }
-        val result = AnchoredLanguageCoreAdapter(runtime).analyze(
-            request("La ventana está abierta.", "ventana"))
+        val result = runBlocking {
+            AnchoredLanguageCoreAdapter(runtime).analyze(request("La ventana está abierta.", "ventana"))
+        }
         assertEquals(0, runtime.calls.get())
         assertEquals(LexicalIssueCode.RESOURCE_UNAVAILABLE,
             (result.disposition as LexicalDisposition.Error).issue.code)
@@ -119,24 +126,30 @@ class AnchoredAdapterContractTest {
     // ---------------------------------------------------------------- absence
 
     @Test
-    fun abstainStaysDistinctFromError() = runBlocking {
+    fun abstainStaysDistinctFromError() {
         val runtime = FakeRuntime(okOutcome().copy(status = "ABSTAIN", primary = null,
             reason = "DISCONTIGUOUS_TARGET_ALIGNMENT"))
-        val result = AnchoredLanguageCoreAdapter(runtime).analyze(
-            request("La ventana está abierta.", "ventana"))
+        val result = runBlocking {
+            AnchoredLanguageCoreAdapter(runtime).analyze(request("La ventana está abierta.", "ventana"))
+        }
 
         val disposition = result.disposition as LexicalDisposition.Abstain
         assertEquals(LexicalIssueCode.ABSTAINED, disposition.issue.code)
+        assertEquals("DISCONTIGUOUS_TARGET_ALIGNMENT", disposition.issue.detail)
         val contextual = result.contextualTranslations as LexicalPart.Absent
         assertEquals(LexicalAbsence.ABSTAINED, contextual.reason)
+        // A real detected unit is still reported for an abstention.
+        val unit = (result.detectedUnit as LexicalPart.Available).value
+        assertEquals("ventana", unit.form)
     }
 
     @Test
-    fun engineFailureStaysAnError() = runBlocking {
+    fun engineFailureStaysAnError() {
         val runtime = FakeRuntime(okOutcome().copy(status = "ERROR", primary = null,
             reason = "ALIGNMENT_OR_EXTRACTION_ERROR"))
-        val result = AnchoredLanguageCoreAdapter(runtime).analyze(
-            request("La ventana está abierta.", "ventana"))
+        val result = runBlocking {
+            AnchoredLanguageCoreAdapter(runtime).analyze(request("La ventana está abierta.", "ventana"))
+        }
         val disposition = result.disposition as LexicalDisposition.Error
         assertEquals(LexicalIssueCode.ENGINE_ERROR, disposition.issue.code)
         assertEquals(LexicalAbsence.ERROR,
@@ -144,39 +157,117 @@ class AnchoredAdapterContractTest {
     }
 
     @Test
-    fun noDictionaryIdentityIsEverFabricated() = runBlocking {
-        val result = AnchoredLanguageCoreAdapter(FakeRuntime(okOutcome())).analyze(
-            request("La ventana está abierta.", "ventana"))
+    fun noDictionaryIdentityIsEverFabricated() {
+        val result = runBlocking {
+            AnchoredLanguageCoreAdapter(FakeRuntime(okOutcome()))
+                .analyze(request("La ventana está abierta.", "ventana"))
+        }
 
-        assertEquals("no dictionary senses may be invented",
-            LexicalAbsence.NOT_REQUESTED,
+        assertEquals(LexicalAbsence.NOT_REQUESTED,
             (result.dictionarySenses as LexicalPart.Absent).reason)
-        assertEquals("no morphology may be invented",
-            LexicalAbsence.NOT_REQUESTED,
-            (result.morphology as LexicalPart.Absent).reason)
-        assertEquals("no multiword may be invented",
-            LexicalAbsence.NOT_REQUESTED,
-            (result.multiword as LexicalPart.Absent).reason)
+        assertEquals(LexicalAbsence.NOT_REQUESTED, (result.morphology as LexicalPart.Absent).reason)
+        assertEquals(LexicalAbsence.NOT_REQUESTED, (result.multiword as LexicalPart.Absent).reason)
 
         val translations = (result.contextualTranslations as LexicalPart.Available).value
-        val primary = requireNotNull(translations.primary)
-        assertNull("an anchored result must not claim a sense reference",
-            primary.dictionarySenseRef)
+        assertNull(translations.primary!!.dictionarySenseRef)
     }
 
     @Test
-    fun detectedFormIsTheObservedSurfaceNotACanonicalRewrite() = runBlocking {
-        val runtime = FakeRuntime(okOutcome().copy(detectedForm = "ventanas"))
-        val result = AnchoredLanguageCoreAdapter(runtime).analyze(
-            request("La ventana está abierta.", "ventana"))
+    fun detectedFormIsTheObservedSurfaceNotACanonicalRewrite() {
+        // The engine reports the exact source substring; the adapter must not
+        // normalise, lowercase or lemmatise it.
+        val runtime = FakeRuntime(okOutcome(detectedForm = "Ventana"))
+        val result = runBlocking {
+            AnchoredLanguageCoreAdapter(runtime).analyze(request("La Ventana está abierta.", "Ventana"))
+        }
         val unit = (result.detectedUnit as LexicalPart.Available).value
-        assertEquals("ventanas", unit.form)
+        assertEquals("Ventana", unit.form)
+    }
+
+    // ---------------------------------------------------------- multiword (R01)
+
+    @Test
+    fun multiwordSourceUnitKeepsTheExactSubstringAndSpans() {
+        // "a pesar de" is a real U inventory expression. The detected form must be
+        // the exact source substring, not a join of normalised tokens.
+        val block = "A pesar de todo, la ventana está abierta."
+        val tap = block.indexOf("pesar")
+        val request = tapRequest(block, "pesar")
+        val runtime = FakeRuntime(okOutcome(
+            detectedForm = "A pesar de",
+            detectedKind = "MULTIWORD",
+            selectionStatus = "EXPRESSION_SELECTED",
+            sourceSegments = listOf(
+                intArrayOf(0, 1),
+                intArrayOf(2, 7),
+                intArrayOf(8, 10),
+            ),
+        ))
+        val result = runBlockingAnalysis(runtime, request).result
+        val unit = (result.detectedUnit as LexicalPart.Available).value
+
+        assertEquals("A pesar de", unit.form)
+        assertEquals(DetectedUnitKind.MULTIWORD, unit.kind)
+        assertEquals(3, unit.sourceSegments.size)
+        assertEquals(0, unit.sourceSegments[0].startUtf16)
+        assertEquals("A", unit.sourceSegments[0].surface)
+        assertEquals(2, unit.sourceSegments[1].startUtf16)
+        assertEquals("pesar", unit.sourceSegments[1].surface)
+        assertEquals(8, unit.sourceSegments[2].startUtf16)
+        assertEquals("de", unit.sourceSegments[2].surface)
+        // Every segment is a real slice of the block.
+        for (segment in unit.sourceSegments) {
+            assertEquals(segment.surface,
+                block.substring(segment.startUtf16, segment.endUtf16))
+        }
+        assertEquals(tap, unit.sourceSegments[1].startUtf16)
+    }
+
+    @Test
+    fun aTokenJoinThatIsNotTheSourceSubstringIsRejected() {
+        // The engine claimed "a pesar de" but the segments cover "A pesar de todo".
+        // A plausible surface must not be invented for wrong coordinates.
+        val block = "A pesar de todo, la ventana está abierta."
+        val request = tapRequest(block, "pesar")
+        val runtime = FakeRuntime(okOutcome(
+            detectedForm = "A pesar de",
+            detectedKind = "MULTIWORD",
+            sourceSegments = listOf(
+                intArrayOf(0, 1),
+                intArrayOf(2, 7),
+                intArrayOf(8, 10),
+                intArrayOf(11, 15),
+            ),
+        ))
+        val result = runBlockingAnalysis(runtime, request).result
+        val disposition = result.disposition as LexicalDisposition.Error
+        assertEquals(LexicalIssueCode.INVALID_RESULT, disposition.issue.code)
+    }
+
+    @Test
+    fun sourceSegmentOutsideTheBlockIsRejected() {
+        val block = "La ventana está abierta."
+        val request = request(block, "ventana")
+        val runtime = FakeRuntime(okOutcome(sourceSegments = listOf(intArrayOf(3, 999))))
+        val result = runBlockingAnalysis(runtime, request).result
+        val disposition = result.disposition as LexicalDisposition.Error
+        assertEquals(LexicalIssueCode.INVALID_RESULT, disposition.issue.code)
+    }
+
+    @Test
+    fun sourceSegmentOutsideTheContextIsRejected() {
+        val block = "Primera. Segunda. La ventana está abierta."
+        val request = request(block, "ventana")
+        // A context-relative segment that starts before the context window begins.
+        val runtime = FakeRuntime(okOutcome(sourceSegments = listOf(intArrayOf(-3, 4))))
+        val result = runBlockingAnalysis(runtime, request).result
+        assertTrue(result.disposition is LexicalDisposition.Error)
     }
 
     // --------------------------------------------------------- target evidence
 
     @Test
-    fun targetEvidenceCarriesExactOffsetsAndCanonicalHash() = runBlocking {
+    fun targetEvidenceCarriesExactOffsetsAndCanonicalHash() {
         val mt = "The window is open."
         val start = mt.indexOf("window")
         val runtime = FakeRuntime(okOutcome().copy(
@@ -184,54 +275,111 @@ class AnchoredAdapterContractTest {
             targetText = mt,
             targetSegments = listOf(intArrayOf(start, start + "window".length)),
         ))
-        val evidence = requireNotNull(adapter(runtime).lastEvidenceAfter(
-            request("La ventana está abierta.", "ventana")))
+        val analysis = runBlockingAnalysis(runtime,
+            request("La ventana está abierta.", "ventana"))
 
-        val translations = (evidence.result.contextualTranslations as LexicalPart.Available).value
-        val target = ((translations.primary!!.targetEvidence) as LexicalPart.Available).value
+        val translations = (analysis.result.contextualTranslations as LexicalPart.Available).value
+        val target = (translations.primary!!.targetEvidence as LexicalPart.Available).value
         assertEquals(mt, target.targetText)
-        assertEquals(net.awkay.spanishreader.integration.core.model.CanonicalHash.block(mt),
-            target.targetTextHash)
+        assertEquals(CanonicalHash.block(mt), target.targetTextHash)
         assertEquals(1, target.segments.size)
         assertEquals("window", target.segments.single().surface)
         assertEquals(start, target.segments.single().startUtf16)
         assertEquals(start + "window".length, target.segments.single().endUtf16)
     }
 
+    @Test
+    fun targetSpanOutsideTheTranslatedTextIsRejected() {
+        val runtime = FakeRuntime(okOutcome().copy(
+            primary = "window",
+            targetText = "The window is open.",
+            targetSegments = listOf(intArrayOf(4, 999)),
+        ))
+        val result = runBlockingAnalysis(runtime,
+            request("La ventana está abierta.", "ventana")).result
+        assertTrue(result.disposition is LexicalDisposition.Error)
+        assertEquals(LexicalIssueCode.INVALID_RESULT,
+            (result.disposition as LexicalDisposition.Error).issue.code)
+    }
+
+    @Test
+    fun primaryThatIsNotTheTargetSliceIsRejected() {
+        val runtime = FakeRuntime(okOutcome().copy(
+            primary = "casement",
+            targetText = "The window is open.",
+            targetSegments = listOf(intArrayOf(4, 10)),
+        ))
+        val result = runBlockingAnalysis(runtime,
+            request("La ventana está abierta.", "ventana")).result
+        assertEquals(LexicalIssueCode.INVALID_RESULT,
+            (result.disposition as LexicalDisposition.Error).issue.code)
+    }
+
     // ------------------------------------------------------------- validation
 
     @Test
-    fun resultPassesTheReadOnlyLookupGate() = runBlocking {
+    fun resultPassesTheReadOnlyLookupGate() {
         val request = request("La ventana está abierta.", "ventana")
-        val validated = ReadOnlyLexicalLookup(AnchoredLanguageCoreAdapter(FakeRuntime(okOutcome())))
-            .lookup(request)
+        val validated = runBlocking {
+            AnchoredLanguageCoreAdapter(FakeRuntime(okOutcome())).analyzeValidated(request)
+        }
         assertTrue("the experimental result must pass the accepted read-only gate, got $validated",
-            validated is ReadOnlyLexicalLookup.Projection)
-        val projection = validated as ReadOnlyLexicalLookup.Projection
+            validated is AnchoredLanguageCoreAdapter.Validated.Projection)
+        val projection = (validated as AnchoredLanguageCoreAdapter.Validated.Projection).projection
         assertEquals(LexicalDisposition.Selected, projection.disposition)
     }
 
     @Test
-    fun aDroppedRequestBecomesAnExplicitAnalysisFailure() = runBlocking {
-        // A superseded request never runs, and says so instead of returning a result.
-        val runtime = object : AnchoredRuntime {
-            override fun unavailableReason(): String? = null
-            override suspend fun analyze(
-                contextText: String, relativeStart: Int, relativeEnd: Int, hintSurface: String,
-            ) = AnchoredRuntime.Observation.Dropped
+    fun theReaderPathReturnsTheValidatedProjection() {
+        // The value the card renders must be the ReadOnlyLexicalLookup projection,
+        // not the raw adapter result.
+        val request = request("La ventana está abierta.", "ventana")
+        val validated = runBlocking {
+            AnchoredLanguageCoreAdapter(FakeRuntime(okOutcome())).analyzeValidated(request)
         }
-        val result = AnchoredLanguageCoreAdapter(runtime)
-            .analyze(request("La ventana está abierta.", "ventana"))
-        val disposition = result.disposition as LexicalDisposition.Error
-        assertEquals(LexicalIssueCode.ANALYSIS_FAILED, disposition.issue.code)
+        val projection = (validated as AnchoredLanguageCoreAdapter.Validated.Projection).projection
+        val translation = (projection.contextualTranslations as LexicalPart.Available)
+            .value.primary!!
+        assertEquals("window", translation.text)
+        val unit = (projection.detectedUnit as LexicalPart.Available).value
+        assertEquals(3, unit.sourceSegments.single().startUtf16)
+        assertEquals("ventana", unit.sourceSegments.single().surface)
     }
 
     @Test
-    fun anInvalidRequestIsRejectedByTheGateBeforeThePort() = runBlocking {
+    fun aDroppedRequestBecomesAnExplicitAnalysisFailure() {
+        val runtime = object : AnchoredRuntime {
+            override fun unavailableReason(): String? = null
+            override suspend fun analyze(
+                contextText: String, tapStart: Int, tapEnd: Int, isStillWanted: () -> Boolean,
+            ) = AnchoredRuntime.Observation.Dropped
+        }
+        val result = runBlocking {
+            AnchoredLanguageCoreAdapter(runtime).analyze(request("La ventana está abierta.", "ventana"))
+        }
+        assertEquals(LexicalIssueCode.ANALYSIS_FAILED,
+            (result.disposition as LexicalDisposition.Error).issue.code)
+    }
+
+    @Test
+    fun anInvalidRequestIsRejectedByTheGateBeforeThePort() {
         val runtime = FakeRuntime(okOutcome())
         val invalid = request("La ventana está abierta.", "ventana").copy(blockTextHash = "other")
-        val outcome = ReadOnlyLexicalLookup(AnchoredLanguageCoreAdapter(runtime)).lookup(invalid)
+        val outcome = runBlocking {
+            ReadOnlyLexicalLookup(AnchoredLanguageCoreAdapter(runtime)).lookup(invalid)
+        }
         assertTrue(outcome is ReadOnlyLexicalLookup.Rejected)
+        assertEquals(0, runtime.calls.get())
+    }
+
+    @Test
+    fun invalidRequestIsAlsoRejectedBeforeInferenceByTheAdapter() {
+        val runtime = FakeRuntime(okOutcome())
+        val invalid = request("La ventana está abierta.", "ventana").copy(blockTextHash = "other")
+        val validated = runBlocking {
+            AnchoredLanguageCoreAdapter(runtime).analyzeValidated(invalid)
+        }
+        assertTrue(validated is AnchoredLanguageCoreAdapter.Validated.Rejected)
         assertEquals(0, runtime.calls.get())
     }
 
@@ -241,53 +389,101 @@ class AnchoredAdapterContractTest {
     fun nfdTextWithCombiningMarksKeepsExactSlices() {
         val raw = "CAFE\u0301"
         val block = "🙂 $raw."
-        val runtime = FakeRuntime(okOutcome(intArrayOf(3, 8)))
+        val runtime = FakeRuntime(okOutcome(
+            detectedForm = raw,
+            sourceSegments = listOf(intArrayOf(3, 8)),
+        ))
         val request = request(block, raw)
-        val evidence = adapter(runtime).lastEvidenceAfter(request)
-        assertNotNull(evidence)
+        val analysis = runBlockingAnalysis(runtime, request)
+        val unit = (analysis.result.detectedUnit as LexicalPart.Available).value
+
         assertEquals(raw, request.contextText.substring(runtime.lastStart, runtime.lastEnd))
+        assertEquals("the output form must preserve the combining sequence", raw, unit.form)
+        assertEquals(3, unit.sourceSegments.single().startUtf16)
+        assertEquals(8, unit.sourceSegments.single().endUtf16)
+        assertEquals(raw, block.substring(3, 8))
     }
 
     @Test
     fun supplementaryCharactersKeepUtf16Bounds() {
         val block = "🙂 café abierto"
-        val runtime = FakeRuntime(okOutcome(intArrayOf(3, 7)))
+        val runtime = FakeRuntime(okOutcome(
+            detectedForm = "café",
+            sourceSegments = listOf(intArrayOf(3, 7)),
+        ))
         val request = request(block, "café")
-        assertNotNull(adapter(runtime).lastEvidenceAfter(request))
+        val analysis = runBlockingAnalysis(runtime, request)
+        val unit = (analysis.result.detectedUnit as LexicalPart.Available).value
+
         assertEquals("café", request.contextText.substring(runtime.lastStart, runtime.lastEnd))
         assertEquals(3, request.tokenHint!!.startUtf16)
+        assertEquals(3, unit.sourceSegments.single().startUtf16)
+        assertEquals(7, unit.sourceSegments.single().endUtf16)
+        assertEquals("café", unit.form)
+    }
+
+    @Test
+    fun supplementaryCharacterInsideATokenDoesNotSplitASurrogatePair() {
+        // The token itself carries a supplementary character (a Deseret letter,
+        // which is a real word character); both ends must stay on code-point
+        // boundaries in the output.
+        val block = "El \uD801\uDC37 ladra."
+        val token = "\uD801\uDC37"
+        val request = tapRequest(block, token)
+        val runtime = FakeRuntime(okOutcome(
+            detectedForm = token,
+            sourceSegments = listOf(intArrayOf(3, 5)),
+        ).copy(
+            primary = "he",
+            targetText = "He barks.",
+            targetSegments = listOf(intArrayOf(0, 2)),
+        ))
+        val result = runBlockingAnalysis(runtime, request).result
+        val unit = (result.detectedUnit as LexicalPart.Available).value
+        assertEquals(token, unit.form)
+        assertEquals(3, unit.sourceSegments.single().startUtf16)
+        assertEquals(5, unit.sourceSegments.single().endUtf16)
+        assertEquals(token, block.substring(3, 5))
     }
 
     // ---------------------------------------------------------------- helpers
 
-    private fun adapter(runtime: AnchoredRuntime) = AnchoredLanguageCoreAdapter(runtime)
-
-    private fun AnchoredLanguageCoreAdapter.lastEvidenceAfter(
-        request: net.awkay.spanishreader.integration.core.language.contract.LexicalLookupRequest,
-    ): AnchoredLanguageCoreAdapter.Evidence? = runBlocking {
-        analyze(request)
-        lastEvidence
+    private fun runBlockingAnalysis(
+        runtime: AnchoredRuntime,
+        request: LexicalLookupRequest,
+    ): AnchoredLanguageCoreAdapter.Analysis = runBlocking {
+        AnchoredLanguageCoreAdapter(runtime).analyzeDetailed(request)
     }
 
-    private fun request(block: String, text: String, shiftHint: Int = 0):
-        net.awkay.spanishreader.integration.core.language.contract.LexicalLookupRequest {
-        val factory = LexicalLookupRequestFactory(
-            ReaderDocumentIdentity("doc", "hash", "0.2", 1))
-        val token = ReaderTokenizer.tokenize(0, block).single { it.text == text }
-        val base = requireNotNull(factory.tapRequest("block", block, token))
+    private fun <T> runBlocking(block: suspend () -> T): T = kotlinx.coroutines.runBlocking { block() }
+
+    private fun request(block: String, text: String, shiftHint: Int = 0): LexicalLookupRequest {
+        val base = tapRequest(block, text)
         if (shiftHint == 0) return base
         val hint = requireNotNull(base.tokenHint)
         return base.copy(tokenHint = LexicalSpan(
             hint.startUtf16 + shiftHint, hint.endUtf16 + shiftHint, hint.surface))
     }
 
-    private fun okOutcome(segment: IntArray = intArrayOf(3, 10)) = AnchoredRuntime.Outcome(
+    private fun tapRequest(block: String, text: String): LexicalLookupRequest {
+        val factory = LexicalLookupRequestFactory(ReaderDocumentIdentity("doc", "hash", "0.2", 1))
+        val token = ReaderTokenizer.tokenize(0, block).single { it.text == text }
+        return requireNotNull(factory.tapRequest("block", block, token))
+    }
+
+    private fun okOutcome(
+        segment: IntArray = intArrayOf(3, 10),
+        sourceSegments: List<IntArray> = listOf(segment),
+        detectedForm: String = "ventana",
+        detectedKind: String = "WORD",
+        selectionStatus: String = "TAP_ONLY",
+    ) = AnchoredRuntime.Outcome(
         status = "OK",
         reason = null,
-        detectedForm = "ventana",
-        // The gate validates these against the block text, so a real result must
-        // carry them; an empty list is not a valid detected unit.
-        sourceSegments = listOf(segment),
+        detectedForm = detectedForm,
+        detectedKind = detectedKind,
+        selectionStatus = selectionStatus,
+        sourceSegments = sourceSegments,
         primary = "window",
         targetText = "The window is open.",
         targetSegments = listOf(intArrayOf(4, 10)),
@@ -298,7 +494,7 @@ class AnchoredAdapterContractTest {
     )
 
     private class FakeRuntime(private val outcome: AnchoredRuntime.Outcome) : AnchoredRuntime {
-        val calls = AtomicInteger()
+        val calls = java.util.concurrent.atomic.AtomicInteger()
         @Volatile var lastStart = -1
         @Volatile var lastEnd = -1
         @Volatile var unavailable: String? = null
@@ -306,11 +502,12 @@ class AnchoredAdapterContractTest {
         override fun unavailableReason(): String? = unavailable
 
         override suspend fun analyze(
-            contextText: String, relativeStart: Int, relativeEnd: Int, hintSurface: String,
+            contextText: String, tapStart: Int, tapEnd: Int, isStillWanted: () -> Boolean,
         ): AnchoredRuntime.Observation {
             calls.incrementAndGet()
-            lastStart = relativeStart
-            lastEnd = relativeEnd
+            lastStart = tapStart
+            lastEnd = tapEnd
+            // Mimic the engine: a context-relative segment is reported as given.
             return AnchoredRuntime.Observation.Ready(outcome, "test-generation")
         }
     }

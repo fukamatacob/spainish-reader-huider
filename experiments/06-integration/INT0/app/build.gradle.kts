@@ -20,8 +20,23 @@ val lcAnchoredExperimental = providers.gradleProperty("lcAnchoredExperimental")
     .orElse(false)
     .get()
 
-if (lcAnchoredExperimental && gradle.startParameter.taskNames.any { it.contains("Release") }) {
-    throw GradleException("The experimental anchored build is not available in a release build")
+/*
+ * The experimental variant is excluded at the AGP variant level, not by matching
+ * a task name. When the opt-in property is present, every release variant is
+ * reported as not buildable, so no release APK/AAB of the experimental build can
+ * be produced by any task spelling (assembleRelease, bundleRelease, a wildcard,
+ * an IDE or a dependency on the variant). The ordinary build keeps both variants.
+ */
+if (lcAnchoredExperimental) {
+    androidComponents {
+        // The application variant and its unit-test variant are both disabled,
+        // so no release artifact or release test variant of the experimental
+        // build can be produced.
+        beforeVariants(selector().withBuildType("release")) { variant ->
+            variant.enable = false
+            variant.hostTests.forEach { it.value.enable = false }
+        }
+    }
 }
 
 android {
@@ -115,6 +130,11 @@ if (lcAnchoredExperimental) {
     android.sourceSets.getByName("test") {
         java.directories.add("src/lcAnchoredExperimental/test/kotlin")
         kotlin.directories.add("src/lcAnchoredExperimental/test/kotlin")
+    }
+    // On-device verification of the real runtime with the accepted assets.
+    android.sourceSets.getByName("androidTest") {
+        java.directories.add("src/lcAnchoredExperimental/androidTest/kotlin")
+        kotlin.directories.add("src/lcAnchoredExperimental/androidTest/kotlin")
     }
     android.buildFeatures.buildConfig = true
 }

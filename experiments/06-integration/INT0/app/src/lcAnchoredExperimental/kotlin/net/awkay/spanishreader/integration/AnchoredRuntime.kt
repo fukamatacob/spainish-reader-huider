@@ -6,6 +6,9 @@ package net.awkay.spanishreader.integration
  * <p>It exists so the adapter's contract can be exercised on the JVM with a
  * controlled double while the real implementation ([EngineAnchoredRuntime])
  * remains the only one used by the Reader. It carries no Reader state.
+ *
+ * <p>Offsets are context-relative UTF-16 half-open ranges in every field. The
+ * adapter is responsible for converting them to block-local coordinates.
  */
 interface AnchoredRuntime {
 
@@ -14,6 +17,10 @@ interface AnchoredRuntime {
         val status: String,
         val reason: String?,
         val detectedForm: String?,
+        /** WORD or MULTIWORD, as classified by the U-LONGEST selection. */
+        val detectedKind: String,
+        /** TAP_ONLY, EXPRESSION_SELECTED or AMBIGUOUS. */
+        val selectionStatus: String,
         val sourceSegments: List<IntArray>,
         val primary: String?,
         val targetText: String?,
@@ -38,17 +45,26 @@ interface AnchoredRuntime {
     fun unavailableReason(): String?
 
     /**
-     * Translate and analyze the sentence context around a token.
+     * Translate the sentence context and run one anchored lookup.
      *
-     * @param contextText   the exact context text, already validated
-     * @param relativeStart token start relative to [contextText]
-     * @param relativeEnd   token end relative to [contextText]
-     * @param hintSurface   the exact source surface at that range
+     * @param contextText the exact context text, already validated
+     * @param tapStart    context-relative start of the token that was tapped
+     * @param tapEnd      context-relative end of the token that was tapped
      */
     suspend fun analyze(
         contextText: String,
-        relativeStart: Int,
-        relativeEnd: Int,
-        hintSurface: String,
+        tapStart: Int,
+        tapEnd: Int,
+        /**
+         * Consulted immediately before the native call. A request superseded
+         * while waiting must never start an inference.
+         */
+        isStillWanted: () -> Boolean = { true },
     ): Observation
+
+    /**
+     * Release resources after the operation that uses the runtime has actually
+     * finished. A safe no-op for test doubles.
+     */
+    suspend fun release() = Unit
 }

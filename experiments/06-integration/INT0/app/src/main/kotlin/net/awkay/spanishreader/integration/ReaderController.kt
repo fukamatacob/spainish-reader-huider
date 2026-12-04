@@ -344,6 +344,9 @@ class ReaderController(
             close()
             return
         }
+        val previousSession = activeSession
+        previousSession?.let { ContextualTranslationSeam.provider?.invalidate(it.id) }
+        contextualTranslation = null
         closeActiveSession()
         cardVisible = false
         aiGeneration += 1
@@ -669,7 +672,15 @@ class ReaderController(
         val paragraph = readerDocument?.paragraphs?.getOrNull(token.blockIndex) ?: return
         val request = tapRequest(token, session.tapUtf16) ?: return
         val hint = request.tokenHint ?: return
+        // A new request for this session supersedes the previous one before it
+        // can publish, and the card shows the explicit loading state.
+        contextualTranslation = ContextualTranslationSeam.View(
+            state = "LOADING",
+            requestId = null,
+            displayVersion = session.displayVersion,
+        )
         provider.request(
+            sessionToken = session.id,
             blockIndex = token.blockIndex,
             tokenText = token.text,
             tokenStartUtf16 = hint.startUtf16,
@@ -680,7 +691,8 @@ class ReaderController(
             paragraphId = paragraph.blockId,
             paragraphText = paragraph.text,
             publish = publish@ { view ->
-                // A late result must never reach the UI.
+                // A late result must never reach the UI: the session identity and
+                // the display version must both still match the open card.
                 if (view.displayVersion != null && view.displayVersion != session.displayVersion) {
                     return@publish
                 }
@@ -690,9 +702,17 @@ class ReaderController(
         )
     }
 
-    fun closeCard() {
-        ContextualTranslationSeam.provider?.invalidate()
+    /** Drops the experimental view and invalidates this session's request. */
+    private fun invalidateContextual() {
+        val session = activeSession
         contextualTranslation = null
+        if (session != null) {
+            ContextualTranslationSeam.provider?.invalidate(session.id)
+        }
+    }
+
+    fun closeCard() {
+        invalidateContextual()
         cardVisible = false
         encounterObserver.invalidateModal()
         aiGeneration += 1
@@ -707,8 +727,7 @@ class ReaderController(
     }
 
     fun close() {
-        ContextualTranslationSeam.provider?.invalidate()
-        contextualTranslation = null
+        invalidateContextual()
         closeActiveSession()
         generation += 1
         selection = null

@@ -1,9 +1,8 @@
 package net.awkay.spanishreader.integration
 
-import net.awkay.spanishreader.integration.core.language.contract.ContextualTranslation
 import net.awkay.spanishreader.integration.core.language.contract.DetectedLexicalUnit
 import net.awkay.spanishreader.integration.core.language.contract.LexicalDisposition
-import net.awkay.spanishreader.integration.core.language.contract.LexicalIssueCode
+import net.awkay.spanishreader.integration.core.language.contract.LexicalPart
 import net.awkay.spanishreader.integration.core.language.contract.TargetSpanEvidence
 
 /**
@@ -48,6 +47,8 @@ sealed interface AnchoredUi {
     data class Success(
         /** The exact source form the engine detected, never a canonical rewrite. */
         val detectedForm: String,
+        /** Whether U-LONGEST selected a multiword source unit. */
+        val multiword: Boolean,
         /** The contextual English translation. */
         val translation: String,
         val engineImplementation: String,
@@ -56,6 +57,7 @@ sealed interface AnchoredUi {
         /** True when the anchored span differs from the accepted baseline span. */
         val extended: Boolean,
         val baselineStatus: String,
+        val selectionStatus: String,
         val requestId: String,
         val displayVersion: Int,
     ) : AnchoredUi
@@ -75,29 +77,31 @@ sealed interface AnchoredUi {
 
     data class Error(
         val message: String,
-        val code: LexicalIssueCode?,
+        val code: net.awkay.spanishreader.integration.core.language.contract.LexicalIssueCode?,
         val requestId: String,
         val displayVersion: Int,
     ) : AnchoredUi
 }
 
 /**
- * Minimal read-only presentation of an experimental result.
+ * Minimal read-only presentation of one validated experimental result.
  *
  * <p>The accepted [LexicalPresentationMapper] is intentionally not used: it is
  * built on legacy dictionary identities (sense ids, lexeme ids, meaning ids)
- * that this engine does not have. This mapper only presents what the anchored
- * result actually carries and never invents a dictionary reference.
+ * that this engine does not have. This mapper only presents what the validated
+ * projection actually carries and never invents a dictionary reference.
  */
 object AnchoredPresentationMapper {
 
     sealed interface Presentation {
         data class Representable(
             val detectedForm: String,
+            val multiword: Boolean,
             val translation: String,
             val engineLabel: String,
             val targetSurface: String?,
-            val extended: Boolean,
+            val spanExtended: Boolean,
+            val selectionStatus: String,
         ) : Presentation
 
         data class Unrepresentable(val reason: String) : Presentation
@@ -109,42 +113,39 @@ object AnchoredPresentationMapper {
         data class Failed(val message: String) : Presentation
     }
 
-    fun map(evidence: AnchoredLanguageCoreAdapter.Evidence): Presentation {
-        val result = evidence.result
+    fun map(analysis: AnchoredLanguageCoreAdapter.Analysis): Presentation {
+        val result = analysis.result
         when (val disposition = result.disposition) {
             is LexicalDisposition.Error -> return Presentation.Failed(
                 disposition.issue.detail ?: disposition.issue.code.name)
             is LexicalDisposition.Abstain -> return Presentation.Abstained(disposition.issue.detail)
             LexicalDisposition.Selected, is LexicalDisposition.Ambiguous -> Unit
         }
-        val translations = result.contextualTranslations
-        val available = translations as? net.awkay.spanishreader.integration.core.language.contract
-            .LexicalPart.Available
-        val primary = available?.value?.primary
+        val translation = (result.contextualTranslations as? LexicalPart.Available)?.value?.primary
             ?: return Presentation.Unrepresentable("No contextual translation")
-        if (primary.text.isBlank()) return Presentation.Unrepresentable("Empty contextual translation")
-        if (primary.dictionarySenseRef != null) {
+        if (translation.text.isBlank()) return Presentation.Unrepresentable("Empty contextual translation")
+        if (translation.dictionarySenseRef != null) {
             // The experimental engine must never claim a dictionary identity.
             return Presentation.Unrepresentable("Anchored result carries a dictionary identity")
         }
-        val detected = result.detectedUnit as?
-            net.awkay.spanishreader.integration.core.language.contract.LexicalPart.Available
-        val unit: DetectedLexicalUnit? = detected?.value
-        val target = (primary.targetEvidence as?
-            net.awkay.spanishreader.integration.core.language.contract.LexicalPart.Available)
-            ?.value
+        val unit = (result.detectedUnit as? LexicalPart.Available)?.value
+            ?: return Presentation.Unrepresentable("No detected source unit")
+        val target = (translation.targetEvidence as? LexicalPart.Available)?.value
         val engineLabel = buildString {
-            append("Anchored experimental")
+            append("Anchored experimental v")
+            append(AnchoredLanguageCoreAdapter.VERSION)
             result.engine?.resourceGeneration?.let { append(" · ").append(it) }
         }
-        val observation = evidence.observation as? AnchoredRuntime.Observation.Ready
-        val extended = observation?.outcome?.changedPrimary == true
+        val observation = analysis.observation?.outcome
         return Presentation.Representable(
-            detectedForm = unit?.form ?: return Presentation.Unrepresentable("No detected source unit"),
-            translation = primary.text,
+            detectedForm = unit.form,
+            multiword = unit.kind == net.awkay.spanishreader.integration.core.language.contract
+                .DetectedUnitKind.MULTIWORD,
+            translation = translation.text,
             engineLabel = engineLabel,
             targetSurface = target?.segments?.firstOrNull()?.surface,
-            extended = extended,
+            spanExtended = observation?.changedPrimary == true,
+            selectionStatus = observation?.selectionStatus ?: "UNKNOWN",
         )
     }
 }
