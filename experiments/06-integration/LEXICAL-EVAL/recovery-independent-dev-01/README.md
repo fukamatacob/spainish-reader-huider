@@ -1,9 +1,10 @@
-# RECOVERY-INDEPENDENT-DEV-01 — Stage C / R1
+# RECOVERY-INDEPENDENT-DEV-01 — Stage C / R1+R2
 
 Status: **READY FOR REVIEW** — implementation and synthetic tests only.
 No SEMDEV-02 predictions, no model loading, no inference, no semantic evaluation.
 
-Base commit: `9f58c5306a3b609f59b1cd3125b42412525a232b` (#124, Stage C).
+Base commit: `9f58c5306a3b609f59b1cd3125b42412525a232b` (#124, Stage C); R2 base
+`fb4346932b7a5dcc5a9cfe7a73f689f26b366bed`.
 Branch: `research/recovery-independent-dev-01`.
 Worktree: `worktrees/recovery-independent-dev-01`.
 
@@ -13,6 +14,7 @@ Worktree: `worktrees/recovery-independent-dev-01`.
 |---|---|
 | `…/recovery-independent-dev-01/replay_candidate.py` | R1.1 executable adapter load; R1.2 two-phase baseline-first replay; R1.3 failure rows and partial evidence; R1.4 complete paired evidence and seal; no partial-dataset path |
 | `…/recovery-independent-dev-01/test_replay_candidate.py` | R1.6 executable orchestration tests over a complete synthetic 240-row sealed baseline |
+| `…/recovery-independent-dev-01/test_runner_error_integration.py` | R2 regression: the real runner's malformed-feed ERROR diagnostics through the complete replay path |
 | `…/semdev-unowned-target-recovery-01/adapter.py` | R1.5 exact designated extractor origin; selected-index validation at the real adapter boundary |
 | `…/semdev-unowned-target-recovery-01/test_adapter.py` | corrected `test_unexpected_module_origin_is_rejected` (same-hash copy must be rejected) |
 | `…/recovery-independent-dev-01/evidence-r1/` | text-free R1 test logs, environment and parity note |
@@ -22,6 +24,43 @@ The accepted #104 runner adaptation in `run_semdev.py`, the similarity
 calculation, the Recovery decision rule, U-LONGEST, the extractor source, the
 model identities and the MT/alignment pipeline are unchanged. The historical
 #104/#121 evidence and the historical runner stay untouched.
+
+## R2 — ERROR diagnostics are not successful-feed evidence
+
+`run_semdev.py` copies feed arrays into `PairCapture.arrays` **before**
+`capture_feed` validates them (lines 512–514) and persists them on the ERROR path
+(line 633). A legitimate sealed runner ERROR record can therefore contain a
+truncated row (`[1, n]` instead of `[2, n]`), a float `token_type_ids`, or an
+unexpected feed name.
+
+R1 wrongly applied successful-row invariants to those diagnostics. R2 corrects
+the class split:
+
+| Case | Tensor file identity | Recorded array names/shapes/dtypes/hashes | Successful-feed invariants |
+|---|---|---|---|
+| Successful row | required | required | required (`A.validate_record`) |
+| Explicit upstream `ERROR` | required when present | required | **not applicable** |
+| `ERROR` without tensors | no file expected | — | — |
+
+For `ERROR` rows replay now verifies only what the runner actually recorded:
+
+- `tensors.path` / `tensors.sha256` and the sealed `SHA256SUMS` entry;
+- the exact recorded array-name set, and that the archive is a safe readable NPZ
+  with `allow_pickle=False`;
+- every recorded dtype, shape and content hash, recomputed from the file;
+- that each loaded value is a plain ndarray with a non-negative shape.
+
+It never requires integer feed dtypes, a two-row batch, float32 slices or finite
+values for a failed inference. The original `ERROR` status and failure reason
+are preserved in both configurations, `added_edges`/`recovery_audit` stay empty,
+and Recovery is never dispatched for the row.
+
+Successful rows are unchanged: the strict `A.validate_record` contract and the
+exact `A.ALL_ARRAYS` inventory are still enforced before any candidate work.
+
+The paired evidence now also carries `onnx_session_run_calls` and
+`partial_tensor_evidence` (path, hash and recorded shape/dtype/hash per array)
+for each preserved failure row, reported exactly as saved.
 
 ## R1.1 — executable replay entry point
 
@@ -139,6 +178,7 @@ orchestration path:
 | Requirement | Test |
 |---|---|
 | direct CLI startup in a clean subprocess | `CleanProcessCliTestCase` (help, Phase 1 gate, designated adapter origin, foreign `PYTHONPATH` decoy) |
+| real runner malformed-feed ERROR through replay | `test_runner_error_integration.py` |
 | complete successful paired replay | `test_complete_successful_paired_replay` |
 | complete baseline with upstream ERROR without NPZ | `test_upstream_error_without_npz_is_preserved_in_both_configurations` |
 | partial error tensors validated | `test_partial_error_tensors_are_validated_against_their_identity` |
@@ -162,6 +202,8 @@ Pinned environment:
 $PY -B -m unittest discover -s experiments/06-integration/LEXICAL-EVAL/semdev-unowned-target-recovery-01 -p 'test_*.py' -v
 $PY -B -m unittest discover -s experiments/06-integration/LEXICAL-EVAL/recovery-independent-dev-01 -p 'test_run_semdev.py' -v
 $PY -B -m unittest discover -s experiments/06-integration/LEXICAL-EVAL/recovery-independent-dev-01 -p 'test_replay_candidate.py' -v
+$PY -B -m unittest discover -s experiments/06-integration/LEXICAL-EVAL/recovery-independent-dev-01 -p 'test_runner_error_integration.py' -v
+$PY -B -m unittest discover -s experiments/06-integration/LEXICAL-EVAL/recovery-independent-dev-01 -p 'test_*.py' -v
 ```
 
 Committed logs, exit codes, environment and the development parity summary are
@@ -195,6 +237,27 @@ cd "$STAGE_A" && unzip -o SEMDEV-02-STAGE-A-INPUT.zip input.jsonl -d "$PRIVATE/s
 The replay output must be a new direct child of `$PRIVATE`; the command fails
 closed otherwise. Stage D needs separate TL authorization and nothing here has
 been executed against real data.
+
+## R2 source-only handoff bundle
+
+For independent local execution TL receives a source-only ZIP. It contains the
+committed runner, replay, adapter and all four test modules, plus the pinned
+source dependencies the synthetic suites import — including the upstream
+SimAlign package (`simalign.py`, `utils.py`, `__init__.py`).
+
+Relative paths are preserved so `run_semdev.PINS` resolves inside the extracted
+directory. `SOURCE-IDENTITIES.txt` and `.json` list SHA-256 and byte size for
+every file.
+
+The bundle is **not** committed to the repository:
+
+```
+artifacts/RECOVERY-INDEPENDENT-DEV-01/RECOVERY-INDEPENDENT-DEV-01-R2-SOURCE.zip
+```
+
+It contains no models, private datasets, paired evidence, SEMDEV-02
+predictions, credentials or gold. Extraction was verified from a clean
+temporary directory: 46 + 17 + 35 + 11 tests pass there unchanged.
 
 ## Guarantees
 

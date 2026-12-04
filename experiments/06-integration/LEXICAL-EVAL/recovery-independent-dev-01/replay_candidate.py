@@ -477,17 +477,30 @@ def _validate_mt(mt: Any, case_id: str) -> None:
 
 
 def _tensor_reference(
-    alignment: Mapping[str, Any],
+    tensors: Mapping[str, Any],
     index: int,
     tensor_root: Path,
     seal: Mapping[str, str],
     case_id: str,
-    arrays_metadata: Mapping[str, Any],
 ) -> tuple[Path, dict[str, np.ndarray]]:
+    """Verify one NPZ archive's file identity and recorded array inventory.
+
+    Only file identity and the exact recorded inventory are checked here. This
+    is shared by successful rows and by explicit upstream ERROR rows, whose
+    persisted diagnostics may legitimately contain arrays the successful-feed
+    contract would reject — including unusual feed names, shapes or dtypes. The
+    strict successful-row invariants live in ``A.validate_record``.
+    """
+    _require(
+        isinstance(tensors, Mapping)
+        and set(tensors) == {"path", "sha256", "arrays"},
+        f"{case_id}: tensor evidence is malformed",
+    )
+    arrays_metadata = tensors["arrays"]
     reference = f"tensors/{index:03d}.npz"
     _require(
-        alignment["tensors"]["path"] == reference,
-        f"{case_id}: tensor path {alignment['tensors']['path']!r} != {reference!r}",
+        tensors["path"] == reference,
+        f"{case_id}: tensor path {tensors['path']!r} != {reference!r}",
     )
     _require(
         reference in seal,
@@ -497,12 +510,16 @@ def _tensor_reference(
     _require(path.is_file(), f"{case_id}: tensor file missing at {path}")
     actual = sha256_file(path)
     _require(
-        actual == alignment["tensors"]["sha256"],
+        actual == tensors["sha256"],
         f"{case_id}: tensor file hash mismatch",
     )
     _require(
         actual == seal[reference],
         f"{case_id}: sealed tensor hash mismatch",
+    )
+    _require(
+        isinstance(arrays_metadata, Mapping),
+        f"{case_id}: tensor array metadata missing",
     )
     try:
         with np.load(path, allow_pickle=False) as loaded:
@@ -513,9 +530,8 @@ def _tensor_reference(
                 f"!= loaded {sorted(names)}",
             )
             _require(
-                names <= set(A.ALL_ARRAYS),
-                f"{case_id}: unexpected stored arrays "
-                f"{sorted(names - set(A.ALL_ARRAYS))}",
+                all(isinstance(name, str) and name for name in names),
+                f"{case_id}: tensor archive has an invalid array name",
             )
             arrays = {name: loaded[name] for name in names}
     except ReplayError:
@@ -524,48 +540,59 @@ def _tensor_reference(
         raise ReplayError(
             f"{case_id}: tensor archive cannot be read: {type(error).__name__}: {error}"
         ) from error
+    for name, array in arrays.items():
+        _require(
+            isinstance(array, np.ndarray),
+            f"{case_id}: {name} is not a readable ndarray diagnostic",
+        )
+        _require(
+            all(type(size) is int and size >= 0 for size in array.shape),
+            f"{case_id}: {name} has an invalid shape",
+        )
     return path, arrays
 
 
 def _verify_array_identity(
     metadata: Mapping[str, Any], arrays: Mapping[str, np.ndarray], case_id: str
 ) -> None:
+    """Recompute recorded dtype/shape/content and require exact identity.
+
+    This is the only array check applied to explicit ERROR diagnostics. It never
+    requires successful-inference invariants (integer feed dtypes, a two-row
+    batch, float32 slices or finite values); those are enforced separately by
+    ``A.validate_record`` for successful rows, which is the frozen contract for
+    that case class.
+    """
     for name, entry in metadata.items():
         _require(isinstance(entry, Mapping), f"{case_id}: {name} metadata missing")
+        shape = entry.get("shape")
+        _require(
+            isinstance(shape, list)
+            and all(type(size) is int and size >= 0 for size in shape),
+            f"{case_id}: {name} recorded shape is invalid",
+        )
+        _require(
+            isinstance(entry.get("dtype"), str),
+            f"{case_id}: {name} recorded dtype is invalid",
+        )
+        _require(
+            isinstance(entry.get("sha256"), str),
+            f"{case_id}: {name} recorded content hash is invalid",
+        )
         _require(name in arrays, f"{case_id}: {name} array missing")
         array = arrays[name]
         _require(
-            list(entry.get("shape", [])) == list(array.shape),
-            f"{case_id}: {name} shape {entry.get('shape')} != {array.shape}",
+            shape == list(array.shape),
+            f"{case_id}: {name} shape {shape} != {array.shape}",
         )
         _require(
-            entry.get("dtype") == array.dtype.str,
-            f"{case_id}: {name} dtype {entry.get('dtype')} != {array.dtype.str}",
+            entry["dtype"] == array.dtype.str,
+            f"{case_id}: {name} dtype {entry['dtype']} != {array.dtype.str}",
         )
         _require(
-            entry.get("sha256") == hashlib.sha256(array.tobytes()).hexdigest(),
+            entry["sha256"] == hashlib.sha256(array.tobytes()).hexdigest(),
             f"{case_id}: {name} content hash mismatch",
         )
-        # Per-array sanity that never requires the full successful-row set, so
-        # partial diagnostic tensors from a failed inference can still be checked.
-        if name in A.FEED_ARRAYS:
-            _require(
-                array.dtype.kind == "i",
-                f"{case_id}: {name} must be an integer tensor",
-            )
-            _require(
-                array.ndim == 2 and array.shape[0] == 2,
-                f"{case_id}: {name} must be a two-row batch",
-            )
-        if name in A.FLOAT_SLICES:
-            _require(
-                array.dtype == np.float32,
-                f"{case_id}: {name} must be float32",
-            )
-            _require(
-                np.isfinite(array).all(),
-                f"{case_id}: {name} contains non-finite values",
-            )
 
 
 def _validate_success_row(
@@ -607,7 +634,7 @@ def _validate_success_row(
         f"{case_id}: tensor evidence is incomplete",
     )
     path, arrays = _tensor_reference(
-        alignment, index, tensor_root, seal, case_id, tensors["arrays"]
+        tensors, index, tensor_root, seal, case_id
     )
     _verify_array_identity(tensors["arrays"], arrays, case_id)
     case = A.validate_record(row, arrays)
@@ -757,24 +784,13 @@ def _validate_error_row(
             "upstream_failure": True,
             "tensor_file": None,
         }
-    _require(
-        isinstance(tensors, Mapping)
-        and set(tensors) == {"path", "sha256", "arrays"},
-        f"{case_id}: partial tensor evidence is malformed",
-    )
-    _require(
-        isinstance(tensors["arrays"], Mapping),
-        f"{case_id}: partial tensor array metadata missing",
-    )
-    _path, arrays = _tensor_reference(
-        alignment, index, tensor_root, seal, case_id, tensors["arrays"]
-    )
+    path, arrays = _tensor_reference(tensors, index, tensor_root, seal, case_id)
     _verify_array_identity(tensors["arrays"], arrays, case_id)
     return {
         "case_id": case_id,
         "row": row,
         "upstream_failure": True,
-        "tensor_file": _path.name,
+        "tensor_file": path.name,
     }
 
 
@@ -928,11 +944,32 @@ def _failure_evidence(entry: Mapping[str, Any]) -> dict[str, Any]:
     }
     if "detail" in extraction:
         preserved["detail"] = extraction["detail"]
+    alignment = row["alignment"]
+    tensors = alignment.get("tensors")
+    diagnostics = None
+    if tensors is not None:
+        # Recorded, identity-checked diagnostic inventory. Shapes and dtypes are
+        # reported as saved and are deliberately not held to successful-feed
+        # invariants: this row ended in ERROR before that contract applied.
+        diagnostics = {
+            "path": tensors["path"],
+            "sha256": tensors["sha256"],
+            "arrays": {
+                name: {
+                    "shape": list(metadata["shape"]),
+                    "dtype": metadata["dtype"],
+                    "sha256": metadata["sha256"],
+                }
+                for name, metadata in tensors["arrays"].items()
+            },
+        }
     return {
         "case_id": row["case_id"],
         "input": _input_evidence(row),
         "source_selection": row["source_selection"],
         "upstream_failure": True,
+        "onnx_session_run_calls": alignment.get("onnx_session_run_calls"),
+        "partial_tensor_evidence": diagnostics,
         "baseline_word_pairs": None,
         "candidate_word_pairs": None,
         "bpe_inter_pairs": None,

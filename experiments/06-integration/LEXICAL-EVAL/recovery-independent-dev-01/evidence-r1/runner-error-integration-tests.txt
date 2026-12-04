@@ -1,0 +1,18 @@
+/Users/gregorymatasov/Open Code Projects/ReaderHuider/worktrees/simalign-desktop-01/experiments/06-integration/LEXICAL-EVAL/simalign-desktop-01/simalign_core.py:24: DeprecationWarning: invalid escape sequence '\p'
+  "[\p{L}\p{M}\p{N}]+(?:['’][\p{L}\p{M}\p{N}]+)*|[^\s]; original text "
+test_all_240_inputs_are_accounted_for (test_runner_error_integration.RunnerProducedErrorEvidenceTestCase.test_all_240_inputs_are_accounted_for) ... ok
+test_complete_runner_baseline_passes_phase_one (test_runner_error_integration.RunnerProducedErrorEvidenceTestCase.test_complete_runner_baseline_passes_phase_one) ... ok
+test_corrupted_diagnostic_identity_blocks_before_recovery (test_runner_error_integration.RunnerProducedErrorEvidenceTestCase.test_corrupted_diagnostic_identity_blocks_before_recovery) ... ok
+test_malformed_error_rows_are_preserved_in_both_configurations (test_runner_error_integration.RunnerProducedErrorEvidenceTestCase.test_malformed_error_rows_are_preserved_in_both_configurations) ... ok
+test_partial_diagnostics_are_reported_as_saved (test_runner_error_integration.RunnerProducedErrorEvidenceTestCase.test_partial_diagnostics_are_reported_as_saved) ... ok
+test_recovery_is_never_dispatched_for_a_failed_row (test_runner_error_integration.RunnerProducedErrorEvidenceTestCase.test_recovery_is_never_dispatched_for_a_failed_row) ... ok
+test_resaved_diagnostic_with_stale_metadata_blocks_before_recovery (test_runner_error_integration.RunnerProducedErrorEvidenceTestCase.test_resaved_diagnostic_with_stale_metadata_blocks_before_recovery) ... ok
+test_runner_actually_persisted_malformed_diagnostics (test_runner_error_integration.RunnerProducedErrorEvidenceTestCase.test_runner_actually_persisted_malformed_diagnostics) ... ok
+test_successful_row_strict_array_contract_is_retained (test_runner_error_integration.RunnerProducedErrorEvidenceTestCase.test_successful_row_strict_array_contract_is_retained) ... ok
+test_unexpected_diagnostic_array_names_are_accepted_for_error_rows (test_runner_error_integration.RunnerProducedErrorEvidenceTestCase.test_unexpected_diagnostic_array_names_are_accepted_for_error_rows) ... ok
+test_unreadable_diagnostic_archive_blocks_before_recovery (test_runner_error_integration.RunnerProducedErrorEvidenceTestCase.test_unreadable_diagnostic_archive_blocks_before_recovery) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 2.347s
+
+OK

@@ -35,6 +35,6 @@ test_successful_row_with_missing_tensor_blocks_replay (test_replay_candidate.Pha
 test_unsealed_tensor_blocks_replay (test_replay_candidate.PhaseOrderingTestCase.test_unsealed_tensor_blocks_replay) ... ok
 
 ----------------------------------------------------------------------
-Ran 35 tests in 13.350s
+Ran 35 tests in 10.875s
 
 OK

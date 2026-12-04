@@ -19,6 +19,6 @@ test_strict_envelope_and_utf16_supplementary_character (test_run_semdev.RunTests
 test_valid_unequal_lengths_with_either_side_padded (test_run_semdev.RunTests.test_valid_unequal_lengths_with_either_side_padded) ... ok
 
 ----------------------------------------------------------------------
-Ran 17 tests in 0.549s
+Ran 17 tests in 0.484s
 
 OK
