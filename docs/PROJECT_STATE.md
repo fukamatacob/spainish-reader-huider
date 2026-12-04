@@ -380,7 +380,7 @@ fixtures; отклонение SEMDEV-02, неправильного SHA, кол
 | Этап | Владелец | Статус |
 |---|---|---|
 | Stage B — эталонная разметка и фиксация gold | TL | ожидает аннотаций |
-| **Stage C — адаптация идентичности и тесты** | **OpenCode** | **AUTHORIZED, #128 In Progress** |
+| **Stage C — адаптация идентичности и тесты** | **OpenCode** | **READY FOR REVIEW, `01e97bf`, #128 In Progress** |
 | Независимая приёмка Stage B и C | TL | — |
 | Stage D — единый inference + Anchored replay | — | только по отдельному GO |
 
