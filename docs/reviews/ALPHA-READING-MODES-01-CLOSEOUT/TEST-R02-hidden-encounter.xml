@@ -1,0 +1,2 @@
+<?xml version='1.0' encoding='utf-8'?>
+<testsuite name="net.awkay.spanishreader.integration.EncounterReaderTest" hostname="handoff-alpha" tests="1" failures="0" errors="0" skipped="0" time="0.000"><testcase classname="net.awkay.spanishreader.integration.EncounterReaderTest" name="aHiddenMarkingStillAccumulatesAnEncounterAndLearningRevealsTheCurrentLevel" /></testsuite>
