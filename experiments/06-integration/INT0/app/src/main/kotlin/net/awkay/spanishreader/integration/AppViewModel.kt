@@ -44,6 +44,10 @@ sealed interface Screen {
 
 class AppViewModel(application: Application) : AndroidViewModel(application) {
     private val container = (application as IntegrationApplication).container
+
+    /** The same seam the Application carries, so a test can install it before construction. */
+    internal val startupTestSeams: StartupResumeTestSeams =
+        (application as IntegrationApplication).startupResumeSeams
     var screen: Screen by mutableStateOf(Screen.Library)
         private set
     var library: List<LibraryItem> by mutableStateOf(emptyList())
@@ -64,10 +68,26 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         private set
 
     /**
+     * One-shot startup resume (SPEC §10.1).
+     *
+     * True until the first settled Library snapshot has made the decision, or until the
+     * user explicitly starts some other action. The flag is consumed exactly once per
+     * AppViewModel, so an ordinary refresh, an explicit return to Library, rotation or
+     * foreground can never re-open a document.
+     */
+    private var startupResumePending: Boolean = true
+
+    /** True once the startup decision has been made or taken over by the user. */
+    val startupResumeDecided: Boolean get() = !startupResumePending
+
+    /**
      * Owns cancellation and the generation guard for Library reads, mirroring the
      * accepted VocabularyLoader. AppViewModel only mirrors its published state.
      */
     private val libraryLoader = LibraryLoader(viewModelScope) {
+        // The seam only applies while the startup decision is still pending, so an
+        // ordinary refresh never pays for the test hook.
+        if (startupResumePending) startupTestSeams.beforeInitialLibraryRead?.invoke()
         withContext(Dispatchers.IO) { container.userRepository.listLibrary() }
     }
     var history: List<LookupEventRecord> by mutableStateOf(emptyList())
@@ -153,6 +173,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             library = state.items
             libraryLoading = state.reading
             libraryError = state.error
+            // The startup decision is made from the first settled snapshot only, so it
+            // can never fire again from an ordinary refresh.
+            if (!state.reading) maybeResumeLastUnfinishedText(state)
         }
         vocabularyLoader.listener = {
             vocabulary = vocabularyLoader.list.entries
@@ -202,6 +225,42 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         libraryLoader.refresh()
     }
 
+    /**
+     * Opens the saved position of the most recently opened unfinished text, once.
+     *
+     * The snapshot is the one the loader already produced, so this performs no second
+     * database read. Only a confirmed successful snapshot may decide; a failed first
+     * read leaves the user in Library with the existing error presentation and consumes
+     * the decision, because a later retry is an ordinary refresh.
+     */
+    private fun maybeResumeLastUnfinishedText(
+        state: LibraryLoader.ListState,
+    ) {
+        if (!startupResumePending) return
+        // The user already started something else; that choice wins permanently.
+        if (screen !is Screen.Library) return
+        if (state.error != null) {
+            // Remain in Library; never retry auto-resume on a later refresh.
+            startupResumePending = false
+            return
+        }
+        val item = LibraryProjection.from(state.items).continueReading
+        // Consume before opening: a failure to open must not leave a pending retry loop.
+        startupResumePending = false
+        if (item == null) return
+        openDocument(item.document.id)
+    }
+
+    /**
+     * Marks the startup decision as taken by an explicit user action.
+     *
+     * Every explicit route out of Library calls this, so a slow initial snapshot that
+     * lands afterwards cannot override the user's choice.
+     */
+    private fun consumeStartupResume() {
+        startupResumePending = false
+    }
+
     fun refreshHistory() {
         viewModelScope.launch {
             history = try {
@@ -220,6 +279,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun openDocument(documentId: String) {
+        consumeStartupResume()
         val binding = container.lexicalLookupBinding
         val lookupError = container.languageCoreError
         val controller = ReaderController(
@@ -385,6 +445,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      * not lose it; only the source kind is guaranteed to be a paste when there was none.
      */
     fun showPasteEditor() {
+        consumeStartupResume()
         // An admitted commit owns the flow; a competing entry must not start.
         if (importSaving) return
         // A paste session invalidates any file read or preview still in flight.
@@ -448,6 +509,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      * exists is not applied silently: it waits for an explicit replace confirmation.
      */
     fun importTxt(uri: Uri) {
+        consumeStartupResume()
         if (importSaving) return
         val existing = importDraft
         if (existing.hasUnsavedText()) {
@@ -660,11 +722,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun showHistory() {
+        consumeStartupResume()
         refreshHistory()
         screen = Screen.History
     }
 
     fun showSettings() {
+        consumeStartupResume()
         refreshKeyState()
         screen = Screen.Settings
     }
@@ -675,6 +739,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      * saved user data.
      */
     fun showVocabulary() {
+        consumeStartupResume()
         screen = Screen.Vocabulary
         // Entering the list drops any card request left over from a previous session.
         vocabularyLoader.cancelDetail()

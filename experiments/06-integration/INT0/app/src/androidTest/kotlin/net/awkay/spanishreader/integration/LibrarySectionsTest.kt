@@ -45,6 +45,13 @@ class LibrarySectionsTest {
         context = ApplicationProvider.getApplicationContext()
         repository = (context.applicationContext as IntegrationApplication).container.userRepository
         clearRows()
+        // The Activity composes before @Before runs, so its one-shot startup resume may
+        // legitimately have opened a document left behind by the previous test in this
+        // class. These tests need a fresh empty Library, so undo that and let the empty
+        // snapshot settle. This adapts the fixture only; the resume behaviour is covered
+        // by ReaderResumeTest.
+        compose.runOnUiThread { viewModel().showLibrary() }
+        compose.waitForIdle()
     }
 
     private fun clearRows() {

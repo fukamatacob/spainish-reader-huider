@@ -7,6 +7,16 @@ class IntegrationApplication : Application() {
         private set
 
     /**
+     * Test-only seam for the one-shot startup resume.
+     *
+     * It lives on the Application because `by viewModels()` requires the ViewModel to be
+     * constructed with the Application alone, and an instrumentation test must install
+     * the hook before that constructor starts its first Library read. Production never
+     * assigns a hook, so the startup path is unchanged outside tests.
+     */
+    val startupResumeSeams = StartupResumeTestSeams()
+
+    /**
      * Test-only seam: instrumentation replaces the container with one bound to an
      * isolated DB file before the activity composes. Production never calls it.
      */

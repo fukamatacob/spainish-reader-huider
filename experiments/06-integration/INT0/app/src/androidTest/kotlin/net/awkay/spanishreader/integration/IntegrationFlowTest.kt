@@ -13,12 +13,58 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import org.junit.Assert.assertEquals
+import org.junit.AfterClass
+import org.junit.Before
+import org.junit.BeforeClass
 import org.junit.Rule
 import org.junit.Test
 
 class IntegrationFlowTest {
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
+
+    /**
+     * These flows start from Library and write real lookups, so they run on their own
+     * isolated database. The Activity composes before @Before runs, so the one-shot
+     * startup resume may have opened a document from the shared DB; a dedicated empty
+     * database makes every run start from an empty library. The resume behaviour itself
+     * is covered by ReaderResumeTest.
+     */
+    @Before
+    fun returnToLibrary() {
+        compose.runOnUiThread {
+            androidx.lifecycle.ViewModelProvider(compose.activity)[AppViewModel::class.java]
+                .showLibrary()
+        }
+        compose.waitForIdle()
+        compose.waitUntil(15_000) {
+            compose.onAllNodesWithText("Paste text").fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
+    companion object {
+        private const val UI_DB = "integration-flow-ui.db"
+
+        @JvmStatic
+        @BeforeClass
+        fun installIsolatedLibrary() {
+            val context = androidx.test.core.app.ApplicationProvider
+                .getApplicationContext<android.content.Context>()
+            context.deleteDatabase(UI_DB)
+            val application = context.applicationContext as IntegrationApplication
+            application.installTestContainer(AppContainer(application, UI_DB))
+        }
+
+        @JvmStatic
+        @AfterClass
+        fun restoreLibrary() {
+            val context = androidx.test.core.app.ApplicationProvider
+                .getApplicationContext<android.content.Context>()
+            val application = context.applicationContext as IntegrationApplication
+            application.restoreProductionContainer()
+            context.deleteDatabase(UI_DB)
+        }
+    }
 
     @Test
     fun pasteSampleOpenReaderLookupAndCard() {
