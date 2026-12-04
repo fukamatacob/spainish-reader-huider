@@ -710,6 +710,12 @@ APK, English Pack, expressions, form index, dictionary DB, пользовате�
   push: приватный paired-выход не должен попасть в ветку ни в каком виде.
 - Публикация `input.jsonl` или архива аннотации в репозиторий запрещена при
   любом канале передачи.
+- Защита проверена фактически, а не только объявлена: пробный `.jsonl`,
+  положенный в `artifacts/ANCHORED-INDEPENDENT-DEV-01/stage-d-input/`, не
+  попадает ни в `git status`, ни в `git add -A`; `git check-ignore` указывает на
+  правило `.gitignore:35` (`/artifacts/`). При этом `artifacts/` — рабочая, а не
+  постоянная копия: итоговые доказательства всё равно сохраняются в
+  `~/Downloads/HBE-300-run/private-evidence/`.
 
 ## Известные ограничения
 
