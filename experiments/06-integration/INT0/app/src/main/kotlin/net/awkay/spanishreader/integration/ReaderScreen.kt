@@ -6,8 +6,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,6 +20,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
@@ -225,20 +226,27 @@ fun ReaderScreen(
     // reader. The frozen policy must ignore programmatic scrolling as reading activity
     // and must cancel in-flight visits when it happens.
     var restoring by remember { mutableStateOf(controller.pendingAnchor != null) }
+    // True once the list has actually consumed a scroll delta of USER origin. A
+    // touch-down alone proves nothing: Compose reports the real origin on the nested
+    // scroll path, so only a consumed UserInput delta reaches this flag. It stays set
+    // for the rest of the movement episode and is cleared by a programmatic move or an
+    // anchor restore.
+    var userScrollDeltaConsumed by remember { mutableStateOf(false) }
     LaunchedEffect(controller.pendingAnchor) {
-        if (controller.pendingAnchor != null) restoring = true
+        if (controller.pendingAnchor != null) {
+            restoring = true
+            // An anchor restore is not reading activity and never inherits provenance.
+            userScrollDeltaConsumed = false
+        }
     }
-    // True only while a real pointer drag is in progress. `isScrollInProgress` also
-    // covers flings started by code, so provenance has to come from the gesture stream.
-    var userDragInProgress by remember { mutableStateOf(false) }
     LaunchedEffect(listState) {
         snapshotFlow { listState.isScrollInProgress }
             .collect { scrolling ->
                 if (scrolling) {
-                    // A movement is only reading activity when a real pointer drag is
-                    // driving it. `isScrollInProgress` alone also reports app-driven
-                    // moves, so the gesture stream decides provenance.
-                    val userDriven = userDragInProgress && !restoring
+                    // A movement is reading activity only when the list really consumed a
+                    // user-origin scroll delta. `isScrollInProgress` also reports
+                    // app-driven moves, so provenance comes from the nested scroll path.
+                    val userDriven = userScrollDeltaConsumed && !restoring
                     if (userDriven) hasReadingActivity = true
                     controller.onEncounterScrollStarted(userDriven = userDriven)
                 } else {
@@ -250,7 +258,6 @@ fun ReaderScreen(
                         origins = origins.toMap(),
                         viewport = readerViewport,
                         userScroll = false,
-                        scrollOffsetPx = listScrollOffsetPx(listState),
                     )
                     restoring = false
                 }
@@ -286,7 +293,6 @@ fun ReaderScreen(
             origins = origins.toMap(),
             viewport = readerViewport,
             userScroll = false,
-            scrollOffsetPx = listScrollOffsetPx(listState),
         )
     }
     // Continuous visibility is a property of time, not of layout: a sentence can sit
@@ -306,7 +312,6 @@ fun ReaderScreen(
                 origins = origins.toMap(),
                 viewport = readerViewport,
                 userScroll = false,
-                scrollOffsetPx = listScrollOffsetPx(listState),
             )
         }
     }
@@ -454,23 +459,28 @@ fun ReaderScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .testTag("reader-list")
-                        // Provenance of the movement: only a real pointer drag is a user
-                        // gesture. Programmatic scrolls and anchor restores never enter
-                        // this stream, so they can never arm an encounter. This observer
-                        // never consumes an event, so the list keeps its normal scrolling.
-                        .pointerInput(Unit) {
-                            awaitEachGesture {
-                                awaitFirstDown(requireUnconsumed = false)
-                                userDragInProgress = true
-                                try {
-                                    do {
-                                        val event = awaitPointerEvent()
-                                    } while (event.changes.any { it.pressed })
-                                } finally {
-                                    userDragInProgress = false
+                        // Provenance of the movement: Compose reports the origin of the
+                        // scroll on the nested-scroll path. Only a delta the list actually
+                        // consumed from UserInput counts as a user gesture; a programmatic
+                        // scroll never carries UserInput, so it cannot arm an encounter.
+                        .nestedScroll(
+                            remember {
+                                object : NestedScrollConnection {
+                                    override fun onPostScroll(
+                                        consumed: Offset,
+                                        available: Offset,
+                                        source: NestedScrollSource,
+                                    ): Offset {
+                                        if (source == NestedScrollSource.UserInput &&
+                                            (consumed.y != 0f || available.y != 0f)
+                                        ) {
+                                            userScrollDeltaConsumed = true
+                                        }
+                                        return Offset.Zero
+                                    }
                                 }
-                            }
-                        },
+                            },
+                        ),
                     contentPadding = PaddingValues(horizontal = 24.dp, vertical = 16.dp),
                 ) {
                     item(key = "title") {
@@ -667,19 +677,6 @@ private fun focusBubblePath(
  */
 private const val ENCOUNTER_TICK_MS = 200L
 
-/**
- * The list's current scroll position in pixels, used as the measured evidence that the
- * content really moved. `index` and `offset` come straight from the layout, so this is a
- * monotonic proxy for scroll displacement of the actual composed content.
- */
-private fun listScrollOffsetPx(state: LazyListState): Float {
-    val info = state.layoutInfo
-    val first = info.visibleItemsInfo.firstOrNull() ?: return 0f
-    // Cumulative sizes are not available for uncomposed items, so the index is weighted
-    // by the viewport height: any change of first visible item is a large real movement,
-    // and a within-item drag is measured by its own pixel offset.
-    return first.index * info.viewportSize.height.toFloat() - first.offset
-}
 
 /** Terra Bento motion: popover 140 ms, full card 250 ms. */
 private const val POPOVER_ANIM_MS = 140

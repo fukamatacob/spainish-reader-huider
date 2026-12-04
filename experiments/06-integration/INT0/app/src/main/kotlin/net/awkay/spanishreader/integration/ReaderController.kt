@@ -736,7 +736,6 @@ class ReaderController(
         origins: Map<Int, androidx.compose.ui.geometry.Offset>,
         viewport: androidx.compose.ui.geometry.Rect,
         userScroll: Boolean,
-        scrollOffsetPx: Float? = null,
     ) {
         if (!encounterObserver.isReady) return
         if (encounterLifetimeClosed) return
@@ -753,7 +752,6 @@ class ReaderController(
                 cardOpen = cardVisible || settingsOpen || overlayVisible,
                 lookupInFlight = lookup is LookupUi.Loading,
             ),
-            scrollOffsetPx = scrollOffsetPx,
         )
         updates.forEach { update ->
             when (update) {

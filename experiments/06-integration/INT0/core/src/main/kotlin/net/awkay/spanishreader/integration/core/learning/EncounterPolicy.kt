@@ -22,12 +22,6 @@ object EncounterPolicy {
 
     /** Upper bound of sentences that may hold prepared evidence at once. */
     const val MAX_PENDING_VISITS: Int = 32
-
-    /**
-     * Minimum real scroll displacement that can carry a whole line out of the viewport.
-     * A smaller movement cannot hide a sentence that was fully visible.
-     */
-    const val MIN_LIST_DISPLACEMENT_PX: Float = 24f
 }
 
 /**
@@ -274,18 +268,6 @@ class EncounterTracker(initialIdentity: ReaderIdentity) {
     /** Of those, the ids that were fully visible on their last observation. */
     private val lastMeasurementVisible = LinkedHashMap<String, Boolean>()
 
-    /** Whether each measured id was present in the most recent observation. */
-    private val lastMeasurementPresent = LinkedHashMap<String, Boolean>()
-
-    /**
-     * Scroll offset of the list at the start of the current gesture and at the latest
-     * observation. A real displacement proves that the content actually moved, which is
-     * the only acceptable substitute when a paragraph is disposed before it can be
-     * measured outside the viewport.
-     */
-    private var gestureStartScrollOffset: Float? = null
-    private var lastScrollOffset: Float? = null
-
     /**
      * The one gesture whose settle observation may still decide a commit, or null.
      * Exactly one observation after the gesture stops is allowed; every later
@@ -397,7 +379,6 @@ class EncounterTracker(initialIdentity: ReaderIdentity) {
         settlePendingGesture = null
         gestureMeasured.clear()
         lastMeasurementVisible.clear()
-        gestureStartScrollOffset = null
         val results = mutableListOf<EncounterUpdate>()
         active.entries.toList().forEach { (id, visit) ->
             if (prepared.containsKey(id)) {
@@ -470,14 +451,7 @@ class EncounterTracker(initialIdentity: ReaderIdentity) {
         generation: Int,
         nowMs: Long,
         state: EncounterForegroundState,
-        scrollOffsetPx: Float? = null,
     ): List<EncounterUpdate> {
-        if (scrollOffsetPx != null) {
-            if (gestureInProgress && gestureStartScrollOffset == null) {
-                gestureStartScrollOffset = scrollOffsetPx
-            }
-            lastScrollOffset = scrollOffsetPx
-        }
         if (!state.resumed || !state.windowFocused || state.cardOpen || state.lookupInFlight) {
             val reason = when {
                 state.cardOpen -> InterruptionKind.MODAL
@@ -496,13 +470,13 @@ class EncounterTracker(initialIdentity: ReaderIdentity) {
                 visible[measurement.candidate.stableId] = measurement
             }
         }
-        lastMeasurementPresent.keys.toList().forEach { lastMeasurementPresent[it] = false }
+        // Only real geometry counts. A candidate with no measurement is simply unknown
+        // and is never treated as "left the viewport".
         measurements.forEach { measurement ->
             if (!measurement.hasGeometry) return@forEach
             val id = measurement.candidate.stableId
             gestureMeasured += id
             lastMeasurementVisible[id] = measurement.fullyInsideViewport
-            lastMeasurementPresent[id] = true
         }
 
         // 1. A change of geometry invalidates every timer measured against the old one.
@@ -610,36 +584,16 @@ class EncounterTracker(initialIdentity: ReaderIdentity) {
     /**
      * Positive proof that the owning gesture carried the sentence out.
      *
-     * Either it was measured during this gesture and the last geometry was *outside*
-     * the viewport, or it was measured during this gesture while visible and has since
-     * left the composed set. A candidate first seen only in this gesture's settle pass
-     * (no earlier geometry) is not proof; that is the LazyColumn disposal case.
+     * The only accepted proof is the sentence's own measured geometry: it must have been
+     * measured during the owning gesture and its last measured position must be outside
+     * the viewport. Absence of a measurement is not proof — a disposed paragraph is the
+     * LazyColumn recycling case, not an exit.
+     *
+     * The conservative consequence is deliberate: a sentence that is recycled before it
+     * can be measured outside is skipped rather than guessed.
      */
-    private fun exitProven(id: String): Boolean {
-        if (id !in gestureMeasured) return false
-        val lastVisible = lastMeasurementVisible[id]
-        return when (lastVisible) {
-            // Measured outside the viewport by real geometry during this gesture.
-            false -> true
-            // Was visible, is now absent: only acceptable when the list itself really
-            // moved by at least a line, which is what carried it out.
-            true -> !lastMeasurementPresent[id].orFalse() && listReallyMoved()
-            null -> false
-        }
-    }
-
-    /**
-     * True when the scroll offset advanced during this gesture by at least the amount
-     * that can hide a line. A missing measurement plus a stationary list is a relayout,
-     * not an exit.
-     */
-    private fun listReallyMoved(): Boolean {
-        val start = gestureStartScrollOffset ?: return false
-        val now = lastScrollOffset ?: return false
-        return kotlin.math.abs(now - start) >= EncounterPolicy.MIN_LIST_DISPLACEMENT_PX
-    }
-
-    private fun Boolean?.orFalse(): Boolean = this == true
+    private fun exitProven(id: String): Boolean =
+        id in gestureMeasured && lastMeasurementVisible[id] == false
 
     /** Drops every timer without writing anything; used by interruptions. */
     private fun dropEverything(reason: InterruptionKind): List<EncounterUpdate> {

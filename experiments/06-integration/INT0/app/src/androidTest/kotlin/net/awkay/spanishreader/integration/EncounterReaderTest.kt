@@ -380,15 +380,27 @@ class EncounterReaderTest {
      * production gesture path arms qualification through `onEncounterScrollStarted` and
      * `onEncounterScrollStopped`.
      */
+    /**
+     * A real user drag of a modest distance, followed by measurement passes DURING the
+     * gesture. The frozen policy only accepts a sentence's own measured geometry outside
+     * the viewport, so the movement is applied in steps that keep the sentence composed
+     * long enough to be measured out. A single huge fling would recycle the paragraph
+     * first, and that encounter would be skipped by design.
+     */
     private fun swipe(direction: SwipeDirection) {
-        composeRule.onNodeWithTag("reader-list").performTouchInput {
-            when (direction) {
-                // A large but realistic drag: roughly one screen of text at a time.
-                SwipeDirection.UP -> swipeUp()
-                SwipeDirection.DOWN -> swipeDown()
+        val list = composeRule.onNodeWithTag("reader-list")
+        repeat(DRAG_STEPS) {
+            list.performTouchInput {
+                when (direction) {
+                    SwipeDirection.UP -> swipeUp(startY = 1_600f, endY = 1_300f)
+                    SwipeDirection.DOWN -> swipeDown(startY = 1_300f, endY = 1_600f)
+                }
             }
+            // Let the frame settle so the new geometry is measured for the composed text.
+            composeRule.mainClock.advanceTimeBy(ENCOUNTER_TICK_MS)
+            composeRule.waitForIdle()
         }
-        repeat(4) { composeRule.waitForIdle() }
+        repeat(2) { composeRule.waitForIdle() }
     }
 
     /**
@@ -421,6 +433,9 @@ class EncounterReaderTest {
     private companion object {
         /** Mirrors the Reader's continuous-visibility sampling period. */
         const val ENCOUNTER_TICK_MS = 200L
+
+        /** Short real drags per exit, so the sentence is measured on its way out. */
+        const val DRAG_STEPS = 6
         const val DB = "encounters-reader.db"
     }
 }

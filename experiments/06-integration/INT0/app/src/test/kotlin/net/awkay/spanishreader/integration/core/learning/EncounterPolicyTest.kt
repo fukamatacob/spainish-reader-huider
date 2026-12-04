@@ -90,8 +90,7 @@ class EncounterPolicyTest {
         now: Long,
         generation: Int = 1,
         state: EncounterForegroundState = reading,
-        scrollOffsetPx: Float? = null,
-    ) = update(measurements, generation, now, state, scrollOffsetPx)
+    ) = update(measurements, generation, now, state)
 
     // ------------------------------------------------------- P1-02 sequence
 
@@ -537,20 +536,16 @@ class EncounterPolicyTest {
         tracker.observeAt(listOf(measurement(sentence)), now = 2_000)
         assertEquals(1, tracker.preparedCount())
 
-        // The gesture runs. The sentence keeps exactly the same visible geometry and the
-        // list does not move, so nothing proved an exit.
+        // The gesture runs and the sentence keeps exactly the same visible geometry.
         tracker.onUserScrollStarted()
-        tracker.observeAt(
-            listOf(measurement(sentence, top = 0f, bottom = 40f)), now = 2_050,
-            scrollOffsetPx = 1_000f,
-        )
+        tracker.observeAt(listOf(measurement(sentence, top = 0f, bottom = 40f)), now = 2_050)
         // The paragraph is disposed *during* the gesture. A missing measurement is not an
         // exit, even though the sentence was seen while the gesture ran.
-        val during = tracker.observeAt(absent(), now = 2_060, scrollOffsetPx = 1_000f)
+        val during = tracker.observeAt(absent(), now = 2_060)
         tracker.onUserScrollStopped()
-        val settle = tracker.observeAt(absent(), now = 2_100, scrollOffsetPx = 1_000f)
+        val settle = tracker.observeAt(absent(), now = 2_100)
         assertTrue(
-            "layout loss during a stationary gesture must not commit; during=$during settle=$settle",
+            "layout loss without measured exit must not commit; during=$during settle=$settle",
             (during + settle).none { it is EncounterUpdate.Committed },
         )
         assertFalse(tracker.hasCommitted(sentence))
@@ -558,24 +553,46 @@ class EncounterPolicyTest {
     }
 
     @Test
-    fun aRealListDisplacementIsValidExitEvidence() {
+    fun aSmallDisplacementThatKeepsTheSentenceVisibleThenLayoutLossIsNoEncounter() {
         val tracker = scrolledTracker()
         val sentence = candidate()
-        tracker.observeAt(listOf(measurement(sentence)), now = 0, scrollOffsetPx = 0f)
-        tracker.observeAt(listOf(measurement(sentence)), now = 2_000, scrollOffsetPx = 0f)
+        tracker.observeAt(listOf(measurement(sentence)), now = 0)
+        tracker.observeAt(listOf(measurement(sentence)), now = 2_000)
+
+        // A real user movement, but the sentence is still inside the viewport: its own
+        // measured geometry proves it did NOT leave.
+        tracker.onUserScrollStarted()
+        val stillVisible = tracker.observeAt(
+            listOf(measurement(sentence, top = 24f, bottom = 64f)), now = 2_050,
+        )
+        assertTrue(stillVisible.none { it is EncounterUpdate.Committed })
+        // Then the paragraph is recycled. Still no geometry proving an exit.
+        val during = tracker.observeAt(absent(), now = 2_060)
+        tracker.onUserScrollStopped()
+        val settle = tracker.observeAt(absent(), now = 2_100)
+        assertTrue(
+            (during + settle).none { it is EncounterUpdate.Committed },
+        )
+        assertFalse(tracker.hasCommitted(sentence))
+    }
+
+    @Test
+    fun measuredExitOutOfTheViewportDuringAUserGestureIsOneEncounter() {
+        val tracker = scrolledTracker()
+        val sentence = candidate()
+        tracker.observeAt(listOf(measurement(sentence)), now = 0)
+        tracker.observeAt(listOf(measurement(sentence)), now = 2_000)
         assertEquals(1, tracker.preparedCount())
 
-        // The gesture really moves the list by more than a line and the paragraph is
-        // disposed before it can be measured outside.
+        // The user gesture carries the sentence out and its own geometry is measured
+        // outside the viewport: that is the only accepted exit proof.
         tracker.onUserScrollStarted()
-        tracker.observeAt(listOf(measurement(sentence)), now = 2_050, scrollOffsetPx = 0f)
-        val during = tracker.observeAt(absent(), now = 2_060, scrollOffsetPx = 900f)
+        val during = tracker.observeAt(listOf(scrolledOut(sentence)), now = 2_050)
+        assertEquals(1, during.count { it is EncounterUpdate.Committed })
         tracker.onUserScrollStopped()
-        tracker.observeAt(absent(), now = 2_100, scrollOffsetPx = 900f)
-        assertEquals(
-            "a verified real displacement proves the exit",
-            1, during.count { it is EncounterUpdate.Committed },
-        )
+        // The settle pass does not repeat the write.
+        assertEquals(0, tracker.observeAt(absent(), now = 2_100)
+            .count { it is EncounterUpdate.Committed })
         assertTrue(tracker.isPending(sentence))
     }
 

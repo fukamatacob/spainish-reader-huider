@@ -183,10 +183,21 @@ class EncounterIntensityRenderTest {
                 composeRule.waitForIdle()
             }
             val directionUp = (step / 4) % 2 == 0
-            composeRule.onNodeWithTag("reader-list").performTouchInput {
-                if (directionUp) swipeUp() else swipeDown()
+            // Short real drags with a measurement pass between them, so each sentence is
+            // measured on its way out of the viewport. A single huge fling would recycle
+            // the paragraph first, and that encounter is skipped by design.
+            repeat(6) {
+                composeRule.onNodeWithTag("reader-list").performTouchInput {
+                    if (directionUp) {
+                        swipeUp(startY = 1_600f, endY = 1_300f)
+                    } else {
+                        swipeDown(startY = 1_300f, endY = 1_600f)
+                    }
+                }
+                composeRule.mainClock.advanceTimeBy(200)
+                composeRule.waitForIdle()
             }
-            repeat(4) { composeRule.waitForIdle() }
+            repeat(2) { composeRule.waitForIdle() }
             val level = repository.automaticLearningIntensity(unitId)!!
             if (level !in captured) {
                 captured += level

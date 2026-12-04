@@ -240,7 +240,6 @@ class EncounterObserver(private val clock: MonotonicClock) {
         origins: Map<Int, Offset>,
         viewport: Rect,
         state: EncounterForegroundState,
-        scrollOffsetPx: Float? = null,
     ): List<EncounterUpdate> {
         val active = tracker ?: return emptyList()
         if (viewport.height <= 0f) return emptyList()
@@ -290,7 +289,6 @@ class EncounterObserver(private val clock: MonotonicClock) {
             generation = generation,
             nowMs = clock.nowMs(),
             state = state,
-            scrollOffsetPx = scrollOffsetPx,
         )
     }
 

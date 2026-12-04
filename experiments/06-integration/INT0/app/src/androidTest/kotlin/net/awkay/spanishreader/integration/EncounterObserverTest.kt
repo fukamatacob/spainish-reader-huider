@@ -354,10 +354,10 @@ class EncounterObserverTest {
 
         val layout = textLayout(text)
         val viewport = layout.viewportFitting()
-        observer.observe(mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading, 0f)
+        observer.observe(mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading)
         clock.now = 2_000
         val prepared = observer.observe(
-            mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading, 0f,
+            mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading,
         ).filterIsInstance<EncounterUpdate.Prepared>()
 
         // Both words of the same sentence are independent candidates.
@@ -373,8 +373,7 @@ class EncounterObserverTest {
         // A real displacement: the paragraph is pushed far above the viewport, so its
         // *measured* geometry is outside it. This is the positive exit proof.
         val committed = observer.observe(
-            mapOf(0 to layout), mapOf(0 to Offset(0f, -10_000f)), layout.viewportFitting(),
-            reading, 10_000f,
+            mapOf(0 to layout), mapOf(0 to Offset(0f, -10_000f)), layout.viewportFitting(), reading,
         ).filterIsInstance<EncounterUpdate.Committed>()
         observer.onUserScrollStopped()
         assertEquals(2, committed.size)
@@ -403,13 +402,77 @@ class EncounterObserverTest {
         )
         val layout = textLayout(text)
         val viewport = layout.viewportFitting()
-        observer.observe(mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading, 0f)
+        observer.observe(mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading)
         clock.now = 5_000
         assertTrue(
             "a span carrying two values must not qualify",
-            observer.observe(mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading, 0f)
+            observer.observe(mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading)
                 .none { it is EncounterUpdate.Prepared },
         )
+    }
+
+    @Test
+    fun aPointerDownWithoutARealUserScrollNeverArms() {
+        val clock = FakeClock()
+        val observer = scrolledObserver(clock)
+        val text = "Ayer comió una manzana."
+        val p = paragraph(0, text)
+        observer.rebindCandidates(
+            listOf(p),
+            listOf(ConfirmedOccurrence(p.blockId, 5, 10, "lu-a", 3, "event-1")),
+            identity,
+        )
+        val layout = textLayout(text)
+        val viewport = layout.viewportFitting()
+        observer.observe(mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading)
+        clock.now = 2_000
+        assertTrue(
+            observer.observe(mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading)
+                .any { it is EncounterUpdate.Prepared },
+        )
+
+        // A touch-down with no user-origin scroll delta at all: the observer reports no
+        // provenance, so the movement must be treated as programmatic.
+        observer.setMovementProvenance(false)
+        observer.onUserScrollStarted()
+        val during = observer.observe(
+            mapOf(0 to layout), mapOf(0 to Offset(0f, -10_000f)), viewport, reading,
+        )
+        observer.onUserScrollStopped()
+        val settle = observer.observe(emptyMap(), emptyMap(), viewport, reading)
+        assertTrue(
+            "a pointer down alone must never qualify; during=$during settle=$settle",
+            (during + settle).none { it is EncounterUpdate.Committed },
+        )
+    }
+
+    @Test
+    fun aMeasuredExitDuringARealUserScrollIsOneEncounter() {
+        val clock = FakeClock()
+        val observer = scrolledObserver(clock)
+        val text = "Ayer comió una manzana."
+        val p = paragraph(0, text)
+        observer.rebindCandidates(
+            listOf(p),
+            listOf(ConfirmedOccurrence(p.blockId, 5, 10, "lu-a", 3, "event-1")),
+            identity,
+        )
+        val layout = textLayout(text)
+        val viewport = layout.viewportFitting()
+        observer.observe(mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading)
+        clock.now = 2_000
+        assertTrue(
+            observer.observe(mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading)
+                .any { it is EncounterUpdate.Prepared },
+        )
+
+        // Real user scroll with the sentence's own geometry measured outside.
+        observer.beginUserGesture()
+        val committed = observer.observe(
+            mapOf(0 to layout), mapOf(0 to Offset(0f, -10_000f)), viewport, reading,
+        ).filterIsInstance<EncounterUpdate.Committed>()
+        observer.onUserScrollStopped()
+        assertEquals(1, committed.size)
     }
 
     @Test
