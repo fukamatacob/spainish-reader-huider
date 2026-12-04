@@ -39,9 +39,70 @@ desktop-конфигурация. Интеграция в продукт **NOT A
 повторялось. Один прежний комментарий раскрыл частное решение эталонной
 разметки — повторять его в передачах нельзя.
 
-**Следующий этап:** roadmap 07.5 — заморозка и независимый закрытый holdout с
-независимой двуязычной проверкой эталона и изолированным оценщиком. JVM/Android
-parity и ресурсная валидация — отдельные задачи. Новых заданий OpenCode пока нет.
+### Фиксация Language Core перед экспериментальной Android-интеграцией
+
+Решение владельца от 2026-12-04: сохранить исследовательский checkpoint неизменным,
+вести дальнейшую экспериментальную Android-интеграцию в отдельной ветке,
+не дублировать исследовательские артефакты и не повторять эксперименты.
+
+- Итоговый исследовательский commit: [`c6ab0c51b49d97c405e4e54f41bfaa372df5bed5`](https://github.com/fukamatacob/spainish-reader-huider/commit/c6ab0c51b49d97c405e4e54f41bfaa372df5bed5).
+  Отличие от принятого handoff `96718603728c0a1fa016eaa96a4b23ede6ead895` —
+  только итоговая запись PROJECT_STATE.md. Код соответствует `1c46dc607259b89ad7057fd63bd75c75634a4e5e`.
+- Именованный тег: [`lc-research-anchored-v1`](https://github.com/fukamatacob/spainish-reader-huider/tree/lc-research-anchored-v1),
+  **цель — именно `c6ab0c51b49d97c405e4e54f41bfaa372df5bed5`**.
+  На момент записи создание Git tag ожидает локального `git tag` / `git push`:
+  доступный TL GitHub-интерфейс не поддерживает создание tag refs. Не считать тег
+  созданным до проверки remote `refs/tags/lc-research-anchored-v1`.
+- [#130 — CLOSED](https://github.com/fukamatacob/spainish-reader-huider/issues/130);
+  [решение TL](https://github.com/fukamatacob/spainish-reader-huider/issues/130#issuecomment-7416467238):
+  Stage D ACCEPTED WITH LIMITATIONS, Stage E PASSED; Anchored DEVELOPMENT VALIDATED / FROZEN.
+  SEMDEV-02: 175→186/229 CORRECT (+4,80 п.п., screening).
+  SEMDEV-03: 173→181/232 CORRECT (+3,45 п.п., independent development validation),
+  10 улучшений до CORRECT, 2 регрессии, 1 новый INCORRECT, 7/7 gates PASS;
+  217 OK / 23 ABSTAIN / 0 ERROR в обеих конфигурациях.
+  Это не финальная human-reviewed оценка или product acceptance.
+
+#### Существующие места хранения (не публиковать содержимое)
+
+Артефакты не переупаковывались. TL повторно проверил SHA-256 существующих файлов
+и внутренние пломбы A/B/C/E; три части D проверены потоково без создания нового
+архива. Library содержит соответствующие файлы указанного размера. В публичном
+Git сохраняются только исходники и агрегаты; доступ к закрытым B/E — владелец/TL,
+не исполнитель.
+
+| Материал | Существующее расположение | SHA-256 / размер |
+|---|---|---|
+| Stage A | Personal Library `/SEMDEV-03-STAGE-A-INPUT.zip` | `e3197c3bd0cc49c76098f594f0ff64988a7908adfd159f635c72f6cd98171b76`, 81 614 B |
+| Stage B frozen reference (TL private) | Personal Library `/SEMDEV-03-STAGE-B-TL-ADJUDICATED(1).zip` (не прежняя версия без суффикса) | `c429c5877e70921dd6675f7d37e1ec97272dbdf4452c6d50dc74200ff98694ff`, 213 582 B |
+| Stage C source overlay | Personal Library `/Reader Huider/ANCHORED-INDEPENDENT-DEV-01-SOURCE.zip` | `ed39b932d6dc2798511b6466150ee87afcc2107a695428b19fb3f80275c5ae10`, 86 940 B |
+| Stage C TL review | Personal Library `/ANCHORED-INDEPENDENT-DEV-01-STAGE-C-TL-REVIEW.zip` | `f2372ff247b34982d6d177d690f27cf6a7a81b08bdf12a73589d04c740cc4fde`, 16 121 B |
+| Stage D native inference + tensors + replay | Существующий приватный Mac архив `ANCHORED-INDEPENDENT-DEV-01-STAGE-D-EVIDENCE.zip`; также Personal Library `/Reader Huider/STAGE-D-EVIDENCE.zip.paa`, `.pab`, `.pac` (в этом порядке) | `b076508c472aafed312e30ce06fcc59cd1f239275cdbe8f08d0c4a4109b29857`, 92 235 772 B в сборе |
+| Stage E verdicts and TL replay (private) | Personal Library `/SEMDEV-03-STAGE-E-TL-PRIVATE.zip` | `7cc06f930d159bc702644da0a8b694251f4766946e542d14a92eae7348b06e76`, 98 059 B |
+| Stage E aggregate | Personal Library `/Reader Huider/SEMDEV-03-STAGE-E-TL-AGGREGATE.md` и #130 | Только агрегаты |
+
+На Mac исходные рабочие данные Stage D находятся в существующем ignored
+`worktrees/anchored-independent-dev-01/artifacts/ANCHORED-INDEPENDENT-DEV-01/`
+(`stage-d-input/`, `stage-d-run1/`, `stage-d-anchored1/`).
+Расположение и идентичности runtime assets определяются принятым
+[`run_semdev.py` / PINS](https://github.com/fukamatacob/spainish-reader-huider/blob/1c46dc607259b89ad7057fd63bd75c75634a4e5e/experiments/06-integration/LEXICAL-EVAL/recovery-independent-dev-01/run_semdev.py)
+и runtime manifest внутри Stage D: sibling worktrees `bergamot-desktop-01`
+(probe, config, model/shortlist/vocab), `aligner-compact-01` (INT8 ONNX,
+tokenizer bundle, venv), `simalign-desktop-01` (core/upstream) и
+`mwe-source-unit-01` (inventory-U.json). Сохранять существующие ресурсы по
+этим путям; не удалять при cleanup. Фактические Mac bytes подтверждены
+локальным preflight Stage D (20/20 pins); TL повторно не имеет прямого доступа
+к файловой системе Mac. Текущая проверка подтверждает переданные файлы и
+Library, а не новый физический аудит Mac. Не нужен дополнительный архив или
+новый inference.
+
+**Дальнейшая работа:** экспериментальная Android-интеграция —
+отдельная ветка `work/lc-android-anchored-experimental-01`, исходная база —
+итоговый исследовательский commit (допустим исключительно документальный
+потомок с этой записью); не менять исследовательскую ветку и тег после фиксации.
+Это разрешение на экспериментальное направление, не приёмка Android-реализации
+и не production integration. Roadmap 07.5 (свежий закрытый holdout и независимая
+двуязычная проверка) остаётся PENDING; JVM/Android parity и ресурсная валидация
+отдельны. Новые inference и тюнинг исследования не авторизованы.
 
 - Направление: **Spanish → English**, SPEC v0.22. Русский эксперимент INT1
   остаётся архивом, не текущим требованием.
