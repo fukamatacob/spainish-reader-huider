@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
@@ -1060,6 +1061,283 @@ class ReaderControllerTest {
             composeRule.waitUntil(5_000) { controller.wordStatus == SavedWordStatus.PINNED }
             assertEquals(SavedWordStatus.PINNED, repository.savedWordStatus(unitId))
         } finally {
+            controller.close()
+            llm.close()
+        }
+    }
+
+    @Test
+    fun actionsStayInertUntilTheStoredStatusHasBeenReadBack() = runBlocking {
+        // The buttons must never be enabled from the committed identity alone: the
+        // stored status is what a write transitions from, so it has to be read first.
+        // The read is held on a barrier, so the state between "committed" and "status
+        // known" is observed deterministically rather than raced against SQLite.
+        val readGate = CompletableDeferred<Unit>()
+        val gate = object : StatusGate {
+            override suspend fun beforeRead(lexicalUnitId: String) = readGate.await()
+            override suspend fun beforeWrite(lexicalUnitId: String, status: SavedWordStatus) = Unit
+            override suspend fun afterCommit(sessionId: String) = Unit
+            override suspend fun afterRead(lexicalUnitId: String, status: SavedWordStatus?) = Unit
+            override suspend fun afterStatusPass(sessionId: String) = Unit
+        }
+        val llm = LlmCoordinator(context)
+        val id = importSample()
+        val controller = ReaderController(id, repository, llm, scope, fixtureBinding(), statusGate = gate)
+        try {
+            controller.load()
+            val comio = controller.readerDocument!!.tokens.first { it.normalized == "comió" }
+            controller.onTokenTap(comio, 1L, 500L)
+            waitFor { controller.lookup is LookupUi.Success }
+            val success = controller.lookup as LookupUi.Success
+            controller.acknowledgeDisplayed(success.sessionId, success.displayVersion)
+
+            // Committed, but the status read is held: nothing is actionable.
+            waitFor { repository.history().size == 1 }
+            assertEquals("the identity alone must not enable the actions", null, controller.statusActionUnitId)
+            assertEquals(null, controller.wordStatus)
+            val unitId = repository.vocabularyEntries().single().lexicalUnitId
+            controller.setCurrentWordPinned(true)
+            assertEquals(
+                "an action before the stored status is known must be a no-op",
+                SavedWordStatus.AUTO_TRACKED,
+                repository.savedWordStatus(unitId),
+            )
+
+            // Release the read: status and action appear together.
+            readGate.complete(Unit)
+            waitFor { controller.statusActionUnitId == unitId }
+            assertEquals(SavedWordStatus.AUTO_TRACKED, controller.wordStatus)
+        } finally {
+            readGate.complete(Unit)
+            controller.close()
+            llm.close()
+        }
+    }
+
+    @Test
+    fun aLateStatusPassForAClosedSessionCannotClearTheOpenCard() = runBlocking {
+        // Residual P1-04, point 1: the post-commit status pass of a session that has
+        // since been closed must not bump the read generation or clear the observable
+        // state of the card that is open now.
+        //
+        // The first session's post-commit pass is held so it is still in flight when the
+        // second card is fully settled. Releasing it then exercises the guard directly.
+        val release = CompletableDeferred<Unit>()
+        val firstPassDone = CompletableDeferred<Unit>()
+        val firstSession = java.util.concurrent.atomic.AtomicReference<String?>(null)
+        val gate = object : StatusGate {
+            override suspend fun beforeRead(lexicalUnitId: String) = Unit
+            override suspend fun beforeWrite(lexicalUnitId: String, status: SavedWordStatus) = Unit
+            override suspend fun afterCommit(sessionId: String) {
+                // Hold the first session between its durable commit and its status pass.
+                if (sessionId == firstSession.get()) release.await()
+            }
+            override suspend fun afterRead(lexicalUnitId: String, status: SavedWordStatus?) = Unit
+            override suspend fun afterStatusPass(sessionId: String) {
+                if (sessionId == firstSession.get()) firstPassDone.complete(Unit)
+            }
+        }
+        val core = object : LanguageCore {
+            override val version = "two-resolved"
+            override suspend fun analyze(target: WordTarget): WordAnalysis = when (target.normalizedForm) {
+                "comió" -> WordAnalysis.Resolved(
+                    target,
+                    LexicalMeaning(
+                        meaningId = "comer:eat", form = target.surfaceForm, lemma = "comer",
+                        pos = "verb", upos = "VERB", translation = "ate",
+                        sourceId = "test", sourceVersion = "1", licenseId = "test-only",
+                    ),
+                )
+                "vino" -> WordAnalysis.Resolved(
+                    target,
+                    LexicalMeaning(
+                        meaningId = "vino:wine", form = target.surfaceForm, lemma = "vino",
+                        pos = "noun", upos = "NOUN", translation = "wine",
+                        sourceId = "test", sourceVersion = "1", licenseId = "test-only",
+                    ),
+                )
+                else -> WordAnalysis.Missing(target, MissingReason.NO_FORM)
+            }
+        }
+        val llm = LlmCoordinator(context)
+        val id = importSample()
+        val controller = ReaderController(id, repository, llm, scope, bindingFor(core), statusGate = gate)
+        try {
+            controller.load()
+            val document = controller.readerDocument!!
+            val comio = document.tokens.first { it.normalized == "comió" }
+            val vino = document.tokens.first { it.normalized == "vino" }
+
+            // First session commits; its post-commit pass is held.
+            controller.onTokenTap(comio, 1L, 500L)
+            waitFor { controller.lookup is LookupUi.Success }
+            val first = controller.lookup as LookupUi.Success
+            firstSession.set(first.sessionId)
+            controller.acknowledgeDisplayed(first.sessionId, first.displayVersion)
+            waitFor { repository.history().size == 1 }
+
+            // Move on and fully settle the second card with a KNOWN status.
+            controller.onTokenTap(vino, 2L, 500L)
+            waitFor { controller.lookup is LookupUi.Success }
+            val second = controller.lookup as LookupUi.Success
+            controller.acknowledgeDisplayed(second.sessionId, second.displayVersion)
+            waitFor { controller.statusActionUnitId != null }
+            val secondUnit = requireNotNull(controller.statusActionUnitId)
+            controller.setCurrentWordKnown(true)
+            waitFor { controller.wordStatus == SavedWordStatus.KNOWN }
+
+            // The closed session's pass is released only now and runs to completion
+            // before the assertion.
+            release.complete(Unit)
+            firstPassDone.await()
+
+            assertEquals(
+                "a late pass for a closed session must not clear the open card",
+                SavedWordStatus.KNOWN,
+                controller.wordStatus,
+            )
+            assertEquals(secondUnit, controller.statusActionUnitId)
+            assertEquals(SavedWordStatus.KNOWN, repository.savedWordStatus(secondUnit))
+        } finally {
+            release.complete(Unit)
+            controller.close()
+            llm.close()
+        }
+    }
+
+    @Test
+    fun aReadThatStartedBeforeTheWriteCannotPublishAfterIt() = runBlocking {
+        // Point 2 of the residual P1-04: starting a write must invalidate status reads
+        // that began earlier.
+        //
+        // Ordering: the write is held before it touches the database, a fresh status
+        // pass for the CURRENT card is held too, the write commits first, and only then
+        // is the read released. Without the invalidation the stale read would republish
+        // the pre-write AUTO_TRACKED over the confirmed KNOWN.
+        val releaseRead = CompletableDeferred<Unit>()
+        val releaseWrite = CompletableDeferred<Unit>()
+        val reads = java.util.concurrent.atomic.AtomicInteger(0)
+        var writeHeld = false
+        val gate = object : StatusGate {
+            override suspend fun beforeRead(lexicalUnitId: String) {
+                // The first pass decides the initial card; later passes are held.
+                if (reads.incrementAndGet() > 1) releaseRead.await()
+            }
+            override suspend fun beforeWrite(lexicalUnitId: String, status: SavedWordStatus) {
+                if (!writeHeld) {
+                    writeHeld = true
+                    releaseWrite.await()
+                }
+            }
+            override suspend fun afterCommit(sessionId: String) = Unit
+            override suspend fun afterRead(lexicalUnitId: String, status: SavedWordStatus?) = Unit
+            override suspend fun afterStatusPass(sessionId: String) = Unit
+        }
+        val llm = LlmCoordinator(context)
+        val id = importSample()
+        val controller = ReaderController(id, repository, llm, scope, fixtureBinding(), statusGate = gate)
+        try {
+            controller.load()
+            val comio = controller.readerDocument!!.tokens.first { it.normalized == "comió" }
+            controller.onTokenTap(comio, 1L, 500L)
+            waitFor { controller.lookup is LookupUi.Success }
+            val first = controller.lookup as LookupUi.Success
+            controller.acknowledgeDisplayed(first.sessionId, first.displayVersion)
+            waitFor { controller.statusActionUnitId != null }
+            val unitId = requireNotNull(controller.statusActionUnitId)
+
+            // Start the write; it is held before the database.
+            controller.setCurrentWordKnown(true)
+            // Re-committing the same card starts a fresh pass, which is held.
+            controller.onTokenTap(comio, 2L, 500L)
+            waitFor { controller.lookup is LookupUi.Success }
+            val again = controller.lookup as LookupUi.Success
+            controller.acknowledgeDisplayed(again.sessionId, again.displayVersion)
+
+            // Let the write commit first.
+            releaseWrite.complete(Unit)
+            waitFor { repository.savedWordStatus(unitId) == SavedWordStatus.KNOWN }
+            waitFor { controller.wordStatus == SavedWordStatus.KNOWN }
+
+            // Release the earlier read: it must not republish AUTO_TRACKED.
+            releaseRead.complete(Unit)
+            waitFor { !controller.wordStatusBusy }
+            assertEquals(
+                "a read that began before the write must not republish the old status",
+                SavedWordStatus.KNOWN,
+                controller.wordStatus,
+            )
+            assertEquals(unitId, controller.statusActionUnitId)
+        } finally {
+            releaseRead.complete(Unit)
+            releaseWrite.complete(Unit)
+            controller.close()
+            llm.close()
+        }
+    }
+
+    @Test
+    fun writeLandsOnTheSameUnitAfterReturningToItWhileInFlight() = runBlocking {
+        // The user writes, moves to another word, and comes back to the same unit
+        // before the write completes. The confirmed status must appear on the card that
+        // addresses that unit, even though the originating session is closed.
+        //
+        // The write is held on a barrier, so its completion is ordered explicitly
+        // instead of being raced against the UI.
+        val writeGate = CompletableDeferred<Unit>()
+        var held = false
+        val gate = object : StatusGate {
+            override suspend fun beforeRead(lexicalUnitId: String) = Unit
+            override suspend fun beforeWrite(lexicalUnitId: String, status: SavedWordStatus) {
+                if (!held) {
+                    held = true
+                    writeGate.await()
+                }
+            }
+
+            override suspend fun afterCommit(sessionId: String) = Unit
+            override suspend fun afterRead(lexicalUnitId: String, status: SavedWordStatus?) = Unit
+            override suspend fun afterStatusPass(sessionId: String) = Unit
+        }
+        val id = importSample()
+        val llm = LlmCoordinator(context)
+        val controller = ReaderController(id, repository, llm, scope, fixtureBinding(), statusGate = gate)
+        try {
+            controller.load()
+            val document = controller.readerDocument!!
+            val comio = document.tokens.first { it.normalized == "comió" }
+            val vino = document.tokens.first { it.normalized == "vino" }
+
+            controller.onTokenTap(comio, 1L, 500L)
+            waitFor { controller.lookup is LookupUi.Success }
+            val first = controller.lookup as LookupUi.Success
+            controller.acknowledgeDisplayed(first.sessionId, first.displayVersion)
+            waitFor { controller.statusActionUnitId != null }
+            val unitId = requireNotNull(controller.statusActionUnitId)
+
+            // Start the write; it is held before touching the database.
+            controller.setCurrentWordKnown(true)
+
+            // Move away, then return to the exact same unit while the write is in flight.
+            controller.onTokenTap(vino, 2L, 500L)
+            waitFor { controller.lookup is LookupUi.Multiple }
+            controller.onTokenTap(comio, 3L, 500L)
+            waitFor { controller.lookup is LookupUi.Success }
+            val again = controller.lookup as LookupUi.Success
+            controller.acknowledgeDisplayed(again.sessionId, again.displayVersion)
+            waitFor { controller.statusActionUnitId == unitId }
+            // The write has not run yet, so the stored status is still the old one.
+            assertEquals(SavedWordStatus.AUTO_TRACKED, controller.wordStatus)
+            assertEquals(SavedWordStatus.AUTO_TRACKED, repository.savedWordStatus(unitId))
+
+            // Release: the write commits and the card addressing the same unit updates.
+            writeGate.complete(Unit)
+            waitFor { controller.wordStatus == SavedWordStatus.KNOWN }
+            assertEquals(SavedWordStatus.KNOWN, repository.savedWordStatus(unitId))
+            assertEquals(unitId, controller.statusActionUnitId)
+            assertFalse(controller.wordStatusBusy)
+        } finally {
+            writeGate.complete(Unit)
             controller.close()
             llm.close()
         }
