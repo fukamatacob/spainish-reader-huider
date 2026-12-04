@@ -242,7 +242,7 @@ Reader, User DB and WSD were not changed. R1 remains **BLOCKED** and decoupled.
 | LEXICAL-BLIND-EVAL-01 | **EXECUTION READY — REVIEW REQUIRED** | Frozen input-only runner `75a7cf2`; APK `7b28cf9c…`; 4-case synthetic smoke 12/12 matched; no blind/gold access |
 | RECOVERY-INDEPENDENT-DEV-01 | **COMPLETE — Recovery REJECTED FOR PROMOTION** | Stage D handoff `7ccd4e3` на чекпоинте `0e15c9d`; SEMDEV-02 240 входов; semantic stage E выполнен TL; #124 и #125 закрыты |
 | ANCHORED-TARGET-SPAN-01 | **R1 ACCEPTED; алгоритм FROZEN — eligible for independent validation** | Checkpoint `29aff2b`; #126 и #127 закрыты; semantic screening 7/7 PASS, CORRECT 175 → **186**, strict 76,42 % → **81,22 %**, регрессии **1**, новых INCORRECT **0**, OK→ABSTAIN **0**; внедрение в продукт NOT AUTHORIZED |
-| SEMDEV-03 | **Stage A INPUT FROZEN; Stage B READY FOR ANNOTATION** | Подготовлено TL без задачи OpenCode; `input.jsonl` `00c31085…`; 240 случаев, 205 документов, 0 пересечений; inference и интеграция NOT AUTHORIZED |
+| SEMDEV-03 | **Stage A ACCEPTED WITH LIMITATIONS; Stage B AUTHORIZED** | Подготовлено TL без задачи OpenCode; `input.jsonl` `00c31085…`; 240 случаев, 205 документов, 0 пересечений; независимая проверка координатором NOT REQUIRED; inference и интеграция NOT AUTHORIZED |
 
 ### ANCHORED-TARGET-SPAN-01 — завершённый эксперимент (FROZEN)
 
@@ -308,8 +308,8 @@ R1 и завершённому эксперименту, а не к выбору
 
 | Параметр | Значение |
 |---|---|
-| Статус Stage A | **INPUT FROZEN** (подготовлено TL, задача OpenCode не требовалась) |
-| Статус Stage B | **READY FOR ANNOTATION** |
+| Статус Stage A | **ACCEPTED WITH LIMITATIONS** (подготовлено TL, независимая проверка координатором NOT REQUIRED) |
+| Статус Stage B | **AUTHORIZED** — эталонная разметка в работе у TL |
 | Корпус | 14 287 предложений AnCora |
 | Исключено документов train | 310; реестр предложений 780 |
 | Новая выборка | 240 случаев, 205 уникальных документов |
@@ -336,7 +336,17 @@ Inference и интеграция не авторизованы.
 Ограничения, зафиксированные TL: выборка сформирована им же и воспроизведена
 дважды, но не проверена отдельным независимым исполнителем; источник остаётся
 прежним (новостной AnCora); неизвестные исторические наборы не позволяют
-заявлять абсолютное отсутствие пересечений.
+заявлять абсолютное отсутствие пересечений. TL принял Stage A как
+**ACCEPTED WITH LIMITATIONS**, отдельная проверка координатором признана
+NOT REQUIRED и не превращается в блокирующий этап.
+
+Независимая проверка со стороны координатора оказалась технически невозможной:
+архивы SEMDEV-03 приложены к чату, но не скачиваются в сессию (клик Download
+не создаёт файл, backend отвечает 401), а воспроизведение sampler требует JDK
+для оригинального `ReaderTokenizer`, которого в системе нет. Проверенный канал
+передачи бинарных данных — порционная передача частями, сработавшая для архива
+Stage D. Этот вопрос остаётся открытым для передачи входов аннотаторам и
+исполнителю, но не для аудита sampler.
 
 ## RECOVERY-INDEPENDENT-DEV-01 — итог Stage D/E
 
