@@ -43,6 +43,7 @@ import net.awkay.spanishreader.poc05a.document.TxtImporter
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assume
@@ -1696,4 +1697,132 @@ class ReaderControllerTest {
     companion object {
         private const val DB = "int0-controller-test.db"
     }
+    /**
+     * Criterion 1 (cache hit): a visible result served from the per-controller cache
+     * admits its own lookup session and writes exactly one LOCAL_CACHE event.
+     *
+     * The same word is tapped twice. The controller caches the representable projection,
+     * so the second admission must still be a new event with its own identity, and the
+     * saved-unit counter must not gain a duplicate row.
+     */
+    @Test
+    fun visibleCacheHitAdmitsOneCacheSourcedEventAndKeepsOneSavedUnit() = runBlocking {
+        val llm = LlmCoordinator(context)
+        val id = importSample()
+        val controller = ReaderController(id, repository, llm, scope, fixtureBinding())
+        try {
+            controller.load()
+            val comio = controller.readerDocument!!.tokens.first { it.normalized == "comió" }
+
+            controller.onTokenTap(comio, 1L, 500L)
+            waitFor { controller.lookup is LookupUi.Success }
+            val first = controller.lookup as LookupUi.Success
+            assertFalse("the first result must come from the core, not the cache", first.fromCache)
+            controller.acknowledgeDisplayed(first.sessionId, first.displayVersion)
+            waitFor { repository.history().size == 1 }
+
+            // Close the card, then re-tap the same span after the double-tap window. That
+            // admits a genuinely new session for the identical request, which the same
+            // controller's cache can serve.
+            controller.dismissSelection()
+            controller.onTokenTap(comio, 3_000L, 500L)
+            waitFor { controller.lookup is LookupUi.Success }
+            val second = controller.lookup as LookupUi.Success
+            assertTrue("the second result must be served from the cache", second.fromCache)
+            assertNotEquals("a cache hit must be a new session", first.sessionId, second.sessionId)
+
+            controller.acknowledgeDisplayed(second.sessionId, second.displayVersion)
+            waitFor { repository.history().size == 2 }
+
+            // Each admitted session wrote exactly one event, with the right source.
+            val sources = database.readableDatabase.rawQuery(
+                "SELECT result_source FROM lookup_events ORDER BY occurred_at",
+                null,
+            ).use { c -> buildList { while (c.moveToNext()) add(c.getString(0)) } }
+            assertEquals(
+                listOf("LOCAL_DICTIONARY", "LOCAL_CACHE"),
+                sources,
+            )
+            assertEquals(
+                "one confirmed unit, not a duplicate",
+                1,
+                repository.vocabularyEntries().size,
+            )
+        } finally {
+            controller.close()
+            llm.close()
+        }
+    }
+
+    /**
+     * Criterion 3: a result that was never visible writes nothing.
+     *
+     * The result is presented, then dismissed without any acknowledgement (which is what
+     * a result rendered outside the viewport or closed before layout does). No event,
+     * candidate or saved unit may be created, and the counters must stay at zero.
+     */
+    @Test
+    fun aPresentedButNeverAcknowledgedResultWritesNoEvent() = runBlocking {
+        val llm = LlmCoordinator(context)
+        val id = importSample()
+        val controller = ReaderController(id, repository, llm, scope, fixtureBinding())
+        try {
+            controller.load()
+            val comio = controller.readerDocument!!.tokens.first { it.normalized == "comió" }
+            controller.onTokenTap(comio, 1L, 500L)
+            waitFor { controller.lookup is LookupUi.Success }
+
+            // Dismissed before the visibility callback ever runs.
+            controller.dismissSelection()
+            delay(250)
+
+            assertEquals("no lookup event may be written", 0, repository.history().size)
+            assertEquals("no saved unit may be created", 0, repository.vocabularyEntries().size)
+            assertEquals(
+                "no candidate rows may be written",
+                0,
+                database.readableDatabase.rawQuery("SELECT COUNT(*) FROM lookup_candidates", null)
+                    .use { it.moveToFirst(); it.getInt(0) },
+            )
+            assertEquals(0, controller.highlights.size)
+        } finally {
+            controller.close()
+            llm.close()
+        }
+    }
+
+    /**
+     * Criterion 5: closing the card after a successful display does not increment any
+     * counter, and only the single admitted event remains.
+     */
+    @Test
+    fun closingAfterASuccessfulDisplayDoesNotIncrementCounters() = runBlocking {
+        val llm = LlmCoordinator(context)
+        val id = importSample()
+        val controller = ReaderController(id, repository, llm, scope, fixtureBinding())
+        try {
+            controller.load()
+            val comio = controller.readerDocument!!.tokens.first { it.normalized == "comió" }
+            controller.onTokenTap(comio, 1L, 500L)
+            waitFor { controller.lookup is LookupUi.Success }
+            val success = controller.lookup as LookupUi.Success
+            controller.acknowledgeDisplayed(success.sessionId, success.displayVersion)
+            waitFor { repository.history().size == 1 }
+
+            val before = repository.history().single()
+            val savedBefore = repository.vocabularyEntries().size
+
+            controller.closeCard()
+            controller.dismissSelection()
+            delay(250)
+
+            assertEquals("closing must not add history", 1, repository.history().size)
+            assertEquals("the event must be unchanged", before, repository.history().single())
+            assertEquals("closing must not add saved units", savedBefore, repository.vocabularyEntries().size)
+        } finally {
+            controller.close()
+            llm.close()
+        }
+    }
+
 }
