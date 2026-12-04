@@ -545,6 +545,37 @@ Android tests в audit checkout не перезапускались.
 prediction CLI sample `OK`. Input/gold hashes не изменились. Модели не
 запускались. Это проверка контрактов и данных, не языковое качество.
 
+### SEMDEV-03 Stage C / R1 — последний прогон направления
+
+На принятом checkpoint `1c46dc6` (ветка `research/anchored-independent-dev-01`),
+pinned venv, Python 3.11.14, без загрузки моделей:
+
+```text
+test_run_semdev                 17 OK
+test_replay_candidate           35 OK
+test_runner_error_integration   11 OK
+test_anchored_span              31 OK
+test_failure_rows               11 OK
+test_identity                   35 OK
+test_adapter (unchanged)        46 OK
+Итого                          186 OK, exit 0
+```
+
+Синтетический сквозной цикл runner → sealed baseline → Anchored replay:
+240 строк, порядок `SD03-0001…SD03-0240` точный, baseline 233 OK / 0 ABSTAIN /
+7 ERROR, replay 233 success / 7 upstream failures, anchored 233/0/7, changed
+status 0, новых abstentions 0, failed-строки сохранены и не перезапускались,
+`onnxruntime` не импортировался.
+
+Mac preflight на том же checkpoint: `check_environment()` OK,
+`validate_manifest(manifest_identity())` OK, идентичность SEMDEV-03 / `SD03-` /
+240, авторизация `semdev03-authorized`, **20/20 runtime pins** верифицированы по
+SHA-256 и размеру. Модели не загружались, ONNX-сессия не создавалась.
+
+Это проверка контрактов идентичности и синтетических путей, **не** реальное
+исполнение моделей и не лингвистическое качество. Реальный inference на Mac для
+SEMDEV-03 ещё не выполнялся ни разу.
+
 ## Что реализовано
 
 Модули: `:core`, `:app`, `:llm`, `:secure`.
