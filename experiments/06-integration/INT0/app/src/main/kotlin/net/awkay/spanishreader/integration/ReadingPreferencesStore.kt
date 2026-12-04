@@ -40,11 +40,16 @@ class ReadingPreferencesStore(context: Context) {
     }
 
     /**
-     * Reads one enum by its explicit name. An absent key, a value written by an older
-     * build, or a corrupted entry all resolve to [fallback] rather than throwing.
+     * Reads one enum by its explicit name.
+     *
+     * An absent key, a value written by an older build, a corrupted entry, or a value
+     * stored with a different type all resolve to [fallback] rather than throwing.
+     * `getString` would itself throw a `ClassCastException` when the key holds a
+     * non-string, so the entry is inspected through [android.content.SharedPreferences.getAll]
+     * and typed with a safe cast.
      */
     private fun <T : Enum<T>> readEnum(key: String, values: List<T>, fallback: T): T {
-        val stored = preferences.getString(key, null) ?: return fallback
+        val stored = preferences.all[key] as? String ?: return fallback
         return values.firstOrNull { it.name == stored } ?: fallback
     }
 

@@ -5,6 +5,11 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeUp
@@ -31,6 +36,8 @@ import net.awkay.spanishreader.integration.core.userdb.UserRepository
 import net.awkay.spanishreader.poc05a.document.ImportResult
 import net.awkay.spanishreader.poc05a.document.TxtImporter
 import org.junit.After
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -258,6 +265,90 @@ class EncounterReaderTest {
         assertEquals(0, repository.encounterState(unitId)!!.encounterCount)
     }
 
+    /**
+     * R02 of ALPHA-READING-MODES-01-CLOSEOUT: a qualified encounter accumulates while
+     * the amber marking is hidden, and returning to Learning reveals the CURRENT level.
+     *
+     * It reuses this file's accepted synthetic fixture, injected clock and real gesture
+     * helpers. Only the mode is added, so no policy is re-implemented.
+     */
+    @Test
+    fun aHiddenMarkingStillAccumulatesAnEncounterAndLearningRevealsTheCurrentLevel() = runBlocking<Unit> {
+        val id = importDocument(syntheticText())
+        val controller = controllerFor(id)
+        controller.load()
+        var preferences by androidx.compose.runtime.mutableStateOf(
+            ReadingPreferences(mode = ReadingMode.READING),
+        )
+        composeRule.setContent {
+            ReaderScreen(
+                controller = controller,
+                onBack = {},
+                onSettings = {},
+                readingPreferences = preferences,
+                onReadingModeSelected = { preferences = preferences.copy(mode = it) },
+                onMarkingIntensitySelected = { preferences = preferences.copy(intensity = it) },
+            )
+        }
+        composeRule.waitForIdle()
+
+        // Confirm the occurrences so the unit is addressable, exactly like the accepted
+        // progression scenario.
+        val tokens = controller.readerDocument!!.tokens.filter { it.normalized == "comió" }
+        tokens.forEachIndexed { index, token ->
+            controller.onTokenTap(token, nowMillis = 10L + index, doubleTapWindow = 300L)
+            val lookup = awaitLookup(controller)
+            controller.acknowledgeDisplayed(lookup.first, lookup.second)
+            awaitHistory(index + 1)
+            controller.dismissSelection()
+        }
+        controller.refreshEncounterCandidates()
+        composeRule.waitForIdle()
+
+        val unitId = repository.confirmedOccurrences(id).first().lexicalUnitId
+        val epochBefore = repository.encounterState(unitId)!!.epoch
+        assertEquals("the cycle starts empty", 0, repository.encounterState(unitId)!!.encounterCount)
+        assertEquals(LearningIntensity.HIGH, repository.automaticLearningIntensity(unitId))
+
+        // Reading hides the amber entirely.
+        assertEquals("Reading paints no amber", 0, totalAmber(amberPixels()))
+
+        // A real qualified visit with the marking hidden, using the same dwell-and-scroll
+        // cadence the accepted progression scenario uses. Each iteration is a genuine
+        // gesture; the loop stops as soon as one encounter is durable.
+        repeat(8) { step ->
+            if (repository.encounterState(unitId)!!.encounterCount >= 1) return@repeat
+            dwellThenScroll(if (step < 4) SwipeDirection.UP else SwipeDirection.DOWN)
+            composeRule.waitForIdle()
+        }
+
+        val state = repository.encounterState(unitId)!!
+        assertEquals("the hidden marking still accumulates", 1, state.encounterCount)
+        assertEquals("a display mode must not reset the cycle", epochBefore, state.epoch)
+        assertEquals(LearningIntensity.MID, repository.automaticLearningIntensity(unitId))
+        assertEquals("still hidden while in Reading", 0, totalAmber(amberPixels()))
+
+        // Returning to Learning/Normal reveals the CURRENT level, not the stale HIGH.
+        composeRule.onNodeWithText("Aa").performClick()
+        composeRule.waitForIdle()
+        composeRule.onAllNodesWithText("Learning")[0].performClick()
+        composeRule.waitForIdle()
+
+        val painted = amberPixels()
+        assertEquals("Learning must not paint HIGH for a decayed unit", 0, painted["high"])
+        assertTrue("Learning reveals the current MID level", painted["mid"]!! > 0)
+        assertEquals(
+            "the toggle adds no encounter",
+            1,
+            repository.encounterState(unitId)!!.encounterCount,
+        )
+        assertEquals(
+            "the toggle does not reset the cycle",
+            epochBefore,
+            repository.encounterState(unitId)!!.epoch,
+        )
+    }
+
     @Test
     fun fastScrollAndReopenDoNotCreateFalseEncounters() = runBlocking<Unit> {
         val id = importDocument(syntheticText())
@@ -474,6 +565,30 @@ class EncounterReaderTest {
     }
 
     private enum class SwipeDirection { UP, DOWN }
+
+    /** Amber pixels painted right now, counted per approved learning token. */
+    private fun amberPixels(): Map<String, Int> {
+        val bitmap = composeRule.onNodeWithTag("reader-root")
+            .captureToImage().asAndroidBitmap()
+        val targets = mapOf(
+            "high" to 0xFFF3E7BC.toInt(),
+            "mid" to 0xFFF6EDCF.toInt(),
+            "low" to 0xFFF8F2DE.toInt(),
+        )
+        val counts = mutableMapOf("high" to 0, "mid" to 0, "low" to 0)
+        val pixels = IntArray(bitmap.width * bitmap.height)
+        bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
+        pixels.forEach { pixel ->
+            targets.forEach { (name, color) ->
+                if ((pixel and 0x00FFFFFF) == (color and 0x00FFFFFF)) {
+                    counts[name] = counts.getValue(name) + 1
+                }
+            }
+        }
+        return counts
+    }
+
+    private fun totalAmber(counts: Map<String, Int>): Int = counts.values.sum()
 
     private companion object {
         /** Mirrors the Reader's continuous-visibility sampling period. */

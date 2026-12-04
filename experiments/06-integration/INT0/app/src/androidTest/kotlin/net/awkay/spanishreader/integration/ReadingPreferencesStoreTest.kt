@@ -88,6 +88,33 @@ class ReadingPreferencesStoreTest {
         assertEquals("only the broken value falls back", MarkingIntensity.NORMAL, loaded.intensity)
     }
 
+    /**
+     * R01: a key holding a value of the WRONG TYPE, not merely a malformed string.
+     *
+     * `getString` throws `ClassCastException` in this case, which would abort
+     * `AppViewModel` initialization instead of falling back. The other, well-typed value
+     * must still be read.
+     */
+    @Test
+    fun aWrongTypeEntryFallsBackWithoutDiscardingTheValidValue() {
+        raw().edit()
+            .putInt("reading-mode", 7)
+            .putString("marking-intensity", "SUBTLE")
+            .commit()
+        val loaded = ReadingPreferencesStore(context).load()
+        assertEquals("a non-string mode falls back", ReadingMode.LEARNING, loaded.mode)
+        assertEquals("the correctly typed value is still read", MarkingIntensity.SUBTLE, loaded.intensity)
+
+        // The mirror case: the wrong type on the other key must not discard the mode.
+        raw().edit()
+            .putString("reading-mode", "READING")
+            .putBoolean("marking-intensity", true)
+            .commit()
+        val mirrored = ReadingPreferencesStore(context).load()
+        assertEquals("the correctly typed mode is still read", ReadingMode.READING, mirrored.mode)
+        assertEquals("a non-string intensity falls back", MarkingIntensity.NORMAL, mirrored.intensity)
+    }
+
     private companion object {
         const val FILE = "reader-display-preferences"
     }
