@@ -15,11 +15,17 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import net.awkay.spanishreader.integration.core.dictionary.LexicalIdentity
+import net.awkay.spanishreader.integration.core.learning.EncounterForegroundState
+import net.awkay.spanishreader.integration.core.learning.EncounterUpdate
+import net.awkay.spanishreader.integration.core.learning.EncounterWrite
+import net.awkay.spanishreader.integration.core.learning.MonotonicClock
+import net.awkay.spanishreader.integration.core.learning.ReaderIdentity
 import net.awkay.spanishreader.integration.core.model.CanonicalHash
 import net.awkay.spanishreader.integration.core.reader.ContextClipper
 import net.awkay.spanishreader.integration.core.reader.ReaderToken
 import net.awkay.spanishreader.integration.core.reader.SentenceSegmenter
 import net.awkay.spanishreader.integration.core.userdb.HighlightOccurrence
+import net.awkay.spanishreader.integration.core.userdb.ConfirmedOccurrence
 import net.awkay.spanishreader.integration.core.userdb.LookupAcknowledgement
 import net.awkay.spanishreader.integration.core.userdb.LookupCandidateSnapshot
 import net.awkay.spanishreader.integration.core.userdb.LookupResolution
@@ -82,6 +88,7 @@ class ReaderController(
     lexicalLookupBinding: LexicalLookupBinding? = null,
     private val lexicalLookupError: String? = null,
     private val statusGate: StatusGate = StatusGate.None,
+    private val monotonicClock: MonotonicClock = MonotonicClock { android.os.SystemClock.elapsedRealtime() },
 ) {
     var document: Document? by mutableStateOf(null)
         private set
@@ -101,6 +108,19 @@ class ReaderController(
         private set
     var highlights: List<HighlightOccurrence> by mutableStateOf(emptyList())
         private set
+
+    /**
+     * Encounter qualification for this Reader lifetime. It is owned by the
+     * controller so the state survives recomposition but not a Reader replacement.
+     */
+    private val encounterObserver = EncounterObserver(monotonicClock)
+    private var encounterIdentity: ReaderIdentity? = null
+    private var confirmedOccurrences: List<ConfirmedOccurrence> = emptyList()
+    private var reopenedCommittedKeys: Set<String> = emptySet()
+
+    /** The window/Reader resumed + focused state the policy needs. */
+    private var readerResumed: Boolean = true
+    private var windowFocused: Boolean = true
 
     /**
      * Manual learning status of the unit the open card currently refers to.
@@ -212,7 +232,7 @@ class ReaderController(
         }
         // Tokenization and paragraph construction can be large; keep it off the UI
         // thread so opening an accepted but large TXT does not block input dispatch.
-        val reader = withContext(Dispatchers.IO) { ReaderDocument.from(model) }
+        val reader = withContext(Dispatchers.IO) { ReaderDocument.from(model, blocks) }
         val identity = ReaderDocumentIdentity(
             documentId = documentId,
             contentHash = stored.contentHash,
@@ -238,6 +258,29 @@ class ReaderController(
         document = model
         readerDocument = reader
         highlights = withContext(Dispatchers.IO) { repository.highlights(documentId) }
+        confirmedOccurrences = withContext(Dispatchers.IO) { repository.confirmedOccurrences(documentId) }
+        val readerIdentity = ReaderIdentity(
+            contentHash = identity.contentHash,
+            documentModelVersion = identity.documentModelVersion,
+            blocksRevision = identity.blocksRevision,
+        )
+        encounterIdentity = readerIdentity
+        val committed = withContext(Dispatchers.IO) {
+            repository.committedEncounterKeys(confirmedOccurrences.map { it.lexicalUnitId }.toSet())
+        }
+        reopenedCommittedKeys = committed
+        val known = withContext(Dispatchers.IO) {
+            confirmedOccurrences.map { it.lexicalUnitId }.toSet()
+                .filter { repository.savedWordStatus(it) == SavedWordStatus.KNOWN }
+                .toSet()
+        }
+        encounterObserver.start(readerIdentity, committed, known)
+        encounterObserver.rebindCandidates(
+            paragraphs = reader.paragraphs,
+            occurrences = confirmedOccurrences,
+            identity = readerIdentity,
+            knownUnits = known,
+        )
         if (restored == ProgressRestore.None) {
             // A new document has no saved anchor to overwrite. This is the one
             // non-passive open decision allowed by the contract; existing progress is
@@ -293,6 +336,7 @@ class ReaderController(
             selection = selected,
         )
         activeSession = session
+        encounterObserver.invalidateLookup()
         lookup = LookupUi.Loading(token.text)
         lookupJob?.cancel()
         lookupJob = scope.launch {
@@ -415,6 +459,8 @@ class ReaderController(
                 statusGate.afterCommit(session.id)
                 // The document marking changed for every Reader, not only this card.
                 refreshHighlights()
+                // A newly confirmed identity becomes a qualifiable occurrence.
+                refreshEncounterCandidates()
                 // Publish the actionable identity and its stored status together, so
                 // the header can never enable an action on an uncommitted unit.
                 refreshWordStatus(session)?.join()
@@ -469,6 +515,7 @@ class ReaderController(
                 return@launch
             }
             refreshHighlights()
+            refreshEncounterCandidates()
             if (isActive(session, selectedGeneration)) {
                 session.promotedUnitId = candidateSnapshot.lexicalUnitId
                 session.committedUnitId = candidateSnapshot.lexicalUnitId
@@ -568,11 +615,15 @@ class ReaderController(
     }
 
     fun openCard() {
-        if (selection != null) cardVisible = true
+        if (selection != null) {
+            if (!cardVisible) encounterObserver.invalidateModal()
+            cardVisible = true
+        }
     }
 
     fun closeCard() {
         cardVisible = false
+        encounterObserver.invalidateModal()
         aiGeneration += 1
         aiJob?.cancel()
         aiJob = null
@@ -653,9 +704,159 @@ class ReaderController(
         }
     }
 
+    // ------------------------------------------------------- encounter policy
+
     /**
-     * Resolves the exact committed unit id this session may act on, or null.
+     * Called by the Reader screen on a real, user-driven layout pass.
      *
+     * The controller owns the lifecycle/focus/modal predicate and the durable write;
+     * the screen only supplies real geometry. Updates are handled in one batch per
+     * pass, and only a [EncounterUpdate.Committed] produces a database call.
+     */
+    fun observeViewport(
+        layouts: Map<Int, androidx.compose.ui.text.TextLayoutResult>,
+        origins: Map<Int, androidx.compose.ui.geometry.Offset>,
+        viewport: androidx.compose.ui.geometry.Rect,
+        userScroll: Boolean,
+    ) {
+        if (!encounterObserver.isReady) return
+        val updates = encounterObserver.observe(
+            layouts = layouts,
+            origins = origins,
+            viewport = viewport,
+            state = EncounterForegroundState(
+                resumed = readerResumed,
+                windowFocused = windowFocused,
+                cardOpen = cardVisible,
+                lookupInFlight = lookup is LookupUi.Loading,
+            ),
+            userScroll = userScroll,
+        )
+        updates.forEach { update ->
+            when (update) {
+                is EncounterUpdate.Committed -> commitEncounter(update)
+                else -> Unit
+            }
+        }
+    }
+
+    /**
+     * One durable insert for one qualified sentence. The database re-checks the epoch,
+     * the status, the revision and the evidence inside its own transaction, so a
+     * stale commit is rejected instead of corrupting the cycle. The marking is
+     * refreshed only after a successful durable insert.
+     */
+    private fun commitEncounter(update: EncounterUpdate.Committed) {
+        val identity = encounterIdentity ?: return
+        val key = update.candidate.key(identity)
+        scope.launch {
+            val result = try {
+                withContext(Dispatchers.IO) {
+                    val state = repository.encounterState(key.lexicalUnitId)
+                        ?: return@withContext null
+                    val evidence = repository.encounterEvidence(
+                        documentId = documentId,
+                        lexicalUnitId = key.lexicalUnitId,
+                        blockId = key.blockId,
+                        sentenceStartUtf16 = key.sentenceStartUtf16,
+                        sentenceEndUtf16 = key.sentenceEndUtf16,
+                    ).firstOrNull() ?: return@withContext null
+                    repository.recordEncounter(key, evidence.eventId, state.epoch)
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                this@ReaderController.error = "Encounter could not be recorded: ${error.message}"
+                return@launch
+            }
+            when (result) {
+                is EncounterWrite.Inserted -> refreshHighlights()
+                is EncounterWrite.Duplicate -> Unit
+                is EncounterWrite.Rejected -> Unit
+                null -> Unit
+            }
+        }
+    }
+
+    /** The Reader screen reports lifecycle state changes that invalidate visits. */
+    fun onReaderResumed() {
+        readerResumed = true
+    }
+
+    fun onReaderPaused() {
+        readerResumed = false
+        encounterObserver.invalidateLifecycle()
+    }
+
+    fun onWindowFocusChanged(focused: Boolean) {
+        if (windowFocused == focused) return
+        windowFocused = focused
+        if (!focused) encounterObserver.invalidateLifecycle()
+    }
+
+    /** The screen reports a real layout/font change, so timers cannot survive it. */
+    fun onReaderLayoutChanged() {
+        encounterObserver.invalidateLayout()
+    }
+
+    fun onEncounterScrollStarted(userDriven: Boolean) {
+        if (userDriven) {
+            encounterObserver.onUserScrollStarted()
+        } else {
+            // A programmatic move (anchor restore, app-driven jump) invalidates an
+            // in-flight visit instead of qualifying the sentence it scrolls past.
+            encounterObserver.onProgrammaticScrollStarted()
+            encounterObserver.invalidateLayout()
+        }
+    }
+
+    fun onEncounterScrollStopped() {
+        encounterObserver.onUserScrollStopped()
+    }
+
+    /** True while the observer may still qualify new visits for this Reader. */
+    val encountersActive: Boolean
+        get() = encounterObserver.isReady && readerResumed
+
+    /** Stops qualification for this Reader lifetime; the list stays in the database. */
+    fun stopEncounters() {
+        encounterObserver.stop()
+    }
+
+    /**
+     * Committed occurrences of confirmed units, used by the screen to rebuild the
+     * candidate index after a new lookup or a promotion.
+     */
+    fun refreshEncounterCandidates() {
+        val identity = encounterIdentity ?: return
+        refillEncounterCandidates(identity)
+    }
+
+    private fun refillEncounterCandidates(identity: ReaderIdentity) {
+        val reader = readerDocument ?: return
+        scope.launch {
+            val occurrences = withContext(Dispatchers.IO) {
+                repository.confirmedOccurrences(documentId)
+            }
+            val known = withContext(Dispatchers.IO) {
+                occurrences.map { it.lexicalUnitId }.toSet()
+                    .filter { repository.savedWordStatus(it) == SavedWordStatus.KNOWN }
+                    .toSet()
+            }
+            if (encounterIdentity != identity) return@launch
+            confirmedOccurrences = occurrences
+            encounterObserver.updateKnownUnits(known)
+            encounterObserver.rebindCandidates(
+                paragraphs = reader.paragraphs,
+                occurrences = occurrences,
+                identity = identity,
+                knownUnits = known,
+            )
+        }
+    }
+
+    /**
+     * Resolves the exact committed unit id this session may act on, or null.     *
      * Three things are required, and admission alone is not one of them: the session
      * must still be current, the durable event id must have come back, and the
      * identity must be confirmed either by a direct resolved display or by a
@@ -798,6 +999,7 @@ class ReaderController(
             // published status and the visible marking are consistent at the moment the
             // card shows the confirmed result.
             refreshHighlights().join()
+            refreshEncounterCandidates()
             val current = activeSession
             if (current != null && actionableUnitId(current) == unitId) {
                 // Invalidate reads that raced this commit, then publish the stored truth.

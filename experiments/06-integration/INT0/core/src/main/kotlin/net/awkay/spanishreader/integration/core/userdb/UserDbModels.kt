@@ -1,9 +1,11 @@
 package net.awkay.spanishreader.integration.core.userdb
 
 import net.awkay.spanishreader.integration.core.dictionary.LocalDictionaryCandidate
+import net.awkay.spanishreader.integration.core.learning.LearningIntensity
 import net.awkay.spanishreader.integration.core.model.CanonicalHash
 
-const val USER_DB_VERSION = 1
+/** User DB schema version. v2 adds the additive encounter tables. */
+const val USER_DB_VERSION = 2
 const val DOCUMENT_MODEL_VERSION = "0.2"
 const val DOCUMENT_BLOCKS_REVISION = 1
 
@@ -134,6 +136,22 @@ data class HighlightOccurrence(
     val blockId: String,
     val tokenStartUtf16: Int,
     val tokenEndUtf16: Int,
+    /** Confirmed unit this occurrence belongs to; null for an ambiguous display. */
+    val lexicalUnitId: String? = null,
+    /** Displayed amber level. Ambiguous occurrences stay HIGH (no unit attribution). */
+    val intensity: LearningIntensity = LearningIntensity.HIGH,
+)
+
+/**
+ * One committed occurrence the encounter policy may qualify. Only a confirmed
+ * RESOLVED identity is exposed as a unit; an ambiguous display keeps a null unit and
+ * can never accumulate encounters.
+ */
+data class ConfirmedOccurrence(
+    val blockId: String,
+    val tokenStartUtf16: Int,
+    val tokenEndUtf16: Int,
+    val lexicalUnitId: String,
 )
 
 data class LookupEventRecord(

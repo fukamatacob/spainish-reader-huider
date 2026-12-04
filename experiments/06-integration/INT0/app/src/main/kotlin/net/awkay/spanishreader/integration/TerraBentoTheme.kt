@@ -24,6 +24,8 @@ object ReaderColors {
     val floating = Color(0xFFFFFDF9)
     val focus = Color(0xFFBFD9F3)
     val learningHigh = Color(0xFFF3E7BC)
+    val learningMid = Color(0xFFF6EDCF)
+    val learningLow = Color(0xFFF8F2DE)
     val progressTrack = Color(0xFFDCD1C3)
     val error = Color(0xFF8A3A2A)
 

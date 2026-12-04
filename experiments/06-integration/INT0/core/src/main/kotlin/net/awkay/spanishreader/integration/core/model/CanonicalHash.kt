@@ -53,4 +53,32 @@ object CanonicalHash {
     )
 
     fun displayPayload(fields: List<String?>): String = hash("int0-display-v1", fields)
+
+    /**
+     * Canonical identity of one qualified encounter sentence. The domain is separate
+     * from the lookup occurrence domain so an encounter digest can never collide with
+     * a lookup digest, even for the same text range.
+     */
+    fun sentenceKey(
+        lexicalUnitId: String,
+        contentHash: String,
+        documentModelVersion: String,
+        blocksRevision: Int,
+        blockOrdinal: Int,
+        blockTextHash: String,
+        sentenceStartUtf16: Int,
+        sentenceEndUtf16: Int,
+    ): String = hash(
+        "int0-sentence-v1",
+        listOf(
+            lexicalUnitId,
+            contentHash,
+            documentModelVersion,
+            blocksRevision.toString(),
+            blockOrdinal.toString(),
+            blockTextHash,
+            sentenceStartUtf16.toString(),
+            sentenceEndUtf16.toString(),
+        ),
+    )
 }

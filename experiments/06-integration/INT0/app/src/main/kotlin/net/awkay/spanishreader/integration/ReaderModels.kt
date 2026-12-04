@@ -10,6 +10,12 @@ data class ReaderParagraph(
     val index: Int,
     val blockId: String,
     val text: String,
+    /** Stored document this block belongs to; filled by the loader. */
+    val documentId: String = "",
+    /** Stored block ordinal, used by the canonical encounter sentence key. */
+    val blockOrdinal: Int = index,
+    /** Stored `block_text_hash`, so an encounter cannot claim a changed block. */
+    val blockTextHash: String = "",
 )
 
 data class ReaderDocument(
@@ -34,11 +40,20 @@ data class ReaderDocument(
         paragraphs.firstOrNull { it.blockId == blockId }?.index
 
     companion object {
-        fun from(document: Document): ReaderDocument {
+        fun from(document: Document, blocks: List<net.awkay.spanishreader.integration.core.userdb.StoredBlock> = emptyList()): ReaderDocument {
+            val storedById = blocks.associateBy { it.blockId }
             val paragraphs = mutableListOf<ReaderParagraph>()
             val tokens = mutableListOf<ReaderToken>()
             document.chapters.flatMap { it.blocks }.forEachIndexed { index, block ->
-                paragraphs += ReaderParagraph(index, block.id, block.text)
+                val stored = storedById[block.id]
+                paragraphs += ReaderParagraph(
+                    index = index,
+                    blockId = block.id,
+                    text = block.text,
+                    documentId = stored?.documentId.orEmpty(),
+                    blockOrdinal = stored?.ordinal ?: block.index,
+                    blockTextHash = stored?.blockTextHash.orEmpty(),
+                )
                 ReaderTokenizer.tokenize(index, block.text).forEach { token ->
                     tokens += token.copy(index = tokens.size)
                 }

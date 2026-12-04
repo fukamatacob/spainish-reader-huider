@@ -102,6 +102,9 @@ import androidx.compose.ui.zIndex
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalWindowInfo
+import net.awkay.spanishreader.integration.core.learning.LearningIntensity
 import net.awkay.spanishreader.integration.core.reader.ReaderToken
 import net.awkay.spanishreader.integration.core.userdb.SavedWordStatus
 import net.awkay.spanishreader.integration.core.userdb.HighlightOccurrence
@@ -215,12 +218,72 @@ fun ReaderScreen(
         }
     }
 
+    // True while the list is being moved by the anchor restore rather than by the
+    // reader. The frozen policy must ignore programmatic scrolling as reading activity
+    // and must cancel in-flight visits when it happens.
+    var restoring by remember { mutableStateOf(controller.pendingAnchor != null) }
+    LaunchedEffect(controller.pendingAnchor) {
+        if (controller.pendingAnchor != null) restoring = true
+    }
     LaunchedEffect(listState) {
         snapshotFlow { listState.isScrollInProgress }
             .collect { scrolling ->
-                // Do not treat the programmatic restore scroll as user reading activity.
-                if (scrolling && controller.pendingAnchor == null) hasReadingActivity = true
+                if (scrolling) {
+                    if (!restoring) {
+                        hasReadingActivity = true
+                        controller.onEncounterScrollStarted(userDriven = true)
+                    }
+                } else {
+                    // The gesture (or fling) ended. This settle pass is the one that can
+                    // turn a prepared sentence that left the viewport into evidence.
+                    controller.onEncounterScrollStopped()
+                    controller.observeViewport(
+                        layouts = layouts.toMap(),
+                        origins = origins.toMap(),
+                        viewport = readerViewport,
+                        userScroll = !restoring,
+                    )
+                    restoring = false
+                }
             }
+    }
+    // A real geometry change (font size, serif switch) invalidates in-flight visits; a
+    // paragraph being newly composed during scrolling must not, which is why this is
+    // keyed on the settings and the text box width, not on every layout callback.
+    val orientation = LocalConfiguration.current.orientation
+    LaunchedEffect(settings, orientation) {
+        controller.onReaderLayoutChanged()
+    }
+    // Qualification follows the actual viewport: every settled list position measures
+    // the visible sentences in one batch, so a frame never runs a query per glyph.
+    LaunchedEffect(
+        listState.firstVisibleItemIndex,
+        listState.firstVisibleItemScrollOffset,
+        layoutVersion,
+    ) {
+        controller.observeViewport(
+            layouts = layouts.toMap(),
+            origins = origins.toMap(),
+            viewport = readerViewport,
+            userScroll = false,
+        )
+    }
+    // Continuous visibility is a property of time, not of layout: a sentence can sit
+    // inside the viewport with no scroll and no recomposition. This is the only source of
+    // the 2000 ms threshold crossing. The loop wakes only while the Reader is actually
+    // resumed and at least one confirmed sentence is on screen, and every wake is a
+    // single batched measurement of the visible page — never a per-glyph query.
+    LaunchedEffect(controller, controller.readerDocument) {
+        while (true) {
+            kotlinx.coroutines.delay(ENCOUNTER_TICK_MS)
+            if (!controller.encountersActive) break
+            controller.observeViewport(
+                layouts = layouts.toMap(),
+                origins = origins.toMap(),
+                viewport = readerViewport,
+                userScroll = false,
+            )
+        }
     }
     LaunchedEffect(listState) {
         snapshotFlow { listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset }
@@ -247,6 +310,7 @@ fun ReaderScreen(
         if (listState.firstVisibleItemIndex != targetItem) {
             // Bring the paragraph into composition first; its text layout is only
             // available after it has been laid out by the LazyColumn.
+            restoring = true
             listState.scrollToItem(targetItem, 0)
             return@LaunchedEffect
         }
@@ -258,18 +322,34 @@ fun ReaderScreen(
         // this effect while the anchor is still pending.
         controller.consumePendingAnchor()
         if (listState.firstVisibleItemScrollOffset != lineTop) {
+            restoring = true
             listState.scrollToItem(targetItem, lineTop)
+        } else {
+            restoring = false
         }
     }
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_PAUSE && hasReadingActivity) {
-                currentAnchor()?.let { controller.saveAnchor(it) }
+            when (event) {
+                Lifecycle.Event.ON_RESUME -> controller.onReaderResumed()
+                Lifecycle.Event.ON_PAUSE -> {
+                    controller.onReaderPaused()
+                    if (hasReadingActivity) currentAnchor()?.let { controller.saveAnchor(it) }
+                }
+                Lifecycle.Event.ON_STOP -> controller.stopEncounters()
+                else -> Unit
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            controller.stopEncounters()
+        }
     }
+    // Window focus is a separate signal from lifecycle: a dialog or a system overlay
+    // can take focus while the activity stays resumed.
+    val windowFocused = LocalWindowInfo.current.isWindowFocused
+    LaunchedEffect(windowFocused) { controller.onWindowFocusChanged(windowFocused) }
 
     Box(
         modifier = Modifier
@@ -346,7 +426,7 @@ fun ReaderScreen(
             ) {
                 LazyColumn(
                     state = listState,
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().testTag("reader-list"),
                     contentPadding = PaddingValues(horizontal = 24.dp, vertical = 16.dp),
                 ) {
                     item(key = "title") {
@@ -536,6 +616,13 @@ private fun focusBubblePath(
 }
 
 
+/**
+ * Sampling period of the continuous-visibility clock. It is well below the frozen
+ * 2000 ms threshold, so the crossing is accurate to a few tens of milliseconds, and each
+ * sample is one batched measurement of the visible page.
+ */
+private const val ENCOUNTER_TICK_MS = 200L
+
 /** Terra Bento motion: popover 140 ms, full card 250 ms. */
 private const val POPOVER_ANIM_MS = 140
 private const val CARD_ANIM_MS = 250
@@ -630,12 +717,18 @@ private fun ReaderParagraphText(
                         range.tokenStartUtf16 < focusRange.second &&
                         range.tokenEndUtf16 > focusRange.first
                     if (coveredByFocus) return@forEach
+                    val color = when (range.intensity) {
+                        LearningIntensity.HIGH -> ReaderColors.learningHigh
+                        LearningIntensity.MID -> ReaderColors.learningMid
+                        LearningIntensity.LOW -> ReaderColors.learningLow
+                        LearningIntensity.NONE -> return@forEach
+                    }
                     runCatching {
                         result.getPathForRange(
                             range.tokenStartUtf16.coerceIn(0, result.layoutInput.text.length),
                             range.tokenEndUtf16.coerceIn(0, result.layoutInput.text.length),
                         )
-                    }.getOrNull()?.let { drawPath(it, ReaderColors.learningHigh) }
+                    }.getOrNull()?.let { drawPath(it, color) }
                 }
                 if (focusRange != null) {
                     val bubble = focusBubblePath(
