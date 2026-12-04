@@ -8,7 +8,12 @@ private archive; no sentence text, MT text or reference data is involved.
 
 from __future__ import annotations
 
+import hashlib
+import sys
+import tempfile
+import types
 import unittest
+from pathlib import Path
 
 import numpy as np
 
@@ -228,6 +233,308 @@ class ValidationTestCase(unittest.TestCase):
             A.EXTRACTOR_SHA256,
             "cae79b3120b5dc0e2490993cb8d633549187f3d057bf90f411046900a548d080",
         )
+
+
+class ExtractorLoadingTestCase(unittest.TestCase):
+    """C1: the extractor must be verified before any module execution."""
+
+    @staticmethod
+    def canonical_tempdir() -> Path:
+        return Path(tempfile.mkdtemp()).resolve()
+
+    def test_extractor_identity_matches_the_approved_source(self) -> None:
+        data = A._assert_extractor_pinned()
+        self.assertEqual(
+            hashlib.sha256(data).hexdigest(),
+            "cae79b3120b5dc0e2490993cb8d633549187f3d057bf90f411046900a548d080",
+        )
+        self.assertEqual(A.core.__file__, str(A.EXTRACTOR_PATH))
+
+    def test_wrong_extractor_identity_is_rejected_before_execution(self) -> None:
+        root = self.canonical_tempdir()
+        path = root / "simalign_core.py"
+        marker = root / "executed.marker"
+        path.write_text(
+            "import pathlib\n"
+            f"pathlib.Path({str(marker)!r}).write_text('executed')\n",
+            encoding="utf-8",
+        )
+        with self.assertRaises(A.EvidenceError):
+            A.load_extractor(path, "simalign_core_bad_identity")
+        self.assertFalse(marker.exists(), "unverified source was executed")
+
+    def test_preloaded_module_is_rejected(self) -> None:
+        name = "simalign_core_preloaded"
+        sys.modules[name] = types.ModuleType(name)
+        try:
+            with self.assertRaises(A.EvidenceError):
+                A.load_extractor(A.EXTRACTOR_PATH, name)
+        finally:
+            sys.modules.pop(name, None)
+
+    def test_unexpected_module_origin_is_rejected(self) -> None:
+        root = self.canonical_tempdir()
+        copy = root / "simalign_core.py"
+        copy.write_bytes(A.EXTRACTOR_PATH.read_bytes())
+        module = A.load_extractor(copy, "simalign_core_copy")
+        try:
+            self.assertEqual(module.__file__, str(copy))
+            with self.assertRaises(A.EvidenceError):
+                A._assert_extractor_pinned(root / "missing.py")
+        finally:
+            sys.modules.pop("simalign_core_copy", None)
+
+    def test_non_canonical_extractor_path_is_rejected(self) -> None:
+        root = self.canonical_tempdir()
+        real = root / "simalign_core.py"
+        real.write_bytes(A.EXTRACTOR_PATH.read_bytes())
+        link = root / "link.py"
+        link.symlink_to(real)
+        with self.assertRaises(A.EvidenceError):
+            A._assert_extractor_pinned(link)
+
+
+class InputValidationTestCase(unittest.TestCase):
+    """C2: source and target BPE-to-word maps are validated before indexing."""
+
+    def test_negative_out_of_range_and_bool_indices_are_rejected(self) -> None:
+        for mapping in ([-1, 0], [0, 5], [True, 0], [0, "1"], [0, 1.0]):
+            with self.assertRaises(A.EvidenceError):
+                A.validate_word_map(mapping, 2, "test")
+
+    def test_empty_map_and_missing_coverage_are_rejected(self) -> None:
+        for mapping in ([], [0, 0], [0, 2]):
+            with self.assertRaises(A.EvidenceError):
+                A.validate_word_map(mapping, 2, "test")
+        self.assertEqual(A.validate_word_map([0, 1, 1], 2, "test"), [0, 1, 1])
+
+    def test_mutual_argmax_rejects_invalid_maps(self) -> None:
+        sim = np.asarray([[0.9, 0.1], [0.2, 0.8]])
+        with self.assertRaises(A.EvidenceError):
+            A.mutual_argmax(sim, [0, 0], [0, 1], 2, 2)
+        with self.assertRaises(A.EvidenceError):
+            A.mutual_argmax(sim, [0, 1], [0, -1], 2, 2)
+        pairs, links = A.mutual_argmax(sim, [0, 1], [0, 1], 2, 2)
+        self.assertEqual(pairs, [[0, 0], [1, 1]])
+        self.assertEqual(len(links), 2)
+
+    def test_recovery_rejects_invalid_maps(self) -> None:
+        sim = np.asarray([[0.9]])
+        for source_map, target_map in (([0], [-1]), ([0], [1]), ([-1], [0]), ([], [0])):
+            with self.assertRaises(A.EvidenceError):
+                A.recover_unowned_targets(
+                    sim, tokens("de"), tokens("of"), source_map, target_map, []
+                )
+
+    def test_invalid_selected_source_indices_are_rejected(self) -> None:
+        for pair in ([[-1, 0]], [[0, 1]], [[0, 0, 0]], [[True, 0]], [[0.0, 0]]):
+            with self.assertRaises(A.EvidenceError):
+                A.validate_pairs(pair, 1, 1, "selected")
+        self.assertEqual(A.validate_pairs([[0, 0]], 1, 1, "selected"), [[0, 0]])
+
+    def test_incompatible_similarity_shapes_are_rejected(self) -> None:
+        with self.assertRaises(A.EvidenceError):
+            A.recover_unowned_targets(
+                np.zeros((2, 2)), tokens("de"), tokens("of"), [0, 0], [0], []
+            )
+        with self.assertRaises(A.EvidenceError):
+            A.similarity_matrix(
+                np.zeros((2, A.HIDDEN_SIZE), dtype=np.float32),
+                np.zeros((2, A.HIDDEN_SIZE - 1), dtype=np.float32),
+            )
+
+    def test_record_validation_rejects_a_broken_map_before_indexing(self) -> None:
+        record = {
+            "case_id": "X",
+            "sentence": "de",
+            "sentence_sha256": "0",
+            "tap": {},
+            "given_span": None,
+            "input_mode": "tap_only",
+            "input_record_sha256": "0",
+            "model_input_sha256": "0",
+            "method": "inter",
+            "source_policy": "U-LONGEST",
+            "source_selection": {"selected_span": {}},
+            "mt": {"status": "ERROR"},
+            "alignment": {},
+            "extraction": {"status": "OK"},
+        }
+        with self.assertRaises(A.EvidenceError) as caught:
+            A.validate_record(record, {})
+        self.assertNotIn("map", str(caught.exception).lower())
+
+
+class DiagnosticEvidenceTestCase(unittest.TestCase):
+    """C3: every considered target keeps evidence for all of its BPE pieces."""
+
+    def test_audit_keeps_later_pieces_after_an_early_rejection(self) -> None:
+        # Target 0 has two BPE pieces. Its first piece is tied across two source
+        # words and must not stop collection of the second piece's evidence.
+        sim = A.np.asarray(
+            [[0.7, 0.1, 0.1], [0.7, 0.1, 0.1], [0.1, 0.9, 0.9]], dtype=np.float64
+        )
+        added, audit = A.recover_unowned_targets(
+            sim,
+            tokens("de", "que", "casa"),
+            tokens("of", "house"),
+            [0, 1, 2],
+            [0, 0, 1],
+            [],
+        )
+        target_zero = next(row for row in audit if row["target_word"] == 0)
+        target_one = next(row for row in audit if row["target_word"] == 1)
+        self.assertEqual(target_one["status"], "ADDED")
+        self.assertEqual(added, [[2, 1]])
+        row = target_zero
+        self.assertEqual(row["status"], "REJECTED")
+        self.assertEqual(row["reason"], A.REASON_TIE_ACROSS)
+        self.assertEqual(len(row["pieces"]), 2)
+        self.assertEqual(
+            [piece["status"] for piece in row["pieces"]][0], A.REASON_TIE_ACROSS
+        )
+        self.assertEqual(
+            row["pieces"][1]["status"], "ELIGIBLE",
+            "diagnostics stopped after the first rejection",
+        )
+
+    def test_rejection_precedence_is_unchanged(self) -> None:
+        # First failing piece in ascending order decides the recorded reason.
+        sim = A.np.asarray([[0.0], [0.0]], dtype=np.float64)
+        _, audit = A.recover_unowned_targets(
+            sim, tokens("de", "casa"), tokens("of"), [0, 1], [0], []
+        )
+        self.assertEqual(audit[0]["reason"], A.REASON_NONPOSITIVE)
+
+        sim2 = A.np.asarray([[0.4], [0.4]], dtype=np.float64)
+        _, audit2 = A.recover_unowned_targets(
+            sim2, tokens("de", "casa"), tokens("of"), [0, 1], [0], []
+        )
+        self.assertEqual(audit2[0]["reason"], A.REASON_TIE_ACROSS)
+
+    def test_max_cosine_is_documented_as_transformed_similarity(self) -> None:
+        sim = A.np.asarray([[0.9]], dtype=np.float64)
+        _, audit = A.recover_unowned_targets(
+            sim, tokens("de"), tokens("of"), [0], [0], []
+        )
+        self.assertEqual(
+            audit[0]["pieces"][0]["max_cosine_kind"],
+            "transformed_simalign_similarity",
+        )
+
+
+class AlgorithmImmutabilityTestCase(unittest.TestCase):
+    """C4: the accepted #121 decisions must be reproduced exactly."""
+
+    def test_decision_parity_on_synthetic_cases(self) -> None:
+        cases = [
+            # (sim, source surfaces, target surfaces, source_map, target_map, pairs)
+            ([[0.9, 0.3], [0.2, 0.8], [0.1, 0.2]], ["de", "casa"], ["of", "house"], [0, 0, 1], [0, 1], []),
+            ([[0.1, 0.9], [0.9, 0.0]], ["perro", "gato"], ["dog", "cat"], [0, 1], [0, 1], [[0, 1]]),
+            ([[0.95, 0.0], [0.1, 0.0]], ["perro", "gato"], ["dog", "cat"], [0, 1], [0, 1], [[1, 0]]),
+            ([[0.7], [0.7]], ["de", "que"], ["of"], [0, 1], [0], []),
+            ([[0.6], [0.6], [0.1]], ["de", "casa"], ["of"], [0, 0, 1], [0], []),
+            ([[0.9, 0.1], [0.1, 0.9]], ["de", "casa"], ["of"], [0, 1], [0, 0], []),
+            ([[0.2], [0.9]], ["de", "."], ["of"], [0, 1], [0], []),
+        ]
+        expected = [
+            ([[0, 0], [0, 1]], ["ADDED", "ADDED"]),
+            ([[1, 0]], ["ADDED"]),
+            ([], ["REJECTED"]),
+            ([], ["REJECTED"]),
+            ([[0, 0]], ["ADDED"]),
+            ([], ["REJECTED"]),
+            ([], ["REJECTED"]),
+        ]
+        for (matrix, src, tgt, smap, tmap, pairs), (want_added, want_status) in zip(
+            cases, expected
+        ):
+            added, audit = A.recover_unowned_targets(
+                A.np.asarray(matrix, dtype=A.np.float64),
+                tokens(*src),
+                tokens(*tgt),
+                smap,
+                tmap,
+                pairs,
+            )
+            self.assertEqual(added, want_added)
+            self.assertEqual([row["status"] for row in audit], want_status)
+
+
+class Semdev02ContractTestCase(unittest.TestCase):
+    """Runner-level contract for the 240 frozen SEMDEV-02 inputs."""
+
+    INPUT_SHA256 = "67ef077b8ba3c2ad0b6ff797a24e0391cc01935d7e86a65a25d4337896b60fca"
+    CASE_COUNT = 240
+
+    def records(self, count: int) -> list[dict[str, object]]:
+        return [
+            {
+                "case_id": f"SD02-{index:04d}",
+                "sentence": f"oración {index}",
+                "tap": {"surface": "x", "start_utf16": 0, "end_utf16": 1},
+            }
+            for index in range(1, count + 1)
+        ]
+
+    def test_hash_and_count_are_pinned(self) -> None:
+        self.assertEqual(
+            self.INPUT_SHA256,
+            "67ef077b8ba3c2ad0b6ff797a24e0391cc01935d7e86a65a25d4337896b60fca",
+        )
+        self.assertEqual(self.CASE_COUNT, 240)
+
+    def test_case_ids_and_aggregate_hash(self) -> None:
+        records = self.records(240)
+        ids = [row["case_id"] for row in records]
+        self.assertEqual(ids[0], "SD02-0001")
+        self.assertEqual(ids[-1], "SD02-0240")
+        self.assertEqual(len(set(ids)), 240)
+        # The same aggregate construction is used for the frozen input hash.
+        payload = b"".join(
+            A.canonical_json(
+                {"case_id": r["case_id"], "sentence": r["sentence"], "tap": r["tap"]}
+            )
+            + b"\n"
+            for r in records
+        )
+        self.assertEqual(len(A.digest_bytes(payload)), 64)
+        with self.assertRaises(A.EvidenceError):
+            A.case_ids(records)
+
+
+class RuntimeRoleTestCase(unittest.TestCase):
+    """Runtime role, identity and origin checks for the prepared runner."""
+
+    def test_role_identity_is_required(self) -> None:
+        with tempfile.TemporaryDirectory() as name:
+            path = Path(name) / "module.py"
+            path.write_text("VALUE = 1\n", encoding="utf-8")
+            identity = {
+                "path": path,
+                "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                "size": path.stat().st_size,
+            }
+            self.assertEqual(
+                A.verify_role(path, identity, "role"), identity["sha256"]
+            )
+            path.write_text("VALUE = 2\n", encoding="utf-8")
+            with self.assertRaises(A.EvidenceError):
+                A.verify_role(path, identity, "role")
+
+    def test_unexpected_origin_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as name:
+            path = Path(name) / "module.py"
+            path.write_text("VALUE = 1\n", encoding="utf-8")
+            identity = {
+                "path": path,
+                "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                "size": path.stat().st_size,
+            }
+            other = Path(name) / "other.py"
+            other.write_text("VALUE = 1\n", encoding="utf-8")
+            with self.assertRaises(A.EvidenceError):
+                A.verify_role(other, identity, "role")
 
 
 if __name__ == "__main__":

@@ -12,9 +12,11 @@ records already produced by the accepted #104 runner.
 from __future__ import annotations
 
 import hashlib
+import importlib.util
 import json
 import sys
 from pathlib import Path
+from types import ModuleType
 from typing import Any, Iterable, Mapping, Sequence
 
 import numpy as np
@@ -22,10 +24,10 @@ from sklearn.metrics.pairwise import cosine_similarity
 
 EXPERIMENT_DIR = Path(__file__).resolve().parent
 SIMALIGN_DIR = EXPERIMENT_DIR.parent / "simalign-desktop-01"
-if str(SIMALIGN_DIR) not in sys.path:
-    sys.path.insert(0, str(SIMALIGN_DIR))
-
-import simalign_core as core  # noqa: E402  (path pinned above)
+EXTRACTOR_PATH = SIMALIGN_DIR / "simalign_core.py"
+# A private module name keeps this verified load from colliding with the #104
+# runner's own pinned import of the same source file.
+EXTRACTOR_MODULE_NAME = "simalign_core_verified_by_adapter"
 
 EXTRACTOR_SHA256 = "cae79b3120b5dc0e2490993cb8d633549187f3d057bf90f411046900a548d080"
 RECORDS_SHA256 = "bee7e5a5c5f87c709dc119123ce76f2fa5e8a2b4927cf203f0656549cbc01bd9"
@@ -77,16 +79,75 @@ class EvidenceError(ValueError):
     """The frozen saved evidence cannot be established; fail closed."""
 
 
-def _assert_extractor_pinned() -> None:
-    digest = hashlib.sha256(Path(core.__file__).read_bytes()).hexdigest()
-    if digest != EXTRACTOR_SHA256:
-        raise RuntimeError(
-            "extractor hash mismatch: "
-            f"{digest} != {EXTRACTOR_SHA256}; refusing to run"
+def _require(condition: Any, message: str) -> None:
+    if not condition:
+        raise EvidenceError(message)
+
+
+def _require_int(value: Any, label: str) -> int:
+    _require(type(value) is int, f"{label} must be an integer, got {value!r}")
+    return value
+
+
+def _assert_extractor_pinned(path: Path = EXTRACTOR_PATH) -> bytes:
+    """Verify the approved extractor source bytes before any execution.
+
+    Returns the verified bytes. Uses the same verified-source loading pattern as
+    the accepted #104 runner: a preloaded module is rejected, the file identity
+    is checked by exact path and SHA-256, and the bytes are compiled directly so
+    neither import-path resolution nor a bytecode cache can substitute a module.
+    """
+    _require(
+        path.is_file(),
+        f"extractor source missing at {path}",
+    )
+    try:
+        resolved = path.resolve(strict=True)
+    except OSError as error:  # pragma: no cover - defensive
+        raise EvidenceError(f"extractor path cannot be resolved: {error}") from error
+    _require(
+        resolved == path,
+        f"extractor path is not canonical: {resolved} != {path}",
+    )
+    data = resolved.read_bytes()
+    digest = hashlib.sha256(data).hexdigest()
+    _require(
+        digest == EXTRACTOR_SHA256,
+        f"extractor hash mismatch: {digest} != {EXTRACTOR_SHA256}; refusing to run",
+    )
+    return data
+
+
+def load_extractor(
+    path: Path = EXTRACTOR_PATH, name: str = EXTRACTOR_MODULE_NAME
+) -> ModuleType:
+    """Load the pinned extractor without import-path or bytecode resolution."""
+    data = _assert_extractor_pinned(path)
+    existing = sys.modules.get(name)
+    if existing is not None:
+        origin = getattr(existing, "__file__", None)
+        raise EvidenceError(
+            f"{name}: module already imported before verification"
+            + (f" (origin {origin})" if origin else "")
         )
+    spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None or spec.loader is None:
+        raise EvidenceError(f"{name}: cannot build a loader for {path}")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    try:
+        exec(compile(data, str(path), "exec"), module.__dict__)
+    except BaseException:
+        sys.modules.pop(name, None)
+        raise
+    origin = getattr(module, "__file__", None)
+    if origin != str(path) or Path(origin).resolve(strict=True) != path:
+        sys.modules.pop(name, None)
+        raise EvidenceError(f"{name}: unexpected import origin {origin!r}")
+    return module
 
 
-_assert_extractor_pinned()
+core = load_extractor()
 
 
 def canonical_json(value: Any) -> bytes:
@@ -111,14 +172,33 @@ def digest_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def _require(condition: Any, message: str) -> None:
-    if not condition:
-        raise EvidenceError(message)
+def verify_role(path: Path, identity: Mapping[str, Any], label: str) -> str:
+    """Validate a runtime role's exact path, size and SHA-256 before use.
 
-
-def _require_int(value: Any, label: str) -> int:
-    _require(type(value) is int, f"{label} must be an integer, got {value!r}")
-    return value
+    Mirrors the accepted #104 verified-source contract for runner modules that
+    are loaded from a pinned manifest.
+    """
+    _require(isinstance(identity, Mapping), f"{label}: identity must be an object")
+    for key in ("path", "sha256", "size"):
+        _require(key in identity, f"{label}: identity is missing {key}")
+    declared = Path(identity["path"])
+    _require(
+        path == declared,
+        f"{label}: path {path} != declared {declared}",
+    )
+    _require(path.is_file(), f"{label}: source missing at {path}")
+    _require_int(identity["size"], f"{label} size")
+    data = path.read_bytes()
+    _require(
+        len(data) == identity["size"],
+        f"{label}: size {len(data)} != {identity['size']}",
+    )
+    digest = hashlib.sha256(data).hexdigest()
+    _require(
+        digest == identity["sha256"],
+        f"{label}: hash {digest} != {identity['sha256']}",
+    )
+    return digest
 
 
 def validate_pairs(
@@ -145,6 +225,38 @@ def validate_pairs(
             f"{label}: target index {target} out of range",
         )
         normalized.append([source, target])
+    return normalized
+
+
+def validate_word_map(
+    mapping: Sequence[Any], token_count: int, label: str
+) -> list[int]:
+    """Validate a BPE-to-word map before any indexing.
+
+    Rejects non-integer and bool indices, negative or out-of-range words, and a
+    map that fails to cover every token or every word.
+    """
+    _require_int(token_count, f"{label} token_count")
+    _require(token_count > 0, f"{label}: token_count must be positive")
+    _require(
+        isinstance(mapping, (list, tuple)),
+        f"{label}: map must be a sequence",
+    )
+    _require(len(mapping) > 0, f"{label}: map is empty")
+    normalized: list[int] = []
+    for position, word in enumerate(mapping):
+        _require_int(word, f"{label} index at position {position}")
+        _require(
+            0 <= word < token_count,
+            f"{label}: word index {word} at position {position} out of range",
+        )
+        normalized.append(word)
+    covered = set(normalized)
+    _require(
+        covered == set(range(token_count)),
+        f"{label}: map does not cover every word "
+        f"(missing {sorted(set(range(token_count)) - covered)[:5]})",
+    )
     return normalized
 
 
@@ -341,6 +453,8 @@ def validate_record(
 
     source_post = arrays["source_post_slice"]
     target_post = arrays["target_post_slice"]
+    source_map = validate_word_map(source_map, len(source_tokens), f"{case_id} source map")
+    target_map = validate_word_map(target_map, len(target_tokens), f"{case_id} target map")
     _require(
         source_post.shape == (len(source_map), HIDDEN_SIZE),
         f"{case_id}: source_post_slice shape {source_post.shape}",
@@ -413,10 +527,18 @@ def similarity_matrix(source: np.ndarray, target: np.ndarray) -> np.ndarray:
 
 
 def mutual_argmax(
-    sim: np.ndarray, source_map: Sequence[int], target_map: Sequence[int]
+    sim: np.ndarray,
+    source_map: Sequence[int],
+    target_map: Sequence[int],
+    source_count: int | None = None,
+    target_count: int | None = None,
 ) -> tuple[list[list[int]], list[list[int]]]:
     """Reproduce the frozen mutual ArgMax BPE links and collapsed word pairs."""
     _require(sim.ndim == 2, "similarity must be 2-D")
+    _require(
+        isinstance(sim, np.ndarray),
+        "similarity must be an ndarray",
+    )
     _require(
         sim.shape == (len(source_map), len(target_map)),
         f"similarity shape {sim.shape} does not match maps "
@@ -424,12 +546,40 @@ def mutual_argmax(
     )
     _require(np.isfinite(sim).all(), "similarity contains non-finite values")
     _require(len(source_map) > 0 and len(target_map) > 0, "empty alignment side")
+    # The validated maps are integral and in range; an explicit word count is
+    # optional because the mutual ArgMax pass only needs the index domain.
+    source_words = _map_domain_size(source_map, source_count, "source")
+    target_words = _map_domain_size(target_map, target_count, "target")
+    _require(
+        set(source_map) == set(range(source_words)),
+        "source map does not cover every word",
+    )
+    _require(
+        set(target_map) == set(range(target_words)),
+        "target map does not cover every word",
+    )
     forward = np.eye(sim.shape[1])[sim.argmax(axis=1)]
     backward = np.eye(sim.shape[0])[sim.argmax(axis=0)]
     inter = forward * backward.transpose()
     links = [[int(i), int(j)] for i, j in np.argwhere(inter > 0)]
-    pairs = sorted({(source_map[i], target_map[j]) for i, j in links})
+    pairs = sorted({(int(source_map[i]), int(target_map[j])) for i, j in links})
     return [[int(source), int(target)] for source, target in pairs], links
+
+
+def _map_domain_size(
+    mapping: Sequence[Any], declared: int | None, label: str
+) -> int:
+    """Return the word-count domain for a map, validating indices first."""
+    total = max((_require_int(word, f"{label} map index") for word in mapping), default=-1)
+    _require(total >= 0, f"{label} map is empty")
+    domain = total + 1
+    if declared is not None:
+        _require_int(declared, f"{label} count")
+        _require(
+            domain == declared,
+            f"{label} map covers {domain} words but {declared} were declared",
+        )
+    return domain
 
 
 def target_pieces(target_map: Sequence[int], target_count: int) -> dict[int, list[int]]:
@@ -468,6 +618,16 @@ def recover_unowned_targets(
     pairs = validate_pairs(
         original_pairs, len(source_tokens), len(target_tokens), "original pairs"
     )
+    source_map = validate_word_map(
+        source_map, len(source_tokens), "source map"
+    )
+    target_map = validate_word_map(
+        target_map, len(target_tokens), "target map"
+    )
+    _require(
+        len(source_map) > 0 and len(target_map) > 0,
+        "alignment side has no BPE pieces",
+    )
     _require(
         sim.shape == (len(source_map), len(target_map)),
         f"similarity shape {sim.shape} does not match maps "
@@ -487,42 +647,54 @@ def recover_unowned_targets(
             continue
         owners: set[int] = set()
         piece_rows: list[dict[str, Any]] = []
-        reason: str | None = None
+        reasons: list[str] = []
+        # Every piece is evaluated and retained for diagnostics. The rejection
+        # precedence is unchanged: the first failure in ascending piece order is
+        # the recorded reason, and later evidence cannot revive a rejected target.
         for position in pieces[target_word]:
             column = sim[:, position]
             maximum = float(column.max())
             row = {
                 "target_piece": position,
+                # max_cosine is the transformed SimAlign similarity
+                # (cosine_similarity + 1) / 2, not the raw cosine.
                 "max_cosine": maximum,
+                "max_cosine_kind": "transformed_simalign_similarity",
                 "tie_source_pieces": [],
                 "tie_source_words": [],
             }
             if not np.isfinite(maximum) or maximum <= 0.0:
                 row["status"] = REASON_NONPOSITIVE
                 piece_rows.append(row)
-                reason = REASON_NONPOSITIVE
-                break
+                reasons.append(REASON_NONPOSITIVE)
+                continue
             ties = [int(index) for index in np.flatnonzero(column == maximum)]
             words = sorted({int(source_map[index]) for index in ties})
             row["tie_source_pieces"] = ties
             row["tie_source_words"] = words
-            piece_rows.append(row)
             if len(words) != 1:
-                reason = REASON_TIE_ACROSS
-                break
+                row["status"] = REASON_TIE_ACROSS
+                piece_rows.append(row)
+                reasons.append(REASON_TIE_ACROSS)
+                continue
             owner = words[0]
             if not core.is_lexical(source_tokens[owner]["surface"]):
-                reason = REASON_SOURCE_NONLEXICAL
-                break
+                row["status"] = REASON_SOURCE_NONLEXICAL
+                piece_rows.append(row)
+                reasons.append(REASON_SOURCE_NONLEXICAL)
+                continue
+            row["status"] = "ELIGIBLE"
+            piece_rows.append(row)
             owners.add(owner)
-        if reason is None and len(owners) != 1:
-            reason = REASON_DIVERGENT
-        if reason is not None:
+        if not reasons and len(owners) != 1:
+            reasons.append(REASON_DIVERGENT)
+        if reasons:
             audit.append(
                 {
                     "target_word": target_word,
                     "status": "REJECTED",
-                    "reason": reason,
+                    "reason": reasons[0],
+                    "reasons_all": reasons,
                     "pieces": piece_rows,
                 }
             )
@@ -534,6 +706,7 @@ def recover_unowned_targets(
                 "target_word": target_word,
                 "status": "ADDED",
                 "source_word": owner,
+                "reasons_all": [],
                 "pieces": piece_rows,
             }
         )
