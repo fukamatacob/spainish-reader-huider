@@ -1,6 +1,9 @@
 # ANCHORED-INDEPENDENT-DEV-01 — Stage C
 
-Status: **READY FOR REVIEW** — dataset identity adaptation only.
+Status: **ACCEPTED WITH LIMITATIONS** — dataset identity adaptation only.
+Accepted checkpoint: `1c46dc607259b89ad7057fd63bd75c75634a4e5e` (Stage C / R1).
+Real inference remains NOT AUTHORIZED; it requires the Stage B reference freeze
+and a separate technical-lead authorization.
 
 Branch: `research/anchored-independent-dev-01`.
 Base: `29aff2bb536b05619160c52310b86553a9c476f5` (ANCHORED-TARGET-SPAN-01/R1).
