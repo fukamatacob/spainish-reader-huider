@@ -83,7 +83,13 @@ fun ImportScreen(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(onClick = onBack, modifier = Modifier.heightIn(min = 48.dp)) {
+            IconButton(
+                onClick = onBack,
+                // The toolbar arrow and system Back share one exit path, and neither
+                // is available while an admitted commit is in flight.
+                enabled = !saving,
+                modifier = Modifier.heightIn(min = 48.dp).testTag("import-back"),
+            ) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
             }
             Text("New text", style = LibraryType.screenTitle)
@@ -117,26 +123,26 @@ fun ImportScreen(
                 onValueChange = onTitleChange,
                 label = { Text("Title") },
                 singleLine = true,
-                enabled = !saving,
+                enabled = !saving && !preparing,
                 modifier = Modifier.fillMaxWidth().testTag("import-title"),
             )
             OutlinedTextField(
                 value = text,
                 onValueChange = onTextChange,
                 label = { Text("Spanish text") },
-                enabled = !saving,
+                enabled = !saving && !preparing,
                 minLines = 12,
                 modifier = Modifier.fillMaxWidth().testTag("import-text"),
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TextButton(
                     onClick = onUseSample,
-                    enabled = !saving,
+                    enabled = !saving && !preparing,
                     modifier = Modifier.heightIn(min = 48.dp),
                 ) { Text("Use sample text") }
                 TextButton(
                     onClick = onClear,
-                    enabled = !saving && text.isNotEmpty(),
+                    enabled = !saving && !preparing && text.isNotEmpty(),
                     modifier = Modifier.heightIn(min = 48.dp),
                 ) { Text("Clear") }
             }
@@ -145,6 +151,7 @@ fun ImportScreen(
                 preview = preview,
                 preparing = preparing,
                 hasText = text.isNotBlank(),
+                onCancel = onBack,
             )
             Spacer(Modifier.height(8.dp))
         }
@@ -188,6 +195,7 @@ private fun ImportPreviewSection(
     preview: ImportPreview,
     preparing: Boolean,
     hasText: Boolean,
+    onCancel: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -221,8 +229,15 @@ private fun ImportPreviewSection(
                     color = ReaderColors.burntOrange,
                     strokeWidth = 2.dp,
                 )
-                Spacer(Modifier.height(0.dp))
-                Text("  Reading file…", style = MaterialTheme.typography.labelMedium)
+                Text(
+                    "Reading file…",
+                    modifier = Modifier.padding(start = 8.dp).weight(1f),
+                    style = MaterialTheme.typography.labelMedium,
+                )
+                // A slow provider must be escapable, and cancelling keeps the draft.
+                TextButton(onClick = onCancel, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text("Cancel")
+                }
             }
             !hasText -> Text(
                 "Nothing to preview yet.",

@@ -166,6 +166,12 @@ fun ReaderHuiderApp(viewModel: AppViewModel) {
         is Screen.VocabularyDetail -> BackHandler { viewModel.backToVocabulary() }
         Screen.Vocabulary -> BackHandler { viewModel.showLibraryFromVocabulary() }
         Screen.Library, is Screen.Reader -> Unit
-        Screen.Import, Screen.History, Screen.Settings -> BackHandler { viewModel.showLibrary() }
+        // The editor owns its exit: system Back must cancel an in-flight read or
+        // preview and keep the draft, not route around it into Library. The handler is
+        // deliberately always enabled while the editor is open: during an admitted save
+        // `leaveImportEditor` refuses, and Back must then be consumed rather than fall
+        // through to the Activity default, which would finish the screen mid-commit.
+        Screen.Import -> BackHandler { viewModel.leaveImportEditor() }
+        Screen.History, Screen.Settings -> BackHandler { viewModel.showLibrary() }
     }
 }

@@ -256,14 +256,47 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun showImport() {
-        screen = Screen.Import
-        // Recover the preview for a draft restored from a previous visit.
-        val draft = importDraft
-        if (draft != null) preview(draft) else publishPreview(ImportPreview.Empty)
+    // ------------------------------------------------------------ import editor
+    //
+    // One ownership boundary covers preparation, editing and saving. Every async step
+    // runs under the same [ImportOwner], which owns a single cancelable Job and a
+    // generation. Only the owner may publish a result, and a superseded owner publishes
+    // nothing: a cancelled job is a convenience, the generation is the guarantee.
+
+    /**
+     * The owner of the current import operation.
+     *
+     * Starting any new operation ([begin]) cancels and invalidates the previous one by
+     * incrementing [generation]. A step may only publish while it still holds the
+     * current generation, which is checked *before* admission as well as after.
+     */
+    private inner class ImportOwner {
+        private var generation = 0
+        private var job: kotlinx.coroutines.Job? = null
+
+        /** Cancels the previous operation and returns the token of the new one. */
+        fun begin(): Int {
+            job?.cancel()
+            job = null
+            generation += 1
+            return generation
+        }
+
+        fun owns(token: Int): Boolean = token == generation
+
+        /** Records the Job for [token] so a later [begin] can cancel it. */
+        fun attach(token: Int, newJob: kotlinx.coroutines.Job) {
+            if (token == generation) job = newJob else newJob.cancel()
+        }
     }
 
-    // ------------------------------------------------------------ import editor
+    private val importOwner = ImportOwner()
+
+    /**
+     * Test-only seams, used only by instrumentation to hold or fail one async boundary.
+     * Production never sets them, so the flow is unchanged outside tests.
+     */
+    internal val importTestSeams = ImportTestSeams()
 
     /**
      * The one preparation draft. It survives Back/reopen because it belongs to the
@@ -276,11 +309,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     var importPreview: ImportPreview by mutableStateOf(ImportPreview.Empty)
         private set
 
-    /** Set while a TXT file is being read and decoded, before the editor opens. */
+    /** Set while a TXT file is being read and decoded. */
     var importPreparing: Boolean by mutableStateOf(false)
         private set
 
-    /** Set while a commit is in flight, so Start reading and Save for later cannot double-fire. */
+    /** Set while an admitted commit is in flight. Freezes editing, Back and navigation. */
     var importSaving: Boolean by mutableStateOf(false)
         private set
 
@@ -288,14 +321,19 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     var pendingFileImport: PendingFileImport? by mutableStateOf(null)
         private set
 
-    private var importGeneration = 0
-    private var previewGeneration = 0
+    /** True while the editor must ignore edits and Back because a commit was admitted. */
+    val importBusy: Boolean get() = importSaving
 
     /**
      * Opens Paste in the shared editor. An existing draft is kept so Back and reopen do
      * not lose it; only the source kind is guaranteed to be a paste when there was none.
      */
     fun showPasteEditor() {
+        // An admitted commit owns the flow; a competing entry must not start.
+        if (importSaving) return
+        // A paste session invalidates any file read or preview still in flight.
+        importOwner.begin()
+        importPreparing = false
         if (importDraft == null) {
             importDraft = ImportDraft(
                 sourceKind = DocumentSourceKind.PASTE,
@@ -304,16 +342,19 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 text = "",
             )
         }
-        showImport()
+        screen = Screen.Import
+        importDraft?.let { preview(it) }
     }
 
     fun setImportTitle(title: String) {
+        if (importSaving) return
         val draft = importDraft ?: return
         importDraft = draft.copy(title = title, titleIsSuggested = false)
         schedulePreview()
     }
 
     fun setImportText(text: String) {
+        if (importSaving) return
         val draft = importDraft ?: return
         val title = if (draft.titleIsSuggested) suggestedPasteTitle(text) else draft.title
         importDraft = draft.copy(text = text, title = title)
@@ -321,15 +362,25 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun clearImportText() {
+        if (importSaving) return
         val draft = importDraft ?: return
         val title = if (draft.titleIsSuggested) "" else draft.title
         importDraft = draft.copy(text = "", title = title)
         schedulePreview()
     }
 
-    /** Back from the editor keeps the draft, exactly as the TASK requires. */
+    /**
+     * The single exit from the editor, used by the toolbar arrow and system Back.
+     *
+     * Leaving cancels the owned operation, so a read or preview that finishes later
+     * cannot publish onto the Library or onto a draft the user typed after returning.
+     * A draft is kept; an in-flight read's result is discarded, not applied.
+     */
     fun leaveImportEditor() {
-        previewGeneration += 1
+        if (importSaving) return
+        importOwner.begin()
+        importPreparing = false
+        dropStalePreview()
         showLibrary()
     }
 
@@ -341,6 +392,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      * exists is not applied silently: it waits for an explicit replace confirmation.
      */
     fun importTxt(uri: Uri) {
+        if (importSaving) return
         val existing = importDraft
         if (existing.hasUnsavedText()) {
             pendingFileImport = PendingFileImport(uri)
@@ -350,37 +402,49 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun confirmReplaceWithPendingFile() {
+        if (importSaving) return
         val pending = pendingFileImport ?: return
         pendingFileImport = null
         loadFileIntoEditor(pending.uri)
     }
 
     fun cancelReplaceWithPendingFile() {
-        // Keep the current draft untouched; the picked file is simply not opened.
         pendingFileImport = null
     }
 
+    /**
+     * Admitted file read.
+     *
+     * Entering the loading state happens synchronously, so the editor is already the
+     * active screen and Back is available while the provider is slow. The existing
+     * draft stays untouched until the read actually succeeds.
+     */
     private fun loadFileIntoEditor(uri: Uri) {
-        importGeneration += 1
-        val generation = importGeneration
-        viewModelScope.launch {
-            importPreparing = true
+        if (importSaving) return
+        val token = importOwner.begin()
+        importPreview = ImportPreview.Empty
+        importPreparing = true
+        // Own the screen immediately: a slow provider must not leave the user on
+        // Library with a read running that could later replace their work.
+        screen = Screen.Import
+        val started = viewModelScope.launch {
             try {
                 val loaded = withContext(Dispatchers.IO) { readTxtFile(uri) }
-                if (generation != importGeneration) return@launch
+                // Ownership is checked before anything is published.
+                if (!importOwner.owns(token)) return@launch
                 importDraft = loaded
-                screen = Screen.Import
+                importPreparing = false
                 preview(loaded)
-            } catch (error: CancellationException) {
-                throw error
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (error: Exception) {
-                if (generation != importGeneration) return@launch
+                if (!importOwner.owns(token)) return@launch
+                importPreparing = false
                 // A failed read must not destroy the draft the user already had.
                 message = error.message ?: "TXT import failed"
-            } finally {
-                if (generation == importGeneration) importPreparing = false
             }
         }
+        importOwner.attach(token, started)
     }
 
     /**
@@ -398,26 +462,50 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         commitImport(openAfterCommit = false)
     }
 
+    /**
+     * The single commit path, admitted before any write.
+     *
+     * Admission freezes the flow: [importSaving] is already true when this method
+     * returns, so a second submit is rejected here and Back/edit are inert. The
+     * generation is validated *before* the repository write, so an operation that was
+     * superseded while it waited never writes. [importSaving] is released from a
+     * `finally` that is not generation-gated, so a newer operation cannot be left
+     * stuck behind a busy flag.
+     */
     private fun commitImport(openAfterCommit: Boolean) {
         if (importSaving) return
         val draft = importDraft ?: return
-        importGeneration += 1
-        val generation = importGeneration
-        viewModelScope.launch {
-            importSaving = true
+        val token = importOwner.begin()
+        importSaving = true
+        publishPreview(ImportPreview.Checking)
+        val started = viewModelScope.launch {
+            // The ready preview for this draft, computed on IO with the document. Kept so
+            // a transient write failure can restore a usable state without re-parsing on
+            // the main thread.
+            var readyPreview: ImportPreview.Ready? = null
             try {
+                // Compute the exact document and its word count on IO, off the main thread.
                 val document = withContext(Dispatchers.IO) {
+                    importTestSeams.beforePrepare?.invoke()
                     when (val prepared = prepareImport(draft)) {
-                        is ImportPreparation.Invalid -> throw IllegalArgumentException(prepared.message)
-                        is ImportPreparation.Ready -> prepared.document
+                        is ImportPreparation.Invalid -> throw InvalidImportText(prepared.message)
+                        is ImportPreparation.Ready -> prepared.document.also { ready ->
+                            readyPreview = ImportPreview.Ready(
+                                ready,
+                                ready.storedWordCount(),
+                            )
+                        }
                     }
                 }
                 requireImportableDocument(document)
+                // Admission is re-checked before the write, never only after it.
+                if (!importOwner.owns(token)) return@launch
                 val id = withContext(Dispatchers.IO) {
+                    importTestSeams.beforeWrite?.invoke()
                     container.userRepository.importDocument(document, draft.sourceKind)
                 }
+                if (!importOwner.owns(token)) return@launch
                 // Only a commit that actually landed clears the draft.
-                if (generation != importGeneration) return@launch
                 importDraft = null
                 publishPreview(ImportPreview.Empty)
                 if (openAfterCommit) {
@@ -425,54 +513,93 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 } else {
                     showLibrary()
                 }
-            } catch (error: CancellationException) {
-                throw error
-            } catch (error: Exception) {
-                // The draft and its text stay exactly as they were.
-                if (generation == importGeneration) {
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: InvalidImportText) {
+                // The text itself is not saveable: this is a permanent state until edited.
+                if (importOwner.owns(token)) {
+                    importSaving = false
                     publishPreview(ImportPreview.Invalid(error.message ?: "Import failed"))
-                    message = error.message ?: "Import failed"
+                }
+            } catch (error: Exception) {
+                // A transient failure (for example storage) is retryable: the draft and
+                // its text are unchanged, so the user can simply press the action again.
+                if (importOwner.owns(token)) {
+                    importSaving = false
+                    // Restore the preview that was already computed for this draft, so
+                    // both actions stay available for the retry without re-parsing.
+                    publishPreview(readyPreview ?: ImportPreview.Empty)
+                    message = error.message ?: "Import failed. Try again."
                 }
             } finally {
-                if (generation == importGeneration) importSaving = false
+                // Not generation-gated: a busy flag must always be released by the
+                // operation that set it, or the editor could stay frozen forever.
+                importSaving = false
             }
         }
+        importOwner.attach(token, started)
     }
 
+    /** Marks invalid text so a commit can tell it from a transient storage failure. */
+    private class InvalidImportText(override val message: String) : Exception(message)
+
+    /**
+     * Latest-only preview.
+     *
+     * Every new keystroke cancels the previous parse and invalidates it by generation,
+     * so slow input cannot queue any number of full 2M-UTF16 parses. The parse and the
+     * word count both happen on IO, and nothing is published after a superseding edit,
+     * a clear, a save or leaving the editor.
+     */
     private fun schedulePreview() {
-        previewGeneration += 1
-        val generation = previewGeneration
-        val draft = importDraft ?: run {
+        if (importSaving) return
+        // An edit supersedes any file read that is still in flight. Clearing the flag
+        // here is what keeps "Reading file…" from outliving the cancelled read.
+        importPreparing = false
+        val draft = importDraft
+        if (draft == null || draft.text.isBlank()) {
+            importOwner.begin()
             publishPreview(ImportPreview.Empty)
             return
         }
-        if (draft.text.isBlank()) {
-            publishPreview(ImportPreview.Empty)
-            return
-        }
+        val token = importOwner.begin()
         publishPreview(ImportPreview.Checking)
-        viewModelScope.launch {
-            val prepared = withContext(Dispatchers.IO) { prepareImport(draft) }
-            // A newer keystroke already owns the preview; a late parse must not land.
-            if (generation != previewGeneration) return@launch
-            publishPreview(
-                when (prepared) {
+        val started = viewModelScope.launch {
+            try {
+                val prepared = withContext(Dispatchers.IO) {
+                    importTestSeams.beforePrepare?.invoke()
+                    prepareImport(draft)
+                }
+                val next = when (prepared) {
                     is ImportPreparation.Invalid -> ImportPreview.Invalid(prepared.message)
-                    is ImportPreparation.Ready -> ImportPreview.Ready(
-                        prepared.document,
-                        prepared.document.storedWordCount(),
-                    )
-                },
-            )
+                    is ImportPreparation.Ready ->
+                        // The word count is produced against the same prepared document.
+                        ImportPreview.Ready(prepared.document, prepared.document.storedWordCount())
+                }
+                if (!importOwner.owns(token)) return@launch
+                publishPreview(next)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                if (!importOwner.owns(token)) return@launch
+                publishPreview(ImportPreview.Invalid(error.message ?: "Preview failed"))
+            }
         }
+        importOwner.attach(token, started)
     }
 
+    /** Resumes a preview for a kept draft without claiming a new import operation. */
     private fun preview(draft: ImportDraft) {
         if (draft.text.isBlank()) {
             publishPreview(ImportPreview.Empty)
             return
         }
         schedulePreview()
+    }
+
+    /** Drops a preview that belonged to the previous session but keeps the draft. */
+    private fun dropStalePreview() {
+        if (importDraft != null) publishPreview(ImportPreview.Empty)
     }
 
     private fun publishPreview(preview: ImportPreview) {
@@ -611,7 +738,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      * The decoded [Document] is kept as the draft's original so an untouched file is
      * stored with exactly the contract it was decoded with. This performs no DB write.
      */
-    private fun readTxtFile(uri: Uri): ImportDraft {
+    private suspend fun readTxtFile(uri: Uri): ImportDraft {
+        importTestSeams.beforeRead?.invoke()
         val resolver = getApplication<Application>().contentResolver
         val bytes = resolver.openInputStream(uri)?.use { input ->
             val buffer = ByteArray(MAX_TXT_BYTES + 1)
