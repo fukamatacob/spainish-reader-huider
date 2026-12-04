@@ -50,9 +50,10 @@ desktop-конфигурация. Интеграция в продукт **NOT A
   только итоговая запись PROJECT_STATE.md. Код соответствует `1c46dc607259b89ad7057fd63bd75c75634a4e5e`.
 - Именованный тег: [`lc-research-anchored-v1`](https://github.com/fukamatacob/spainish-reader-huider/tree/lc-research-anchored-v1),
   **цель — именно `c6ab0c51b49d97c405e4e54f41bfaa372df5bed5`**.
-  На момент записи создание Git tag ожидает локального `git tag` / `git push`:
-  доступный TL GitHub-интерфейс не поддерживает создание tag refs. Не считать тег
-  созданным до проверки remote `refs/tags/lc-research-anchored-v1`.
+  **Тег создан и проверен:** локальный `git tag` указывает на
+  `c6ab0c51b49d97c405e4e54f41bfaa372df5bed5`, push выполнен без force,
+  `git ls-remote --tags origin refs/tags/lc-research-anchored-v1` возвращает тот
+  же SHA. Переключение worktree и изменения исходников не выполнялись.
 - [#130 — CLOSED](https://github.com/fukamatacob/spainish-reader-huider/issues/130);
   [решение TL](https://github.com/fukamatacob/spainish-reader-huider/issues/130#issuecomment-7416467238):
   Stage D ACCEPTED WITH LIMITATIONS, Stage E PASSED; Anchored DEVELOPMENT VALIDATED / FROZEN.
