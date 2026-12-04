@@ -10,7 +10,11 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import net.awkay.spanishreader.integration.core.userdb.DocumentSourceKind
 import net.awkay.spanishreader.integration.core.userdb.LibraryItem
@@ -293,6 +297,58 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private val importOwner = ImportOwner()
 
     /**
+     * The one bound on heavy document preparation.
+     *
+     * [net.awkay.spanishreader.poc05a.document.TxtImporter.importText] and
+     * [storedWordCount] are synchronous CPU work, so cancelling a coroutine cannot stop
+     * a parse that has already started. This mutex is what actually limits concurrency:
+     * one preparation runs at a time and superseded requests waiting behind it are
+     * cancelled while they are still suspended on the lock, so at most one obsolete
+     * parse can be finishing and only the latest pending request runs next.
+     *
+     * Preview and commit both use it, so a commit never competes with a preview parse.
+     */
+    private val preparationMutex = Mutex()
+
+    /** The result of one bounded preparation, including the count computed in the worker. */
+    private sealed interface HeavyPreparation {
+        data class Ready(
+            val document: net.awkay.spanishreader.poc05a.document.Document,
+            val wordCount: Int,
+        ) : HeavyPreparation
+        data class Invalid(val message: String) : HeavyPreparation
+    }
+
+    /**
+     * Parses, validates and counts one draft as a single bounded background operation.
+     *
+     * The word count is produced here, inside the worker and under the same lock, rather
+     * than after returning to the main thread. Cancellation is checked before and after
+     * acquiring the lock, so a request that was superseded while queued never runs.
+     */
+    private suspend fun prepareHeavy(draft: ImportDraft): HeavyPreparation =
+        withContext(Dispatchers.IO) {
+            currentCoroutineContext().ensureActive()
+            preparationMutex.withLock {
+                currentCoroutineContext().ensureActive()
+                importTestSeams.beforePrepare?.invoke()
+                when (val prepared = prepareImport(draft)) {
+                    is ImportPreparation.Invalid -> HeavyPreparation.Invalid(prepared.message)
+                    is ImportPreparation.Ready -> {
+                        val document = prepared.document
+                        // Same validation the commit used to repeat on the main thread.
+                        val problem = importProblem(document)
+                        if (problem != null) {
+                            HeavyPreparation.Invalid(problem)
+                        } else {
+                            HeavyPreparation.Ready(document, document.storedWordCount())
+                        }
+                    }
+                }
+            }
+        }
+
+    /**
      * Test-only seams, used only by instrumentation to hold or fail one async boundary.
      * Production never sets them, so the flow is unchanged outside tests.
      */
@@ -421,6 +477,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      */
     private fun loadFileIntoEditor(uri: Uri) {
         if (importSaving) return
+        val retainedDraft = importDraft
         val token = importOwner.begin()
         importPreview = ImportPreview.Empty
         importPreparing = true
@@ -440,7 +497,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             } catch (error: Exception) {
                 if (!importOwner.owns(token)) return@launch
                 importPreparing = false
-                // A failed read must not destroy the draft the user already had.
+                // A failed read must not destroy the draft the user already had, and it
+                // must not leave that draft unable to save: restore its preview so the
+                // retained text can be committed again without editing it.
+                if (retainedDraft != null) {
+                    preview(retainedDraft)
+                }
                 message = error.message ?: "TXT import failed"
             }
         }
@@ -484,20 +546,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             // the main thread.
             var readyPreview: ImportPreview.Ready? = null
             try {
-                // Compute the exact document and its word count on IO, off the main thread.
-                val document = withContext(Dispatchers.IO) {
-                    importTestSeams.beforePrepare?.invoke()
-                    when (val prepared = prepareImport(draft)) {
-                        is ImportPreparation.Invalid -> throw InvalidImportText(prepared.message)
-                        is ImportPreparation.Ready -> prepared.document.also { ready ->
-                            readyPreview = ImportPreview.Ready(
-                                ready,
-                                ready.storedWordCount(),
-                            )
-                        }
+                // The same bounded preparation the preview uses: parse, validate and
+                // count together, under the one mutex, never on the main thread.
+                val document = when (val prepared = prepareHeavy(draft)) {
+                    is HeavyPreparation.Invalid -> throw InvalidImportText(prepared.message)
+                    is HeavyPreparation.Ready -> {
+                        readyPreview = ImportPreview.Ready(prepared.document, prepared.wordCount)
+                        prepared.document
                     }
                 }
-                requireImportableDocument(document)
                 // Admission is re-checked before the write, never only after it.
                 if (!importOwner.owns(token)) return@launch
                 val id = withContext(Dispatchers.IO) {
@@ -566,15 +623,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         publishPreview(ImportPreview.Checking)
         val started = viewModelScope.launch {
             try {
-                val prepared = withContext(Dispatchers.IO) {
-                    importTestSeams.beforePrepare?.invoke()
-                    prepareImport(draft)
-                }
-                val next = when (prepared) {
-                    is ImportPreparation.Invalid -> ImportPreview.Invalid(prepared.message)
-                    is ImportPreparation.Ready ->
-                        // The word count is produced against the same prepared document.
-                        ImportPreview.Ready(prepared.document, prepared.document.storedWordCount())
+                // One bounded background operation: parse, validate and count together.
+                val next = when (val prepared = prepareHeavy(draft)) {
+                    is HeavyPreparation.Invalid -> ImportPreview.Invalid(prepared.message)
+                    is HeavyPreparation.Ready ->
+                        ImportPreview.Ready(prepared.document, prepared.wordCount)
                 }
                 if (!importOwner.owns(token)) return@launch
                 publishPreview(next)

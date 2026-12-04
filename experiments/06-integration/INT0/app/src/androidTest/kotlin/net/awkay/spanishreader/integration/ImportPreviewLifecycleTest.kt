@@ -88,43 +88,67 @@ class ImportPreviewLifecycleTest {
     fun aDelayedOlderPreviewCannotOverwriteANewerOne() {
         openPasteEditor()
 
+        // Preparation is serialized by a mutex, so this test holds the first parse
+        // noncooperatively: it keeps the lock until released. Superseded requests must
+        // then wait, and only the latest one may run next.
         val firstHold = CompletableDeferred<Unit>()
         val firstEntered = CompletableDeferred<Unit>()
-        var held = 0
+        val entries = java.util.concurrent.atomic.AtomicInteger(0)
+        val concurrent = java.util.concurrent.atomic.AtomicInteger(0)
+        val maxConcurrent = java.util.concurrent.atomic.AtomicInteger(0)
+
         compose.runOnUiThread {
             viewModel().importTestSeams.beforePrepare = {
-                // Hold only the first invocation; later parses run normally.
-                if (held == 0) {
-                    held = 1
-                    firstEntered.complete(Unit)
-                    firstHold.await()
+                val mine = entries.incrementAndGet()
+                maxConcurrent.updateAndGet { maxOf(it, concurrent.incrementAndGet()) }
+                try {
+                    if (mine == 1) {
+                        firstEntered.complete(Unit)
+                        // NonCancellable: the obsolete parse is genuinely noncooperative
+                        // and keeps holding the serialization lock until the test says so.
+                        kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                            firstHold.await()
+                        }
+                    }
+                } finally {
+                    concurrent.decrementAndGet()
                 }
             }
         }
 
-        // First parse: one word. It is admitted and then held.
+        // First parse: one word. It enters and is held.
         compose.onNodeWithTag("import-text").performTextReplacement("Uno")
         runBlocking { withTimeout(10_000) { firstEntered.await() } }
 
-        // Newer edit while the first parse is still held.
+        // Several newer edits while the first parse still holds the lock. Each one
+        // supersedes the previous request, so none of them may start yet.
+        compose.onNodeWithTag("import-text").performTextReplacement("Uno dos")
+        compose.onNodeWithTag("import-text").performTextReplacement("Uno dos tres")
+        compose.onNodeWithTag("import-text").performTextReplacement("Uno dos tres cuatro")
         compose.onNodeWithTag("import-text").performTextReplacement("Uno dos tres cuatro cinco")
+        compose.waitForIdle()
+
+        assertEquals("only the held parse may have entered", 1, entries.get())
+        assertEquals("preparations must never run in parallel", 1, maxConcurrent.get())
+
+        // Release the obsolete parse. It finishes without publishing, then only the
+        // latest pending request runs.
+        firstHold.complete(Unit)
         compose.waitUntil(15_000) {
             (viewModel().importPreview as? ImportPreview.Ready)?.wordCount == 5
         }
-        val newer = readyWordCount()
-
-        // Release the obsolete parse.
-        firstHold.complete(Unit)
         compose.waitForIdle()
 
-        val settled = viewModel().importPreview
-        assertTrue("the preview must still be a ready state", settled is ImportPreview.Ready)
         assertEquals(
-            "the delayed older parse must not overwrite the newer preview",
-            newer,
-            (settled as ImportPreview.Ready).wordCount,
+            "only the latest queued request may run after the old one is released",
+            2,
+            entries.get(),
         )
-        assertEquals(5, settled.wordCount)
+        assertEquals("preparations must never run in parallel", 1, maxConcurrent.get())
+
+        val settled = viewModel().importPreview
+        assertTrue("the preview must be a ready state", settled is ImportPreview.Ready)
+        assertEquals(5, (settled as ImportPreview.Ready).wordCount)
         assertNotEquals("the stale one-word result must not land", 1, settled.wordCount)
     }
 

@@ -270,6 +270,60 @@ class ImportLifecycleTest {
         )
     }
 
+
+    /**
+     * Residual R01: a failed replacement read must leave the retained draft saveable.
+     *
+     * The retained draft is a valid one, the confirmed file read fails, and the draft
+     * must come back with a ready preview so it can be saved again without editing.
+     */
+    @Test
+    fun aFailedFileReadRestoresTheRetainedDraftPreviewAndAllowsSaving() {
+        // Build a valid draft that will be retained across the failed read.
+        openPasteEditor()
+        typeText("Borrador válido que debe seguir guardable.")
+        val retained = requireNotNull(viewModel().importDraft)
+
+        val file = java.io.File(context.filesDir, "failing.txt")
+        file.writeText("Contenido que nunca se usa.")
+        compose.runOnUiThread {
+            viewModel().importTestSeams.beforeRead = {
+                throw java.io.IOException("simulated provider failure")
+            }
+            // A nonempty draft asks for confirmation, then the confirmed read fails.
+            viewModel().importTxt(android.net.Uri.fromFile(file))
+        }
+        compose.waitUntil(10_000) { viewModel().pendingFileImport != null }
+        compose.runOnUiThread { viewModel().confirmReplaceWithPendingFile() }
+
+        compose.waitUntil(15_000) { !viewModel().importPreparing }
+        compose.waitUntil(15_000) {
+            compose.onAllNodesWithTag("import-word-count").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.waitForIdle()
+
+        // The retained draft is intact and its preview is ready again, without an edit.
+        assertEquals(retained.text, viewModel().importDraft?.text)
+        assertEquals(retained.title, viewModel().importDraft?.title)
+        assertEquals(retained.sourceKind, viewModel().importDraft?.sourceKind)
+        assertTrue(
+            "the retained draft must get its ready preview back",
+            viewModel().importPreview is ImportPreview.Ready,
+        )
+        assertEquals(0, count("documents"))
+
+        // Saving must now succeed without touching the text.
+        compose.onNodeWithTag("import-save-later").performClick()
+        compose.waitUntil(15_000) { !viewModel().importSaving && viewModel().screen is Screen.Library }
+        compose.waitForIdle()
+
+        assertEquals("the retained draft must save exactly once", 1, count("documents"))
+        val stored = repository.listLibrary().single().document
+        // The retained draft was a paste whose suggested title is its first line.
+        assertEquals("Borrador válido que debe seguir guardable.", stored.title)
+        assertFalse(viewModel().importSaving)
+    }
+
     companion object {
         private const val UI_DB = "import-lifecycle-ui.db"
 
