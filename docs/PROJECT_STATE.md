@@ -241,6 +241,26 @@ Reader, User DB and WSD were not changed. R1 remains **BLOCKED** and decoupled.
 | ANDROID-FEASIBILITY-01 | **ACCEPTED** | FV-FIX-01 accepted; fix commit `a8a2854`; 104-case post-fix predictions identical to accepted Android; negative/edge suite complete; owner performance acceptance separate |
 | LEXICAL-BLIND-EVAL-01 | **EXECUTION READY — REVIEW REQUIRED** | Frozen input-only runner `75a7cf2`; APK `7b28cf9c…`; 4-case synthetic smoke 12/12 matched; no blind/gold access |
 | RECOVERY-INDEPENDENT-DEV-01 | **COMPLETE — Recovery REJECTED FOR PROMOTION** | Stage D handoff `7ccd4e3` на чекпоинте `0e15c9d`; SEMDEV-02 240 входов; semantic stage E выполнен TL; #124 и #125 закрыты |
+| ANCHORED-TARGET-SPAN-01 | **IN PROGRESS — implementation started** | #126; база `7ccd4e3`, чекпоинт `0e15c9d`; ветка `research/anchored-target-span-01`; критерии TL зафиксированы до исполнения |
+
+### ANCHORED-TARGET-SPAN-01 — активный эксперимент
+
+Структурно ограниченное расширение уже существующего целевого span вместо
+глобального восстановления связей. Если baseline не OK — результат не
+изменяется. Допускаются только рёбра, чей source-конец входит в выбранные
+исходные индексы и чей target-конец попадает в максимальную последовательную
+лексическую компоненту, содержащую исходный целевой span. Все исходные
+alignment-рёбра сохраняются. Переход `OK → ABSTAIN/ERROR` трактуется как
+нарушение инварианта реализации, а не как повод для fallback.
+
+Данные: сохранённое доказательство SEMDEV-02 (`59e77036…`), 240 случаев, без
+нового inference. SEMDEV-02 здесь — development screening, не независимая
+валидация.
+
+Критерии приёмки (зафиксированы TL до исполнения): прирост CORRECT ≥7 из 229;
+регрессии CORRECT ≤2; новые INCORRECT ≤2; ordinary не хуже; новых
+неподдержанных NO и необоснованных AMBIGUOUS — 0; переходов
+`OK → ABSTAIN/ERROR` — 0.
 
 ## RECOVERY-INDEPENDENT-DEV-01 — итог Stage D/E
 
