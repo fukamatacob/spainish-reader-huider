@@ -8,3 +8,13 @@ local.properties
 *.db-journal
 *.db-wal
 *.db-shm
+
+# LC-READER-EXPERIMENTAL-01 local resources.
+# The ported #131 assets are provisioned from the existing local stores and are
+# never committed: models, tokenizer bundles, the U inventory projection and the
+# native JNI library all stay outside the repository.
+app/src/lcAnchoredExperimental/assets/
+app/src/lcAnchoredExperimental/jniLibs/
+app/src/lcAnchoredExperimental/test/resources/
+# Local text-bearing verification output (screenshots, smoke records).
+artifacts/

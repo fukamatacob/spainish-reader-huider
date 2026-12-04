@@ -98,6 +98,15 @@ class ReaderController(
         private set
     var lookup: LookupUi by mutableStateOf(LookupUi.Idle)
         private set
+
+    /** True when an experimental provider is installed for this process. */
+    val contextualTranslationAvailable: Boolean
+        get() = ContextualTranslationSeam.provider != null
+
+    /** Null until the user explicitly requests a context translation. */
+    var contextualTranslation: ContextualTranslationSeam.View? by mutableStateOf(null)
+        private set
+
     var cardVisible: Boolean by mutableStateOf(false)
         private set
     var ai: AiUi by mutableStateOf(AiUi.Idle)
@@ -203,6 +212,10 @@ class ReaderController(
         val generation: Int,
         val displayVersion: Int,
         val selection: Selection,
+        /** The exact token the gesture produced; the experimental action needs it. */
+        val token: ReaderToken? = null,
+        /** The real gesture coordinate when the path has one. */
+        val tapUtf16: Int? = null,
     ) {
         var acknowledgement: LookupAcknowledgement? = null
         var admitted: Boolean = false
@@ -352,6 +365,8 @@ class ReaderController(
             generation = nextGeneration,
             displayVersion = nextGeneration,
             selection = selected,
+            token = token,
+            tapUtf16 = tapUtf16,
         )
         activeSession = session
         encounterObserver.invalidateLookup()
@@ -639,7 +654,45 @@ class ReaderController(
         }
     }
 
+    /**
+     * Start the explicit experimental context translation for the current word.
+     *
+     * <p>Offered for any valid current gesture, including a legacy Missing. It
+     * never replaces [lookup], never writes vocabulary, pin/known, history or an
+     * encounter, and does nothing when no experimental provider is installed.
+     */
+    fun requestContextualTranslation() {
+        val provider = ContextualTranslationSeam.provider ?: return
+        val session = activeSession ?: return
+        val token = session.token ?: return
+        val factory = requestFactory ?: return
+        val paragraph = readerDocument?.paragraphs?.getOrNull(token.blockIndex) ?: return
+        val request = tapRequest(token, session.tapUtf16) ?: return
+        val hint = request.tokenHint ?: return
+        provider.request(
+            blockIndex = token.blockIndex,
+            tokenText = token.text,
+            tokenStartUtf16 = hint.startUtf16,
+            tokenEndUtf16 = hint.endUtf16,
+            tapUtf16 = session.tapUtf16,
+            displayVersion = session.displayVersion,
+            factory = factory,
+            paragraphId = paragraph.blockId,
+            paragraphText = paragraph.text,
+            publish = publish@ { view ->
+                // A late result must never reach the UI.
+                if (view.displayVersion != null && view.displayVersion != session.displayVersion) {
+                    return@publish
+                }
+                if (!isCurrent(session)) return@publish
+                contextualTranslation = view
+            },
+        )
+    }
+
     fun closeCard() {
+        ContextualTranslationSeam.provider?.invalidate()
+        contextualTranslation = null
         cardVisible = false
         encounterObserver.invalidateModal()
         aiGeneration += 1
@@ -654,6 +707,8 @@ class ReaderController(
     }
 
     fun close() {
+        ContextualTranslationSeam.provider?.invalidate()
+        contextualTranslation = null
         closeActiveSession()
         generation += 1
         selection = null

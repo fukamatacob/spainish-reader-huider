@@ -2,7 +2,7 @@ package net.awkay.spanishreader.integration
 
 import android.app.Application
 
-class IntegrationApplication : Application() {
+open class IntegrationApplication : Application() {
     lateinit var container: AppContainer
         private set
 
@@ -35,9 +35,20 @@ class IntegrationApplication : Application() {
         this.container = production
     }
 
+    /**
+     * Optional startup hook for an experimental source set.
+     *
+     * <p>The ordinary build leaves it unset, so the accepted startup path is
+     * unchanged. The experimental entry point sets it once before [onCreate] and
+     * installs its provider there; this is the only product hook.
+     */
+    @Volatile
+    var experimentalStartup: ((Application) -> Unit)? = null
+
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
+        experimentalStartup?.invoke(this)
     }
 
     override fun onTerminate() {

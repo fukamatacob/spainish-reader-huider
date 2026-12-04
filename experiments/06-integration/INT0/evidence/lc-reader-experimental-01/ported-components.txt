@@ -1,0 +1,23 @@
+LC-READER-EXPERIMENTAL-01 — ported component comparison vs accepted #131
+source: f9c8e29b178ab76af0c44dce332886c73f7f2fa3 (ANDROID-FEASIBILITY-01)
+
+ALGORITHM CORE (body byte-identical; only the package declaration differs)
+  IDENTICAL  TargetSpanExtraction.java
+  IDENTICAL  SimilarityComputation.java
+  IDENTICAL  MutualArgMax.java
+  IDENTICAL  AnchoredTargetSpan.java
+  ADAPTED    Tokenizer.java (visibility widened for the Reader package only)
+  ADAPTED    AnchoredCandidateRouting.java (carries changedPrimary for the UI)
+
+JNI BRIDGE (byte-identical: the native symbols depend on package+class)
+  IDENTICAL  NativeBergamot.java (net.awkay.spanishreader.diagnostic preserved)
+
+READER-SPECIFIC WIRING (no algorithm; Android asset plumbing + lifecycle)
+  SimAlign.java                re-hosts the accepted loop over app-private files
+  AnchoredEngine.kt            lazy one-per-process resident runtime
+  EngineAnchoredRuntime.kt     serialized execution + deferred release
+  AnchoredLanguageCoreAdapter  LexicalLookupPort implementation
+  AnchoredLexicalBinding.kt    separate experimental binding identity
+  AnchoredUi.kt                result types + read-only presentation mapper
+  AnchoredStartup.kt           provider registration
+  AnchoredIntegrationApplication.kt  experimental Application subclass

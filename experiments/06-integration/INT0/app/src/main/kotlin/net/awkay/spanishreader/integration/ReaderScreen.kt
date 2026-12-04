@@ -932,6 +932,55 @@ private fun ReaderParagraphText(
 }
 
 @Composable
+private fun ContextualTranslationBlock(controller: ReaderController) {
+    if (ContextualTranslationSeam.provider == null) return
+    val view = controller.contextualTranslation
+    Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)) {
+        Text(
+            "Context translation (experimental)",
+            style = MaterialTheme.typography.labelSmall,
+            color = ReaderColors.inkMuted,
+        )
+        Spacer(Modifier.height(4.dp))
+        if (view == null) {
+            TextButton(onClick = { controller.requestContextualTranslation() }) {
+                Text("Request context translation", style = MaterialTheme.typography.bodyMedium)
+            }
+        } else {
+            when (view.state) {
+                "LOADING" -> Text("Context translation…", style = MaterialTheme.typography.bodyMedium)
+                "OK" -> Column {
+                    Text(view.text ?: "No translation", style = MaterialTheme.typography.bodyMedium)
+                    view.detectedForm?.let {
+                        Spacer(Modifier.height(2.dp))
+                        Text("source: $it" + if (view.spanExtended) " · span extended" else "",
+                            style = LibraryType.ui, color = ReaderColors.inkMuted)
+                    }
+                    view.detail?.let {
+                        Spacer(Modifier.height(2.dp))
+                        Text(it, style = LibraryType.ui, color = ReaderColors.inkMuted)
+                    }
+                }
+                "ABSTAIN" -> Text(
+                    "Abstain" + (view.detail?.let { ": $it" } ?: ""),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                "UNAVAILABLE" -> Text(
+                    "Unavailable" + (view.detail?.let { ": $it" } ?: ""),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = ReaderColors.inkMuted,
+                )
+                else -> Text(
+                    "Error" + (view.detail?.let { ": $it" } ?: ""),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = ReaderColors.error,
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun QuickPopover(
     controller: ReaderController,
     lookup: LookupUi,
@@ -970,6 +1019,9 @@ private fun QuickPopover(
         shadowElevation = 2.dp,
         border = androidx.compose.foundation.BorderStroke(1.dp, ReaderColors.outline),
     ) {
+        // The experimental context-translation block, when a provider is
+        // installed and the user explicitly asked for it. In the ordinary build
+        // there is no provider and this renders nothing.
         when (lookup) {
             is LookupUi.Success -> ResolvedPopoverRow(
                 lookup = lookup,
@@ -1247,6 +1299,15 @@ private fun FullCard(
                         .verticalScroll(rememberScrollState())
                         .testTag("full-card-body"),
                 ) {
+                    // The explicit experimental section sits above the legacy body so
+                    // it stays visible when the legacy lookup produced nothing.
+                    if (ContextualTranslationSeam.provider != null) {
+                        ContextualTranslationBlock(controller)
+                        HorizontalDivider(
+                            modifier = Modifier.padding(vertical = 8.dp),
+                            color = ReaderColors.outline,
+                        )
+                    }
                     CardBody(controller, viewportOnScreen, cardOnScreen, windowOrigin)
                     val ai = controller.ai
                     if (ai is AiUi.Success) {

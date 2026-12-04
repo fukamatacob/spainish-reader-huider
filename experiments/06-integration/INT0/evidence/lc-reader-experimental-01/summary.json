@@ -1,0 +1,97 @@
+{
+  "android_smoke": {
+    "bergamot_library_loads": 1,
+    "device": "emulator-5554 arm64-v8a",
+    "experimental_action_offered_on_legacy_missing": true,
+    "explicit_request_succeeded": true,
+    "installed_only_experimental": true,
+    "lazy_first_load": true,
+    "legacy_lookup_ran": true,
+    "legacy_state": "unavailable (English pack absent)",
+    "network_access": false,
+    "onnx_library_loads": 1,
+    "real_reader_opened_document": true,
+    "resident_runtime_reused": true
+  },
+  "apk": {
+    "bytes": 474242930,
+    "published": false,
+    "sha256": "150d6b2bcc2565fd327f8cb8b0da417c182eb31e2e61c331fc893b7dee636930"
+  },
+  "asset_identity": {
+    "files": 9,
+    "fp32_model_included": false,
+    "mismatches": 0,
+    "verified_against_131": true
+  },
+  "build_isolation": {
+    "experimental_apk_bytes": 474242930,
+    "experimental_applicationId": "net.awkay.spanishreader.integration.anchored",
+    "experimental_engine_entries": 4,
+    "experimental_in_release": false,
+    "gradle_graph_unchanged": true,
+    "opt_in_property": "lcAnchoredExperimental=true",
+    "ordinary_apk_bytes": 21560017,
+    "ordinary_applicationId": "net.awkay.spanishreader.integration",
+    "ordinary_engine_entries": 0,
+    "separate_source_set": "app/src/lcAnchoredExperimental"
+  },
+  "checkpoint": {
+    "accepted_android_sha": "f9c8e29b178ab76af0c44dce332886c73f7f2fa3",
+    "language_core_docs": "041b0ade4d692730168f1c9748fb91d300139ef1",
+    "product_base": "f890dfd2c2352fa2cb50d04535fc5931b2960495",
+    "product_tree": "e3f9c61dfcf4b1174ae7c65dcbb65bb5cdb52d6f",
+    "research_tag": "lc-research-anchored-v1",
+    "research_tag_sha": "c6ab0c51b49d97c405e4e54f41bfaa372df5bed5",
+    "source_branch": "development/alpha-import-draft-persistence-01"
+  },
+  "limitations": [
+    "The quick popover and the full card overlay; the experimental block is placed in the full card above the legacy body.",
+    "A legacy Missing card renders the experimental section, which is intended."
+  ],
+  "note": "Experimental integration only. Production adoption is not authorized. Text-free aggregate: counts and identities only, no sentence text, MT output or user data.",
+  "ported_components": {
+    "algorithm_byte_identical_except_package": [
+      "TargetSpanExtraction",
+      "SimilarityComputation",
+      "MutualArgMax",
+      "AnchoredTargetSpan",
+      "AnchoredCandidateRouting",
+      "Tokenizer"
+    ],
+    "algorithm_changed": false,
+    "jni_preserved_verbatim": [
+      "NativeBergamot (package net.awkay.spanishreader.diagnostic)"
+    ],
+    "reader_specific_wiring": [
+      "SimAlign (asset plumbing + intermediates exposure)",
+      "AnchoredEngine",
+      "EngineAnchoredRuntime",
+      "AnchoredLanguageCoreAdapter",
+      "AnchoredLexicalBinding",
+      "AnchoredUi",
+      "AnchoredStartup"
+    ]
+  },
+  "prohibitions": {
+    "cloud_calls": false,
+    "language_core_contract_modified": false,
+    "legacy_translation_logic_modified": false,
+    "models_or_alignment_rules_modified": false,
+    "research_branch_or_tag_modified": false,
+    "u_longest_modified": false,
+    "user_db_schema_modified": false
+  },
+  "public_safe": true,
+  "stage": "experimental-reader-integration",
+  "status": "READY FOR TL REVIEW",
+  "task": "LC-READER-EXPERIMENTAL-01",
+  "tests": {
+    "adapter_contract": 16,
+    "core_suite": "BUILD SUCCESSFUL",
+    "experimental_app_suite": "BUILD SUCCESSFUL",
+    "failures": 0,
+    "lifecycle": 0,
+    "ordinary_app_suite": "BUILD SUCCESSFUL"
+  }
+}
