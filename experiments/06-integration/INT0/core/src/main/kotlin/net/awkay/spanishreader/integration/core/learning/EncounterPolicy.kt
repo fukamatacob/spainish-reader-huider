@@ -22,6 +22,12 @@ object EncounterPolicy {
 
     /** Upper bound of sentences that may hold prepared evidence at once. */
     const val MAX_PENDING_VISITS: Int = 32
+
+    /**
+     * Minimum real scroll displacement that can carry a whole line out of the viewport.
+     * A smaller movement cannot hide a sentence that was fully visible.
+     */
+    const val MIN_LIST_DISPLACEMENT_PX: Float = 24f
 }
 
 /**
@@ -272,6 +278,15 @@ class EncounterTracker(initialIdentity: ReaderIdentity) {
     private val lastMeasurementPresent = LinkedHashMap<String, Boolean>()
 
     /**
+     * Scroll offset of the list at the start of the current gesture and at the latest
+     * observation. A real displacement proves that the content actually moved, which is
+     * the only acceptable substitute when a paragraph is disposed before it can be
+     * measured outside the viewport.
+     */
+    private var gestureStartScrollOffset: Float? = null
+    private var lastScrollOffset: Float? = null
+
+    /**
      * The one gesture whose settle observation may still decide a commit, or null.
      * Exactly one observation after the gesture stops is allowed; every later
      * observation is unrelated to that gesture and must not write.
@@ -382,6 +397,7 @@ class EncounterTracker(initialIdentity: ReaderIdentity) {
         settlePendingGesture = null
         gestureMeasured.clear()
         lastMeasurementVisible.clear()
+        gestureStartScrollOffset = null
         val results = mutableListOf<EncounterUpdate>()
         active.entries.toList().forEach { (id, visit) ->
             if (prepared.containsKey(id)) {
@@ -454,7 +470,14 @@ class EncounterTracker(initialIdentity: ReaderIdentity) {
         generation: Int,
         nowMs: Long,
         state: EncounterForegroundState,
+        scrollOffsetPx: Float? = null,
     ): List<EncounterUpdate> {
+        if (scrollOffsetPx != null) {
+            if (gestureInProgress && gestureStartScrollOffset == null) {
+                gestureStartScrollOffset = scrollOffsetPx
+            }
+            lastScrollOffset = scrollOffsetPx
+        }
         if (!state.resumed || !state.windowFocused || state.cardOpen || state.lookupInFlight) {
             val reason = when {
                 state.cardOpen -> InterruptionKind.MODAL
@@ -596,10 +619,24 @@ class EncounterTracker(initialIdentity: ReaderIdentity) {
         if (id !in gestureMeasured) return false
         val lastVisible = lastMeasurementVisible[id]
         return when (lastVisible) {
-            false -> true   // measured outside during this gesture
-            true -> !lastMeasurementPresent[id].orFalse() // left after being visible
+            // Measured outside the viewport by real geometry during this gesture.
+            false -> true
+            // Was visible, is now absent: only acceptable when the list itself really
+            // moved by at least a line, which is what carried it out.
+            true -> !lastMeasurementPresent[id].orFalse() && listReallyMoved()
             null -> false
         }
+    }
+
+    /**
+     * True when the scroll offset advanced during this gesture by at least the amount
+     * that can hide a line. A missing measurement plus a stationary list is a relayout,
+     * not an exit.
+     */
+    private fun listReallyMoved(): Boolean {
+        val start = gestureStartScrollOffset ?: return false
+        val now = lastScrollOffset ?: return false
+        return kotlin.math.abs(now - start) >= EncounterPolicy.MIN_LIST_DISPLACEMENT_PX
     }
 
     private fun Boolean?.orFalse(): Boolean = this == true

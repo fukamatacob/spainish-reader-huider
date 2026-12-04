@@ -6,6 +6,8 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -28,6 +30,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -225,17 +228,19 @@ fun ReaderScreen(
     LaunchedEffect(controller.pendingAnchor) {
         if (controller.pendingAnchor != null) restoring = true
     }
+    // True only while a real pointer drag is in progress. `isScrollInProgress` also
+    // covers flings started by code, so provenance has to come from the gesture stream.
+    var userDragInProgress by remember { mutableStateOf(false) }
     LaunchedEffect(listState) {
         snapshotFlow { listState.isScrollInProgress }
             .collect { scrolling ->
                 if (scrolling) {
-                    if (!restoring) {
-                        hasReadingActivity = true
-                        controller.onEncounterScrollStarted(userDriven = true)
-                    } else {
-                        // A restore owns the movement; it must not arm qualification.
-                        controller.onEncounterScrollStarted(userDriven = false)
-                    }
+                    // A movement is only reading activity when a real pointer drag is
+                    // driving it. `isScrollInProgress` alone also reports app-driven
+                    // moves, so the gesture stream decides provenance.
+                    val userDriven = userDragInProgress && !restoring
+                    if (userDriven) hasReadingActivity = true
+                    controller.onEncounterScrollStarted(userDriven = userDriven)
                 } else {
                     // The gesture (and fling) ended: the Reader is stationary again, and
                     // only now may a continuous-visibility dwell start.
@@ -245,6 +250,7 @@ fun ReaderScreen(
                         origins = origins.toMap(),
                         viewport = readerViewport,
                         userScroll = false,
+                        scrollOffsetPx = listScrollOffsetPx(listState),
                     )
                     restoring = false
                 }
@@ -280,6 +286,7 @@ fun ReaderScreen(
             origins = origins.toMap(),
             viewport = readerViewport,
             userScroll = false,
+            scrollOffsetPx = listScrollOffsetPx(listState),
         )
     }
     // Continuous visibility is a property of time, not of layout: a sentence can sit
@@ -299,6 +306,7 @@ fun ReaderScreen(
                 origins = origins.toMap(),
                 viewport = readerViewport,
                 userScroll = false,
+                scrollOffsetPx = listScrollOffsetPx(listState),
             )
         }
     }
@@ -443,7 +451,26 @@ fun ReaderScreen(
             ) {
                 LazyColumn(
                     state = listState,
-                    modifier = Modifier.fillMaxSize().testTag("reader-list"),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .testTag("reader-list")
+                        // Provenance of the movement: only a real pointer drag is a user
+                        // gesture. Programmatic scrolls and anchor restores never enter
+                        // this stream, so they can never arm an encounter. This observer
+                        // never consumes an event, so the list keeps its normal scrolling.
+                        .pointerInput(Unit) {
+                            awaitEachGesture {
+                                awaitFirstDown(requireUnconsumed = false)
+                                userDragInProgress = true
+                                try {
+                                    do {
+                                        val event = awaitPointerEvent()
+                                    } while (event.changes.any { it.pressed })
+                                } finally {
+                                    userDragInProgress = false
+                                }
+                            }
+                        },
                     contentPadding = PaddingValues(horizontal = 24.dp, vertical = 16.dp),
                 ) {
                     item(key = "title") {
@@ -639,6 +666,20 @@ private fun focusBubblePath(
  * sample is one batched measurement of the visible page.
  */
 private const val ENCOUNTER_TICK_MS = 200L
+
+/**
+ * The list's current scroll position in pixels, used as the measured evidence that the
+ * content really moved. `index` and `offset` come straight from the layout, so this is a
+ * monotonic proxy for scroll displacement of the actual composed content.
+ */
+private fun listScrollOffsetPx(state: LazyListState): Float {
+    val info = state.layoutInfo
+    val first = info.visibleItemsInfo.firstOrNull() ?: return 0f
+    // Cumulative sizes are not available for uncomposed items, so the index is weighted
+    // by the viewport height: any change of first visible item is a large real movement,
+    // and a within-item drag is measured by its own pixel offset.
+    return first.index * info.viewportSize.height.toFloat() - first.offset
+}
 
 /** Terra Bento motion: popover 140 ms, full card 250 ms. */
 private const val POPOVER_ANIM_MS = 140

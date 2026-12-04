@@ -51,6 +51,22 @@ class EncounterObserver(private val clock: MonotonicClock) {
     /** True while a covering surface (quick popover or card) is shown. */
     private var overlayVisible: Boolean = false
 
+    /**
+     * Provenance of the movement currently in progress, supplied by the screen from the
+     * actual pointer input. `isScrollInProgress` alone cannot tell a user drag from an
+     * app-driven move, so the screen reports the origin explicitly.
+     */
+    private var userGestureProvenance: Boolean = false
+
+    /**
+     * Declares that the movement now in progress came from real pointer input. Any other
+     * movement is programmatic and must never arm or qualify.
+     */
+    fun setMovementProvenance(userDriven: Boolean) {
+        userGestureProvenance = userDriven
+        programmaticScroll = !userDriven
+    }
+
     val isReady: Boolean get() = tracker != null
 
     fun start(identity: ReaderIdentity, committed: Set<String>, pinnedUnits: Set<String>) {
@@ -109,17 +125,21 @@ class EncounterObserver(private val clock: MonotonicClock) {
                 evidenceLookupEventId = occurrence.evidenceLookupEventId,
             )
         }
-        // One sentence of one unit is one candidate, however many occurrences of that
-        // unit it contains. A sentence that would carry two different units is a
-        // conflicting identity and is dropped entirely.
-        val unitsBySentence = mutableMapOf<String, MutableSet<String>>()
+        // Conflict is a property of one exact UTF-16 span, never of the whole sentence:
+        // two different confirmed words in one sentence are two independent candidates.
+        // The store already refuses a span that carries two values; this second check
+        // keeps the observer safe if it is ever fed such a set directly.
+        val unitsBySpan = mutableMapOf<String, MutableSet<String>>()
         resolved.forEach { item ->
-            unitsBySentence.getOrPut(item.sentenceId) { mutableSetOf() } += item.lexicalUnitId
+            unitsBySpan.getOrPut(item.spanId) { mutableSetOf() } += item.lexicalUnitId
         }
-        val conflictingSentences = unitsBySentence.filterValues { it.size != 1 }.keys
+        val conflictingSpans = unitsBySpan.filterValues { it.size != 1 }.keys
+
+        // Deduplication is unit + sentence: one sentence of one unit is one candidate,
+        // however many occurrences of that unit it contains.
         val bySentence = LinkedHashMap<String, Candidate>()
         resolved.forEach { item ->
-            if (item.sentenceId in conflictingSentences) return@forEach
+            if (item.spanId in conflictingSpans) return@forEach
             val key = "${item.sentenceId}|${item.lexicalUnitId}"
             if (bySentence.containsKey(key)) return@forEach
             bySentence[key] = Candidate(
@@ -185,6 +205,12 @@ class EncounterObserver(private val clock: MonotonicClock) {
 
     /** A real gesture began: movement cancels every unprepared dwell. */
     fun onUserScrollStarted() {
+        if (!userGestureProvenance) {
+            // No proof this movement came from the reader: treat it as app-driven.
+            programmaticScroll = true
+            tracker?.onProgrammaticScroll()
+            return
+        }
         programmaticScroll = false
         tracker?.onUserScrollStarted()
     }
@@ -192,11 +218,13 @@ class EncounterObserver(private val clock: MonotonicClock) {
     /** The gesture and its fling stopped, so the Reader is stationary again. */
     fun onUserScrollStopped() {
         tracker?.onUserScrollStopped()
+        userGestureProvenance = false
     }
 
     /** A programmatic restore: not reading activity, and it cancels unfinished visits. */
     fun onProgrammaticScrollStarted() {
         programmaticScroll = true
+        userGestureProvenance = false
         tracker?.onProgrammaticScroll()
     }
 
@@ -212,6 +240,7 @@ class EncounterObserver(private val clock: MonotonicClock) {
         origins: Map<Int, Offset>,
         viewport: Rect,
         state: EncounterForegroundState,
+        scrollOffsetPx: Float? = null,
     ): List<EncounterUpdate> {
         val active = tracker ?: return emptyList()
         if (viewport.height <= 0f) return emptyList()
@@ -261,6 +290,7 @@ class EncounterObserver(private val clock: MonotonicClock) {
             generation = generation,
             nowMs = clock.nowMs(),
             state = state,
+            scrollOffsetPx = scrollOffsetPx,
         )
     }
 
@@ -281,5 +311,9 @@ class EncounterObserver(private val clock: MonotonicClock) {
         val evidenceLookupEventId: String,
     ) {
         val sentenceId: String get() = "${paragraph.blockId}|$sentenceStartUtf16|$sentenceEndUtf16"
+
+        /** One exact UTF-16 range inside one block: the only unit of identity conflict. */
+        val spanId: String
+            get() = "${paragraph.blockId}|$occurrenceStartUtf16|$occurrenceEndUtf16"
     }
 }

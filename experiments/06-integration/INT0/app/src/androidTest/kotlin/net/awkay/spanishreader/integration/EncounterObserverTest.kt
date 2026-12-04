@@ -57,10 +57,17 @@ class EncounterObserverTest {
     private fun scrolledObserver(clock: FakeClock): EncounterObserver {
         val observer = EncounterObserver(clock)
         observer.start(identity, emptySet(), emptySet())
-        observer.onUserScrollStarted()
+        // Provenance comes from the gesture stream, exactly like the screen reports it.
+        observer.beginUserGesture()
         observer.observe(emptyMap(), emptyMap(), Rect.Zero, reading)
         observer.onUserScrollStopped()
         return observer
+    }
+
+    /** A real user gesture: provenance then start, mirroring the screen's gesture stream. */
+    private fun EncounterObserver.beginUserGesture() {
+        setMovementProvenance(true)
+        onUserScrollStarted()
     }
 
     private fun TextLayoutResult.viewportFitting(): Rect =
@@ -104,7 +111,7 @@ class EncounterObserverTest {
         val viewport = layout.viewportFitting()
         // A long scroll: the sentence is measured on every pass but the gesture is in
         // progress, so the dwell must never accumulate.
-        observer.onUserScrollStarted()
+        observer.beginUserGesture()
         repeat(20) {
             observer.observe(mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading)
             clock.now += 1_000
@@ -140,7 +147,7 @@ class EncounterObserverTest {
                 .any { it is EncounterUpdate.Prepared },
         )
         // A subsequent gesture takes it away and commits.
-        observer.onUserScrollStarted()
+        observer.beginUserGesture()
         val committed = observer.observe(
             mapOf(0 to layout), mapOf(0 to Offset(0f, -5_000f)), viewport, reading,
         )
@@ -314,7 +321,7 @@ class EncounterObserverTest {
         )
 
         // A small gesture that ends with the sentence still visible.
-        observer.onUserScrollStarted()
+        observer.beginUserGesture()
         observer.observe(mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading)
         observer.onUserScrollStopped()
         observer.observe(mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading)
@@ -325,6 +332,83 @@ class EncounterObserverTest {
         assertTrue(
             "an unrelated disappearance must not commit",
             result.none { it is EncounterUpdate.Committed },
+        )
+    }
+
+    @Test
+    fun twoDifferentConfirmedWordsInOneSentenceAreTwoPreparedEncounters() {
+        val clock = FakeClock()
+        val observer = scrolledObserver(clock)
+        // Two different studied words in ONE sentence, in two different exact ranges.
+        val text = "Ayer comió una manzana en el mercado."
+        val p = paragraph(0, text)
+        val comioStart = text.indexOf("comió")
+        val manzanaStart = text.indexOf("manzana")
+        val range1 = ConfirmedOccurrence(
+            p.blockId, comioStart, comioStart + "comió".length, "lu-comer", 3, "event-comer",
+        )
+        val range2 = ConfirmedOccurrence(
+            p.blockId, manzanaStart, manzanaStart + "manzana".length, "lu-manzana", 3, "event-manzana",
+        )
+        observer.rebindCandidates(listOf(p), listOf(range1, range2), identity)
+
+        val layout = textLayout(text)
+        val viewport = layout.viewportFitting()
+        observer.observe(mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading, 0f)
+        clock.now = 2_000
+        val prepared = observer.observe(
+            mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading, 0f,
+        ).filterIsInstance<EncounterUpdate.Prepared>()
+
+        // Both words of the same sentence are independent candidates.
+        assertEquals(2, prepared.size)
+        assertEquals(
+            setOf("lu-comer", "lu-manzana"),
+            prepared.map { it.visit.candidate.lexicalUnitId }.toSet(),
+        )
+
+        // Both qualify after a real gesture carries the sentence out, proven by measured
+        // geometry outside the viewport.
+        observer.beginUserGesture()
+        // A real displacement: the paragraph is pushed far above the viewport, so its
+        // *measured* geometry is outside it. This is the positive exit proof.
+        val committed = observer.observe(
+            mapOf(0 to layout), mapOf(0 to Offset(0f, -10_000f)), layout.viewportFitting(),
+            reading, 10_000f,
+        ).filterIsInstance<EncounterUpdate.Committed>()
+        observer.onUserScrollStopped()
+        assertEquals(2, committed.size)
+        assertEquals(
+            setOf("lu-comer", "lu-manzana"),
+            committed.map { it.visit.candidate.lexicalUnitId }.toSet(),
+        )
+    }
+
+    @Test
+    fun aConflictingValueOnOneExactRangeIsStillRefused() {
+        val clock = FakeClock()
+        val observer = scrolledObserver(clock)
+        val text = "Ayer comió una manzana."
+        val p = paragraph(0, text)
+        val start = text.indexOf("comió")
+        // The store never emits this; the observer must still refuse one span with two
+        // different values, while leaving other ranges of the sentence eligible.
+        observer.rebindCandidates(
+            listOf(p),
+            listOf(
+                ConfirmedOccurrence(p.blockId, start, start + 5, "lu-a", 3, "e1"),
+                ConfirmedOccurrence(p.blockId, start, start + 5, "lu-b", 3, "e2"),
+            ),
+            identity,
+        )
+        val layout = textLayout(text)
+        val viewport = layout.viewportFitting()
+        observer.observe(mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading, 0f)
+        clock.now = 5_000
+        assertTrue(
+            "a span carrying two values must not qualify",
+            observer.observe(mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading, 0f)
+                .none { it is EncounterUpdate.Prepared },
         )
     }
 

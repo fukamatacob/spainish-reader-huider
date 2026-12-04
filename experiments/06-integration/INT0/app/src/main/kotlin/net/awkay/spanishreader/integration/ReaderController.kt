@@ -736,6 +736,7 @@ class ReaderController(
         origins: Map<Int, androidx.compose.ui.geometry.Offset>,
         viewport: androidx.compose.ui.geometry.Rect,
         userScroll: Boolean,
+        scrollOffsetPx: Float? = null,
     ) {
         if (!encounterObserver.isReady) return
         if (encounterLifetimeClosed) return
@@ -752,6 +753,7 @@ class ReaderController(
                 cardOpen = cardVisible || settingsOpen || overlayVisible,
                 lookupInFlight = lookup is LookupUi.Loading,
             ),
+            scrollOffsetPx = scrollOffsetPx,
         )
         updates.forEach { update ->
             when (update) {
@@ -866,9 +868,19 @@ class ReaderController(
         encounterObserver.invalidateLayout()
     }
 
+    /**
+     * Declares the provenance of the movement that is starting. The screen derives it
+     * from actual pointer input, not from `isScrollInProgress`, so an app-driven move
+     * can never be mistaken for a reader gesture.
+     */
+    fun onMovementProvenance(userDriven: Boolean) {
+        encounterObserver.setMovementProvenance(userDriven)
+    }
+
     fun onEncounterScrollStarted(userDriven: Boolean) {
         if (userDriven) {
             restoringPosition = false
+            encounterObserver.setMovementProvenance(true)
             encounterObserver.onUserScrollStarted()
         } else {
             // A programmatic move (anchor restore, app-driven jump) invalidates an
