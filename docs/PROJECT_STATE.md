@@ -673,6 +673,23 @@ APK, English Pack, expressions, form index, dictionary DB, пользовате�
   персональные тексты, секреты и старые PoC-ветки, не входящие в проверенную
   историю.
 
+### Правила публикации для направления main
+
+- Рабочие ветки направления: `research/recovery-independent-dev-01`,
+  `research/anchored-target-span-01`, `research/anchored-independent-dev-01`.
+  Все три опубликованы; `main` не затрагивался.
+- В ветках лежат только исходники, тесты, README и text-free агрегаты
+  (`evidence/summary.json` с хешами и счётчиками). Проверено: ни одного
+  `.jsonl`, `.npz` или `.zip` с данными в этих каталогах нет.
+- Приватное — предложения, MT-выход, primary-переводы, векторы, тензоры,
+  paired-записи, эталон Stage B и вердикты — хранится вне Git:
+  `~/Downloads/HBE-300-run/private-evidence/`. Каталог `artifacts/` внутри
+  worktree покрыт `.gitignore` и не является постоянным хранилищем.
+- Stage B и Stage D требуют явной проверки публикуемого содержимого перед
+  push: приватный paired-выход не должен попасть в ветку ни в каком виде.
+- Публикация `input.jsonl` или архива аннотации в репозиторий запрещена при
+  любом канале передачи.
+
 ## Известные ограничения
 
 - Нет независимого human-reviewed лингвистического корпуса и проверенного blinded holdout; English labels — agent drafts. Будущий blind holdout/gold должен находиться вне доступа OpenCode; реальный изолированный evaluator ещё не подтверждён.
