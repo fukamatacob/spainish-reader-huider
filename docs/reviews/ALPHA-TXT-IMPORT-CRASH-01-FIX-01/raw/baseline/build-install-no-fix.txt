@@ -1,0 +1,53 @@
+# Файл назван .txt, чтобы попасть в публикацию: .gitignore исключает *.log.
+# Локальный префикс рабочего каталога заменён на <ROOT>.
+# Дословный вывод run-baseline-no-fix.sh.
+
+== provenance of the committed tree (fix present) ==
+c00fb5713ee770340675f5fdaa56c0fd6421554b
+7eb012823576d4957f4be4f1ab8538d82a76a07f
+FIX_IN_COMMITTED_TREE=1
+== scratch worktree at the same commit, fix reverted ==
+Preparing worktree (detached HEAD c00fb57)
+reverted: maxLines removed
+FIX_AFTER_REVERT=0
+ASSETS_COPIED=5 entries
+SOURCE_ONLY_DIFF:
+ .../main/kotlin/net/awkay/spanishreader/integration/ImportScreen.kt | 6 ------
+ 1 file changed, 6 deletions(-)
+== device ==
+google/sdk_gphone64_arm64/emu64a:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys
+Physical size: 1080x2340
+Physical density: 420
+1.0
+== build without the fix ==
+BUILD_EXIT=0
+NO_FIX_BUILD_APK_SHA=83a97ecfe5c86957e8a79079f9e7c86a3e02e65de6e0839d90fd38ef2a939d18
+NO_FIX_BUILD_TEST_APK_SHA=6f399475c35b03b17ce7a381da3f966fbbf30886dc70b1e8250b704aa29bd953
+== install without the fix ==
+Performing Streamed Install
+Success
+Performing Streamed Install
+Success
+NO_FIX_INSTALLED_APK_SHA=83a97ecfe5c86957e8a79079f9e7c86a3e02e65de6e0839d90fd38ef2a939d18
+BINDING=installed-apk-equals-build
+    versionCode=5 minSdk=26 targetSdk=36
+    lastUpdateTime=2026-12-05 02:05:27
+== run ImportLargeDraftTest WITHOUT the fix (a failure is the expected result) ==
+--- verdict ---
+FAILURES!!!
+Tests run: 3,  Failures: 3
+--- exceptions ---
+INSTRUMENTATION_STATUS: stack=java.lang.IllegalArgumentException: Can't represent a width of 974 and height of 315111 in Constraints
+java.lang.IllegalArgumentException: Can't represent a width of 974 and height of 315111 in Constraints
+INSTRUMENTATION_STATUS: stack=java.lang.IllegalArgumentException: Can't represent a width of 974 and height of 315111 in Constraints
+--- per-test status (0 = passed, -1/-2 = failed) ---
+INSTRUMENTATION_STATUS: test=aLargeDraftCommitsWithoutTruncationAndStoresTheWholeText	INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: test=aLargeDraftCommitsWithoutTruncationAndStoresTheWholeText	INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: test=aLargeValidDraftOpensTheEditorWithoutExceedingTheConstraintLimit	INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: test=aLargeValidDraftOpensTheEditorWithoutExceedingTheConstraintLimit	INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: test=aLargeDraftSurvivesLeaveAndReopenWithTheWholeText	INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: test=aLargeDraftSurvivesLeaveAndReopenWithTheWholeText	INSTRUMENTATION_STATUS_CODE: -2
+EXPECTED_FAILURE_CONFIRMED
+== restore the fixed build on the device ==
+RESTORED_APK_SHA=a1b1b2b63b951545231d0d609922fc5e46cb6d18169b3e06c0f16efa3fb54343
+DONE

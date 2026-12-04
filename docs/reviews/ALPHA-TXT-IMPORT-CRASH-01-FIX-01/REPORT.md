@@ -57,13 +57,28 @@ OutlinedTextField(
 
 ### Тест доказан в обе стороны
 
-| Сборка | Результат |
-|---|---|
-| Без фикса (поле откачено) | **FAIL, 3 из 3** — `IllegalArgumentException: Can't represent a width of 974 and height of 315111 in Constraints` |
-| С `maxLines = 24` | **PASS** — `OK (3 tests)` |
+Прогон без фикса выполнен на отдельной сборке того же коммита, где откачен
+**только** блок `maxLines` (6 строк). Словари скопированы и в неё, поэтому
+единственное отличие от сборки с фиксом — отсутствие фикса; это видно в логе:
+`SOURCE_ONLY_DIFF: ImportScreen.kt | 6 ------`.
 
-Сырые логи: [`raw/ImportLargeDraftTest.txt`](raw/ImportLargeDraftTest.txt),
-лог сборки и установки: [`raw/build-install-tests.txt`](raw/build-install-tests.txt).
+| Сборка | APK, прочитанный с устройства | Результат |
+|---|---|---|
+| Без фикса | `83a97ecfe5c86957e8a79079f9e7c86a3e02e65de6e0839d90fd38ef2a939d18` | **FAIL, 3 из 3** — `IllegalArgumentException: Can't represent a width of 974 and height of 315111 in Constraints` |
+| С `maxLines = 24` | `a1b1b2b63b951545231d0d609922fc5e46cb6d18169b3e06c0f16efa3fb54343` | **PASS** — `OK (3 tests)` |
+
+Сырые логи:
+
+- без фикса: [`raw/baseline/ImportLargeDraftTest-no-fix.txt`](raw/baseline/ImportLargeDraftTest-no-fix.txt) —
+  `Tests run: 3, Failures: 3`, три статуса `-2`, `height of 315111`;
+- сборка и установка этой baseline: [`raw/baseline/build-install-no-fix.txt`](raw/baseline/build-install-no-fix.txt) —
+  `BINDING=installed-apk-equals-build`;
+- с фиксом: [`raw/ImportLargeDraftTest.txt`](raw/ImportLargeDraftTest.txt) — `OK (3 tests)`;
+- общая сборка/установка/прогоны: [`raw/build-install-tests.txt`](raw/build-install-tests.txt).
+
+Скрипт, которым получена baseline: [`run-baseline-no-fix.sh`](run-baseline-no-fix.sh).
+Он откатывает фикс во временном worktree, поэтому продуктовое дерево не
+изменяется; в конце возвращает на устройство сборку с фиксом.
 
 ## 3. Приёмка по восьми критериям TL
 
@@ -114,6 +129,7 @@ TL указал: отчёт проверял отсутствие снимка �
 | Прогон | Команда | Результат |
 |---|---|---|
 | Новый тест | `ImportLargeDraftTest` | **OK (3 tests)** |
+| **Тот же тест без фикса** | `run-baseline-no-fix.sh` | **FAIL, 3 из 3**, `height of 315111` |
 | Существующие import-suite | `ImportEditorTest`, `ImportLifecycleTest`, `ImportPreviewLifecycleTest`, `ImportDraftPersistenceUiTest` | **OK (31 tests)** |
 | Ручная приёмка | `run-acceptance.sh` | **16/16 PASS, failures=0** |
 | Windows-1251 отдельно | `check-cp1251.sh` | **PASS** |
@@ -188,7 +204,35 @@ baeccd68dc649cbdb4643a26916701ce38c684ac0fb7c5e06cd843b59fe5a3d7  short.txt  50 
 |---|---|
 | `ImportScreen.kt` | `maxLines = 24` у поля «Spanish text» |
 | `ImportLargeDraftTest.kt` | новый тест, 3 случая |
-| `docs/reviews/ALPHA-TXT-IMPORT-CRASH-01-FIX-01/` | отчёт, скрипты, сырые логи |
+| `docs/reviews/ALPHA-TXT-IMPORT-CRASH-01-FIX-01/` | отчёт, скрипты, сырые логи (включая baseline без фикса) |
 
 Не изменялись: лимиты импорта, схема, парсер, `core/`, LC, Reader,
 `AppViewModel`, `ImportDraftStore`.
+
+## 10. Закрытие замечания независимой проверки
+
+**Замечание.** Отчёт утверждал «FAIL, 3 из 3», но
+`raw/ImportLargeDraftTest.txt` — это прогон **с** фиксом: в нём три статуса
+`0` и `OK (3 tests)`. Сырого лога без фикса в evidence не было.
+
+Замечание верное. Причина: baseline-прогон выполнялся вручную и остался в
+`/tmp`, а в публикацию попал только прогон с фиксом.
+
+**Исправление.** Прогон без фикса повторён и опубликован с привязкой:
+
+- [`raw/baseline/ImportLargeDraftTest-no-fix.txt`](raw/baseline/ImportLargeDraftTest-no-fix.txt) —
+  `Tests run: 3, Failures: 3`, три статуса `INSTRUMENTATION_STATUS_CODE: -2`,
+  девять вхождений `height of 315111`;
+- [`raw/baseline/build-install-no-fix.txt`](raw/baseline/build-install-no-fix.txt) —
+  `NO_FIX_BUILD_APK_SHA` = `NO_FIX_INSTALLED_APK_SHA` =
+  `83a97ecf…`, `BINDING=installed-apk-equals-build`, `EXPECTED_FAILURE_CONFIRMED`;
+- [`run-baseline-no-fix.sh`](run-baseline-no-fix.sh) — воспроизводимый скрипт.
+
+Условия прогона строгие: он выполнен во временном worktree на том же коммите,
+откачен **только** блок `maxLines` (в логе `SOURCE_ONLY_DIFF: … | 6 ------`),
+словари скопированы, поэтому иных отличий от сборки с фиксом нет. Продуктовое
+дерево не менялось: после прогона на устройство возвращена сборка с фиксом
+(`RESTORED_APK_SHA=a1b1b2b6…`).
+
+Формулировки в отчёте приведены к фактическим: «3 из 3» теперь подкреплено
+сырым логом, а не только текстом.
