@@ -635,6 +635,10 @@ APK, English Pack, expressions, form index, dictionary DB, пользовате�
 
 ## Следующие gates
 
+0. **SEMDEV-03 Stage B — эталонная разметка (текущий блокер).** Требует действия владельца: открыть два чистых чата вне проекта Reader Huider, прикрепить в каждый `SEMDEV-03-STAGE-B-ANNOTATION-PACKET.zip` из Library, передать одинаковый промпт на выполнение `TASK.md` и вернуть оба архива результатов. Предпочтительно две разные модели. TL проводит adjudication и фиксирует эталон. **Без этого Stage D невозможен.** Процедура и промпт зафиксированы в разделе SEMDEV-03.
+0a. **Передача замороженного `input.jsonl` исполнителю.** После фиксации эталона — только gzip+Base64, три части, проверка размера 56 425 B и SHA-256 `00c31085…`; канал проверен на реальных данных.
+0b. **Stage D — единственный сравнительный прогон.** Только по отдельному GO TL, после приёмки эталона и входов, с обязательным штатным preflight на Mac. Inference и интеграция в продукт **NOT AUTHORIZED**.
+
 1. **LANG-ARCH-AUDIT-01 R1 (вариант A):** проверить лицензии и опубликовать только разрешённые оригинальные истории PoC 02/03. Статус **BLOCKED**; не блокирует независимый development smoke dict-xs/Bergamot и не входит в их критический путь.
 2. **Independent R2 contract review:** проверить prediction v3/scoring v1, сохранение predicted English evidence, semantic validation, combining-mark regression и неизменность input/gold; v1 — исторический. Dataset v2 уже accepted for smoke.
 3. **DICT-XS / BERGAMOT desktop experiments:** запускать после R2 review, на одном input hash и раздельных метриках `tap_only`/`given_span`; сохранять raw MT/alignment evidence; нейтральный baseline — отдельно при доступности PoC 02.
