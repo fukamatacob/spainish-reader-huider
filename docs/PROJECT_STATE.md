@@ -1,6 +1,6 @@
 # Текущее состояние Spanish Reader
 
-Обновлено: 30 ноября 2026 г. (Roadmap v2; LEXICAL-EVAL-FREEZE-01-R2; ANDROID-FEASIBILITY-01 first handoff; production-код не изменён).
+Обновлено: 4 декабря 2026 г. (SEMDEV-03 Stage A–E COMPLETE; Anchored DEVELOPMENT VALIDATED / FROZEN; Roadmap v2; production-код не изменён).
 
 Предыдущие записи сохранены в Git-истории. Это индекс фактического состояния, а
 не переписывание исторических результатов и не product acceptance.
@@ -10,6 +10,38 @@
 Актуальное назначение и статус — в [GitHub Issues](https://github.com/fukamatacob/spainish-reader-huider/issues).
 Общие указания — в [AGENTS](../AGENTS.md). Ниже — checkpoints и исторические
 результаты в границах соответствующей проверки.
+
+### SEMDEV-03 и Anchored Target Span — итог
+
+| Поле | Значение |
+|---|---|
+| Задача | `ANCHORED-INDEPENDENT-DEV-01` (#126–#130) |
+| Ветка | `research/anchored-independent-dev-01` |
+| Авторизованный checkpoint | `1c46dc607259b89ad7057fd63bd75c75634a4e5e` |
+| Исполненный checkpoint | `3e3b7a69e9873e06fa33152dfe9069788f0d9dbc` |
+| Handoff Stage D | `96718603728c0a1fa016eaa96a4b23ede6ead895` (text-free агрегат) |
+| Вход | `input.jsonl` 56 425 B, `00c31085…`, 240 записей `SD03-0001…SD03-0240` |
+| Замороженный эталон | YES 232 / NO 5 / AMBIGUOUS 2 / UNSCORABLE 1 |
+| Технический результат | baseline 217 OK / 23 ABSTAIN / 0 ERROR; candidate идентично; changed status 0; changed primary 24; рёбра 391→26→25 |
+| Inference | 1 батч Bergamot, 240 запросов, 240 ONNX `session.run`, warmup 0, retry 0 |
+| Семантика (232 YES) | CORRECT 173→**181**, strict 74,57 %→**78,02 %**, selective 82,78 %→**86,60 %** |
+| Критерии | **7/7 PASS** (прирост +8 при пороге ≥7; регрессии 2 при лимите ≤2) |
+| Приватный архив Stage D | 92 235 772 B, `b076508c…`, 265 файлов |
+| Приватный архив ревью TL | 98 059 B, `7cc06f93…`, Library |
+
+**Решение TL:** Anchored — **DEVELOPMENT VALIDATED / FROZEN**, предпочтительная
+desktop-конфигурация. Интеграция в продукт **NOT AUTHORIZED**.
+
+**Ограничения:** один AI-проход семантической оценки, не человеческая валидация
+и не сертифицированный blind holdout; оба эталонных прохода — одна модельная
+семья, во втором был доступ к метаданным проекта; проверка на новых документах
+того же корпуса, не на другом жанре; фактическое исполнение на Mac независимо не
+повторялось. Один прежний комментарий раскрыл частное решение эталонной
+разметки — повторять его в передачах нельзя.
+
+**Следующий этап:** roadmap 07.5 — заморозка и независимый закрытый holdout с
+независимой двуязычной проверкой эталона и изолированным оценщиком. JVM/Android
+parity и ресурсная валидация — отдельные задачи. Новых заданий OpenCode пока нет.
 
 - Направление: **Spanish → English**, SPEC v0.22. Русский эксперимент INT1
   остаётся архивом, не текущим требованием.
