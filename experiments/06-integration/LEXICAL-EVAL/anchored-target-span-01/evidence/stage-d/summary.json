@@ -1,0 +1,126 @@
+{
+  "baseline": {
+    "abstain": 23,
+    "error": 0,
+    "ok": 217
+  },
+  "candidate": {
+    "abstain": 23,
+    "error": 0,
+    "ok": 217
+  },
+  "checkpoint": {
+    "authorized_checkpoint": "1c46dc607259b89ad7057fd63bd75c75634a4e5e",
+    "branch": "research/anchored-independent-dev-01",
+    "executed_at": "3e3b7a69e9873e06fa33152dfe9069788f0d9dbc",
+    "tree": "0c8825a9884ac4d1afd1ac7bd05cfcda1dcdce06"
+  },
+  "evidence": {
+    "anchored_records_sha256": "8c025eb38b5abb990eb2ea50e556e78553f69ddfea3c25328577addf65cf6550",
+    "anchored_summary_sha256": "9eff7d713942007edb9280cfdc7c05344a79aa796e04e8c9100ee4f02efced55",
+    "baseline_records_sha256": "e2dee823d67114ef198c32d5142f452e32c283836926cffa10b9f1e53c31b63e",
+    "baseline_seal_sha256": "6d6e7ba76b2fd3a431cf504f649a2859ae2d7b8191ab2b9e8464c094dd1d8f2a",
+    "private_bundle": "ANCHORED-INDEPENDENT-DEV-01-STAGE-D-EVIDENCE.zip",
+    "text_bearing_committed": false
+  },
+  "executed_on": {
+    "numpy": "1.26.4",
+    "platform": "Darwin 25.5.0 arm64",
+    "python": "3.11.14",
+    "scikit-learn": "1.5.2",
+    "scipy": "1.13.1"
+  },
+  "inference": {
+    "anchored_replay_inference": {
+      "bergamot_calls": 0,
+      "models_loaded": 0,
+      "onnx_sessions": 0,
+      "source": "saved baseline vectors only"
+    },
+    "bergamot_batches": 1,
+    "bergamot_request_cap": 240,
+    "bergamot_requests": 240,
+    "missing_records": 0,
+    "onnx_call_cap": 240,
+    "onnx_session_run_calls": 240,
+    "protocol_violations": [],
+    "retries": 0,
+    "warmup_requests": 0
+  },
+  "input": {
+    "bytes": 56425,
+    "case_id_range": [
+      "SD03-0001",
+      "SD03-0240"
+    ],
+    "records": 240,
+    "sha256": "00c310854befcc98915b7fb85b30d8929ac227c3fe7f930e0f23ffd9b5b8b1bc"
+  },
+  "invariants": {
+    "baseline_identity_mismatches": 0,
+    "fallback": false,
+    "gap_filling": false,
+    "original_edges_preserved": true,
+    "owned_target_reassignment": 0,
+    "source_selection_parity": "EXACT",
+    "structural_violations": 0,
+    "tensor_identity_mismatches": 0,
+    "utf16_roundtrip_failures": 0
+  },
+  "note": "Text-free aggregate counts and identities only. No sentences, MT output, translations, tokens or tensors. Single frozen inference; semantic evaluation remains with the technical lead. Not a semantic claim.",
+  "public_safe": true,
+  "seals": {
+    "anchored_entries": 2,
+    "anchored_verified": true,
+    "baseline_entries": 248,
+    "baseline_verified": true
+  },
+  "stage": "stage-d",
+  "status": "READY FOR TL REVIEW",
+  "task": "ANCHORED-INDEPENDENT-DEV-01",
+  "technical_change": {
+    "admitted_edges": 25,
+    "candidate_attempted": 217,
+    "changed_primary": 24,
+    "changed_primary_case_ids": [
+      "SD03-0012",
+      "SD03-0026",
+      "SD03-0027",
+      "SD03-0037",
+      "SD03-0055",
+      "SD03-0063",
+      "SD03-0070",
+      "SD03-0093",
+      "SD03-0102",
+      "SD03-0105",
+      "SD03-0125",
+      "SD03-0127",
+      "SD03-0135",
+      "SD03-0148",
+      "SD03-0156",
+      "SD03-0161",
+      "SD03-0187",
+      "SD03-0191",
+      "SD03-0198",
+      "SD03-0201",
+      "SD03-0204",
+      "SD03-0210",
+      "SD03-0219",
+      "SD03-0224"
+    ],
+    "changed_status": 0,
+    "eligible_edges": 26,
+    "extended_left_rows": 12,
+    "extended_right_rows": 13,
+    "new_technical_abstentions": 0,
+    "proposed_edges": 391,
+    "rejected_outside_component": 1,
+    "rejected_unselected_source": 365,
+    "rows_with_admitted": 24,
+    "rows_with_proposals": 166
+  },
+  "transitions": {
+    "ABSTAIN->ABSTAIN": 23,
+    "OK->OK": 217
+  }
+}
