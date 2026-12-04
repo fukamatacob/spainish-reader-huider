@@ -1,6 +1,6 @@
 # Текущее состояние Spanish Reader
 
-Обновлено: 4 декабря 2026 г. (SEMDEV-03 Stage A–E COMPLETE; Anchored DEVELOPMENT VALIDATED / FROZEN; Roadmap v2; production-код не изменён).
+Обновлено: 4 декабря 2026 г. (LC-ANDROID-ANCHORED-01 ACCEPTED WITH LIMITATIONS; SEMDEV-03 Stage A–E COMPLETE; Anchored DEVELOPMENT VALIDATED / FROZEN; production-код не изменён).
 
 Предыдущие записи сохранены в Git-истории. Это индекс фактического состояния, а
 не переписывание исторических результатов и не product acceptance.
@@ -126,6 +126,46 @@ Library, а не новый физический аудит Mac. Не нужен
 - Текущий `SimpleContextRanker`/`ContextualSenseSelector` — исторический
   baseline; word-specific WSD заморожен до сравнительного исследования готовых
   технологий.
+
+## LC-ANDROID-ANCHORED-01 — Anchored на Android-стенде
+
+| Поле | Значение |
+|---|---|
+| Статус | **ACCEPTED WITH LIMITATIONS** (TL, #131) |
+| Ветка | `work/lc-android-anchored-experimental-01` |
+| Base commit | `ac4badd1794a8c82e88f7bc75a209568e3ed5063` |
+| Принятый checkpoint | `f9c8e29b178ab76af0c44dce332886c73f7f2fa3` (tree `6fae23e0`) |
+| Research-тег | `lc-research-anchored-v1` = `c6ab0c5` — не изменён |
+| Issue | [#131](https://github.com/fukamatacob/spainish-reader-huider/issues/131) — CLOSED |
+| Компоненты | `AnchoredTargetSpan` (чистый JVM), `TargetSpanExtraction`, `SimilarityComputation`, `MutualArgMax`, `AnchoredCandidateRouting`, режим `B-INT8-ANCHORED` |
+| JVM-тесты | 71 component + 51 pipeline route + 7 numerics = **129 assertions, 0 failed** |
+| Same-matrix replay | 240/240, 3314 поля, 0 расхождений |
+| Same-vector replay | 240/240 decisions, 240/240 ArgMax links |
+| Негативные проверки | **9/9** |
+| Android smoke | SYN-001…003 `OK/OK`, SYN-004 `OK/ABSTAIN` (`DISCONTIGUOUS_TARGET_ALIGNMENT`) |
+| Приватные записи | `experiments/06-integration/ANDROID-FEASIBILITY-01/artifacts/lc-android-anchored-01-r2/` (gitignored) |
+| Text-free агрегат | `experiments/06-integration/ANDROID-FEASIBILITY-01/evidence/lc-android-anchored-01-r2/summary.json` |
+
+**Что принято:** экспериментальный Android-стенд с Anchored post-processing на
+существующей INT8-модели, без изменения production `:core`, `:app` и Reader UI.
+Реализация прошла R01–R07: сохранение ERROR/ABSTAIN baseline, отсутствие
+повторной токенизации, genuine same-matrix replay, корректная маршрутизация
+кандидата, единый extractor, double-точность similarity, сохранение контракта
+экспорта и изоляция ошибок токенизации.
+
+**Ограничения приёмки:**
+
+- Счётчики inference подтверждены структурой кода (`Pipeline.java`: один
+  `nativeTranslate`, один `align`), но не инструментальными измерениями.
+- Фактическое расширение span на Android в smoke-случаях не наблюдалось: во всех
+  четырёх случаях `admitted_edges` пуст, `component` из одного слова.
+- JVM и Android тесты TL самостоятельно не запускал; same-matrix и same-vector
+  приняты по отчёту, Python-эталон воспроизведён независимо (4080/4080 полей).
+- Утверждений об улучшении языкового качества на Android не делается.
+
+**Следующий этап:** экспериментальное подключение Language Core к Reader Huider
+без замены механизма переводов по умолчанию. Production adoption **NOT
+AUTHORIZED**.
 
 ## ANDROID-FEASIBILITY-01 — диагностическая APK
 
