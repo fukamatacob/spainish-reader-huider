@@ -31,6 +31,7 @@ import net.awkay.spanishreader.poc05a.document.ImportResult
 import net.awkay.spanishreader.poc05a.document.TxtImporter
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -110,6 +111,8 @@ class EncounterIntensityRenderTest {
             "En el pueblo comió pescado.",
             "Con sus amigos comió arroz.",
             "Finalmente comió postre.",
+            "Al volver comió fruta seca.",
+            "En casa comió una sopa ligera.",
         )
         val filler = listOf(
             "La tarde era tranquila y sin prisa.",
@@ -118,10 +121,14 @@ class EncounterIntensityRenderTest {
             "Las ventanas reflejaban la luz dorada del sol.",
             "Un perro dormía junto a la puerta de la casa.",
             "El reloj de la torre marcaba las seis y media.",
+            "Las hojas caían despacio sobre el camino de tierra.",
+            "Nadie recordaba una tarde tan apacible como aquella.",
         )
         sentences.forEachIndexed { index, sentence ->
             append(sentence).append("\n\n")
-            if (index < sentences.lastIndex) filler.forEach { append(it).append("\n\n") }
+            if (index < sentences.lastIndex) {
+                filler.forEach { append(it).append("\n\n") }
+            }
         }
     }
 
@@ -162,23 +169,25 @@ class EncounterIntensityRenderTest {
         composeRule.waitForIdle()
 
         val unitId = repository.confirmedOccurrences(id).first().lexicalUnitId
-        assertEquals(LearningIntensity.HIGH, repository.learningIntensity(unitId))
+        assertEquals(LearningIntensity.HIGH, repository.automaticLearningIntensity(unitId))
         capture("high")
 
         // Walk the frozen ladder and capture the frame where each band is displayed.
         val captured = mutableSetOf<LearningIntensity>(LearningIntensity.HIGH)
-        // Hold the visible page past the threshold, then swipe it away. The swipe arms the
-        // prepared visits and the settle pass that follows writes the ones that left.
-        repeat(24) { step ->
+        // The same cadence the acceptance scenario uses: a stationary dwell past the
+        // frozen threshold, then a real gesture that carries the prepared sentence out.
+        repeat(56) { step ->
             clock.now += 2_100
-            repeat(4) { composeRule.waitForIdle() }
-            if (step % 6 < 3) {
-                composeRule.onNodeWithTag("reader-list").performTouchInput { swipeUp() }
-            } else {
-                composeRule.onNodeWithTag("reader-list").performTouchInput { swipeDown() }
+            repeat(6) {
+                composeRule.mainClock.advanceTimeBy(400)
+                composeRule.waitForIdle()
             }
-            repeat(5) { composeRule.waitForIdle() }
-            val level = repository.learningIntensity(unitId)!!
+            val directionUp = (step / 4) % 2 == 0
+            composeRule.onNodeWithTag("reader-list").performTouchInput {
+                if (directionUp) swipeUp() else swipeDown()
+            }
+            repeat(4) { composeRule.waitForIdle() }
+            val level = repository.automaticLearningIntensity(unitId)!!
             if (level !in captured) {
                 captured += level
                 capture(level.name.lowercase())

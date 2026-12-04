@@ -152,6 +152,10 @@ data class ConfirmedOccurrence(
     val tokenStartUtf16: Int,
     val tokenEndUtf16: Int,
     val lexicalUnitId: String,
+    /** Epoch that was current when this occurrence was indexed. */
+    val expectedEpoch: Int,
+    /** The single committed event that proves the identity of this occurrence. */
+    val evidenceLookupEventId: String,
 )
 
 data class LookupEventRecord(

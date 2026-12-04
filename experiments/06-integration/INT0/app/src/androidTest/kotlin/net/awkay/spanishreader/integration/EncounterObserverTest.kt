@@ -13,13 +13,10 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
 import net.awkay.spanishreader.integration.core.learning.EncounterForegroundState
 import net.awkay.spanishreader.integration.core.learning.EncounterUpdate
-import net.awkay.spanishreader.integration.core.learning.LearningIntensity
 import net.awkay.spanishreader.integration.core.learning.MonotonicClock
 import net.awkay.spanishreader.integration.core.learning.ReaderIdentity
-import net.awkay.spanishreader.integration.core.learning.SentenceCandidate
 import net.awkay.spanishreader.integration.core.userdb.ConfirmedOccurrence
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -29,6 +26,9 @@ import org.junit.Test
  * The layouts are real [TextLayoutResult] instances produced by the same Compose text
  * stack the Reader uses; only the paragraph origin is supplied by the test so a
  * sentence can be positioned inside or outside the viewport deterministically.
+ *
+ * Every test also follows the required P1-02 sequence: a real user gesture, its stop,
+ * then a stationary dwell. There are no sleeps; the clock is advanced by hand.
  */
 class EncounterObserverTest {
     private class FakeClock(var now: Long = 0L) : MonotonicClock {
@@ -46,8 +46,6 @@ class EncounterObserverTest {
         blockTextHash = "hash-$index",
     )
 
-    private fun observer(clock: FakeClock) = EncounterObserver(clock)
-
     private val reading = EncounterForegroundState(
         resumed = true,
         windowFocused = true,
@@ -55,212 +53,213 @@ class EncounterObserverTest {
         lookupInFlight = false,
     )
 
-    private fun measurer(): (String) -> TextLayoutResult = { text ->
-        textLayout(text)
-    }
-
-    @Test
-    fun partiallyVisibleSentenceIsNotMeasuredAsInside() {
-        val clock = FakeClock()
-        val observer = observer(clock)
-        val text = "Ayer comió una manzana. Hoy comió otra pera."
-        val paragraph = paragraph(0, text)
+    /** A fresh observer plus one completed real gesture, as the screen would produce. */
+    private fun scrolledObserver(clock: FakeClock): EncounterObserver {
+        val observer = EncounterObserver(clock)
         observer.start(identity, emptySet(), emptySet())
-        observer.rebindCandidates(
-            paragraphs = listOf(paragraph),
-            occurrences = listOf(
-                ConfirmedOccurrence(paragraph.blockId, 0, 5, "lu-comer"),
-                ConfirmedOccurrence(paragraph.blockId, text.indexOf("comió", 1), text.indexOf("comió", 1) + 5, "lu-comer"),
-            ),
-            identity = identity,
-            knownUnits = emptySet(),
-        )
-        val layout = measurer()(text)
-        // A viewport that only shows the first line of the block: the second
-        // sentence is below it, so only the first is even a candidate.
-        val viewport = Rect(0f, 0f, 1000f, 40f)
-        observer.observe(
-            layouts = mapOf(0 to layout),
-            origins = mapOf(0 to Offset.Zero),
-            viewport = viewport,
-            state = reading,
-            userScroll = false,
-        )
-        clock.now = 3000
-        val updates = observer.observe(
-            layouts = mapOf(0 to layout),
-            origins = mapOf(0 to Offset.Zero),
-            viewport = viewport,
-            state = reading,
-            userScroll = false,
-        )
-        assertTrue(updates.none { it is EncounterUpdate.Prepared && it.visit.candidate.sentenceStartUtf16 > 0 })
-    }
-
-    @Test
-    fun userScrollAwayCommitsButProgrammaticRestoreDoesNot() {
-        val clock = FakeClock()
-        val observer = observer(clock)
-        val text = "Ayer comió una manzana. Hoy comió otra pera."
-        val paragraph = paragraph(0, text)
-        observer.start(identity, emptySet(), emptySet())
-        observer.rebindCandidates(
-            paragraphs = listOf(paragraph),
-            occurrences = listOf(
-                ConfirmedOccurrence(paragraph.blockId, 0, 5, "lu-comer"),
-            ),
-            identity = identity,
-            knownUnits = emptySet(),
-        )
-        val layout = measurer()(text)
-        val viewport = Rect(0f, 0f, 1000f, 60f)
         observer.onUserScrollStarted()
-        observer.observe(mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading, true)
-        clock.now = 2000
-        observer.observe(mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading, true)
-        clock.now = 2100
+        observer.observe(emptyMap(), emptyMap(), Rect.Zero, reading)
         observer.onUserScrollStopped()
-        // The sentence left the viewport because the user scrolled.
+        return observer
+    }
+
+    private fun TextLayoutResult.viewportFitting(): Rect =
+        Rect(0f, 0f, 2000f, size.height.toFloat() + 200f)
+
+    @Test
+    fun passiveMeasurementWithoutAGestureNeverQualifies() {
+        val clock = FakeClock()
+        val observer = EncounterObserver(clock)
+        observer.start(identity, emptySet(), emptySet())
+        val text = "Ayer comió una manzana."
+        val p = paragraph(0, text)
+        observer.rebindCandidates(
+            listOf(p),
+            listOf(ConfirmedOccurrence(p.blockId, 5, 10, "lu-a", 3, "event-1")),
+            identity,
+        )
+        val layout = textLayout(text)
+        val viewport = layout.viewportFitting()
+        repeat(10) {
+            observer.observe(mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading)
+            clock.now += 1_000
+        }
+        // No prepared visit exists, and no commit can be produced by the measurement.
+        val result = observer.observe(mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading)
+        assertTrue(result.none { it is EncounterUpdate.Committed })
+    }
+
+    @Test
+    fun movementNeverAccumulatesDwellTime() {
+        val clock = FakeClock()
+        val observer = scrolledObserver(clock)
+        val text = "Ayer comió una manzana."
+        val p = paragraph(0, text)
+        observer.rebindCandidates(
+            listOf(p),
+            listOf(ConfirmedOccurrence(p.blockId, 5, 10, "lu-a", 3, "event-1")),
+            identity,
+        )
+        val layout = textLayout(text)
+        val viewport = layout.viewportFitting()
+        // A long scroll: the sentence is measured on every pass but the gesture is in
+        // progress, so the dwell must never accumulate.
+        observer.onUserScrollStarted()
+        repeat(20) {
+            observer.observe(mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading)
+            clock.now += 1_000
+        }
+        observer.onUserScrollStopped()
+        val after = observer.observe(mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading)
+        assertTrue("movement must not prepare", after.none { it is EncounterUpdate.Prepared })
+    }
+
+    @Test
+    fun stationaryDwellThenLaterScrollCommits() {
+        val clock = FakeClock()
+        val observer = scrolledObserver(clock)
+        val text = "Ayer comió una manzana."
+        val p = paragraph(0, text)
+        observer.rebindCandidates(
+            listOf(p),
+            listOf(ConfirmedOccurrence(p.blockId, 5, 10, "lu-a", 3, "event-1")),
+            identity,
+        )
+        val layout = textLayout(text)
+        val viewport = layout.viewportFitting()
+        // Stationary dwell.
+        observer.observe(mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading)
+        clock.now = 1_999
+        assertTrue(
+            observer.observe(mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading)
+                .none { it is EncounterUpdate.Prepared },
+        )
+        clock.now = 2_000
+        assertTrue(
+            observer.observe(mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading)
+                .any { it is EncounterUpdate.Prepared },
+        )
+        // A subsequent gesture takes it away and commits.
+        observer.onUserScrollStarted()
         val committed = observer.observe(
-            mapOf(0 to layout),
-            mapOf(0 to Offset(0f, -500f)),
-            viewport, reading, true,
+            mapOf(0 to layout), mapOf(0 to Offset(0f, -5_000f)), viewport, reading,
         )
         assertEquals(1, committed.count { it is EncounterUpdate.Committed })
+    }
 
-        // A fresh observer (reopen) with the same sentence: a programmatic restore
-        // presents it again but must not commit.
-        val reopened = observer(FakeClock(5000))
-        reopened.start(identity, emptySet(), emptySet())
-        reopened.rebindCandidates(
-            listOf(paragraph),
-            listOf(ConfirmedOccurrence(paragraph.blockId, 0, 5, "lu-comer")),
+    @Test
+    fun programmaticRestoreNeverQualifiesAndCancelsUnfinishedVisits() {
+        val clock = FakeClock()
+        val observer = scrolledObserver(clock)
+        val text = "Ayer comió una manzana."
+        val p = paragraph(0, text)
+        observer.rebindCandidates(
+            listOf(p),
+            listOf(ConfirmedOccurrence(p.blockId, 5, 10, "lu-a", 3, "event-1")),
             identity,
-            emptySet(),
         )
-        reopened.observe(mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading, false)
-        val restored = reopened.observe(
-            mapOf(0 to layout),
-            mapOf(0 to Offset(0f, -500f)),
-            viewport, reading, false,
+        val layout = textLayout(text)
+        val viewport = layout.viewportFitting()
+        observer.observe(mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading)
+        clock.now = 1_500
+        // The restore takes over: the unfinished visit must be cancelled.
+        observer.onProgrammaticScrollStarted()
+        observer.observe(mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading)
+        observer.observe(mapOf(0 to layout), mapOf(0 to Offset(0f, -5_000f)), viewport, reading)
+        // Even a later long dwell while the restore flag is set writes nothing.
+        clock.now = 60_000
+        val result = observer.observe(
+            mapOf(0 to layout), mapOf(0 to Offset(0f, -5_000f)), viewport, reading,
         )
-        assertTrue(restored.none { it is EncounterUpdate.Committed })
+        assertTrue(result.none { it is EncounterUpdate.Committed })
     }
 
     @Test
     fun conflictingUnitForTheSameOccurrenceIsNotQualified() {
         val clock = FakeClock()
-        val observer = observer(clock)
+        val observer = scrolledObserver(clock)
         val text = "Ayer comió una manzana."
-        val paragraph = paragraph(0, text)
-        observer.start(identity, emptySet(), emptySet())
+        val p = paragraph(0, text)
+        // The store would never emit this; the observer must still refuse it.
         observer.rebindCandidates(
-            paragraphs = listOf(paragraph),
-            occurrences = listOf(
-                ConfirmedOccurrence(paragraph.blockId, 0, 5, "lu-a"),
-                ConfirmedOccurrence(paragraph.blockId, 0, 5, "lu-b"),
+            listOf(p),
+            listOf(
+                ConfirmedOccurrence(p.blockId, 5, 10, "lu-a", 3, "event-1"),
+                ConfirmedOccurrence(p.blockId, 5, 10, "lu-b", 3, "event-2"),
             ),
-            identity = identity,
-            knownUnits = emptySet(),
-        )
-        val layout = measurer()(text)
-        val viewport = Rect(0f, 0f, 1000f, 200f)
-        observer.observe(mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading, false)
-        clock.now = 5000
-        val updates = observer.observe(mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading, false)
-        assertTrue(updates.none { it is EncounterUpdate.Prepared })
-    }
-
-    @Test
-    fun knownUnitIsExcludedFromTheCandidateIndex() {
-        val clock = FakeClock()
-        val observer = observer(clock)
-        val text = "Ayer comió una manzana."
-        val paragraph = paragraph(0, text)
-        observer.start(identity, emptySet(), setOf("lu-comer"))
-        observer.rebindCandidates(
-            listOf(paragraph),
-            listOf(ConfirmedOccurrence(paragraph.blockId, 0, 5, "lu-comer")),
             identity,
-            setOf("lu-comer"),
         )
-        val layout = measurer()(text)
-        observer.observe(mapOf(0 to layout), mapOf(0 to Offset.Zero), Rect(0f, 0f, 1000f, 200f), reading, false)
-        clock.now = 5000
-        val updates = observer.observe(mapOf(0 to layout), mapOf(0 to Offset.Zero), Rect(0f, 0f, 1000f, 200f), reading, false)
-        assertTrue(updates.isEmpty())
+        val layout = textLayout(text)
+        repeat(5) {
+            observer.observe(mapOf(0 to layout), mapOf(0 to Offset.Zero), layout.viewportFitting(), reading)
+            clock.now += 1_000
+        }
+        assertTrue(
+            observer.observe(mapOf(0 to layout), mapOf(0 to Offset.Zero), layout.viewportFitting(), reading)
+                .none { it is EncounterUpdate.Prepared },
+        )
     }
 
     @Test
     fun twoOccurrencesOfTheSameUnitInOneSentenceProduceOneCandidate() {
         val clock = FakeClock()
-        val observer = observer(clock)
-        // `vino` twice in one sentence, and once in a second sentence.
+        val observer = scrolledObserver(clock)
+        // `vino` twice in one sentence, once in a second sentence.
         val text = "Vino y vino otra vez. Luego vino tarde."
-        val paragraph = paragraph(0, text)
-        observer.start(identity, emptySet(), emptySet())
-        val firstVino = text.indexOf("Vino")
-        val secondVino = text.indexOf("vino y", firstVino) .let { text.indexOf("vino", firstVino + 1) }
-        val thirdVino = text.indexOf("vino", secondVino + 1)
+        val p = paragraph(0, text)
+        val first = text.indexOf("Vino")
+        val second = text.indexOf("vino", first + 1)
+        val third = text.indexOf("vino", second + 1)
         observer.rebindCandidates(
-            listOf(paragraph),
+            listOf(p),
             listOf(
-                ConfirmedOccurrence(paragraph.blockId, firstVino, firstVino + 4, "lu-vino"),
-                ConfirmedOccurrence(paragraph.blockId, secondVino, secondVino + 4, "lu-vino"),
-                ConfirmedOccurrence(paragraph.blockId, thirdVino, thirdVino + 4, "lu-vino"),
+                ConfirmedOccurrence(p.blockId, first, first + 4, "lu-vino", 3, "e1"),
+                ConfirmedOccurrence(p.blockId, second, second + 4, "lu-vino", 3, "e2"),
+                ConfirmedOccurrence(p.blockId, third, third + 4, "lu-vino", 3, "e3"),
             ),
             identity,
-            emptySet(),
         )
-        val layout = measurer()(text)
+        val layout = textLayout(text)
         val viewport = Rect(0f, 0f, 2000f, 400f)
-        observer.observe(mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading, false)
-        clock.now = 3000
-        val prepared = observer.observe(
-            mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading, false,
-        ).filterIsInstance<EncounterUpdate.Prepared>()
-        // Two sentences, not three occurrences: the sentence with two `vino` yields
-        // exactly one candidate.
+        observer.observe(mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading)
+        clock.now = 3_000
+        val prepared = observer.observe(mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading)
+            .filterIsInstance<EncounterUpdate.Prepared>()
+        // Two sentences, not three occurrences.
         assertEquals(2, prepared.map { it.visit.candidate.stableId }.distinct().size)
-        assertEquals(
-            1,
-            prepared.count { it.visit.candidate.sentenceStartUtf16 == 0 },
-        )
+        assertEquals(1, prepared.count { it.visit.candidate.sentenceStartUtf16 == 0 })
     }
 
     @Test
-    fun modalCardInterruptsThenRestartsTheTimer() {
+    fun modalCardDropsAndRestartsTheDwell() {
         val clock = FakeClock()
-        val observer = observer(clock)
+        val observer = scrolledObserver(clock)
         val text = "Ayer comió una manzana."
-        val paragraph = paragraph(0, text)
-        observer.start(identity, emptySet(), emptySet())
+        val p = paragraph(0, text)
         observer.rebindCandidates(
-            listOf(paragraph),
-            listOf(ConfirmedOccurrence(paragraph.blockId, 0, 5, "lu-comer")),
+            listOf(p),
+            listOf(ConfirmedOccurrence(p.blockId, 5, 10, "lu-a", 3, "event-1")),
             identity,
-            emptySet(),
         )
-        val layout = measurer()(text)
-        val viewport = Rect(0f, 0f, 1000f, 200f)
-        observer.observe(mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading, false)
-        clock.now = 1500
+        val layout = textLayout(text)
+        val viewport = layout.viewportFitting()
+        observer.observe(mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading)
+        clock.now = 1_500
         val modal = observer.observe(
-            mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport,
-            reading.copy(cardOpen = true), false,
+            mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading.copy(cardOpen = true),
         )
         assertTrue(modal.any { it is EncounterUpdate.Dropped })
 
-        clock.now = 1600
-        observer.observe(mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading, false)
-        clock.now = 3000
-        val stillShort = observer.observe(
-            mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading, false,
-        )
-        assertTrue(stillShort.none { it is EncounterUpdate.Prepared })
-        clock.now = 3700
+        clock.now = 1_600
+        observer.observe(mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading)
+        clock.now = 3_000
         assertTrue(
-            observer.observe(mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading, false)
+            observer.observe(mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading)
+                .none { it is EncounterUpdate.Prepared },
+        )
+        clock.now = 3_700
+        assertTrue(
+            observer.observe(mapOf(0 to layout), mapOf(0 to Offset.Zero), viewport, reading)
                 .any { it is EncounterUpdate.Prepared },
         )
     }
@@ -268,8 +267,8 @@ class EncounterObserverTest {
 
 /**
  * A real Compose text layout for one string, produced through the same
- * [androidx.compose.ui.text.TextMeasurer] stack the Reader uses. Line geometry in
- * these tests is therefore not a hand-built approximation.
+ * [TextMeasurer] stack the Reader uses. Line geometry in these tests is therefore not
+ * a hand-built approximation.
  */
 internal fun textLayout(text: String, maxWidthPx: Float = 1000f): TextLayoutResult {
     val context = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()

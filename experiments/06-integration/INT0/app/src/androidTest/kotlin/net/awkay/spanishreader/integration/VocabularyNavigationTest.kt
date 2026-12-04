@@ -86,6 +86,12 @@ class VocabularyNavigationTest {
         try {
             // The dedicated test DB starts empty; between cases in one class the
             // instrumented run may repeat, so reset the mutable tables only.
+            //
+            // User DB v2 adds additive encountes tables whose foreign keys reference
+            // saved_words and lookup_events. They are cleared first so this teardown
+            // still removes only the rows this class created.
+            db.execSQL("DELETE FROM learning_encounters")
+            db.execSQL("DELETE FROM learning_epochs")
             db.execSQL("DELETE FROM saved_words")
             db.execSQL("DELETE FROM reading_progress")
             db.setTransactionSuccessful()

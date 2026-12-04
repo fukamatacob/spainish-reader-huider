@@ -20,19 +20,8 @@ object EncounterPolicy {
     /** Frozen threshold: shorter continuous visibility never qualifies. */
     const val MIN_CONTINUOUS_VISIBILITY_MS: Long = 2000
 
-    /**
-     * Sentences of one unit that are already prepared wait for exactly one more
-     * user scroll that carries the sentence out of the viewport. This is the
-     * follow-up gesture the frozen policy requires before a durable write.
-     */
+    /** Upper bound of sentences that may hold prepared evidence at once. */
     const val MAX_PENDING_VISITS: Int = 32
-
-    /**
-     * Below this the line is not considered visible enough to count as read: a
-     * sentence clipped by the viewport edge would otherwise qualify from a sliver.
-     * The rule is intentionally simple and deterministic so it can be tested.
-     */
-    const val MIN_VISIBLE_FRACTION: Float = 0.999f
 }
 
 /**
@@ -58,7 +47,7 @@ data class EncounterForegroundState(
 
 /** Why an in-progress continuous visibility had to end. */
 enum class InterruptionKind {
-    /** A modal card, sheet or settings surface covers the text. */
+    /** A modal card, sheet, popover or settings surface covers the text. */
     MODAL,
 
     /** A translation request (including a failed one) was issued. */
@@ -72,16 +61,19 @@ enum class InterruptionKind {
 
     /** The viewport itself stopped qualifying the sentence. */
     VISIBILITY,
+
+    /** The text moved: time must never accumulate while scrolling. */
+    MOVEMENT,
 }
 
 /**
- * One sentence of one confirmed lexical unit, already addressed by its canonical
- * block-local sentence bounds. Produced by the composition layer from the exact
- * [SentenceSegmenter] bounds and the exact `lexical_unit_id` of a committed
- * RESOLVED lookup (direct resolution or a durably recorded promotion).
+ * One sentence of one confirmed lexical unit, addressed by its canonical block-local
+ * bounds.
  *
- * [documentId] names the exact stored document the blocks belong to; the revision
- * fields come from [ReaderIdentity] and are bound in when the key is built.
+ * [expectedEpoch] and [evidenceLookupEventId] are captured when the candidate is
+ * created from durable state, never re-read at write time: a decay reset that happens
+ * after qualification must reject the write transactionally instead of silently
+ * contributing the sentence to the new cycle.
  */
 data class SentenceCandidate(
     val lexicalUnitId: String,
@@ -91,6 +83,8 @@ data class SentenceCandidate(
     val blockTextHash: String,
     val sentenceStartUtf16: Int,
     val sentenceEndUtf16: Int,
+    val expectedEpoch: Int,
+    val evidenceLookupEventId: String,
 ) {
     val stableId: String
         get() = "$lexicalUnitId|$blockId|$sentenceStartUtf16|$sentenceEndUtf16"
@@ -111,7 +105,8 @@ data class SentenceKey(
     val sentenceStartUtf16: Int,
     val sentenceEndUtf16: Int,
     val blockId: String = "",
-) {    /**
+) {
+    /**
      * Stable digest of the canonical key. The primary uniqueness rule stays the
      * column tuple `(lexical_unit_id, sentence_key)`; the digest exists so a retry
      * can address one row without re-hashing text.
@@ -161,75 +156,88 @@ data class SentenceMeasurement(
 )
 
 /**
- * The visibility state of one sentence for one confirmed unit.
+ * The continuous-visibility state of one sentence for one confirmed unit.
  *
- * [generation] is the app's layout/reader generation. A micro-visibility change
- * caused by a scroll does not bump it; a layout change, font size change or Reader
- * replacement does. A stale timer can therefore never commit into a new geometry.
+ * [dwellStartedAtMs] only ever advances while the Reader is stationary: movement
+ * cancels the dwell, so time never accumulates in motion.
  *
- * [armedByUserScroll] is the second half of the frozen rule: preparation is not a
- * write. Only a *subsequent* real user scroll makes this visit eligible, so time
- * alone, recomposition and repeated callbacks can never produce an encounter.
+ * [dwellGesture] is the number of completed user gestures at the moment this dwell
+ * began. A commit requires a *strictly later* gesture, which is what stops a single
+ * gesture from both establishing the dwell and resolving the write.
  */
 data class EncounterVisit(
     val candidate: SentenceCandidate,
     val generation: Int,
-    val firstVisibleAtMs: Long,
-    val armedByUserScroll: Boolean = false,
+    val dwellStartedAtMs: Long,
+    val dwellGesture: Int,
 ) {
-    fun armed(): EncounterVisit = if (armedByUserScroll) this else copy(armedByUserScroll = true)
+    val lexicalUnitId: String get() = candidate.lexicalUnitId
 }
 
 /** Outcome of a visibility update, so the caller knows what it has to persist. */
 sealed interface EncounterUpdate {
-    /** Nothing happened: repeated callback, still qualifying, or not a candidate. */
-    data object None : EncounterUpdate
-
-    /** Continuous visibility restarted or is still running below the threshold. */
+    /** Continuous visibility started or is still running below the threshold. */
     data class Accumulating(val visit: EncounterVisit) : EncounterUpdate
 
-    /** The threshold was reached; the sentence is prepared but must not be written. */
+    /** The threshold was reached while stationary; the sentence is prepared. */
     data class Prepared(val visit: EncounterVisit) : EncounterUpdate
 
-    /** A prepared visit was invalidated before the sentence was left. */
+    /** An unfinished visit was invalidated; nothing may be written. */
     data class Dropped(val candidate: SentenceCandidate, val reason: InterruptionKind) : EncounterUpdate
 
-    /** Full evidence for one durable insert: the sentence left the viewport. */
-    data class Committed(val candidate: SentenceCandidate, val visibleFromMs: Long) : EncounterUpdate
+    /** Full evidence for one durable insert: a later user scroll took it away. */
+    data class Committed(val visit: EncounterVisit) : EncounterUpdate
 }
 
 /**
  * One subject's in-memory encounter state.
  *
- * All mutations go through [EncounterTracker.update]; there is no path that makes a
- * sentence committed without it having been prepared first, so "several appearances
- * of one sentence" and "recomposition" cannot create duplicates.
+ * The required sequence is enforced here and nowhere else:
+ *
+ * 1. a real user scroll starts and stops;
+ * 2. while stationary, the sentence stays fully inside the viewport;
+ * 3. that continuous dwell reaches 2000 ms;
+ * 4. the visit becomes prepared;
+ * 5. a *later* user scroll carries the sentence out of the viewport;
+ * 6. only then is a durable write announced.
+ *
+ * There is no path that commits from elapsed time alone, from a single gesture, or
+ * from a layout measurement that merely vanished.
  */
 class EncounterTracker(initialIdentity: ReaderIdentity) {
+    /** Visits that reached the threshold while stationary. */
     private val prepared = LinkedHashMap<String, EncounterVisit>()
+
+    /** Visits that are accumulating continuous visibility right now. */
     private val active = LinkedHashMap<String, EncounterVisit>()
+
+    /** Sentences already written in this reading cycle. */
     private val spent = LinkedHashSet<String>()
-    private var knownUnits: Set<String> = emptySet()
+
+    /** PINNED units never accumulate: the pin is the user's own decision. */
+    private var pinnedUnits: Set<String> = emptySet()
 
     /**
-     * Set when a real user gesture is in progress. A paragraph that stops being
-     * composed during that gesture left because the reader scrolled it away, not because
-     * of a relayout, so its prepared evidence may be written.
+     * User gestures started so far. The counter advances at gesture *start*, because
+     * the gesture that takes a prepared sentence away is itself the "subsequent user
+     * scroll" the frozen rule requires; its settle pass may only arrive after the
+     * movement has already stopped.
      */
-    private var userGestureActive: Boolean = false
+    private var gestureIndex: Int = 0
+
+    /** True between `onUserScrollStarted` and `onUserScrollStopped`. */
+    private var gestureInProgress: Boolean = false
+
+    /** True once at least one real user gesture has completed. */
+    private var hasScrolled: Boolean = false
 
     var identity: ReaderIdentity = initialIdentity
         private set
 
-    /**
-     * Starts a new geometry generation. Every in-progress timer is cancelled: the
-     * continuous-visibility clock cannot survive a layout change, a font size
-     * change, a Reader replacement or a rotation. A prepared visit is dropped too —
-     * it was prepared under geometry that no longer exists.
-     */
+    /** Geometry changed: no timer measured against the old layout may survive. */
     fun invalidateLayout(): List<EncounterUpdate> = dropEverything(InterruptionKind.LAYOUT)
 
-    /** A modal card, the settings sheet or any other covering surface opened. */
+    /** A covering surface opened: quick popover, FullCard, settings. */
     fun invalidateModal(): List<EncounterUpdate> = dropEverything(InterruptionKind.MODAL)
 
     /** A translation was requested, successfully or not. */
@@ -238,10 +246,7 @@ class EncounterTracker(initialIdentity: ReaderIdentity) {
     /** Background, lost focus, close or Reader replacement. */
     fun invalidateLifecycle(): List<EncounterUpdate> = dropEverything(InterruptionKind.LIFECYCLE)
 
-    /**
-     * The document revision changed (a re-import or a model version bump). Nothing
-     * prepared before this moment may be written under the new revision.
-     */
+    /** The document revision changed; nothing prepared before it may be written. */
     fun rebind(next: ReaderIdentity) {
         if (next == identity) return
         identity = next
@@ -251,60 +256,72 @@ class EncounterTracker(initialIdentity: ReaderIdentity) {
     /** Number of prepared (not yet written) sentences; diagnostics and tests. */
     fun preparedCount(): Int = prepared.size
 
+    /** True when [candidate] already has durable evidence in this reading cycle. */
+    fun hasCommitted(candidate: SentenceCandidate): Boolean =
+        spent.contains(candidate.stableId)
+
     /**
-     * A real user scroll just started. Every sentence that is currently accumulating or
-     * prepared has been read up to this gesture, so this is the "follow-up user scroll"
-     * the frozen rule requires. The write itself still happens later, when the sentence
-     * actually leaves the viewport.
+     * Only PINNED blocks accumulation. A KNOWN unit still accumulates, because a
+     * later confirmed lookup reactivates its automatic marking and that reactivated
+     * marking takes part in decay.
      */
-    fun armPrepared() {
-        userGestureActive = true
-        active.entries.forEach { (id, visit) ->
-            if (visit.armedByUserScroll) return@forEach
-            val armed = visit.armed()
-            active[id] = armed
-            if (prepared.containsKey(id)) prepared[id] = armed
+    fun updatePinnedUnits(units: Set<String>) {
+        if (units == pinnedUnits) return
+        pinnedUnits = units
+        if (units.isEmpty()) return
+        (active.values.toList() + prepared.values.toList()).forEach { visit ->
+            if (visit.lexicalUnitId !in units) return@forEach
+            active.remove(visit.candidate.stableId)
+            prepared.remove(visit.candidate.stableId)
         }
     }
 
-    /** The gesture (and its fling) has settled; later composition changes are relayout. */
-    fun endUserGesture() {
-        userGestureActive = false
-    }
-
     /**
-     * Seeds the durable evidence of the current epoch, so a reopen of the same
-     * document cannot write a sentence that is already stored. This is the only
-     * input that makes [hasCommitted] true without a live commit.
+     * Seeds the durable evidence of the current cycle so a reopen cannot write a
+     * sentence that is already stored. This is the only input that makes
+     * [hasCommitted] true without a live commit.
      */
     fun seedCommitted(committed: Set<String>) {
         spent.clear()
         spent += committed
         prepared.keys.toList().forEach { id ->
             if (spent.contains(id)) {
-                prepared.remove(id)
                 active.remove(id)
+                prepared.remove(id)
             }
         }
     }
 
-    /** True when [candidate] already has durable evidence in this reading cycle. */
-    fun hasCommitted(candidate: SentenceCandidate): Boolean =
-        spent.contains(candidate.stableId)
+    /**
+     * A real user gesture began. Movement cancels every *unprepared* dwell: time must
+     * not accumulate while the text is moving, and a gesture may never be the one that
+     * both starts and ends a dwell.
+     */
+    fun onUserScrollStarted(): List<EncounterUpdate> {
+        gestureInProgress = true
+        gestureIndex += 1
+        hasScrolled = true
+        val results = mutableListOf<EncounterUpdate>()
+        active.entries.toList().forEach { (id, visit) ->
+            if (prepared.containsKey(id)) return@forEach
+            active.remove(id)
+            results += EncounterUpdate.Dropped(visit.candidate, InterruptionKind.MOVEMENT)
+        }
+        return results
+    }
 
     /**
-     * A KNOWN unit never accumulates encounters: the user's explicit mark wins over
-     * any automatic signal, and decay must never assign KNOWN itself.
+     * The gesture (and its fling) stopped. From this moment the Reader is stationary
+     * again, so a fresh continuous-visibility dwell may start.
      */
-    fun updateKnownUnits(units: Set<String>) {
-        if (units == knownUnits) return
-        knownUnits = units
-        if (units.isEmpty()) return
-        (active.values.toList() + prepared.values.toList()).forEach { visit ->
-            if (visit.candidate.lexicalUnitId !in units) return@forEach
-            active.remove(visit.candidate.stableId)
-            prepared.remove(visit.candidate.stableId)
-        }
+    fun onUserScrollStopped() {
+        gestureInProgress = false
+    }
+
+    /** A programmatic move (anchor restore, app-driven jump) is not reading activity. */
+    fun onProgrammaticScroll(): List<EncounterUpdate> {
+        gestureInProgress = false
+        return dropEverything(InterruptionKind.LAYOUT)
     }
 
     /**
@@ -314,15 +331,12 @@ class EncounterTracker(initialIdentity: ReaderIdentity) {
      *        that is absent is "not visible".
      * @param generation the current layout generation.
      * @param state lifecycle/focus/modal/lookup predicate.
-     * @param userScroll true only for a real user gesture. A programmatic restore, a
-     *        recomposition or an app-driven scroll must pass false.
      */
     fun update(
         measurements: List<SentenceMeasurement>,
         generation: Int,
         nowMs: Long,
         state: EncounterForegroundState,
-        userScroll: Boolean,
     ): List<EncounterUpdate> {
         if (!state.resumed || !state.windowFocused || state.cardOpen || state.lookupInFlight) {
             val reason = when {
@@ -349,60 +363,60 @@ class EncounterTracker(initialIdentity: ReaderIdentity) {
             results += EncounterUpdate.Dropped(visit.candidate, InterruptionKind.LAYOUT)
         }
 
-        // 2. A sentence that is still visible keeps its continuous-visibility clock, and a
-        //    real user scroll arms it for the write. Recomposition, a repeated callback or
-        //    the mere passage of time never arms a visit.
-        visible.values.forEach { measurement ->
-            val candidate = measurement.candidate
-            if (isSuppressed(candidate)) return@forEach
-            val existing = active[candidate.stableId]
-            when {
-                existing == null -> {
-                    val visit = EncounterVisit(candidate, generation, nowMs)
-                    active[candidate.stableId] = visit
-                    results += EncounterUpdate.Accumulating(visit)
-                }
-                userScroll && !existing.armedByUserScroll -> {
-                    // The user read a while and then really scrolled: arm this visit, and
-                    // keep any prepared copy in step so the commit sees the arming.
-                    val armed = existing.armed()
-                    active[candidate.stableId] = armed
-                    if (prepared.containsKey(candidate.stableId)) {
-                        prepared[candidate.stableId] = armed
-                    }
-                }
-            }
-        }
-
-        // 3. A sentence that left the viewport either becomes evidence or is dropped.
+        // 2. A sentence that left the viewport. Only a prepared visit taken away by a
+        //    *later* user gesture is evidence; everything else is dropped. Elapsed time
+        //    is never used as a substitute for preparation, and a vanished layout
+        //    measurement is never treated as a user scroll.
         active.entries.toList().forEach { (id, visit) ->
             if (visible.containsKey(id)) return@forEach
             active.remove(id)
             val preparedVisit = prepared.remove(id)
-            // The user-scroll that arms a visit and the scroll that takes it away can be
-            // the same gesture (a fling's settle pass). Either the stored active visit or
-            // the prepared copy may carry the arming, so both are consulted.
-            // `armPrepared()` is called when a real gesture starts, so the arming is
-            // already recorded by the time the settle pass reports the sentence gone.
-            // That is why this check does not also need `userScroll` on this frame: the
-            // gesture that required the write has already happened.
-            val armed = visit.armedByUserScroll || preparedVisit?.armedByUserScroll == true ||
-                (userGestureActive && preparedVisit != null)
-            val qualified = nowMs - visit.firstVisibleAtMs >= EncounterPolicy.MIN_CONTINUOUS_VISIBILITY_MS
-            if (qualified && armed && !isSuppressed(visit.candidate)) {
-                spent += id
-                results += EncounterUpdate.Committed(visit.candidate, visit.firstVisibleAtMs)
-            } else {
+            // The write needs a gesture strictly later than the one that preceded the
+            // dwell. That gesture may be in progress or already settled.
+            val takenAwayByLaterGesture =
+                preparedVisit != null && gestureIndex > preparedVisit.dwellGesture
+            when {
+                preparedVisit != null && takenAwayByLaterGesture && !isSuppressed(preparedVisit.candidate) -> {
+                    spent += id
+                    results += EncounterUpdate.Committed(preparedVisit)
+                }
+                else -> results += EncounterUpdate.Dropped(visit.candidate, InterruptionKind.VISIBILITY)
+            }
+        }
+        prepared.entries.toList().forEach { (id, visit) ->
+            if (visible.containsKey(id)) return@forEach
+            prepared.remove(id)
+            if (!results.any { it is EncounterUpdate.Committed && it.visit.candidate.stableId == id }) {
                 results += EncounterUpdate.Dropped(visit.candidate, InterruptionKind.VISIBILITY)
             }
         }
 
-        // 4. Promote running timers that crossed the threshold. Prepared is an observation,
-        //    not a write: it still needs a later user scroll that takes the sentence away.
+        // 3. Continuous visibility is only measurable while the text is stationary and
+        //    only after at least one real user gesture has completed.
+        if (gestureInProgress || !hasScrolled) return results
+
+        visible.values.forEach { measurement ->
+            val candidate = measurement.candidate
+            if (isSuppressed(candidate)) return@forEach
+            val existing = active[candidate.stableId]
+            if (existing == null) {
+                val visit = EncounterVisit(
+                    candidate = candidate,
+                    generation = generation,
+                    dwellStartedAtMs = nowMs,
+                    dwellGesture = gestureIndex,
+                )
+                active[candidate.stableId] = visit
+                results += EncounterUpdate.Accumulating(visit)
+            }
+        }
+
+        // 4. Promote dwells that reached the threshold. Prepared is an observation, not
+        //    a write: it still needs a later user scroll that takes the sentence away.
         active.values.toList().forEach { visit ->
-            if (isSuppressed(visit.candidate)) return@forEach
             if (prepared.containsKey(visit.candidate.stableId)) return@forEach
-            if (nowMs - visit.firstVisibleAtMs < EncounterPolicy.MIN_CONTINUOUS_VISIBILITY_MS) return@forEach
+            if (isSuppressed(visit.candidate)) return@forEach
+            if (nowMs - visit.dwellStartedAtMs < EncounterPolicy.MIN_CONTINUOUS_VISIBILITY_MS) return@forEach
             if (prepared.size >= EncounterPolicy.MAX_PENDING_VISITS) return@forEach
             prepared[visit.candidate.stableId] = visit
             results += EncounterUpdate.Prepared(visit)
@@ -415,8 +429,6 @@ class EncounterTracker(initialIdentity: ReaderIdentity) {
         if (active.isEmpty() && prepared.isEmpty()) return emptyList()
         val visits = LinkedHashMap<String, EncounterVisit>()
         prepared.forEach { (id, visit) -> visits[id] = visit }
-        // An accumulating visit is normally also prepared; publishing one Dropped per
-        // sentence is what the caller expects, not one per internal map.
         active.forEach { (id, visit) -> visits.putIfAbsent(id, visit) }
         val results = visits.values.map { EncounterUpdate.Dropped(it.candidate, reason) }
         prepared.clear()
@@ -425,9 +437,8 @@ class EncounterTracker(initialIdentity: ReaderIdentity) {
     }
 
     private fun isSuppressed(candidate: SentenceCandidate): Boolean =
-        spent.contains(candidate.stableId) || candidate.lexicalUnitId in knownUnits
+        spent.contains(candidate.stableId) || candidate.lexicalUnitId in pinnedUnits
 }
-
 
 /**
  * Displayed intensity of the amber learning marking.
@@ -449,21 +460,11 @@ enum class LearningIntensity { HIGH, MID, LOW, NONE }
  * | >=5 | NONE |
  *
  * [n] is the number of qualified unique sentences for the exact `lexical_unit_id`
- * after the last reset. PINNED is always HIGH for a confirmed marking; a manual
- * KNOWN mark shows no marking at all (existing Pin/Known contract). Decay never
+ * after the last reset. PINNED is always HIGH for a confirmed marking. Decay never
  * assigns KNOWN and never touches saved history.
  */
 object DecayPolicy {
-    fun intensityFor(n: Int, status: SavedWordStatus?): LearningIntensity = when (status) {
-        SavedWordStatus.PINNED -> LearningIntensity.HIGH
-        SavedWordStatus.KNOWN -> LearningIntensity.NONE
-        // A null status means the unit is not part of the saved collection, which the
-        // Reader already treats as "no marking".
-        null -> LearningIntensity.NONE
-        SavedWordStatus.AUTO_TRACKED -> automaticIntensity(n.coerceAtLeast(0))
-    }
-
-    /** The automatic (non-pinned, non-known) level for a frozen encounter count. */
+    /** The automatic (non-pinned) level for a frozen encounter count. */
     fun automaticIntensity(n: Int): LearningIntensity = when {
         n <= 0 -> LearningIntensity.HIGH
         n <= 2 -> LearningIntensity.MID
@@ -473,27 +474,35 @@ object DecayPolicy {
 
     /**
      * Whether a new qualified encounter may be accumulated for this status.
-     * PINNED units do not accumulate: the pin is the user's explicit decision and
-     * its marking must not drift while it is held.
+     *
+     * PINNED units do not accumulate: the pin is the user's explicit decision and its
+     * marking must not drift while it is held. KNOWN still accumulates, because a
+     * strictly later confirmed lookup reactivates the automatic marking without
+     * clearing KNOWN, and that reactivated marking takes part in decay.
      */
-    fun accumulatesEncounters(status: SavedWordStatus?): Boolean =
-        status == SavedWordStatus.AUTO_TRACKED
+    fun accumulatesEncounters(status: SavedWordStatus?): Boolean = when (status) {
+        SavedWordStatus.AUTO_TRACKED, SavedWordStatus.KNOWN -> true
+        SavedWordStatus.PINNED, null -> false
+    }
 }
 
 /**
- * Verified-identity gate for the *persist* step.
+ * Verified-identity gate for qualification and for the durable insert.
  *
- * It re-checks, against the database, the three things the encounter key claims:
- * the exact unit is saved, the block still exists with the same text hash and
- * ordinal, and the sentence slice is a real pair of code-point boundaries inside
- * that block. A revision mismatch, a conflicting identity or a FORM_ONLY unit is
- * rejected instead of being silently coerced.
+ * Every rule here is re-applied inside the insert transaction: a candidate that was
+ * valid when it was indexed may be stale by the time it would be written.
  */
 object EncounterIdentity {
+    /** The only unit kind that carries a confirmed value. */
+    const val CONFIRMED_UNIT_KIND: String = "LEXEME_SENSE"
+
+    /** A committed event that may stand as encounter evidence. */
+    const val CONFIRMED_RESOLUTION: String = "RESOLVED"
+
     /**
-     * True when the evidence sentence is addressable. `blockOrdinal` and
-     * `blockTextHash` must equal the stored block, and the bounds must be inside the
-     * block text on code-point boundaries.
+     * True when the sentence slice is addressable in the stored block: the ordinal and
+     * the block text hash must match, and both bounds must be real code-point
+     * boundaries inside the text.
      */
     fun matchesBlock(
         blockText: String,
@@ -512,28 +521,53 @@ object EncounterIdentity {
     }
 
     /**
-     * The persisted lookup event must still point at the same unit and the same
-     * block-local range, and must be a committed RESOLVED result. A promoted
-     * ambiguous event is accepted because promotion writes `resolution = RESOLVED`
-     * in the same transaction as the choice.
+     * The stored sentence bounds must be exactly the existing segmenter's bounds for the
+     * evidence occurrence. An arbitrary UTF-16 slice is not accepted merely because a
+     * resolved lookup happens to sit inside it.
+     */
+    fun matchesExactSentenceBounds(
+        blockText: String,
+        evidenceStartUtf16: Int,
+        evidenceEndUtf16: Int,
+        key: SentenceKey,
+    ): Boolean {
+        if (evidenceStartUtf16 < 0) return false
+        if (evidenceEndUtf16 > blockText.length) return false
+        if (evidenceEndUtf16 <= evidenceStartUtf16) return false
+        val bounds = SentenceSegmenter.boundsAt(blockText, evidenceStartUtf16, evidenceEndUtf16)
+        return bounds.startUtf16 == key.sentenceStartUtf16 &&
+            bounds.endUtf16 == key.sentenceEndUtf16
+    }
+
+    /**
+     * The persisted event must still prove the claimed unit and range. A promoted
+     * ambiguous event qualifies because promotion writes the final `resolution` as
+     * RESOLVED in the same transaction as the choice.
      */
     fun evidenceSupports(
         eventUnitId: String?,
         eventResolution: String,
         eventDisplayCommitted: Boolean,
-        eventBlockId: String,
+        eventUnitKind: String?,
         eventBlockTextHash: String,
-        eventRangeContainsSentence: Boolean,
+        eventRangeInsideSentence: Boolean,
         key: SentenceKey,
     ): Boolean {
         if (eventUnitId != key.lexicalUnitId) return false
-        if (eventResolution != "RESOLVED") return false
+        if (eventResolution != CONFIRMED_RESOLUTION) return false
         if (!eventDisplayCommitted) return false
-        if (eventBlockId.isEmpty()) return false
+        if (eventUnitKind != CONFIRMED_UNIT_KIND) return false
         if (eventBlockTextHash != key.blockTextHash) return false
-        if (!eventRangeContainsSentence) return false
+        if (!eventRangeInsideSentence) return false
         return true
     }
+
+    /**
+     * One exact span may only ever carry one confirmed value. Any second unit, or any
+     * unresolved ambiguous event on the same span, makes the span unqualifiable.
+     */
+    fun spanIsUnambiguous(unitIds: Set<String>, hasUnresolvedAmbiguity: Boolean): Boolean =
+        unitIds.size == 1 && !hasUnresolvedAmbiguity
 
     private fun isCodePointBoundary(text: String, offset: Int): Boolean {
         if (offset !in 0..text.length) return false

@@ -26,8 +26,12 @@ data class EncounterState(
     val encounterCount: Int,
     val status: SavedWordStatus?,
 ) {
-    val intensity: LearningIntensity
-        get() = DecayPolicy.intensityFor(encounterCount, status)
+    /**
+     * The automatic level for this cycle. Decay never assigns KNOWN, so this is the
+     * level a reactivated marking decays through while KNOWN stays stored.
+     */
+    val automaticIntensity: LearningIntensity
+        get() = DecayPolicy.automaticIntensity(encounterCount)
 
     val collectsEncounters: Boolean
         get() = DecayPolicy.accumulatesEncounters(status)
@@ -49,7 +53,7 @@ sealed interface EncounterWrite {
 }
 
 enum class RejectReason {
-    /** The exact unit is not part of the saved collection (or is FORM_ONLY/absent). */
+    /** The exact unit is not part of the saved collection (or is not a confirmed kind). */
     UNKNOWN_UNIT,
 
     /** The unit is PINNED, so its marking must not accumulate encounters. */
@@ -66,7 +70,49 @@ enum class RejectReason {
 
     /** The sentence is the one that contained the lookup which started this cycle. */
     RESET_SENTENCE,
+
+    /** The exact span carries more than one value, or an unresolved ambiguity. */
+    AMBIGUOUS_IDENTITY,
 }
+
+/**
+ * Identity facts for one exact UTF-16 span, gathered without collapsing conflicts.
+ *
+ * [unitIds] holds every unit a committed RESOLVED event attributes to the span;
+ * [hasUnresolvedAmbiguity] is true when the span also carries an ambiguous display
+ * that was never promoted. A qualifying candidate exists only when exactly one unit
+ * is present and no unresolved ambiguity remains.
+ */
+data class SpanIdentity(
+    val unitIds: Set<String>,
+    val hasUnresolvedAmbiguity: Boolean,
+    val blockedByUnitKind: Boolean,
+) {
+    /** The single confirmed unit of this span, or null when it is not addressable. */
+    val unitId: String?
+        get() = if (unitIds.size == 1 && !hasUnresolvedAmbiguity && !blockedByUnitKind) {
+            unitIds.single()
+        } else {
+            null
+        }
+
+    val isConflict: Boolean
+        get() = unitIds.size > 1 || blockedByUnitKind
+}
+
+/**
+ * One confirmed, unambiguous occurrence with the epoch and evidence that were valid
+ * when it was indexed. Both travel with the candidate so a reset between
+ * qualification and write is rejected transactionally rather than absorbed.
+ */
+data class ConfirmedEncounterSource(
+    val lexicalUnitId: String,
+    val blockId: String,
+    val tokenStartUtf16: Int,
+    val tokenEndUtf16: Int,
+    val expectedEpoch: Int,
+    val evidenceLookupEventId: String,
+)
 
 /**
  * Transactional epoch/encounter storage.
@@ -84,27 +130,13 @@ class EncounterStore(private val db: SQLiteDatabase) {
      * transaction that records the confirmed lookup or promotion.
      *
      * Idempotency is keyed on the event: saving the same committed event again can
-     * never start a second cycle, which is what makes the reset idempotent. A
-     * different event always advances the epoch.
+     * never start a second cycle. A different event always advances the epoch.
      *
      * [resetBlockId]/[resetSentenceStartUtf16]/[resetSentenceEndUtf16] identify the
      * sentence that contained the lookup. The frozen policy says that sentence is
-     * not an encounter of the new cycle.
+     * not an encounter of the new cycle; for a migrated epoch 0 the same information
+     * is derived from history (see [historicalResetSentences]).
      */
-    fun resetEpochForEvent(
-        lexicalUnitId: String,
-        lookupEventId: String,
-        resetBlockId: String?,
-        resetSentenceStartUtf16: Int?,
-        resetSentenceEndUtf16: Int?,
-    ): EncounterState? = inTransaction {
-        resetEpochLocked(
-            lexicalUnitId, lookupEventId, resetBlockId,
-            resetSentenceStartUtf16, resetSentenceEndUtf16,
-        )
-    }
-
-    /** [resetEpochForEvent] for an already open transaction. */
     fun resetEpochLocked(
         lexicalUnitId: String,
         lookupEventId: String,
@@ -129,7 +161,9 @@ class EncounterStore(private val db: SQLiteDatabase) {
         if (current == null) {
             db.insertOrThrow("learning_epochs", null, values)
         } else {
-            val updated = db.update("learning_epochs", values, "lexical_unit_id = ?", arrayOf(lexicalUnitId))
+            val updated = db.update(
+                "learning_epochs", values, "lexical_unit_id = ?", arrayOf(lexicalUnitId),
+            )
             require(updated == 1) { "epoch reset lost its row" }
         }
         return state(lexicalUnitId, nextEpoch, status)
@@ -208,17 +242,95 @@ class EncounterStore(private val db: SQLiteDatabase) {
         return result
     }
 
+    // -------------------------------------------------------------- identity
+
     /**
-     * Committed RESOLVED occurrences of [lexicalUnitId] inside one sentence of one
-     * block. This is the only identity source the qualified path accepts: no lemma,
-     * surface, gloss or previously unknown word is ever inferred.
+     * One row per distinct exact span of this document with every identity that
+     * committed evidence attributes to it. Nothing is collapsed: two units on one
+     * span, or a resolved event next to an unresolved ambiguity, stay visible as a
+     * conflict so the caller can refuse to qualify it.
      */
-    fun evidenceEvents(
+    fun spanIdentities(documentId: String): Map<Span, SpanIdentity> {
+        val unitIds = LinkedHashMap<Span, MutableSet<String>>()
+        val unresolved = mutableSetOf<Span>()
+        val badKind = mutableSetOf<Span>()
+        db.rawQuery(
+            """SELECT e.block_id, e.token_start_utf16, e.token_end_utf16,
+                      e.display_resolution, e.resolution, e.lexical_unit_id, l.unit_kind
+               FROM lookup_events e
+               LEFT JOIN lexical_units l ON l.id = e.lexical_unit_id
+               WHERE e.document_id = ? AND e.display_committed = 1""",
+            arrayOf(documentId),
+        ).use { cursor ->
+            while (cursor.moveToNext()) {
+                val span = Span(cursor.getString(0), cursor.getInt(1), cursor.getInt(2))
+                val finalResolution = cursor.getString(4)
+                val unitId = if (cursor.isNull(5)) null else cursor.getString(5)
+                val unitKind = if (cursor.isNull(6)) null else cursor.getString(6)
+                if (finalResolution == EncounterIdentity.CONFIRMED_RESOLUTION && unitId != null) {
+                    unitIds.getOrPut(span) { mutableSetOf() } += unitId
+                    if (unitKind != EncounterIdentity.CONFIRMED_UNIT_KIND) badKind += span
+                } else {
+                    // An event that is still ambiguous after any promotion is an
+                    // unresolved identity on this span, whatever it displayed first.
+                    unresolved += span
+                }
+            }
+        }
+        val result = LinkedHashMap<Span, SpanIdentity>()
+        (unitIds.keys + unresolved).forEach { span ->
+            val units = unitIds[span].orEmpty()
+            result[span] = SpanIdentity(
+                unitIds = units,
+                hasUnresolvedAmbiguity = span in unresolved,
+                blockedByUnitKind = span in badKind,
+            )
+        }
+        return result
+    }
+
+    /** One exact block-local occurrence. */
+    data class Span(val blockId: String, val startUtf16: Int, val endUtf16: Int)
+
+    /**
+     * Confirmed occurrences of every saved unit in this document, each with the epoch
+     * and the single evidence event that were valid at read time.
+     *
+     * A span carrying conflicting values, an unresolved ambiguity, a non-confirmed
+     * unit kind or more than one candidate evidence event is excluded instead of being
+     * attributed to a guessed unit.
+     */
+    fun confirmedEncounterSources(documentId: String): List<ConfirmedEncounterSource> {
+        val identities = spanIdentities(documentId)
+        val result = mutableListOf<ConfirmedEncounterSource>()
+        identities.forEach { (span, identity) ->
+            val unitId = identity.unitId ?: return@forEach
+            val epoch = epochRow(unitId)?.epoch ?: 0
+            val status = savedStatus(unitId) ?: return@forEach
+            if (!DecayPolicy.accumulatesEncounters(status)) return@forEach
+            val evidence = evidenceEventsForSpan(documentId, span, unitId)
+            val evidenceEventId = evidence.singleOrNull()?.eventId ?: return@forEach
+            result += ConfirmedEncounterSource(
+                lexicalUnitId = unitId,
+                blockId = span.blockId,
+                tokenStartUtf16 = span.startUtf16,
+                tokenEndUtf16 = span.endUtf16,
+                expectedEpoch = epoch,
+                evidenceLookupEventId = evidenceEventId,
+            )
+        }
+        return result
+    }
+
+    /**
+     * Committed RESOLVED events of [lexicalUnitId] inside one exact span of one block.
+     * Returned in a deterministic order so "the single evidence event" is never
+     * ambiguous.
+     */
+    private fun evidenceEventsForSpan(
         documentId: String,
+        span: Span,
         lexicalUnitId: String,
-        blockId: String,
-        sentenceStartUtf16: Int,
-        sentenceEndUtf16: Int,
     ): List<EncounterEvidence> {
         val result = mutableListOf<EncounterEvidence>()
         db.rawQuery(
@@ -227,15 +339,15 @@ class EncounterStore(private val db: SQLiteDatabase) {
                FROM lookup_events e
                WHERE e.document_id = ?
                  AND e.block_id = ?
+                 AND e.token_start_utf16 = ?
+                 AND e.token_end_utf16 = ?
                  AND e.display_committed = 1
                  AND e.resolution = 'RESOLVED'
                  AND e.lexical_unit_id = ?
-                 AND e.token_start_utf16 >= ?
-                 AND e.token_end_utf16 <= ?
                ORDER BY e.occurred_at, e.id""",
             arrayOf(
-                documentId, blockId, lexicalUnitId,
-                sentenceStartUtf16.toString(), sentenceEndUtf16.toString(),
+                documentId, span.blockId,
+                span.startUtf16.toString(), span.endUtf16.toString(), lexicalUnitId,
             ),
         ).use { cursor ->
             while (cursor.moveToNext()) {
@@ -256,8 +368,7 @@ class EncounterStore(private val db: SQLiteDatabase) {
     /**
      * All sentences that already carry durable evidence for [lexicalUnitId], in any
      * epoch. Deduplication survives a decay reset: the same sentence of the same unit
-     * is only ever stored once. Used to seed the tracker's `spent` set after a reopen,
-     * so a restart cannot even attempt the same sentence again.
+     * is only ever stored once.
      */
     fun committedSentenceKeys(lexicalUnitId: String): Set<String> {
         val result = mutableSetOf<String>()
@@ -279,15 +390,11 @@ class EncounterStore(private val db: SQLiteDatabase) {
     /**
      * Records one qualified encounter, or reports why it cannot be recorded.
      *
-     * The check-and-insert runs in one transaction and re-reads the state the caller
-     * assumed:
-     *  - the exact unit must be saved (no FORM_ONLY, no guess);
-     *  - its status must accumulate (PINNED does not);
-     *  - the stored epoch must equal [expectedEpoch] (a reset in between wins);
-     *  - the block revision/hash must still match the stored block text;
-     *  - a committed RESOLVED event for the exact unit must cover the sentence;
-     *  - the sentence must not be the reset sentence of this epoch;
-     *  - the canonical key must not already exist.
+     * The check-and-insert runs in one transaction and re-verifies everything the
+     * caller assumed: exact unit and kind, accumulating status, the epoch captured at
+     * qualification, the stored epoch, the document revision, the stored block text,
+     * the exact segmenter bounds, the single evidence event, the absence of a
+     * conflicting same-span identity, the reset sentence and the canonical key.
      */
     fun recordEncounter(
         key: SentenceKey,
@@ -310,19 +417,16 @@ class EncounterStore(private val db: SQLiteDatabase) {
         if (!DecayPolicy.accumulatesEncounters(status)) {
             return EncounterWrite.Rejected(RejectReason.NOT_ACCUMULATING)
         }
+        if (unitKind(key.lexicalUnitId) != EncounterIdentity.CONFIRMED_UNIT_KIND) {
+            return EncounterWrite.Rejected(RejectReason.UNKNOWN_UNIT)
+        }
+        // The epoch the caller qualified against, not whatever is stored now.
         val epoch = epochRow(key.lexicalUnitId)?.epoch ?: 0
         if (epoch != expectedEpoch) {
             return EncounterWrite.Rejected(RejectReason.STALE_EPOCH)
         }
-        val reset = resetSentenceOf(key.lexicalUnitId)
-        if (reset != null && reset.blockId == key.blockId &&
-            reset.sentenceStartUtf16 == key.sentenceStartUtf16 &&
-            reset.sentenceEndUtf16 == key.sentenceEndUtf16
-        ) {
-            return EncounterWrite.Rejected(RejectReason.RESET_SENTENCE)
-        }
         val block = db.rawQuery(
-            "SELECT ordinal, block_text_hash, text, document_id FROM document_blocks " +
+            "SELECT ordinal, block_text_hash, text FROM document_blocks " +
                 "WHERE document_id = ? AND block_id = ?",
             arrayOf(key.documentId, key.blockId),
         ).use { cursor ->
@@ -330,7 +434,6 @@ class EncounterStore(private val db: SQLiteDatabase) {
                 ordinal = cursor.getInt(0),
                 blockTextHash = cursor.getString(1),
                 text = cursor.getString(2),
-                documentId = cursor.getString(3),
             )
         } ?: return EncounterWrite.Rejected(RejectReason.STALE_REVISION)
         if (block.ordinal != key.blockOrdinal || block.blockTextHash != key.blockTextHash) {
@@ -339,7 +442,7 @@ class EncounterStore(private val db: SQLiteDatabase) {
         if (!EncounterIdentity.matchesBlock(block.text, block.ordinal, block.blockTextHash, key)) {
             return EncounterWrite.Rejected(RejectReason.STALE_REVISION)
         }
-        val documentRevision = db.rawQuery(
+        val revision = db.rawQuery(
             "SELECT content_hash, document_model_version, blocks_revision " +
                 "FROM documents WHERE id = ?",
             arrayOf(key.documentId),
@@ -348,10 +451,10 @@ class EncounterStore(private val db: SQLiteDatabase) {
                 cursor.getString(0), cursor.getString(1), cursor.getInt(2),
             )
         }
-        if (documentRevision == null ||
-            documentRevision.first != key.contentHash ||
-            documentRevision.second != key.documentModelVersion ||
-            documentRevision.third != key.blocksRevision
+        if (revision == null ||
+            revision.first != key.contentHash ||
+            revision.second != key.documentModelVersion ||
+            revision.third != key.blocksRevision
         ) {
             return EncounterWrite.Rejected(RejectReason.STALE_REVISION)
         }
@@ -382,13 +485,35 @@ class EncounterStore(private val db: SQLiteDatabase) {
                 eventUnitId = evidence.lexicalUnitId,
                 eventResolution = evidence.resolution,
                 eventDisplayCommitted = evidence.displayCommitted,
-                eventBlockId = key.blockId,
+                eventUnitKind = unitKind(key.lexicalUnitId),
                 eventBlockTextHash = evidence.blockTextHash,
-                eventRangeContainsSentence = rangeInsideSentence,
+                eventRangeInsideSentence = rangeInsideSentence,
                 key = key,
             )
         ) {
             return EncounterWrite.Rejected(RejectReason.EVIDENCE_MISMATCH)
+        }
+        // The stored bounds must be exactly the existing segmenter's bounds.
+        if (!EncounterIdentity.matchesExactSentenceBounds(
+                blockText = block.text,
+                evidenceStartUtf16 = evidence.tokenStartUtf16,
+                evidenceEndUtf16 = evidence.tokenEndUtf16,
+                key = key,
+            )
+        ) {
+            return EncounterWrite.Rejected(RejectReason.EVIDENCE_MISMATCH)
+        }
+        // The exact span must still carry one confirmed value and no open ambiguity.
+        val span = Span(key.blockId, evidence.tokenStartUtf16, evidence.tokenEndUtf16)
+        val identity = spanIdentities(key.documentId)[span]
+        if (identity == null ||
+            !EncounterIdentity.spanIsUnambiguous(identity.unitIds, identity.hasUnresolvedAmbiguity) ||
+            identity.unitIds.singleOrNull() != key.lexicalUnitId
+        ) {
+            return EncounterWrite.Rejected(RejectReason.AMBIGUOUS_IDENTITY)
+        }
+        if (resetSentences(key.lexicalUnitId).any { it.matches(key) }) {
+            return EncounterWrite.Rejected(RejectReason.RESET_SENTENCE)
         }
         val duplicate = db.rawQuery(
             "SELECT 1 FROM learning_encounters WHERE lexical_unit_id = ? AND sentence_key = ?",
@@ -397,9 +522,8 @@ class EncounterStore(private val db: SQLiteDatabase) {
         if (duplicate) {
             return EncounterWrite.Duplicate(state(key.lexicalUnitId, epoch, status))
         }
-        // A different epoch can legitimately hold the same sentence, so uniqueness is
-        // (lexical_unit_id, sentence_key) across all cycles: one sentence is one
-        // encounter for the unit, regardless of how often the cycle resets.
+        // Uniqueness is (lexical_unit_id, sentence_key) across all cycles: one
+        // sentence is one encounter for the unit, however often the cycle resets.
         val inserted = try {
             db.insertWithOnConflict(
                 "learning_encounters", null,
@@ -428,11 +552,25 @@ class EncounterStore(private val db: SQLiteDatabase) {
         return if (inserted == -1L) EncounterWrite.Duplicate(next) else EncounterWrite.Inserted(next)
     }
 
-    /** Batch projection for visible candidates: unit id -> current intensity. */
-    fun intensities(lexicalUnitIds: Collection<String>): Map<String, LearningIntensity> =
-        statesOf(lexicalUnitIds).mapValues { (_, value) -> value.intensity }
+    /**
+     * Sentences that must not become an encounter of the current cycle.
+     *
+     * With a recorded reset event the stored sentence is authoritative. For a migrated
+     * epoch 0 there is no reset event: the last confirmed historical lookups play that
+     * role, and *every* sentence whose event shares the maximum timestamp is excluded,
+     * because equal timestamps are not a defined order.
+     *
+     * This is canonical block-local identity, not a reconstruction of encounters.
+     */
+    fun resetSentences(lexicalUnitId: String): List<ResetSentence> {
+        val epoch = epochRow(lexicalUnitId)?.epoch ?: 0
+        val stored = resetSentenceOf(lexicalUnitId)
+        if (stored != null) return listOf(stored)
+        if (epoch != 0) return emptyList()
+        return historicalResetSentences(lexicalUnitId)
+    }
 
-    /** The sentence that contained the lookup which started the current cycle. */
+    /** The stored reset sentence of the current cycle, when the cycle recorded one. */
     fun resetSentenceOf(lexicalUnitId: String): ResetSentence? =
         db.rawQuery(
             "SELECT epoch, reset_event_id, reset_block_id, reset_sentence_start_utf16, " +
@@ -453,12 +591,97 @@ class EncounterStore(private val db: SQLiteDatabase) {
                         blockId = cursor.getString(2),
                         sentenceStartUtf16 = start,
                         sentenceEndUtf16 = end,
+                        isHistorical = false,
                     )
                 }
             }
         }
 
+    /**
+     * Sentences of the last confirmed historical lookups for a migrated epoch 0.
+     *
+     * The maximum timestamp is computed over committed RESOLVED events of this exact
+     * unit, using the promotion moment for a user-selected resolution, and every event
+     * tied at that maximum contributes its sentence.
+     */
+    fun historicalResetSentences(lexicalUnitId: String): List<ResetSentence> {
+        val maxAt = db.rawQuery(
+            """SELECT MAX(COALESCE(
+                          CASE resolution_source
+                              WHEN 'USER_SELECTED' THEN selected_at
+                              ELSE occurred_at
+                          END,
+                          occurred_at))
+               FROM lookup_events
+               WHERE lexical_unit_id = ?
+                 AND display_committed = 1
+                 AND resolution = 'RESOLVED'""",
+            arrayOf(lexicalUnitId),
+        ).use { cursor ->
+            if (cursor.moveToFirst() && !cursor.isNull(0)) cursor.getLong(0) else null
+        } ?: return emptyList()
+        // The aggregate column can surface as text; compare as text in SQL below so the
+        // exact-type coercion never silently excludes every tied row.
+        val events = mutableListOf<HistoricalEvent>()
+        db.rawQuery(
+            """SELECT id, document_id, block_id, token_start_utf16, token_end_utf16
+               FROM lookup_events
+               WHERE lexical_unit_id = ?
+                 AND display_committed = 1
+                 AND resolution = 'RESOLVED'
+                 AND COALESCE(
+                         CASE resolution_source
+                             WHEN 'USER_SELECTED' THEN selected_at
+                             ELSE occurred_at
+                         END,
+                         occurred_at) = CAST(? AS INTEGER)
+               ORDER BY id""",
+            arrayOf(lexicalUnitId, maxAt.toString()),
+        ).use { cursor ->
+            while (cursor.moveToNext()) {
+                events += HistoricalEvent(
+                    documentId = cursor.getString(1),
+                    blockId = cursor.getString(2),
+                    tokenStartUtf16 = cursor.getInt(3),
+                    tokenEndUtf16 = cursor.getInt(4),
+                )
+            }
+        }
+        val result = LinkedHashMap<String, ResetSentence>()
+        events.forEach { event ->
+            val blockText = blockText(event.documentId, event.blockId) ?: return@forEach
+            if (event.tokenEndUtf16 > blockText.length) return@forEach
+            val bounds = net.awkay.spanishreader.integration.core.reader.SentenceSegmenter.boundsAt(
+                blockText, event.tokenStartUtf16, event.tokenEndUtf16,
+            )
+            val key = "${event.documentId}|${event.blockId}|${bounds.startUtf16}|${bounds.endUtf16}"
+            result.getOrPut(key) {
+                ResetSentence(
+                    epoch = 0,
+                    resetEventId = null,
+                    blockId = event.blockId,
+                    sentenceStartUtf16 = bounds.startUtf16,
+                    sentenceEndUtf16 = bounds.endUtf16,
+                    isHistorical = true,
+                )
+            }
+        }
+        return result.values.toList()
+    }
+
     // --------------------------------------------------------------- helpers
+
+    private fun blockText(documentId: String, blockId: String): String? =
+        db.rawQuery(
+            "SELECT text FROM document_blocks WHERE document_id = ? AND block_id = ?",
+            arrayOf(documentId, blockId),
+        ).use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
+
+    private fun unitKind(lexicalUnitId: String): String? =
+        db.rawQuery(
+            "SELECT unit_kind FROM lexical_units WHERE id = ?",
+            arrayOf(lexicalUnitId),
+        ).use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
 
     private fun <T> inTransaction(block: () -> T): T {
         if (db.inTransaction()) return block()
@@ -506,7 +729,13 @@ class EncounterStore(private val db: SQLiteDatabase) {
         val ordinal: Int,
         val blockTextHash: String,
         val text: String,
+    )
+
+    private data class HistoricalEvent(
         val documentId: String,
+        val blockId: String,
+        val tokenStartUtf16: Int,
+        val tokenEndUtf16: Int,
     )
 }
 
@@ -521,11 +750,17 @@ data class EncounterEvidence(
     val lexicalUnitId: String?,
 )
 
-/** The sentence that contained the lookup which started the current cycle. */
+/** A sentence that must not become an encounter of the current cycle. */
 data class ResetSentence(
     val epoch: Int,
     val resetEventId: String?,
     val blockId: String,
     val sentenceStartUtf16: Int,
     val sentenceEndUtf16: Int,
-)
+    val isHistorical: Boolean,
+) {
+    fun matches(key: SentenceKey): Boolean =
+        blockId == key.blockId &&
+            sentenceStartUtf16 == key.sentenceStartUtf16 &&
+            sentenceEndUtf16 == key.sentenceEndUtf16
+}

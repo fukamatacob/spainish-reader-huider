@@ -144,6 +144,8 @@ class EncounterReaderTest {
             "En el pueblo comió pescado.",
             "Con sus amigos comió arroz.",
             "Finalmente comió postre.",
+            "Al volver comió fruta seca.",
+            "En casa comió una sopa ligera.",
         )
         // Each confirmed sentence is its own short paragraph (stable geometry), separated
         // by enough neutral filler paragraphs that the document is many screens long. A
@@ -203,7 +205,7 @@ class EncounterReaderTest {
         controller.refreshEncounterCandidates()
         composeRule.waitForIdle()
         val unitId = repository.confirmedOccurrences(id).first().lexicalUnitId
-        assertEquals(LearningIntensity.HIGH, repository.learningIntensity(unitId))
+        assertEquals(LearningIntensity.HIGH, repository.automaticLearningIntensity(unitId))
 
         // The document is long enough that one screen holds several confirmed sentences,
         // so a settle can qualify more than one sentence at a time. The frozen ladder is
@@ -211,15 +213,14 @@ class EncounterReaderTest {
         // the run passes through must match the table exactly for that count, and the run
         // must observe the whole sequence HIGH -> MID -> LOW -> NONE.
         val observed = LinkedHashSet<LearningIntensity>()
-        observed += repository.learningIntensity(unitId)!!
-        repeat(24) { step ->
-            holdVisible()
-            // Alternate direction so the reader keeps meeting the unit in new sentences
-            // instead of hitting the end of the document after one pass.
-            if (step % 6 < 3) userScrollUp() else userScrollDown()
-            composeRule.waitForIdle()
+        observed += repository.automaticLearningIntensity(unitId)!!
+        repeat(40) { step ->
+            // Alternate in blocks: going only one way hits the end of the document, while
+            // alternating every step oscillates between already-recorded sentences.
+            val direction = if ((step / 4) % 2 == 0) SwipeDirection.UP else SwipeDirection.DOWN
+            dwellThenScroll(direction)
             val count = repository.encounterState(unitId)!!.encounterCount
-            val level = repository.learningIntensity(unitId)!!
+            val level = repository.automaticLearningIntensity(unitId)!!
             // The displayed level always equals the frozen table for the stored count.
             assertEquals(
                 "level for n=$count must follow the frozen table",
@@ -253,7 +254,7 @@ class EncounterReaderTest {
         controller.acknowledgeDisplayed(lookup.first, lookup.second)
         awaitHistory(repository.history().size)
         composeRule.waitForIdle()
-        assertEquals(LearningIntensity.HIGH, repository.learningIntensity(unitId))
+        assertEquals(LearningIntensity.HIGH, repository.automaticLearningIntensity(unitId))
         assertEquals(0, repository.encounterState(unitId)!!.encounterCount)
     }
 
@@ -279,10 +280,9 @@ class EncounterReaderTest {
         composeRule.waitForIdle()
         val unitId = repository.confirmedOccurrences(id).first().lexicalUnitId
 
-        // Jump to the end in one fling: no sentence stays visible long enough.
+        // A fast fling with no stationary dwell: nothing may qualify.
         composeRule.onNodeWithTag("reader-list").performTouchInput { swipeUp(startY = 2000f, endY = 50f) }
-        composeRule.mainClock.advanceTimeBy(100)
-        composeRule.waitForIdle()
+        repeat(4) { composeRule.waitForIdle() }
         assertEquals(0, repository.encounterState(unitId)!!.encounterCount)
 
         // A reopen (a second controller over the same document) also writes nothing.
@@ -331,30 +331,51 @@ class EncounterReaderTest {
      * later one writes it.
      */
     /**
-     * A real vertical swipe on the list. The production gesture path arms the prepared
-     * visits through `onEncounterScrollStarted`, so this is the actual user interaction,
-     * not a synthetic observation callback.
+     * One real swipe. It only moves the viewport; it never carries dwell time. The
+     * production gesture path arms qualification through `onEncounterScrollStarted` and
+     * `onEncounterScrollStopped`.
      */
-    private fun userScrollDown() {
-        composeRule.onNodeWithTag("reader-list").performTouchInput { swipeDown() }
-        clock.now += 2_100
+    private fun swipe(direction: SwipeDirection) {
+        composeRule.onNodeWithTag("reader-list").performTouchInput {
+            when (direction) {
+                // A large but realistic drag: roughly one screen of text at a time.
+                SwipeDirection.UP -> swipeUp()
+                SwipeDirection.DOWN -> swipeDown()
+            }
+        }
         repeat(4) { composeRule.waitForIdle() }
     }
 
-    private fun userScrollUp() {
-        composeRule.onNodeWithTag("reader-list").performTouchInput { swipeUp() }
-        // Let the settle pass measure the new viewport and write what left it.
+    /**
+     * A stationary dwell past the frozen 2000 ms threshold on the injected clock, with
+     * no gesture in flight. Only this may turn visible sentences into prepared visits.
+     */
+    private fun dwell() {
         clock.now += 2_100
-        repeat(4) { composeRule.waitForIdle() }
+        // The production ticker sleeps on a `delay`, so the virtual clock has to be
+        // advanced for it to wake and sample the viewport. Several passes guarantee the
+        // steady-state measurement after the last layout change.
+        repeat(6) {
+            composeRule.mainClock.advanceTimeBy(ENCOUNTER_TICK_MS * 2)
+            composeRule.waitForIdle()
+        }
     }
 
-    /** Holds the current viewport past the frozen 2000 ms threshold. */
-    private fun holdVisible() {
-        clock.now += 2_100
-        repeat(3) { composeRule.waitForIdle() }
+    /**
+     * The full frozen sequence: stationary dwell, then a real swipe that carries the
+     * prepared sentence out of the viewport and produces the durable write.
+     */
+    private fun dwellThenScroll(direction: SwipeDirection) {
+        dwell()
+        swipe(direction)
+        composeRule.waitForIdle()
     }
+
+    private enum class SwipeDirection { UP, DOWN }
 
     private companion object {
+        /** Mirrors the Reader's continuous-visibility sampling period. */
+        const val ENCOUNTER_TICK_MS = 200L
         const val DB = "encounters-reader.db"
     }
 }

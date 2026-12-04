@@ -3,12 +3,16 @@ package net.awkay.spanishreader.integration.core.learning
 import net.awkay.spanishreader.integration.core.userdb.SavedWordStatus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Deterministic qualification tests. No sleeps: the monotonic clock is advanced by
- * hand, so 1999 ms and 2000 ms are exact and the suite is stable under load.
+ * Deterministic qualification tests for the P1-02 sequence.
+ *
+ * No sleeps: the monotonic clock is advanced by hand, so 1999 ms and 2000 ms are
+ * exact and the suite is stable under load. The lifecycle/popover/background cases
+ * are expressed as controlled orderings of the public calls, not as timing races.
  */
 class EncounterPolicyTest {
     private val identity = ReaderIdentity("hash-1", "0.2", 1)
@@ -20,6 +24,8 @@ class EncounterPolicyTest {
         end: Int = 10,
         ordinal: Int = 0,
         blockHash: String = "bh1",
+        epoch: Int = 3,
+        evidence: String = "event-1",
     ) = SentenceCandidate(
         lexicalUnitId = unit,
         documentId = "doc-1",
@@ -28,6 +34,8 @@ class EncounterPolicyTest {
         blockTextHash = blockHash,
         sentenceStartUtf16 = start,
         sentenceEndUtf16 = end,
+        expectedEpoch = epoch,
+        evidenceLookupEventId = evidence,
     )
 
     private fun measurement(
@@ -42,282 +50,246 @@ class EncounterPolicyTest {
         lookupInFlight = false,
     )
 
-    private fun EncounterTracker.observe(
+    /** A tracker that has already completed one real user gesture. */
+    private fun scrolledTracker(): EncounterTracker {
+        val tracker = EncounterTracker(identity)
+        tracker.onUserScrollStarted()
+        tracker.update(emptyList(), 1, 0, reading)
+        tracker.onUserScrollStopped()
+        return tracker
+    }
+
+    private fun EncounterTracker.observeAt(
         measurements: List<SentenceMeasurement>,
         now: Long,
-        userScroll: Boolean = false,
-        state: EncounterForegroundState = reading,
         generation: Int = 1,
-    ) = update(measurements, generation, now, state, userScroll)
+        state: EncounterForegroundState = reading,
+    ) = update(measurements, generation, now, state)
+
+    // ------------------------------------------------------- P1-02 sequence
 
     @Test
-    fun exactlyTwoThousandMillisecondsQualifiesAndOneMillisecondLessDoesNot() {
+    fun passiveOpenAndWaitingNeverStartsQualification() {
         val tracker = EncounterTracker(identity)
-        val sentence = candidate()
-        tracker.observe(listOf(measurement(sentence)), now = 0)
-
-        val tooEarly = tracker.observe(listOf(measurement(sentence)), now = 1999)
-        assertTrue(tooEarly.none { it is EncounterUpdate.Prepared })
-
-        val qualified = tracker.observe(listOf(measurement(sentence)), now = 2000)
-        assertEquals(1, qualified.count { it is EncounterUpdate.Prepared })
-        assertEquals(1, tracker.preparedCount())
-    }
-
-    @Test
-    fun preparedSentenceIsNotWrittenUntilTheUserScrollsItAway() {
-        val tracker = EncounterTracker(identity)
-        val sentence = candidate()
-        tracker.observe(listOf(measurement(sentence)), now = 0)
-        tracker.observe(listOf(measurement(sentence)), now = 2000)
-        assertEquals(1, tracker.preparedCount())
-
-        // Time alone never writes it.
-        val stillVisible = tracker.observe(listOf(measurement(sentence)), now = 60_000)
-        assertTrue(stillVisible.none { it is EncounterUpdate.Committed })
-        assertTrue(stillVisible.none { it is EncounterUpdate.Dropped })
-
-        // A disappearance with no user scroll invalidates it instead of writing.
-        val programmatic = tracker.observe(emptyList(), now = 60_100, userScroll = false)
-        assertTrue(programmatic.none { it is EncounterUpdate.Committed })
-        assertTrue(tracker.preparedCount() == 0)
-    }
-
-    @Test
-    fun userScrollAwayAfterTheThresholdCommitsExactlyOneEncounter() {
-        val tracker = EncounterTracker(identity)
-        val sentence = candidate()
-        tracker.observe(listOf(measurement(sentence)), now = 0)
-        tracker.observe(listOf(measurement(sentence)), now = 2000)
-        // The frozen rule requires a *subsequent* user scroll: a scroll while the
-        // sentence is still visible arms the prepared visit.
-        tracker.observe(listOf(measurement(sentence)), now = 2050, userScroll = true)
-
-        val committed = tracker.observe(emptyList(), now = 2100, userScroll = true)
-        assertEquals(1, committed.count { it is EncounterUpdate.Committed })
-        assertEquals(sentence, (committed.single { it is EncounterUpdate.Committed } as EncounterUpdate.Committed).candidate)
-        assertTrue(tracker.hasCommitted(sentence))
-
-        // Repeated callbacks and a reappearance of the same sentence never duplicate it.
-        tracker.observe(listOf(measurement(sentence)), now = 2200, userScroll = true)
-        tracker.observe(listOf(measurement(sentence)), now = 5000, userScroll = true)
-        val again = tracker.observe(emptyList(), now = 9000, userScroll = true)
-        assertTrue(again.none { it is EncounterUpdate.Committed })
-    }
-
-    @Test
-    fun interruptionBeforeTheThresholdResetsTheTimer() {
-        val tracker = EncounterTracker(identity)
-        val sentence = candidate()
-        tracker.observe(listOf(measurement(sentence)), now = 0)
-        tracker.observe(listOf(measurement(sentence)), now = 1500)
-
-        // Visibility is lost briefly: the continuous clock restarts.
-        tracker.observe(emptyList(), now = 1600)
-        tracker.observe(listOf(measurement(sentence)), now = 1700)
-        val atOrigin = tracker.observe(listOf(measurement(sentence)), now = 3600)
-        assertTrue(atOrigin.none { it is EncounterUpdate.Prepared })
-
-        val afterFullWindow = tracker.observe(listOf(measurement(sentence)), now = 3700)
-        assertEquals(1, afterFullWindow.count { it is EncounterUpdate.Prepared })
-    }
-
-    @Test
-    fun passiveOpenAndProgrammaticRestoreDoNotQualify() {
-        val tracker = EncounterTracker(identity)
-        val sentence = candidate()
-        // A restore scroll presents the sentence for longer than the threshold, but
-        // there was no user gesture and no scroll-away, so nothing is written.
-        repeat(5) { step ->
-            tracker.observe(
-                listOf(measurement(sentence)),
-                now = step * 1000L,
-                userScroll = false,
-            )
+        // No gesture has happened at all: passive open plus waiting must not qualify.
+        repeat(20) { step ->
+            tracker.observeAt(listOf(measurement()), now = step * 1_000L)
         }
-        val committed = tracker.observe(emptyList(), now = 6000, userScroll = false)
-        assertTrue(committed.none { it is EncounterUpdate.Committed })
-    }
-
-    @Test
-    fun fastScrollThroughASentenceDoesNotQualify() {
-        val tracker = EncounterTracker(identity)
-        val first = candidate(start = 0, end = 10)
-        val second = candidate(start = 11, end = 20)
-        tracker.observe(listOf(measurement(first)), now = 0)
-        // 300 ms later the first is gone and the second arrives.
-        val moved = tracker.observe(listOf(measurement(second)), now = 300, userScroll = true)
-        assertTrue(moved.none { it is EncounterUpdate.Committed })
-        assertTrue(moved.none { it is EncounterUpdate.Prepared })
-    }
-
-    @Test
-    fun lookupRequestCancelsTheUnfinishedVisitConservatively() {
-        val tracker = EncounterTracker(identity)
-        val sentence = candidate()
-        tracker.observe(listOf(measurement(sentence)), now = 0)
-        tracker.observe(listOf(measurement(sentence)), now = 1500)
-
-        val lookupOpen = reading.copy(lookupInFlight = true)
-        val cancelled = tracker.observe(
-            listOf(measurement(sentence)), now = 1600, state = lookupOpen,
-        )
-        assertEquals(1, cancelled.count { it is EncounterUpdate.Dropped })
-        assertTrue(tracker.hasCommitted(sentence).not())
-
-        // Even after the lookup closes, the timer starts from zero again.
-        tracker.observe(listOf(measurement(sentence)), now = 1700)
-        val resumed = tracker.observe(listOf(measurement(sentence)), now = 3600)
-        assertTrue(resumed.none { it is EncounterUpdate.Prepared })
-    }
-
-    @Test
-    fun modalCardAndLifecycleLossCancelActiveVisits() {
-        val tracker = EncounterTracker(identity)
-        val sentence = candidate()
-        tracker.observe(listOf(measurement(sentence)), now = 0)
-        val modal = tracker.observe(
-            listOf(measurement(sentence)), now = 1000,
-            state = reading.copy(cardOpen = true),
-        )
-        assertEquals(1, modal.count { it is EncounterUpdate.Dropped })
         assertEquals(0, tracker.preparedCount())
-
-        tracker.observe(listOf(measurement(sentence)), now = 1100)
-        val background = tracker.observe(
-            listOf(measurement(sentence)), now = 1500,
-            state = reading.copy(resumed = false),
-        )
-        assertEquals(1, background.count { it is EncounterUpdate.Dropped })
-
-        tracker.observe(listOf(measurement(sentence)), now = 1600)
-        val unfocused = tracker.observe(
-            listOf(measurement(sentence)), now = 2000,
-            state = reading.copy(windowFocused = false),
-        )
-        assertEquals(1, unfocused.count { it is EncounterUpdate.Dropped })
     }
 
     @Test
-    fun repeatedCallbacksForOneSentenceCreateOnePreparedVisit() {
+    fun programmaticRestoreNeverStartsQualification() {
         val tracker = EncounterTracker(identity)
+        repeat(10) { tracker.onProgrammaticScroll() }
+        repeat(20) { step -> tracker.observeAt(listOf(measurement()), now = step * 1_000L) }
+        assertEquals(0, tracker.preparedCount())
+    }
+
+    @Test
+    fun firstScrollDoesNotQualifyAndAlsoDoesNotAccumulateDuringMovement() {
+        val tracker = scrolledTracker()
         val sentence = candidate()
-        val prepared = mutableListOf<EncounterUpdate.Prepared>()
-        repeat(40) { step ->
-            tracker.observe(listOf(measurement(sentence)), now = step * 100L)
+        // A long scroll: movement must never accumulate dwell time.
+        tracker.onUserScrollStarted()
+        repeat(20) { step ->
+            tracker.observeAt(listOf(measurement(sentence)), now = 2_000L + step * 1_000L)
         }
-        repeat(40) { step ->
-            prepared += tracker.observe(listOf(measurement(sentence)), now = 4000L + step * 50L)
-                .filterIsInstance<EncounterUpdate.Prepared>()
-        }
+        tracker.onUserScrollStopped()
+        assertEquals("time must not accumulate in motion", 0, tracker.preparedCount())
+    }
+
+    @Test
+    fun genuineScrollThenStationaryDwellThenPreparedThenLaterScrollCommits() {
+        val tracker = scrolledTracker()
+        val sentence = candidate()
+        // Stationary dwell after the gesture.
+        tracker.observeAt(listOf(measurement(sentence)), now = 10_000)
+        val tooEarly = tracker.observeAt(listOf(measurement(sentence)), now = 11_999)
+        assertTrue(tooEarly.none { it is EncounterUpdate.Prepared })
+        val prepared = tracker.observeAt(listOf(measurement(sentence)), now = 12_000)
+        assertEquals(1, prepared.count { it is EncounterUpdate.Prepared })
         assertEquals(1, tracker.preparedCount())
-        assertTrue(prepared.size <= 1)
+
+        // A *subsequent* gesture takes it away.
+        tracker.onUserScrollStarted()
+        val committed = tracker.observeAt(emptyList(), now = 12_100)
+        assertEquals(1, committed.count { it is EncounterUpdate.Committed })
+        assertTrue(tracker.hasCommitted(sentence))
     }
 
     @Test
-    fun severalOccurrencesOfOneUnitInTheSameSentenceProduceOneSentenceKey() {
-        val first = candidate(start = 0, end = 30)
-        val second = candidate(start = 31, end = 60)
-        // Two distinct sentences of the same unit are two keys.
-        assertTrue(first.stableId != second.stableId)
-        // The same sentence slice yields one canonical digest regardless of the
-        // number of token occurrences inside it.
-        assertEquals(first.key(identity).digest, first.copy().key(identity).digest)
+    fun exactlyOneMillisecondBelowTheThresholdDoesNotPrepare() {
+        val tracker = scrolledTracker()
+        val sentence = candidate()
+        tracker.observeAt(listOf(measurement(sentence)), now = 0)
+        assertTrue(tracker.observeAt(listOf(measurement(sentence)), now = 1_999)
+            .none { it is EncounterUpdate.Prepared })
+        assertTrue(tracker.observeAt(listOf(measurement(sentence)), now = 2_000)
+            .any { it is EncounterUpdate.Prepared })
     }
 
     @Test
-    fun separateSentencesAccumulateSeparately() {
-        val tracker = EncounterTracker(identity)
-        val first = candidate(start = 0, end = 10)
-        val second = candidate(start = 11, end = 20)
-        tracker.observe(listOf(measurement(first)), now = 0)
-        tracker.observe(listOf(measurement(first)), now = 2500)
-        tracker.observe(listOf(measurement(first)), now = 2550, userScroll = true)
-        val committedFirst = tracker.observe(emptyList(), now = 2600, userScroll = true)
-        assertEquals(1, committedFirst.count { it is EncounterUpdate.Committed })
+    fun disappearingWithoutPreparationIsNeverReplacedByElapsedTime() {
+        val tracker = scrolledTracker()
+        val sentence = candidate()
+        tracker.observeAt(listOf(measurement(sentence)), now = 0)
+        // Only 1000 ms was observed, so the visit never reached Prepared. A later
+        // gesture then takes the sentence away after a long real interval: the elapsed
+        // time must NOT be used as a substitute for preparation.
+        tracker.observeAt(listOf(measurement(sentence)), now = 1_000)
+        assertEquals(0, tracker.preparedCount())
+        tracker.onUserScrollStarted()
+        val result = tracker.observeAt(emptyList(), now = 60_000)
+        assertTrue(result.none { it is EncounterUpdate.Committed })
+        assertFalse(tracker.hasCommitted(sentence))
+    }
 
-        tracker.observe(listOf(measurement(second)), now = 3000)
-        tracker.observe(listOf(measurement(second)), now = 5500)
-        tracker.observe(listOf(measurement(second)), now = 5550, userScroll = true)
-        val committedSecond = tracker.observe(emptyList(), now = 5600, userScroll = true)
-        assertEquals(1, committedSecond.count { it is EncounterUpdate.Committed })
-        assertEquals(second, (committedSecond.single { it is EncounterUpdate.Committed } as EncounterUpdate.Committed).candidate)
+    @Test
+    fun aSingleGestureCannotBothStartAndEndTheDwell() {
+        val tracker = scrolledTracker()
+        val sentence = candidate()
+        // The gesture begins, the sentence is somehow measured visible, and ends in the
+        // same gesture: this must never qualify.
+        tracker.onUserScrollStarted()
+        tracker.observeAt(listOf(measurement(sentence)), now = 0)
+        tracker.observeAt(listOf(measurement(sentence)), now = 5_000)
+        val result = tracker.observeAt(emptyList(), now = 5_100)
+        tracker.onUserScrollStopped()
+        assertTrue(result.none { it is EncounterUpdate.Committed })
+        assertEquals(0, tracker.preparedCount())
+    }
+
+    @Test
+    fun arbitraryLayoutDisappearanceIsNotAUserScroll() {
+        val tracker = scrolledTracker()
+        val sentence = candidate()
+        tracker.observeAt(listOf(measurement(sentence)), now = 0)
+        tracker.observeAt(listOf(measurement(sentence)), now = 2_000)
+        assertEquals(1, tracker.preparedCount())
+        // The paragraph stops being composed (LazyColumn disposal) with no gesture.
+        val result = tracker.observeAt(emptyList(), now = 2_100)
+        assertTrue(result.none { it is EncounterUpdate.Committed })
+        assertEquals(0, tracker.preparedCount())
     }
 
     @Test
     fun partiallyVisibleSentenceNeverQualifies() {
-        val tracker = EncounterTracker(identity)
-        val sentence = candidate()
+        val tracker = scrolledTracker()
         repeat(10) { step ->
-            tracker.observe(
-                listOf(measurement(sentence, visible = false)),
-                now = step * 500L,
-            )
+            tracker.observeAt(listOf(measurement(visible = false)), now = step * 1_000L)
         }
         assertEquals(0, tracker.preparedCount())
-        val result = tracker.observe(emptyList(), now = 6000, userScroll = true)
+        tracker.onUserScrollStarted()
+        val result = tracker.observeAt(emptyList(), now = 20_000)
         assertTrue(result.none { it is EncounterUpdate.Committed })
     }
 
     @Test
-    fun layoutOrFontChangeDropsPreparedEvidence() {
-        val tracker = EncounterTracker(identity)
+    fun repeatedCallbacksForOneSentenceCreateOnePreparedVisit() {
+        val tracker = scrolledTracker()
         val sentence = candidate()
-        tracker.observe(listOf(measurement(sentence)), now = 0)
-        tracker.observe(listOf(measurement(sentence)), now = 2000)
+        repeat(40) { step -> tracker.observeAt(listOf(measurement(sentence)), now = step * 100L) }
+        repeat(40) { step ->
+            tracker.observeAt(listOf(measurement(sentence)), now = 4_000L + step * 50L)
+        }
         assertEquals(1, tracker.preparedCount())
-
-        val dropped = tracker.invalidateLayout()
-        assertEquals(1, dropped.count { it is EncounterUpdate.Dropped })
-        assertTrue((dropped.single() as EncounterUpdate.Dropped).reason == InterruptionKind.LAYOUT)
-        assertEquals(0, tracker.preparedCount())
-
-        val result = tracker.observe(emptyList(), now = 2100, userScroll = true)
-        assertTrue(result.none { it is EncounterUpdate.Committed })
     }
 
     @Test
-    fun staleGenerationTimerCannotPrepareAcrossALayoutChange() {
-        val tracker = EncounterTracker(identity)
-        val sentence = candidate()
-        tracker.observe(listOf(measurement(sentence)), now = 0, generation = 1)
-        // A new generation without an explicit invalidate call: the callback still
-        // carries a timer measured against geometry 1.
-        val result = tracker.update(
-            listOf(measurement(sentence)), generation = 2, nowMs = 5000,
-            state = reading, userScroll = false,
+    fun severalOccurrencesOfOneUnitInOneSentenceYieldOneKey() {
+        val first = candidate(start = 0, end = 30)
+        val second = candidate(start = 31, end = 60)
+        assertTrue(first.stableId != second.stableId)
+        // The same sentence slice is one canonical key regardless of occurrence count.
+        assertEquals(first.key(identity).digest, candidate(start = 0, end = 30).key(identity).digest)
+    }
+
+    @Test
+    fun separateSentencesCommitSeparately() {
+        val tracker = scrolledTracker()
+        val first = candidate(start = 0, end = 10)
+        val second = candidate(start = 11, end = 20)
+        tracker.observeAt(listOf(measurement(first)), now = 0)
+        tracker.observeAt(listOf(measurement(first)), now = 2_000)
+        tracker.onUserScrollStarted()
+        assertEquals(1, tracker.observeAt(emptyList(), now = 2_100)
+            .count { it is EncounterUpdate.Committed })
+        tracker.onUserScrollStopped()
+
+        tracker.observeAt(listOf(measurement(second)), now = 3_000)
+        tracker.observeAt(listOf(measurement(second)), now = 5_000)
+        tracker.onUserScrollStarted()
+        val secondCommit = tracker.observeAt(emptyList(), now = 5_100)
+        assertEquals(1, secondCommit.count { it is EncounterUpdate.Committed })
+        assertEquals(
+            second,
+            (secondCommit.single { it is EncounterUpdate.Committed } as EncounterUpdate.Committed)
+                .visit.candidate,
         )
-        assertTrue(result.none { it is EncounterUpdate.Prepared })
-        val later = tracker.update(
-            listOf(measurement(sentence)), generation = 2, nowMs = 7000,
-            state = reading, userScroll = false,
-        )
-        assertEquals(1, later.count { it is EncounterUpdate.Prepared })
+    }
+
+    // ------------------------------------------------- interruptions / resume
+
+    @Test
+    fun settingsPopoverAndLifecycleInterruptionsCancelUnfinishedVisits() {
+        listOf(
+            "settings/popover" to { t: EncounterTracker -> t.invalidateModal() },
+            "background" to { t: EncounterTracker -> t.invalidateLifecycle() },
+            "lookup" to { t: EncounterTracker -> t.invalidateLookup() },
+            "layout" to { t: EncounterTracker -> t.invalidateLayout() },
+        ).forEach { (label, interrupt) ->
+            val tracker = scrolledTracker()
+            val sentence = candidate()
+            tracker.observeAt(listOf(measurement(sentence)), now = 0)
+            tracker.observeAt(listOf(measurement(sentence)), now = 1_500)
+            interrupt(tracker)
+            // After the interruption the dwell starts from zero, not from 1500 ms.
+            tracker.observeAt(listOf(measurement(sentence)), now = 1_600)
+            assertTrue(
+                "$label must reset the dwell",
+                tracker.observeAt(listOf(measurement(sentence)), now = 3_000)
+                    .none { it is EncounterUpdate.Prepared },
+            )
+        }
     }
 
     @Test
-    fun seededCommittedSentencesNeverQualifyAgainAfterAReopen() {
-        val tracker = EncounterTracker(identity)
+    fun afterResumeTheTrackerQualifiesAgainButRestoresNothing() {
+        val tracker = scrolledTracker()
         val sentence = candidate()
-        tracker.seedCommitted(setOf(sentence.stableId))
-        tracker.observe(listOf(measurement(sentence)), now = 0)
-        val result = tracker.observe(listOf(measurement(sentence)), now = 5000)
-        assertTrue(result.none { it is EncounterUpdate.Prepared })
+        tracker.observeAt(listOf(measurement(sentence)), now = 0)
+        tracker.observeAt(listOf(measurement(sentence)), now = 1_900)
+        // Background: unfinished visit is cancelled and nothing is remembered.
+        tracker.invalidateLifecycle()
         assertEquals(0, tracker.preparedCount())
+        // Resume: work resumes from a clean state with a fresh gesture.
+        tracker.onUserScrollStarted()
+        tracker.observeAt(listOf(measurement(sentence)), now = 2_000)
+        tracker.onUserScrollStopped()
+        tracker.observeAt(listOf(measurement(sentence)), now = 10_000)
+        assertTrue(tracker.observeAt(listOf(measurement(sentence)), now = 12_000)
+            .any { it is EncounterUpdate.Prepared })
     }
 
     @Test
-    fun knownUnitNeverAccumulatesAndDecayNeverAssignsIt() {
-        val tracker = EncounterTracker(identity)
-        val sentence = candidate(unit = "lu-known")
-        tracker.updateKnownUnits(setOf("lu-known"))
-        tracker.observe(listOf(measurement(sentence)), now = 0)
-        val result = tracker.observe(listOf(measurement(sentence)), now = 5000)
-        assertTrue(result.none { it is EncounterUpdate.Prepared })
-        assertEquals(0, tracker.preparedCount())
+    fun aFreshTrackerAfterResumeStartsFromZero() {
+        val sentence = candidate()
+        val before = scrolledTracker()
+        before.observeAt(listOf(measurement(sentence)), now = 0)
+        before.observeAt(listOf(measurement(sentence)), now = 1_900)
+        before.invalidateLifecycle()
+        // A new observer instance (the screen's restart path) has no prepared state.
+        val after = EncounterTracker(identity)
+        after.onUserScrollStarted()
+        after.update(emptyList(), 1, 0, reading)
+        after.onUserScrollStopped()
+        after.observeAt(listOf(measurement(sentence)), now = 2_000)
+        assertTrue(after.observeAt(listOf(measurement(sentence)), now = 3_000)
+            .none { it is EncounterUpdate.Prepared })
     }
 
-    // ------------------------------------------------------------ decay table
+    // -------------------------------------------------------- P1-01 status
 
     @Test
     fun decayTableUsesTheFrozenBoundaries() {
@@ -331,93 +303,117 @@ class EncounterPolicyTest {
     }
 
     @Test
-    fun pinnedIsAlwaysHighAndKnownHasNoMarking() {
-        assertEquals(
-            LearningIntensity.HIGH,
-            DecayPolicy.intensityFor(7, SavedWordStatus.PINNED),
-        )
-        assertEquals(
-            LearningIntensity.NONE,
-            DecayPolicy.intensityFor(0, SavedWordStatus.KNOWN),
-        )
-        assertEquals(
-            LearningIntensity.NONE,
-            DecayPolicy.intensityFor(0, null),
-        )
-    }
-
-    @Test
-    fun onlyAutoTrackedUnitsAccumulateEncounters() {
+    fun knownStillAccumulatesSoReactivatedMarkingCanDecay() {
         assertTrue(DecayPolicy.accumulatesEncounters(SavedWordStatus.AUTO_TRACKED))
+        assertTrue("KNOWN keeps decaying after reactivation", DecayPolicy.accumulatesEncounters(SavedWordStatus.KNOWN))
         assertFalse(DecayPolicy.accumulatesEncounters(SavedWordStatus.PINNED))
-        assertFalse(DecayPolicy.accumulatesEncounters(SavedWordStatus.KNOWN))
         assertFalse(DecayPolicy.accumulatesEncounters(null))
     }
 
     @Test
-    fun unpinningResumesThePreviousAutomaticCycle() {
-        // Pinning does not delete encounters, so the automatic level that was stored
-        // before the pin is still what an unpin shows.
-        val beforePin = DecayPolicy.intensityFor(3, SavedWordStatus.AUTO_TRACKED)
-        val pinned = DecayPolicy.intensityFor(3, SavedWordStatus.PINNED)
-        val afterUnpin = DecayPolicy.intensityFor(3, SavedWordStatus.AUTO_TRACKED)
-        assertEquals(LearningIntensity.LOW, beforePin)
-        assertEquals(LearningIntensity.HIGH, pinned)
-        assertEquals(beforePin, afterUnpin)
+    fun pinnedBlocksAccumulationAndUnpinResumesThePreviousCycle() {
+        val tracker = scrolledTracker()
+        val sentence = candidate()
+        tracker.updatePinnedUnits(setOf("lu-a"))
+        tracker.observeAt(listOf(measurement(sentence)), now = 0)
+        assertTrue(tracker.observeAt(listOf(measurement(sentence)), now = 5_000)
+            .none { it is EncounterUpdate.Prepared })
+
+        // Unpinning restores accumulation; the automatic level itself is a pure
+        // function of the stored count, so it is unchanged by the pin.
+        tracker.updatePinnedUnits(emptySet())
+        tracker.onUserScrollStarted()
+        tracker.observeAt(emptyList(), now = 5_100)
+        tracker.onUserScrollStopped()
+        tracker.observeAt(listOf(measurement(sentence)), now = 6_000)
+        assertTrue(tracker.observeAt(listOf(measurement(sentence)), now = 8_500)
+            .any { it is EncounterUpdate.Prepared })
     }
 
-    // -------------------------------------------------------------- identity
+    @Test
+    fun knownUnitIsNotSuppressedFromQualification() {
+        // P1-01: a KNOWN unit met again by a later lookup must be able to accumulate,
+        // so it must not be filtered out of the candidate set.
+        val tracker = scrolledTracker()
+        val sentence = candidate()
+        tracker.observeAt(listOf(measurement(sentence)), now = 0)
+        assertTrue(tracker.observeAt(listOf(measurement(sentence)), now = 2_000)
+            .any { it is EncounterUpdate.Prepared })
+    }
+
+    // ------------------------------------------------------------ P1-04 identity
 
     @Test
-    fun blockIdentityRejectsRevisionAndHashMismatch() {
+    fun blockIdentityRejectsOrdinalHashAndSurrogateMismatch() {
         val text = "Una frase. Otra frase."
         val key = candidate(start = 0, end = 10).key(identity)
         assertTrue(EncounterIdentity.matchesBlock(text, 0, "bh1", key))
         assertFalse(EncounterIdentity.matchesBlock(text, 1, "bh1", key))
         assertFalse(EncounterIdentity.matchesBlock(text, 0, "bh-other", key))
+
+        val split = candidate(start = 0, end = 10).key(identity)
+            .copy(sentenceStartUtf16 = 2, sentenceEndUtf16 = 3)
+        assertFalse(EncounterIdentity.matchesBlock("a😀b", 0, "bh1", split))
     }
 
     @Test
-    fun splitSurrogateRangeIsRejected() {
-        val text = "a😀b"
-        val key = candidate(start = 0, end = 10).key(identity).copy(
-            sentenceStartUtf16 = 2, sentenceEndUtf16 = 3,
-        )
-        // Offset 2 is the low surrogate of the pair at 1..2.
-        assertFalse(EncounterIdentity.matchesBlock(text, 0, "bh1", key))
-    }
-
-    @Test
-    fun evidenceMustBeCommittedResolvedForTheExactUnit() {
-        val key = candidate().key(identity)
+    fun arbitraryUtf16SliceIsRejectedWhenItIsNotTheExactSentence() {
+        val text = "Ayer comió pan. Hoy comió sopa."
+        val firstSentenceEnd = text.indexOf("Hoy") - 1
+        // Exact bounds accepted.
         assertTrue(
-            EncounterIdentity.evidenceSupports(
-                eventUnitId = "lu-a", eventResolution = "RESOLVED",
-                eventDisplayCommitted = true, eventBlockId = "b1",
-                eventBlockTextHash = "bh1", eventRangeContainsSentence = true, key = key,
+            EncounterIdentity.matchesExactSentenceBounds(
+                text, 0, 5,
+                candidate(start = 0, end = firstSentenceEnd).key(identity),
             ),
         )
+        // An arbitrary slice that merely contains a resolved lookup is rejected.
         assertFalse(
-            EncounterIdentity.evidenceSupports(
-                eventUnitId = "lu-b", eventResolution = "RESOLVED",
-                eventDisplayCommitted = true, eventBlockId = "b1",
-                eventBlockTextHash = "bh1", eventRangeContainsSentence = true, key = key,
+            EncounterIdentity.matchesExactSentenceBounds(
+                text, 0, 5,
+                candidate(start = 0, end = 8).key(identity),
             ),
         )
+        // A token in the second sentence has different exact bounds.
+        val secondStart = text.indexOf("Hoy")
         assertFalse(
-            EncounterIdentity.evidenceSupports(
-                eventUnitId = "lu-a", eventResolution = "AMBIGUOUS",
-                eventDisplayCommitted = true, eventBlockId = "b1",
-                eventBlockTextHash = "bh1", eventRangeContainsSentence = true, key = key,
+            EncounterIdentity.matchesExactSentenceBounds(
+                text, secondStart, secondStart + 3,
+                candidate(start = 0, end = firstSentenceEnd).key(identity),
             ),
         )
-        assertFalse(
-            EncounterIdentity.evidenceSupports(
-                eventUnitId = "lu-a", eventResolution = "RESOLVED",
-                eventDisplayCommitted = false, eventBlockId = "b1",
-                eventBlockTextHash = "bh1", eventRangeContainsSentence = true, key = key,
-            ),
+    }
+
+    @Test
+    fun spanUnambiguityRequiresExactlyOneUnitAndNoOpenAmbiguity() {
+        assertTrue(EncounterIdentity.spanIsUnambiguous(setOf("lu-a"), hasUnresolvedAmbiguity = false))
+        assertFalse("two values on one span", EncounterIdentity.spanIsUnambiguous(setOf("lu-a", "lu-b"), false))
+        assertFalse("open ambiguity", EncounterIdentity.spanIsUnambiguous(setOf("lu-a"), true))
+        assertFalse("nothing confirmed", EncounterIdentity.spanIsUnambiguous(emptySet(), false))
+    }
+
+    @Test
+    fun evidenceRequiresFinalResolvedConfirmedKindAndMatchingBlock() {
+        val key = candidate().key(identity)
+        fun supports(
+            unit: String? = "lu-a",
+            resolution: String = "RESOLVED",
+            committed: Boolean = true,
+            kind: String? = "LEXEME_SENSE",
+            hash: String = "bh1",
+            inside: Boolean = true,
+        ) = EncounterIdentity.evidenceSupports(
+            eventUnitId = unit, eventResolution = resolution,
+            eventDisplayCommitted = committed, eventUnitKind = kind,
+            eventBlockTextHash = hash, eventRangeInsideSentence = inside, key = key,
         )
+        assertTrue(supports())
+        assertFalse(supports(unit = "lu-b"))
+        assertFalse("still ambiguous is not evidence", supports(resolution = "AMBIGUOUS"))
+        assertFalse(supports(committed = false))
+        assertFalse("FORM_ONLY is not a confirmed value", supports(kind = "FORM_ONLY"))
+        assertFalse(supports(hash = "bh-other"))
+        assertFalse(supports(inside = false))
     }
 
     @Test
@@ -427,13 +423,30 @@ class EncounterPolicyTest {
         assertTrue(base.digest != candidate(unit = "lu-b").key(identity).digest)
         assertTrue(base.digest != candidate(start = 1).key(identity).digest)
         assertTrue(base.digest != candidate(blockHash = "bh2").key(identity).digest)
-        assertTrue(
-            base.digest != candidate().key(identity.copy(blocksRevision = 2)).digest,
-        )
-        assertTrue(
-            base.digest != candidate().key(identity.copy(documentModelVersion = "0.3")).digest,
-        )
+        assertTrue(base.digest != candidate().key(identity.copy(blocksRevision = 2)).digest)
+        assertTrue(base.digest != candidate().key(identity.copy(documentModelVersion = "0.3")).digest)
         assertTrue(base.digest != candidate().key(identity.copy(contentHash = "hash-2")).digest)
+    }
+
+    @Test
+    fun candidateCarriesTheEpochAndEvidenceCapturedAtQualification() {
+        val sentence = candidate(epoch = 7, evidence = "event-42")
+        assertEquals(7, sentence.expectedEpoch)
+        assertEquals("event-42", sentence.evidenceLookupEventId)
+        // The key never reads a live epoch: it is built from the captured identity.
+        val key = sentence.key(identity)
+        assertEquals("event-42", sentence.evidenceLookupEventId)
+        assertTrue(key.digest.isNotEmpty())
+    }
+
+    @Test
+    fun seededCommittedSentencesNeverQualifyAgain() {
+        val tracker = scrolledTracker()
+        val sentence = candidate()
+        tracker.seedCommitted(setOf(sentence.stableId))
+        tracker.observeAt(listOf(measurement(sentence)), now = 0)
+        assertTrue(tracker.observeAt(listOf(measurement(sentence)), now = 5_000)
+            .none { it is EncounterUpdate.Prepared })
     }
 
     @Test
@@ -443,5 +456,16 @@ class EncounterPolicyTest {
         assertEquals(19, bounds.startUtf16)
         assertEquals(text.length, bounds.endUtf16)
         assertEquals("Hoy vuelvo temprano.", bounds.text)
+    }
+
+    @Test
+    fun decayNeverAssignsKnown() {
+        // The pure policy has no status write at all: the automatic level is a function
+        // of the count, and PINNED/KNOWN are read elsewhere.
+        assertNull(
+            listOf(0, 1, 3, 5, 100).firstOrNull {
+                DecayPolicy.automaticIntensity(it) == LearningIntensity.NONE && it < 5
+            },
+        )
     }
 }

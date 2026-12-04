@@ -232,16 +232,19 @@ fun ReaderScreen(
                     if (!restoring) {
                         hasReadingActivity = true
                         controller.onEncounterScrollStarted(userDriven = true)
+                    } else {
+                        // A restore owns the movement; it must not arm qualification.
+                        controller.onEncounterScrollStarted(userDriven = false)
                     }
                 } else {
-                    // The gesture (or fling) ended. This settle pass is the one that can
-                    // turn a prepared sentence that left the viewport into evidence.
+                    // The gesture (and fling) ended: the Reader is stationary again, and
+                    // only now may a continuous-visibility dwell start.
                     controller.onEncounterScrollStopped()
                     controller.observeViewport(
                         layouts = layouts.toMap(),
                         origins = origins.toMap(),
                         viewport = readerViewport,
-                        userScroll = !restoring,
+                        userScroll = false,
                     )
                     restoring = false
                 }
@@ -253,6 +256,16 @@ fun ReaderScreen(
     val orientation = LocalConfiguration.current.orientation
     LaunchedEffect(settings, orientation) {
         controller.onReaderLayoutChanged()
+    }
+    // The reading-settings dropdown and the settings screen both cover the text.
+    LaunchedEffect(settingsExpanded) {
+        controller.onSettingsVisibilityChanged(settingsExpanded)
+    }
+    // The quick popover is a covering surface too: showing it ends the current
+    // stationary-dwell observation period.
+    val popoverVisible = selection != null && !controller.cardVisible
+    LaunchedEffect(popoverVisible) {
+        if (popoverVisible) controller.onPopoverOpened()
     }
     // Qualification follows the actual viewport: every settled list position measures
     // the visible sentences in one batch, so a frame never runs a query per glyph.
@@ -276,7 +289,10 @@ fun ReaderScreen(
     LaunchedEffect(controller, controller.readerDocument) {
         while (true) {
             kotlinx.coroutines.delay(ENCOUNTER_TICK_MS)
-            if (!controller.encountersActive) break
+            // A background moment must not kill the ticker: the Reader is expected to
+            // resume with a fresh observer, and this loop has to still be running for it
+            // to be sampled at all.
+            if (!controller.encountersActive) continue
             controller.observeViewport(
                 layouts = layouts.toMap(),
                 origins = origins.toMap(),
@@ -336,7 +352,7 @@ fun ReaderScreen(
                     controller.onReaderPaused()
                     if (hasReadingActivity) currentAnchor()?.let { controller.saveAnchor(it) }
                 }
-                Lifecycle.Event.ON_STOP -> controller.stopEncounters()
+                Lifecycle.Event.ON_STOP -> controller.onReaderPaused()
                 else -> Unit
             }
         }

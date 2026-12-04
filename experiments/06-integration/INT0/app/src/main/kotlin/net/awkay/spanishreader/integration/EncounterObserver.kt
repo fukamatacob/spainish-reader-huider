@@ -41,22 +41,27 @@ class EncounterObserver(private val clock: MonotonicClock) {
     private var candidatesByParagraph: Map<Int, List<Candidate>> = emptyMap()
     private var tracker: EncounterTracker? = null
     private var generation: Int = 0
+
     /**
-     * True while a programmatic restore owns the scroll position. The screen sets it
-     * for the anchor scroll, so a restore can never be mistaken for reading.
+     * True while a programmatic restore owns the scroll position. A restore is not
+     * reading activity and cancels unfinished visits instead of qualifying them.
      */
     private var programmaticScroll: Boolean = false
 
     val isReady: Boolean get() = tracker != null
 
-    fun start(identity: ReaderIdentity, committed: Set<String>, knownUnits: Set<String>) {
+    fun start(identity: ReaderIdentity, committed: Set<String>, pinnedUnits: Set<String>) {
         val next = EncounterTracker(identity)
         next.seedCommitted(committed)
-        next.updateKnownUnits(knownUnits)
+        next.updatePinnedUnits(pinnedUnits)
         tracker = next
         generation += 1
     }
 
+    /**
+     * Stops qualification for this Reader lifetime. A later resume starts a fresh
+     * tracker, so unfinished visits are never restored across background/foreground.
+     */
     fun stop() {
         tracker?.invalidateLifecycle()
         tracker = null
@@ -65,17 +70,18 @@ class EncounterObserver(private val clock: MonotonicClock) {
     }
 
     /**
-     * Indexes confirmed occurrences by paragraph. Only occurrences whose sentence
-     * bounds can be derived from the stored block text become candidates.
+     * Indexes confirmed occurrences by paragraph. Each occurrence already carries the
+     * epoch and single evidence event that were valid when it was read, so nothing is
+     * re-derived at commit time.
      *
-     * A sentence that would carry two different confirmed units is a conflicting
-     * identity and is dropped entirely: the policy must not attribute it to one unit.
+     * A span that the store could not resolve to exactly one confirmed value is not
+     * present in [occurrences] at all; this method additionally refuses a sentence that
+     * would mix two units, because such a sentence must never be attributed.
      */
     fun rebindCandidates(
         paragraphs: List<ReaderParagraph>,
         occurrences: List<ConfirmedOccurrence>,
         identity: ReaderIdentity,
-        knownUnits: Set<String>,
     ) {
         val byBlock = paragraphs.associateBy { it.blockId }
         val resolved = mutableListOf<ResolvedOccurrence>()
@@ -83,6 +89,7 @@ class EncounterObserver(private val clock: MonotonicClock) {
             val paragraph = byBlock[occurrence.blockId] ?: return@forEach
             if (occurrence.tokenEndUtf16 > paragraph.text.length) return@forEach
             if (occurrence.tokenStartUtf16 < 0) return@forEach
+            if (occurrence.evidenceLookupEventId.isEmpty()) return@forEach
             val bounds = SentenceSegmenter.boundsAt(
                 paragraph.text, occurrence.tokenStartUtf16, occurrence.tokenEndUtf16,
             )
@@ -94,24 +101,21 @@ class EncounterObserver(private val clock: MonotonicClock) {
                 occurrenceStartUtf16 = occurrence.tokenStartUtf16,
                 occurrenceEndUtf16 = occurrence.tokenEndUtf16,
                 lexicalUnitId = occurrence.lexicalUnitId,
+                expectedEpoch = occurrence.expectedEpoch,
+                evidenceLookupEventId = occurrence.evidenceLookupEventId,
             )
         }
-        // One exact token range must never resolve to two different units. If it does,
-        // the whole sentence is unqualified rather than attributed to a guessed unit.
-        val unitsByRange = mutableMapOf<String, MutableSet<String>>()
+        // One sentence of one unit is one candidate, however many occurrences of that
+        // unit it contains. A sentence that would carry two different units is a
+        // conflicting identity and is dropped entirely.
+        val unitsBySentence = mutableMapOf<String, MutableSet<String>>()
         resolved.forEach { item ->
-            unitsByRange.getOrPut(item.rangeId) { mutableSetOf() } += item.lexicalUnitId
+            unitsBySentence.getOrPut(item.sentenceId) { mutableSetOf() } += item.lexicalUnitId
         }
-        val conflictingSentences = resolved
-            .filter { unitsByRange[it.rangeId]?.size != 1 }
-            .map { it.sentenceId }
-            .toSet()
-        // A sentence of one unit is one candidate, no matter how many occurrences of
-        // that unit it contains.
+        val conflictingSentences = unitsBySentence.filterValues { it.size != 1 }.keys
         val bySentence = LinkedHashMap<String, Candidate>()
         resolved.forEach { item ->
             if (item.sentenceId in conflictingSentences) return@forEach
-            if (item.lexicalUnitId in knownUnits) return@forEach
             val key = "${item.sentenceId}|${item.lexicalUnitId}"
             if (bySentence.containsKey(key)) return@forEach
             bySentence[key] = Candidate(
@@ -123,6 +127,8 @@ class EncounterObserver(private val clock: MonotonicClock) {
                     blockTextHash = item.paragraph.blockTextHash,
                     sentenceStartUtf16 = item.sentenceStartUtf16,
                     sentenceEndUtf16 = item.sentenceEndUtf16,
+                    expectedEpoch = item.expectedEpoch,
+                    evidenceLookupEventId = item.evidenceLookupEventId,
                 ),
                 contentHash = identity.contentHash,
                 documentModelVersion = identity.documentModelVersion,
@@ -134,18 +140,6 @@ class EncounterObserver(private val clock: MonotonicClock) {
             result.getOrPut(candidate.candidate.blockOrdinal) { mutableListOf() } += candidate
         }
         candidatesByParagraph = result
-    }
-
-    private data class ResolvedOccurrence(
-        val paragraph: ReaderParagraph,
-        val sentenceStartUtf16: Int,
-        val sentenceEndUtf16: Int,
-        val occurrenceStartUtf16: Int,
-        val occurrenceEndUtf16: Int,
-        val lexicalUnitId: String,
-    ) {
-        val sentenceId: String get() = "${paragraph.blockId}|$sentenceStartUtf16|$sentenceEndUtf16"
-        val rangeId: String get() = "$sentenceId|$occurrenceStartUtf16|$occurrenceEndUtf16"
     }
 
     fun invalidateLayout() {
@@ -165,32 +159,25 @@ class EncounterObserver(private val clock: MonotonicClock) {
         tracker?.invalidateLifecycle()
     }
 
-    fun updateKnownUnits(units: Set<String>) {
-        tracker?.updateKnownUnits(units)
+    fun updatePinnedUnits(units: Set<String>) {
+        tracker?.updatePinnedUnits(units)
     }
 
-    /**
-     * A real gesture started moving the list. It arms the commit permission for the
-     * passes that follow the settle; a programmatic restore never calls this.
-     */
+    /** A real gesture began: movement cancels every unprepared dwell. */
     fun onUserScrollStarted() {
         programmaticScroll = false
-        // The gesture begins here. Everything already read is armed, and the write
-        // happens later, when the measurement shows the sentence out of the viewport.
-        tracker?.armPrepared()
+        tracker?.onUserScrollStarted()
     }
 
+    /** The gesture and its fling stopped, so the Reader is stationary again. */
+    fun onUserScrollStopped() {
+        tracker?.onUserScrollStopped()
+    }
+
+    /** A programmatic restore: not reading activity, and it cancels unfinished visits. */
     fun onProgrammaticScrollStarted() {
         programmaticScroll = true
-    }
-
-    /**
-     * Consumes the "the user really scrolled" permission. A prepared sentence that left
-     * the viewport is written once; the flag then has to be armed by another gesture, so
-     * recomposition and repeated callbacks can never keep writing.
-     */
-    fun onUserScrollStopped() {
-        tracker?.endUserGesture()
+        tracker?.onProgrammaticScroll()
     }
 
     /**
@@ -205,7 +192,6 @@ class EncounterObserver(private val clock: MonotonicClock) {
         origins: Map<Int, Offset>,
         viewport: Rect,
         state: EncounterForegroundState,
-        userScroll: Boolean,
     ): List<EncounterUpdate> {
         val active = tracker ?: return emptyList()
         if (viewport.height <= 0f) return emptyList()
@@ -231,21 +217,35 @@ class EncounterObserver(private val clock: MonotonicClock) {
                 measurements += SentenceMeasurement(sentence, inside)
             }
         }
-        // The arming and the commit both come from real user gestures. A programmatic
-        // restore passes `false`, so it can prepare nothing and can commit nothing.
-        val updates = active.update(
+        if (programmaticScroll) {
+            // Measured while a restore owns the position: never accumulate or commit.
+            active.onProgrammaticScroll()
+            return emptyList()
+        }
+        return active.update(
             measurements = measurements,
             generation = generation,
             nowMs = clock.nowMs(),
             state = state,
-            userScroll = userScroll && !programmaticScroll,
         )
-        return updates
     }
 
-    /** The key of a committed candidate, for the durable insert. */
+    /** The key of a candidate, for the durable insert. */
     fun keyOf(paragraphIndex: Int, sentence: SentenceCandidate): SentenceKey? =
         candidatesByParagraph[paragraphIndex]
             ?.firstOrNull { it.candidate.stableId == sentence.stableId }
             ?.key()
+
+    private data class ResolvedOccurrence(
+        val paragraph: ReaderParagraph,
+        val sentenceStartUtf16: Int,
+        val sentenceEndUtf16: Int,
+        val occurrenceStartUtf16: Int,
+        val occurrenceEndUtf16: Int,
+        val lexicalUnitId: String,
+        val expectedEpoch: Int,
+        val evidenceLookupEventId: String,
+    ) {
+        val sentenceId: String get() = "${paragraph.blockId}|$sentenceStartUtf16|$sentenceEndUtf16"
+    }
 }

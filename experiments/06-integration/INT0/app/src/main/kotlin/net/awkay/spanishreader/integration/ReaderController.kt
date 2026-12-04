@@ -118,6 +118,22 @@ class ReaderController(
     private var confirmedOccurrences: List<ConfirmedOccurrence> = emptyList()
     private var reopenedCommittedKeys: Set<String> = emptySet()
 
+    /**
+     * Reader lifetime of the encounter subsystem. A late database result is only
+     * published while this value still matches and the lifetime is not closed.
+     */
+    private var encounterLifetime: Int = 0
+    private var encounterLifetimeClosed: Boolean = false
+
+    /** Guards candidate reloads so an older read cannot overwrite a newer index. */
+    private var encounterCandidateGeneration: Int = 0
+
+    /** True while the settings sheet covers the Reader. */
+    private var settingsOpen: Boolean = false
+
+    /** True while an anchor restore owns the scroll position. */
+    private var restoringPosition: Boolean = false
+
     /** The window/Reader resumed + focused state the policy needs. */
     private var readerResumed: Boolean = true
     private var windowFocused: Boolean = true
@@ -269,17 +285,16 @@ class ReaderController(
             repository.committedEncounterKeys(confirmedOccurrences.map { it.lexicalUnitId }.toSet())
         }
         reopenedCommittedKeys = committed
-        val known = withContext(Dispatchers.IO) {
+        val pinned = withContext(Dispatchers.IO) {
             confirmedOccurrences.map { it.lexicalUnitId }.toSet()
-                .filter { repository.savedWordStatus(it) == SavedWordStatus.KNOWN }
+                .filter { repository.savedWordStatus(it) == SavedWordStatus.PINNED }
                 .toSet()
         }
-        encounterObserver.start(readerIdentity, committed, known)
+        encounterObserver.start(readerIdentity, committed, pinned)
         encounterObserver.rebindCandidates(
             paragraphs = reader.paragraphs,
             occurrences = confirmedOccurrences,
             identity = readerIdentity,
-            knownUnits = known,
         )
         if (restored == ProgressRestore.None) {
             // A new document has no saved anchor to overwrite. This is the one
@@ -707,11 +722,11 @@ class ReaderController(
     // ------------------------------------------------------- encounter policy
 
     /**
-     * Called by the Reader screen on a real, user-driven layout pass.
+     * Called by the Reader screen on a real viewport pass.
      *
      * The controller owns the lifecycle/focus/modal predicate and the durable write;
-     * the screen only supplies real geometry. Updates are handled in one batch per
-     * pass, and only a [EncounterUpdate.Committed] produces a database call.
+     * the screen only supplies real geometry. Updates are handled in one batch per pass
+     * and only [EncounterUpdate.Committed] produces a database call.
      */
     fun observeViewport(
         layouts: Map<Int, androidx.compose.ui.text.TextLayoutResult>,
@@ -720,6 +735,10 @@ class ReaderController(
         userScroll: Boolean,
     ) {
         if (!encounterObserver.isReady) return
+        if (encounterLifetimeClosed) return
+        // A pass over a restoring list is not reading activity, whatever the caller
+        // believes; the screen marks restores explicitly and this closes the gap.
+        if (userScroll && restoringPosition) return
         val updates = encounterObserver.observe(
             layouts = layouts,
             origins = origins,
@@ -727,10 +746,9 @@ class ReaderController(
             state = EncounterForegroundState(
                 resumed = readerResumed,
                 windowFocused = windowFocused,
-                cardOpen = cardVisible,
+                cardOpen = cardVisible || settingsOpen,
                 lookupInFlight = lookup is LookupUi.Loading,
             ),
-            userScroll = userScroll,
         )
         updates.forEach { update ->
             when (update) {
@@ -741,46 +759,56 @@ class ReaderController(
     }
 
     /**
-     * One durable insert for one qualified sentence. The database re-checks the epoch,
-     * the status, the revision and the evidence inside its own transaction, so a
-     * stale commit is rejected instead of corrupting the cycle. The marking is
-     * refreshed only after a successful durable insert.
+     * One durable insert for one qualified sentence.
+     *
+     * The candidate already carries the epoch and the single evidence event that were
+     * valid when it was indexed; neither is re-read here. The store re-checks them
+     * transactionally, so a reset between qualification and write is rejected instead
+     * of being absorbed into the new cycle.
      */
     private fun commitEncounter(update: EncounterUpdate.Committed) {
         val identity = encounterIdentity ?: return
-        val key = update.candidate.key(identity)
+        if (encounterLifetimeClosed) return
+        val candidate = update.visit.candidate
+        val key = candidate.key(identity)
+        val lifetime = encounterLifetime
         scope.launch {
             val result = try {
                 withContext(Dispatchers.IO) {
-                    val state = repository.encounterState(key.lexicalUnitId)
-                        ?: return@withContext null
-                    val evidence = repository.encounterEvidence(
-                        documentId = documentId,
-                        lexicalUnitId = key.lexicalUnitId,
-                        blockId = key.blockId,
-                        sentenceStartUtf16 = key.sentenceStartUtf16,
-                        sentenceEndUtf16 = key.sentenceEndUtf16,
-                    ).firstOrNull() ?: return@withContext null
-                    repository.recordEncounter(key, evidence.eventId, state.epoch)
+                    repository.recordEncounter(
+                        key = key,
+                        evidenceLookupEventId = candidate.evidenceLookupEventId,
+                        expectedEpoch = candidate.expectedEpoch,
+                    )
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
-                this@ReaderController.error = "Encounter could not be recorded: ${error.message}"
+                if (isEncounterLifetimeCurrent(lifetime)) {
+                    this@ReaderController.error =
+                        "Encounter could not be recorded: ${error.message}"
+                }
                 return@launch
             }
-            when (result) {
-                is EncounterWrite.Inserted -> refreshHighlights()
-                is EncounterWrite.Duplicate -> Unit
-                is EncounterWrite.Rejected -> Unit
-                null -> Unit
-            }
+            // A result for a closed or replaced Reader must not publish anything.
+            if (!isEncounterLifetimeCurrent(lifetime)) return@launch
+            if (result is EncounterWrite.Inserted) refreshHighlights()
         }
     }
+
+    private fun isEncounterLifetimeCurrent(lifetime: Int): Boolean =
+        !encounterLifetimeClosed && encounterLifetime == lifetime
 
     /** The Reader screen reports lifecycle state changes that invalidate visits. */
     fun onReaderResumed() {
         readerResumed = true
+        // Qualification resumes from a clean slate: an unfinished visit from before the
+        // pause is never restored.
+        if (!encounterObserver.isReady && encounterIdentity != null) {
+            startEncounterObserver()
+        } else {
+            encounterObserver.invalidateLifecycle()
+        }
     }
 
     fun onReaderPaused() {
@@ -794,6 +822,18 @@ class ReaderController(
         if (!focused) encounterObserver.invalidateLifecycle()
     }
 
+    /** The quick popover just appeared; it covers the text while shown. */
+    fun onPopoverOpened() {
+        encounterObserver.invalidateModal()
+    }
+
+    /** The settings sheet is a covering modal surface, not reading time. */
+    fun onSettingsVisibilityChanged(open: Boolean) {
+        if (settingsOpen == open) return
+        settingsOpen = open
+        if (open) encounterObserver.invalidateModal()
+    }
+
     /** The screen reports a real layout/font change, so timers cannot survive it. */
     fun onReaderLayoutChanged() {
         encounterObserver.invalidateLayout()
@@ -801,12 +841,13 @@ class ReaderController(
 
     fun onEncounterScrollStarted(userDriven: Boolean) {
         if (userDriven) {
+            restoringPosition = false
             encounterObserver.onUserScrollStarted()
         } else {
             // A programmatic move (anchor restore, app-driven jump) invalidates an
             // in-flight visit instead of qualifying the sentence it scrolls past.
+            restoringPosition = true
             encounterObserver.onProgrammaticScrollStarted()
-            encounterObserver.invalidateLayout()
         }
     }
 
@@ -816,10 +857,12 @@ class ReaderController(
 
     /** True while the observer may still qualify new visits for this Reader. */
     val encountersActive: Boolean
-        get() = encounterObserver.isReady && readerResumed
+        get() = encounterObserver.isReady && readerResumed && !encounterLifetimeClosed
 
     /** Stops qualification for this Reader lifetime; the list stays in the database. */
     fun stopEncounters() {
+        encounterLifetimeClosed = true
+        encounterLifetime += 1
         encounterObserver.stop()
     }
 
@@ -832,25 +875,64 @@ class ReaderController(
         refillEncounterCandidates(identity)
     }
 
+    /**
+     * Reloads the candidate index. The read is generation- and lifetime-guarded: a
+     * result that arrives after another refresh, a reset of the observer or the close of
+     * this Reader is discarded rather than published into a different state.
+     */
     private fun refillEncounterCandidates(identity: ReaderIdentity) {
         val reader = readerDocument ?: return
+        val lifetime = encounterLifetime
+        val request = ++encounterCandidateGeneration
         scope.launch {
             val occurrences = withContext(Dispatchers.IO) {
                 repository.confirmedOccurrences(documentId)
             }
-            val known = withContext(Dispatchers.IO) {
-                occurrences.map { it.lexicalUnitId }.toSet()
-                    .filter { repository.savedWordStatus(it) == SavedWordStatus.KNOWN }
-                    .toSet()
-            }
+            if (!isEncounterLifetimeCurrent(lifetime)) return@launch
+            if (encounterCandidateGeneration != request) return@launch
             if (encounterIdentity != identity) return@launch
             confirmedOccurrences = occurrences
-            encounterObserver.updateKnownUnits(known)
             encounterObserver.rebindCandidates(
                 paragraphs = reader.paragraphs,
                 occurrences = occurrences,
                 identity = identity,
-                knownUnits = known,
+            )
+        }
+    }
+
+    /**
+     * Builds the observer for this Reader lifetime from the durable state. Only PINNED
+     * units are suppressed; KNOWN still accumulates because a later confirmed lookup
+     * reactivates its marking.
+     */
+    private fun startEncounterObserver() {
+        val identity = encounterIdentity ?: return
+        val reader = readerDocument ?: return
+        val lifetime = encounterLifetime
+        val request = ++encounterCandidateGeneration
+        scope.launch {
+            val occurrences = withContext(Dispatchers.IO) {
+                repository.confirmedOccurrences(documentId)
+            }
+            if (!isEncounterLifetimeCurrent(lifetime)) return@launch
+            if (encounterCandidateGeneration != request) return@launch
+            val committed = withContext(Dispatchers.IO) {
+                repository.committedEncounterKeys(occurrences.map { it.lexicalUnitId }.toSet())
+            }
+            if (!isEncounterLifetimeCurrent(lifetime)) return@launch
+            if (encounterCandidateGeneration != request) return@launch
+            val pinned = withContext(Dispatchers.IO) {
+                occurrences.map { it.lexicalUnitId }.toSet()
+                    .filter { repository.savedWordStatus(it) == SavedWordStatus.PINNED }
+                    .toSet()
+            }
+            if (!isEncounterLifetimeCurrent(lifetime)) return@launch
+            confirmedOccurrences = occurrences
+            encounterObserver.start(identity, committed, pinned)
+            encounterObserver.rebindCandidates(
+                paragraphs = reader.paragraphs,
+                occurrences = occurrences,
+                identity = identity,
             )
         }
     }

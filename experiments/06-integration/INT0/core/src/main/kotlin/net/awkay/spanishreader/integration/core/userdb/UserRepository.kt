@@ -14,6 +14,7 @@ import net.awkay.spanishreader.integration.core.learning.EncounterWrite
 import net.awkay.spanishreader.integration.core.learning.LearningIntensity
 import net.awkay.spanishreader.integration.core.learning.ResetSentence
 import net.awkay.spanishreader.integration.core.learning.SentenceKey
+import net.awkay.spanishreader.integration.core.learning.SpanIdentity
 import net.awkay.spanishreader.integration.core.model.CanonicalHash
 import net.awkay.spanishreader.integration.core.model.SpanishNormalizer
 import net.awkay.spanishreader.integration.core.reader.ContextClipper
@@ -592,67 +593,129 @@ class UserRepository(
      * not proof of a later event: suppression needs a strictly later confirmation.
      */
     fun highlights(documentId: String): List<HighlightOccurrence> {
-        val result = mutableListOf<RawHighlight>()
+        val store = EncounterStore(db)
+        val rows = mutableListOf<RawHighlight>()
+        // One row per exact span with its *final* resolution, so a promoted occurrence
+        // is treated as confirmed evidence and not as the ambiguity it originally
+        // displayed. Conflicting values on one span are visible here, never collapsed.
         db.rawQuery(
-            """SELECT e.block_id, e.token_start_utf16, e.token_end_utf16, e.lexical_unit_id,
-                      e.display_resolution
+            """SELECT e.block_id, e.token_start_utf16, e.token_end_utf16,
+                      e.lexical_unit_id, e.resolution,
+                      COALESCE(
+                          CASE e.resolution_source
+                              WHEN 'USER_SELECTED' THEN e.selected_at
+                              ELSE e.occurred_at
+                          END,
+                          e.occurred_at) AS confirmed_at
                FROM lookup_events e
                WHERE e.document_id = ? AND e.display_committed = 1
-                 AND e.resolution IN ('RESOLVED', 'AMBIGUOUS')
-                 AND NOT EXISTS (
-                     SELECT 1 FROM saved_words s
-                     WHERE s.lexical_unit_id = e.lexical_unit_id
-                       AND s.status = 'KNOWN'
-                       AND COALESCE(
-                               CASE e.resolution_source
-                                   WHEN 'USER_SELECTED' THEN e.selected_at
-                                   ELSE e.occurred_at
-                               END,
-                               e.occurred_at
-                           ) <= s.updated_at
-                 )
-               GROUP BY e.occurrence_key
-               ORDER BY e.block_id, e.token_start_utf16, e.token_end_utf16""",
+               ORDER BY e.block_id, e.token_start_utf16, e.token_end_utf16,
+                        confirmed_at, e.id""",
             arrayOf(documentId),
         ).use { cursor ->
             while (cursor.moveToNext()) {
-                result += RawHighlight(
+                rows += RawHighlight(
                     blockId = cursor.getString(0),
                     startUtf16 = cursor.getInt(1),
                     endUtf16 = cursor.getInt(2),
                     lexicalUnitId = if (cursor.isNull(3)) null else cursor.getString(3),
-                    ambiguousDisplay = cursor.getString(4) == LookupResolution.AMBIGUOUS.name,
+                    resolution = cursor.getString(4),
+                    confirmedAt = cursor.getLong(5),
                 )
             }
         }
-        if (result.isEmpty()) return emptyList()
-        // One batch read for every confirmed unit on screen; no per-row query.
-        val intensities = EncounterStore(db).intensities(
-            result.mapNotNull { it.lexicalUnitId }.toSet(),
-        )
-        return result.mapNotNull { raw ->
-            if (raw.ambiguousDisplay || raw.lexicalUnitId == null) {
-                // Independent ambiguity keeps its marking without attributing it to a
-                // guessed unit, so it can never decay and never becomes KNOWN.
-                return@mapNotNull HighlightOccurrence(
-                    raw.blockId, raw.startUtf16, raw.endUtf16,
+        if (rows.isEmpty()) return emptyList()
+
+        // Batch the two facts the projection needs: the manual status of every unit on
+        // screen, and its current-cycle encounter count.
+        val unitIds = rows.mapNotNull { it.lexicalUnitId }.toSet()
+        val states = store.statesOf(unitIds)
+        val knownSince = knownMarkedAt(unitIds)
+
+        // One span can carry several events. Its marking is decided by the latest
+        // confirmed value of that exact span, so a stale duplicate cannot resurrect a
+        // suppressed highlight and a conflict cannot silently pick a winner.
+        val bySpan = LinkedHashMap<String, MutableList<RawHighlight>>()
+        rows.forEach { row ->
+            bySpan.getOrPut("${row.blockId}|${row.startUtf16}|${row.endUtf16}") { mutableListOf() } += row
+        }
+        val result = mutableListOf<HighlightOccurrence>()
+        bySpan.values.forEach { spanRows ->
+            val confirmed = spanRows.filter {
+                it.resolution == LookupResolution.RESOLVED.name && it.lexicalUnitId != null
+            }
+            val distinctUnits = confirmed.mapNotNull { it.lexicalUnitId }.toSet()
+            val first = spanRows.first()
+            when {
+                // Independent, still-unresolved ambiguity keeps its marking and is never
+                // attributed to a guessed unit, so it cannot decay or become KNOWN.
+                distinctUnits.isEmpty() -> result += HighlightOccurrence(
+                    first.blockId, first.startUtf16, first.endUtf16,
                     lexicalUnitId = null, intensity = LearningIntensity.HIGH,
                 )
-            }
-            val level = intensities[raw.lexicalUnitId] ?: LearningIntensity.HIGH
-            if (level == LearningIntensity.NONE) {
-                HighlightOccurrence(
-                    raw.blockId, raw.startUtf16, raw.endUtf16,
-                    lexicalUnitId = raw.lexicalUnitId, intensity = LearningIntensity.NONE,
+
+                // Two values on one exact span: no attribution is safe.
+                distinctUnits.size > 1 -> result += HighlightOccurrence(
+                    first.blockId, first.startUtf16, first.endUtf16,
+                    lexicalUnitId = null, intensity = LearningIntensity.HIGH,
                 )
-            } else {
-                HighlightOccurrence(
-                    raw.blockId, raw.startUtf16, raw.endUtf16,
-                    lexicalUnitId = raw.lexicalUnitId, intensity = level,
-                )
+
+                else -> {
+                    val unitId = distinctUnits.single()
+                    val state = states[unitId] ?: return@forEach
+                    // The marking of an occurrence confirmed strictly after the manual
+                    // KNOWN mark is reactivated: the user met the word again after
+                    // declaring it learned. The KNOWN status itself stays stored, and
+                    // the reactivated marking then takes part in normal decay.
+                    val reactivated = knownSince[unitId]?.let { knownAt ->
+                        latestConfirmedUnitAt(spanRows, unitId) > knownAt
+                    } ?: false
+                    val level = if (state.status == SavedWordStatus.KNOWN && !reactivated) {
+                        LearningIntensity.NONE
+                    } else {
+                        state.automaticIntensity
+                    }
+                    if (level != LearningIntensity.NONE) {
+                        result += HighlightOccurrence(
+                            first.blockId, first.startUtf16, first.endUtf16,
+                            lexicalUnitId = unitId, intensity = level,
+                        )
+                    }
+                }
             }
         }
+        return result.sortedWith(
+            compareBy<HighlightOccurrence> { it.blockId }
+                .thenBy { it.tokenStartUtf16 }
+                .thenBy { it.tokenEndUtf16 },
+        )
     }
+
+    /**
+     * The moment each unit was manually marked KNOWN, or absent when it is not KNOWN.
+     * `saved_words.updated_at` is that moment; a no-op status write does not move it.
+     */
+    private fun knownMarkedAt(unitIds: Set<String>): Map<String, Long> {
+        if (unitIds.isEmpty()) return emptyMap()
+        val result = LinkedHashMap<String, Long>()
+        val placeholders = unitIds.joinToString(",") { "?" }
+        db.rawQuery(
+            "SELECT lexical_unit_id, updated_at FROM saved_words " +
+                "WHERE status = 'KNOWN' AND lexical_unit_id IN ($placeholders)",
+            unitIds.toTypedArray(),
+        ).use { cursor ->
+            while (cursor.moveToNext()) result[cursor.getString(0)] = cursor.getLong(1)
+        }
+        return result
+    }
+
+    /**
+     * The latest moment at which the exact span was confirmed for [unitId]. Only a
+     * RESOLVED event counts, and a promotion contributes its `selected_at`.
+     */
+    private fun latestConfirmedUnitAt(spanRows: List<RawHighlight>, unitId: String): Long =
+        spanRows.filter { it.lexicalUnitId == unitId && it.resolution == LookupResolution.RESOLVED.name }
+            .maxOfOrNull { it.confirmedAt } ?: Long.MIN_VALUE
 
     /**
      * Committed occurrences that can qualify as encounters: only a confirmed
@@ -660,32 +723,19 @@ class UserRepository(
      * its value was never established, and a FORM_ONLY candidate is excluded because
      * it has no confirmed meaning.
      */
-    fun confirmedOccurrences(documentId: String): List<ConfirmedOccurrence> {
-        val result = mutableListOf<ConfirmedOccurrence>()
-        db.rawQuery(
-            """SELECT e.block_id, e.token_start_utf16, e.token_end_utf16, e.lexical_unit_id
-               FROM lookup_events e
-               JOIN lexical_units l ON l.id = e.lexical_unit_id
-               WHERE e.document_id = ?
-                 AND e.display_committed = 1
-                 AND e.resolution = 'RESOLVED'
-                 AND e.lexical_unit_id IS NOT NULL
-                 AND l.unit_kind = 'LEXEME_SENSE'
-               GROUP BY e.occurrence_key
-               ORDER BY e.block_id, e.token_start_utf16""",
-            arrayOf(documentId),
-        ).use { cursor ->
-            while (cursor.moveToNext()) {
-                result += ConfirmedOccurrence(
-                    blockId = cursor.getString(0),
-                    tokenStartUtf16 = cursor.getInt(1),
-                    tokenEndUtf16 = cursor.getInt(2),
-                    lexicalUnitId = cursor.getString(3),
-                )
-            }
+    fun confirmedOccurrences(documentId: String): List<ConfirmedOccurrence> =
+        // The store resolves exact spans without collapsing conflicts: a span with two
+        // values, an unresolved ambiguity or a non-confirmed unit kind yields no source.
+        EncounterStore(db).confirmedEncounterSources(documentId).map { source ->
+            ConfirmedOccurrence(
+                blockId = source.blockId,
+                tokenStartUtf16 = source.tokenStartUtf16,
+                tokenEndUtf16 = source.tokenEndUtf16,
+                lexicalUnitId = source.lexicalUnitId,
+                expectedEpoch = source.expectedEpoch,
+                evidenceLookupEventId = source.evidenceLookupEventId,
+            )
         }
-        return result
-    }
 
     fun history(limit: Int = 100): List<LookupEventRecord> {        val result = mutableListOf<LookupEventRecord>()
         db.rawQuery(
@@ -951,19 +1001,21 @@ class UserRepository(
     fun encounterState(lexicalUnitId: String): EncounterState? = encounterStore.stateOf(lexicalUnitId)
 
     /**
-     * The displayed amber intensity for one saved unit. PINNED is always HIGH for a
-     * confirmed marking; KNOWN hides it. `null` (not saved, or no confirmed
-     * identity) also hides it.
+     * The automatic amber intensity for one saved unit, ignoring the manual status.
+     *
+     * This is the level a reactivated marking decays through: a KNOWN unit that is met
+     * again by a strictly later confirmed lookup shows this level while KNOWN stays
+     * stored. Callers that need the fully projected marking use [highlights], which
+     * also honours PINNED and the pre-mark suppression rule.
      */
-    fun learningIntensity(lexicalUnitId: String): LearningIntensity? =
-        encounterStore.stateOf(lexicalUnitId)?.intensity
+    fun automaticLearningIntensity(lexicalUnitId: String): LearningIntensity? =
+        encounterStore.stateOf(lexicalUnitId)?.automaticIntensity
 
-    /**
-     * Batch projection for a visible page. One statement for the whole set; the UI
-     * must never ask the database per glyph or per callback.
-     */
-    fun learningIntensities(lexicalUnitIds: Collection<String>): Map<String, LearningIntensity> =
-        encounterStore.intensities(lexicalUnitIds)
+    /** Batch form of [automaticLearningIntensity]. */
+    fun automaticLearningIntensities(
+        lexicalUnitIds: Collection<String>,
+    ): Map<String, LearningIntensity> =
+        encounterStore.statesOf(lexicalUnitIds).mapValues { (_, state) -> state.automaticIntensity }
 
     /**
      * Reads the committed evidence of the current epoch for a set of units, so the
@@ -991,23 +1043,19 @@ class UserRepository(
     )
 
     /**
-     * The committed RESOLVED occurrences of one exact unit inside one sentence. Used
-     * to choose the evidence event for an encounter without inventing identity from
-     * the surface form.
+     * Every distinct exact span of this document with all identities that committed
+     * evidence attributes to it. Conflicting values are visible instead of collapsed.
      */
-    fun encounterEvidence(
-        documentId: String,
-        lexicalUnitId: String,
-        blockId: String,
-        sentenceStartUtf16: Int,
-        sentenceEndUtf16: Int,
-    ): List<EncounterEvidence> = encounterStore.evidenceEvents(
-        documentId, lexicalUnitId, blockId, sentenceStartUtf16, sentenceEndUtf16,
-    )
+    fun spanIdentities(documentId: String): Map<EncounterStore.Span, SpanIdentity> =
+        encounterStore.spanIdentities(documentId)
 
-    /** The sentence that contained the lookup which started the current cycle. */
-    fun resetSentence(lexicalUnitId: String): ResetSentence? =
-        encounterStore.resetSentenceOf(lexicalUnitId)
+    /**
+     * Sentences that must not become an encounter of the current cycle. For a migrated
+     * epoch 0 this is derived from the last confirmed historical lookups, excluding all
+     * sentences tied at the maximum timestamp.
+     */
+    fun resetSentences(lexicalUnitId: String): List<ResetSentence> =
+        encounterStore.resetSentences(lexicalUnitId)
 
     /**
      * One row per saved unit with its epoch and distinct-sentence count. Used by the
@@ -1443,7 +1491,8 @@ class UserRepository(
         val startUtf16: Int,
         val endUtf16: Int,
         val lexicalUnitId: String?,
-        val ambiguousDisplay: Boolean,
+        val resolution: String,
+        val confirmedAt: Long = 0,
     )
 
     private data class StoredCandidateSnapshot(
