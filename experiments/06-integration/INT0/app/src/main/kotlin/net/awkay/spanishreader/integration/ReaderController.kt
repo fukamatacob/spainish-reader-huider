@@ -126,7 +126,6 @@ class ReaderController(
     var statusActionUnitId: String? by mutableStateOf(null)
         private set
 
-    private var statusGeneration = 0
 
     /** Guards publication of stored-status reads so a stale read cannot win. */
     private var statusReadGeneration = 0
@@ -643,9 +642,9 @@ class ReaderController(
         error = null
     }
 
-    private fun refreshHighlights() {
+    private fun refreshHighlights(): Job {
         val generation = ++highlightGeneration
-        scope.launch {
+        return scope.launch {
             val next = withContext(Dispatchers.IO) { repository.highlights(documentId) }
             // An older read must not overwrite the marking of a newer state, even when
             // it finishes last. This is what keeps a successful write after a focus
@@ -762,8 +761,10 @@ class ReaderController(
         // guard covers both "no committed unit" and "status not known yet".
         val unitId = actionableUnitId(session) ?: return
         if (statusActionUnitId != unitId) return
+        // One status write at a time, whichever card started it. The slot is held until
+        // the write really finishes, so a focus change cannot open a second write and a
+        // confirmed result can never be superseded by a later one.
         if (wordStatusBusy) return
-        val generation = ++statusGeneration
         // Reads that started before this write are stale from here on.
         statusReadGeneration += 1
         wordStatusBusy = true
@@ -783,19 +784,20 @@ class ReaderController(
                     }
                 }
             } catch (error: CancellationException) {
+                // The write did not confirm anything, so the slot is released without
+                // publishing a status.
+                wordStatusBusy = false
                 throw error
             } catch (error: Exception) {
-                if (statusGeneration == generation) {
-                    this@ReaderController.error = "Status could not be saved: ${error.message}"
-                    wordStatusBusy = false
-                }
+                this@ReaderController.error = "Status could not be saved: ${error.message}"
+                wordStatusBusy = false
                 return@launch
             }
             // The marking depends on this unit's status, so the document is refreshed
-            // for every successful write, whoever is focused now.
-            refreshHighlights()
-            if (statusGeneration != generation) return@launch
-            wordStatusBusy = false
+            // for every successful write, whoever is focused now. It is awaited so the
+            // published status and the visible marking are consistent at the moment the
+            // card shows the confirmed result.
+            refreshHighlights().join()
             val current = activeSession
             if (current != null && actionableUnitId(current) == unitId) {
                 // Invalidate reads that raced this commit, then publish the stored truth.
@@ -805,6 +807,8 @@ class ReaderController(
             }
             // Otherwise the user is on another unit: its own read owns its status, and
             // the confirmed change above is already reflected in the document marking.
+            // The result itself is never dropped — it is durable and its marking is live.
+            wordStatusBusy = false
         }
     }
 
@@ -814,13 +818,14 @@ class ReaderController(
         lookupJob = null
         activeSession = null
         // Reads that belong to the session being closed must not publish into the next
-        // card. The write generation is deliberately NOT bumped here: a write that is
-        // already in flight stays valid and may still confirm itself on the current
-        // card when that card addresses the same unit.
+        // card.
         statusReadGeneration += 1
         statusActionUnitId = null
-        wordStatusBusy = false
         wordStatus = null
+        // wordStatusBusy is deliberately NOT reset here. A status write that is still
+        // running keeps its single-in-flight slot until it really finishes, otherwise a
+        // focus change would allow a second concurrent write and the first confirmed
+        // result could be dropped.
     }
 
     private fun isCurrent(session: LookupSession): Boolean =

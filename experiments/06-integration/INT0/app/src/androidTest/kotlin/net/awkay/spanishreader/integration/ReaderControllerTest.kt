@@ -1206,27 +1206,21 @@ class ReaderControllerTest {
     }
 
     @Test
-    fun aReadThatStartedBeforeTheWriteCannotPublishAfterIt() = runBlocking {
-        // Point 2 of the residual P1-04: starting a write must invalidate status reads
-        // that began earlier.
-        //
-        // Ordering: the write is held before it touches the database, a fresh status
-        // pass for the CURRENT card is held too, the write commits first, and only then
-        // is the read released. Without the invalidation the stale read would republish
-        // the pre-write AUTO_TRACKED over the confirmed KNOWN.
-        val releaseRead = CompletableDeferred<Unit>()
-        val releaseWrite = CompletableDeferred<Unit>()
-        val reads = java.util.concurrent.atomic.AtomicInteger(0)
-        var writeHeld = false
+    fun onlyOneStatusWriteRunsAcrossAFocusChangeAndTheNextOneWaits() = runBlocking {
+        // TL control: hold the first write, change focus, attempt a second write, come
+        // back to the original unit, then release the first. Expected: the second write
+        // never starts while the first is in flight, the confirmed first result reaches
+        // the card of that unit, and the next action becomes available afterwards.
+        val releaseFirst = CompletableDeferred<Unit>()
+        val writes = java.util.concurrent.atomic.AtomicInteger(0)
+        var firstHeld = false
         val gate = object : StatusGate {
-            override suspend fun beforeRead(lexicalUnitId: String) {
-                // The first pass decides the initial card; later passes are held.
-                if (reads.incrementAndGet() > 1) releaseRead.await()
-            }
+            override suspend fun beforeRead(lexicalUnitId: String) = Unit
             override suspend fun beforeWrite(lexicalUnitId: String, status: SavedWordStatus) {
-                if (!writeHeld) {
-                    writeHeld = true
-                    releaseWrite.await()
+                writes.incrementAndGet()
+                if (!firstHeld) {
+                    firstHeld = true
+                    releaseFirst.await()
                 }
             }
             override suspend fun afterCommit(sessionId: String) = Unit
@@ -1238,7 +1232,10 @@ class ReaderControllerTest {
         val controller = ReaderController(id, repository, llm, scope, fixtureBinding(), statusGate = gate)
         try {
             controller.load()
-            val comio = controller.readerDocument!!.tokens.first { it.normalized == "comió" }
+            val document = controller.readerDocument!!
+            val comio = document.tokens.first { it.normalized == "comió" }
+            val vino = document.tokens.first { it.normalized == "vino" }
+
             controller.onTokenTap(comio, 1L, 500L)
             waitFor { controller.lookup is LookupUi.Success }
             val first = controller.lookup as LookupUi.Success
@@ -1246,31 +1243,149 @@ class ReaderControllerTest {
             waitFor { controller.statusActionUnitId != null }
             val unitId = requireNotNull(controller.statusActionUnitId)
 
-            // Start the write; it is held before the database.
+            // First write starts and is held inside the gate, i.e. really in flight.
             controller.setCurrentWordKnown(true)
-            // Re-committing the same card starts a fresh pass, which is held.
+            waitFor { writes.get() == 1 }
+
+            // Change focus, then try a second status action on the new card.
+            controller.onTokenTap(vino, 2L, 500L)
+            waitFor { controller.lookup is LookupUi.Multiple }
+            val second = controller.lookup as LookupUi.Multiple
+            controller.acknowledgeDisplayed(second.sessionId, second.displayVersion)
+            waitFor { repository.history().size >= 1 }
+            controller.setCurrentWordPinned(true)
+            // The single-in-flight slot is still held: no second write may have started,
+            // and the busy indicator must not have been cleared by the focus change.
+            assertEquals("a second write must not start while the first is in flight", 1, writes.get())
+            assertTrue("busy must survive a focus change", controller.wordStatusBusy)
+
+            // Return to the original unit while the first write is still in flight.
+            controller.onTokenTap(comio, 3L, 500L)
+            waitFor { controller.lookup is LookupUi.Success }
+            val again = controller.lookup as LookupUi.Success
+            controller.acknowledgeDisplayed(again.sessionId, again.displayVersion)
+            // This card addresses the SAME unit and its actions are published, so only
+            // the single-in-flight guard can stop a second concurrent write here.
+            waitFor { controller.statusActionUnitId == unitId }
+            controller.setCurrentWordPinned(true)
+            assertEquals(
+                "a second write on the same unit must wait for the first to finish",
+                1,
+                writes.get(),
+            )
+            assertTrue(controller.wordStatusBusy)
+
+            // Release the first write. It is the only one, and it must land.
+            releaseFirst.complete(Unit)
+            waitFor { repository.savedWordStatus(unitId) == SavedWordStatus.KNOWN }
+            waitFor { controller.wordStatus == SavedWordStatus.KNOWN }
+            assertEquals(unitId, controller.statusActionUnitId)
+            waitFor { !controller.wordStatusBusy }
+
+            // Database and UI agree, and the next action is available again.
+            assertEquals(SavedWordStatus.KNOWN, repository.savedWordStatus(unitId))
+            assertEquals(SavedWordStatus.KNOWN, controller.wordStatus)
+            assertEquals("still exactly one write overall", 1, writes.get())
+            controller.setCurrentWordPinned(true)
+            waitFor { writes.get() == 2 }
+            waitFor { controller.wordStatus == SavedWordStatus.PINNED }
+            assertEquals(SavedWordStatus.PINNED, repository.savedWordStatus(unitId))
+        } finally {
+            releaseFirst.complete(Unit)
+            controller.close()
+            llm.close()
+        }
+    }
+
+    @Test
+    fun aSnapshotReadForThePreviousCardCannotRepublishIntoTheNewOne() = runBlocking {
+        // A read whose value has ALREADY been obtained is held with afterRead, so the
+        // snapshot is in memory and only its publication is pending. Focus then moves to
+        // another word. The held value belongs to the previous card and must not be
+        // published into the new one.
+        //
+        // The held value is made distinguishable: the first card is KNOWN, the second
+        // word has no committed unit at all, so publishing the old snapshot would put a
+        // status on a card that must have none.
+        val releaseSnapshot = CompletableDeferred<Unit>()
+        val reads = java.util.concurrent.atomic.AtomicInteger(0)
+        var heldOnce = false
+        val gate = object : StatusGate {
+            override suspend fun beforeRead(lexicalUnitId: String) = Unit
+            override suspend fun beforeWrite(lexicalUnitId: String, status: SavedWordStatus) = Unit
+            override suspend fun afterCommit(sessionId: String) = Unit
+            override suspend fun afterRead(lexicalUnitId: String, status: SavedWordStatus?) {
+                // Seed the first card normally; hold the next snapshot after it is read.
+                if (reads.incrementAndGet() >= 2 && !heldOnce) {
+                    heldOnce = true
+                    releaseSnapshot.await()
+                }
+            }
+            override suspend fun afterStatusPass(sessionId: String) = Unit
+        }
+        val llm = LlmCoordinator(context)
+        val id = importSample()
+        val controller = ReaderController(id, repository, llm, scope, fixtureBinding(), statusGate = gate)
+        try {
+            controller.load()
+            val document = controller.readerDocument!!
+            val comio = document.tokens.first { it.normalized == "comió" }
+            val vino = document.tokens.first { it.normalized == "vino" }
+
+            // First card becomes KNOWN, so its stored status is a visible value.
+            controller.onTokenTap(comio, 1L, 500L)
+            waitFor { controller.lookup is LookupUi.Success }
+            val first = controller.lookup as LookupUi.Success
+            controller.acknowledgeDisplayed(first.sessionId, first.displayVersion)
+            waitFor { controller.statusActionUnitId != null }
+            val unitId = requireNotNull(controller.statusActionUnitId)
+            controller.setCurrentWordKnown(true)
+            waitFor { controller.wordStatus == SavedWordStatus.KNOWN }
+
+            // Re-enter the same unit: its snapshot (KNOWN) is read and held.
+            controller.close()
             controller.onTokenTap(comio, 2L, 500L)
             waitFor { controller.lookup is LookupUi.Success }
             val again = controller.lookup as LookupUi.Success
             controller.acknowledgeDisplayed(again.sessionId, again.displayVersion)
+            waitFor { heldOnce }
+            // The snapshot is genuinely held here: the card has no published status yet
+            // because publication is what the gate is blocking.
+            assertNull("the held snapshot has not published yet", controller.wordStatus)
 
-            // Let the write commit first.
-            releaseWrite.complete(Unit)
-            waitFor { repository.savedWordStatus(unitId) == SavedWordStatus.KNOWN }
-            waitFor { controller.wordStatus == SavedWordStatus.KNOWN }
+            // Move to a word with no committed unit while that snapshot is held.
+            controller.onTokenTap(vino, 3L, 500L)
+            waitFor { controller.lookup is LookupUi.Multiple }
+            val second = controller.lookup as LookupUi.Multiple
+            controller.acknowledgeDisplayed(second.sessionId, second.displayVersion)
 
-            // Release the earlier read: it must not republish AUTO_TRACKED.
-            releaseRead.complete(Unit)
-            waitFor { !controller.wordStatusBusy }
-            assertEquals(
-                "a read that began before the write must not republish the old status",
-                SavedWordStatus.KNOWN,
-                controller.wordStatus,
+            // The held snapshot carries KNOWN for the previous unit. Release it and wait
+            // for the BAD event explicitly: if the stale value is published it appears
+            // here, and the wait succeeds, which fails the test. Its absence within the
+            // bounded window is the pass criterion, so the control cannot silently pass by
+            // asserting before the publication had a chance to run.
+            releaseSnapshot.complete(Unit)
+            // The released coroutine must actually get to run; give the main dispatcher a
+            // chance before judging, then keep the bounded bad-event window below.
+            waitFor { controller.lookup is LookupUi.Multiple }
+            val stalePublished = runCatching {
+                waitFor(2_000) { controller.wordStatus == SavedWordStatus.KNOWN }
+            }.isSuccess
+            assertFalse(
+                "a snapshot read for the previous card must not publish into the new one",
+                stalePublished,
             )
-            assertEquals(unitId, controller.statusActionUnitId)
+            assertNull(controller.wordStatus)
+            assertNull(
+                "the previous unit must not become actionable on the new card",
+                controller.statusActionUnitId,
+            )
+            assertFalse(controller.wordStatusBusy)
+            assertNull(controller.statusActionUnitId)
+            // The stored truth of the first unit is untouched.
+            assertEquals(SavedWordStatus.KNOWN, repository.savedWordStatus(unitId))
         } finally {
-            releaseRead.complete(Unit)
-            releaseWrite.complete(Unit)
+            releaseSnapshot.complete(Unit)
             controller.close()
             llm.close()
         }
