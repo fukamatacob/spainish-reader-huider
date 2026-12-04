@@ -2,23 +2,9 @@
 
 ## Вход в новую сессию
 
-1. Прочитай [AGENTS](../AGENTS.md) и [регламент](DEVELOPMENT_WORKFLOW.md).
-   Открой [GitHub Issues](https://github.com/fukamatacob/spainish-reader-huider/issues)
-   и найди назначенную Issue с TASK. Сверь метку workflow, назначение
-   технического руководителя и решения по блокирующим prerequisites.
-2. Из Issue и TASK возьми точную базу, worktree, scope, non-scope, запреты и
-   критерии. Выполни `git status --short --branch` и
-   `git rev-parse HEAD 'HEAD^{tree}'`. Сверь доступность нужных артефактов,
-   [SPEC](../SPEC.md), [фактическую архитектуру](ARCHITECTURE.md),
-   [применимые ADR](TECHNICAL_DECISIONS.md) и
-   [gates Roadmap](ROADMAP-POC07-LEXICAL-TRANSLATION.md).
-3. Работай только после сверки назначения. Если нет Issue, доступа к
-   её фактическому состоянию или однозначного checkpoint, передай
-   техническому руководителю конкретный пробел.
-
-Issues ведут оперативное состояние. Этот документ содержит маршруты входа и
-контекст checkpoint. Исторические сведения ниже отражают разные ревизии и
-границы проверки.
+Актуальное назначение и статус — в [GitHub Issues](https://github.com/fukamatacob/spainish-reader-huider/issues).
+Общие указания — в [AGENTS](../AGENTS.md). Ниже — проверенные checkpoints
+и исторические результаты в границах соответствующей проверки.
 
 ### Checkpoints и ссылки для входа
 
@@ -26,9 +12,7 @@ Issues ведут оперативное состояние. Этот докум
 |---|---|
 | Governance, ежедневный workflow | [#87](https://github.com/fukamatacob/spainish-reader-huider/issues/87) и [#88](https://github.com/fukamatacob/spainish-reader-huider/issues/88) — ACCEPTED. Принятые checkpoints: G03-R1 [`02562c11`](https://github.com/fukamatacob/spainish-reader-huider/commit/02562c11f8ee8b66128a6b73b14064fcc994224d), G04-R1 [`4aa0450b`](https://github.com/fukamatacob/spainish-reader-huider/commit/4aa0450bf226abfc99d720be4913fc1891638fe1), G05 [`08213ec2`](https://github.com/fukamatacob/spainish-reader-huider/commit/08213ec2dd3a75552cf0de87d6afeec906dbe24c) (tree `e5edb00b9506acc0d709bb95871fedf3e8fc5746`). Назначение, база и оперативное состояние G06 — [#95](https://github.com/fukamatacob/spainish-reader-huider/issues/95). |
 | Language Core: контракт и benchmark | **#100** — ACCEPTED 6/6, SPECIFICATION CONTENT APPROVED. Code `2cd640810fa6f1552f3e43ba5aae07af2b2d54cb` / tree `ef9e28c6e01ce96797dcb67bfebf010862ac1b1f`; governance `81642bcab220655850088575bc4734e89b6eb55f` / tree `9896a4fbcece3581e2a7465eea821bd7c6687026`. Архив `LANGUAGE-CORE-CONTRACT-01-FINAL-TL.zip` 76 129 B, SHA-256 `bd0c3337bb91b64953e1520f1ad12a92c87ae2bab3331955aa97d8b49ddc95bc`; source hashes: spec `4546055…59fa`, scenarios `cb38109…b85f`. Установлено: [LANGUAGE_CORE_SPEC.md](LANGUAGE_CORE_SPEC.md), [LANGUAGE_CORE_ACCEPTANCE.md](LANGUAGE_CORE_ACCEPTANCE.md), [ADR-022](TECHNICAL_DECISIONS.md#adr-022). A01–A10 — FUTURE / NOT VERIFIED. **#99** — ACCEPTED, но benchmark методологически ограничен: PRELIMINARY DEV / AI ANNOTATED / AI ADJUDICATED / CLEAN ROOM NOT CERTIFIED / MODEL IDENTITY UNKNOWN. SEMDEV-120: 120 случаев, знаменатель 114 YES / 5 NO / 1 AMBIGUOUS, 22 расширенные единицы. Human gate отсутствует; predictions алгоритмов не оценивались; strict accuracy по benchmark не измерена. **#98** — ACCEPTED только как readiness: матрица соответствия, ADAPT/REUSE решения и порог подготовлены; семантического результата нет. Реализация архитектуры, E02 и Alpha не авторизованы; назначения — [#101](https://github.com/fukamatacob/spainish-reader-huider/issues/101) (документальная синхронизация) и [#102](https://github.com/fukamatacob/spainish-reader-huider/issues/102) (E02, waiting start gate). |
-| Восстановление назначения | Действующий TASK хранится в [`docs/tasks/`](tasks/). Публичная карточка Issue содержит ссылку на него. Без сохранённого и доступного TASK переход в `workflow:in-progress` запрещён. |
 | Нормативный вход в архитектуру | Утверждённые [LANGUAGE_CORE_SPEC.md](LANGUAGE_CORE_SPEC.md), [LANGUAGE_CORE_ACCEPTANCE.md](LANGUAGE_CORE_ACCEPTANCE.md) и [ADR-022](TECHNICAL_DECISIONS.md#adr-022). Спецификация нормативна для последующих TASK; реализация не авторизована, сценарии A01–A10 не проверены. |
-| Обязательность для этапа | Каждая Issue содержит блок «Обязательность для этапа»: `REQUIRED`, `NON_BLOCKING`, `CONDITIONAL` или `UNRESOLVED`. Значение не выводится из workflow label, приоритета или Project. Карта восстановления сохранена как разовое evidence у уполномоченного хранителя; канонические значения находятся в Issues. |
 | Native projection и независимая регрессия | [#69](https://github.com/fukamatacob/spainish-reader-huider/issues/69) — функциональное доказательство на `7c961b8962c9c88cf5dfee2065482148637c5093`. Назначение регрессии, её checkpoints и критерии — [#70](https://github.com/fukamatacob/spainish-reader-huider/issues/70), ACCEPTED как предварительное scoped evidence. Параллельность #71 и #88 завершена с приёмкой G05; разрешение для G06 и #71 зафиксировано в [#95](https://github.com/fukamatacob/spainish-reader-huider/issues/95). |
 | Связанные обязательства | [#85](https://github.com/fukamatacob/spainish-reader-huider/issues/85) — первоисточник внешнего review. [#86](https://github.com/fukamatacob/spainish-reader-huider/issues/86) — штатная воспроизводимая сборка диагностического APK. |
 | PoC 07, независимая оценка и production choice | [#75](https://github.com/fukamatacob/spainish-reader-huider/issues/75) и [#76](https://github.com/fukamatacob/spainish-reader-huider/issues/76). Контракты [ADR-017](TECHNICAL_DECISIONS.md#adr-017) и [ADR-020](TECHNICAL_DECISIONS.md#adr-020). |
@@ -553,9 +537,5 @@ APK, English Pack, expressions, form index, dictionary DB, пользовате�
 
 ## Обновление записи
 
-Координатор обновляет входные ссылки и проверенные checkpoints после сверки с
-Issue и Git. Указывай scope, среду, дату, точные SHA и доступное evidence.
-Границы публичного remote, локальных веток и разрешённой передачи проверяются
-отдельно. Исторические показатели остаются привязаны к своим проверкам.
-Обязательные gates ведутся в Roadmap. Оперативные переходы, результаты
-приёмки и назначение следующей задачи фиксируются в Issue.
+При изменении проверенного checkpoint актуализируй входные ссылки и границы
+проверки. Оперативные результаты, блокеры и решения остаются в Issue.
