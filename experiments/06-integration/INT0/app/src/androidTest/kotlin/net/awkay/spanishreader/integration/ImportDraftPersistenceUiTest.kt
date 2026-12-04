@@ -195,6 +195,15 @@ class ImportDraftPersistenceUiTest {
         typeIntoEditor(vm, "Texto que falla una vez.", title = "Reintento")
         compose.waitUntil(20_000) { vm.importPreview is ImportPreview.Ready }
 
+        // A real snapshot exists before the commit, so "unchanged" is meaningful.
+        compose.runOnUiThread { vm.leaveImportEditor() }
+        waitForSnapshot()
+        val snapshotBefore = draftFile().readBytes()
+        assertEquals("Texto que falla una vez.", loadedSnapshotText())
+
+        // Re-enter that same draft and fail the document write.
+        compose.runOnUiThread { vm.showPasteEditor() }
+        compose.waitUntil(20_000) { vm.importPreview is ImportPreview.Ready }
         var attempts = 0
         compose.runOnUiThread {
             vm.importTestSeams.beforeWrite = {
@@ -208,14 +217,13 @@ class ImportDraftPersistenceUiTest {
 
         assertEquals("the failed commit must write nothing", 0, count("documents"))
         assertNotNull("the draft must be retained", vm.importDraft)
-
-        // Leaving after the failure persists the retained draft.
-        compose.runOnUiThread { vm.importTestSeams.reset(); vm.leaveImportEditor() }
-        waitForSnapshot()
-
-        val restored = freshViewModel()
-        waitForRestore(restored)
-        assertEquals("Texto que falla una vez.", restored.importDraft?.text)
+        // The preseeded snapshot must be byte-identical right after the failure.
+        assertTrue("the snapshot must still exist", draftFile().isFile)
+        assertTrue(
+            "the failed commit must not modify the saved snapshot",
+            snapshotBefore.contentEquals(draftFile().readBytes()),
+        )
+        assertEquals("Texto que falla una vez.", loadedSnapshotText())
     }
 
     /** An empty draft clears the snapshot instead of saving an empty record. */
@@ -618,6 +626,68 @@ class ImportDraftPersistenceUiTest {
         compose.waitUntil(20_000) { !cold.importDraftRecovering }
         compose.waitForIdle()
         assertNotNull("the corrupt snapshot is still reported", cold.importDraftRecoveryError)
+    }
+
+
+    /**
+     * R01 regression: a save that fails verification has already replaced the snapshot on
+     * disk, so the old cleanup must not keep a claim on it.
+     *
+     * Sequence: A is stored; a commit of A fails its cleanup, leaving a pending intent
+     * against A. Then B is written and the write fails *after* `finishWrite` (the seam
+     * throws, without restoring the file), so B really is the snapshot on disk. Retrying
+     * the old cleanup must not delete B, and the retained draft must still be B.
+     */
+    @Test
+    fun aFailedVerificationStillInvalidatesTheOlderCleanupIntent() {
+        val vm = viewModel()
+        waitForRestore(vm)
+        // A: persist the first draft.
+        typeIntoEditor(vm, "Borrador A.", title = "A")
+        compose.waitUntil(20_000) { vm.importPreview is ImportPreview.Ready }
+        compose.runOnUiThread { vm.leaveImportEditor() }
+        waitForSnapshot()
+        assertEquals("Borrador A.", loadedSnapshotText())
+
+        // Commit A with a failing cleanup, leaving a pending intent that owns A.
+        compose.runOnUiThread { vm.showPasteEditor() }
+        compose.waitUntil(20_000) { vm.importPreview is ImportPreview.Ready }
+        application.container.importDraftStore.beforeWriteForTest = {
+            throw java.io.IOException("simulated cleanup failure")
+        }
+        compose.runOnUiThread { vm.saveImportForLater() }
+        compose.waitUntil(20_000) { vm.importDraftCleanupPending }
+        application.container.importDraftStore.beforeWriteForTest = null
+
+        // B: write a newer draft whose verification fails after finishWrite. The bytes on
+        // disk are B, but the store reports Failed.
+        compose.runOnUiThread { vm.showPasteEditor() }
+        compose.waitForIdle()
+        typeIntoEditor(vm, "Borrador B, más nuevo.", title = "B")
+        application.container.importDraftStore.beforeVerifyForTest = {
+            throw java.io.IOException("simulated verification failure after finishWrite")
+        }
+        compose.runOnUiThread { vm.leaveImportEditor() }
+        compose.waitUntil(20_000) { !vm.importDraftPersisting }
+        compose.waitForIdle()
+        application.container.importDraftStore.beforeVerifyForTest = null
+
+        // The store reported a failure, but B is what is actually on disk.
+        assertEquals("B must really be the snapshot on disk", "Borrador B, más nuevo.", loadedSnapshotText())
+        // The editor must have kept the draft and shown the failure, not navigated away.
+        assertTrue("a failed persistence must keep the editor", vm.screen is Screen.Import)
+        assertEquals("Borrador B, más nuevo.", vm.importDraft?.text)
+
+        // The old cleanup intent must have been invalidated by the attempt, so a retry
+        // cannot delete B.
+        compose.runOnUiThread { vm.retryDraftCleanup() }
+        compose.waitUntil(20_000) { !vm.importDraftPersisting }
+        compose.waitForIdle()
+        assertEquals(
+            "an older cleanup must never delete the newer snapshot",
+            "Borrador B, más nuevo.",
+            loadedSnapshotText(),
+        )
     }
 
     companion object {

@@ -615,6 +615,21 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private var pendingCleanupGeneration: Int? = null
 
     /**
+     * Takes ownership of the snapshot before any admitted replace or remove.
+     *
+     * It advances the generation and drops the previous cleanup intent *before* the store
+     * is touched. This matters because [ImportDraftStore.save] commits its replacement in
+     * `finishWrite` before the readback verification: a "failed" save may already have
+     * written a newer snapshot. Invalidation therefore cannot depend on the reported
+     * outcome, or an old cleanup could later delete that newer draft.
+     */
+    private fun beginSnapshotMutation() {
+        draftStoreGeneration += 1
+        importDraftCleanupPending = false
+        pendingCleanupGeneration = null
+    }
+
+    /**
      * True until the saved snapshot has been read once.
      *
      * Import entry is gated on this so a fresh ViewModel cannot let a new paste or TXT
@@ -802,29 +817,31 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         importDraftPersisting = true
         viewModelScope.launch {
             try {
-                val stillOurs = withContext(Dispatchers.IO) {
+                // Ownership check and clear happen under one lock, so nothing can replace
+                // the snapshot between proving ownership and deleting it.
+                val ownership = withContext(Dispatchers.IO) {
                     draftStoreMutex.withLock {
-                        if (ownedGeneration != draftStoreGeneration) false else true
+                        if (ownedGeneration != draftStoreGeneration) {
+                            null
+                        } else {
+                            container.importDraftStore.clear()
+                        }
                     }
                 }
-                if (!stillOurs) {
+                if (ownership == null) {
                     // A newer snapshot replaced the one this cleanup failed on. Deleting it
                     // would destroy real user text, so the stale intent is dropped.
                     importDraftCleanupPending = false
                     pendingCleanupGeneration = null
                     return@launch
                 }
-                val result = withContext(Dispatchers.IO) {
-                    draftStoreMutex.withLock { container.importDraftStore.clear() }
-                }
-                when (result) {
+                when (ownership) {
                     ImportDraftStore.SaveResult.Saved -> {
-                        draftStoreGeneration += 1
                         importDraftCleanupPending = false
                         pendingCleanupGeneration = null
                     }
                     is ImportDraftStore.SaveResult.Failed ->
-                        message = "Saved draft could not be cleared: ${result.reason}"
+                        message = "Saved draft could not be cleared: ${ownership.reason}"
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -844,6 +861,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      */
     fun discardUnreadableImportDraft() {
         if (!draftStoreAdmissionOpen() || importDraftRecovering) return
+        // A removal attempt also takes ownership, for the same unknown-outcome reason.
+        beginSnapshotMutation()
         importDraftPersisting = true
         viewModelScope.launch {
             try {
@@ -852,11 +871,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 }
                 when (result) {
                     ImportDraftStore.SaveResult.Saved -> {
-                        draftStoreGeneration += 1
                         importDraftRecoveryError = null
-                        // Nothing is left to clean up once the snapshot is gone.
-                        importDraftCleanupPending = false
-                        pendingCleanupGeneration = null
+                        // Ownership was already advanced before the attempt.
                     }
                     is ImportDraftStore.SaveResult.Failed ->
                         message = "Could not discard the saved draft: ${result.reason}"
@@ -936,6 +952,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         importPreparing = false
         dropStalePreview()
         val draft = importDraft
+        // Ownership changes here, before the write is even attempted: whatever the store
+        // reports, the old cleanup intent no longer has a claim on the snapshot.
+        beginSnapshotMutation()
         importDraftPersisting = true
         viewModelScope.launch {
             try {
@@ -945,14 +964,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     draftStoreMutex.withLock { persistOrClear(draft) }
                 }
                 when (result) {
-                    is ImportDraftStore.SaveResult.Saved -> {
-                        // A successful save or clear replaces the snapshot this pending
-                        // cleanup referred to, so that intent must never fire later.
-                        draftStoreGeneration += 1
-                        importDraftCleanupPending = false
-                        pendingCleanupGeneration = null
-                        showLibrary()
-                    }
+                    is ImportDraftStore.SaveResult.Saved -> showLibrary()
                     is ImportDraftStore.SaveResult.Failed -> {
                         // Stay in the editor with the text intact; nothing was lost.
                         message = "Draft could not be saved: ${result.reason}"
@@ -1122,11 +1134,16 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 // document, because the document write already committed.
                 importDraft = null
                 publishPreview(ImportPreview.Empty)
+                // The post-commit clear takes ownership before it runs, for the same
+                // unknown-outcome reason as any other mutation.
+                beginSnapshotMutation()
                 val cleanup = withContext(Dispatchers.IO) {
                     draftStoreMutex.withLock { container.importDraftStore.clear() }
                 }
                 if (cleanup is ImportDraftStore.SaveResult.Saved) {
-                    draftStoreGeneration += 1
+                    // A successful clear leaves nothing to clean up: no stale notice.
+                    importDraftCleanupPending = false
+                    pendingCleanupGeneration = null
                 }
                 if (openAfterCommit) {
                     openDocument(id)
