@@ -1,6 +1,6 @@
 # Текущее состояние Spanish Reader
 
-Обновлено: 4 декабря 2026 г. (RECOVERY-INDEPENDENT-DEV-01 Stage D/E завершены: Recovery REJECTED FOR PROMOTION; Roadmap v2; LEXICAL-EVAL-FREEZE-01-R2; production-код не изменён).
+Обновлено: 4 декабря 2026 г. (SEMDEV-03 Stage A принят, Stage C принят, Stage B ожидает аннотации; Recovery REJECTED FOR PROMOTION; Roadmap v2; LEXICAL-EVAL-FREEZE-01-R2; production-код не изменён).
 
 Предыдущие записи сохранены в Git-истории. Это индекс фактического состояния, а
 не переписывание исторических результатов и не product acceptance.
