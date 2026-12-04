@@ -286,12 +286,13 @@ alignment-рёбра сохраняются. Переход `OK → ABSTAIN/ERRO
 `29aff2bb536b05619160c52310b86553a9c476f5`, ветка
 `research/anchored-target-span-01`.
 
-**Артефакты приёмки:**
+**Артефакты приёмки** (все сохранены в `~/Downloads/HBE-300-run/private-evidence/`):
 
 | Артефакт | Размер | SHA-256 |
 |---|---:|---|
 | `ANCHORED-TARGET-SPAN-01-R1-EVIDENCE.zip` | 153 736 B | `fb9d5263…` |
 | `ANCHORED-TARGET-SPAN-01-R1-SOURCE.zip` | 31 176 B | `c02e584d…` |
+| `ANCHORED-INDEPENDENT-DEV-01-SOURCE.zip` | 86 940 B | `ed39b932…` |
 
 Независимая валидация — следующий этап. Выборка уже сформирована TL и
 зафиксирована как SEMDEV-03 Stage A (см. ниже). Inference не запускается до
