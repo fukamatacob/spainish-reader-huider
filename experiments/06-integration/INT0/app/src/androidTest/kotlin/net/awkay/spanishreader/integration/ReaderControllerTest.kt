@@ -954,6 +954,117 @@ class ReaderControllerTest {
         }
     }
 
+    @Test
+    fun statusActionsBecomeAddressableOnlyAfterTheEventIsCommitted() = runBlocking {
+        // Before admission there is no write at all, so nothing is addressable. After
+        // admission the durable event id and the confirmed identity are what enable
+        // the actions; the addressable unit is never derived from a display alone.
+        val llm = LlmCoordinator(context)
+        val id = importSample()
+        val controller = ReaderController(id, repository, llm, scope, fixtureBinding())
+        try {
+            controller.load()
+            val comio = controller.readerDocument!!.tokens.first { it.normalized == "comió" }
+            controller.onTokenTap(comio, 1L, 500L)
+            waitFor { controller.lookup is LookupUi.Success }
+            assertNull("a displayed result is not yet addressable", controller.statusActionUnitId)
+            assertNull(controller.wordStatus)
+            // Starting an action on an uncommitted unit is a no-op.
+            controller.setCurrentWordPinned(true)
+            assertNull(controller.wordStatus)
+            assertEquals(0, repository.vocabularyEntries().size)
+
+            val success = controller.lookup as LookupUi.Success
+            controller.acknowledgeDisplayed(success.sessionId, success.displayVersion)
+            waitFor { controller.statusActionUnitId != null }
+            assertEquals(1, repository.history().size)
+            assertEquals(SavedWordStatus.AUTO_TRACKED, controller.wordStatus)
+        } finally {
+            controller.close()
+            llm.close()
+        }
+    }
+
+    @Test
+    fun successfulWriteAfterFocusChangeUpdatesMarkingWithoutPublishingTheOldStatus() = runBlocking {
+        // Deterministic ordering with a real barrier: the test holds the SQLite write
+        // connection, so the status write cannot commit until the barrier is released.
+        // Focus moves while the write is provably still in flight, and only then is the
+        // write allowed to finish. No sleeps and no timing assumptions.
+        val id = importSample()
+        val llm = LlmCoordinator(context)
+        val controller = ReaderController(id, repository, llm, scope, fixtureBinding())
+        val barrier = database.writableDatabase
+        try {
+            controller.load()
+            val document = controller.readerDocument!!
+            val comio = document.tokens.first { it.normalized == "comió" }
+            val vino = document.tokens.first { it.normalized == "vino" }
+
+            controller.onTokenTap(comio, 1L, 500L)
+            waitFor { controller.lookup is LookupUi.Success }
+            val first = controller.lookup as LookupUi.Success
+            controller.acknowledgeDisplayed(first.sessionId, first.displayVersion)
+            waitFor { controller.statusActionUnitId != null }
+            val firstUnit = requireNotNull(controller.statusActionUnitId)
+            assertEquals(1, repository.highlights(id).size)
+
+            // Hold the write connection, start the write, then move focus.
+            barrier.beginTransaction()
+            controller.setCurrentWordKnown(true)
+            controller.onTokenTap(vino, 2L, 500L)
+            waitFor { controller.lookup is LookupUi.Multiple }
+            // The write cannot have committed: the barrier still owns the connection.
+            assertEquals(SavedWordStatus.AUTO_TRACKED, repository.savedWordStatus(firstUnit))
+            assertNull(controller.wordStatus)
+            assertNull(controller.statusActionUnitId)
+
+            // Release the barrier: the bound write now commits and its marking follows.
+            barrier.setTransactionSuccessful()
+            barrier.endTransaction()
+            waitFor { repository.savedWordStatus(firstUnit) == SavedWordStatus.KNOWN }
+            waitFor { controller.highlights.isEmpty() }
+            // The new card belongs to the ambiguous word and must not show the old status.
+            assertNull(controller.wordStatus)
+            assertNull(controller.statusActionUnitId)
+            assertEquals(1, repository.vocabularyEntries().size)
+        } finally {
+            if (barrier.inTransaction()) barrier.endTransaction()
+            controller.close()
+            llm.close()
+        }
+    }
+
+    @Test
+    fun pinOnKnownStoresPinnedAndTheCardShowsTheStoredStatus() = runBlocking {
+        val llm = LlmCoordinator(context)
+        val id = importSample()
+        val controller = ReaderController(id, repository, llm, scope, fixtureBinding())
+        try {
+            controller.load()
+            val comio = controller.readerDocument!!.tokens.first { it.normalized == "comió" }
+            composeRule.setContent { ReaderScreen(controller, onBack = {}, onSettings = {}) }
+            composeRule.runOnIdle { controller.onTokenTap(comio, 1L, 500L) }
+            composeRule.waitUntil(5_000) { controller.lookup is LookupUi.Success }
+            composeRule.runOnIdle { controller.openCard() }
+            composeRule.waitUntil(5_000) {
+                composeRule.onAllNodesWithTag("full-card").fetchSemanticsNodes().isNotEmpty()
+            }
+            composeRule.waitUntil(5_000) { controller.wordStatus != null }
+            val unitId = repository.vocabularyEntries().single().lexicalUnitId
+
+            composeRule.onNodeWithTag("full-card-known").performClick()
+            composeRule.waitUntil(5_000) { controller.wordStatus == SavedWordStatus.KNOWN }
+            // The approved table: KNOWN + Pin stores PINNED, and the card shows it.
+            composeRule.onNodeWithTag("full-card-pin").performClick()
+            composeRule.waitUntil(5_000) { controller.wordStatus == SavedWordStatus.PINNED }
+            assertEquals(SavedWordStatus.PINNED, repository.savedWordStatus(unitId))
+        } finally {
+            controller.close()
+            llm.close()
+        }
+    }
+
     private fun dictionaryHighlightsCleared(controller: ReaderController) {
         // KNOWN removes the amber marking of the confirmed occurrence without a
         // document reload.

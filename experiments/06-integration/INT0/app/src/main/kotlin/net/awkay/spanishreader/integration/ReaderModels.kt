@@ -1,5 +1,6 @@
 package net.awkay.spanishreader.integration
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import net.awkay.spanishreader.integration.core.reader.ReaderToken
 import net.awkay.spanishreader.integration.core.reader.ReaderTokenizer
@@ -60,6 +61,24 @@ fun hasPositiveJointIntersection(a: Rect, b: Rect, c: Rect): Boolean {
     val bottom = minOf(a.bottom, b.bottom, c.bottom)
     return right > left && bottom > top
 }
+
+/**
+ * Converts bounds measured inside a window into screen coordinates.
+ *
+ * The Reader window is not always at the screen origin (split screen, freeform,
+ * insets), while a popup is its own window and Compose reports its children in that
+ * popup's window space. Adding the window origin is what puts both into the one
+ * system the admission check compares.
+ */
+fun toScreen(bounds: Rect, windowOrigin: Offset): Rect = bounds.translate(windowOrigin)
+
+/**
+ * True only when the candidate shares a positive area with both the visible window
+ * region and its own popup ancestor. All three rectangles must already be in screen
+ * coordinates; a shared edge with no area does not count as displayed.
+ */
+fun isCandidateAdmitted(candidateOnScreen: Rect, windowOnScreen: Rect, popupOnScreen: Rect): Boolean =
+    hasPositiveJointIntersection(candidateOnScreen, windowOnScreen, popupOnScreen)
 
 data class ReadingAnchor(
     val paragraphIndex: Int,

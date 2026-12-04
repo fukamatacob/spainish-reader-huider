@@ -119,6 +119,19 @@ internal class VocabularyLoader(
         }
     }
 
+    /**
+     * Re-reads the open card from the authoritative source after a status write.
+     *
+     * This is the controlled re-read the detail state needs: the loader stays the
+     * single source of the card, the stale request is invalidated by a new
+     * generation, and the same unit remains the requested one. If the card is not
+     * the requested one, nothing is read.
+     */
+    fun reloadDetail(lexicalUnitId: String) {
+        if (detail.requestedUnitId != lexicalUnitId) return
+        openDetail(lexicalUnitId)
+    }
+
     /** Invalidates the active card request; a late result can no longer publish. */
     fun cancelDetail() {
         detailJob?.cancel()

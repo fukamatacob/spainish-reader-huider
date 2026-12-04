@@ -1,6 +1,7 @@
 package net.awkay.spanishreader.integration
 
 import net.awkay.spanishreader.poc05a.document.ImportResult
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import net.awkay.spanishreader.poc05a.document.TxtImporter
 import org.junit.Assert.assertEquals
@@ -26,6 +27,55 @@ class ReaderModelsTest {
         assertTrue(hasPositiveJointIntersection(viewport, ancestor, Rect(60f, 60f, 120f, 120f)))
         assertFalse(hasPositiveJointIntersection(viewport, ancestor, Rect(90f, 90f, 120f, 120f)))
         assertFalse(hasPositiveJointIntersection(viewport, ancestor, Rect(0f, 0f, 10f, 10f)))
+    }
+
+    @Test
+    fun admissionComparesOneScreenCoordinateSystemWithANonZeroWindowOffset() {
+        // Split screen / freeform: the Reader window does not start at the screen
+        // origin, and the popup is its own window with its own origin.
+        val readerWindowOrigin = Offset(0f, 400f)
+        val readerWindowInWindow = Rect(0f, 0f, 1080f, 600f)
+        val readerWindowOnScreen = toScreen(readerWindowInWindow, readerWindowOrigin)
+
+        val popupWindowOrigin = Offset(0f, 380f)
+        val popupInWindow = Rect(0f, 0f, 400f, 80f)
+        val candidateInWindow = Rect(24f, 20f, 360f, 70f)
+
+        // Correct: each rect is shifted by its own window origin first.
+        assertTrue(
+            isCandidateAdmitted(
+                toScreen(candidateInWindow, popupWindowOrigin),
+                readerWindowOnScreen,
+                toScreen(popupInWindow, popupWindowOrigin),
+            ),
+        )
+        // Mixing the systems (raw popup-space candidate against a screen-space window)
+        // rejects a row the user can plainly see. This is the defect being fixed.
+        assertFalse(
+            isCandidateAdmitted(
+                candidateInWindow,
+                readerWindowOnScreen,
+                toScreen(popupInWindow, popupWindowOrigin),
+            ),
+        )
+        // A row genuinely outside the window is not admitted in either reading.
+        val offscreen = Rect(24f, 900f, 360f, 950f)
+        assertFalse(
+            isCandidateAdmitted(
+                toScreen(offscreen, popupWindowOrigin),
+                readerWindowOnScreen,
+                toScreen(popupInWindow, popupWindowOrigin),
+            ),
+        )
+    }
+
+    @Test
+    fun admissionRequiresPositiveAreaNotATouchingEdge() {
+        val window = Rect(0f, 0f, 100f, 100f)
+        val popup = Rect(10f, 10f, 90f, 100f)
+        // Sitting exactly on the bottom boundary shares only an edge, so no area.
+        assertFalse(isCandidateAdmitted(Rect(20f, 100f, 60f, 140f), window, popup))
+        assertTrue(isCandidateAdmitted(Rect(20f, 99f, 60f, 140f), window, popup))
     }
 
     @Test

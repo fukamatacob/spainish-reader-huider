@@ -289,11 +289,17 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      * Manual learning status for the unit open in the Vocabulary card.
      *
      * The write is bound to the exact `lexicalUnitId` the card was opened with and
-     * to a generation, so a late result cannot publish over a different card. After
-     * a successful write the open card is updated in place, the collection is
-     * re-read so the All/Pinned/Known counters and the current filter are correct,
-     * and the card stays open even if the new status removes it from the active
-     * filter. Search, sort and list position are untouched.
+     * to a generation, so a late result cannot publish over a different card. On
+     * success the open card is re-read through [VocabularyLoader], which stays the
+     * single source of the detail state: the loader's previous request is
+     * invalidated by a new generation, so a stale in-flight read cannot land after
+     * the write and republish the old status. The collection is re-read for the
+     * All/Pinned/Known counters and the current filter, and the card stays open even
+     * if the new status removes it from the active filter. Search, sort and list
+     * position are untouched.
+     *
+     * Because the detail fields are never patched locally, a list refresh that
+     * finishes later cannot restore the pre-write status.
      */
     fun setVocabularyStatus(pinned: Boolean? = null, known: Boolean? = null) {
         val current = screen as? Screen.VocabularyDetail ?: return
@@ -303,7 +309,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         val generation = statusGeneration
         vocabularyStatusBusy = true
         viewModelScope.launch {
-            val stored = try {
+            try {
                 withContext(Dispatchers.IO) {
                     when {
                         pinned != null -> container.userRepository.setWordPinned(unitId, pinned)
@@ -322,23 +328,18 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 return@launch
             }
             if (generation != statusGeneration) return@launch
+            vocabularyStatusBusy = false
             // Still the same card?
             val stillOpen = (screen as? Screen.VocabularyDetail)?.lexicalUnitId == unitId
             if (!stillOpen) {
-                vocabularyStatusBusy = false
                 refreshVocabulary()
                 return@launch
             }
-            vocabularyStatusBusy = false
-            // Update the open card immediately from the stored truth, then re-read
-            // the collection for counters and filter membership.
-            vocabularyDetail = vocabularyDetail?.let { detail ->
-                if (detail.entry.lexicalUnitId == unitId) {
-                    detail.copy(entry = detail.entry.copy(status = stored))
-                } else {
-                    detail
-                }
-            }
+            // Re-read the authoritative card instead of patching it locally, then
+            // refresh the collection for counters and filter membership. The stored
+            // value is already durable at this point, so the read cannot lose it.
+            vocabularyLoader.reloadDetail(unitId)
+            publishDetailState()
             refreshVocabulary()
         }
     }

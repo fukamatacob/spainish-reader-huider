@@ -544,11 +544,18 @@ class UserRepository(
      * unit just to make the occurrence visible. Repeated lookups of the same
      * occurrence share one highlight.
      *
-     * An explicit "learned" mark removes the amber marking of the occurrences whose
-     * identity is confirmed for that exact unit, while an ambiguous occurrence
-     * (no committed unit) keeps its marking: its identity was never established, so
-     * a status on one value must not spread to it. Unmarking restores the automatic
-     * marking, because nothing else changed.
+     * An explicit "learned" mark suppresses the amber marking of an occurrence only
+     * when that occurrence was confirmed for the exact unit *before* the mark was
+     * set. Occurrences confirmed afterwards are new evidence: the user met the word
+     * again after declaring it learned, so the marking of that later occurrence is
+     * restored while the KNOWN status itself stays. An ambiguous occurrence (no
+     * committed unit) always keeps its marking, because its identity was never
+     * established and a status on one value must never spread to it.
+     *
+     * The moments come from existing columns only: `occurred_at` for a direct
+     * resolved lookup, `selected_at` for a confirmed promotion, and
+     * `saved_words.updated_at` for the manual status change. Equal timestamps are
+     * not proof of a later event: suppression needs a strictly later confirmation.
      */
     fun highlights(documentId: String): List<HighlightOccurrence> {
         val result = mutableListOf<HighlightOccurrence>()
@@ -561,6 +568,13 @@ class UserRepository(
                      SELECT 1 FROM saved_words s
                      WHERE s.lexical_unit_id = e.lexical_unit_id
                        AND s.status = 'KNOWN'
+                       AND COALESCE(
+                               CASE e.resolution_source
+                                   WHEN 'USER_SELECTED' THEN e.selected_at
+                                   ELSE e.occurred_at
+                               END,
+                               e.occurred_at
+                           ) <= s.updated_at
                  )
                GROUP BY e.occurrence_key
                ORDER BY e.block_id, e.token_start_utf16, e.token_end_utf16""",
@@ -738,25 +752,27 @@ class UserRepository(
     /**
      * Toggle the explicit "+" pin of one saved unit.
      *
-     * Only the exact `lexical_unit_id` is addressed. AUTO_TRACKED becomes PINNED and
-     * PINNED returns to AUTO_TRACKED; applying the same target twice is idempotent.
-     * KNOWN is left untouched here: an explicit "learned" mark is not cleared by
-     * pinning, which keeps the two explicit actions independent. The row is never
+     * Only the exact `lexical_unit_id` is addressed. The approved transition table is
+     * AUTO_TRACKED <-> PINNED, and pinning an already KNOWN unit stores PINNED: the
+     * explicit pin wins, so the card never shows a pin that is not stored. Unpinning
+     * a KNOWN unit has no pin to remove and leaves it KNOWN.
+     *
+     * Applying the same status twice is idempotent and does not touch updated_at, so
+     * a no-op tap cannot masquerade as a later manual change. The row is never
      * deleted, so created_at, lookup history, contexts, forms and progress survive.
      *
      * Returns the status that is actually stored after the call.
      */
     fun setWordPinned(lexicalUnitId: String, pinned: Boolean, now: Long = System.currentTimeMillis()): SavedWordStatus {
-        val target = if (pinned) SavedWordStatus.PINNED else SavedWordStatus.AUTO_TRACKED
         db.beginTransaction()
         try {
             val current = requireSavedStatus(lexicalUnitId)
-            val next = when (current) {
-                SavedWordStatus.KNOWN -> current          // explicit learned stays explicit
-                target -> current                         // idempotent
-                else -> target
+            val next = when {
+                pinned -> SavedWordStatus.PINNED
+                current == SavedWordStatus.KNOWN -> SavedWordStatus.KNOWN
+                else -> SavedWordStatus.AUTO_TRACKED
             }
-            applyStatus(lexicalUnitId, next, now)
+            if (next != current) applyStatus(lexicalUnitId, next, now)
             db.setTransactionSuccessful()
             return next
         } finally {
@@ -772,6 +788,10 @@ class UserRepository(
      * pin, while unmarking returns to the automatic status rather than restoring an
      * earlier pin that the user did not ask to restore.
      *
+     * Setting the status that is already stored is idempotent and does not touch
+     * updated_at: that timestamp is the manual-change moment the highlight rule
+     * depends on, so a no-op must not move it forward.
+     *
      * Returns the status that is actually stored after the call.
      */
     fun setWordKnown(lexicalUnitId: String, known: Boolean, now: Long = System.currentTimeMillis()): SavedWordStatus {
@@ -779,10 +799,9 @@ class UserRepository(
         db.beginTransaction()
         try {
             val current = requireSavedStatus(lexicalUnitId)
-            val next = if (current == target) current else target
-            applyStatus(lexicalUnitId, next, now)
+            if (current != target) applyStatus(lexicalUnitId, target, now)
             db.setTransactionSuccessful()
-            return next
+            return target
         } finally {
             db.endTransaction()
         }

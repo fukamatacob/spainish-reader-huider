@@ -135,13 +135,47 @@ class UserRepositoryTest {
         assertEquals(SavedWordStatus.AUTO_TRACKED, repository.setWordKnown(unitId, false))
         assertEquals(SavedWordStatus.AUTO_TRACKED, repository.setWordKnown(unitId, false))
 
-        // A pin does not silently clear an explicit learned mark.
+        // The approved table: KNOWN + Pin stores PINNED. An explicit pin wins over a
+        // learned mark, so the shown pin is the stored pin.
         repository.setWordKnown(unitId, true)
-        assertEquals(SavedWordStatus.KNOWN, repository.setWordPinned(unitId, true))
+        assertEquals(SavedWordStatus.PINNED, repository.setWordPinned(unitId, true))
+        assertEquals(SavedWordStatus.PINNED, repository.savedWordStatus(unitId))
+        // Unpinning returns to the automatic status, not to the dropped KNOWN mark.
+        assertEquals(SavedWordStatus.AUTO_TRACKED, repository.setWordPinned(unitId, false))
         // Marking learned from pinned drops the pin.
-        repository.setWordKnown(unitId, false)
         repository.setWordPinned(unitId, true)
         assertEquals(SavedWordStatus.KNOWN, repository.setWordKnown(unitId, true))
+        assertEquals(SavedWordStatus.KNOWN, repository.savedWordStatus(unitId))
+        dictionary.close()
+    }
+
+    @Test
+    fun repeatingTheSameStatusTargetDoesNotMoveUpdatedAt() {
+        val id = importSample()
+        val dictionary = DictionaryInstaller.open(context)
+        val result = dictionary.lookup("comió")
+        val block = repository.loadDocument(id)!!.second.first()
+        val start = block.text.indexOf("comió")
+        repository.recordDisplayedLookup(
+            acknowledgement(id, block.blockId, block.text, start, start + 5, "comió", "comió", result),
+        )
+        val unitId = LexicalIdentity.unitId(result.candidates.single())
+
+        // The manual-change moment is the timestamp the highlight rule relies on, so
+        // a no-op tap must not look like a later change.
+        repository.setWordPinned(unitId, true, now = 5_000)
+        assertEquals(5_000, updatedAt(unitId))
+        repository.setWordPinned(unitId, true, now = 9_000)
+        assertEquals("an idempotent pin must not move updated_at", 5_000, updatedAt(unitId))
+
+        repository.setWordKnown(unitId, true, now = 7_000)
+        assertEquals(7_000, updatedAt(unitId))
+        repository.setWordKnown(unitId, true, now = 11_000)
+        assertEquals("an idempotent known mark must not move updated_at", 7_000, updatedAt(unitId))
+
+        // A real transition still records its own moment.
+        repository.setWordKnown(unitId, false, now = 13_000)
+        assertEquals(13_000, updatedAt(unitId))
         dictionary.close()
     }
 
@@ -228,29 +262,173 @@ class UserRepositoryTest {
 
     @Test
     fun knownMarkSurvivesANewLookupAndTheNewLookupRestoresItsOwnMarking() {
+        // The same exact unit is met twice in one document. KNOWN suppresses the
+        // occurrence confirmed before the mark; a later confirmed translation of the
+        // same unit is new evidence and gets its own marking back.
+        val id = importText("Hoy comió pan. Ayer comió carne.", "twice.txt")
+        val dictionary = DictionaryInstaller.open(context)
+        val result = dictionary.lookup("comió")
+        val block = repository.loadDocument(id)!!.second.single()
+        val first = block.text.indexOf("comió")
+        val second = block.text.lastIndexOf("comió")
+        assertTrue("the sample must contain two occurrences", first >= 0 && second > first)
+        repository.recordDisplayedLookup(
+            acknowledgement(
+                id, block.blockId, block.text, first, first + 5, "comió", "comió", result,
+                sessionId = "session-first", occurredAt = 2_000,
+            ),
+        )
+        val unitId = LexicalIdentity.unitId(result.candidates.single())
+        repository.setWordKnown(unitId, true, now = 3_000)
+        assertEquals("the earlier occurrence is suppressed", 0, repository.highlights(id).size)
+
+        // A later committed lookup of the same unit is a new confirmed occurrence:
+        // the explicit KNOWN status is not cleared, and the fresh occurrence is
+        // marked again because it was confirmed after the manual change.
+        repository.recordDisplayedLookup(
+            acknowledgement(
+                id, block.blockId, block.text, second, second + 5, "comió", "comió", result,
+                sessionId = "session-second", occurredAt = 4_000,
+            ),
+        )
+        assertEquals(SavedWordStatus.KNOWN, repository.savedWordStatus(unitId))
+        val restored = repository.highlights(id).single()
+        assertEquals(second, restored.tokenStartUtf16)
+        assertEquals(second + 5, restored.tokenEndUtf16)
+        dictionary.close()
+    }
+
+    @Test
+    fun equalTimestampIsNotProofOfALaterConfirmation() {
+        // The lookup and the manual mark share one moment. Only a strictly later
+        // confirmation may restore the marking, so equality must keep it suppressed.
         val id = importSample()
         val dictionary = DictionaryInstaller.open(context)
         val result = dictionary.lookup("comió")
         val block = repository.loadDocument(id)!!.second.first()
-        val first = block.text.indexOf("comió")
-        val eventId = repository.recordDisplayedLookup(
-            acknowledgement(id, block.blockId, block.text, first, first + 5, "comió", "comió", result),
+        val start = block.text.indexOf("comió")
+        repository.recordDisplayedLookup(
+            acknowledgement(
+                id, block.blockId, block.text, start, start + 5, "comió", "comió", result,
+                sessionId = "session-equal", occurredAt = 3_000,
+            ),
         )
         val unitId = LexicalIdentity.unitId(result.candidates.single())
-        repository.setWordKnown(unitId, true)
+        repository.setWordKnown(unitId, true, now = 3_000)
         assertEquals(0, repository.highlights(id).size)
 
-        // A second committed lookup of the same unit is a new confirmed occurrence:
-        // the explicit KNOWN status is not cleared, and the fresh occurrence is
-        // marked again because it is a new, separately confirmed event.
-        val secondStart = block.text.indexOf("mercado")
-        val secondResult = dictionary.lookup("mercado")
+        // Exactly one tick later the same confirmation counts as new evidence.
+        val later = importText("El niño comió una manzana.", "later.txt")
+        val laterBlock = repository.loadDocument(later)!!.second.single()
+        val laterStart = laterBlock.text.indexOf("comió")
         repository.recordDisplayedLookup(
-            acknowledgement(id, block.blockId, block.text, secondStart, secondStart + 7,
-                "mercado", "mercado", secondResult),
+            acknowledgement(
+                later, laterBlock.blockId, laterBlock.text, laterStart, laterStart + 5,
+                "comió", "comió", result, sessionId = "session-later", occurredAt = 3_001,
+            ),
         )
+        assertEquals(1, repository.highlights(later).size)
         assertEquals(SavedWordStatus.KNOWN, repository.savedWordStatus(unitId))
-        assertTrue(eventId.isNotBlank())
+        dictionary.close()
+    }
+
+    @Test
+    fun promotionConfirmedAfterTheMarkRestoresThatOccurrence() {
+        // A promoted occurrence is confirmed at selected_at, not at occurred_at, so
+        // the manual mark has to be compared with the promotion moment.
+        val id = importText("El vino estaba frío. Ayer vino tarde.", "vino-twice.txt")
+        val dictionary = DictionaryInstaller.open(context)
+        val result = dictionary.lookup("vino")
+        assertEquals(2, result.candidates.size)
+        val block = repository.loadDocument(id)!!.second.single()
+        val first = block.text.indexOf("vino")
+        val second = block.text.lastIndexOf("vino")
+        val wine = result.candidates.first()
+        val wineId = LexicalIdentity.unitId(wine)
+
+        val firstEvent = repository.recordDisplayedLookup(
+            acknowledgement(
+                id, block.blockId, block.text, first, first + 4, "vino", "vino", result,
+                sessionId = "session-vino-first", occurredAt = 2_000,
+            ),
+        )
+        repository.promoteCandidate(firstEvent, wine.candidateKey, now = 2_000)
+        repository.setWordKnown(wineId, true, now = 3_000)
+        assertEquals(0, repository.highlights(id).size)
+
+        // The later occurrence is promoted only after the mark: it is confirmed
+        // again and its marking returns while KNOWN stays.
+        val secondEvent = repository.recordDisplayedLookup(
+            acknowledgement(
+                id, block.blockId, block.text, second, second + 4, "vino", "vino", result,
+                sessionId = "session-vino-second", occurredAt = 4_000,
+            ),
+        )
+        repository.promoteCandidate(secondEvent, wine.candidateKey, now = 5_000)
+        assertEquals(SavedWordStatus.KNOWN, repository.savedWordStatus(wineId))
+        val restored = repository.highlights(id).single()
+        assertEquals(second, restored.tokenStartUtf16)
+        dictionary.close()
+    }
+
+    @Test
+    fun knownMarkDoesNotSpreadToAnotherSenseOrToAnUnconfirmedOccurrence() {
+        // Three occurrences of the same surface: one confirmed as the wine sense,
+        // one confirmed as the venir sense, one left ambiguous. A KNOWN mark on the
+        // wine unit must affect only the wine occurrence confirmed before the mark.
+        val id = importText("El vino estaba frío. Ayer vino tarde. Vino aquí.", "vino-senses.txt")
+        val dictionary = DictionaryInstaller.open(context)
+        val result = dictionary.lookup("vino")
+        assertEquals(2, result.candidates.size)
+        val block = repository.loadDocument(id)!!.second.single()
+        val matches = Regex("\\bvino\\b", RegexOption.IGNORE_CASE).findAll(block.text).toList()
+        assertEquals(3, matches.size)
+        val occurrences = matches.map { it.range.first }
+        val wine = result.candidates.first()
+        val venir = result.candidates[1]
+        val wineId = LexicalIdentity.unitId(wine)
+        val venirId = LexicalIdentity.unitId(venir)
+
+        // The wine occurrence is a direct resolved commit made before the mark, so it
+        // is the one the mark suppresses.
+        repository.recordDisplayedLookup(
+            acknowledgement(
+                id, block.blockId, block.text, occurrences[0], occurrences[0] + 4,
+                matches[0].value, "vino", result,
+                sessionId = "session-wine", occurredAt = 2_000,
+                resolution = LookupResolution.RESOLVED,
+                only = wine,
+            ),
+        )
+        // The venir occurrence is a direct resolved commit of the other sense.
+        repository.recordDisplayedLookup(
+            acknowledgement(
+                id, block.blockId, block.text, occurrences[1], occurrences[1] + 4,
+                matches[1].value, "vino", result,
+                sessionId = "session-venir", occurredAt = 2_000,
+                resolution = LookupResolution.RESOLVED,
+                only = venir,
+            ),
+        )
+        // The third occurrence stays ambiguous and is never attributed to a unit.
+        repository.recordDisplayedLookup(
+            acknowledgement(
+                id, block.blockId, block.text, occurrences[2], occurrences[2] + 4,
+                matches[2].value, "vino", result,
+                sessionId = "session-ambiguous", occurredAt = 2_000,
+            ),
+        )
+        assertEquals(SavedWordStatus.AUTO_TRACKED, repository.savedWordStatus(wineId))
+        assertEquals(SavedWordStatus.AUTO_TRACKED, repository.savedWordStatus(venirId))
+        assertEquals(3, repository.highlights(id).size)
+
+        repository.setWordKnown(wineId, true, now = 3_000)
+
+        // Only the wine occurrence disappears: the other sense and the ambiguous
+        // occurrence were never confirmed for that unit.
+        val remaining = repository.highlights(id).map { it.tokenStartUtf16 }.toSet()
+        assertEquals(setOf(occurrences[1], occurrences[2]), remaining)
+        assertEquals(SavedWordStatus.AUTO_TRACKED, repository.savedWordStatus(venirId))
         dictionary.close()
     }
 
@@ -569,6 +747,17 @@ class UserRepositoryTest {
         return repository.importDocument(document, DocumentSourceKind.PASTE, now = 1000)
     }
 
+    private fun importText(text: String, name: String): String {
+        val document = (TxtImporter.importText(text, name) as ImportResult.Success).document
+        return repository.importDocument(document, DocumentSourceKind.PASTE, now = 1000)
+    }
+
+    private fun updatedAt(unitId: String): Long =
+        database.readableDatabase.rawQuery(
+            "SELECT updated_at FROM saved_words WHERE lexical_unit_id = ?",
+            arrayOf(unitId),
+        ).use { cursor -> cursor.moveToFirst(); cursor.getLong(0) }
+
     private fun acknowledgement(
         documentId: String,
         blockId: String,
@@ -578,6 +767,14 @@ class UserRepositoryTest {
         surface: String,
         normalized: String,
         result: net.awkay.spanishreader.integration.core.dictionary.LocalLookupResult,
+        sessionId: String = "session-$surface-${result.candidates.size}",
+        occurredAt: Long = 2_000,
+        resolution: LookupResolution = if (result.candidates.size == 1) {
+            LookupResolution.RESOLVED
+        } else {
+            LookupResolution.AMBIGUOUS
+        },
+        only: net.awkay.spanishreader.integration.core.dictionary.LocalDictionaryCandidate? = null,
     ): LookupAcknowledgement {
         val sentence = SentenceSegmenter.boundsAt(blockText, start, end)
         val context = ContextClipper.clip(
@@ -585,8 +782,10 @@ class UserRepositoryTest {
             start - sentence.startUtf16,
             end - sentence.startUtf16,
         ) ?: throw AssertionError("no context for $surface")
+        val candidates = listOfNotNull(only) + result.candidates.filter { it != only }
+        val snapshot = if (resolution == LookupResolution.RESOLVED) candidates.take(1) else candidates
         return LookupAcknowledgement(
-            sessionId = "session-$surface-${result.candidates.size}",
+            sessionId = sessionId,
             documentId = documentId,
             blockId = blockId,
             blockTextHash = net.awkay.spanishreader.integration.core.model.CanonicalHash.block(blockText),
@@ -596,13 +795,13 @@ class UserRepositoryTest {
             normalizedForm = normalized,
             contextSentence = context,
             dictionaryVersion = result.dictionaryVersion,
-            displayResolution = if (result.candidates.size == 1) LookupResolution.RESOLVED else LookupResolution.AMBIGUOUS,
-            candidates = result.candidates.map {
+            displayResolution = resolution,
+            candidates = snapshot.map {
                 LookupCandidateSnapshot(it, LexicalIdentity.unitId(it))
             },
             resultSource = LookupResultSource.LOCAL_DICTIONARY,
             trigger = LookupTrigger.SINGLE_TAP,
-            occurredAt = 2000,
+            occurredAt = occurredAt,
         )
     }
 

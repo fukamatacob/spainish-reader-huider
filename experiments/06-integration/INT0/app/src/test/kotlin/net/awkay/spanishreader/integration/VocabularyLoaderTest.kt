@@ -186,6 +186,72 @@ class VocabularyLoaderTest {
         assertEquals(false, loader.detail.reading)
     }
 
+    @Test
+    fun reloadDetailKeepsTheCardAuthoritativeAndDropsAnOlderInFlightRead() = runTest {
+        // A status write must be followed by a controlled re-read that the loader
+        // owns. An older in-flight read for the same unit and a list refresh that
+        // finishes afterwards must not restore the pre-write status.
+        val staleGate = CompletableDeferred<Unit>()
+        var calls = 0
+        val loader = VocabularyLoader(
+            this,
+            object : VocabularySource {
+                override suspend fun entries() = listOf(entry("unit-a", "alpha"))
+
+                override suspend fun detail(lexicalUnitId: String): VocabularyDetail? {
+                    calls += 1
+                    return if (calls == 1) {
+                        staleGate.await()
+                        detail(lexicalUnitId, "stale", SavedWordStatus.AUTO_TRACKED)
+                    } else {
+                        detail(lexicalUnitId, "fresh", SavedWordStatus.KNOWN)
+                    }
+                }
+            },
+        )
+
+        loader.openDetail("unit-a")
+        advanceUntilIdle()
+        assertTrue("the first read is still in flight", loader.detail.reading)
+
+        // The write succeeded; the loader re-reads the same unit.
+        loader.reloadDetail("unit-a")
+        advanceUntilIdle()
+        assertEquals("unit-a", loader.detail.requestedUnitId)
+        assertEquals(SavedWordStatus.KNOWN, loader.detail.detail?.entry?.status)
+
+        // The older read now finishes: it belongs to an invalidated generation.
+        staleGate.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(
+            "a stale read must not restore the pre-write status",
+            SavedWordStatus.KNOWN,
+            loader.detail.detail?.entry?.status,
+        )
+
+        // A later list refresh publishes the collection and leaves the card alone.
+        loader.refreshList()
+        advanceUntilIdle()
+        assertEquals(SavedWordStatus.KNOWN, loader.detail.detail?.entry?.status)
+    }
+
+    @Test
+    fun reloadDetailIgnoresACardThatIsNoLongerOpen() = runTest {
+        val loader = loader { unitId -> detail(unitId, "gloss-$unitId") }
+        loader.openDetail("unit-a")
+        advanceUntilIdle()
+        loader.openDetail("unit-b")
+        advanceUntilIdle()
+        assertEquals("gloss-unit-b", loader.detail.detail?.entry?.gloss)
+
+        // A write that lands after the user moved to another unit must not resurrect
+        // the old card: the loader only re-reads the card it still owns.
+        loader.reloadDetail("unit-a")
+        advanceUntilIdle()
+        assertEquals("unit-b", loader.detail.requestedUnitId)
+        assertEquals("gloss-unit-b", loader.detail.detail?.entry?.gloss)
+    }
+
     // ---------------------------------------------------------------- helpers
 
     private fun TestScope.loader(
@@ -211,7 +277,11 @@ class VocabularyLoaderTest {
         forms = listOf(lemma),
     )
 
-    private fun detail(id: String, gloss: String) = VocabularyDetail(
+    private fun detail(
+        id: String,
+        gloss: String,
+        status: SavedWordStatus = SavedWordStatus.AUTO_TRACKED,
+    ) = VocabularyDetail(
         entry = VocabularyEntry(
             lexicalUnitId = id,
             lemma = "lemma-$id",
@@ -219,7 +289,7 @@ class VocabularyLoaderTest {
             displayForm = "lemma-$id",
             pos = "noun",
             upos = "NOUN",
-            status = SavedWordStatus.AUTO_TRACKED,
+            status = status,
             encounterCount = 1,
             lastEncounterAt = 1_000,
             forms = listOf("lemma-$id"),

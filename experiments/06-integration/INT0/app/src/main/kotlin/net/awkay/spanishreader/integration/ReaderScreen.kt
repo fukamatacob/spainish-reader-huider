@@ -154,6 +154,12 @@ fun ReaderScreen(
     val selection = controller.selection
     val density = LocalDensity.current
     val view = LocalView.current
+    // The popover admission runs in screen coordinates: the Reader window origin plus
+    // the visible window region, both normalised once here.
+    val windowScreenOrigin = windowOrigin
+    val windowOnScreen = remember(windowBounds, windowScreenOrigin) {
+        toScreen(windowBounds, windowScreenOrigin)
+    }
     val readerViewportScreen = remember(readerViewport, windowOrigin) {
         readerViewport.translate(windowOrigin)
     }
@@ -406,10 +412,12 @@ fun ReaderScreen(
                         // The popover is its own window laid over the reader and may
                         // legitimately sit above the word, over the toolbar, when the
                         // font scale makes it tall. Acknowledgement therefore has to
-                        // be judged against the window the popup occupies, not against
-                        // the scrolling text column; otherwise a valid, visible row
-                        // never counts as displayed and no history is written.
-                        viewport = windowBounds,
+                        // be judged against the visible window region, not against the
+                        // scrolling text column; otherwise a valid, visible row never
+                        // counts as displayed and no history is written. The rect is
+                        // normalised to screen coordinates so it matches the popup's
+                        // own coordinate system even when the window is offset.
+                        viewport = windowOnScreen,
                         onDetails = { controller.openCard() },
                     )
                 }
@@ -420,6 +428,7 @@ fun ReaderScreen(
                 FullCard(
                     controller = controller,
                     viewport = readerViewport,
+                    windowOrigin = windowOrigin,
                     onClose = { controller.dismissSelection() },
                     modifier = Modifier.fillMaxSize().zIndex(2f),
                 )
@@ -692,7 +701,7 @@ private fun QuickPopover(
     var popupOrigin by remember { mutableStateOf(Offset.Zero) }
     var popupBounds by remember { mutableStateOf(Rect.Zero) }
     val popupScreenBounds = remember(popupBounds, popupOrigin) {
-        popupBounds.translate(popupOrigin)
+        toScreen(popupBounds, popupOrigin)
     }
     val multiple = lookup as? LookupUi.Multiple
     val hiddenCount = multiple?.entry?.candidates?.size?.minus(3)?.coerceAtLeast(0) ?: 0
@@ -942,11 +951,16 @@ private fun ExpandButton(onClick: () -> Unit, hiddenCount: Int) {
 private fun FullCard(
     controller: ReaderController,
     viewport: Rect,
+    windowOrigin: Offset,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val selection = controller.selection ?: return
     var cardBounds by remember { mutableStateOf(Rect.Zero) }
+    // The card lives in the Reader window; both its own bounds and the viewport are
+    // brought into screen coordinates so the admission comparison is consistent.
+    val viewportOnScreen = remember(viewport, windowOrigin) { toScreen(viewport, windowOrigin) }
+    val cardOnScreen = remember(cardBounds, windowOrigin) { toScreen(cardBounds, windowOrigin) }
     BoxWithConstraints(modifier = modifier) {
         // Terra Compact: the card is exactly as tall as its content. The viewport
         // is only a ceiling, never a target, so a single short meaning gives a
@@ -974,7 +988,7 @@ private fun FullCard(
                     selection = selection,
                     lemma = differingLemma(controller),
                     status = controller.wordStatus,
-                    statusEnabled = controller.wordStatus != null,
+                    statusEnabled = controller.statusActionUnitId != null,
                     statusBusy = controller.wordStatusBusy,
                     onPin = { controller.setCurrentWordPinned(controller.wordStatus != SavedWordStatus.PINNED) },
                     onKnown = { controller.setCurrentWordKnown(controller.wordStatus != SavedWordStatus.KNOWN) },
@@ -991,7 +1005,7 @@ private fun FullCard(
                         .verticalScroll(rememberScrollState())
                         .testTag("full-card-body"),
                 ) {
-                    CardBody(controller, viewport, cardBounds)
+                    CardBody(controller, viewportOnScreen, cardOnScreen, windowOrigin)
                     val ai = controller.ai
                     if (ai is AiUi.Success) {
                         Spacer(Modifier.height(8.dp))
@@ -1299,7 +1313,12 @@ private fun AiSuccessContent(ai: AiUi.Success) {
  * everything else is secondary. For an ambiguous result no meaning is promoted.
  */
 @Composable
-private fun CardBody(controller: ReaderController, viewport: Rect, ancestor: Rect) {
+private fun CardBody(
+    controller: ReaderController,
+    viewport: Rect,
+    ancestor: Rect,
+    windowOrigin: Offset,
+) {
     when (val lookup = controller.lookup) {
         is LookupUi.Success -> {
             val entry = lookup.entry
@@ -1334,7 +1353,7 @@ private fun CardBody(controller: ReaderController, viewport: Rect, ancestor: Rec
                         viewport = viewport,
                         ancestor = ancestor,
                         identity = identity,
-                        coordinateOffset = Offset.Zero,
+                        coordinateOffset = windowOrigin,
                         firstRowTestTag = if (groupIndex == 0) "full-card-translation" else null,
                         rowTagPrefix = "full-card-alternative",
                         // The primary row owns the translation tag, so alternative
@@ -1382,7 +1401,7 @@ private fun CardBody(controller: ReaderController, viewport: Rect, ancestor: Rec
                         viewport = viewport,
                         ancestor = ancestor,
                         identity = identity,
-                        coordinateOffset = Offset.Zero,
+                        coordinateOffset = windowOrigin,
                         firstRowTestTag = null,
                         rowTagPrefix = "full-card-candidate",
                         rowTagIndexOffset = rowIndex,
@@ -1578,10 +1597,13 @@ private fun candidateVisibilityModifier(
     var bounds by remember { mutableStateOf(Rect.Zero) }
     val latestOnVisible by rememberUpdatedState(onVisible)
     LaunchedEffect(bounds, viewport, ancestor, visibilityKey, coordinateOffset) {
-        if (hasPositiveJointIntersection(bounds, viewport, ancestor)) latestOnVisible()
+        // Every rectangle is normalised into screen coordinates before the check, so a
+        // window that does not start at the screen origin cannot shift the comparison.
+        val candidateOnScreen = toScreen(bounds, coordinateOffset)
+        if (isCandidateAdmitted(candidateOnScreen, viewport, ancestor)) latestOnVisible()
     }
     return Modifier.onGloballyPositioned {
-        bounds = it.boundsInWindow().translate(coordinateOffset)
+        bounds = it.boundsInWindow()
     }
 }
 

@@ -13,6 +13,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
@@ -539,6 +540,24 @@ class VocabularyNavigationTest {
         compose.waitUntil(10_000) {
             repository.savedWordStatus(target.lexicalUnitId) == SavedWordStatus.KNOWN
         }
+
+        // The card owns the authoritative status after the refresh triggered by the
+        // write, not only immediately after the tap. This is the regression the loader
+        // re-read guards: a list refresh finishing later must not restore the old
+        // status into the open card.
+        compose.waitUntil(10_000) {
+            viewModel().vocabularyDetail?.entry?.status == SavedWordStatus.KNOWN
+        }
+        compose.waitUntil(10_000) { viewModel().vocabularyReading == false }
+        compose.waitForIdle()
+        org.junit.Assert.assertEquals(
+            "the list refresh must not restore the pre-write status",
+            SavedWordStatus.KNOWN,
+            viewModel().vocabularyDetail?.entry?.status,
+        )
+        // The action shows the stored state through its accessible name, which is the
+        // contract this screen exposes (the same one the header uses).
+        compose.onNodeWithContentDescription("Unmark as known").assertExists()
 
         // Back to the list: counters and list state are current, search/sort kept.
         compose.onNodeWithTag("vocabulary-detail-back").performClick()

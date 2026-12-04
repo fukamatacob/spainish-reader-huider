@@ -83,10 +83,23 @@ class ReaderController(
     var wordStatusBusy: Boolean by mutableStateOf(false)
         private set
 
-    /** The exact unit id the pending status action was bound to when it started. */
-    private var statusTargetUnitId: String? = null
-    private var statusTargetSessionId: String? = null
+    /**
+     * The exact unit id a status operation is allowed to address right now, or null.
+     *
+     * The UI renders its actions from this value, so it is deliberately the same
+     * predicate the write path uses: admitted is not enough, the event must also be
+     * durably committed and the identity must be confirmed.
+     */
+    var statusActionUnitId: String? by mutableStateOf(null)
+        private set
+
     private var statusGeneration = 0
+
+    /** Guards publication of stored-status reads so a stale read cannot win. */
+    private var statusReadGeneration = 0
+
+    /** Guards publication of highlight reads so an older list cannot overwrite a newer. */
+    private var highlightGeneration = 0
 
     /**
      * The one Reader-facing lexical path. It is built over the fixed port binding
@@ -133,6 +146,15 @@ class ReaderController(
          * being inferred from the acknowledgement.
          */
         var promotedUnitId: String? = null
+
+        /**
+         * The exact unit a committed write proved this session may act on.
+         *
+         * It is separate from [admitted]: admission only displays the frozen payload,
+         * while this is set after the durable event id came back and the identity was
+         * confirmed. Status operations require both.
+         */
+        var committedUnitId: String? = null
     }
 
     suspend fun load() {
@@ -347,13 +369,18 @@ class ReaderController(
                     withContext(Dispatchers.IO) { repository.recordDisplayedLookup(ack) }
                 }
                 session.eventId = id
+                // The event is durably committed and its identity is fixed now.
+                if (ack.displayResolution == LookupResolution.RESOLVED) {
+                    session.committedUnitId = ack.candidates.singleOrNull()?.lexicalUnitId
+                }
                 deferred.complete(id)
-                if (isCurrent(session) && error?.startsWith("History write failed") == true) {
+                if (error?.startsWith("History write failed") == true) {
                     error = null
                 }
+                // The document marking changed for every Reader, not only this card.
                 refreshHighlights()
-                // The lookup is committed now, so the unit is addressable and its
-                // stored status may be shown.
+                // Publish the actionable identity and its stored status together, so
+                // the header can never enable an action on an uncommitted unit.
                 refreshWordStatus(session)
             } catch (error: CancellationException) {
                 deferred.cancel(error)
@@ -407,6 +434,7 @@ class ReaderController(
             refreshHighlights()
             if (isActive(session, selectedGeneration)) {
                 session.promotedUnitId = candidateSnapshot.lexicalUnitId
+                session.committedUnitId = candidateSnapshot.lexicalUnitId
                 lookup = LookupUi.Success(
                     TranslationEntry(
                         lemma = candidateSnapshot.candidate.lemma,
@@ -578,42 +606,53 @@ class ReaderController(
     }
 
     private fun refreshHighlights() {
+        val generation = ++highlightGeneration
         scope.launch {
             val next = withContext(Dispatchers.IO) { repository.highlights(documentId) }
-            highlights = next
+            // An older read must not overwrite the marking of a newer state, even when
+            // it finishes last. This is what keeps a successful write after a focus
+            // change from publishing a stale document.
+            if (highlightGeneration == generation) highlights = next
         }
     }
 
     /**
      * Resolves the exact committed unit id this session may act on, or null.
      *
-     * Only a committed resolved result with a distinct stored unit qualifies. An
-     * ambiguous result has no committed unit until the existing candidate promotion
-     * succeeds, so the buttons stay inert until then.
+     * Three things are required, and admission alone is not one of them: the session
+     * must still be current, the durable event id must have come back, and the
+     * identity must be confirmed either by a direct resolved display or by a
+     * successful promotion. An ambiguous result has no committed unit until the
+     * existing candidate promotion succeeds, so the buttons stay inert until then.
      */
     private fun actionableUnitId(session: LookupSession): String? {
         if (!isCurrent(session) || session.closed) return null
-        val ack = session.acknowledgement ?: return null
-        if (!session.admitted) return null
-        // A promoted occurrence is addressable even though its display snapshot
-        // stays AMBIGUOUS; the unit recorded at promotion is the exact one.
-        session.promotedUnitId?.let { return it }
-        if (ack.displayResolution != LookupResolution.RESOLVED) return null
-        if (lookup !is LookupUi.Success) return null
-        return ack.candidates.singleOrNull()?.lexicalUnitId
+        // A committed event id is the proof that the occurrence was durably recorded.
+        if (session.eventId == null) return null
+        return session.committedUnitId
     }
 
-    /** Publishes the stored status for the current session, or clears it. */
+    /**
+     * Publishes the stored status for the current session, or clears it.
+     *
+     * The read is generation-guarded: a status read that started for an earlier
+     * focus can never land in the current card, and the actionable unit is part of
+     * the guard so a same-session identity change is also covered.
+     */
     private fun refreshWordStatus(session: LookupSession) {
+        val generation = ++statusReadGeneration
         val unitId = actionableUnitId(session)
+        statusActionUnitId = unitId
         if (unitId == null) {
             wordStatus = null
             return
         }
+        val readFor = unitId
         scope.launch {
-            val stored = withContext(Dispatchers.IO) { repository.savedWordStatus(unitId) }
+            val stored = withContext(Dispatchers.IO) { repository.savedWordStatus(readFor) }
+            if (statusReadGeneration != generation) return@launch
             // Do not publish a status for a session that is no longer current.
-            if (isCurrent(session) && actionableUnitId(session) == unitId) {
+            if (isCurrent(session) && actionableUnitId(session) == readFor) {
                 wordStatus = stored
             }
         }
@@ -627,6 +666,10 @@ class ReaderController(
      * to another word. The UI is never blocked: the write runs on IO and the stored
      * status is read back before it is published. A write error is reported and the
      * buttons keep showing the last confirmed status, never an assumed success.
+     *
+     * A write that wins after the user moved on still belongs to the unit it was
+     * started on: it refreshes the document marking so the confirmed change is not
+     * lost, but it never publishes that unit's status into the new card.
      */
     fun setCurrentWordPinned(pinned: Boolean) = applyWordStatus(pinned = pinned, known = null)
 
@@ -637,8 +680,6 @@ class ReaderController(
         val unitId = actionableUnitId(session) ?: return
         if (wordStatusBusy) return
         val generation = ++statusGeneration
-        statusTargetUnitId = unitId
-        statusTargetSessionId = session.id
         wordStatusBusy = true
         scope.launch {
             val result = try {
@@ -658,17 +699,16 @@ class ReaderController(
                 }
                 return@launch
             }
-            if (statusGeneration != generation ||
-                statusTargetUnitId != unitId ||
-                statusTargetSessionId != session.id
-            ) {
+            // The marking depends on this unit's status, so the document is refreshed
+            // for every successful write, whoever is focused now.
+            refreshHighlights()
+            if (statusGeneration != generation || activeSession !== session) {
+                // The user moved on: their new card must not show this unit's status.
                 return@launch
             }
+            if (actionableUnitId(session) != unitId) return@launch
             wordStatus = result
             wordStatusBusy = false
-            // KNOWN removes the amber marking of this unit's confirmed occurrences
-            // and unmarking restores it, without reopening the document.
-            refreshHighlights()
         }
     }
 
@@ -680,8 +720,8 @@ class ReaderController(
         // A status action belongs to the session it started in. Invalidate it so a
         // late write can never be attributed to the newly focused word.
         statusGeneration += 1
-        statusTargetUnitId = null
-        statusTargetSessionId = null
+        statusReadGeneration += 1
+        statusActionUnitId = null
         wordStatusBusy = false
         wordStatus = null
     }
