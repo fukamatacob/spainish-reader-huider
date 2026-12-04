@@ -674,6 +674,15 @@ rule-based historical baseline. Аудит: [LANG-ARCH-AUDIT-01](audits/LANG-ARC
 | `recovery-independent-dev-01/replay_candidate.py` | `recovery-independent-dev-01`, `anchored-independent-dev-01` |
 | `anchored-target-span-01/anchored_span.py` | `anchored-target-span-01`, `anchored-independent-dev-01` |
 
+**Требование к расположению worktree.** Модули разрешают зависимости
+относительно родительского каталога worktree: `run_semdev.py` ожидает рядом
+`bergamot-desktop-01`, `aligner-compact-01`, `simalign-desktop-01` и
+`mwe-source-unit-01`. Проверено на свежем клоне: вне этой структуры
+`test_identity.py` даёт 21 тест и 3 ошибки (`simalign_core.py` и
+`bergamot-desktop-01` не найдены), а в штатном расположении — **35 тестов, OK**.
+Поэтому клон в произвольный каталог нельзя считать рабочим: worktree обязан
+лежать рядом с перечисленными. Это свойство принятого кода, а не дефект Stage C.
+
 **Сверка алгоритма между ветками.** Файл `anchored_span.py` существует в двух
 ветках и различается по байтам, но различие строго локализовано: AST-сравнение
 показывает 14 общих функций, из которых **0 различаются**, и две добавленные —
