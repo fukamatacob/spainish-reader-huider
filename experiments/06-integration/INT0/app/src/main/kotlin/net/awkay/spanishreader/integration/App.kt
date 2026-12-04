@@ -97,6 +97,9 @@ fun ReaderHuiderApp(viewModel: AppViewModel) {
                                 controller = controller,
                                 onBack = viewModel::showLibrary,
                                 onSettings = viewModel::showSettings,
+                                readingPreferences = viewModel.readingPreferences,
+                                onReadingModeSelected = viewModel::setReadingMode,
+                                onMarkingIntensitySelected = viewModel::setMarkingIntensity,
                             )
                         }
                     }

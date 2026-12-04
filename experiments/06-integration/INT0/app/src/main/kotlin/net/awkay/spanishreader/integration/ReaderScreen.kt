@@ -82,6 +82,7 @@ import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -125,6 +126,14 @@ fun ReaderScreen(
     controller: ReaderController,
     onBack: () -> Unit,
     onSettings: () -> Unit,
+    /**
+     * The current global display preference. It is owned by [AppViewModel] and passed in
+     * as state: the Reader keeps no competing copy, so switching documents or
+     * recomposing cannot desynchronise it.
+     */
+    readingPreferences: ReadingPreferences = ReadingPreferences(),
+    onReadingModeSelected: (ReadingMode) -> Unit = {},
+    onMarkingIntensitySelected: (MarkingIntensity) -> Unit = {},
 ) {
     val document = controller.readerDocument
     // Animations in this composition already scale with the system setting. An
@@ -436,6 +445,35 @@ fun ReaderScreen(
                             TextButton(onClick = { settings = settings.copy(serif = false) }) { Text("Sans") }
                         }
                         HorizontalDivider(color = ReaderColors.outline)
+                        // Reading mode: a display-only preference. Reading hides the
+                        // persistent marking; the blue focus and history keep working.
+                        Text(
+                            "Marking",
+                            style = MaterialTheme.typography.labelLarge,
+                            modifier = Modifier.padding(start = 12.dp, top = 8.dp),
+                        )
+                        Row(modifier = Modifier.padding(horizontal = 8.dp)) {
+                            ReadingMode.entries.forEach { mode ->
+                                SelectionButton(
+                                    label = mode.label,
+                                    selected = readingPreferences.mode == mode,
+                                    onClick = { onReadingModeSelected(mode) },
+                                )
+                            }
+                        }
+                        // Intensity stays retained while Reading hides the result, so
+                        // switching back to Learning restores the previous strength.
+                        Row(modifier = Modifier.padding(horizontal = 8.dp)) {
+                            MarkingIntensity.entries.forEach { intensity ->
+                                SelectionButton(
+                                    label = intensity.label,
+                                    selected = readingPreferences.intensity == intensity,
+                                    enabled = readingPreferences.mode == ReadingMode.LEARNING,
+                                    onClick = { onMarkingIntensitySelected(intensity) },
+                                )
+                            }
+                        }
+                        HorizontalDivider(color = ReaderColors.outline)
                         TextButton(
                             onClick = {
                                 settingsExpanded = false
@@ -513,6 +551,7 @@ fun ReaderScreen(
                             document = document,
                             controller = controller,
                             style = readerTextStyle(settings),
+                            readingPreferences = readingPreferences,
                             highlights = controller.highlights.filter { it.blockId == paragraph.blockId },
                             onLayout = { index, result -> layouts[index] = result; layoutVersion += 1 },
                             onPosition = { index, origin -> origins[index] = origin },
@@ -750,12 +789,42 @@ private fun CardMotion(reducedMotion: Boolean, content: @Composable () -> Unit) 
     }
 }
 
+/**
+ * A compact choice in the existing Aa menu.
+ *
+ * It keeps the Terra Bento surface and the 48 dp touch target, and it announces its
+ * selected state through the standard `selected` semantics rather than appearing only
+ * visually different.
+ */
+@Composable
+private fun SelectionButton(
+    label: String,
+    selected: Boolean,
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+) {
+    TextButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier
+            .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+            .semantics(mergeDescendants = false) { this.selected = selected },
+        colors = androidx.compose.material3.ButtonDefaults.textButtonColors(
+            contentColor = if (selected) ReaderColors.burntOrange else ReaderColors.ink,
+            disabledContentColor = ReaderColors.inkMuted,
+        ),
+    ) {
+        Text(label, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal)
+    }
+}
+
 @Composable
 private fun ReaderParagraphText(
     paragraph: ReaderParagraph,
     document: ReaderDocument,
     controller: ReaderController,
     style: androidx.compose.ui.text.TextStyle,
+    readingPreferences: ReadingPreferences,
     highlights: List<HighlightOccurrence>,
     onLayout: (Int, TextLayoutResult) -> Unit,
     onPosition: (Int, Offset) -> Unit,
@@ -789,7 +858,15 @@ private fun ReaderParagraphText(
                         range.tokenStartUtf16 < focusRange.second &&
                         range.tokenEndUtf16 > focusRange.first
                     if (coveredByFocus) return@forEach
-                    val color = when (range.intensity) {
+                    // Display-only attenuation: the stored level is never rewritten,
+                    // and no new colour is introduced — the result is one of the
+                    // approved tokens or no paint at all.
+                    val effective = effectiveMarkingIntensity(
+                        mode = readingPreferences.mode,
+                        intensity = readingPreferences.intensity,
+                        level = range.intensity,
+                    )
+                    val color = when (effective) {
                         LearningIntensity.HIGH -> ReaderColors.learningHigh
                         LearningIntensity.MID -> ReaderColors.learningMid
                         LearningIntensity.LOW -> ReaderColors.learningLow

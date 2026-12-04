@@ -31,6 +31,15 @@ class AppContainer(
     }
     val llm: LlmCoordinator by lazy { LlmCoordinator(appContext) }
 
+    /**
+     * App-private display preferences (reading mode and marking intensity). They are
+     * deliberately outside the User DB: a display setting must not grow the user schema
+     * or participate in its migration.
+     */
+    val readingPreferences: ReadingPreferencesStore by lazy {
+        ReadingPreferencesStore(appContext)
+    }
+
     private data class LanguageCoreState(val core: LanguageCore?, val error: String?)
 
     /**

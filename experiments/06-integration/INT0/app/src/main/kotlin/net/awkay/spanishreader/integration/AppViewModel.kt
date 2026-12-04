@@ -69,6 +69,34 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         private set
 
     /**
+     * The one source of the current display preference. ReaderScreen receives it as
+     * state and reports user selections back here, so there is no competing per-document
+     * `remember` and no second copy to drift.
+     */
+    var readingPreferences: ReadingPreferences by mutableStateOf(
+        container.readingPreferences.load(),
+    )
+        private set
+
+    /**
+     * Applies a user selection and persists it. The two values are independent: changing
+     * the mode never rewrites the retained intensity, and vice versa.
+     */
+    fun setReadingMode(mode: ReadingMode) {
+        if (readingPreferences.mode == mode) return
+        val next = readingPreferences.copy(mode = mode)
+        readingPreferences = next
+        container.readingPreferences.save(next)
+    }
+
+    fun setMarkingIntensity(intensity: MarkingIntensity) {
+        if (readingPreferences.intensity == intensity) return
+        val next = readingPreferences.copy(intensity = intensity)
+        readingPreferences = next
+        container.readingPreferences.save(next)
+    }
+
+    /**
      * Vocabulary reads go through [VocabularyLoader], which owns request identity and
      * cancellation. The composition root only mirrors its published state here.
      */
