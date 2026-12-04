@@ -1,0 +1,237 @@
+# Файл назван .txt, чтобы попасть в публикацию: .gitignore исключает *.log.
+# Локальный префикс рабочего каталога заменён на <ROOT> при публикации.
+# Остальное — дословный вывод скрипта run-regression.sh.
+
+== provenance ==
+HEAD=73cab1f86260a619fb105f32f9df43ca8567e90b
+TREE=71f324b7c15bcae2f1ed0939e3e6ea0f8c39b935
+BRANCH=diagnostics/alpha-txt-import-crash-01
+PRODUCT_DIFF_BEGIN
+PRODUCT_DIFF_END
+STATUS_BEGIN
+?? docs/reviews/ALPHA-TXT-IMPORT-CRASH-01/run-regression.sh
+STATUS_END
+== device ==
+google/sdk_gphone64_arm64/emu64a:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys
+Physical size: 1080x2340
+Physical density: 420
+1.0
+== stage the regression test (not committed) ==
+== build baseline (fail-fast) ==
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :app:generateDebugBuildConfig UP-TO-DATE
+> Task :app:generateDebugResources UP-TO-DATE
+> Task :app:packageDebugResources UP-TO-DATE
+> Task :core:preBuild UP-TO-DATE
+> Task :core:preDebugBuild UP-TO-DATE
+> Task :core:processDebugNavigationResources UP-TO-DATE
+> Task :llm:preBuild UP-TO-DATE
+> Task :llm:preDebugBuild UP-TO-DATE
+> Task :llm:processDebugNavigationResources UP-TO-DATE
+> Task :secure:preBuild UP-TO-DATE
+> Task :secure:preDebugBuild UP-TO-DATE
+> Task :secure:processDebugNavigationResources UP-TO-DATE
+> Task :app:processDebugNavigationResources UP-TO-DATE
+> Task :app:parseDebugLocalResources UP-TO-DATE
+> Task :app:generateDebugRFile UP-TO-DATE
+> Task :core:generateDebugResources UP-TO-DATE
+> Task :core:packageDebugResources UP-TO-DATE
+> Task :core:parseDebugLocalResources UP-TO-DATE
+> Task :core:generateDebugRFile UP-TO-DATE
+> Task :core:compileDebugKotlin UP-TO-DATE
+> Task :core:javaPreCompileDebug UP-TO-DATE
+> Task :core:compileDebugJavaWithJavac NO-SOURCE
+> Task :core:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :llm:generateDebugResources UP-TO-DATE
+> Task :llm:packageDebugResources UP-TO-DATE
+> Task :llm:parseDebugLocalResources UP-TO-DATE
+> Task :llm:generateDebugRFile UP-TO-DATE
+> Task :llm:compileDebugKotlin UP-TO-DATE
+> Task :llm:javaPreCompileDebug UP-TO-DATE
+> Task :llm:compileDebugJavaWithJavac NO-SOURCE
+> Task :llm:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :secure:generateDebugResources UP-TO-DATE
+> Task :secure:packageDebugResources UP-TO-DATE
+> Task :secure:parseDebugLocalResources UP-TO-DATE
+> Task :secure:generateDebugRFile UP-TO-DATE
+> Task :secure:compileDebugKotlin UP-TO-DATE
+> Task :secure:javaPreCompileDebug UP-TO-DATE
+> Task :secure:compileDebugJavaWithJavac NO-SOURCE
+> Task :secure:bundleLibCompileToJarDebug UP-TO-DATE
+> Task :app:compileDebugKotlin UP-TO-DATE
+> Task :app:javaPreCompileDebug UP-TO-DATE
+> Task :app:compileDebugJavaWithJavac UP-TO-DATE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :core:generateDebugAssets UP-TO-DATE
+> Task :core:mergeDebugAssets UP-TO-DATE
+> Task :llm:generateDebugAssets UP-TO-DATE
+> Task :llm:mergeDebugAssets UP-TO-DATE
+> Task :secure:generateDebugAssets UP-TO-DATE
+> Task :secure:mergeDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets UP-TO-DATE
+> Task :app:compressDebugAssets UP-TO-DATE
+> Task :app:generateDebugGlobalSynthetics UP-TO-DATE
+> Task :app:processDebugJavaRes UP-TO-DATE
+> Task :core:processDebugJavaRes UP-TO-DATE
+> Task :llm:processDebugJavaRes UP-TO-DATE
+> Task :secure:processDebugJavaRes UP-TO-DATE
+> Task :app:mergeDebugJavaResource UP-TO-DATE
+> Task :app:checkDebugDuplicateClasses UP-TO-DATE
+> Task :app:desugarDebugFileDependencies UP-TO-DATE
+> Task :app:mergeExtDexDebug UP-TO-DATE
+> Task :core:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :secure:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :llm:bundleLibRuntimeToDirDebug UP-TO-DATE
+> Task :core:writeDebugAarMetadata UP-TO-DATE
+> Task :llm:writeDebugAarMetadata UP-TO-DATE
+> Task :secure:writeDebugAarMetadata UP-TO-DATE
+> Task :app:mergeLibDexDebug UP-TO-DATE
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :app:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app:compileDebugNavigationResources UP-TO-DATE
+> Task :app:mergeDebugResources UP-TO-DATE
+> Task :app:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksDebug UP-TO-DATE
+> Task :core:extractDeepLinksDebug UP-TO-DATE
+> Task :core:processDebugManifest UP-TO-DATE
+> Task :llm:extractDeepLinksDebug UP-TO-DATE
+> Task :llm:processDebugManifest UP-TO-DATE
+> Task :secure:extractDeepLinksDebug UP-TO-DATE
+> Task :secure:processDebugManifest UP-TO-DATE
+> Task :app:processDebugMainManifest UP-TO-DATE
+> Task :app:processDebugManifest UP-TO-DATE
+> Task :app:processDebugManifestForPackage UP-TO-DATE
+> Task :core:mapDebugSourceSetPaths UP-TO-DATE
+> Task :core:compileDebugLibraryResources UP-TO-DATE
+> Task :llm:mapDebugSourceSetPaths UP-TO-DATE
+> Task :llm:compileDebugLibraryResources UP-TO-DATE
+> Task :secure:mapDebugSourceSetPaths UP-TO-DATE
+> Task :secure:compileDebugLibraryResources UP-TO-DATE
+> Task :app:processDebugResources UP-TO-DATE
+> Task :app:dexBuilderDebug UP-TO-DATE
+> Task :app:mergeProjectDexDebug UP-TO-DATE
+> Task :app:mergeDebugJniLibFolders UP-TO-DATE
+> Task :core:mergeDebugJniLibFolders UP-TO-DATE
+> Task :core:mergeDebugNativeLibs NO-SOURCE
+> Task :core:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :llm:mergeDebugJniLibFolders UP-TO-DATE
+> Task :llm:mergeDebugNativeLibs NO-SOURCE
+> Task :llm:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :secure:mergeDebugJniLibFolders UP-TO-DATE
+> Task :secure:mergeDebugNativeLibs NO-SOURCE
+> Task :secure:copyDebugJniLibsProjectOnly UP-TO-DATE
+> Task :app:mergeDebugNativeLibs UP-TO-DATE
+> Task :app:stripDebugDebugSymbols UP-TO-DATE
+> Task :app:validateSigningDebug UP-TO-DATE
+> Task :app:writeDebugAppMetadata UP-TO-DATE
+> Task :app:writeDebugSigningConfigVersions UP-TO-DATE
+> Task :app:packageDebug UP-TO-DATE
+> Task :app:createDebugApkListingFileRedirect UP-TO-DATE
+> Task :app:assembleDebug UP-TO-DATE
+> Task :app:preDebugAndroidTestBuild SKIPPED
+> Task :app:mergeDebugAndroidTestManifest
+> Task :app:processDebugAndroidTestManifest
+> Task :app:generateDebugAndroidTestBuildConfig
+> Task :app:generateDebugAndroidTestResources
+> Task :app:packageDebugAndroidTestResources
+> Task :app:processDebugAndroidTestNavigationResources
+> Task :app:generateDebugAndroidTestAssets UP-TO-DATE
+> Task :app:javaPreCompileDebugAndroidTest
+> Task :app:parseDebugAndroidTestLocalResources
+> Task :app:mergeDebugAndroidTestAssets
+> Task :app:compressDebugAndroidTestAssets
+> Task :app:generateDebugAndroidTestRFile
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:generateDebugAndroidTestGlobalSynthetics
+> Task :app:desugarDebugAndroidTestFileDependencies
+> Task :app:mapDebugAndroidTestSourceSetPaths
+> Task :app:checkDebugAndroidTestDuplicateClasses
+> Task :app:checkDebugAndroidTestAarMetadata
+> Task :app:compileDebugAndroidTestNavigationResources
+> Task :app:mergeLibDexDebugAndroidTest
+> Task :app:mergeDebugAndroidTestJniLibFolders
+> Task :app:mergeDebugAndroidTestNativeLibs NO-SOURCE
+> Task :app:stripDebugAndroidTestDebugSymbols NO-SOURCE
+> Task :app:validateSigningDebugAndroidTest
+> Task :app:writeDebugAndroidTestSigningConfigVersions
+> Task :app:mergeDebugAndroidTestResources
+> Task :app:mergeExtDexDebugAndroidTest
+> Task :app:processDebugAndroidTestResources
+
+> Task :app:compileDebugAndroidTestKotlin
+w: file://<ROOT>/worktrees/alpha-txt-import-crash-01/experiments/06-integration/INT0/app/src/androidTest/kotlin/net/awkay/spanishreader/integration/EncounterIntensityRenderTest.kt:51:23 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file://<ROOT>/worktrees/alpha-txt-import-crash-01/experiments/06-integration/INT0/app/src/androidTest/kotlin/net/awkay/spanishreader/integration/EncounterReaderTest.kt:60:23 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file://<ROOT>/worktrees/alpha-txt-import-crash-01/experiments/06-integration/INT0/app/src/androidTest/kotlin/net/awkay/spanishreader/integration/ImportDraftPersistenceUiTest.kt:40:19 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file://<ROOT>/worktrees/alpha-txt-import-crash-01/experiments/06-integration/INT0/app/src/androidTest/kotlin/net/awkay/spanishreader/integration/ImportDraftStoreTest.kt:169:59 Unnecessary non-null assertion (!!) on a non-null receiver of type 'OriginalDraft'.
+w: file://<ROOT>/worktrees/alpha-txt-import-crash-01/experiments/06-integration/INT0/app/src/androidTest/kotlin/net/awkay/spanishreader/integration/ImportEditorTest.kt:38:19 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file://<ROOT>/worktrees/alpha-txt-import-crash-01/experiments/06-integration/INT0/app/src/androidTest/kotlin/net/awkay/spanishreader/integration/ImportLargeDraftTest.kt:35:19 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file://<ROOT>/worktrees/alpha-txt-import-crash-01/experiments/06-integration/INT0/app/src/androidTest/kotlin/net/awkay/spanishreader/integration/ImportLifecycleTest.kt:41:19 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file://<ROOT>/worktrees/alpha-txt-import-crash-01/experiments/06-integration/INT0/app/src/androidTest/kotlin/net/awkay/spanishreader/integration/ImportPreviewLifecycleTest.kt:37:19 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file://<ROOT>/worktrees/alpha-txt-import-crash-01/experiments/06-integration/INT0/app/src/androidTest/kotlin/net/awkay/spanishreader/integration/IntegrationFlowTest.kt:24:19 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file://<ROOT>/worktrees/alpha-txt-import-crash-01/experiments/06-integration/INT0/app/src/androidTest/kotlin/net/awkay/spanishreader/integration/LibraryRenameUiTest.kt:45:19 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file://<ROOT>/worktrees/alpha-txt-import-crash-01/experiments/06-integration/INT0/app/src/androidTest/kotlin/net/awkay/spanishreader/integration/LibrarySearchStartupTest.kt:42:19 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file://<ROOT>/worktrees/alpha-txt-import-crash-01/experiments/06-integration/INT0/app/src/androidTest/kotlin/net/awkay/spanishreader/integration/LibrarySearchUiTest.kt:38:19 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file://<ROOT>/worktrees/alpha-txt-import-crash-01/experiments/06-integration/INT0/app/src/androidTest/kotlin/net/awkay/spanishreader/integration/LibrarySectionsTest.kt:38:19 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file://<ROOT>/worktrees/alpha-txt-import-crash-01/experiments/06-integration/INT0/app/src/androidTest/kotlin/net/awkay/spanishreader/integration/ReaderControllerTest.kt:57:23 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file://<ROOT>/worktrees/alpha-txt-import-crash-01/experiments/06-integration/INT0/app/src/androidTest/kotlin/net/awkay/spanishreader/integration/ReaderResumeFilePickerTest.kt:43:19 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file://<ROOT>/worktrees/alpha-txt-import-crash-01/experiments/06-integration/INT0/app/src/androidTest/kotlin/net/awkay/spanishreader/integration/ReaderResumeTest.kt:42:19 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file://<ROOT>/worktrees/alpha-txt-import-crash-01/experiments/06-integration/INT0/app/src/androidTest/kotlin/net/awkay/spanishreader/integration/ReadingModeReaderTest.kt:56:23 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file://<ROOT>/worktrees/alpha-txt-import-crash-01/experiments/06-integration/INT0/app/src/androidTest/kotlin/net/awkay/spanishreader/integration/TerraBentoReaderTest.kt:36:23 'fun createComposeRule(effectContext: CoroutineContext = ...): ComposeContentTestRule' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+w: file://<ROOT>/worktrees/alpha-txt-import-crash-01/experiments/06-integration/INT0/app/src/androidTest/kotlin/net/awkay/spanishreader/integration/VocabularyNavigationTest.kt:57:19 'fun <reified A : ComponentActivity> createAndroidComposeRule(effectContext: CoroutineContext = ...): AndroidComposeTestRule<ActivityScenarioRule<A>, A>' is deprecated. Use `androidx.compose.ui.test.junit4.v2.createAndroidComposeRule` instead. The v2 APIs use StandardTestDispatcher instead of UnconfinedTestDispatcher, which aligns with standard coroutine behavior by queuing tasks rather than executing them immediately. Tests relying on immediate execution may require explicit synchronization. Please refer to the migration guide for more details.
+
+> Task :app:compileDebugAndroidTestJavaWithJavac
+> Task :app:processDebugAndroidTestJavaRes
+> Task :app:mergeDebugAndroidTestJavaResource
+> Task :app:dexBuilderDebugAndroidTest
+> Task :app:mergeProjectDexDebugAndroidTest
+> Task :app:packageDebugAndroidTest
+> Task :app:createDebugAndroidTestApkListingFileRedirect
+> Task :app:assembleDebugAndroidTest
+
+[Incubating] Problems report is available at: file://<ROOT>/worktrees/alpha-txt-import-crash-01/experiments/06-integration/INT0/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 7s
+125 actionable tasks: 33 executed, 92 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.0/userguide/configuration_cache_enabling.html
+BUILD_EXIT=0
+83a97ecfe5c86957e8a79079f9e7c86a3e02e65de6e0839d90fd38ef2a939d18  app/build/outputs/apk/debug/app-debug.apk
+06509883bca0d37d960fd9e382f56ad2eeebeaffdc2c58d4f43849b68836f630  app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+== install baseline ==
+Performing Streamed Install
+Success
+Performing Streamed Install
+Success
+INSTALLED_APK_SHA=83a97ecfe5c86957e8a79079f9e7c86a3e02e65de6e0839d90fd38ef2a939d18
+    versionCode=5 minSdk=26 targetSdk=36
+    lastUpdateTime=2026-12-05 00:22:41
+== run 1: baseline, expected FAIL ==
+--- verdict ---
+INSTRUMENTATION_STATUS: stack=java.lang.IllegalArgumentException: Can't represent a width of 974 and height of 315111 in Constraints
+java.lang.IllegalArgumentException: Can't represent a width of 974 and height of 315111 in Constraints
+java.lang.IllegalArgumentException: Can't represent a width of 974 and height of 315111 in Constraints
+FAILURES!!!
+Tests run: 1,  Failures: 1
+== apply maxLines, rebuild ==
+patched: maxLines = 24
+MAXLINES_APK_SHA=4d0ab4d19cdfdc364172813fd8d5d1c8e19755a1997c63fd99b2cda7dafebb65
+MAXLINES_INSTALLED_APK_SHA=4d0ab4d19cdfdc364172813fd8d5d1c8e19755a1997c63fd99b2cda7dafebb65
+--- verdict ---
+OK (1 test)
+== revert to baseline source, apply heightIn, rebuild ==
+patched: heightIn(max = 480.dp)
+HEIGHTIN_APK_SHA=0a926e0860d6815e1e62ddc398eb1f23d470f273fc220190428a61e45831cd58
+HEIGHTIN_INSTALLED_APK_SHA=0a926e0860d6815e1e62ddc398eb1f23d470f273fc220190428a61e45831cd58
+--- verdict ---
+OK (1 test)
+== restore the product tree ==
+PRODUCT_DIFF_AFTER_BEGIN
+PRODUCT_DIFF_AFTER_END
+DONE

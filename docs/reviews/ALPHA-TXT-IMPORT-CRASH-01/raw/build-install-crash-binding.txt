@@ -1,0 +1,42 @@
+# Файл назван .txt, чтобы попасть в публикацию: .gitignore исключает *.log.
+# Локальный префикс рабочего каталога заменён на <ROOT> при публикации.
+# Остальное — дословный вывод скрипта run-crash-binding.sh.
+
+== provenance ==
+HEAD=73cab1f86260a619fb105f32f9df43ca8567e90b
+TREE=71f324b7c15bcae2f1ed0939e3e6ea0f8c39b935
+BRANCH=diagnostics/alpha-txt-import-crash-01
+PRODUCT_DIFF_BEGIN
+PRODUCT_DIFF_END
+== device ==
+google/sdk_gphone64_arm64/emu64a:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys
+Physical size: 1080x2340
+Physical density: 420
+1.0
+== build baseline ==
+BUILD_APK_SHA=5d5b27f99f4031c694f97f64b55e378947596e6f40faedf312a6cd1f25032663
+== install ==
+Performing Streamed Install
+Success
+INSTALLED_APK_SHA=5d5b27f99f4031c694f97f64b55e378947596e6f40faedf312a6cd1f25032663
+BINDING=installed-apk-equals-build
+    versionCode=5 minSdk=26 targetSdk=36
+    lastUpdateTime=2026-12-05 00:35:24
+== fixture hashes (owner fixtures) ==
+fa7dc8d741bdef4755ad5e3fbdd5d2c81425021f8c6a93c5e8e7fde1f087dc1d  <ROOT>/artifacts/ALPHA-TXT-IMPORT-CRASH-01/fixtures/02_espanol_largo_utf8.txt
+752e64277b23a6612266fc9eabb776e0e644399ff27f7dbc4f094cb15b21209d  <ROOT>/artifacts/ALPHA-TXT-IMPORT-CRASH-01/fixtures/04_sinteticheskij_windows1251.txt
+baeccd68dc649cbdb4643a26916701ce38c684ac0fb7c5e06cd843b59fe5a3d7  <ROOT>/artifacts/ALPHA-TXT-IMPORT-CRASH-01/fixtures/short.txt
+== crash matrix on INSTALLED_APK_SHA=5d5b27f99f4031c694f97f64b55e378947596e6f40faedf312a6cd1f25032663 ==
+02_espanol_largo_utf8.txt VERDICT=CRASH height of 4350345
+02_espanol_largo_utf8.txt CRASH_RECORD=12-05 00:36:06.355 13644 13644 E AndroidRuntime: FATAL EXCEPTION: main
+04_sinteticheskij_windows1251.txt VERDICT=CRASH height of 3132606
+04_sinteticheskij_windows1251.txt CRASH_RECORD=12-05 00:36:55.382 14000 14000 E AndroidRuntime: FATAL EXCEPTION: main
+short.txt VERDICT=LOADED provenance=text="short.txt · UTF_8"
+mid-70k.txt VERDICT=LOADED provenance=text="mid-70k.txt · UTF_8"
+mid-75k.txt VERDICT=CRASH height of 266043
+mid-75k.txt CRASH_RECORD=12-05 00:39:36.746 14253 14253 E AndroidRuntime: FATAL EXCEPTION: main
+one-paragraph-700k.txt VERDICT=CRASH height of 1638990
+one-paragraph-700k.txt CRASH_RECORD=12-05 00:40:12.155 15107 15107 E AndroidRuntime: FATAL EXCEPTION: main
+== crash buffer copy after the matrix ==
+      85 <ROOT>/artifacts/ALPHA-TXT-IMPORT-CRASH-01/evidence/crash-buffer-after-matrix.txt
+DONE

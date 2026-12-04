@@ -1,6 +1,9 @@
 ALPHA-TXT-IMPORT-CRASH-01 — прогон по матрице случаев
 База: принятый продукт 65c22fc553f62728d91e49484b906fc1d76738fa
-APK: 57f792a6d0d1f34c0ebaed34dd1f6e2bf583408e3897fe18fbe50f1fbc59ead0
+HEAD прогона: 73cab1f86260a619fb105f32f9df43ca8567e90b
+APK: 5d5b27f99f4031c694f97f64b55e378947596e6f40faedf312a6cd1f25032663
+     (прочитан с устройства; BUILD_APK_SHA == INSTALLED_APK_SHA,
+      см. raw/build-install-crash-binding.txt)
 Устройство: emulator-5566, sdk_gphone64_arm64, API 36, 1080x2340, density 420, font_scale=1.0
 Путь: приложение -> "Load TXT" -> системный SAF picker -> файл в /sdcard/Download/
 

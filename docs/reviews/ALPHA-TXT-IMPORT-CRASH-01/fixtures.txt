@@ -1,0 +1,111 @@
+# Artifact binding — ALPHA-TXT-IMPORT-CRASH-01
+
+Этот файл объясняет, **какой APK где использовался**, и почему одного
+устойчивого хеша APK не существует. Все утверждения проверяемы командами
+из `run-crash-binding.sh` и `run-regression.sh`.
+
+## 1. Почему хеша APK «не сходились»
+
+Gradle-сборка этого проекта **не бит-воспроизводима**: одинаковый исходный код
+даёт разные SHA-256 APK. Причина не в коде, а в zip-обёртке: отличается только
+**порядок записей** в архиве. Полезная нагрузка идентична побайтово.
+
+Проверка (три APK, собранные из одного и того же `HEAD`):
+
+```
+57f792a6d0d1f34c0ebaed34dd1f6e2bf583408e3897fe18fbe50f1fbc59ead0
+5d5b27f99f4031c694f97f64b55e378947596e6f40faedf312a6cd1f25032663
+83a97ecfe5c86957e8a79079f9e7c86a3e02e65de6e0839d90fd38ef2a939d18
+```
+
+Все три: 175 записей, одинаковый набор файлов, одинаковые SHA-256 каждого
+распакованного файла (`diff` манифестов пуст). Различается только порядок
+записей, например первый `classes*.dex`:
+
+```
+57f792a6…  classes.dex, classes11.dex, classes12.dex, classes13.dex
+5d5b27f9…  classes.dex, classes11.dex, classes12.dex, classes13.dex
+83a97ecf…  classes.dex, classes10.dex, classes11.dex, classes12.dex
+```
+
+Практический вывод: **хеш APK нельзя использовать как единственный
+идентификатор сборки**. Идентификатор — это `HEAD` + неизменность payload.
+Поэтому во всех новых логах хеш APK читается **с устройства**
+(`pm path` → `sha256sum`), а не берётся из локального файла.
+
+## 2. Что где использовалось
+
+| Этап | APK SHA-256 | Чем подтверждён |
+|---|---|---|
+| Ранняя сессия: первые краш-логи `apk-sha.txt` | `4364eaf0dfc5ea3f1be6860bf2d6260a8849c1a36cfedb2dbd339d33172080f7` | `artifacts/…/apk-sha.txt`, 23:22 |
+| Ранняя сессия: проба фикса `maxLines` | `2e55c2c31629ba371db11dbb8d33d416af626c168edc7a01b990f629f429062f` | `artifacts/…/apk-sha-with-fix.txt` |
+| Повторное воспроизведение (сессия 1) | `57f792a6d0d1f34c0ebaed34dd1f6e2bf583408e3897fe18fbe50f1fbc59ead0` | локальный `app-debug.apk`; **логом не был привязан** — это и был пробел |
+| **Привязанный прогон (этот)** | **`5d5b27f9…`** | `raw/build-install-crash-binding.txt`: `BUILD_APK_SHA` = `INSTALLED_APK_SHA`, `BINDING=installed-apk-equals-build` |
+| Прогон регрессионного теста (база) | `83a97ecf…` | `raw/regression-run.txt`: `INSTALLED_APK_SHA=83a97ecf…` |
+| Прогон с `maxLines = 24` | `4d0ab4d1…` | `raw/regression-run.txt`: `MAXLINES_INSTALLED_APK_SHA=4d0ab4d1…` |
+| Прогон с `heightIn(max = 480.dp)` | `0a926e08…` | `raw/regression-run.txt`: `HEIGHTIN_INSTALLED_APK_SHA=0a926e08…` |
+
+Все перечисленные APK — сборки одного `HEAD` (`73cab1f…`, дерево
+`71f324b7…`), продуктовый diff пуст. Отличаются только zip-порядком.
+
+`57f792a6` и `5d5b27f9` имеют одинаковую payload, поэтому воспроизведение
+краха на них эквивалентно; в отчёте теперь цитируется привязанный прогон.
+
+## 3. Привязанная матрица крахов
+
+Из `raw/build-install-crash-binding.txt`, сборка
+`INSTALLED_APK_SHA=5d5b27f9f99f4031c694f97f64b55e378947596e6f40faedf312a6cd1f25032663`:
+
+```
+02_espanol_largo_utf8.txt   CRASH height of 4350345
+04_sinteticheskij_windows1251.txt CRASH height of 3132606
+short.txt                   LOADED "short.txt · UTF_8"
+mid-70k.txt                 LOADED "mid-70k.txt · UTF_8"
+mid-75k.txt                 CRASH height of 266043
+one-paragraph-700k.txt      CRASH height of 1638990
+```
+
+## 4. Фикстуры владельца (не публикуются)
+
+```
+fa7dc8d741bdef4755ad5e3fbdd5d2c81425021f8c6a93c5e8e7fde1f087dc1d  02_espanol_largo_utf8.txt   1 685 040 B
+752e64277b23a6612266fc9eabb776e0e644399ff27f7dbc4f094cb15b21209d  04_sinteticheskij_windows1251.txt   892 913 B
+baeccd68dc649cbdb4643a26916701ce38c684ac0fb7c5e06cd843b59fe5a3d7  short.txt   50 B
+```
+
+Хеши сняты в `raw/build-install-crash-binding.txt` перед прогоном. Сами файлы
+остаются в `artifacts/ALPHA-TXT-IMPORT-CRASH-01/fixtures/` (gitignored) и в
+репозиторий не попадают.
+
+## 5. Синтетические фикстуры
+
+Созданы локально, чтобы найти порог. Генератор:
+[`generate-fixtures.py`](generate-fixtures.py) — детерминированный, проверен:
+повторный запуск даёт **побайтово те же** файлы.
+
+| Файл | UTF-16 units | Строк | SHA-256 |
+|---|---|---|---|
+| `mid-50k.txt` | 50 013 | 1 099 | `c4582dc6b37a74442784e53df09c87cebe28acce8fb962f85f1c4152c529e36c` |
+| `mid-70k.txt` | 69 999 | 1 543 | `73b22a76d5412e91d104a88638ffbb9eb503715c5c79c0b2a039bc026debd5d3` |
+| `mid-75k.txt` | 75 022 | 1 656 | `937bac4d694d8340cae6087919496771fa4502ac923caa9a3f7031c1d6b27c11` |
+| `mid-80k.txt` | 80 002 | 1 771 | `3abac52fe0904de85865d369517943174b50a5244772fa135496a23858be7c5f` |
+| `mid-100k.txt` | 100 026 | 2 219 | `1e56c51a3524bc6230ca999d51ef4378161a2aae1c38774907123c754d46a029` |
+| `mid-110k.txt` | 110 006 | 2 423 | `8fad004b936e14aa770e6e8cca9f3d6b391e820e9f8a9264cec535db1f5f38a9` |
+| `mid-120k.txt` | 120 037 | 2 667 | `190c49681520c2fc83ad771020590af456f11b4dccb693ae8ca9d7a65cfaaa57` |
+| `mid-130k.txt` | 130 006 | 2 883 | `25293b805f1ca36e9f24387c0567b823a75da5bc0489ba389128978feb505607` |
+| `mid-150k.txt` | 150 033 | 3 311 | `627c2a1ed65ba6a405145a2305bfc58c05c5f451989a96917808fde205885fc4` |
+| `one-paragraph-700k.txt` | 637 529 | 1 | `7e2d5a92202554c3c0dcb754e9d380f621022baef72434174886b94f4fbc9fe4` |
+
+Способ генерации: испанские предложения из фиксированного словаря, по 9 слов,
+заглавная в начале и точка в конце; пустая строка каждые 12 предложений;
+`random.Random(7)`. Группы генерируются с общим RNG внутри группы, поэтому
+порядок в `GROUPS` важен. `one-paragraph-700k.txt` — те же слова без единого
+перевода строки. Ни один синтетический файл в репозиторий не публикуется;
+публикуется только генератор и хеши.
+
+Проверка воспроизводимости:
+
+```
+python3 docs/reviews/ALPHA-TXT-IMPORT-CRASH-01/generate-fixtures.py /tmp/regen
+# все 10 хешей совпадают с таблицей выше
+```

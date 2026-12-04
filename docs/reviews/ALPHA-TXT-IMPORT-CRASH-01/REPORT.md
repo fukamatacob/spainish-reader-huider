@@ -3,7 +3,9 @@
 - Issue: [#133](https://github.com/fukamatacob/spainish-reader-huider/issues/133)
 - TASK: назначение TL по инциденту P1 (issue #20)
 - База: принятый продукт `65c22fc553f62728d91e49484b906fc1d76738fa`,
-  HEAD документации `f890dfd2c2352fa2cb50d04535fc5931b2960495`
+  HEAD документации на старте `f890dfd2c2352fa2cb50d04535fc5931b2960495`
+- Прогон доказательств выполнен на HEAD `73cab1f86260a619fb105f32f9df43ca8567e90b`
+  (родитель коммита с этим отчётом; коммит добавляет только `docs/reviews`)
 - Worktree: `alpha-txt-import-crash-01`, ветка `diagnostics/alpha-txt-import-crash-01`
 - Статус: **READY_FOR_TL — воспроизведено и диагностировано, продуктовый фикс НЕ применён**
 
@@ -15,23 +17,38 @@
 | Поле | Значение |
 |---|---|
 | Продукт | `65c22fc553f62728d91e49484b906fc1d76738fa` |
-| Worktree HEAD | `f890dfd2c2352fa2cb50d04535fc5931b2960495` |
-| APK воспроизведения | `57f792a6d0d1f34c0ebaed34dd1f6e2bf583408e3897fe18fbe50f1fbc59ead0` |
+| Worktree HEAD | `73cab1f86260a619fb105f32f9df43ca8567e90b` |
+| Tree | `71f324b7c15bcae2f1ed0939e3e6ea0f8c39b935` |
+| APK привязанного прогона | `5d5b27f9…` — хеш прочитан **с устройства** (`pm path` → `sha256sum`) |
 | versionCode | 5 (`minSdk=26`, `targetSdk=36`) |
 | Устройство | эмулятор `handoff-alpha`, `sdk_gphone64_arm64`, API 36, arm64-v8a |
 | Экран | 1080×2340, density 420, `font_scale=1.0` |
 | Fingerprint | `google/sdk_gphone64_arm64/emu64a:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys` |
 
-APK собран из чистого дерева (`git diff` пуст). Хеш `57f792a6…` отличается от
-`4364eaf0…` из ранней сессии, потому что это повторная сборка того же источника;
-поведение идентично, что подтверждено повторным воспроизведением обоих
-фикстур на этой сборке.
+Привязка: [`raw/build-install-crash-binding.txt`](raw/build-install-crash-binding.txt)
+содержит `HEAD`, `TREE`, `BUILD_APK_SHA`, `Success` установки,
+`INSTALLED_APK_SHA` и `BINDING=installed-apk-equals-build`, после чего в том
+же логе идёт матрица крахов.
+
+**Про хеш APK.** Gradle-сборка здесь не бит-воспроизводима: одинаковый код
+даёт разные SHA-256, потому что различается только порядок записей в zip;
+распакованное содержимое идентично побайтово. Поэтому единственный хеш нельзя
+использовать как идентификатор сборки — в отчёте он всегда берётся с
+устройства, а идентификатор версии — это `HEAD` + неизменность payload.
+Разбор и таблица «какой APK где использовался»:
+[`fixtures.txt`](fixtures.txt), разделы 1–2.
+
+Ранее в этом отчёте стоял `57f792a6…` — хеш повторной сборки той же ревизии,
+полученный в первой сессии. Он **не был привязан логом**, поэтому заменён на
+привязанный `5d5b27f9…`. Payload у них одинаковый, так что результаты
+эквивалентны.
 
 ## 2. Воспроизведение
 
 Путь реальный: приложение → «Load TXT» → системный SAF picker → выбор файла.
 Никаких тестовых входов, подмены ViewModel или прямых вызовов не использовалось.
-Полная матрица прогона: [`case-matrix.txt`](case-matrix.txt).
+Полная матрица прогона: [`case-matrix.txt`](case-matrix.txt), привязанный
+прогон: [`raw/build-install-crash-binding.txt`](raw/build-install-crash-binding.txt).
 
 | Файл | Размер | Результат | Высота в ошибке |
 |---|---|---|---|
@@ -47,8 +64,10 @@ APK собран из чистого дерева (`git diff` пуст). Хеш 
 | `mid-120k.txt` | 120 037 символов / 2 667 строк | **CRASH** | 429 081 |
 | `one-paragraph-700k.txt` | 637 529 символов, **без переводов строки** | **CRASH** | 1 638 990 |
 
-Оба целевых фикстура воспроизведены повторно на сборке `57f792a6…`; высоты
-совпадают с первым прогоном до пикселя. Это детерминированно, не гонка.
+Оба целевых фикстура воспроизведены повторно на привязанной сборке
+`5d5b27f9…`; высоты совпадают с первым прогоном до пикселя
+([`raw/build-install-crash-binding.txt`](raw/build-install-crash-binding.txt)).
+Это детерминированно, не гонка.
 
 Крах происходит **после** успешного чтения, декодирования и парсинга: файл уже
 в редакторе, падает первый measure/layout. Фаза — **preview/compose**, не
@@ -195,11 +214,19 @@ Compose пакует ширину и высоту в упакованный `Con
 
 ### Доказательство, что тест ловит дефект
 
-| Сборка | Результат теста |
-|---|---|
-| База `57f792a6…` (без фикса) | **FAIL** — `IllegalArgumentException: Can't represent a width of 974 and height of 315111 in Constraints` |
-| С `maxLines = 24` | **PASS** — `OK (1 test)` |
-| С `heightIn(max = 480.dp)` | **PASS** — `OK (1 test)` |
+Сырые логи прогонов (полные выводы `am instrument`, без правок):
+
+| Сборка | Лог | Результат |
+|---|---|---|
+| База, продуктовый diff пуст | [`raw/regression-baseline.txt`](raw/regression-baseline.txt) | **FAIL** — `IllegalArgumentException: Can't represent a width of 974 and height of 315111 in Constraints`, `Tests run: 1, Failures: 1` |
+| С `maxLines = 24` | [`raw/regression-maxlines.txt`](raw/regression-maxlines.txt) | **PASS** — `OK (1 test)` |
+| С `heightIn(max = 480.dp)` | [`raw/regression-heightin.txt`](raw/regression-heightin.txt) | **PASS** — `OK (1 test)` |
+
+Сборка, установка и хеши для этих трёх прогонов:
+[`raw/regression-run.txt`](raw/regression-run.txt). В нём для каждого прогона
+записаны `HEAD`, `TREE`, `BUILD_APK_SHA`, `Success`, хеш установленного APK
+(`INSTALLED_APK_SHA`, `MAXLINES_INSTALLED_APK_SHA`, `HEIGHTIN_INSTALLED_APK_SHA`),
+а в конце — `PRODUCT_DIFF_AFTER_*` пустой, то есть фикс откачен.
 
 Тест не просто «зелёный рядом с фиксом»: он падает ровно тем исключением,
 что и продакшн, и проходит от любого из двух предложенных исправлений.
@@ -210,25 +237,31 @@ Compose пакует ширину и высоту в упакованный `Con
 |---|---|
 | `git diff` продуктового кода | пусто |
 | `git status` | чисто (отчёт закоммичен отдельно от продукта) |
-| Сборка baseline | `:app:assembleDebug` OK, APK `57f792a6…` |
+| Сборка baseline | `:app:assembleDebug` OK, `BUILD_APK_SHA=5d5b27f9…` |
+| Установка | `Success`, `INSTALLED_APK_SHA=5d5b27f9…`, `BINDING=installed-apk-equals-build` |
 | APK без ассетов `c0a80e29…` | в качестве сборки воспроизведения **не** использовался |
 | Сборка androidTest | `:app:assembleDebugAndroidTest` OK |
-| Регрессионный тест на базе | FAIL с `height of 315111` |
-| Регрессионный тест с фиксом | PASS, `OK (1 test)` |
+| Регрессионный тест на базе | FAIL с `height of 315111` ([лог](raw/regression-baseline.txt)) |
+| Регрессионный тест с `maxLines` | PASS, `OK (1 test)` ([лог](raw/regression-maxlines.txt)) |
+| Регрессионный тест с `heightIn` | PASS, `OK (1 test)` ([лог](raw/regression-heightin.txt)) |
 | SAF-путь | реальный picker, без тестовых входов |
 | Повторное воспроизведение | высоты совпали до пикселя |
 
-Хеши фикстур (сверены перед прогоном):
+Хеши целевых фикстур (сверены перед прогоном, есть в
+[`raw/build-install-crash-binding.txt`](raw/build-install-crash-binding.txt)):
 
 ```
 fa7dc8d741bdef4755ad5e3fbdd5d2c81425021f8c6a93c5e8e7fde1f087dc1d  02_espanol_largo_utf8.txt
 752e64277b23a6612266fc9eabb776e0e644399ff27f7dbc4f094cb15b21209d  04_sinteticheskij_windows1251.txt
+baeccd68dc649cbdb4643a26916701ce38c684ac0fb7c5e06cd843b59fe5a3d7  short.txt
 ```
 
-Фикстуры и логи краха остаются в `artifacts/ALPHA-TXT-IMPORT-CRASH-01/`,
-который покрыт `.gitignore`; в репозиторий они не попадают. Синтетические
-промежуточные файлы (`mid-*.txt`, `one-paragraph-700k.txt`) созданы локально
-для определения порога.
+Фикстуры владельца и логи остаются в `artifacts/ALPHA-TXT-IMPORT-CRASH-01/`
+(gitignored) и в репозиторий не попадают. Синтетические фикстуры
+(`mid-*.txt`, `one-paragraph-700k.txt`) не публикуются; публикуются их хеши,
+метрики и детерминированный генератор —
+[`generate-fixtures.py`](generate-fixtures.py), см. раздел 5
+[`fixtures.txt`](fixtures.txt).
 
 ## 8. Что нужно от TL
 
@@ -249,3 +282,54 @@ fa7dc8d741bdef4755ad5e3fbdd5d2c81425021f8c6a93c5e8e7fde1f087dc1d  02_espanol_lar
 Отдельно стоит учесть: порог ~75–100 тыс. символов означает, что проблема
 проявится на любой достаточно длинной статье или книге, а не только на
 «слишком большом» файле.
+
+## 9. Закрытие пробелов независимой сверки
+
+### 9.1 Привязка сборки
+
+Было: в отчёте стоял APK `57f792a6…`, но в сохранённых артефактах лежали
+`4364eaf0…` и `2e55c2c3…`, а `57f792a6` не подтверждался ни одним логом.
+
+Стало:
+
+- прогон крахов выполнен заново, и в одном логе
+  [`raw/build-install-crash-binding.txt`](raw/build-install-crash-binding.txt)
+  записаны `HEAD`, `TREE`, `BUILD_APK_SHA`, `Success` установки и
+  `INSTALLED_APK_SHA`, прочитанный **с устройства**;
+- `BINDING=installed-apk-equals-build` подтверждает, что установлен именно
+  собранный APK;
+- вся матрица крахов в том же логе идёт после этой привязки.
+
+Причина расхождения хешей объяснена, а не замазана: сборка не
+бит-воспроизводима, различается только zip-порядок, payload идентичен.
+Разбор: [`fixtures.txt`](fixtures.txt), раздел 1. Таблица «какой APK где
+использовался»: там же, раздел 2.
+
+### 9.2 Сырые логи регрессионного теста
+
+Было: утверждение «FAIL с height of 315111, PASS с двумя фиксами» существовало
+только текстом.
+
+Стало: полные выводы `am instrument` в [`raw/`](raw/):
+
+- `regression-baseline.txt` — FAIL, `IllegalArgumentException: Can't represent
+  a width of 974 and height of 315111 in Constraints`, `Tests run: 1,
+  Failures: 1`;
+- `regression-maxlines.txt` — `OK (1 test)`;
+- `regression-heightin.txt` — `OK (1 test)`;
+- `regression-run.txt` — сборка, установка, хеши APK для всех трёх прогонов и
+  пустой `PRODUCT_DIFF_AFTER`, подтверждающий откат.
+
+### 9.3 Синтетические фикстуры
+
+Добавлены хеши, метрики и детерминированный генератор:
+[`fixtures.txt`](fixtures.txt) раздел 5, [`generate-fixtures.py`](generate-fixtures.py).
+Генератор проверен: повторный запуск даёт побайтово те же 10 файлов.
+Сами файлы не публикуются.
+
+### 9.4 Что осталось неизменным
+
+Продуктовый фикс не применён. Лимиты импорта (5 MiB / 2 000 000 UTF-16 /
+10 000 блоков), схема, парсер, LC и Reader не менялись. Дерево содержит только
+`docs/reviews/ALPHA-TXT-IMPORT-CRASH-01/`; `git diff` по продукту пуст.
+Фикстуры владельца не публиковались.
