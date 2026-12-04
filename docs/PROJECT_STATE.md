@@ -241,7 +241,8 @@ Reader, User DB and WSD were not changed. R1 remains **BLOCKED** and decoupled.
 | ANDROID-FEASIBILITY-01 | **ACCEPTED** | FV-FIX-01 accepted; fix commit `a8a2854`; 104-case post-fix predictions identical to accepted Android; negative/edge suite complete; owner performance acceptance separate |
 | LEXICAL-BLIND-EVAL-01 | **EXECUTION READY — REVIEW REQUIRED** | Frozen input-only runner `75a7cf2`; APK `7b28cf9c…`; 4-case synthetic smoke 12/12 matched; no blind/gold access |
 | RECOVERY-INDEPENDENT-DEV-01 | **COMPLETE — Recovery REJECTED FOR PROMOTION** | Stage D handoff `7ccd4e3` на чекпоинте `0e15c9d`; SEMDEV-02 240 входов; semantic stage E выполнен TL; #124 и #125 закрыты |
-| ANCHORED-TARGET-SPAN-01 | **ACCEPTED / FROZEN** | Checkpoint `29aff2b`; #126 и #127 закрыты; semantic 7/7 PASS, CORRECT 175 → **186**, strict 76,42 % → **81,22 %**, регрессии **1**, новых INCORRECT **0**, OK→ABSTAIN **0**; independent validation pending |
+| ANCHORED-TARGET-SPAN-01 | **R1 ACCEPTED; алгоритм FROZEN — eligible for independent validation** | Checkpoint `29aff2b`; #126 и #127 закрыты; semantic screening 7/7 PASS, CORRECT 175 → **186**, strict 76,42 % → **81,22 %**, регрессии **1**, новых INCORRECT **0**, OK→ABSTAIN **0**; внедрение в продукт NOT AUTHORIZED |
+| SEMDEV-03 | **Stage A INPUT FROZEN; Stage B READY FOR ANNOTATION** | Подготовлено TL без задачи OpenCode; `input.jsonl` `00c31085…`; 240 случаев, 205 документов, 0 пересечений; inference и интеграция NOT AUTHORIZED |
 
 ### ANCHORED-TARGET-SPAN-01 — активный эксперимент
 
@@ -298,6 +299,45 @@ SEMDEV-01 и SEMDEV-02. Inference не запускается до приёмк�
 замороженного набора и эталонной разметки. Интеграция в продукт не
 авторизована. Baseline Mutual ArgMax + U-LONGEST сохраняется до независимых
 результатов.
+
+**Терминология (уточнение TL):** ACCEPTED относится к технической реализации
+R1 и завершённому эксперименту, а не к выбору алгоритма для продукта.
+Алгоритм — **FROZEN / ELIGIBLE FOR INDEPENDENT VALIDATION**; семантическое
+качество — development screening 81,22 %; внедрение — **NOT AUTHORIZED**.
+
+### SEMDEV-03 — независимая выборка
+
+| Параметр | Значение |
+|---|---|
+| Статус Stage A | **INPUT FROZEN** (подготовлено TL, задача OpenCode не требовалась) |
+| Статус Stage B | **READY FOR ANNOTATION** |
+| Корпус | 14 287 предложений AnCora |
+| Исключено документов train | 310; реестр предложений 780 |
+| Новая выборка | 240 случаев, 205 уникальных документов |
+| Пересечения с предыдущими | 0 предложений, 0 документов |
+| Детерминированность | PASS (два запуска) |
+| `input.jsonl` SHA-256 | `00c310854befcc98915b7fb85b30d8929ac227c3fe7f930e0f23ffd9b5b8b1bc` |
+| `SEMDEV-03-STAGE-A-INPUT.zip` | 81 614 B, 13/13 сумм |
+
+Распределение сохранено: ordinary 160, ADP/SCONJ/CCONJ 20, AUX/PRON 20,
+MWT_VERB_AUX_PRON 20, fixed/compound 20. Отличия от SEMDEV-02 — только новый
+seed `RH-SEMDEV-03` и расширенный список исключений.
+
+**Критерии независимой валидации (зафиксированы до предсказаний):** прирост
+CORRECT ≥3 п.п.; регрессии CORRECT ≤2; новые INCORRECT ≤2; ordinary не хуже;
+новых неподдержанных NO и необоснованных AMBIGUOUS — 0; новых технических
+отказов — 0. Абсолютный минимум дополнительных CORRECT определится после
+фиксации числа YES по формуле округления вверх 3 % от знаменателя.
+
+Эталонную разметку TL выполняет сам: два независимых AI-прохода в отдельных
+чатах без доступа к истории проекта и результатам алгоритмов, затем
+собственная лингвистическая проверка. **OpenCode в аннотации не участвует.**
+Inference и интеграция не авторизованы.
+
+Ограничения, зафиксированные TL: выборка сформирована им же и воспроизведена
+дважды, но не проверена отдельным независимым исполнителем; источник остаётся
+прежним (новостной AnCora); неизвестные исторические наборы не позволяют
+заявлять абсолютное отсутствие пересечений.
 
 ## RECOVERY-INDEPENDENT-DEV-01 — итог Stage D/E
 
