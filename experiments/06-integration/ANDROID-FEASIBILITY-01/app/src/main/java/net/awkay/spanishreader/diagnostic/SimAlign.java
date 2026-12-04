@@ -182,51 +182,17 @@ final class SimAlign implements AutoCloseable {
     }
 
     private static BpeAlignment alignBpe(float[][][] hidden, int sourceCount, int targetCount) {
-        // hidden: [2, sequence, 768]. Exclude [CLS] and [SEP].
-        double[][] sim = new double[sourceCount][targetCount];
-        for (int i = 0; i < sourceCount; i++) {
-            double sourceNorm = 0.0;
-            for (int d = 0; d < hidden[0][i + 1].length; d++) {
-                double value = hidden[0][i + 1][d];
-                sourceNorm += value * value;
-            }
-            sourceNorm = Math.sqrt(sourceNorm);
-            for (int j = 0; j < targetCount; j++) {
-                double dot = 0.0;
-                double targetNorm = 0.0;
-                for (int d = 0; d < hidden[0][i + 1].length; d++) {
-                    double s = hidden[0][i + 1][d];
-                    double t = hidden[1][j + 1][d];
-                    dot += s * t;
-                    targetNorm += t * t;
-                }
-                double cosine = dot / (sourceNorm * Math.sqrt(targetNorm));
-                sim[i][j] = (cosine + 1.0) / 2.0;
-            }
-        }
+        // hidden: [2, sequence, 768]. Exclude [CLS] and [SEP]. The similarity
+        // arithmetic lives in SimilarityComputation so the anchored replay can
+        // compare against the identical production path.
+        float[][] source = new float[sourceCount][];
+        float[][] target = new float[targetCount][];
+        for (int i = 0; i < sourceCount; i++) source[i] = hidden[0][i + 1];
+        for (int j = 0; j < targetCount; j++) target[j] = hidden[1][j + 1];
+        double[][] sim = SimilarityComputation.transformedSimilarity(source, target);
 
-        int[] forward = new int[sourceCount];
-        for (int i = 0; i < sourceCount; i++) {
-            int best = 0;
-            for (int j = 1; j < targetCount; j++) {
-                if (sim[i][j] > sim[i][best]) best = j;
-            }
-            forward[i] = best;
-        }
-        int[] backward = new int[targetCount];
-        for (int j = 0; j < targetCount; j++) {
-            int best = 0;
-            for (int i = 1; i < sourceCount; i++) {
-                if (sim[i][j] > sim[best][j]) best = i;
-            }
-            backward[j] = best;
-        }
         List<int[]> pairs = new ArrayList<>();
-        for (int i = 0; i < sourceCount; i++) {
-            int j = forward[i];
-            if (backward[j] == i) pairs.add(new int[]{i, j});
-        }
-        pairs.sort((a, b) -> a[0] != b[0] ? Integer.compare(a[0], b[0]) : Integer.compare(a[1], b[1]));
+        for (int[] link : MutualArgMax.links(sim)) pairs.add(link);
         return new BpeAlignment(pairs, sim);
     }
 
@@ -240,6 +206,7 @@ final class SimAlign implements AutoCloseable {
         return out;
     }
 
+    /** Thin view over the single shared extraction implementation. */
     static final class Extraction {
         final String status;
         final String reason;
@@ -249,62 +216,30 @@ final class SimAlign implements AutoCloseable {
         final int[] linkedTargetIndices;
         final int[] retainedTargetIndices;
 
-        Extraction(String status, String reason, String surface, int start, int end,
-                   int[] linkedTargetIndices, int[] retainedTargetIndices) {
-            this.status = status;
-            this.reason = reason;
-            this.surface = surface;
-            this.start = start;
-            this.end = end;
-            this.linkedTargetIndices = linkedTargetIndices;
-            this.retainedTargetIndices = retainedTargetIndices;
+        boolean ok() {
+            return "OK".equals(status);
+        }
+
+        Extraction(TargetSpanExtraction.Result result) {
+            this.status = result.status;
+            this.reason = result.reason;
+            this.surface = result.surface;
+            this.start = result.start;
+            this.end = result.end;
+            this.linkedTargetIndices = result.linkedTargetIndices;
+            this.retainedTargetIndices = result.retainedTargetIndices;
         }
     }
 
+    /**
+     * Delegate to {@link TargetSpanExtraction}: one pure-JVM implementation is
+     * shared by the baseline SimAlign path and the anchored path, so the two can
+     * never drift apart.
+     */
     static Extraction extractTargetSpan(String targetText, List<Tokenizer.Token> targetTokens,
                                         int[][] pairs, int sourceCount, int[] selectedSourceIndices) {
-        Set<Integer> selected = new HashSet<>();
-        for (int index : selectedSourceIndices) {
-            if (index < 0 || index >= sourceCount) throw new IllegalArgumentException("source index out of range");
-            selected.add(index);
-        }
-        Set<Integer> linkedSet = new HashSet<>();
-        for (int[] pair : pairs) {
-            if (pair.length != 2) throw new IllegalArgumentException("alignment pair is not a pair");
-            if (pair[0] < 0 || pair[0] >= sourceCount) throw new IllegalArgumentException("source pair out of range");
-            if (pair[1] < 0 || pair[1] >= targetTokens.size()) throw new IllegalArgumentException("target pair out of range");
-            if (selected.contains(pair[0])) linkedSet.add(pair[1]);
-        }
-        List<Integer> linked = new ArrayList<>(linkedSet);
-        linked.sort(Integer::compareTo);
-
-        List<Integer> retained = new ArrayList<>(linked);
-        while (!retained.isEmpty() && !targetTokens.get(retained.get(0)).lexical) retained.remove(0);
-        while (!retained.isEmpty() && !targetTokens.get(retained.get(retained.size() - 1)).lexical) {
-            retained.remove(retained.size() - 1);
-        }
-
-        int[] linkedArray = new int[linked.size()];
-        for (int i = 0; i < linkedArray.length; i++) linkedArray[i] = linked.get(i);
-        int[] retainedArray = new int[retained.size()];
-        for (int i = 0; i < retainedArray.length; i++) retainedArray[i] = retained.get(i);
-
-        if (retained.isEmpty()) {
-            return new Extraction("ABSTAIN", "NO_ALIGNED_TARGET_TOKEN", null, 0, 0,
-                    linkedArray, retainedArray);
-        }
-        Set<Integer> retainedSet = new HashSet<>(retained);
-        for (int index = retained.get(0); index <= retained.get(retained.size() - 1); index++) {
-            if (!retainedSet.contains(index) && targetTokens.get(index).lexical) {
-                return new Extraction("ABSTAIN", "DISCONTIGUOUS_TARGET_ALIGNMENT", null, 0, 0,
-                        linkedArray, retainedArray);
-            }
-        }
-        int start = targetTokens.get(retained.get(0)).start;
-        int end = targetTokens.get(retained.get(retained.size() - 1)).end;
-        String surface = Tokenizer.utf16Slice(targetText, start, end);
-        if (surface.isEmpty()) throw new IllegalArgumentException("empty target span");
-        return new Extraction("OK", null, surface, start, end, linkedArray, retainedArray);
+        return new Extraction(TargetSpanExtraction.extract(
+                targetText, targetTokens, pairs, sourceCount, selectedSourceIndices));
     }
 
     @Override

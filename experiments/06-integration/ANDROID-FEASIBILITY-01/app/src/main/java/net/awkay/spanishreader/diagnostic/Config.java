@@ -58,6 +58,45 @@ public enum Config {
         return this == B_INT8_ANCHORED;
     }
 
+    /**
+     * Which candidate this configuration is evaluated on.
+     *
+     * <p>R04: the experimental anchored mode is evaluated on its anchored
+     * candidate, never on the SimAlign baseline. The baseline stays separately
+     * readable. This is a pure decision so it can be regression-tested on a JVM.
+     */
+    public EvaluatedCandidate evaluatedCandidate() {
+        switch (this) {
+            case A:
+                return EvaluatedCandidate.NATIVE;
+            case B_INT8_ANCHORED:
+                return EvaluatedCandidate.ANCHORED;
+            default:
+                return EvaluatedCandidate.SIMALIGN;
+        }
+    }
+
+    /** The frozen evaluation-candidate label, including the anchored mode. */
+    public String evaluatedCandidateLabel() {
+        switch (this) {
+            case A:
+                return "A";
+            case B_INT8:
+                return "B";
+            case B_INT8_ANCHORED:
+                return "B-ANCHORED";
+            default:
+                return "C";
+        }
+    }
+
+    /** The three result slots a diagnostic run can be evaluated on. */
+    public enum EvaluatedCandidate {
+        NATIVE,
+        SIMALIGN,
+        ANCHORED
+    }
+
     public static Config fromLabel(String label) {
         for (Config config : values()) if (config.label.equals(label)) return config;
         return A;

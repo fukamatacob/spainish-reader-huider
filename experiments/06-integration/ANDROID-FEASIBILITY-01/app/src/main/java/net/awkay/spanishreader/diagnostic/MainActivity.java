@@ -552,7 +552,7 @@ public final class MainActivity extends Activity {
                     try {
                         Pipeline.CaseResult result = app.pipeline().process("eval_input", item.caseId,
                                 item.sentence, item.start, item.end);
-                        Pipeline.Candidate evaluated = config == Config.A ? result.a : result.b;
+                        Pipeline.Candidate evaluated = Pipeline.selectedCandidate(config, result);
                         String candidateStatus = evaluated == null ? "ERROR" : evaluated.status;
                         if ("ERROR".equals(candidateStatus)) errors++;
                         if ("ABSTAIN".equals(candidateStatus)) abstains++;
@@ -730,10 +730,7 @@ public final class MainActivity extends Activity {
     }
 
     private static String evaluationCandidate(Config config) {
-        if (config == Config.A) return "A";
-        if (config == Config.B_INT8) return "B";
-        if (config == Config.B_INT8_ANCHORED) return "B-ANCHORED";
-        return "C";
+        return Pipeline.selectedCandidateLabel(config);
     }
 
     private void runParity() {
@@ -781,7 +778,7 @@ public final class MainActivity extends Activity {
                         List<String> caseFailures = compareParity(item, expected, result, config);
                         if (caseFailures.isEmpty()) passed++;
                         else failures.add(caseId + ": " + String.join("; ", caseFailures));
-                        Pipeline.Candidate decided = config == Config.A ? result.a : result.b;
+                        Pipeline.Candidate decided = Pipeline.selectedCandidate(config, result);
                         JSONArray expectedPairs = expected.optJSONArray("pairs");
                         String actualPairs = decided == null || decided.pairs == null
                                 ? "[]" : Pipeline.pairsJson(decided.pairs);
@@ -862,7 +859,7 @@ public final class MainActivity extends Activity {
                 }
             }
             if (!item.getString("mt").equals(result.mt)) failures.add("mt");
-            Pipeline.Candidate decided = config == Config.A ? result.a : result.b;
+            Pipeline.Candidate decided = Pipeline.selectedCandidate(config, result);
             if (decided == null) {
                 failures.add("candidate_missing");
                 return failures;

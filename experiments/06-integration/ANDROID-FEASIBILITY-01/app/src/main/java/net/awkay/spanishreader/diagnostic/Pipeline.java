@@ -151,6 +151,8 @@ final class Pipeline implements AutoCloseable {
         /** Intermediates of the single SimAlign pass, when it produced one. */
         AlignInputs alignInputs;
         /** Anchored evidence, present only in the experimental mode. */
+        /** R01: explicit fact, never inferred from the presence of pairs. */
+        boolean anchoredAttempted;
         int[][] anchoredPairs;
         int[][] anchoredProposed;
         int[] anchoredEligible;
@@ -229,7 +231,7 @@ final class Pipeline implements AutoCloseable {
                 rejected.append(']');
             }
             return "{"
-                    + "\"attempted\":" + (anchoredPairs != null)
+                    + "\"attempted\":" + anchoredAttempted
                     + ",\"proposed_edges\":" + proposed
                     + ",\"eligible_edges\":" + eligible
                     + ",\"admitted_edges\":" + admitted
@@ -370,9 +372,13 @@ final class Pipeline implements AutoCloseable {
                 android.util.Log.e("DiagnosticPipeline", "native extraction failed", nativeError);
             }
 
+            // The target is tokenized exactly once and the same list is handed to
+            // both candidates. Nothing downstream re-tokenizes or re-runs a model.
+            List<Tokenizer.Token> targetTokens = null;
+            if (alignEnabled) targetTokens = targetTokens(result.mt);
             if (alignEnabled) {
                 try {
-                    runSimAlign(result, sourceTokens, targetTokens(result.mt));
+                    runSimAlign(result, sourceTokens, targetTokens);
                 } catch (Throwable alignError) {
                     result.bImpacted = true;
                     result.b.markError(message(alignError));
@@ -383,12 +389,18 @@ final class Pipeline implements AutoCloseable {
                 // A separate try block: an anchored failure is recorded in its own
                 // candidate and must never hide a valid SimAlign baseline.
                 try {
-                    runAnchored(result, targetTokens(result.mt));
+                    if (targetTokens == null) targetTokens = targetTokens(result.mt);
+                    runAnchored(result, sourceTokens, targetTokens);
                 } catch (Throwable anchoredError) {
                     result.anchored.markError(message(anchoredError));
                     android.util.Log.e("DiagnosticPipeline", "Anchored failed", anchoredError);
                 }
             }
+            // The similarity matrix has served its purpose; do not let it, or the
+            // BPE strings, outlive the case.
+            if (result.alignInputs != null) result.alignInputs.release();
+            result.sourceBpe = new String[0];
+            result.targetBpe = new String[0];
             result.status = topStatus(result.a, result.b);
         } catch (Throwable error) {
             android.util.Log.e("DiagnosticPipeline", "process failed", error);
@@ -442,84 +454,99 @@ final class Pipeline implements AutoCloseable {
             result.b.status = "ABSTAIN";
             result.b.reason = extraction.reason;
         }
-        // Hand the already-computed intermediates to the anchored step. Nothing is
-        // stored on the Pipeline: the reference dies with this case's result.
-        result.alignInputs = new AlignInputs(sourceIndices, aligned, extraction, sourceWords.size());
+        // Hand the already-computed intermediates to the anchored step. Only the
+        // small, decision-bearing values are kept; the similarity matrix and the
+        // BPE token strings are not retained on the result and die with this call.
+        result.alignInputs = new AlignInputs(sourceIndices, aligned, extraction,
+                sourceWords.size(), aligned.pairs);
     }
 
-    /** Intermediates of one SimAlign pass, reused by the anchored step. */
+    /**
+     * Intermediates of one SimAlign pass, reused by the anchored step.
+     *
+     * <p>Holds the similarity and the maps only for the duration of this case's
+     * processing; {@link #release()} clears the reference once the anchored
+     * candidate has consumed it, so no heavy evidence outlives the case.
+     */
     private static final class AlignInputs {
         final int[] sourceIndices;
-        final SimAlign.Result aligned;
+        final int[][] baselinePairs;
         final SimAlign.Extraction baseline;
         final int sourceWordCount;
+        double[][] similarity;
+        int[] sourceBpeToWord;
+        int[] targetBpeToWord;
 
         AlignInputs(int[] sourceIndices, SimAlign.Result aligned,
-                    SimAlign.Extraction baseline, int sourceWordCount) {
+                    SimAlign.Extraction baseline, int sourceWordCount, int[][] baselinePairs) {
             this.sourceIndices = sourceIndices;
-            this.aligned = aligned;
             this.baseline = baseline;
             this.sourceWordCount = sourceWordCount;
+            this.baselinePairs = baselinePairs;
+            this.similarity = aligned.similarity;
+            this.sourceBpeToWord = aligned.sourceBpeToWord;
+            this.targetBpeToWord = aligned.targetBpeToWord;
+        }
+
+        /** Drop the heavy intermediates; safe to call more than once. */
+        void release() {
+            similarity = null;
+            sourceBpeToWord = null;
+            targetBpeToWord = null;
+        }
+
+        boolean released() {
+            return similarity == null;
         }
     }
 
     /**
      * Run the anchored candidate over the intermediates of the SimAlign pass.
      *
-     * <p>No second ONNX call and no second tokenization: the similarity matrix and
-     * both BPE-to-word maps come from the single {@code align()} call. When the
-     * SimAlign baseline did not reach a real alignment (no overlap, no lexical
-     * source, or an align error) the anchored candidate preserves that outcome
-     * instead of inventing one.
+     * <p>R02: no second ONNX call, no second tokenization; the similarity and
+     * both BPE-to-word maps come from the single pass and are released at the end.
+     *
+     * <p>The routing itself lives in {@link AnchoredCandidateRouting}, which is
+     * pure JVM and therefore covered by the JVM regression tests. This method only
+     * adapts the Android types to it and copies the outcome back.
      */
-    private void runAnchored(CaseResult result, List<Tokenizer.Token> targetTokens) {
+    private void runAnchored(CaseResult result, List<Tokenizer.Token> sourceTokens,
+                             List<Tokenizer.Token> targetTokens) {
         if (result.anchored == null) return;
         AlignInputs inputs = result.alignInputs;
-        if (inputs == null) {
-            // The baseline never produced an alignment. Mirror its abstention
-            // exactly; an absent baseline is not an invitation to propose.
-            result.anchored.status = "ABSTAIN";
-            result.anchored.reason = result.b != null && result.b.reason != null
-                    ? result.b.reason : "NO_SIMILARITY_EVIDENCE";
-            return;
+        AnchoredCandidateRouting.Inputs routingInputs = null;
+        if (inputs != null) {
+            routingInputs = new AnchoredCandidateRouting.Inputs(inputs.sourceIndices,
+                    inputs.sourceWordCount, inputs.baselinePairs, inputs.baseline,
+                    inputs.similarity, inputs.sourceBpeToWord, inputs.targetBpeToWord);
         }
-        List<Tokenizer.Token> sourceTokens = Tokenizer.tokenize(result.sentence);
-        List<AnchoredTargetSpan.Token> source = anchoredTokens(sourceTokens);
-        List<AnchoredTargetSpan.Token> target = anchoredTokens(targetTokens);
+        Candidate baseline = result.b;
+        AnchoredCandidateRouting.RecordedCandidate recorded = baseline == null ? null
+                : new AnchoredCandidateRouting.RecordedCandidate(baseline.status,
+                        baseline.reason, baseline.error,
+                        baseline.span == null ? null : baseline.span.surface,
+                        baseline.span == null ? 0 : baseline.span.start,
+                        baseline.span == null ? 0 : baseline.span.end,
+                        baseline.pairs);
 
-        SimAlign.Extraction baseline = inputs.baseline;
-        AnchoredTargetSpan.Baseline baselineInput = "OK".equals(baseline.status)
-                ? AnchoredTargetSpan.Baseline.ok(baseline.surface, baseline.start, baseline.end,
-                        baseline.retainedTargetIndices)
-                : AnchoredTargetSpan.Baseline.preserved(baseline.status, baseline.reason);
+        AnchoredCandidateRouting.Outcome outcome = AnchoredCandidateRouting.compute(
+                result.mt, anchoredTokens(sourceTokens), anchoredTokens(targetTokens),
+                routingInputs, recorded);
 
-        AnchoredTargetSpan.Result anchored = AnchoredTargetSpan.apply(
-                result.mt,
-                source,
-                target,
-                inputs.aligned.similarity,
-                inputs.aligned.sourceBpeToWord,
-                inputs.aligned.targetBpeToWord,
-                inputs.aligned.pairs,
-                inputs.sourceIndices,
-                baselineInput,
-                inputs.sourceWordCount);
-
-        result.anchoredPairs = anchored.candidatePairs;
-        result.anchoredProposed = anchored.proposedPairs;
-        result.anchoredEligible = anchored.eligibleEdges;
-        result.anchoredAdmitted = anchored.admittedEdges;
-        result.anchoredComponent = anchored.anchoredComponent;
-        result.anchoredRejected = anchored.rejectedProposals;        if ("OK".equals(anchored.candidate.status)) {
-            result.anchored.status = "OK";
-            result.anchored.span = new Span(anchored.candidate.surface,
-                    anchored.candidate.start, anchored.candidate.end);
-            result.anchored.primary = anchored.candidate.surface;
-            result.anchored.pairs = anchored.candidatePairs;
-        } else {
-            result.anchored.status = anchored.candidate.status;
-            result.anchored.reason = anchored.candidate.reason;
-            result.anchored.pairs = anchored.candidatePairs;
+        result.anchoredAttempted = outcome.attempted;
+        result.anchoredPairs = outcome.pairs;
+        result.anchoredProposed = outcome.proposed;
+        result.anchoredEligible = outcome.eligible;
+        result.anchoredAdmitted = outcome.admitted;
+        result.anchoredComponent = outcome.component;
+        result.anchoredRejected = outcome.rejected;
+        result.anchored.status = outcome.status;
+        result.anchored.reason = outcome.reason;
+        result.anchored.error = outcome.error;
+        result.anchored.pairs = outcome.pairs;
+        if ("OK".equals(outcome.status)) {
+            result.anchored.span = new Span(outcome.surface, outcome.start, outcome.end);
+            result.anchored.primary = outcome.surface;
         }
     }
 
@@ -809,6 +836,31 @@ final class Pipeline implements AutoCloseable {
         int[][] out = new int[flat.length / 2][];
         for (int i = 0; i < out.length; i++) out[i] = new int[]{flat[2 * i], flat[2 * i + 1]};
         return out;
+    }
+
+    /**
+     * The candidate this configuration is evaluated on. The decision itself is
+     * {@link Config#evaluatedCandidate()} so it is covered by the JVM tests; this
+     * method only maps that decision onto the result slots.
+     *
+     * <p>R04: the experimental anchored mode is evaluated on its anchored
+     * candidate, not on the SimAlign baseline. The baseline remains available
+     * separately through {@link CaseResult#b}.
+     */
+    static Candidate selectedCandidate(Config config, CaseResult result) {
+        switch (config.evaluatedCandidate()) {
+            case NATIVE:
+                return result.a;
+            case ANCHORED:
+                return result.anchored;
+            default:
+                return result.b;
+        }
+    }
+
+    /** The frozen evaluation-candidate label, including the anchored mode. */
+    static String selectedCandidateLabel(Config config) {
+        return config.evaluatedCandidateLabel();
     }
 
     static String intArrayJson(int[] values) {

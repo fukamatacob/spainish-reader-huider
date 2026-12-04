@@ -64,11 +64,15 @@ cat > "$SHIM/SimAlign.java" <<'EOF'
 package net.awkay.spanishreader.diagnostic;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
-/** Test-only shim: the frozen target-span rule of simalign_core.py. */
+/**
+ * Test-only shim: the SimAlign surface the pure-JVM classes reference.
+ *
+ * <p>The extraction rule is deliberately NOT reimplemented here. It delegates to
+ * the shared TargetSpanExtraction that the production diagnostic app also uses,
+ * so a passing JVM test measures the production rule rather than a copy of it.
+ */
 final class SimAlign {
     static final class Extraction {
         final String status;
@@ -79,65 +83,40 @@ final class SimAlign {
         final int[] linkedTargetIndices;
         final int[] retainedTargetIndices;
 
-        Extraction(String status, String reason, String surface, int start, int end,
-                   int[] linkedTargetIndices, int[] retainedTargetIndices) {
-            this.status = status;
-            this.reason = reason;
-            this.surface = surface;
-            this.start = start;
-            this.end = end;
-            this.linkedTargetIndices = linkedTargetIndices;
-            this.retainedTargetIndices = retainedTargetIndices;
+        boolean ok() {
+            return "OK".equals(status);
+        }
+
+        Extraction(TargetSpanExtraction.Result result) {
+            this.status = result.status;
+            this.reason = result.reason;
+            this.surface = result.surface;
+            this.start = result.start;
+            this.end = result.end;
+            this.linkedTargetIndices = result.linkedTargetIndices;
+            this.retainedTargetIndices = result.retainedTargetIndices;
         }
     }
 
     static Extraction extractTargetSpan(String targetText, List<Tokenizer.Token> targetTokens,
                                         int[][] pairs, int sourceCount,
                                         int[] selectedSourceIndices) {
-        Set<Integer> selected = new HashSet<>();
-        for (int index : selectedSourceIndices) {
-            if (index < 0 || index >= sourceCount) {
-                throw new IllegalArgumentException("source index out of range");
-            }
-            selected.add(index);
+        return new Extraction(TargetSpanExtraction.extract(
+                targetText, targetTokens, pairs, sourceCount, selectedSourceIndices));
+    }
+
+    static int[][] mutualArgMaxLinks(double[][] sim) {
+        return MutualArgMax.links(sim);
+    }
+
+    static int[] overlappingSourceIndices(List<Tokenizer.Token> tokens, int start, int end) {
+        List<Integer> indices = new ArrayList<>();
+        for (Tokenizer.Token token : tokens) {
+            if (token.start < end && token.end > start) indices.add(token.index);
         }
-        Set<Integer> linkedSet = new HashSet<>();
-        for (int[] pair : pairs) {
-            if (pair.length != 2) throw new IllegalArgumentException("alignment pair is not a pair");
-            if (pair[0] < 0 || pair[0] >= sourceCount) {
-                throw new IllegalArgumentException("source pair out of range");
-            }
-            if (pair[1] < 0 || pair[1] >= targetTokens.size()) {
-                throw new IllegalArgumentException("target pair out of range");
-            }
-            if (selected.contains(pair[0])) linkedSet.add(pair[1]);
-        }
-        List<Integer> linked = new ArrayList<>(linkedSet);
-        linked.sort(Integer::compareTo);
-        List<Integer> retained = new ArrayList<>(linked);
-        while (!retained.isEmpty() && !targetTokens.get(retained.get(0)).lexical) retained.remove(0);
-        while (!retained.isEmpty()
-                && !targetTokens.get(retained.get(retained.size() - 1)).lexical) {
-            retained.remove(retained.size() - 1);
-        }
-        int[] linkedArray = new int[linked.size()]; for (int i = 0; i < linkedArray.length; i++) linkedArray[i] = linked.get(i);
-        int[] retainedArray = new int[retained.size()]; for (int i = 0; i < retainedArray.length; i++) retainedArray[i] = retained.get(i);
-        if (retained.isEmpty()) {
-            return new Extraction("ABSTAIN", "NO_ALIGNED_TARGET_TOKEN", null, 0, 0,
-                    linkedArray, retainedArray);
-        }
-        Set<Integer> retainedSet = new HashSet<>(retained);
-        for (int index = retained.get(0); index <= retained.get(retained.size() - 1); index++) {
-            if (!retainedSet.contains(index) && targetTokens.get(index).lexical) {
-                return new Extraction("ABSTAIN", "DISCONTIGUOUS_TARGET_ALIGNMENT", null, 0, 0,
-                        linkedArray, retainedArray);
-            }
-        }
-        int start = targetTokens.get(retained.get(0)).start;
-        int end = targetTokens.get(retained.get(retained.size() - 1)).end;
-        String surface = targetText.substring(start, end);
-        if (surface.isEmpty()) throw new IllegalArgumentException("empty target span");
-        return new Extraction("OK", null, surface, start, end, linkedArray, retainedArray);
+        int[] out = new int[indices.size()];
+        for (int i = 0; i < out.length; i++) out[i] = indices.get(i);
+        return out;
     }
 }
 EOF
@@ -145,11 +124,17 @@ EOF
 echo "== compiling =="
 "$JAVAC" -d "$OUT/classes" -encoding UTF-8 \
     "$SHIM/Tokenizer.java" "$SHIM/SimAlign.java" \
-    "$SRC/AnchoredTargetSpan.java" "$SRC/AnchoredTargetSpanTests.java" \
+    "$SRC/Config.java" "$SRC/TargetSpanExtraction.java" "$SRC/SimilarityComputation.java" \
+    "$SRC/MutualArgMax.java" \
+    "$SRC/AnchoredTargetSpan.java" "$SRC/AnchoredCandidateRouting.java" \
+    "$SRC/AnchoredTargetSpanTests.java" "$SRC/AnchoredPipelineRouteTests.java" \
     "$SRC/AnchoredSemdev03Replay.java" "$SRC/JsonRead.java" "$SRC/NpzReader.java" 2>&1
 
-echo "== unit tests =="
+echo "== component unit tests =="
 "$JAVA" -cp "$OUT/classes" net.awkay.spanishreader.diagnostic.AnchoredTargetSpanTests
+
+echo "== pipeline route regression tests (R01/R02/R04) =="
+"$JAVA" -cp "$OUT/classes" net.awkay.spanishreader.diagnostic.AnchoredPipelineRouteTests
 
 if [ "${1:-}" != "" ]; then
     echo "== SEMDEV-03 same-input replay =="

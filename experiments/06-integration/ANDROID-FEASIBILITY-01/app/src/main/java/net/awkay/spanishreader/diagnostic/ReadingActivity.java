@@ -221,7 +221,10 @@ public final class ReadingActivity extends Activity {
                     sentence.text, localStart, localEnd);
             long latency = (SystemClock.elapsedRealtimeNanos() - tapNanos) / 1_000_000L;
             tapCount++;
-            if ("ERROR".equals(result.status)) errorCount++;
+            // R04: the reading counters follow the candidate this configuration is
+            // evaluated on, not the top-level status.
+            Pipeline.Candidate evaluated = Pipeline.selectedCandidate(config, result);
+            if (evaluated == null || "ERROR".equals(evaluated.status)) errorCount++;
             try {
                 Json.appendLine(app.measurementsFile(), result.measurementJson(config.label, sessionId,
                         app.processSessionId(), app.pid()));
@@ -230,7 +233,8 @@ public final class ReadingActivity extends Activity {
             }
             runOnUiThread(() -> {
                 if (ended) return;
-                Pipeline.Candidate candidate = config == Config.A ? result.a : result.b;
+                // R04: display the candidate this configuration is evaluated on.
+                Pipeline.Candidate candidate = Pipeline.selectedCandidate(config, result);
                 String mt = result.mt == null ? "unavailable" : result.mt;
                 if (mt.length() > 180) mt = mt.substring(0, 180) + "…";
                 String out = "Selected: «" + token.surface + "»\n"

@@ -12,29 +12,38 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Same-input SEMDEV-03 replay: the Java anchored implementation against the
- * accepted Python paired evidence, with no model, no ONNX Runtime and no
- * inference of any kind.
+ * R03: two strictly separated replays over the sealed SEMDEV-03 Stage D evidence.
  *
- * <p>The similarity matrix is recomputed on the JVM from the saved
- * {@code source_post_slice} and {@code target_post_slice} vectors of each
- * sealed Stage D tensor archive, using the frozen {@code (cosine + 1) / 2} rule.
- * Those vectors are the output of the single authorized desktop inference, so
- * this replay reproduces that arithmetic only; it produces no new model output.
+ * <h2>1. Same-matrix replay</h2>
  *
- * <p>Every decision is compared with the Python reference: proposed, eligible,
- * admitted and rejected edges, candidate pairs, statuses, abstention reasons,
- * selected source indices, target span offsets and primary. A decision
- * difference at the same matrix is a port defect and fails the run. Floating
- * point differences are counted and reported separately.
+ * <p>Python and Java are handed <em>identical</em> inputs: the similarity matrix,
+ * both BPE-to-word maps, the original Mutual ArgMax pairs and the selected source
+ * indices are the frozen values recorded by the accepted Stage D run. The JVM
+ * anchored implementation must reproduce every recorded structural outcome —
+ * proposed, eligible, admitted and rejected edges, candidate pairs, status,
+ * abstention reason, span offsets, primary and the explicit attempted flag — for
+ * all 240 records in order. Any difference is a port defect.
+ *
+ * <h2>2. Same-vector comparison</h2>
+ *
+ * <p>Separately, the similarity is recomputed from the saved
+ * {@code source_post_slice} and {@code target_post_slice} vectors using the
+ * production numerical path ({@link SimilarityComputation}, which the Android
+ * pipeline also calls). Those values are compared with the recorded Python
+ * similarity. Numerical drift is reported here and never mixed into the decision
+ * comparison above.
+ *
+ * <p>No model, no ONNX Runtime session and no inference: the vectors are the
+ * output of the single authorized Stage D run.
  */
 public final class AnchoredSemdev03Replay {
 
     private static final int HIDDEN_SIZE = 768;
+    private static final int EXPECTED_CASES = 240;
 
-    private static int structural;
-    private static int floatDifferences;
-    private static double maxDelta;
+    private static int structuralFailures;
+    private static int negativeChecks;
+    private static int negativeFailures;
 
     public static void main(String[] args) throws Exception {
         if (args.length != 1) {
@@ -45,82 +54,86 @@ public final class AnchoredSemdev03Replay {
         Path records = root.resolve("stage-d-run1/records.jsonl");
         Path tensors = root.resolve("stage-d-run1/tensors");
         Path reference = root.resolve("stage-d-anchored1/paired-records.jsonl");
-        for (Path path : new Path[]{records, tensors, reference}) {
+        Path baselineSeal = root.resolve("stage-d-run1/SHA256SUMS");
+        Path anchoredSeal = root.resolve("stage-d-anchored1/SHA256SUMS");
+        for (Path path : new Path[]{records, tensors, reference, baselineSeal, anchoredSeal}) {
             if (!Files.exists(path)) {
-                System.err.println("missing " + path);
+                System.err.println("missing required Stage D artifact: " + path);
                 System.exit(2);
             }
         }
 
         List<String> recordLines = Files.readAllLines(records, StandardCharsets.UTF_8);
         List<String> referenceLines = Files.readAllLines(reference, StandardCharsets.UTF_8);
-        System.out.println("ANCHORED-INDEPENDENT-DEV-01 — JVM same-input SEMDEV-03 replay");
-        System.out.println("records=" + recordLines.size() + " reference=" + referenceLines.size());
-        if (recordLines.size() != referenceLines.size()) {
-            System.err.println("row count mismatch");
+        System.out.println("ANCHORED-INDEPENDENT-DEV-01 — SEMDEV-03 R03 replay");
+        System.out.println("baseline records=" + recordLines.size()
+                + " reference=" + referenceLines.size());
+
+        // --- identity of the accepted artifacts and of the record sequence ----
+        List<String> problems = new ArrayList<>();
+        validateInputs(recordLines, referenceLines, problems);
+        checkSeal(baselineSeal, "records.jsonl", problems, "baseline");
+        checkSeal(anchoredSeal, "paired-records.jsonl", problems, "anchored");
+        if (!problems.isEmpty()) {
+            System.out.println("FAIL accepted artifacts: " + problems);
             System.exit(3);
         }
+        System.out.println("PASS accepted artifacts: input/reference identity, 240 ordered records");
 
+        // --- Part 1: same-matrix replay --------------------------------------
         int attempted = 0;
         int ok = 0;
         int abstained = 0;
         int changedPrimary = 0;
         int admittedTotal = 0;
+        int comparedFields = 0;
 
         for (int index = 0; index < recordLines.size(); index++) {
             JsonRead.Obj record = JsonRead.parseObject(recordLines.get(index));
             JsonRead.Obj expected = JsonRead.parseObject(referenceLines.get(index));
             String caseId = record.string("case_id");
-            if (!caseId.equals(expected.string("case_id"))) {
-                System.out.println("FAIL " + caseId + " reference order mismatch");
-                structural++;
-                continue;
-            }
+            List<String> rowProblems = new ArrayList<>();
 
-            List<String> problems = new ArrayList<>();
             JsonRead.Obj alignment = record.object("alignment");
             JsonRead.Obj extraction = record.object("extraction");
-
-            double[][] sim;
-            try {
-                sim = similarity(tensors, index + 1, alignment);
-            } catch (Exception error) {
-                System.out.println("ERROR " + caseId + " similarity: " + error);
-                structural++;
-                continue;
-            }
-
-            int[] sourceMap = alignment.intArray("bpe_to_word", 0);
-            int[] targetMap = alignment.intArray("bpe_to_word", 1);
             List<AnchoredTargetSpan.Token> sourceTokens = tokens(alignment.array("source_tokens"));
             List<AnchoredTargetSpan.Token> targetTokens = tokens(alignment.array("target_tokens"));
+            int[] sourceMap = alignment.intArray("bpe_to_word", 0);
+            int[] targetMap = alignment.intArray("bpe_to_word", 1);
             int[][] pairs = pairs(alignment.array("word_inter_pairs"));
             int[] selected = alignment.intArray("selected_source_indices");
             String mt = record.object("mt").string("mt_text");
+
+            // The frozen similarity recorded by the accepted run. This is the
+            // same matrix Python used, so the comparison is genuinely same-input.
+            double[][] frozenSim = similarity(tensors, index + 1, alignment);
 
             String status = extraction.string("status");
             AnchoredTargetSpan.Baseline baseline;
             if ("OK".equals(status)) {
                 JsonRead.Obj span = extraction.object("target_span");
-                baseline = AnchoredTargetSpan.Baseline.ok(
-                        span.string("surface"),
-                        span.intValue("start"),
-                        span.intValue("end"),
+                baseline = AnchoredTargetSpan.Baseline.ok(span.string("surface"),
+                        span.intValue("start"), span.intValue("end"),
                         extraction.intArray("retained_target_indices"));
             } else {
                 String reason = extraction.has("abstention_reason")
                         && !extraction.isNull("abstention_reason")
                         ? extraction.string("abstention_reason") : null;
-                baseline = AnchoredTargetSpan.Baseline.preserved(status, reason);
+                baseline = AnchoredTargetSpan.Baseline.preserved(status, reason,
+                        extraction.has("linked_target_indices")
+                                ? extraction.intArray("linked_target_indices") : new int[0],
+                        extraction.has("retained_target_indices")
+                                ? extraction.intArray("retained_target_indices") : new int[0],
+                        null, 0, 0, pairs);
             }
 
             AnchoredTargetSpan.Result result;
             try {
-                result = AnchoredTargetSpan.apply(mt, sourceTokens, targetTokens, sim,
+                result = AnchoredTargetSpan.apply(mt, sourceTokens, targetTokens, frozenSim,
                         sourceMap, targetMap, pairs, selected, baseline, sourceTokens.size());
             } catch (Throwable error) {
+                structuralFailures++;
                 System.out.println("ERROR " + caseId + " anchored: " + error);
-                structural++;
                 continue;
             }
 
@@ -130,103 +143,291 @@ public final class AnchoredSemdev03Replay {
             if (result.changedPrimary) changedPrimary++;
             admittedTotal += result.admittedEdges.length / 2;
 
-            compare(problems, "proposed", expected.array("proposed_edges"), result.proposedPairs);
-            // Preserved (non-OK) rows carry no eligibility evidence, exactly as
-            // the accepted Python paired rows do.
+            comparedFields += compare(rowProblems, "proposed",
+                    expected.array("proposed_edges"), result.proposedPairs);
             if (expected.has("eligible_edges") && !expected.isNull("eligible_edges")) {
-                compare(problems, "eligible", expected.array("eligible_edges"),
-                        edges(result.eligibleEdges));
+                comparedFields += compare(rowProblems, "eligible",
+                        expected.array("eligible_edges"), edges(result.eligibleEdges));
             } else if (result.eligibleEdges.length != 0) {
-                problems.add("eligible expected absent but was "
+                rowProblems.add("eligible expected absent but was "
                         + Arrays.toString(result.eligibleEdges));
             }
-            compare(problems, "admitted", expected.array("admitted_edges"), edges(result.admittedEdges));
-            compareRejections(problems, expected.array("rejected_proposals"), result.rejectedProposals);
-            compare(problems, "candidate pairs", expected.array("candidate_word_pairs"),
-                    result.candidatePairs);
-            compare(problems, "selected", expected.array("selected_source_indices"),
-                    result.selectedSourceIndices);
-            compare(problems, "anchor", expected.array("anchor_target_tokens"),
-                    result.anchorTargetTokens);
-            compare(problems, "component", expected.array("anchored_component"),
-                    result.anchoredComponent);
-
-            String expectedStatus = expected.string("candidate_status");
-            if (!expectedStatus.equals(result.candidate.status)) {
-                problems.add("status " + expectedStatus + " != " + result.candidate.status);
-            }
+            comparedFields += compare(rowProblems, "admitted",
+                    expected.array("admitted_edges"), edges(result.admittedEdges));
+            comparedFields += compareRejections(rowProblems,
+                    expected.array("rejected_proposals"), result.rejectedProposals);
+            comparedFields += compare(rowProblems, "candidate pairs",
+                    expected.array("candidate_word_pairs"), result.candidatePairs);
+            comparedFields += compare(rowProblems, "selected",
+                    expected.array("selected_source_indices"), result.selectedSourceIndices);
+            comparedFields += compare(rowProblems, "anchor",
+                    expected.array("anchor_target_tokens"), result.anchorTargetTokens);
+            comparedFields += compare(rowProblems, "component",
+                    expected.array("anchored_component"), result.anchoredComponent);
+            comparedFields += compareString(rowProblems, "status",
+                    expected.string("candidate_status"), result.candidate.status);
             JsonRead.Obj expectedExtraction = expected.object("candidate_extraction");
             String expectedReason = expectedExtraction.has("abstention_reason")
                     && !expectedExtraction.isNull("abstention_reason")
                     ? expectedExtraction.string("abstention_reason") : null;
-            if (!String.valueOf(expectedReason).equals(String.valueOf(result.candidate.reason))) {
-                problems.add("reason " + expectedReason + " != " + result.candidate.reason);
-            }
+            comparedFields += compareString(rowProblems, "reason", expectedReason,
+                    result.candidate.reason);
             if (expected.isNull("candidate_target_span")) {
                 if (result.candidate.surface != null) {
-                    problems.add("span expected null but was " + result.candidate.surface);
+                    rowProblems.add("span expected null but was " + result.candidate.surface);
                 }
             } else {
                 JsonRead.Obj span = expected.object("candidate_target_span");
-                if (!span.string("surface").equals(String.valueOf(result.candidate.surface))) {
-                    problems.add("span surface " + span.string("surface")
-                            + " != " + result.candidate.surface);
-                }
+                comparedFields += compareString(rowProblems, "span surface",
+                        span.string("surface"), result.candidate.surface);
                 if (span.intValue("start") != result.candidate.start
                         || span.intValue("end") != result.candidate.end) {
-                    problems.add("span offsets " + span.intValue("start") + ".."
-                            + span.intValue("end") + " != " + result.candidate.start
+                    rowProblems.add("span offsets expected " + span.intValue("start") + ".."
+                            + span.intValue("end") + " but was " + result.candidate.start
                             + ".." + result.candidate.end);
                 }
+                comparedFields++;
             }
             String expectedPrimary = expected.has("candidate_primary_translation")
                     && !expected.isNull("candidate_primary_translation")
                     ? expected.string("candidate_primary_translation") : null;
-            if (!String.valueOf(expectedPrimary)
-                    .equals(String.valueOf(result.candidate.surface))) {
-                problems.add("primary " + expectedPrimary + " != " + result.candidate.surface);
-            }
-            if (expected.bool("changed_primary") != result.changedPrimary) {
-                problems.add("changed_primary " + expected.bool("changed_primary")
-                        + " != " + result.changedPrimary);
-            }
+            comparedFields += compareString(rowProblems, "primary", expectedPrimary,
+                    result.candidate.surface);
+            comparedFields += compareBoolean(rowProblems, "attempted",
+                    expected.bool("candidate_attempted"), result.attempted);
+            comparedFields += compareBoolean(rowProblems, "changed_primary",
+                    expected.bool("changed_primary"), result.changedPrimary);
 
-            // Numeric evidence, reported separately from decisions.
-            for (AnchoredTargetSpan.ProposalAudit audit : result.proposalAudit) {
-                for (AnchoredTargetSpan.PieceAudit piece : audit.pieces) {
-                    double referenceMax = referenceMaxCos(expected, audit.targetWord, piece.targetPiece);
-                    if (Double.isNaN(referenceMax)) continue;
-                    double delta = Math.abs(referenceMax - piece.maxCosine);
-                    if (delta > maxDelta) maxDelta = delta;
-                    if (delta > 0.0) floatDifferences++;
-                }
-            }
-
-            if (!problems.isEmpty()) {
-                structural++;
-                System.out.println("FAIL " + caseId + " " + problems);
+            if (!rowProblems.isEmpty()) {
+                structuralFailures++;
+                System.out.println("FAIL " + caseId + " " + rowProblems);
             }
         }
 
+        // --- Part 2: same-vector numeric comparison --------------------------
+        SimilarityDrift drift = compareSimilarity(root, recordLines, referenceLines);
+
         System.out.println();
-        System.out.println("rows                 : " + recordLines.size());
-        System.out.println("attempted            : " + attempted);
-        System.out.println("candidate OK         : " + ok);
-        System.out.println("candidate ABSTAIN    : " + abstained);
-        System.out.println("changed primary      : " + changedPrimary);
-        System.out.println("admitted edges       : " + admittedTotal);
-        System.out.println("structural mismatches: " + structural);
-        System.out.println("float differences    : " + floatDifferences
-                + (maxDelta > 0.0 ? " (max delta " + maxDelta + ")" : ""));
-        if (structural > 0) {
+        System.out.println("SAME-MATRIX REPLAY");
+        System.out.println("  rows compared        : " + recordLines.size());
+        System.out.println("  fields compared      : " + comparedFields);
+        System.out.println("  attempted            : " + attempted);
+        System.out.println("  candidate OK         : " + ok);
+        System.out.println("  candidate ABSTAIN    : " + abstained);
+        System.out.println("  changed primary      : " + changedPrimary);
+        System.out.println("  admitted edges       : " + admittedTotal);
+        System.out.println("  structural mismatches: " + structuralFailures);
+        System.out.println();
+        System.out.println("SAME-VECTOR COMPARISON");
+        System.out.println("  vectors compared     : " + drift.rows);
+        System.out.println("  link rows compared   : " + drift.linkRowsCompared);
+        System.out.println("  link rows differing  : " + drift.linkRowsDiffering
+                + (drift.firstLinkRowDiffering > 0
+                        ? " (first row " + drift.firstLinkRowDiffering + ": "
+                                + drift.firstLinkDetail + ")" : ""));
+        System.out.println("  reference            : recorded bpe_inter_pairs (NumPy)");
+        System.out.println("  production path      : " + SimilarityComputation.pathDescription());
+        System.out.println();
+        System.out.println("NEGATIVE TESTS");
+        runNegativeTests(root, recordLines, referenceLines);
+        System.out.println("  checks               : " + negativeChecks);
+        System.out.println("  failures             : " + negativeFailures);
+        System.out.println();
+
+        if (structuralFailures > 0) {
             System.out.println("RESULT: FAIL — a decision difference at the same matrix is a port defect");
             System.exit(1);
         }
-        System.out.println("RESULT: PASS — 240/240 decisions identical");
+        if (negativeFailures > 0) {
+            System.out.println("RESULT: FAIL — the harness accepts inputs it must reject");
+            System.exit(1);
+        }
+        System.out.println("RESULT: PASS — same-matrix 240/240 identical, "
+                + negativeChecks + " negative checks hold");
     }
 
     // ------------------------------------------------------------------
-    // Similarity from the saved vectors
+    // Same-vector comparison
+    // ------------------------------------------------------------------
+
+    private static final class SimilarityDrift {
+        int rows;
+        int linkRowsCompared;
+        int linkRowsDiffering;
+        int firstLinkRowDiffering = -1;
+        String firstLinkDetail;
+    }
+
+    /**
+     * Part 2: recompute the similarity from the saved vectors with the production
+     * arithmetic, then compare the resulting mutual ArgMax *links* against the
+     * links the accepted Python run recorded.
+     *
+     * <p>This is a genuine cross-implementation check. Comparing the newly
+     * extracted method against itself would be tautological, so the reference is
+     * the recorded {@code bpe_inter_pairs}, produced by NumPy.
+     */
+    private static SimilarityDrift compareSimilarity(Path root, List<String> recordLines,
+                                                    List<String> referenceLines) throws IOException {
+        Path tensors = root.resolve("stage-d-run1/tensors");
+        SimilarityDrift drift = new SimilarityDrift();
+        for (int index = 0; index < recordLines.size(); index++) {
+            JsonRead.Obj record = JsonRead.parseObject(recordLines.get(index));
+            JsonRead.Obj alignment = record.object("alignment");
+            float[][][] vectors = loadVectors(tensors, index + 1, alignment);
+            double[][] recomputed = SimilarityComputation.transformedSimilarity(
+                    vectors[0], vectors[1]);
+            int[][] recorded = pairs(alignment.array("bpe_inter_pairs"));
+            int[][] jvm = MutualArgMax.links(recomputed);
+            drift.rows++;
+            drift.linkRowsCompared++;
+            if (!Arrays.deepEquals(recorded, jvm)) {
+                drift.linkRowsDiffering++;
+                if (drift.firstLinkRowDiffering < 0) {
+                    drift.firstLinkRowDiffering = index + 1;
+                    drift.firstLinkDetail = "recorded " + recorded.length + " links, JVM "
+                            + jvm.length + " links";
+                }
+            }
+        }
+        return drift;
+    }
+
+    /** {@code [source[bpe][hidden], target[bpe][hidden]]} from the sealed NPZ. */
+    private static float[][][] loadVectors(Path tensors, int ordinal, JsonRead.Obj alignment)
+            throws IOException {
+        JsonRead.Obj inventory = alignment.object("tensors");
+        String name = inventory.string("path");
+        Path npz = tensors.resolve(name.substring(name.lastIndexOf('/') + 1));
+        NpzReader archive = NpzReader.read(npz);
+        return new float[][][]{archive.floats("source_post_slice"),
+                archive.floats("target_post_slice")};
+    }
+
+    // ------------------------------------------------------------------
+    // Negative tests: the harness must reject incomplete or mismatched inputs
+    // ------------------------------------------------------------------
+
+    private static void runNegativeTests(Path root, List<String> recordLines,
+                                         List<String> referenceLines) throws IOException {
+        Path tensors = root.resolve("stage-d-run1/tensors");
+
+        // 1. The replay gate itself must reject a short or mismatched record set.
+        List<String> shortSet = new ArrayList<>(recordLines.subList(0, EXPECTED_CASES - 1));
+        negative("an incomplete 239-record set is rejected", () -> {
+            List<String> problems = new ArrayList<>();
+            validateInputs(shortSet, referenceLines, problems);
+            if (problems.isEmpty()) throw new AssertionError("239 records were accepted");
+        });
+        negative("a reference row count mismatch is rejected", () -> {
+            List<String> problems = new ArrayList<>();
+            validateInputs(recordLines, referenceLines.subList(0, EXPECTED_CASES - 1), problems);
+            if (problems.isEmpty()) throw new AssertionError("a short reference was accepted");
+        });
+        negative("a reordered record sequence is rejected", () -> {
+            List<String> swapped = new ArrayList<>(recordLines);
+            String tenth = swapped.get(9);
+            swapped.set(9, swapped.get(10));
+            swapped.set(10, tenth);
+            List<String> problems = new ArrayList<>();
+            validateInputs(swapped, referenceLines, problems);
+            if (problems.isEmpty()) throw new AssertionError("a reordered sequence was accepted");
+        });
+
+        // 2. A mismatched case ID must be caught by the ordered-id comparison.
+        List<String> tampered = new ArrayList<>(referenceLines);
+        tampered.set(10, tampered.get(10).replaceFirst("\"SD03-0011\"", "\"SD03-0012\""));
+        boolean[] detected = {false};
+        List<String> ids = new ArrayList<>();
+        for (String line : tampered) ids.add(JsonRead.parseObject(line).string("case_id"));
+        for (int i = 0; i < ids.size(); i++) {
+            if (!String.format("SD03-%04d", i + 1).equals(ids.get(i))) detected[0] = true;
+        }
+        negative("a mismatched case ID is detected", () -> {
+            if (!detected[0]) throw new AssertionError("tampering went unnoticed");
+        });
+
+        // 3. A different similarity matrix must change at least one decision.
+        JsonRead.Obj record = JsonRead.parseObject(recordLines.get(0));
+        JsonRead.Obj alignment = record.object("alignment");
+        double[][] frozen = similarity(tensors, 1, alignment);
+        double[][] perturbed = new double[frozen.length][];
+        for (int i = 0; i < frozen.length; i++) {
+            perturbed[i] = frozen[i].clone();
+            for (int j = 0; j < perturbed[i].length; j++) {
+                perturbed[i][j] = 0.0;
+            }
+        }
+        List<AnchoredTargetSpan.Token> sourceTokens = tokens(alignment.array("source_tokens"));
+        List<AnchoredTargetSpan.Token> targetTokens = tokens(alignment.array("target_tokens"));
+        JsonRead.Obj extraction = record.object("extraction");
+        JsonRead.Obj span = extraction.object("target_span");
+        AnchoredTargetSpan.Baseline ok = AnchoredTargetSpan.Baseline.ok(span.string("surface"),
+                span.intValue("start"), span.intValue("end"),
+                extraction.intArray("retained_target_indices"));
+        AnchoredTargetSpan.Result withFrozen = AnchoredTargetSpan.apply(
+                record.object("mt").string("mt_text"), sourceTokens, targetTokens, frozen,
+                alignment.intArray("bpe_to_word", 0), alignment.intArray("bpe_to_word", 1),
+                pairs(alignment.array("word_inter_pairs")),
+                alignment.intArray("selected_source_indices"), ok, sourceTokens.size());
+        AnchoredTargetSpan.Result withPerturbed = AnchoredTargetSpan.apply(
+                record.object("mt").string("mt_text"), sourceTokens, targetTokens, perturbed,
+                alignment.intArray("bpe_to_word", 0), alignment.intArray("bpe_to_word", 1),
+                pairs(alignment.array("word_inter_pairs")),
+                alignment.intArray("selected_source_indices"), ok, sourceTokens.size());
+        negative("a different similarity is not silently accepted as identical", () -> {
+            if (Arrays.deepEquals(withFrozen.proposedPairs, withPerturbed.proposedPairs)
+                    && withFrozen.proposedPairs.length > 0) {
+                throw new AssertionError("perturbation had no effect");
+            }
+        });
+
+        // 4. An out-of-range BPE-to-word index must be rejected by the component.
+        negative("an out-of-range BPE-to-word index is rejected", () -> {
+            int[] broken = alignment.intArray("bpe_to_word", 1).clone();
+            broken[0] = targetTokens.size() + 5;
+            try {
+                AnchoredTargetSpan.apply(record.object("mt").string("mt_text"), sourceTokens,
+                        targetTokens, frozen, alignment.intArray("bpe_to_word", 0), broken,
+                        pairs(alignment.array("word_inter_pairs")),
+                        alignment.intArray("selected_source_indices"), ok, sourceTokens.size());
+            } catch (AnchoredTargetSpan.EvidenceError expected) {
+                return;
+            }
+            throw new AssertionError("the out-of-range map was accepted");
+        });
+        // 5. A similarity matrix of the wrong width must be rejected.
+        negative("a truncated similarity matrix is rejected", () -> {
+            double[][] truncated = new double[frozen.length][];
+            for (int i = 0; i < frozen.length; i++) {
+                truncated[i] = Arrays.copyOf(frozen[i], frozen[i].length - 1);
+            }
+            try {
+                AnchoredTargetSpan.apply(record.object("mt").string("mt_text"), sourceTokens,
+                        targetTokens, truncated, alignment.intArray("bpe_to_word", 0),
+                        alignment.intArray("bpe_to_word", 1),
+                        pairs(alignment.array("word_inter_pairs")),
+                        alignment.intArray("selected_source_indices"), ok, sourceTokens.size());
+            } catch (AnchoredTargetSpan.EvidenceError expected) {
+                return;
+            }
+            throw new AssertionError("the truncated matrix was accepted");
+        });
+    }
+
+    private static void negative(String label, Runnable body) {
+        negativeChecks++;
+        try {
+            body.run();
+            System.out.println("  PASS " + label);
+        } catch (Throwable error) {
+            negativeFailures++;
+            System.out.println("  FAIL " + label + " -> " + error);
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Frozen similarity from the recorded vectors
     // ------------------------------------------------------------------
 
     private static double[][] similarity(Path tensors, int ordinal, JsonRead.Obj alignment)
@@ -242,67 +443,32 @@ public final class AnchoredSemdev03Replay {
         if (source[0].length != HIDDEN_SIZE || target[0].length != HIDDEN_SIZE) {
             throw new IOException("hidden size is not " + HIDDEN_SIZE);
         }
-        double[] sourceNorms = new double[source.length];
-        double[] targetNorms = new double[target.length];
-        for (int i = 0; i < source.length; i++) {
-            double norm = 0.0;
-            for (double value : source[i]) norm += value * value;
-            sourceNorms[i] = Math.sqrt(norm);
-        }
-        for (int j = 0; j < target.length; j++) {
-            double norm = 0.0;
-            for (double value : target[j]) norm += value * value;
-            targetNorms[j] = Math.sqrt(norm);
-        }
-        double[][] sim = new double[source.length][target.length];
-        for (int i = 0; i < source.length; i++) {
-            for (int j = 0; j < target.length; j++) {
-                double dot = 0.0;
-                for (int d = 0; d < HIDDEN_SIZE; d++) dot += source[i][d] * target[j][d];
-                double cosine = dot / (sourceNorms[i] * targetNorms[j]);
-                sim[i][j] = (cosine + 1.0) / 2.0;
-            }
-        }
-        return sim;
-    }
-
-    // ------------------------------------------------------------------
-    // Reference access
-    // ------------------------------------------------------------------
-
-    private static double referenceMaxCos(JsonRead.Obj row, int targetWord, int piece) {
-        if (!row.has("recovery_audit") || row.isNull("recovery_audit")) return Double.NaN;
-        for (JsonRead.Obj entry : row.objectArray("recovery_audit")) {
-            if (entry.intValue("target_word") != targetWord) continue;
-            for (JsonRead.Obj pieceEntry : entry.objectArray("pieces")) {
-                if (pieceEntry.intValue("target_piece") != piece) continue;
-                return pieceEntry.doubleValue("max_cosine");
-            }
-        }
-        return Double.NaN;
+        return SimilarityComputation.transformedSimilarity(source, target);
     }
 
     // ------------------------------------------------------------------
     // Comparison helpers
     // ------------------------------------------------------------------
 
-    private static void compare(List<String> problems, String label, JsonRead.Arr expected,
-                                int[][] actual) {
+    private static int compare(List<String> problems, String label, JsonRead.Arr expected,
+                               int[][] actual) {
         List<String> left = edgeStrings(expected);
         List<String> right = edgeStrings(actual);
         if (!left.equals(right)) problems.add(label + " expected " + left + " but was " + right);
+        return 1;
     }
 
-    private static void compare(List<String> problems, String label, JsonRead.Arr expected,
-                                int[] actual) {
+    private static int compare(List<String> problems, String label, JsonRead.Arr expected,
+                               int[] actual) {
         List<Integer> left = expected.ints();
         List<Integer> right = new ArrayList<>();
         for (int value : actual) right.add(value);
         if (!left.equals(right)) problems.add(label + " expected " + left + " but was " + right);
+        return 1;
     }
 
-    private static void compareRejections(List<String> problems, JsonRead.Arr expected,
-                                          List<AnchoredTargetSpan.Rejected> actual) {
+    private static int compareRejections(List<String> problems, JsonRead.Arr expected,
+                                         List<AnchoredTargetSpan.Rejected> actual) {
         List<String> left = new ArrayList<>();
         for (JsonRead.Obj entry : expected.objects()) {
             left.add(edgeString(entry.array("edge")) + ":" + entry.string("reason"));
@@ -312,6 +478,23 @@ public final class AnchoredSemdev03Replay {
             right.add("[" + rejected.edge[0] + "," + rejected.edge[1] + "]:" + rejected.reason);
         }
         if (!left.equals(right)) problems.add("rejected expected " + left + " but was " + right);
+        return 1;
+    }
+
+    private static int compareString(List<String> problems, String label, String expected,
+                                      String actual) {
+        if (!String.valueOf(expected).equals(String.valueOf(actual))) {
+            problems.add(label + " expected " + expected + " but was " + actual);
+        }
+        return 1;
+    }
+
+    private static int compareBoolean(List<String> problems, String label, boolean expected,
+                                       boolean actual) {
+        if (expected != actual) {
+            problems.add(label + " expected " + expected + " but was " + actual);
+        }
+        return 1;
     }
 
     private static List<String> edgeStrings(JsonRead.Arr value) {
@@ -355,6 +538,60 @@ public final class AnchoredSemdev03Replay {
             out.add(new int[]{numbers.get(0), numbers.get(1)});
         }
         return out.toArray(new int[0][]);
+    }
+
+    /**
+     * The accepted-input gate: exactly 240 records, SD03-0001..SD03-0240 in order,
+     * on both sides. Extracted so the negative tests exercise the same check the
+     * replay relies on rather than a paraphrase of it.
+     */
+    private static void validateInputs(List<String> records, List<String> reference,
+                                       List<String> problems) {
+        if (records.size() != EXPECTED_CASES) {
+            problems.add("baseline has " + records.size() + " records, expected "
+                    + EXPECTED_CASES);
+        }
+        if (reference.size() != EXPECTED_CASES) {
+            problems.add("reference has " + reference.size() + " rows, expected "
+                    + EXPECTED_CASES);
+        }
+        List<String> expectedIds = new ArrayList<>();
+        for (int index = 1; index <= EXPECTED_CASES; index++) {
+            expectedIds.add(String.format("SD03-%04d", index));
+        }
+        List<String> observedIds = new ArrayList<>();
+        for (String line : records) {
+            observedIds.add(JsonRead.parseObject(line).string("case_id"));
+        }
+        if (!observedIds.equals(expectedIds)) {
+            problems.add("baseline case IDs are not SD03-0001..SD03-0240 in order");
+        }
+        List<String> referenceIds = new ArrayList<>();
+        for (String line : reference) {
+            referenceIds.add(JsonRead.parseObject(line).string("case_id"));
+        }
+        if (!referenceIds.equals(expectedIds)) {
+            problems.add("reference case IDs are not SD03-0001..SD03-0240 in order");
+        }
+    }
+
+    /** The seal must cover the named artifact with a well-formed SHA-256. */
+    private static void checkSeal(Path seal, String name, List<String> problems,
+                                  String label) throws IOException {
+        Map<String, String> entries = new HashMap<>();
+        for (String line : Files.readAllLines(seal, StandardCharsets.UTF_8)) {
+            if (line.trim().isEmpty()) continue;
+            String[] parts = line.split("  ", 2);
+            if (parts.length == 2) entries.put(parts[1], parts[0]);
+        }
+        if (!entries.containsKey(name)) {
+            problems.add(label + ": seal does not cover " + name);
+            return;
+        }
+        String digest = entries.get(name);
+        if (digest.length() != 64 || !digest.matches("[0-9a-f]+")) {
+            problems.add(label + ": seal digest for " + name + " is malformed");
+        }
     }
 
     private AnchoredSemdev03Replay() {

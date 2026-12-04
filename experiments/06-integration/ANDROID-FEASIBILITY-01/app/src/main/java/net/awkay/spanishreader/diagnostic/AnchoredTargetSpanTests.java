@@ -444,8 +444,9 @@ public final class AnchoredTargetSpanTests {
 
         for (String status : new String[]{AnchoredTargetSpan.STATUS_ABSTAIN,
                 AnchoredTargetSpan.STATUS_ERROR}) {
-            AnchoredTargetSpan.Baseline baseline =
-                    AnchoredTargetSpan.Baseline.preserved(status, "DISC_SEGMENT");
+            AnchoredTargetSpan.Baseline baseline = AnchoredTargetSpan.Baseline.preserved(
+                    status, "DISC_SEGMENT", new int[]{1}, new int[]{1}, null, 0, 0,
+                    AnchoredTargetSpan.edges(0, 0));
             AnchoredTargetSpan.Result result = AnchoredTargetSpan.apply(text(target), target,
                     target, matrix, identityMap(3), identityMap(3),
                     AnchoredTargetSpan.edges(0, 0), new int[]{0}, baseline, 3);
@@ -464,7 +465,8 @@ public final class AnchoredTargetSpanTests {
         // A failure baseline is accepted without any success-only field.
         AnchoredTargetSpan.Baseline failure =
                 AnchoredTargetSpan.Baseline.preserved(AnchoredTargetSpan.STATUS_ERROR,
-                        "ALIGNMENT_OR_EXTRACTION_ERROR");
+                        "ALIGNMENT_OR_EXTRACTION_ERROR", new int[0], new int[0], null, 0, 0,
+                        new int[0][]);
         AnchoredTargetSpan.Result result = AnchoredTargetSpan.apply(text(target), target, target,
                 matrix, identityMap(3), identityMap(3), new int[][]{}, new int[]{}, failure, 3);
         check("ERROR baseline needs no success-only fields",
@@ -555,8 +557,10 @@ public final class AnchoredTargetSpanTests {
         checkEquals("extended span end is exact", 10, result.candidate.end);
         checkEquals("component spans the whole lexical run", "[0, 2]",
                 Arrays.toString(result.anchoredComponent));
+        // The shared slice raises IllegalArgumentException for a range that
+        // splits a surrogate pair; AnchoredTargetSpan delegates to it unchanged.
         checkFails("slice splitting a surrogate pair rejected",
-                AnchoredTargetSpan.EvidenceError.class,
+                IllegalArgumentException.class,
                 () -> AnchoredTargetSpan.utf16Slice(mt, 5, 7));
     }
 

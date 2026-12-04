@@ -77,38 +77,61 @@ final class AnchoredTargetSpan {
         }
     }
 
-    /** A baseline extraction, reduced to the fields Anchored needs. */
+    /**
+     * A baseline extraction, reduced to the fields Anchored needs.
+     *
+     * <p>For a non-OK baseline every diagnostic the pipeline recorded is carried
+     * through unchanged, including the linked and retained indices and the pair
+     * set. R01 forbids reducing a failure to an invented "no alignment" state.
+     */
     static final class Baseline {
         final String status;
         final String abstentionReason;
         final int[] retainedTargetIndices;
+        final int[] linkedTargetIndices;
         final String surface;
         final int start;
         final int end;
+        final int[][] pairs;
 
-        private Baseline(String status, String abstentionReason, int[] retainedTargetIndices,
-                         String surface, int start, int end) {
+        private Baseline(String status, String reason, int[] linkedTargetIndices,
+                         int[] retainedTargetIndices, String surface, int start, int end,
+                         int[][] pairs) {
             this.status = status;
-            this.abstentionReason = abstentionReason;
-            this.retainedTargetIndices = retainedTargetIndices;
+            this.abstentionReason = reason;
+            this.linkedTargetIndices = linkedTargetIndices == null
+                    ? new int[0] : linkedTargetIndices.clone();
+            this.retainedTargetIndices = retainedTargetIndices == null
+                    ? new int[0] : retainedTargetIndices.clone();
             this.surface = surface;
             this.start = start;
             this.end = end;
+            this.pairs = pairs == null ? new int[0][] : pairs;
         }
 
-        /** A baseline that must be preserved unchanged; it is never re-attempted. */
-        static Baseline preserved(String status, String reason) {
-            return new Baseline(status, reason, new int[0], null, 0, 0);
+        /**
+         * A baseline that must be preserved unchanged; it is never re-attempted.
+         * All recorded diagnostics are retained.
+         */
+        static Baseline preserved(String status, String reason, int[] linkedTargetIndices,
+                                  int[] retainedTargetIndices, String surface, int start,
+                                  int end, int[][] pairs) {
+            return new Baseline(status, reason, linkedTargetIndices, retainedTargetIndices,
+                    surface, start, end, pairs);
         }
 
         /** An OK baseline. The retained indices must be the frozen extractor's. */
         static Baseline ok(String surface, int start, int end, int[] retainedTargetIndices) {
-            return new Baseline(STATUS_OK, null, retainedTargetIndices.clone(),
-                    surface, start, end);
+            return new Baseline(STATUS_OK, null, new int[0], retainedTargetIndices,
+                    surface, start, end, null);
         }
     }
 
-    /** The frozen extraction outcome. */
+    /**
+     * The frozen extraction outcome. This is a view over the single shared
+     * {@link TargetSpanExtraction} result; the anchored path never re-implements
+     * the extraction rule.
+     */
     static final class Extraction {
         final String status;
         final String reason;
@@ -127,6 +150,11 @@ final class AnchoredTargetSpan {
             this.end = end;
             this.linkedTargetIndices = linkedTargetIndices;
             this.retainedTargetIndices = retainedTargetIndices;
+        }
+
+        Extraction(TargetSpanExtraction.Result result) {
+            this(result.status, result.reason, result.surface, result.start, result.end,
+                    result.linkedTargetIndices, result.retainedTargetIndices);
         }
 
         boolean ok() {
@@ -274,16 +302,18 @@ final class AnchoredTargetSpan {
         require(selectedSourceIndices != null, "selected source indices are null");
 
         if (!STATUS_OK.equals(baseline.status)) {
-            // ABSTAIN and ERROR are preserved verbatim: no proposals, no
-            // extraction, no retry. The baseline pair set is carried through
-            // unchanged, exactly as the accepted Python paired rows do.
+            // R01: ABSTAIN and ERROR are preserved *exactly* — status, reason,
+            // conversion pairs and the diagnostics carried on the baseline. No
+            // Recovery pass runs and no extraction is attempted.
             Extraction preserved = new Extraction(baseline.status, baseline.abstentionReason,
-                    null, 0, 0, new int[0], new int[0]);
+                    baseline.surface, baseline.start, baseline.end,
+                    baseline.linkedTargetIndices.clone(),
+                    baseline.retainedTargetIndices.clone());
+            int[][] carried = baseline.pairs == null ? new int[0][] : baseline.pairs;
             return new Result(preserved, preserved, selectedSourceIndices,
                     new int[0], new int[0], new int[0], new int[0],
                     Collections.emptyList(), Collections.emptyList(),
-                    new int[0][],
-                    originalPairs == null ? new int[0][] : originalPairs, false, false);
+                    new int[0][], carried, false, false);
         }
 
         List<ProposalAudit> audit = new ArrayList<>();
@@ -562,68 +592,27 @@ final class AnchoredTargetSpan {
     }
 
     /**
-     * The frozen lexical extraction rule.
+     * The frozen lexical extraction rule, delegated to {@link TargetSpanExtraction}.
      *
-     * <p>Identical to {@code extract_target_span} in {@code simalign_core.py}:
-     * link targets of selected sources, trim leading and trailing punctuation,
-     * abstain when nothing remains or a lexical gap exists, otherwise return the
-     * exact UTF-16 span from the first to the last retained token.
+     * <p>There is exactly one implementation of this rule on the JVM. The
+     * baseline SimAlign candidate and this anchored candidate both call it, so the
+     * two can never produce different spans from the same inputs.
      */
     static Extraction extractTargetSpan(String targetText, List<Token> targetTokens,
                                         int[][] pairs, int sourceCount,
                                         int[] selectedSourceIndices) {
-        int[] selected = validateSelected(selectedSourceIndices, sourceCount);
-        Set<Integer> selectedSet = new HashSet<>();
-        for (int index : selected) selectedSet.add(index);
-
-        require(pairs != null, "pairs are null");
-        TreeSet<Integer> linkedSet = new TreeSet<>();
-        for (int[] pair : pairs) {
-            require(pair != null && pair.length == 2, "alignment pair is not a pair");
-            require(pair[0] >= 0 && pair[0] < sourceCount, "source pair out of range");
-            require(pair[1] >= 0 && pair[1] < targetTokens.size(), "target pair out of range");
-            if (selectedSet.contains(pair[0])) linkedSet.add(pair[1]);
+        List<Tokenizer.Token> tokens = new ArrayList<>(targetTokens.size());
+        for (Token token : targetTokens) {
+            tokens.add(new Tokenizer.Token(token.index, token.surface, token.surface,
+                    token.start, token.end, token.lexical));
         }
-        List<Integer> linked = new ArrayList<>(linkedSet);
-        int[] linkedArray = toArray(linked);
-
-        List<Integer> retained = new ArrayList<>(linked);
-        while (!retained.isEmpty() && !targetTokens.get(retained.get(0)).lexical) retained.remove(0);
-        while (!retained.isEmpty()
-                && !targetTokens.get(retained.get(retained.size() - 1)).lexical) {
-            retained.remove(retained.size() - 1);
-        }
-        int[] retainedArray = toArray(retained);
-
-        if (retained.isEmpty()) {
-            return new Extraction(STATUS_ABSTAIN, "NO_ALIGNED_TARGET_TOKEN",
-                    null, 0, 0, linkedArray, retainedArray);
-        }
-        Set<Integer> retainedSet = new HashSet<>(retained);
-        for (int index = retained.get(0); index <= retained.get(retained.size() - 1); index++) {
-            if (!retainedSet.contains(index) && targetTokens.get(index).lexical) {
-                return new Extraction(STATUS_ABSTAIN, "DISCONTIGUOUS_TARGET_ALIGNMENT",
-                        null, 0, 0, linkedArray, retainedArray);
-            }
-        }
-        int start = targetTokens.get(retained.get(0)).start;
-        int end = targetTokens.get(retained.get(retained.size() - 1)).end;
-        String surface = utf16Slice(targetText, start, end);
-        if (surface.isEmpty()) throw new EvidenceError("empty target span");
-        return new Extraction(STATUS_OK, null, surface, start, end, linkedArray, retainedArray);
+        return new Extraction(TargetSpanExtraction.extract(
+                targetText, tokens, pairs, sourceCount, selectedSourceIndices));
     }
 
-    /** Exact UTF-16 slice with surrogate-pair boundary checks. */
+    /** Exact UTF-16 slice, delegated to the shared implementation. */
     static String utf16Slice(String text, int start, int end) {
-        require(start >= 0 && end >= start && end <= text.length(),
-                "UTF-16 range out of bounds");
-        require(!(start > 0 && Character.isLowSurrogate(text.charAt(start))
-                        && Character.isHighSurrogate(text.charAt(start - 1))),
-                "UTF-16 range splits a surrogate pair");
-        require(!(end < text.length() && Character.isLowSurrogate(text.charAt(end))
-                        && Character.isHighSurrogate(text.charAt(end - 1))),
-                "UTF-16 range splits a surrogate pair");
-        return text.substring(start, end);
+        return TargetSpanExtraction.utf16Slice(text, start, end);
     }
 
     // ------------------------------------------------------------------
