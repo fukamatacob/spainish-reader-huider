@@ -46,9 +46,10 @@ import java.util.Locale
 /**
  * Read-only Vocabulary card in the Terra Bento composition.
  *
- * It shows the saved unit and the stored contexts of that exact `lexical_unit_id`
- * and adds no actions: pin/known are displayed as existing statuses only, and no
- * Reader jump or text generation is offered here.
+ * It shows the saved unit and its *distinct* stored contexts of that exact
+ * `lexical_unit_id`: the same sentence reached through several events is one row, and
+ * its representative is the newest event. Pin/known are available as status actions.
+ * A Reader jump is not offered here yet; that is a separate dependent slice.
  *
  * The hierarchy follows SPEC §11.2: the unit first, then its saved gloss, then the
  * read-only metadata, then the forms actually met, then the stored contexts. Every
@@ -195,10 +196,25 @@ private fun VocabularyDetailBody(
             val total = detail.totalContextCount
             if (total > detail.contexts.size) {
                 Text(
-                    "Showing the latest ${detail.contexts.size} of $total saved contexts.",
+                    "Showing the latest ${detail.contexts.size} of $total distinct saved contexts.",
                     style = LibraryType.meta,
                     color = ReaderColors.inkMuted,
                     modifier = Modifier.testTag("vocabulary-context-limit"),
+                )
+                Spacer(Modifier.height(6.dp))
+            }
+            // Unverifiable history is reported separately: it is never merged into the
+            // distinct total by guessing coordinates or comparing clipped text.
+            if (detail.unavailableContextCount > 0) {
+                Text(
+                    "${detail.unavailableContextCount} saved " +
+                        (if (detail.unavailableContextCount == 1) "context" else "contexts") +
+                        " could not be located in the stored text and " +
+                        (if (detail.unavailableContextCount == 1) "is" else "are") +
+                        " not counted above.",
+                    style = LibraryType.meta,
+                    color = ReaderColors.inkMuted,
+                    modifier = Modifier.testTag("vocabulary-context-unavailable"),
                 )
                 Spacer(Modifier.height(6.dp))
             }

@@ -32,12 +32,58 @@ data class VocabularyContext(
     val occurredAt: Long,
 )
 
+/**
+ * One *distinct* saved context of a vocabulary unit (SPEC §11.2).
+ *
+ * Distinctness is a typed sentence identity, not text equality: the same sentence
+ * occurrence reached through several events, forms or repeats is one context, while
+ * identical sentence text at a different position or in another document is a
+ * separate one. [eventId] and the other representative fields come from the newest
+ * event of the group, so the card can still address an exact stored occurrence.
+ */
+data class VocabularyContextGroup(
+    /** Block-local sentence identity; null when the stored source could not verify it. */
+    val identity: SentenceIdentity?,
+    /** Newest event of the group: the representative, used for addressing. */
+    val representative: VocabularyContext,
+    /** How many committed resolved events this one distinct context carries. */
+    val eventCount: Int,
+)
+
+/**
+ * The typed key of one sentence occurrence.
+ *
+ * Built from the stored block and the event's token offsets via the existing
+ * [net.awkay.spanishreader.integration.core.reader.SentenceSegmenter]. It deliberately
+ * does not use the clipped `context_sentence` snapshot or the token span alone: equal
+ * text can appear at several places, and one word can be looked up twice in the same
+ * sentence.
+ */
+data class SentenceIdentity(
+    val documentId: String,
+    val blockId: String,
+    val blockTextHash: String,
+    val sentenceStartUtf16: Int,
+    val sentenceEndUtf16: Int,
+)
+
 data class VocabularyDetail(
     val entry: VocabularyEntry,
     val contexts: List<VocabularyContext>,
     /**
-     * Total stored contexts for this unit. It can exceed `contexts.size` because the
-     * card shows at most `VOCABULARY_CONTEXT_LIMIT` most recent ones.
+     * Total *distinct* stored contexts for this unit. It can exceed `contexts.size`
+     * because the card shows at most `VOCABULARY_CONTEXT_LIMIT` most recent ones.
      */
     val totalContextCount: Int = contexts.size,
+    /**
+     * Distinct contexts in display order, deduplicated before the cap. This is the
+     * list the card renders; [contexts] is kept for the older flat shape.
+     */
+    val distinctContexts: List<VocabularyContextGroup> = emptyList(),
+    /**
+     * Committed resolved events whose sentence identity could not be verified against
+     * the stored source (missing block, stale hash, out-of-range offsets). They are
+     * never merged into the distinct count by text.
+     */
+    val unavailableContextCount: Int = 0,
 )

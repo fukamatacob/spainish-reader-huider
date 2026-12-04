@@ -8,6 +8,7 @@ import android.database.sqlite.SQLiteDatabase
 import net.awkay.spanishreader.integration.core.dictionary.LocalDictionaryCandidate
 import net.awkay.spanishreader.integration.core.dictionary.LexicalIdentity
 import net.awkay.spanishreader.integration.core.learning.EncounterEvidence
+import net.awkay.spanishreader.integration.core.learning.EncounterIdentity
 import net.awkay.spanishreader.integration.core.learning.EncounterState
 import net.awkay.spanishreader.integration.core.learning.EncounterStore
 import net.awkay.spanishreader.integration.core.learning.EncounterWrite
@@ -927,20 +928,52 @@ class UserRepository(
     fun vocabularyDetail(lexicalUnitId: String): VocabularyDetail? {
         val entries = vocabularyEntries()
         val entry = entries.firstOrNull { it.lexicalUnitId == lexicalUnitId } ?: return null
-        val contexts = mutableListOf<VocabularyContext>()
+        val read = readVocabularyContexts(lexicalUnitId)
+        return VocabularyDetail(
+            entry = entry,
+            contexts = read.groups.map { it.representative },
+            totalContextCount = read.totalDistinct,
+            distinctContexts = read.groups,
+            unavailableContextCount = read.unavailable,
+        )
+    }
+
+    /**
+     * Distinct saved contexts of one exact unit, newest first, deduplicated *before*
+     * the display cap.
+     *
+     * Identity is the typed sentence tuple, derived from the stored block with the
+     * existing segmenter. Text equality and the token span are deliberately not used:
+     * the same sentence reached through different words or repeated taps is one
+     * context, while identical text elsewhere is another. A group's representative is
+     * its newest event (then the lowest event id), matching the established order.
+     *
+     * Blocks are read once per (document, block) with the chunk-safe reader and reused
+     * for every event of that block, so a long context history does not issue one full
+     * block read per event. The whole read is one pass: the verified distinct groups,
+     * their events and the unverifiable count come from the same traversal.
+     */
+    private fun readVocabularyContexts(lexicalUnitId: String): ContextRead {
         db.rawQuery(
-            """SELECT e.id, e.surface_form, e.context_sentence, e.document_id, d.title, e.occurred_at
+            """SELECT e.id, e.surface_form, e.context_sentence, e.document_id, d.title,
+                      e.occurred_at, e.block_id, e.block_text_hash,
+                      e.token_start_utf16, e.token_end_utf16
                FROM lookup_events e
                JOIN documents d ON d.id = e.document_id
                WHERE e.display_committed = 1
                  AND e.resolution = 'RESOLVED'
                  AND e.lexical_unit_id = ?
-               ORDER BY e.occurred_at DESC, e.id
-               LIMIT ?""",
-            arrayOf(lexicalUnitId, VOCABULARY_CONTEXT_LIMIT.toString()),
+               ORDER BY e.occurred_at DESC, e.id ASC""",
+            arrayOf(lexicalUnitId),
         ).use { cursor ->
+            // One chunk-safe read per block, reused for every event in it.
+            // One chunk-safe read per block, reused for every event in it.
+            val blockTexts = mutableMapOf<Pair<String, String>, String?>()
+            // Events arrive newest first, so the first event of a key is its representative.
+            val grouped = LinkedHashMap<SentenceIdentity, VocabularyContextGroup>()
+            var unavailable = 0
             while (cursor.moveToNext()) {
-                contexts += VocabularyContext(
+                val context = VocabularyContext(
                     eventId = cursor.getString(0),
                     surfaceForm = cursor.getString(1),
                     sentence = cursor.getString(2),
@@ -948,16 +981,100 @@ class UserRepository(
                     documentTitle = cursor.getString(4),
                     occurredAt = cursor.getLong(5),
                 )
+                val blockId = cursor.getString(6)
+                val blockTextHash = cursor.getString(7)
+                val tokenStart = cursor.getInt(8)
+                val tokenEnd = cursor.getInt(9)
+                val blockKey = context.documentId to blockId
+
+                val text = blockTexts.getOrPut(blockKey) {
+                    runCatching {
+                        readTextChunked(
+                            table = "document_blocks",
+                            where = "document_id = ? AND block_id = ?",
+                            args = arrayOf(context.documentId, blockId),
+                            column = "text",
+                        )
+                    }.getOrNull()
+                } ?: run { unavailable += 1; continue }
+                val blockRow = runCatching {
+                    db.rawQuery(
+                        "SELECT ordinal, block_text_hash FROM document_blocks " +
+                            "WHERE document_id = ? AND block_id = ?",
+                        arrayOf(context.documentId, blockId),
+                    ).use { row -> if (row.moveToFirst()) row.getInt(0) to row.getString(1) else null }
+                }.getOrNull()
+                if (blockRow == null) {
+                    unavailable += 1
+                    continue
+                }
+                val (ordinal, storedBlockHash) = blockRow
+
+                if (tokenStart < 0 || tokenEnd <= tokenStart || tokenEnd > text.length) {
+                    unavailable += 1
+                    continue
+                }
+                val sentence = SentenceSegmenter.boundsAt(text, tokenStart, tokenEnd)
+                // Reuse the existing verified-identity gate instead of a look-alike
+                // check. matchesBlock reads only the ordinal, the block hash and the
+                // sentence bounds, so the document-level fields are not needed here.
+                val key = SentenceKey(
+                    lexicalUnitId = lexicalUnitId,
+                    documentId = context.documentId,
+                    contentHash = "",
+                    documentModelVersion = "",
+                    blocksRevision = 0,
+                    blockOrdinal = ordinal,
+                    // The STORED hash, so a changed block is detected rather than
+                    // compared against the event's own copy of itself.
+                    blockTextHash = storedBlockHash,
+                    sentenceStartUtf16 = sentence.startUtf16,
+                    sentenceEndUtf16 = sentence.endUtf16,
+                    blockId = blockId,
+                )
+                if (blockTextHash != storedBlockHash) {
+                    // The event was recorded against a different revision of the block;
+                    // its sentence coordinates cannot be trusted.
+                    unavailable += 1
+                    continue
+                }
+                if (!EncounterIdentity.matchesBlock(text, ordinal, storedBlockHash, key)) {
+                    unavailable += 1
+                    continue
+                }
+                val identity = SentenceIdentity(
+                    documentId = context.documentId,
+                    blockId = blockId,
+                    blockTextHash = storedBlockHash,
+                    sentenceStartUtf16 = sentence.startUtf16,
+                    sentenceEndUtf16 = sentence.endUtf16,
+                )
+                val existing = grouped[identity]
+                grouped[identity] = if (existing == null) {
+                    VocabularyContextGroup(identity, context, 1)
+                } else {
+                    existing.copy(eventCount = existing.eventCount + 1)
+                }
             }
+            return ContextRead(
+                groups = grouped.values.take(VOCABULARY_CONTEXT_LIMIT),
+                totalDistinct = grouped.size,
+                unavailable = unavailable,
+            )
         }
-        return VocabularyDetail(entry, contexts, totalContextCount = storedContextCount(lexicalUnitId))
     }
 
     /**
-     * Total committed resolved contexts of one unit, independent of the display cap.
-     * It lets the card state honestly how many stored sentences exist.
+     * Total *distinct* committed resolved contexts of one unit, independent of the
+     * display cap.
      */
-    fun vocabularyContextCount(lexicalUnitId: String): Int = storedContextCount(lexicalUnitId)
+    fun vocabularyContextCount(lexicalUnitId: String): Int = readVocabularyContexts(lexicalUnitId).totalDistinct
+
+    private data class ContextRead(
+        val groups: List<VocabularyContextGroup>,
+        val totalDistinct: Int,
+        val unavailable: Int,
+    )
 
     /**
      * Current manual learning status of an already saved unit, or null when that
@@ -1056,16 +1173,6 @@ class UserRepository(
         )
         require(updated == 1) { "saved word status update lost its row" }
     }
-
-    private fun storedContextCount(lexicalUnitId: String): Int =
-        db.rawQuery(
-            """SELECT COUNT(*)
-               FROM lookup_events
-               WHERE display_committed = 1
-                 AND resolution = 'RESOLVED'
-                 AND lexical_unit_id = ?""",
-            arrayOf(lexicalUnitId),
-        ).use { cursor -> if (cursor.moveToFirst()) cursor.getInt(0) else 0 }
 
     // -------------------------------------------------------------- encounters
 

@@ -25,17 +25,13 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Verification-only probe for ALPHA-VOCABULARY-VERIFY-01.
+ * Normative regression for ALPHA-VOCABULARY-CONTEXT-IDENTITY-01.
  *
- * SPEC §11.2 says the card shows the number of *distinct* saved contexts
- * ("различных сохранённых контекстов"). This test records the SAME sentence for the
- * same unit several times and reports what the read models count, so the
- * difference between "distinct sentences" and "lookup events" is measured rather
- * than argued. It asserts the current behaviour so it describes the implementation
- * honestly; the report classifies whether that matches SPEC.
- *
- * The test uses its own database, the same way VocabularyRepositoryTest does, so it
- * cannot touch a real user database and does not need to delete protected rows.
+ * SPEC §11.2 asks the card to show the number of *distinct* saved contexts. This case
+ * was originally a diagnostic probe that demonstrated the opposite: three lookups of
+ * one sentence produced three rows. It is now the regression that pins the contract:
+ * three events, one distinct context, the newest event as representative, and the raw
+ * history still intact.
  */
 @RunWith(AndroidJUnit4::class)
 class VocabularyDuplicateContextProbeTest {
@@ -57,7 +53,7 @@ class VocabularyDuplicateContextProbeTest {
     }
 
     @Test
-    fun repeatedLookupOfOneSentenceCountsAsSeveralContexts() = runBlocking {
+    fun repeatedLookupOfOneSentenceCountsAsOneDistinctContext() = runBlocking {
         // One paragraph, so every recorded lookup carries the same context sentence.
         val text = "La ventana está abierta."
         val imported = requireNotNull(TxtImporter.importText(text, title = "Ventana"))
@@ -107,21 +103,29 @@ class VocabularyDuplicateContextProbeTest {
         val entry = repository.vocabularyEntries().single()
         val detail = requireNotNull(repository.vocabularyDetail(entry.lexicalUnitId))
 
-        val distinctSentences = detail.contexts.map { it.sentence }.distinct().size
         println(
             "PROBE|lookup_events=3|encounterCount=${entry.encounterCount}" +
-                "|storedContexts=${detail.totalContextCount}" +
+                "|distinctContexts=${detail.totalContextCount}" +
                 "|visibleContexts=${detail.contexts.size}" +
-                "|distinctSentences=$distinctSentences",
+                "|unavailable=${detail.unavailableContextCount}",
         )
 
-        // What the implementation actually does: every event is a stored context.
-        assertEquals("the implementation counts lookup events, not distinct sentences", 3, entry.encounterCount)
-        assertEquals(3, detail.totalContextCount)
-        assertEquals(3, detail.contexts.size)
-        // The fact that makes the distinction observable: three rows, one sentence.
-        assertEquals("all three stored contexts are the same sentence", 1, distinctSentences)
+        // The contract: three events are ONE distinct saved context.
+        assertEquals("three events, one distinct context", 1, detail.totalContextCount)
+        assertEquals(1, detail.contexts.size)
+        assertEquals(1, repository.vocabularyContextCount(entry.lexicalUnitId))
+        assertEquals("all three events belong to that context", 3, detail.distinctContexts.single().eventCount)
+        assertEquals("the representative is the newest event", 1_002L, detail.contexts.single().occurredAt)
+        assertEquals(0, detail.unavailableContextCount)
+        // The projection never rewrites history.
+        assertEquals(3, entry.encounterCount)
+        assertEquals("the raw events are preserved", 3, countRows())
     }
+
+    private fun countRows(): Int =
+        database.readableDatabase.rawQuery("SELECT COUNT(*) FROM lookup_events", null).use {
+            if (it.moveToFirst()) it.getInt(0) else -1
+        }
 
     private companion object {
         const val DB = "vocabulary-duplicate-context-probe.db"

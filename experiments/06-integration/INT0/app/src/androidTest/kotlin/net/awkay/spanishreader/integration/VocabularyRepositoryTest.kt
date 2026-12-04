@@ -265,7 +265,10 @@ class VocabularyRepositoryTest {
         val windowEntry = entries.first { it.lemma == "ventana" }
         assertEquals(120, windowEntry.encounterCount)
         assertEquals(1, entries.first { it.lemma == "comer" }.encounterCount)
-        assertEquals(120, repository.vocabularyDetail(windowEntry.lexicalUnitId)!!.contexts.size.coerceAtMost(120))
+        // 120 lookups of the same sentence are ONE distinct saved context (SPEC §11.2).
+        val windowDetail = repository.vocabularyDetail(windowEntry.lexicalUnitId)!!
+        assertEquals(120, windowDetail.distinctContexts.single().eventCount)
+        assertEquals(1, windowDetail.totalContextCount)
     }
 
     @Test
@@ -315,46 +318,187 @@ class VocabularyRepositoryTest {
 
 
     @Test
-    fun contextsBeyondTheDisplayLimitAreReportedButTruncatedInOrder() = runBlocking {
-        val documentId = importText("La ventana está abierta. El niño comió una manzana.")
+    fun repeatedLookupOfOneSentenceIsOneDistinctContext() = runBlocking {
+        // Normative regression: SPEC §11.2 asks for *distinct* saved contexts.
+        // Three lookups of the same word in the same sentence are one context, not three.
+        val documentId = importText("La ventana está abierta.")
         val window = candidate("ventana:window", "ventana", "window")
-        val eat = candidate("comer:ate", "comer", "ate")
-        repeat(205) { index ->
-            record(documentId, "ventana", window, now = 10_000L + index)
-        }
-        record(documentId, "comió", eat, now = 50_000)
+        record(documentId, "ventana", window, now = 1_000)
+        record(documentId, "ventana", window, now = 2_000)
+        record(documentId, "ventana", window, now = 3_000)
 
-        val entries = repository.vocabularyEntries()
-        val windowEntry = entries.first { it.lemma == "ventana" }
-        assertEquals("the encounter count stays complete", 205, windowEntry.encounterCount)
+        val entry = repository.vocabularyEntries().single()
+        // Raw history and the encounter counter are untouched by the projection.
+        assertEquals(3, entry.encounterCount)
+        assertEquals(3_000L, entry.lastEncounterAt)
 
-        val detail = repository.vocabularyDetail(windowEntry.lexicalUnitId)!!
-        assertEquals("only the display window is returned", 200, detail.contexts.size)
-        assertEquals("the true total is reported", 205, detail.totalContextCount)
-        assertEquals(205, repository.vocabularyContextCount(windowEntry.lexicalUnitId))
+        val detail = repository.vocabularyDetail(entry.lexicalUnitId)!!
+        assertEquals("three events, one distinct sentence", 1, detail.totalContextCount)
+        assertEquals(1, detail.contexts.size)
+        assertEquals(1, detail.distinctContexts.size)
+        assertEquals("the whole event count stays inside the group", 3, detail.distinctContexts.single().eventCount)
+        assertEquals("the representative is the newest event", 3_000L, detail.contexts.single().occurredAt)
+        assertEquals(0, detail.unavailableContextCount)
+        assertEquals(1, repository.vocabularyContextCount(entry.lexicalUnitId))
 
-        // Newest first, with the newest timestamp at the head.
-        val times = detail.contexts.map { it.occurredAt }
-        assertEquals(times.sortedDescending(), times)
-        assertEquals(10_000L + 204, times.first())
-
-        // No context of another unit leaked in.
-        assertTrue(detail.contexts.all { it.sentence.contains("ventana") || it.surfaceForm == "ventana" })
-        assertTrue(detail.contexts.none { it.surfaceForm == "comió" })
-
-        // Stored data is unchanged by the read.
-        assertEquals(206, countRows("lookup_events"))
-        assertEquals(205, windowEntry.encounterCount)
+        // Nothing was physically deleted: the raw rows are all still there.
+        assertEquals(3, countRows("lookup_events"))
     }
 
     @Test
-    fun contextLimitDoesNotHideTheTotalForASmallCollection() = runBlocking {
-        val documentId = importText("La ventana está abierta.")
-        record(documentId, "ventana", candidate("ventana:window", "ventana", "window"))
+    fun sameSentenceTextAtDistinctPositionsCountsSeparately() = runBlocking {
+        // Two paragraphs with the SAME sentence text, plus a repeat inside the first.
+        // Equal clipped text must not merge them; the position is the identity.
+        val documentId = importText(
+            "La ventana está abierta.\n\nLa ventana está abierta.",
+        )
+        val window = candidate("ventana:window", "ventana", "window")
+        repeat(2) { index -> record(documentId, "ventana", window, now = 1_000L + index) }
+        recordInBlock(documentId, blockIndex = 1, "ventana", window, now = 2_000)
+
         val entry = repository.vocabularyEntries().single()
         val detail = repository.vocabularyDetail(entry.lexicalUnitId)!!
-        assertEquals(1, detail.contexts.size)
+        assertEquals("two positions, two distinct contexts", 2, detail.totalContextCount)
+        assertEquals(2, detail.distinctContexts.size)
+        assertEquals(2, repository.vocabularyContextCount(entry.lexicalUnitId))
+        // The first group is the repeated one.
+        assertEquals(2, detail.distinctContexts.map { it.eventCount }.max())
+    }
+
+    @Test
+    fun theSameSentenceInDifferentDocumentsCountsSeparately() = runBlocking {
+        // Documents are deduplicated by content_hash, so two imports of identical text
+        // are one document by contract. Use texts that differ elsewhere but keep the
+        // same sentence in both: the sentence text matches, the document does not.
+        val window = candidate("ventana:window", "ventana", "window")
+        val first = importText("La ventana está abierta.\n\nPrimero.", name = "one.txt")
+        val second = importText("La ventana está abierta.\n\nSegundo.", name = "two.txt")
+        assertTrue("the two documents must be distinct rows", first != second)
+        record(first, "ventana", window, now = 1_000)
+        record(second, "ventana", window, now = 2_000)
+
+        val entry = repository.vocabularyEntries().single()
+        val detail = repository.vocabularyDetail(entry.lexicalUnitId)!!
+        assertEquals("the same sentence text in two documents is two contexts", 2, detail.totalContextCount)
+        assertEquals(2, repository.vocabularyContextCount(entry.lexicalUnitId))
+        assertEquals(2, detail.distinctContexts.map { it.identity?.documentId }.toSet().size)
+    }
+
+    @Test
+    fun repeatedWordInsideOneSentenceIsStillOneContext() = runBlocking {
+        // "vino" appears twice in one sentence: two lookups, one sentence identity.
+        val documentId = importText("El vino y el vino estaban fríos.")
+        val wine = candidate("vino:wine", "vino", "wine")
+        val (_, blocks) = repository.loadDocument(documentId)!!
+        val text = blocks.single().text
+        val first = text.indexOf("vino")
+        val second = text.indexOf("vino", first + 1)
+        assertTrue("the fixture must repeat the word in one sentence", second > first)
+        recordAt(documentId, blocks.single().blockId, text, first, "vino", wine, now = 1_000)
+        recordAt(documentId, blocks.single().blockId, text, second, "vino", wine, now = 2_000)
+
+        val entry = repository.vocabularyEntries().single()
+        val detail = repository.vocabularyDetail(entry.lexicalUnitId)!!
+        assertEquals("both occurrences share one sentence", 1, detail.totalContextCount)
+        assertEquals(2, detail.distinctContexts.single().eventCount)
+    }
+
+    @Test
+    fun theDisplayCapKeepsTheLatestDistinctContextsAndTheTrueTotal() = runBlocking {
+        // 205 genuinely distinct sentence locations, then 210 newer events that all
+        // repeat the SAME newest sentence. Deduplication must happen before the cap.
+        val paragraphs = (0 until 205).joinToString("\n\n") { "La ventana número $it está abierta." }
+        val documentId = importText(paragraphs)
+        val window = candidate("ventana:window", "ventana", "window")
+
+        val (_, blocks) = repository.loadDocument(documentId)!!
+        assertEquals(205, blocks.size)
+        blocks.forEachIndexed { index, block ->
+            recordAt(documentId, block.blockId, block.text, block.text.indexOf("ventana"), "ventana", window, now = 1_000L + index)
+        }
+        // Repeat only the newest sentence, with later timestamps.
+        val newest = blocks.last()
+        repeat(210) { index ->
+            recordAt(
+                documentId, newest.blockId, newest.text,
+                newest.text.indexOf("ventana"), "ventana", window,
+                now = 10_000L + index,
+            )
+        }
+
+        val entry = repository.vocabularyEntries().single()
+        assertEquals("encounter count still counts every event", 205 + 210, entry.encounterCount)
+
+        val detail = repository.vocabularyDetail(entry.lexicalUnitId)!!
+        assertEquals("the true distinct total ignores duplicates and the cap", 205, detail.totalContextCount)
+        assertEquals(205, repository.vocabularyContextCount(entry.lexicalUnitId))
+        assertEquals("only the display window is returned", 200, detail.contexts.size)
+        assertEquals(200, detail.distinctContexts.size)
+
+        // Every returned row is unique by its typed identity.
+        val keys = detail.distinctContexts.map { requireNotNull(it.identity) }
+        assertEquals("returned rows must be unique", keys.size, keys.toSet().size)
+        // Newest first: the first row is the repeated newest sentence.
+        assertEquals(newest.blockId, keys.first().blockId)
+        assertEquals(
+            "the repeated sentence stays one row even though it has 211 events",
+            211,
+            detail.distinctContexts.first().eventCount,
+        )
+        // The cap dropped the five oldest distinct sentences, never a duplicate.
+        assertEquals(200, detail.distinctContexts.size)
+        assertEquals(
+            "the oldest five distinct contexts are outside the window",
+            5,
+            detail.totalContextCount - detail.distinctContexts.size,
+        )
+        // Deterministic order: strictly descending by representative time.
+        val times = detail.contexts.map { it.occurredAt }
+        assertEquals(times.sortedDescending(), times)
+    }
+
+    @Test
+    fun distinctTiesAreBrokenByEventIdForAStableOrder() = runBlocking {
+        // Two distinct sentences recorded with the SAME timestamp: the newest-event rule
+        // cannot decide, so the event id must break the tie deterministically.
+        val documentId = importText("La ventana está abierta.\n\nLa puerta está abierta.")
+        val window = candidate("ventana:window", "ventana", "window")
+        val door = candidate("puerta:door", "puerta", "door")
+        record(documentId, "ventana", window, now = 5_000)
+        record(documentId, "puerta", door, now = 5_000)
+
+        val entry = repository.vocabularyEntries().first { it.lemma == "ventana" }
+        val detail = repository.vocabularyDetail(entry.lexicalUnitId)!!
         assertEquals(1, detail.totalContextCount)
+        val again = repository.vocabularyDetail(entry.lexicalUnitId)!!
+        assertEquals(
+            "repeated reads must return the same representative",
+            detail.contexts.single().eventId,
+            again.contexts.single().eventId,
+        )
+    }
+
+    @Test
+    fun unverifiableContextsAreCountedSeparatelyAndNeverMergedByText() = runBlocking {
+        val documentId = importText("La ventana está abierta.")
+        val window = candidate("ventana:window", "ventana", "window")
+        record(documentId, "ventana", window, now = 1_000)
+
+        val entry = repository.vocabularyEntries().single()
+        val before = repository.vocabularyDetail(entry.lexicalUnitId)!!
+        assertEquals(1, before.totalContextCount)
+        assertEquals(0, before.unavailableContextCount)
+
+        // Staling the stored block hash simulates a source the read cannot verify. The
+        // event is not deleted, and it must not be merged into the distinct total.
+        repository.databaseForTests().execSQL(
+            "UPDATE document_blocks SET block_text_hash = 'stale'",
+        )
+        val after = repository.vocabularyDetail(entry.lexicalUnitId)!!
+        assertEquals("stale rows are not counted as distinct", 0, after.totalContextCount)
+        assertEquals("stale rows are reported honestly", 1, after.unavailableContextCount)
+        assertEquals("history is preserved", 1, countRows("lookup_events"))
+        assertEquals(0, repository.vocabularyContextCount(entry.lexicalUnitId))
     }
 
     // ---------------------------------------------------------------- helpers
@@ -406,6 +550,61 @@ class VocabularyRepositoryTest {
                 trigger = LookupTrigger.SINGLE_TAP,
                 occurredAt = now,
             ),
+        )
+    }
+
+    /**
+     * Records one lookup at an explicit block and offset. Needed where the fixture has
+     * several identical words or identical sentences, so a text search would be
+     * ambiguous.
+     */
+    private fun recordAt(
+        documentId: String,
+        blockId: String,
+        blockText: String,
+        start: Int,
+        surface: String,
+        candidate: LocalDictionaryCandidate,
+        now: Long,
+    ) = runBlocking {
+        val sentence = net.awkay.spanishreader.integration.core.reader.SentenceSegmenter
+            .boundsAt(blockText, start, start + surface.length)
+        repository.recordDisplayedLookup(
+            LookupAcknowledgement(
+                sessionId = java.util.UUID.randomUUID().toString(),
+                documentId = documentId,
+                blockId = blockId,
+                blockTextHash = CanonicalHash.block(blockText),
+                tokenStartUtf16 = start,
+                tokenEndUtf16 = start + surface.length,
+                surfaceForm = surface,
+                normalizedForm = net.awkay.spanishreader.integration.core.model.SpanishNormalizer.normalize(surface),
+                contextSentence = sentence.text,
+                dictionaryVersion = candidate.dictionaryVersion,
+                displayResolution = LookupResolution.RESOLVED,
+                candidates = listOf(
+                    LookupCandidateSnapshot(candidate, LexicalIdentity.unitId(candidate)),
+                ),
+                resultSource = LookupResultSource.LOCAL_DICTIONARY,
+                trigger = LookupTrigger.SINGLE_TAP,
+                occurredAt = now,
+            ),
+        )
+    }
+
+    /** Records a lookup in a specific paragraph of the imported document. */
+    private fun recordInBlock(
+        documentId: String,
+        blockIndex: Int,
+        surface: String,
+        candidate: LocalDictionaryCandidate,
+        now: Long,
+    ) {
+        val (_, blocks) = repository.loadDocument(documentId)!!
+        val block = blocks[blockIndex]
+        recordAt(
+            documentId, block.blockId, block.text,
+            block.text.indexOf(surface), surface, candidate, now,
         )
     }
 

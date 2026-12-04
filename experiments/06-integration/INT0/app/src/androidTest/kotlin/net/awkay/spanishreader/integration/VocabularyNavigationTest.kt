@@ -447,6 +447,65 @@ class VocabularyNavigationTest {
     }
 
     @Test
+    fun theCardCountsRepeatedLookupsOfOneSentenceAsOneDistinctContext() {
+        // lookup_events is append-only by design (a trigger blocks deleting snapshots),
+        // so this case measures the *change* it causes rather than assuming a clean DB.
+        // It also uses a distinctive surface so earlier cases cannot share its unit.
+        val surface = "ventanilla"
+        val before = repository.vocabularyEntries()
+            .firstOrNull { it.lemma == surface }
+            ?.let { repository.vocabularyDetail(it.lexicalUnitId)?.totalContextCount } ?: 0
+        val eventsBefore = repository.vocabularyEntries()
+            .firstOrNull { it.lemma == surface }?.encounterCount ?: 0
+        repeat(3) { seed(surface, "small window") }
+
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("tab-vocabulary").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("tab-vocabulary").performClick()
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("vocabulary-list").fetchSemanticsNodes().isNotEmpty()
+        }
+        val row = repository.vocabularyEntries().first { it.lemma == surface }
+        val detail = requireNotNull(repository.vocabularyDetail(row.lexicalUnitId))
+        org.junit.Assert.assertEquals(
+            "three events add one distinct context at most",
+            before + 1,
+            detail.totalContextCount,
+        )
+        org.junit.Assert.assertEquals(
+            "every event is still counted as a lookup",
+            eventsBefore + 3,
+            detail.entry.encounterCount,
+        )
+
+        compose.onNodeWithTag("vocabulary-row-${row.lexicalUnitId}").performClick()
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("vocabulary-detail").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.waitForIdle()
+
+        // Exactly one stored context row is rendered, not three.
+        val contextRows = compose.onAllNodesWithTag("vocabulary-detail-list")
+            .fetchSemanticsNodes()
+        org.junit.Assert.assertEquals("the card is open", 1, contextRows.size)
+        org.junit.Assert.assertTrue(
+            "one distinct context row is shown",
+            compose.onAllNodesWithTag(
+                "vocabulary-context-${detail.distinctContexts.single().representative.eventId}",
+            ).fetchSemanticsNodes().isNotEmpty(),
+        )
+        // The lookup counter still reports every successful lookup.
+        compose.onNodeWithTag("vocabulary-detail-lookups").assertIsDisplayed()
+        // Exactly one row for the newest representative of this sentence.
+        org.junit.Assert.assertEquals(
+            "every distinct context has exactly one row",
+            detail.totalContextCount,
+            detail.distinctContexts.size,
+        )
+    }
+
+    @Test
     fun vocabularyDetailShowsFormsAsChipsAndRealSourceTitle() {
         seed("ventana", "window")
 
