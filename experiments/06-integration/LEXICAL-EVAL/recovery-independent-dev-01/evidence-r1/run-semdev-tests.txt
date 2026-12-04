@@ -1,0 +1,24 @@
+/Users/gregorymatasov/Open Code Projects/ReaderHuider/worktrees/simalign-desktop-01/experiments/06-integration/LEXICAL-EVAL/simalign-desktop-01/simalign_core.py:24: DeprecationWarning: invalid escape sequence '\p'
+  "[\p{L}\p{M}\p{N}]+(?:['’][\p{L}\p{M}\p{N}]+)*|[^\s]; original text "
+test_all_inputs_without_warmup_or_retry_and_exact_mt_provenance (test_run_semdev.RunTests.test_all_inputs_without_warmup_or_retry_and_exact_mt_provenance) ... ok
+test_bad_output_or_exception_has_no_stale_slices_or_retry (test_run_semdev.RunTests.test_bad_output_or_exception_has_no_stale_slices_or_retry) ... ok
+test_compact_and_upstream_model_modules_stay_unimported (test_run_semdev.RunTests.test_compact_and_upstream_model_modules_stay_unimported) ... ok
+test_evidence_supports_first_tie_replay_and_frozen_extraction (test_run_semdev.RunTests.test_evidence_supports_first_tie_replay_and_frozen_extraction) ... ok
+test_extra_padding_is_rejected_before_session_run (test_run_semdev.RunTests.test_extra_padding_is_rejected_before_session_run) ... ok
+test_fake_probe_launch_failure_keeps_empty_raw_files_and_placeholders (test_run_semdev.RunTests.test_fake_probe_launch_failure_keeps_empty_raw_files_and_placeholders) ... ok
+test_frozen_u_longest_nested_tie_tap_and_whole_sequence (test_run_semdev.RunTests.test_frozen_u_longest_nested_tie_tap_and_whole_sequence) ... ok
+test_invalid_feed_is_stopped_before_session_run (test_run_semdev.RunTests.test_invalid_feed_is_stopped_before_session_run) ... ok
+test_paired_call_cap_and_optional_token_type_tensor (test_run_semdev.RunTests.test_paired_call_cap_and_optional_token_type_tensor) ... ok
+test_probe_errors_missing_duplicate_unexpected_and_source_mismatch (test_run_semdev.RunTests.test_probe_errors_missing_duplicate_unexpected_and_source_mismatch) ... ok
+test_probe_historical_record_validation_and_nonzero_exit (test_run_semdev.RunTests.test_probe_historical_record_validation_and_nonzero_exit) ... ok
+test_punctuation_selected_span_is_rejected_before_alignment (test_run_semdev.RunTests.test_punctuation_selected_span_is_rejected_before_alignment) ... ok
+test_punctuation_tap_is_rejected_at_preflight (test_run_semdev.RunTests.test_punctuation_tap_is_rejected_at_preflight) ... ok
+test_rejects_bad_envelopes (test_run_semdev.RunTests.test_rejects_bad_envelopes) ... ok
+test_rejects_manifest_and_output_before_construction_or_call (test_run_semdev.RunTests.test_rejects_manifest_and_output_before_construction_or_call) ... ok
+test_strict_envelope_and_utf16_supplementary_character (test_run_semdev.RunTests.test_strict_envelope_and_utf16_supplementary_character) ... ok
+test_valid_unequal_lengths_with_either_side_padded (test_run_semdev.RunTests.test_valid_unequal_lengths_with_either_side_padded) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.549s
+
+OK

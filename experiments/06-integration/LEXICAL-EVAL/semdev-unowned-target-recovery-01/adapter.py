@@ -92,11 +92,18 @@ def _require_int(value: Any, label: str) -> int:
 def _assert_extractor_pinned(path: Path = EXTRACTOR_PATH) -> bytes:
     """Verify the approved extractor source bytes before any execution.
 
-    Returns the verified bytes. Uses the same verified-source loading pattern as
-    the accepted #104 runner: a preloaded module is rejected, the file identity
-    is checked by exact path and SHA-256, and the bytes are compiled directly so
-    neither import-path resolution nor a bytecode cache can substitute a module.
+    Returns the verified bytes. The production loader accepts only the exact
+    designated canonical source path; a same-hash copy elsewhere is rejected
+    before its bytes can be compiled or executed. Uses the same verified-source
+    loading pattern as the accepted #104 runner: a preloaded module is rejected,
+    the file identity is checked by exact path and SHA-256, and the bytes are
+    compiled directly so neither import-path resolution nor a bytecode cache can
+    substitute a module.
     """
+    _require(
+        path == EXTRACTOR_PATH,
+        f"extractor path {path} is not the designated source {EXTRACTOR_PATH}",
+    )
     _require(
         path.is_file(),
         f"extractor source missing at {path}",
@@ -121,7 +128,11 @@ def _assert_extractor_pinned(path: Path = EXTRACTOR_PATH) -> bytes:
 def load_extractor(
     path: Path = EXTRACTOR_PATH, name: str = EXTRACTOR_MODULE_NAME
 ) -> ModuleType:
-    """Load the pinned extractor without import-path or bytecode resolution."""
+    """Load the pinned extractor from the designated source only.
+
+    ``path`` exists for an explicit origin assertion; any value other than the
+    canonical ``EXTRACTOR_PATH`` is rejected before the file is read or executed.
+    """
     data = _assert_extractor_pinned(path)
     existing = sys.modules.get(name)
     if existing is not None:
@@ -141,7 +152,7 @@ def load_extractor(
         sys.modules.pop(name, None)
         raise
     origin = getattr(module, "__file__", None)
-    if origin != str(path) or Path(origin).resolve(strict=True) != path:
+    if origin != str(EXTRACTOR_PATH) or Path(origin).resolve(strict=True) != EXTRACTOR_PATH:
         sys.modules.pop(name, None)
         raise EvidenceError(f"{name}: unexpected import origin {origin!r}")
     return module
@@ -257,6 +268,35 @@ def validate_word_map(
         f"{label}: map does not cover every word "
         f"(missing {sorted(set(range(token_count)) - covered)[:5]})",
     )
+    return normalized
+
+
+def validate_selected_indices(
+    indices: Sequence[Any], source_count: int, label: str = "selected source"
+) -> list[int]:
+    """Validate the frozen U-LONGEST source selection before extraction.
+
+    Rejects anything that is not a real ``int`` (notably ``bool``), duplicates,
+    negatives and out-of-range indices. An empty selection is allowed: the
+    unchanged extractor already turns it into ``NO_ALIGNED_TARGET_TOKEN`` and
+    that accepted behaviour must not change.
+    """
+    _require_int(source_count, f"{label} source_count")
+    _require(source_count > 0, f"{label}: source_count must be positive")
+    _require(
+        isinstance(indices, (list, tuple)),
+        f"{label}: selection must be a sequence",
+    )
+    normalized = [_require_int(index, f"{label} index") for index in indices]
+    _require(
+        len(set(normalized)) == len(normalized),
+        f"{label}: duplicate indices",
+    )
+    for index in normalized:
+        _require(
+            0 <= index < source_count,
+            f"{label}: index {index} out of range",
+        )
     return normalized
 
 
@@ -413,12 +453,17 @@ def validate_record(
         source_tokens, span["start"], span["end"]
     )
     _require(recomputed, f"{case_id}: selected span overlaps no source token")
+    selected_indices = validate_selected_indices(
+        alignment["selected_source_indices"],
+        len(source_tokens),
+        f"{case_id} selected source",
+    )
     _require(
-        recomputed == alignment["selected_source_indices"],
+        selected_indices == recomputed,
         f"{case_id}: selected source indices differ from frozen selection",
     )
     selected = validate_pairs(
-        [[index, index] for index in alignment["selected_source_indices"]],
+        [[index, index] for index in selected_indices],
         len(source_tokens),
         len(source_tokens),
         f"{case_id} selected source",
@@ -495,7 +540,7 @@ def validate_record(
         "mt_text": mt["mt_text"],
         "source_tokens": source_tokens,
         "target_tokens": target_tokens,
-        "selected_source_indices": alignment["selected_source_indices"],
+        "selected_source_indices": selected_indices,
         "source_map": source_map,
         "target_map": target_map,
         "source_post": source_post,
@@ -731,8 +776,14 @@ def extract(
     selected_source_indices: Iterable[int],
 ) -> dict[str, Any]:
     """Call the unchanged frozen extractor and attach the designated primary."""
+    selected = validate_selected_indices(
+        list(selected_source_indices)
+        if not isinstance(selected_source_indices, (list, tuple))
+        else selected_source_indices,
+        source_count,
+    )
     result = core.extract_target_span(
-        target_text, list(target_tokens), pairs, source_count, selected_source_indices
+        target_text, list(target_tokens), pairs, source_count, selected
     )
     primary = None
     if result["status"] == "OK":

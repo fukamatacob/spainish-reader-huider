@@ -13,6 +13,7 @@ import sys
 import tempfile
 import types
 import unittest
+import unittest.mock
 from pathlib import Path
 
 import numpy as np
@@ -259,8 +260,13 @@ class ExtractorLoadingTestCase(unittest.TestCase):
             f"pathlib.Path({str(marker)!r}).write_text('executed')\n",
             encoding="utf-8",
         )
-        with self.assertRaises(A.EvidenceError):
-            A.load_extractor(path, "simalign_core_bad_identity")
+        # Exercise the hash gate itself by declaring this file as the designated
+        # origin; production code always uses the repository constant.
+        with unittest.mock.patch.object(A, "EXTRACTOR_PATH", path):
+            with self.assertRaises(A.EvidenceError) as caught:
+                A.load_extractor(path, "simalign_core_bad_identity")
+        self.assertIn("hash mismatch", str(caught.exception))
+        self.assertNotIn("simalign_core_bad_identity", sys.modules)
         self.assertFalse(marker.exists(), "unverified source was executed")
 
     def test_preloaded_module_is_rejected(self) -> None:
@@ -276,13 +282,23 @@ class ExtractorLoadingTestCase(unittest.TestCase):
         root = self.canonical_tempdir()
         copy = root / "simalign_core.py"
         copy.write_bytes(A.EXTRACTOR_PATH.read_bytes())
-        module = A.load_extractor(copy, "simalign_core_copy")
-        try:
-            self.assertEqual(module.__file__, str(copy))
-            with self.assertRaises(A.EvidenceError):
-                A._assert_extractor_pinned(root / "missing.py")
-        finally:
-            sys.modules.pop("simalign_core_copy", None)
+        marker = root / "executed.marker"
+        copy.write_text(
+            A.EXTRACTOR_PATH.read_text(encoding="utf-8")
+            + "\nimport pathlib\n"
+            + f"pathlib.Path({str(marker)!r}).write_text('executed')\n",
+            encoding="utf-8",
+        )
+        self.assertNotEqual(A.digest_bytes(copy.read_bytes()), A.EXTRACTOR_SHA256)
+        # A same-hash copy is the stronger case: identical bytes, wrong origin.
+        copy.write_bytes(A.EXTRACTOR_PATH.read_bytes())
+        with self.assertRaises(A.EvidenceError) as caught:
+            A.load_extractor(copy, "simalign_core_copy")
+        self.assertIn("not the designated source", str(caught.exception))
+        self.assertNotIn("simalign_core_copy", sys.modules)
+        self.assertFalse(marker.exists(), "arbitrary same-hash copy was executed")
+        with self.assertRaises(A.EvidenceError):
+            A._assert_extractor_pinned(root / "missing.py")
 
     def test_non_canonical_extractor_path_is_rejected(self) -> None:
         root = self.canonical_tempdir()
@@ -290,8 +306,12 @@ class ExtractorLoadingTestCase(unittest.TestCase):
         real.write_bytes(A.EXTRACTOR_PATH.read_bytes())
         link = root / "link.py"
         link.symlink_to(real)
-        with self.assertRaises(A.EvidenceError):
-            A._assert_extractor_pinned(link)
+        # Declare the symlink as the designated origin so the canonical-form gate
+        # itself is what rejects it.
+        with unittest.mock.patch.object(A, "EXTRACTOR_PATH", link):
+            with self.assertRaises(A.EvidenceError) as caught:
+                A._assert_extractor_pinned(link)
+        self.assertIn("not canonical", str(caught.exception))
 
 
 class InputValidationTestCase(unittest.TestCase):
