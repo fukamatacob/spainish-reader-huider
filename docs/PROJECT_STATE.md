@@ -653,7 +653,19 @@ rule-based historical baseline. Аудит: [LANG-ARCH-AUDIT-01](audits/LANG-ARC
 ### Research-код направления main (не production)
 
 Изолированные исследовательские модули под `experiments/06-integration/LEXICAL-EVAL/`,
-принятые TL и не входящие в продуктовую сборку:
+принятые TL и не входящие в продуктовую сборку.
+
+**Важно про расположение:** эти файлы лежат в ветках `research/anchored-independent-dev-01`
+и `research/anchored-target-span-01`, а не в ветке, где ведётся этот документ
+(`research/recovery-independent-dev-01` — здесь только документация). Проверять
+наличие модулей нужно в соответствующем worktree:
+
+| Модуль | Ветка / worktree |
+|---|---|
+| `semdev03_identity.py` | `anchored-independent-dev-01` |
+| `recovery-independent-dev-01/run_semdev.py` | `recovery-independent-dev-01`, `anchored-independent-dev-01` |
+| `recovery-independent-dev-01/replay_candidate.py` | `recovery-independent-dev-01`, `anchored-independent-dev-01` |
+| `anchored-target-span-01/anchored_span.py` | `anchored-target-span-01`, `anchored-independent-dev-01` |
 
 | Артефакт | Роль |
 |---|---|
