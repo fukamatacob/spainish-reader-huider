@@ -1,0 +1,50 @@
+API 26 EncounterPersistenceTest — readable summary
+Source log: api26-encounter-persistence.txt (raw `am instrument -r` output)
+
+Total: 38   Passed: 38   Failed: 0
+
+Task-named targeted cases:
+  PASS     freshInstallAndMigratedV1ProduceTheSameSchema
+  PASS     seededUpgradePreservesEveryV1UserRow
+  PASS     upgradeCreatesEpochZeroAndNoInventedEncounters
+  PASS     aFailedMigrationRollsBackAndKeepsTheV1DatabaseUsable
+
+All test methods (status 0 = pass):
+  PASS     aConfirmedLookupElsewhereMakesThePromotedSentenceEncounterEligible
+  PASS     aFailedMigrationRollsBackAndKeepsTheV1DatabaseUsable
+  PASS     aFormOnlyUnitKindIsNeverAConfirmedSource
+  PASS     aLookupBeforeTheKnownMarkStaysSuppressed
+  PASS     aMixedResolvedAndUnresolvedSpanStaysHighWithoutAttribution
+  PASS     aNewConfirmedLookupStartsAFreshCycleThatRestoresTheMarking
+  PASS     aPromotedOccurrenceHasAConfirmedIdentityAndCanDecay
+  PASS     aRejectedStaleEpochDoesNotPermanentlySuppressTheSentence
+  PASS     aResetBetweenQualificationAndWriteIsRejectedTransactionally
+  PASS     aResolvedValueNextToAnUnresolvedAmbiguityOnTheSameSpanIsNotQualified
+  PASS     ambiguousCandidateWithNoPromotionNeverAccumulatesEncounters
+  PASS     anUnpromotedAmbiguityKeepsHighAndNeverAccumulates
+  PASS     batchProjectionReturnsTheSameLevelsAsTheSingleRead
+  PASS     decayNeverTouchesVocabularyCountersHistoryOrSavedWordTimestamps
+  PASS     deduplicationKeepsTheCommittedSentenceAcrossADecayReset
+  PASS     duplicateSentenceIsRejectedAndDoesNotIncrementTheCount
+  PASS     eachConfirmedSpanExposesExactlyOneUnitAndOneEvidenceEvent
+  PASS     encountersSurviveClosingAndReopeningTheDatabase
+  PASS     fiveEncountersMakeNoneThenPinRestoresHighAndUnpinReturnsToNone
+  PASS     freshInstallAndMigratedV1ProduceTheSameSchema
+  PASS     graduatedEpochKeepsUsingItsRecordedResetSentence
+  PASS     incorrectSentenceBoundsAreRejectedAtInsert
+  PASS     intensityProjectionUsesTheFrozenLevels
+  PASS     knownSuppressesEarlierOccurrencesButALaterConfirmedLookupReactivatesHigh
+  PASS     migratedEpochZeroExcludesEverySentenceTiedAtTheMaximumTimestamp
+  PASS     migratedEpochZeroExcludesTheLastHistoricalSentence
+  PASS     pinnedUnitDoesNotAccumulateButKnownStillDoes
+  PASS     promotionStartsItsOwnCycleAndItsOwnSentenceIsNotAnEncounter
+  PASS     recordingTheSameLookupEventTwiceStillResetsOnlyOnce
+  PASS     repeatedConfirmedEventsOfOneUnitAndSpanKeepTheCandidate
+  PASS     resetSentenceComparisonUsesCanonicalDocumentAndRevisionIdentity
+  PASS     resetSentenceIsRejectedWhileOtherSentencesOfTheSameUnitAreAccepted
+  PASS     revisionAndBlockHashMismatchAreRejected
+  PASS     seededUpgradePreservesEveryV1UserRow
+  PASS     staleEpochIsRejectedInsteadOfWritingIntoTheNewCycle
+  PASS     twoDifferentUnitsInOneSentenceAreIndependentCandidates
+  PASS     twoValuesOnOneExactSpanAreNotCollapsedIntoOneIdentity
+  PASS     upgradeCreatesEpochZeroAndNoInventedEncounters

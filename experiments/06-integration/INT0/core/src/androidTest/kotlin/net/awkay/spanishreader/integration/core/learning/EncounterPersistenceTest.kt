@@ -1113,7 +1113,10 @@ class EncounterPersistenceTest {
     private fun schemaOf(freshV1ThenUpgrade: Boolean): Map<String, List<String>> {
         if (!freshV1ThenUpgrade) {
             context.deleteDatabase(SCHEMA_PROBE)
-            UserDatabase(context, SCHEMA_PROBE).use { it.writableDatabase }
+            UserDatabase(context, SCHEMA_PROBE).let { helper ->
+                helper.writableDatabase
+                helper.close()
+            }
             val db = openRaw(SCHEMA_PROBE)
             return try {
                 schemaMap(db)
@@ -1234,7 +1237,10 @@ class EncounterPersistenceTest {
 
     private fun upgradeToV2() {
         // Opening the v2 helper is what runs the incremental migration.
-        UserDatabase(context, LEGACY_DB).use { it.writableDatabase }
+        UserDatabase(context, LEGACY_DB).let { helper ->
+            helper.writableDatabase
+            helper.close()
+        }
     }
 
     private fun openLegacy(): SQLiteDatabase = openRaw(LEGACY_DB)

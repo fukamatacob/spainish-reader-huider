@@ -1,0 +1,21 @@
+== device (api26) ==
+26
+8.0.0
+arm64-v8a
+== step 1: seed synthetic state ==
+seed_ok=1
+== step 2: hold the database open in a live process ==
+holder_pid_before=5434 RECOVERY_HOLD pid=5434 library=1
+== step 3: force-stop the LIVE process ==
+force_stop_exit=0
+pid_after_force_stop=none
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_RESULT: shortMsg=Process crashed.
+== step 4: start the real app, then stop it ==
+TotalTime: 793
+Complete
+app_pid=5474
+second_stop_exit=0
+== step 5: verify in a brand-new process ==
+OK (1 test)
+RECOVERY_PHASE3 ok history=3 pinned=lu-07f9f79d3449e54a80fc00bc0e5c5f9e known=lu-4f2ee21b3d8406efd27fe652c926bfef encounters=1 progress=4 mode=READING intensity=SUBTLE
