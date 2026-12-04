@@ -94,3 +94,39 @@ $PY -B anchored_span.py \
 
 The output must be a new direct child of the ignored private root. Zero
 inference: saved vectors only.
+
+## Source-only handoff bundle
+
+The independent-execution bundle contains **only the files added by this
+experiment** — `anchored_span.py`, `test_anchored_span.py`, this README and
+`evidence/summary.json`. It deliberately does not duplicate the already verified
+accepted R2 source archive
+(`RECOVERY-INDEPENDENT-DEV-01-R2-SOURCE.zip`, SHA-256
+`85fbab3c6830a971cf988dea0e46456283c6c50611b4e533891f5d640bee0291`), which
+supplies `replay_candidate.py`, `adapter.py`, `simalign_core.py`, the upstream
+SimAlign package and the retained test modules.
+
+Layout: extract the bundle, then overlay its
+`anchored-target-span-01/experiments/...` tree onto the extracted R2 base that
+already contains `recovery-independent-dev-01/`. The accepted module paths are
+resolved relative to the experiment directory, so the overlay keeps
+`anchored_span.py` pointing at the accepted replay and adapter.
+
+```
+# after extracting both archives side by side
+cp -R ANCHORED-TARGET-SPAN-01-SOURCE/anchored-target-span-01/experiments \
+      <r2-base>/recovery-independent-dev-01/
+cd <r2-base>/recovery-independent-dev-01/experiments/06-integration/LEXICAL-EVAL/anchored-target-span-01
+$PY -B -m unittest test_anchored_span -v     # expected: 26 tests OK
+```
+
+The bundle is not committed; it is produced at
+`artifacts/ANCHORED-TARGET-SPAN-01/ANCHORED-TARGET-SPAN-01-SOURCE.zip`. It
+contains no models, datasets, paired evidence, predictions, credentials or gold.
+`SOURCE-IDENTITIES.txt` and `.json` list SHA-256 and byte size for every file,
+and `COMPATIBILITY.txt` records the expected runtime.
+
+The 240-case replay itself additionally needs the sealed private Stage D
+evidence (`RECOVERY-INDEPENDENT-DEV-01-STAGE-D-EVIDENCE.zip`, SHA-256
+`59e77036abf9d9afa0981599d0f4d1ae470b22fe41dc04fbcc7a9c2b5812e401`). That
+archive is not part of the source bundle; it stays in private storage.

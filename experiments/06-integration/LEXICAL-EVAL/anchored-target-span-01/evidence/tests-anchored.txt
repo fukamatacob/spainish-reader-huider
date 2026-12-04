@@ -26,6 +26,6 @@ test_exact_utf16_offsets_across_a_supplementary_character (test_anchored_span.Ut
 test_all_ok_fixtures_stay_ok (test_anchored_span.ZeroNewAbstentionsTestCase.test_all_ok_fixtures_stay_ok) ... ok
 
 ----------------------------------------------------------------------
-Ran 26 tests in 0.008s
+Ran 26 tests in 0.007s
 
 OK
