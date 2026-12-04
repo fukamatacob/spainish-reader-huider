@@ -15,7 +15,16 @@ class StartupResumeTestSeams {
     /** Runs inside the first Library read, before the snapshot is produced. */
     var beforeInitialLibraryRead: (suspend () -> Unit)? = null
 
+    /**
+     * Runs inside every Library read. Throwing here produces a real read failure, which
+     * is what the error presentation needs a deterministic source for.
+     *
+     * Production leaves it null, so the read path is unchanged outside instrumentation.
+     */
+    var beforeEveryLibraryRead: (suspend () -> Unit)? = null
+
     fun reset() {
         beforeInitialLibraryRead = null
+        beforeEveryLibraryRead = null
     }
 }

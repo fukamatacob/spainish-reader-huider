@@ -88,6 +88,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         // The seam only applies while the startup decision is still pending, so an
         // ordinary refresh never pays for the test hook.
         if (startupResumePending) startupTestSeams.beforeInitialLibraryRead?.invoke()
+        startupTestSeams.beforeEveryLibraryRead?.invoke()
         withContext(Dispatchers.IO) { container.userRepository.listLibrary() }
     }
     /**
@@ -108,9 +109,16 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     var librarySearchQuery: String by mutableStateOf("")
         private set
 
-    /** The filtered library for the current query, over the existing projection order. */
+    /**
+     * The filtered library for the current query.
+     *
+     * It filters [LibraryProjection.all], not the repository's raw row order: the two
+     * differ because the repository sorts by `COALESCE(last_opened_at, created_at)`
+     * while the authoritative order is continue-reading, reading-now, want-to-read,
+     * finished. Filtering the raw list would let a document appear out of position.
+     */
     val librarySearch: LibrarySearch.State
-        get() = LibrarySearch.filter(library, librarySearchQuery)
+        get() = LibrarySearch.searchLibrary(library, librarySearchQuery)
 
     var history: List<LookupEventRecord> by mutableStateOf(emptyList())
         private set

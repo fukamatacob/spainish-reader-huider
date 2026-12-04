@@ -204,6 +204,80 @@ class LibrarySearchTest {
         assertEquals(listOf("d"), LibrarySearch.filter(all, "uela").results.map { it.document.id })
     }
 
+
+    /**
+     * R01: the production search path must filter the authoritative projection order,
+     * not the repository's raw row order.
+     *
+     * The fixture is deliberately shuffled the way the repository returns rows — by
+     * `COALESCE(last_opened_at, created_at) DESC` — so a raw filter would produce a
+     * different sequence than the projection. The expected sequence is stated
+     * explicitly, section by section, rather than derived from the same helper.
+     */
+    @Test
+    fun productionPathFiltersTheAuthoritativeProjectionOrderNotTheRawRows() {
+        // A started document created first but opened most recently: in raw repository
+        // order it sorts by last_opened_at, but the projection puts it in
+        // continueReading, ahead of everything else.
+        val oldestCreatedNewestOpened = progress(
+            doc("continue", "Historia de la casa", lastOpenedAt = 9_000), 400,
+        )
+        // Another started document, older last-opened: goes to readingNow after continue.
+        val startedOlder = progress(
+            doc("reading", "La casa del río", lastOpenedAt = 3_000), 200,
+        )
+        val unread = unread(doc("want", "Casa sin abrir"))
+        val finished = progress(doc("done", "Casa terminada", lastOpenedAt = 8_000), 1000)
+
+        // Raw repository-like ordering: newest COALESCE(last_opened_at, created_at).
+        val rawRepositoryOrder = listOf(
+            oldestCreatedNewestOpened,   // last_opened 9000
+            finished,                    // last_opened 8000
+            startedOlder,                // last_opened 3000
+            unread,                      // created_at 0
+        )
+        // The authoritative order is continue + readingNow + wantToRead + finished.
+        val authoritative = LibraryProjection.from(rawRepositoryOrder).all
+        assertEquals(
+            listOf("continue", "reading", "want", "done"),
+            authoritative.map { it.document.id },
+        )
+        // A raw filter would give a different sequence, which is the defect being fixed.
+        assertNotEquals(
+            rawRepositoryOrder.map { it.document.id },
+            authoritative.map { it.document.id },
+        )
+
+        // The production entry point AppViewModel.librarySearch calls, fed the raw rows.
+        val state = LibrarySearch.searchLibrary(rawRepositoryOrder, "casa")
+        assertEquals(
+            "the production path must return the exact authoritative sequence",
+            listOf("continue", "reading", "want", "done"),
+            state.results.map { it.document.id },
+        )
+    }
+
+    /** And a narrower query still respects the same order across sections. */
+    @Test
+    fun productionPathOrderHoldsForAPartialMatch() {
+        val continueDoc = progress(doc("a", "Casa grande", lastOpenedAt = 9_000), 400)
+        val finishedDoc = progress(doc("b", "Casa terminada", lastOpenedAt = 8_000), 1000)
+        val unreadDoc = unread(doc("c", "Casa nueva"))
+        val rawRepositoryOrder = listOf(continueDoc, finishedDoc, unreadDoc)
+        // Sanity: the projection really does order these differently from the raw rows.
+        assertNotEquals(
+            rawRepositoryOrder.map { it.document.id },
+            LibraryProjection.from(rawRepositoryOrder).all.map { it.document.id },
+        )
+
+        val state = LibrarySearch.searchLibrary(rawRepositoryOrder, "casa")
+        assertEquals(
+            "finished must come last even though it is newer than the unread row",
+            listOf("a", "c", "b"),
+            state.results.map { it.document.id },
+        )
+    }
+
     @Test
     fun filterIsTheSameOrderAsTheProjectionAllForEveryHit() {
         val all = mixedLibrary()

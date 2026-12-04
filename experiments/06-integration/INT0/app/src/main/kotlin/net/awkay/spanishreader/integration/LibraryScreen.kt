@@ -134,17 +134,27 @@ fun LibraryScreen(
                 .padding(horizontal = 20.dp)
                 .testTag("library-content"),
         ) {
-            if (viewModel.librarySearchOpen) {
-                LibrarySearchSection(
-                    search = viewModel.librarySearch,
-                    query = viewModel.librarySearchQuery,
+            val searching = viewModel.librarySearchOpen
+            // The search field stays visible in search mode, including for a blank
+            // query. A blank query is not a search: the exact home sections render below
+            // the field, as SPEC §10.1 requires.
+            if (searching) {
+                LibrarySearchField(
+                    value = viewModel.librarySearchQuery,
+                    onValueChange = viewModel::updateLibrarySearchQuery,
+                    onClose = viewModel::closeLibrarySearch,
+                )
+                Spacer(Modifier.height(16.dp))
+            }
+            val search = viewModel.librarySearch
+            if (searching && search.isSearching) {
+                LibrarySearchResults(
+                    search = search,
                     loading = viewModel.libraryLoading,
                     error = viewModel.libraryError,
-                    onQueryChange = viewModel::updateLibrarySearchQuery,
-                    onClose = viewModel::closeLibrarySearch,
+                    onRetry = viewModel::refreshLibrary,
                     onOpen = onOpen,
                 )
-                Spacer(Modifier.height(40.dp))
             } else {
                 LibraryHomeSections(
                     projection = projection,
@@ -186,43 +196,39 @@ fun LibraryScreen(
 }
 
 /**
- * Compact search over document titles.
+ * Search results over document titles.
  *
- * The results are the authoritative library rows filtered by [LibrarySearch], so this
- * never re-sorts and never re-reads the database. The empty state is deliberately
- * distinct from the confirmed-empty library and from a read failure: those keep their
- * existing presentation.
+ * Results are the authoritative library rows filtered by [LibrarySearch], so this
+ * never re-sorts and never re-reads the database. A refresh error is shown as a
+ * separate banner with a retry, never in place of the last good results: that is the
+ * [LibraryLoader] contract this screen renders.
  */
 @Composable
-private fun LibrarySearchSection(
+private fun LibrarySearchResults(
     search: LibrarySearch.State,
-    query: String,
     loading: Boolean,
     error: String?,
-    onQueryChange: (String) -> Unit,
-    onClose: () -> Unit,
+    onRetry: () -> Unit,
     onOpen: (String) -> Unit,
 ) {
-    LibrarySearchField(
-        value = query,
-        onValueChange = onQueryChange,
-        onClose = onClose,
-    )
-    Spacer(Modifier.height(16.dp))
+    // Errors and loading are kept apart from the results so neither replaces the list
+    // the user is currently looking at.
+    if (error != null) {
+        Column(
+            modifier = Modifier.fillMaxWidth().testTag("library-search-error"),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text("Could not refresh the library.", style = LibraryType.rowTitle, color = ReaderColors.ink)
+            Text(error, style = LibraryType.meta)
+            TextButton(onClick = onRetry, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text("Try again", style = LibraryType.ui, color = ReaderColors.burntOrange)
+            }
+        }
+        Spacer(Modifier.height(12.dp))
+    }
 
     when {
-        // A read error keeps its existing presentation and is never shown as "no results".
-        error != null -> Column(modifier = Modifier.testTag("library-search-error")) {
-            Text("Library could not be loaded.", style = LibraryType.rowTitle, color = ReaderColors.ink)
-            Spacer(Modifier.height(4.dp))
-            Text(error, style = LibraryType.meta)
-        }
-        !search.isSearching -> Text(
-            "Type a title to search your library.",
-            style = LibraryType.ui,
-            color = ReaderColors.inkMuted,
-            modifier = Modifier.testTag("library-search-hint"),
-        )
+        // Only genuinely empty results while a query is active show the empty message.
         search.results.isEmpty() && loading -> Row(
             modifier = Modifier.testTag("library-search-loading"),
             verticalAlignment = Alignment.CenterVertically,
@@ -235,12 +241,13 @@ private fun LibrarySearchSection(
             Spacer(Modifier.width(10.dp))
             Text("Loading your library…", style = LibraryType.ui)
         }
-        search.results.isEmpty() -> Text(
-            "No documents match \"${query.trim()}\".",
+        search.results.isEmpty() && error == null -> Text(
+            "No documents match \"${search.query}\".",
             style = LibraryType.ui,
             color = ReaderColors.ink,
             modifier = Modifier.testTag("library-search-empty"),
         )
+        search.results.isEmpty() -> Unit
         else -> search.results.forEach { item ->
             ReadingRow(item, onClick = { onOpen(item.document.id) })
         }

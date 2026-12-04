@@ -167,28 +167,93 @@ class LibrarySearchUiTest {
         assertEquals(0, count("lookup_events"))
     }
 
-    /** A blank query shows a hint, not "no results" and not the home sections. */
+    /**
+     * R02: a blank query is not a search.
+     *
+     * Opening search shows the field, and below it the exact home sections; typing then
+     * erasing (including whitespace) returns to those sections with the field still open.
+     */
     @Test
-    fun blankQueryShowsAHintNotAnEmptyResult() {
+    fun aBlankQueryShowsTheHomeSectionsWithTheFieldStillOpen() {
         openSearch()
         compose.waitForIdle()
-        compose.onNodeWithTag("library-search-hint").assertExists()
+
+        // The field stays visible and the home sections are rendered underneath it.
+        compose.onNodeWithTag("library-search-field").assertExists()
+        compose.waitUntil(20_000) {
+            compose.onAllNodesWithText("Add something to read").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithText(STARTED_TITLE).assertExists()
+        compose.onNodeWithText(UNREAD_TITLE).assertExists()
+        compose.onNodeWithText(FINISHED_TITLE).assertExists()
+        compose.onNodeWithText(UNRELATED_TITLE).assertExists()
+        compose.onNodeWithText("Paste text").assertExists()
+        compose.onNodeWithText("Load TXT").assertExists()
+        compose.onNodeWithTag("library-search-hint").assertDoesNotExist()
         compose.onNodeWithTag("library-search-empty").assertDoesNotExist()
+
+        // A real query replaces the sections with the flat result list...
+        searchFor("sol")
+        compose.onNodeWithText(UNREAD_TITLE).assertExists()
         compose.onNodeWithText(STARTED_TITLE).assertDoesNotExist()
+        compose.onNodeWithText("Add something to read").assertDoesNotExist()
+
+        // ...and erasing it, including whitespace only, brings the sections back.
+        searchFor("")
+        compose.waitUntil(20_000) {
+            compose.onAllNodesWithText("Add something to read").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithText(STARTED_TITLE).assertExists()
+        compose.onNodeWithTag("library-search-field").assertExists()
+
+        searchFor("   ")
+        compose.waitForIdle()
+        compose.onNodeWithText(STARTED_TITLE).assertExists()
+        compose.onNodeWithText("Add something to read").assertExists()
+        compose.onNodeWithTag("library-search-field").assertExists()
+        assertTrue("the field must remain open", viewModel().librarySearchOpen)
     }
 
-    /** Encounters a read failure and confirms it is not shown as "no results". */
+    /**
+     * R03: a refresh failure keeps the last good results and shows its own error.
+     *
+     * The failure is real: the test-only hook throws inside the Library read, so the
+     * production [LibraryLoader] error path runs rather than a hand-built state.
+     */
     @Test
-    fun aReadFailureIsDistinctFromNoResults() {
-        // The ViewModel state is what distinguishes them; the screen renders `error`
-        // first. This asserts the pure precedence via the same values the loader emits.
+    fun aRefreshFailureKeepsTheLastResultsAndShowsItsOwnError() {
         openSearch()
-        searchFor("zzzz-no-such-title")
-        assertEquals(0, count("lookup_events"))
-        // No error is injected here: the existing LibraryLoader error path is covered by
-        // the accepted Library tests. This guards that no-results does not masquerade as
-        // a failure or vice versa.
+        searchFor("sol")
+        compose.waitForIdle()
+        compose.onNodeWithText(UNREAD_TITLE).assertExists()
+        val resultsBefore = viewModel().librarySearch.results.map { it.document.id }
+        assertEquals(1, resultsBefore.size)
+
+        // Fail the next read through the real loader.
+        val seams = (compose.activity.application as IntegrationApplication).startupResumeSeams
+        seams.beforeEveryLibraryRead = { throw java.io.IOException("simulated read failure") }
+        compose.runOnUiThread { viewModel().refreshLibrary() }
+        compose.waitUntil(20_000) { viewModel().libraryError != null }
+        compose.waitForIdle()
+
+        // The error is shown, and the last good results are NOT replaced.
+        compose.onNodeWithTag("library-search-error").assertExists()
+        compose.onNodeWithText(UNREAD_TITLE).assertExists()
+        compose.onNodeWithTag("library-search-empty").assertDoesNotExist()
+        assertEquals(
+            "the last good results must survive a refresh failure",
+            resultsBefore,
+            viewModel().librarySearch.results.map { it.document.id },
+        )
+        assertEquals("the query must be kept", "sol", viewModel().librarySearchQuery)
+
+        // Clearing the error restores a normal search view again.
+        seams.reset()
+        compose.runOnUiThread { viewModel().refreshLibrary() }
+        compose.waitUntil(20_000) { viewModel().libraryError == null }
+        compose.waitForIdle()
         compose.onNodeWithTag("library-search-error").assertDoesNotExist()
+        compose.onNodeWithText(UNREAD_TITLE).assertExists()
     }
 
     private data class Snapshot(

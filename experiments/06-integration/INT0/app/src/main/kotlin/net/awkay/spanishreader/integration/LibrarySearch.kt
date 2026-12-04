@@ -35,6 +35,17 @@ object LibrarySearch {
     )
 
     /**
+     * The production search path: filter the authoritative projection, not the raw rows.
+     *
+     * [net.awkay.spanishreader.integration.core.userdb.UserRepository.listLibrary] sorts
+     * by `COALESCE(last_opened_at, created_at)`, while the authoritative library order is
+     * continue-reading, reading-now, want-to-read, finished. Calling this function keeps
+     * the UI and its tests on exactly one composition.
+     */
+    fun searchLibrary(library: List<LibraryItem>, rawQuery: String): State =
+        filter(LibraryProjection.from(library).all, rawQuery)
+
+    /**
      * Filters [all] by [rawQuery].
      *
      * A blank query is not a search: it returns the unchanged library and
