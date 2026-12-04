@@ -185,6 +185,90 @@ class UserRepository(
         )
     }
 
+    /**
+     * Result of a rename attempt.
+     *
+     * Missing and blank are explicit failures rather than exceptions so the caller can
+     * show an actionable message without guessing from a null.
+     */
+    sealed interface RenameResult {
+        /** The title actually changed and the row was updated. */
+        data object Renamed : RenameResult
+
+        /** The stored title was already exactly the requested one; nothing was written. */
+        data object Unchanged : RenameResult
+
+        /** No active row with this id exists. Nothing was written. */
+        data object NotFound : RenameResult
+
+        /** The title is empty, NUL-bearing or contains a line break/control character. */
+        data class Invalid(val message: String) : RenameResult
+    }
+
+    /**
+     * Renames one active document, touching nothing else.
+     *
+     * Only `title` and `updated_at` change. Content identity, source metadata, blocks,
+     * reading progress, lookups, vocabulary and encounters are separate rows and are
+     * deliberately untouched: the canonical content hash excludes the title, so a
+     * rename must never be modelled as a re-import.
+     *
+     * The update is a single conditional statement on the active row, so a missing or
+     * soft-deleted document cannot be created or silently ignored. An equal effective
+     * title short-circuits before any write, so it cannot move `updated_at`.
+     */
+    fun renameDocument(documentId: String, newTitle: String): RenameResult {
+        validateTitle(newTitle)?.let { return RenameResult.Invalid(it) }
+        val effective = newTitle.trim()
+
+        val existing = db.rawQuery(
+            "SELECT title FROM documents WHERE id = ? AND deleted_at IS NULL",
+            arrayOf(documentId),
+        ).use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
+            ?: return RenameResult.NotFound
+
+        if (existing == effective) return RenameResult.Unchanged
+
+        val updated = db.update(
+            "documents",
+            ContentValues().apply {
+                put("title", effective)
+                put("updated_at", System.currentTimeMillis())
+            },
+            "id = ? AND deleted_at IS NULL AND title = ?",
+            arrayOf(documentId, existing),
+        )
+        // A concurrent rename changed the row between the read and the write: report the
+        // state we actually observed instead of claiming success.
+        return if (updated == 1) RenameResult.Renamed else renameAfterLostRace(documentId, effective)
+    }
+
+    /** Re-reads after a lost compare-and-set so the result still describes reality. */
+    private fun renameAfterLostRace(documentId: String, effective: String): RenameResult {
+        val current = db.rawQuery(
+            "SELECT title FROM documents WHERE id = ? AND deleted_at IS NULL",
+            arrayOf(documentId),
+        ).use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
+            ?: return RenameResult.NotFound
+        return if (current == effective) RenameResult.Unchanged else RenameResult.NotFound
+    }
+
+    /**
+     * Returns an actionable message when [title] cannot be stored, or null when it can.
+     *
+     * Only outer whitespace is trimmed; interior spacing, accents and length are kept
+     * exactly as typed. Blank, NUL and line-break/control characters are rejected rather
+     * than silently cleaned, so a saved title is always what the user saw.
+     */
+    private fun validateTitle(title: String): String? {
+        val trimmed = title.trim()
+        if (trimmed.isEmpty()) return "Title cannot be empty"
+        if (trimmed.contains('\u0000')) return "Title cannot contain NUL"
+        val offending = trimmed.firstOrNull { it == '\n' || it == '\r' || it.isISOControl() }
+        if (offending != null) return "Title cannot contain line breaks or control characters"
+        return null
+    }
+
     fun touchDocument(documentId: String, now: Long = System.currentTimeMillis()) {
         db.update("documents", ContentValues().apply { put("last_opened_at", now) }, "id = ?", arrayOf(documentId))
     }

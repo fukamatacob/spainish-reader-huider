@@ -19,6 +19,7 @@ import kotlinx.coroutines.withContext
 import net.awkay.spanishreader.integration.core.userdb.DocumentSourceKind
 import net.awkay.spanishreader.integration.core.userdb.LibraryItem
 import net.awkay.spanishreader.integration.core.userdb.LookupEventRecord
+import net.awkay.spanishreader.integration.core.userdb.UserRepository
 import net.awkay.spanishreader.poc05a.document.Document
 import net.awkay.spanishreader.poc05a.document.EncodingPolicy
 import net.awkay.spanishreader.poc05a.document.ImportResult
@@ -31,6 +32,9 @@ data class PendingFileImport(val uri: Uri)
 
 /** Same bound the pre-existing TXT path enforced. */
 private const val MAX_TXT_BYTES = 5 * 1024 * 1024
+
+/** One document targeted for rename, bound by id rather than by list position. */
+data class RenameTarget(val documentId: String, val currentTitle: String)
 
 sealed interface Screen {
     data object Library : Screen
@@ -119,6 +123,21 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      */
     val librarySearch: LibrarySearch.State
         get() = LibrarySearch.searchLibrary(library, librarySearchQuery)
+
+    /**
+     * The document currently being renamed, bound by ID so a later list change cannot
+     * retarget the dialog at a different document.
+     */
+    var renameTarget: RenameTarget? by mutableStateOf(null)
+        private set
+
+    /** The editable title in the rename dialog, seeded from the stored title. */
+    var renameDraft: String by mutableStateOf("")
+        private set
+
+    /** True while an admitted rename write is in flight; blocks dismissal and re-submit. */
+    var renameSaving: Boolean by mutableStateOf(false)
+        private set
 
     var history: List<LookupEventRecord> by mutableStateOf(emptyList())
         private set
@@ -274,6 +293,76 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun closeLibrarySearch() {
         librarySearchOpen = false
         librarySearchQuery = ""
+    }
+
+    /**
+     * Opens the rename dialog for one document, bound by ID.
+     *
+     * Rename is an explicit action, so it consumes the one-shot startup decision before
+     * the dialog appears; a slow first snapshot must not replace the user's screen.
+     */
+    fun openRename(documentId: String, currentTitle: String) {
+        if (renameSaving) return
+        consumeStartupResume()
+        renameTarget = RenameTarget(documentId, currentTitle)
+        renameDraft = currentTitle
+    }
+
+    fun updateRenameDraft(title: String) {
+        if (renameSaving) return
+        renameDraft = title
+    }
+
+    /** Dismisses without writing. Refused while an admitted save is in flight. */
+    fun dismissRename() {
+        if (renameSaving) return
+        renameTarget = null
+        renameDraft = ""
+    }
+
+    /**
+     * Saves the rename through the repository, which is the only writer.
+     *
+     * The write happens on IO. A blank or invalid title is rejected with an actionable
+     * message and the draft is retained, so the user can correct it. An unchanged title
+     * closes without touching the row. On success the existing LibraryLoader refresh is
+     * the only way the list changes, so no local patching can reintroduce a stale row.
+     */
+    fun saveRename() {
+        if (renameSaving) return
+        val target = renameTarget ?: return
+        renameSaving = true
+        viewModelScope.launch {
+            try {
+                val result = withContext(Dispatchers.IO) {
+                    container.userRepository.renameDocument(target.documentId, renameDraft)
+                }
+                when (result) {
+                    is UserRepository.RenameResult.Renamed -> {
+                        renameTarget = null
+                        renameDraft = ""
+                        refreshLibrary()
+                    }
+                    UserRepository.RenameResult.Unchanged -> {
+                        renameTarget = null
+                        renameDraft = ""
+                    }
+                    UserRepository.RenameResult.NotFound -> {
+                        message = "This document no longer exists."
+                    }
+                    is UserRepository.RenameResult.Invalid -> {
+                        message = result.message
+                    }
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                message = "Rename failed: ${error.message ?: "unknown error"}"
+            } finally {
+                // Release the flag unconditionally, like the accepted import closeout.
+                renameSaving = false
+            }
+        }
     }
 
     /**

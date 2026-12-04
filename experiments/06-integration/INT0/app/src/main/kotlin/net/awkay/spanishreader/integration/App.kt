@@ -5,10 +5,15 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -51,6 +56,7 @@ fun ReaderHuiderApp(viewModel: AppViewModel) {
                         onHistory = viewModel::showHistory,
                         onSettings = viewModel::showSettings,
                         onVocabulary = viewModel::showVocabulary,
+                        onRename = viewModel::openRename,
                     )
                     Screen.Import -> ImportScreen(
                         draft = viewModel.importDraft,
@@ -137,6 +143,18 @@ fun ReaderHuiderApp(viewModel: AppViewModel) {
                         },
                     )
                 }
+
+                // Rename is one dialog bound to a document ID, so a list refresh cannot
+                // retarget it. The write itself happens in the ViewModel.
+                viewModel.renameTarget?.let { target ->
+                    RenameDialog(
+                        draft = viewModel.renameDraft,
+                        saving = viewModel.renameSaving,
+                        onDraftChange = viewModel::updateRenameDraft,
+                        onSave = viewModel::saveRename,
+                        onDismiss = viewModel::dismissRename,
+                    )
+                }
                 // A picked file never silently discards a draft the user already wrote.
                 viewModel.pendingFileImport?.let { _ ->
                     AlertDialog(
@@ -182,4 +200,61 @@ fun ReaderHuiderApp(viewModel: AppViewModel) {
         Screen.Import -> BackHandler { viewModel.leaveImportEditor() }
         Screen.History, Screen.Settings -> BackHandler { viewModel.showLibrary() }
     }
+}
+
+/**
+ * Rename dialog for one document.
+ *
+ * Validation mirrors the repository so Save cannot submit a title the writer would
+ * reject. The dialog stays open on an invalid value and keeps the draft, and it cannot
+ * be dismissed while an admitted save is in flight.
+ */
+@Composable
+private fun RenameDialog(
+    draft: String,
+    saving: Boolean,
+    onDraftChange: (String) -> Unit,
+    onSave: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val problem = renameTitleProblem(draft)
+    AlertDialog(
+        onDismissRequest = { if (!saving) onDismiss() },
+        title = { Text("Rename document") },
+        text = {
+            Column {
+                OutlinedTextField(
+                    value = draft,
+                    onValueChange = onDraftChange,
+                    label = { Text("Title") },
+                    singleLine = true,
+                    enabled = !saving,
+                    isError = problem != null,
+                    modifier = Modifier.fillMaxWidth().testTag("rename-field"),
+                )
+                if (problem != null) {
+                    Text(
+                        problem,
+                        modifier = Modifier.padding(top = 8.dp).testTag("rename-error"),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = ReaderColors.error,
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = onSave,
+                enabled = !saving && problem == null,
+                modifier = Modifier.heightIn(min = 48.dp).testTag("rename-save"),
+            ) { Text(if (saving) "Saving…" else "Save") }
+        },
+        dismissButton = {
+            TextButton(
+                onClick = onDismiss,
+                enabled = !saving,
+                modifier = Modifier.heightIn(min = 48.dp).testTag("rename-cancel"),
+            ) { Text("Cancel") }
+        },
+    )
 }

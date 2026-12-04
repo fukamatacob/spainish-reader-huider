@@ -25,12 +25,15 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.List
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -72,6 +75,7 @@ fun LibraryScreen(
     onHistory: () -> Unit,
     onSettings: () -> Unit,
     onVocabulary: () -> Unit,
+    onRename: (String, String) -> Unit,
 ) {
     val projection = remember(viewModel.library) { LibraryProjection.from(viewModel.library) }
     var readingExpanded by rememberSaveable { mutableStateOf(false) }
@@ -154,6 +158,7 @@ fun LibraryScreen(
                     error = viewModel.libraryError,
                     onRetry = viewModel::refreshLibrary,
                     onOpen = onOpen,
+                    onRename = onRename,
                 )
             } else {
                 LibraryHomeSections(
@@ -166,6 +171,7 @@ fun LibraryScreen(
                     onOpen = onOpen,
                     onPaste = onPaste,
                     onFile = onFile,
+                    onRename = onRename,
                 )
             }
         }
@@ -210,6 +216,7 @@ private fun LibrarySearchResults(
     error: String?,
     onRetry: () -> Unit,
     onOpen: (String) -> Unit,
+    onRename: (String, String) -> Unit,
 ) {
     // Errors and loading are kept apart from the results so neither replaces the list
     // the user is currently looking at.
@@ -249,7 +256,11 @@ private fun LibrarySearchResults(
         )
         search.results.isEmpty() -> Unit
         else -> search.results.forEach { item ->
-            ReadingRow(item, onClick = { onOpen(item.document.id) })
+            ReadingRow(
+                item,
+                onClick = { onOpen(item.document.id) },
+                onRename = { onRename(item.document.id, item.document.title) },
+            )
         }
     }
 }
@@ -336,11 +347,15 @@ private fun LibraryHomeSections(
     onOpen: (String) -> Unit,
     onPaste: () -> Unit,
     onFile: () -> Unit,
+    onRename: (String, String) -> Unit,
 ) {
     if (projection.continueReading != null) {
         ContinueCard(
             item = projection.continueReading,
             onClick = { onOpen(projection.continueReading.document.id) },
+            onRename = {
+                onRename(projection.continueReading.document.id, projection.continueReading.document.title)
+            },
         )
         Spacer(Modifier.height(32.dp))
     }
@@ -373,7 +388,11 @@ private fun LibraryHomeSections(
             projection.readingNow.take(READING_NOW_COLLAPSED)
         }
         visible.forEach { item ->
-            ReadingRow(item, onClick = { onOpen(item.document.id) })
+            ReadingRow(
+                item,
+                onClick = { onOpen(item.document.id) },
+                onRename = { onRename(item.document.id, item.document.title) },
+            )
         }
         if (projection.readingNow.size > READING_NOW_COLLAPSED) {
             ShowMoreLess(
@@ -388,7 +407,11 @@ private fun LibraryHomeSections(
         Spacer(Modifier.height(32.dp))
         SectionHeader("Want to read")
         projection.wantToRead.forEach { item ->
-            ReadingRow(item, onClick = { onOpen(item.document.id) })
+            ReadingRow(
+                item,
+                onClick = { onOpen(item.document.id) },
+                onRename = { onRename(item.document.id, item.document.title) },
+            )
         }
     }
 
@@ -396,7 +419,11 @@ private fun LibraryHomeSections(
         Spacer(Modifier.height(32.dp))
         SectionHeader("Finished")
         projection.finished.forEach { item ->
-            ReadingRow(item, onClick = { onOpen(item.document.id) })
+            ReadingRow(
+                item,
+                onClick = { onOpen(item.document.id) },
+                onRename = { onRename(item.document.id, item.document.title) },
+            )
         }
     }
 
@@ -418,7 +445,11 @@ private fun SectionHeader(text: String) {
 }
 
 @Composable
-private fun ContinueCard(item: LibraryItem, onClick: () -> Unit) {
+private fun ContinueCard(
+    item: LibraryItem,
+    onClick: () -> Unit,
+    onRename: () -> Unit,
+) {
     val percent = item.progressPercent()
     Column(
         modifier = Modifier
@@ -429,7 +460,19 @@ private fun ContinueCard(item: LibraryItem, onClick: () -> Unit) {
             .padding(20.dp)
             .testTag("continue-card"),
     ) {
-        Text("Continue reading", style = LibraryType.label, color = ReaderColors.ink)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                "Continue reading",
+                modifier = Modifier.weight(1f),
+                style = LibraryType.label,
+                color = ReaderColors.ink,
+            )
+            DocumentOverflowAction(
+                title = item.document.title,
+                onRename = onRename,
+                tag = "library-overflow-continue",
+            )
+        }
         Spacer(Modifier.height(6.dp))
         Text(
             item.document.title,
@@ -499,7 +542,11 @@ private fun BentoAction(
  * Not a card, per the design system.
  */
 @Composable
-private fun ReadingRow(item: LibraryItem, onClick: () -> Unit) {
+private fun ReadingRow(
+    item: LibraryItem,
+    onClick: () -> Unit,
+    onRename: () -> Unit,
+) {
     val percent = item.progressPercent()
     val target = item.progressFraction()
     val animated by animateFloatAsState(
@@ -528,6 +575,12 @@ private fun ReadingRow(item: LibraryItem, onClick: () -> Unit) {
                 Spacer(Modifier.width(12.dp))
                 Text("$percent%", style = LibraryType.meta, color = ReaderColors.ink)
             }
+            Spacer(Modifier.width(4.dp))
+            DocumentOverflowAction(
+                title = item.document.title,
+                onRename = onRename,
+                tag = "library-overflow-${item.document.id}",
+            )
         }
         Spacer(Modifier.height(4.dp))
         Text("${item.document.wordCount} words", style = LibraryType.meta)
@@ -542,6 +595,44 @@ private fun ReadingRow(item: LibraryItem, onClick: () -> Unit) {
         }
     }
     HorizontalDivider(color = ReaderColors.outline)
+}
+
+/**
+ * The single overflow action for one document.
+ *
+ * The tag sits on the IconButton itself, which is the clickable node, so a test or an
+ * accessibility tool addresses the action and never the surrounding row. Menu contents
+ * are Rename only: this task approves no archive or delete policy.
+ */
+@Composable
+private fun DocumentOverflowAction(
+    title: String,
+    onRename: () -> Unit,
+    tag: String,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        IconButton(
+            onClick = { expanded = true },
+            modifier = Modifier.size(48.dp).testTag(tag),
+        ) {
+            Icon(
+                Icons.Default.MoreVert,
+                contentDescription = "Actions for $title",
+                tint = ReaderColors.ink,
+            )
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            DropdownMenuItem(
+                text = { Text("Rename", style = LibraryType.ui, color = ReaderColors.ink) },
+                onClick = {
+                    expanded = false
+                    onRename()
+                },
+                modifier = Modifier.heightIn(min = 48.dp).testTag("library-rename-item"),
+            )
+        }
+    }
 }
 
 @Composable
