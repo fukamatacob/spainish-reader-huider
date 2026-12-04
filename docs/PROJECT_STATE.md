@@ -241,7 +241,7 @@ Reader, User DB and WSD were not changed. R1 remains **BLOCKED** and decoupled.
 | ANDROID-FEASIBILITY-01 | **ACCEPTED** | FV-FIX-01 accepted; fix commit `a8a2854`; 104-case post-fix predictions identical to accepted Android; negative/edge suite complete; owner performance acceptance separate |
 | LEXICAL-BLIND-EVAL-01 | **EXECUTION READY — REVIEW REQUIRED** | Frozen input-only runner `75a7cf2`; APK `7b28cf9c…`; 4-case synthetic smoke 12/12 matched; no blind/gold access |
 | RECOVERY-INDEPENDENT-DEV-01 | **COMPLETE — Recovery REJECTED FOR PROMOTION** | Stage D handoff `7ccd4e3` на чекпоинте `0e15c9d`; SEMDEV-02 240 входов; semantic stage E выполнен TL; #124 и #125 закрыты |
-| ANCHORED-TARGET-SPAN-01 | **SEMANTIC SCREENING PASSED — R1 defect fix in progress** | #126 / #127; база `1b9d437`; semantic: CORRECT 175 → **186** (+11), strict 76,42 % → **81,22 %**, регрессии **1**, новых INCORRECT **0**, переходов OK→ABSTAIN **0**; все 7 критериев PASS; independent validation не авторизована |
+| ANCHORED-TARGET-SPAN-01 | **ACCEPTED / FROZEN** | Checkpoint `29aff2b`; #126 и #127 закрыты; semantic 7/7 PASS, CORRECT 175 → **186**, strict 76,42 % → **81,22 %**, регрессии **1**, новых INCORRECT **0**, OK→ABSTAIN **0**; independent validation pending |
 
 ### ANCHORED-TARGET-SPAN-01 — активный эксперимент
 
@@ -278,10 +278,26 @@ alignment-рёбра сохраняются. Переход `OK → ABSTAIN/ERRO
 нули по NO/AMBIGUOUS, ноль переходов статуса. Технически 208 OK / 32 ABSTAIN /
 0 ERROR в обеих конфигурациях, допущено 27 рёбер в 25 строках.
 
-Алгоритм заморожен. Открыт R1 (#127): узкое исправление ERROR-контракта в
-`run_case()`, где `baseline_extraction` читается до проверки `upstream_failure`;
-на реальных ERROR-записях R2 это дало бы `KeyError`. Паритет 240 решений
-обязателен. Независимая валидация и интеграция в продукт не авторизованы.
+Алгоритм заморожен. R1 (#127) исправлен и принят: `upstream_failure`
+проверяется до любых success-полей, `failure_case()` делегирует принятому R2
+`_failure_evidence`; 151 тест исполнен TL независимо, паритет 240 решений
+подтверждён побайтово (`0f1e88ff…`). Принятый checkpoint —
+`29aff2bb536b05619160c52310b86553a9c476f5`, ветка
+`research/anchored-target-span-01`.
+
+**Артефакты приёмки:**
+
+| Артефакт | Размер | SHA-256 |
+|---|---:|---|
+| `ANCHORED-TARGET-SPAN-01-R1-EVIDENCE.zip` | 153 736 B | `fb9d5263…` |
+| `ANCHORED-TARGET-SPAN-01-R1-SOURCE.zip` | 31 176 B | `c02e584d…` |
+
+Независимая валидация — следующий этап: TL готовит новую выборку 240 случаев
+из неиспользованных документов UD Spanish-AnCora с исключением всех документов
+SEMDEV-01 и SEMDEV-02. Inference не запускается до приёмки входного
+замороженного набора и эталонной разметки. Интеграция в продукт не
+авторизована. Baseline Mutual ArgMax + U-LONGEST сохраняется до независимых
+результатов.
 
 ## RECOVERY-INDEPENDENT-DEV-01 — итог Stage D/E
 
