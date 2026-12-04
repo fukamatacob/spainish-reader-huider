@@ -90,6 +90,28 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         if (startupResumePending) startupTestSeams.beforeInitialLibraryRead?.invoke()
         withContext(Dispatchers.IO) { container.userRepository.listLibrary() }
     }
+    /**
+     * True while the Library is in search mode.
+     *
+     * Search mode is an explicit action, so entering it consumes the one-shot startup
+     * decision: a slow initial snapshot must never replace the user's screen while they
+     * are searching. The flag is kept in the ViewModel so a Reader roundtrip and a
+     * rotation both return to the same search instead of the home sections.
+     */
+    var librarySearchOpen: Boolean by mutableStateOf(false)
+        private set
+
+    /**
+     * The raw query text. It is presentation state only: the DB is never re-read per
+     * keystroke, and results are derived from the already-authoritative library list.
+     */
+    var librarySearchQuery: String by mutableStateOf("")
+        private set
+
+    /** The filtered library for the current query, over the existing projection order. */
+    val librarySearch: LibrarySearch.State
+        get() = LibrarySearch.filter(library, librarySearchQuery)
+
     var history: List<LookupEventRecord> by mutableStateOf(emptyList())
         private set
     var reader: ReaderController? by mutableStateOf(null)
@@ -223,6 +245,27 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun refreshLibrary() {
         libraryLoader.refresh()
+    }
+
+    /**
+     * Enters search mode and consumes the startup decision before anything is typed.
+     *
+     * The consumption happens on entering, not on the first keystroke: otherwise a slow
+     * initial snapshot could open the Reader while the user is already looking at search.
+     */
+    fun openLibrarySearch() {
+        consumeStartupResume()
+        librarySearchOpen = true
+    }
+
+    fun updateLibrarySearchQuery(query: String) {
+        librarySearchQuery = query
+    }
+
+    /** Closes search and discards the query; the Library returns to its home sections. */
+    fun closeLibrarySearch() {
+        librarySearchOpen = false
+        librarySearchQuery = ""
     }
 
     /**

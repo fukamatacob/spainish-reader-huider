@@ -20,6 +20,8 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.List
@@ -45,10 +47,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import net.awkay.spanishreader.integration.core.userdb.LibraryItem
@@ -90,6 +94,21 @@ fun LibraryScreen(
                 style = LibraryType.screenTitle,
             )
             IconButton(
+                onClick = viewModel::openLibrarySearch,
+                enabled = !viewModel.librarySearchOpen,
+                modifier = Modifier.size(48.dp).testTag("library-search-open"),
+            ) {
+                Icon(
+                    Icons.Outlined.Search,
+                    contentDescription = "Search library",
+                    tint = if (viewModel.librarySearchOpen) {
+                        ReaderColors.inkMuted
+                    } else {
+                        ReaderColors.ink
+                    },
+                )
+            }
+            IconButton(
                 onClick = onHistory,
                 modifier = Modifier.size(48.dp).testTag("library-history"),
             ) {
@@ -115,77 +134,30 @@ fun LibraryScreen(
                 .padding(horizontal = 20.dp)
                 .testTag("library-content"),
         ) {
-            if (projection.continueReading != null) {
-                ContinueCard(
-                    item = projection.continueReading,
-                    onClick = { onOpen(projection.continueReading.document.id) },
+            if (viewModel.librarySearchOpen) {
+                LibrarySearchSection(
+                    search = viewModel.librarySearch,
+                    query = viewModel.librarySearchQuery,
+                    loading = viewModel.libraryLoading,
+                    error = viewModel.libraryError,
+                    onQueryChange = viewModel::updateLibrarySearchQuery,
+                    onClose = viewModel::closeLibrarySearch,
+                    onOpen = onOpen,
                 )
-                Spacer(Modifier.height(32.dp))
-            }
-
-            Text("Add something to read", style = LibraryType.sectionTitle)
-            Spacer(Modifier.height(12.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                BentoAction(
-                    title = "Paste text",
-                    subtitle = "From clipboard",
-                    icon = Icons.Outlined.ContentPaste,
-                    modifier = Modifier.weight(1f).testTag("bento-paste"),
-                    onClick = onPaste,
-                )
-                BentoAction(
-                    title = "Load TXT",
-                    subtitle = "From device",
-                    icon = Icons.Outlined.FolderOpen,
-                    modifier = Modifier.weight(1f).testTag("bento-file"),
-                    onClick = onFile,
+                Spacer(Modifier.height(40.dp))
+            } else {
+                LibraryHomeSections(
+                    projection = projection,
+                    readingExpanded = readingExpanded,
+                    onReadingExpandedChange = { readingExpanded = it },
+                    loading = viewModel.libraryLoading,
+                    error = viewModel.libraryError,
+                    onRetry = viewModel::refreshLibrary,
+                    onOpen = onOpen,
+                    onPaste = onPaste,
+                    onFile = onFile,
                 )
             }
-
-            if (projection.readingNow.isNotEmpty()) {
-                Spacer(Modifier.height(32.dp))
-                SectionHeader("Reading now")
-                val visible = if (readingExpanded) {
-                    projection.readingNow
-                } else {
-                    projection.readingNow.take(READING_NOW_COLLAPSED)
-                }
-                visible.forEach { item ->
-                    ReadingRow(item, onClick = { onOpen(item.document.id) })
-                }
-                if (projection.readingNow.size > READING_NOW_COLLAPSED) {
-                    ShowMoreLess(
-                        expanded = readingExpanded,
-                        hiddenCount = projection.readingNow.size - READING_NOW_COLLAPSED,
-                        onToggle = { readingExpanded = !readingExpanded },
-                    )
-                }
-            }
-
-            if (projection.wantToRead.isNotEmpty()) {
-                Spacer(Modifier.height(32.dp))
-                SectionHeader("Want to read")
-                projection.wantToRead.forEach { item ->
-                    ReadingRow(item, onClick = { onOpen(item.document.id) })
-                }
-            }
-
-            if (projection.finished.isNotEmpty()) {
-                Spacer(Modifier.height(32.dp))
-                SectionHeader("Finished")
-                projection.finished.forEach { item ->
-                    ReadingRow(item, onClick = { onOpen(item.document.id) })
-                }
-            }
-
-            LibraryStateMessage(
-                projection = projection,
-                loading = viewModel.libraryLoading,
-                error = viewModel.libraryError,
-                onRetry = viewModel::refreshLibrary,
-            )
-
-            Spacer(Modifier.height(40.dp))
         }
 
         HorizontalDivider(color = ReaderColors.outline)
@@ -211,6 +183,222 @@ fun LibraryScreen(
             )
         }
     }
+}
+
+/**
+ * Compact search over document titles.
+ *
+ * The results are the authoritative library rows filtered by [LibrarySearch], so this
+ * never re-sorts and never re-reads the database. The empty state is deliberately
+ * distinct from the confirmed-empty library and from a read failure: those keep their
+ * existing presentation.
+ */
+@Composable
+private fun LibrarySearchSection(
+    search: LibrarySearch.State,
+    query: String,
+    loading: Boolean,
+    error: String?,
+    onQueryChange: (String) -> Unit,
+    onClose: () -> Unit,
+    onOpen: (String) -> Unit,
+) {
+    LibrarySearchField(
+        value = query,
+        onValueChange = onQueryChange,
+        onClose = onClose,
+    )
+    Spacer(Modifier.height(16.dp))
+
+    when {
+        // A read error keeps its existing presentation and is never shown as "no results".
+        error != null -> Column(modifier = Modifier.testTag("library-search-error")) {
+            Text("Library could not be loaded.", style = LibraryType.rowTitle, color = ReaderColors.ink)
+            Spacer(Modifier.height(4.dp))
+            Text(error, style = LibraryType.meta)
+        }
+        !search.isSearching -> Text(
+            "Type a title to search your library.",
+            style = LibraryType.ui,
+            color = ReaderColors.inkMuted,
+            modifier = Modifier.testTag("library-search-hint"),
+        )
+        search.results.isEmpty() && loading -> Row(
+            modifier = Modifier.testTag("library-search-loading"),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(16.dp),
+                strokeWidth = 2.dp,
+                color = ReaderColors.burntOrange,
+            )
+            Spacer(Modifier.width(10.dp))
+            Text("Loading your library…", style = LibraryType.ui)
+        }
+        search.results.isEmpty() -> Text(
+            "No documents match \"${query.trim()}\".",
+            style = LibraryType.ui,
+            color = ReaderColors.ink,
+            modifier = Modifier.testTag("library-search-empty"),
+        )
+        else -> search.results.forEach { item ->
+            ReadingRow(item, onClick = { onOpen(item.document.id) })
+        }
+    }
+}
+
+/**
+ * Search entry with a 48 dp close target.
+ *
+ * The field region is 48 dp like the Vocabulary search, so it meets the design-system
+ * minimum without introducing new typography or colours.
+ */
+@Composable
+private fun LibrarySearchField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    onClose: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(ReaderColors.clay)
+            .padding(start = 12.dp, end = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            Icons.Outlined.Search,
+            contentDescription = null,
+            tint = ReaderColors.ink,
+            modifier = Modifier.size(20.dp),
+        )
+        Spacer(Modifier.width(10.dp))
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .heightIn(min = 48.dp)
+                .semantics { contentDescription = "Search documents by title" },
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            if (value.isEmpty()) {
+                Text(
+                    "Search documents by title",
+                    style = LibraryType.ui,
+                    color = ReaderColors.ink.copy(alpha = 0.75f),
+                )
+            }
+            BasicTextField(
+                value = value,
+                onValueChange = onValueChange,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .testTag("library-search-field"),
+                singleLine = true,
+                textStyle = LibraryType.ui.copy(color = ReaderColors.ink),
+                cursorBrush = SolidColor(ReaderColors.burntOrange),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            )
+        }
+        TextButton(
+            onClick = onClose,
+            modifier = Modifier.heightIn(min = 48.dp).testTag("library-search-close"),
+        ) {
+            Text("Close", style = LibraryType.ui, color = ReaderColors.burntOrange)
+        }
+    }
+}
+
+
+/**
+ * The unchanged home sections.
+ *
+ * Extracted verbatim so search mode can replace it wholesale without the two layouts
+ * sharing indentation or state. Behaviour, order and test tags are exactly as before.
+ */
+@Composable
+private fun LibraryHomeSections(
+    projection: LibraryProjection,
+    readingExpanded: Boolean,
+    onReadingExpandedChange: (Boolean) -> Unit,
+    loading: Boolean,
+    error: String?,
+    onRetry: () -> Unit,
+    onOpen: (String) -> Unit,
+    onPaste: () -> Unit,
+    onFile: () -> Unit,
+) {
+    if (projection.continueReading != null) {
+        ContinueCard(
+            item = projection.continueReading,
+            onClick = { onOpen(projection.continueReading.document.id) },
+        )
+        Spacer(Modifier.height(32.dp))
+    }
+
+    Text("Add something to read", style = LibraryType.sectionTitle)
+    Spacer(Modifier.height(12.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        BentoAction(
+            title = "Paste text",
+            subtitle = "From clipboard",
+            icon = Icons.Outlined.ContentPaste,
+            modifier = Modifier.weight(1f).testTag("bento-paste"),
+            onClick = onPaste,
+        )
+        BentoAction(
+            title = "Load TXT",
+            subtitle = "From device",
+            icon = Icons.Outlined.FolderOpen,
+            modifier = Modifier.weight(1f).testTag("bento-file"),
+            onClick = onFile,
+        )
+    }
+
+    if (projection.readingNow.isNotEmpty()) {
+        Spacer(Modifier.height(32.dp))
+        SectionHeader("Reading now")
+        val visible = if (readingExpanded) {
+            projection.readingNow
+        } else {
+            projection.readingNow.take(READING_NOW_COLLAPSED)
+        }
+        visible.forEach { item ->
+            ReadingRow(item, onClick = { onOpen(item.document.id) })
+        }
+        if (projection.readingNow.size > READING_NOW_COLLAPSED) {
+            ShowMoreLess(
+                expanded = readingExpanded,
+                hiddenCount = projection.readingNow.size - READING_NOW_COLLAPSED,
+                onToggle = { onReadingExpandedChange(!readingExpanded) },
+            )
+        }
+    }
+
+    if (projection.wantToRead.isNotEmpty()) {
+        Spacer(Modifier.height(32.dp))
+        SectionHeader("Want to read")
+        projection.wantToRead.forEach { item ->
+            ReadingRow(item, onClick = { onOpen(item.document.id) })
+        }
+    }
+
+    if (projection.finished.isNotEmpty()) {
+        Spacer(Modifier.height(32.dp))
+        SectionHeader("Finished")
+        projection.finished.forEach { item ->
+            ReadingRow(item, onClick = { onOpen(item.document.id) })
+        }
+    }
+
+    LibraryStateMessage(
+        projection = projection,
+        loading = loading,
+        error = error,
+        onRetry = onRetry,
+    )
 }
 
 private const val READING_NOW_COLLAPSED = 3

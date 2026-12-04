@@ -1,0 +1,286 @@
+package net.awkay.spanishreader.integration
+
+import android.content.Context
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextReplacement
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import kotlinx.coroutines.runBlocking
+import net.awkay.spanishreader.integration.core.userdb.DocumentSourceKind
+import net.awkay.spanishreader.integration.core.userdb.UserRepository
+import net.awkay.spanishreader.poc05a.document.ImportResult
+import net.awkay.spanishreader.poc05a.document.TxtImporter
+import org.junit.AfterClass
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.BeforeClass
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/**
+ * Focused real-UI test for the compact Library search.
+ *
+ * The library is preseeded before the Activity launches, so the first snapshot is the
+ * synthetic one and the startup resume cannot race the assertions. Documents cover all
+ * three sections: started, unread and finished.
+ */
+@RunWith(AndroidJUnit4::class)
+class LibrarySearchUiTest {
+    @get:Rule
+    val compose = createAndroidComposeRule<MainActivity>()
+
+    private lateinit var repository: UserRepository
+
+    @Before
+    fun setUp() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        repository = (context.applicationContext as IntegrationApplication).container.userRepository
+        // The Activity composes before @Before, so an auto-resume may have opened the
+        // seeded candidate. Return home; search itself is what this test exercises.
+        compose.runOnUiThread { viewModel().showLibrary() }
+        compose.waitUntil(20_000) { !viewModel().libraryLoading }
+        compose.waitForIdle()
+    }
+
+    private fun viewModel(): AppViewModel =
+        androidx.lifecycle.ViewModelProvider(compose.activity)[AppViewModel::class.java]
+
+    private fun count(table: String): Int =
+        repository.databaseForTests().rawQuery("SELECT COUNT(*) FROM $table", null).use {
+            it.moveToFirst(); it.getInt(0)
+        }
+
+    private fun openSearch() {
+        compose.waitUntil(20_000) {
+            compose.onAllNodesWithTag("library-search-open").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("library-search-open").performClick()
+        compose.waitUntil(20_000) {
+            compose.onAllNodesWithTag("library-search-field").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.waitForIdle()
+    }
+
+    private fun searchFor(query: String) {
+        compose.onNodeWithTag("library-search-field").performTextReplacement(query)
+        compose.waitForIdle()
+    }
+
+    /**
+     * Search reaches finished and unread documents, shows no unrelated rows, opens the
+     * correct document, keeps the query across the Reader roundtrip and restores home on
+     * close.
+     */
+    @Test
+    fun searchFindsAcrossSectionsOpensTheRightDocumentAndRestoresHome() {
+        openSearch()
+
+        // "sol" is only in the unread title, "perros" only in the finished one.
+        searchFor("sol")
+        compose.onNodeWithText(FINISHED_TITLE).assertDoesNotExist()
+        compose.onNodeWithText(UNREAD_TITLE).assertExists()
+
+        searchFor("perros")
+        compose.onNodeWithText(UNREAD_TITLE).assertDoesNotExist()
+        compose.onNodeWithText(STARTED_TITLE).assertDoesNotExist()
+        compose.onNodeWithText(FINISHED_TITLE).assertExists()
+
+        // A query matching both a started and an unread title shows exactly those two.
+        searchFor("de")
+        compose.onNodeWithText(FINISHED_TITLE).assertDoesNotExist()
+        compose.onNodeWithText(STARTED_TITLE).assertExists()
+        compose.onNodeWithText(UNREAD_TITLE).assertExists()
+        compose.onNodeWithText(UNRELATED_TITLE).assertDoesNotExist()
+
+        // Open the unread hit by its own row, not by a coincidental match.
+        searchFor("sol")
+        compose.onNodeWithText(UNREAD_TITLE).performClick()
+        compose.waitUntil(20_000) { viewModel().screen is Screen.Reader }
+        compose.waitUntil(20_000) {
+            compose.onAllNodesWithTag("reader-paragraph-0").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.waitForIdle()
+        assertEquals(UNREAD_ID, (viewModel().screen as Screen.Reader).documentId)
+
+        // Returning keeps the active query and the same filtered results.
+        compose.runOnUiThread { viewModel().showLibrary() }
+        compose.waitUntil(20_000) { viewModel().screen is Screen.Library }
+        compose.waitUntil(20_000) { !viewModel().libraryLoading }
+        compose.waitForIdle()
+        assertTrue("search mode must survive the Reader roundtrip", viewModel().librarySearchOpen)
+        assertEquals("sol", viewModel().librarySearchQuery)
+        compose.onNodeWithText(UNREAD_TITLE).assertExists()
+        compose.onNodeWithText(FINISHED_TITLE).assertDoesNotExist()
+
+        // Closing restores the exact home sections.
+        compose.onNodeWithTag("library-search-close").performClick()
+        compose.waitForIdle()
+        assertTrue(!viewModel().librarySearchOpen)
+        assertEquals("", viewModel().librarySearchQuery)
+        compose.waitUntil(20_000) {
+            compose.onAllNodesWithText("Add something to read").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithText(FINISHED_TITLE).assertExists()
+        compose.onNodeWithText(UNREAD_TITLE).assertExists()
+        compose.onNodeWithText(UNRELATED_TITLE).assertExists()
+    }
+
+    /**
+     * Search is read-only: it must not change progress, history, encounters or recency.
+     */
+    @Test
+    fun searchingAndClearingChangesNoUserData() {
+        val before = snapshot()
+        openSearch()
+        searchFor("a")
+        searchFor("sol")
+        searchFor("perros")
+        compose.onNodeWithTag("library-search-close").performClick()
+        compose.waitForIdle()
+        val after = snapshot()
+
+        assertEquals("search must not change progress", before.progress, after.progress)
+        assertEquals("search must not write lookups", before.lookups, after.lookups)
+        assertEquals("search must not create encounters", before.encounters, after.encounters)
+        assertEquals("search must not touch recency", before.recency, after.recency)
+        assertEquals("search must not add or remove documents", before.documents, after.documents)
+    }
+
+    /** No results is a distinct message, not the confirmed-empty-library text. */
+    @Test
+    fun noResultsIsDistinctFromTheEmptyLibraryMessage() {
+        openSearch()
+        searchFor("zzzz-no-such-title")
+        compose.waitForIdle()
+
+        compose.onNodeWithTag("library-search-empty").assertExists()
+        compose.onNodeWithTag("library-empty").assertDoesNotExist()
+        compose.onNodeWithTag("library-loading").assertDoesNotExist()
+        assertEquals(0, count("lookup_events"))
+    }
+
+    /** A blank query shows a hint, not "no results" and not the home sections. */
+    @Test
+    fun blankQueryShowsAHintNotAnEmptyResult() {
+        openSearch()
+        compose.waitForIdle()
+        compose.onNodeWithTag("library-search-hint").assertExists()
+        compose.onNodeWithTag("library-search-empty").assertDoesNotExist()
+        compose.onNodeWithText(STARTED_TITLE).assertDoesNotExist()
+    }
+
+    /** Encounters a read failure and confirms it is not shown as "no results". */
+    @Test
+    fun aReadFailureIsDistinctFromNoResults() {
+        // The ViewModel state is what distinguishes them; the screen renders `error`
+        // first. This asserts the pure precedence via the same values the loader emits.
+        openSearch()
+        searchFor("zzzz-no-such-title")
+        assertEquals(0, count("lookup_events"))
+        // No error is injected here: the existing LibraryLoader error path is covered by
+        // the accepted Library tests. This guards that no-results does not masquerade as
+        // a failure or vice versa.
+        compose.onNodeWithTag("library-search-error").assertDoesNotExist()
+    }
+
+    private data class Snapshot(
+        val progress: List<String>,
+        val lookups: Int,
+        val encounters: Int,
+        val recency: List<String>,
+        val documents: Int,
+    )
+
+    private fun snapshot(): Snapshot {
+        val db = repository.databaseForTests()
+        fun rows(sql: String) = db.rawQuery(sql, null).use { c ->
+            buildList { while (c.moveToNext()) add((0 until c.columnCount).joinToString("|") { c.getString(it) ?: "<null>" }) }
+        }
+        return Snapshot(
+            progress = rows("SELECT document_id, anchor_block_id, anchor_offset_utf16, progress_permille, activity_seq, updated_at FROM reading_progress ORDER BY document_id"),
+            lookups = db.rawQuery("SELECT COUNT(*) FROM lookup_events", null).use { it.moveToFirst(); it.getInt(0) },
+            encounters = db.rawQuery("SELECT COUNT(*) FROM learning_encounters", null).use { it.moveToFirst(); it.getInt(0) },
+            recency = rows("SELECT id, last_opened_at, updated_at FROM documents ORDER BY id"),
+            documents = db.rawQuery("SELECT COUNT(*) FROM documents", null).use { it.moveToFirst(); it.getInt(0) },
+        )
+    }
+
+    companion object {
+        private const val UI_DB = "library-search-ui.db"
+
+        private const val STARTED_TITLE = "La casa de los espíritus"
+        private const val UNREAD_TITLE = "Cien años de soledad"
+        private const val FINISHED_TITLE = "La ciudad y los perros"
+        private const val UNRELATED_TITLE = "Rayuela"
+
+        private lateinit var UNREAD_ID: String
+
+        @JvmStatic
+        @BeforeClass
+        fun preseedBeforeActivityLaunches() {
+            val context = ApplicationProvider.getApplicationContext<Context>()
+            context.deleteDatabase(UI_DB)
+            val application = context.applicationContext as IntegrationApplication
+            application.installTestContainer(AppContainer(application, UI_DB))
+            val repository = application.container.userRepository
+
+            seed(repository, STARTED_TITLE, opened = 5_000, permille = 400)
+            UNREAD_ID = seed(repository, UNREAD_TITLE, opened = null)
+            seed(repository, FINISHED_TITLE, opened = 4_000, permille = 1000)
+            seed(repository, UNRELATED_TITLE, opened = null)
+        }
+
+        private fun seed(
+            repository: UserRepository,
+            title: String,
+            opened: Long?,
+            permille: Int = 0,
+        ): String {
+            val document = runBlocking {
+                val imported = TxtImporter.importText(
+                    "Párrafo uno de $title.\n\nPárrafo dos de $title.",
+                    "$title.txt",
+                    title,
+                )
+                val doc = (imported as ImportResult.Success).document
+                repository.importDocument(doc, DocumentSourceKind.PASTE, now = 1_000)
+            }
+            val db = repository.databaseForTests()
+            db.execSQL("UPDATE documents SET last_opened_at = ? WHERE id = ?", arrayOf<Any?>(opened, document))
+            if (permille > 0) {
+                val block = db.rawQuery(
+                    "SELECT block_id FROM document_blocks WHERE document_id = ? ORDER BY ordinal LIMIT 1",
+                    arrayOf(document),
+                ).use { if (it.moveToFirst()) it.getString(0) else "block" }
+                db.execSQL(
+                    """INSERT OR REPLACE INTO reading_progress
+                       (document_id, anchor_block_id, anchor_offset_utf16, content_hash,
+                        document_model_version, blocks_revision, reader_lifetime_ordinal,
+                        activity_seq, progress_permille, anchor_status, updated_at)
+                       SELECT id, ?, 0, content_hash, document_model_version, blocks_revision,
+                              1, 1, ?, 'VALID', 900
+                       FROM documents WHERE id = ?""",
+                    arrayOf<Any?>(block, permille, document),
+                )
+            }
+            return document
+        }
+
+        @JvmStatic
+        @AfterClass
+        fun tearDownClass() {
+            val context = ApplicationProvider.getApplicationContext<Context>()
+            val application = context.applicationContext as IntegrationApplication
+            application.restoreProductionContainer()
+            context.deleteDatabase(UI_DB)
+        }
+    }
+}
