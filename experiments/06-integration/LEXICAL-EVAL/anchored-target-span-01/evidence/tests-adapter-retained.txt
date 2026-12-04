@@ -1,0 +1,51 @@
+test_decision_parity_on_synthetic_cases (test_adapter.AlgorithmImmutabilityTestCase.test_decision_parity_on_synthetic_cases) ... ok
+test_audit_keeps_later_pieces_after_an_early_rejection (test_adapter.DiagnosticEvidenceTestCase.test_audit_keeps_later_pieces_after_an_early_rejection) ... ok
+test_max_cosine_is_documented_as_transformed_similarity (test_adapter.DiagnosticEvidenceTestCase.test_max_cosine_is_documented_as_transformed_similarity) ... ok
+test_rejection_precedence_is_unchanged (test_adapter.DiagnosticEvidenceTestCase.test_rejection_precedence_is_unchanged) ... ok
+test_extractor_identity_matches_the_approved_source (test_adapter.ExtractorLoadingTestCase.test_extractor_identity_matches_the_approved_source) ... ok
+test_non_canonical_extractor_path_is_rejected (test_adapter.ExtractorLoadingTestCase.test_non_canonical_extractor_path_is_rejected) ... ok
+test_preloaded_module_is_rejected (test_adapter.ExtractorLoadingTestCase.test_preloaded_module_is_rejected) ... ok
+test_unexpected_module_origin_is_rejected (test_adapter.ExtractorLoadingTestCase.test_unexpected_module_origin_is_rejected) ... ok
+test_wrong_extractor_identity_is_rejected_before_execution (test_adapter.ExtractorLoadingTestCase.test_wrong_extractor_identity_is_rejected_before_execution) ... ok
+test_empty_map_and_missing_coverage_are_rejected (test_adapter.InputValidationTestCase.test_empty_map_and_missing_coverage_are_rejected) ... ok
+test_incompatible_similarity_shapes_are_rejected (test_adapter.InputValidationTestCase.test_incompatible_similarity_shapes_are_rejected) ... ok
+test_invalid_selected_source_indices_are_rejected (test_adapter.InputValidationTestCase.test_invalid_selected_source_indices_are_rejected) ... ok
+test_mutual_argmax_rejects_invalid_maps (test_adapter.InputValidationTestCase.test_mutual_argmax_rejects_invalid_maps) ... ok
+test_negative_out_of_range_and_bool_indices_are_rejected (test_adapter.InputValidationTestCase.test_negative_out_of_range_and_bool_indices_are_rejected) ... ok
+test_record_validation_rejects_a_broken_map_before_indexing (test_adapter.InputValidationTestCase.test_record_validation_rejects_a_broken_map_before_indexing) ... ok
+test_recovery_rejects_invalid_maps (test_adapter.InputValidationTestCase.test_recovery_rejects_invalid_maps) ... ok
+test_added_edge_merges_into_sorted_candidate_pairs (test_adapter.RecoveryTestCase.test_added_edge_merges_into_sorted_candidate_pairs) ... ok
+test_deterministic_ordering_and_original_pairs_preserved (test_adapter.RecoveryTestCase.test_deterministic_ordering_and_original_pairs_preserved) ... ok
+test_divergent_pieces_are_rejected (test_adapter.RecoveryTestCase.test_divergent_pieces_are_rejected) ... ok
+test_missing_link_is_recovered (test_adapter.RecoveryTestCase.test_missing_link_is_recovered) ... ok
+test_nonlexical_source_owner_is_rejected (test_adapter.RecoveryTestCase.test_nonlexical_source_owner_is_rejected) ... ok
+test_nonpositive_evidence_is_rejected (test_adapter.RecoveryTestCase.test_nonpositive_evidence_is_rejected) ... ok
+test_one_source_many_targets (test_adapter.RecoveryTestCase.test_one_source_many_targets) ... ok
+test_owned_target_is_not_touched (test_adapter.RecoveryTestCase.test_owned_target_is_not_touched) ... ok
+test_punctuation_target_is_skipped (test_adapter.RecoveryTestCase.test_punctuation_target_is_skipped) ... ok
+test_tie_across_source_words_is_rejected (test_adapter.RecoveryTestCase.test_tie_across_source_words_is_rejected) ... ok
+test_tie_within_one_source_word_is_allowed (test_adapter.RecoveryTestCase.test_tie_within_one_source_word_is_allowed) ... ok
+test_role_identity_is_required (test_adapter.RuntimeRoleTestCase.test_role_identity_is_required) ... ok
+test_unexpected_origin_is_rejected (test_adapter.RuntimeRoleTestCase.test_unexpected_origin_is_rejected) ... ok
+test_case_ids_and_aggregate_hash (test_adapter.Semdev02ContractTestCase.test_case_ids_and_aggregate_hash) ... ok
+test_hash_and_count_are_pinned (test_adapter.Semdev02ContractTestCase.test_hash_and_count_are_pinned) ... ok
+test_extractor_pin_is_enforced (test_adapter.ValidationTestCase.test_extractor_pin_is_enforced) ... ok
+test_flatten_bpe_groups_requires_full_coverage (test_adapter.ValidationTestCase.test_flatten_bpe_groups_requires_full_coverage) ... ok
+test_malformed_record_fails_closed (test_adapter.ValidationTestCase.test_malformed_record_fails_closed) ... ok
+test_mutual_argmax_rejects_nonfinite (test_adapter.ValidationTestCase.test_mutual_argmax_rejects_nonfinite) ... ok
+test_mutual_argmax_rejects_shape_mismatch (test_adapter.ValidationTestCase.test_mutual_argmax_rejects_shape_mismatch) ... ok
+test_negative_pair_indices_are_rejected (test_adapter.ValidationTestCase.test_negative_pair_indices_are_rejected) ... ok
+test_record_identity_helper_detects_duplicates (test_adapter.ValidationTestCase.test_record_identity_helper_detects_duplicates) ... ok
+test_recovery_rejects_nonfinite_matrix (test_adapter.ValidationTestCase.test_recovery_rejects_nonfinite_matrix) ... ok
+test_recovery_rejects_shape_mismatch (test_adapter.ValidationTestCase.test_recovery_rejects_shape_mismatch) ... ok
+test_similarity_is_positive_shifted_cosine (test_adapter.ValidationTestCase.test_similarity_is_positive_shifted_cosine) ... ok
+test_similarity_shape_and_hidden_size (test_adapter.ValidationTestCase.test_similarity_shape_and_hidden_size) ... ok
+test_target_pieces_requires_complete_coverage (test_adapter.ValidationTestCase.test_target_pieces_requires_complete_coverage) ... ok
+test_unchanged_extractor_abstains_on_internal_gap (test_adapter.ValidationTestCase.test_unchanged_extractor_abstains_on_internal_gap) ... ok
+test_unchanged_extractor_returns_contiguous_span (test_adapter.ValidationTestCase.test_unchanged_extractor_returns_contiguous_span) ... ok
+test_validate_pairs_rejects_non_integer_and_malformed (test_adapter.ValidationTestCase.test_validate_pairs_rejects_non_integer_and_malformed) ... ok
+
+----------------------------------------------------------------------
+Ran 46 tests in 0.010s
+
+OK
