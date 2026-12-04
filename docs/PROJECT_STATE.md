@@ -482,10 +482,8 @@ rule-based historical baseline. Аудит: [LANG-ARCH-AUDIT-01](audits/LANG-ARC
 | versionCode / versionName | `4` / `0.3.1-int1` | `5` / `0.3.1-ux1-int1` |
 | Status | not accepted; D-test pending | not accepted; independent APK review blocked |
 
-APK, English Pack, expressions, form index, dictionary DB, пользовательские
-тексты, screenshots, logs и test XML не входят в Git. English Pack — внутренний
-ресурс с неразрешёнными лицензиями/provenance; распространение запрещено до
-отдельного решения.
+Актуальные правила обмена рабочими материалами и ограничения доступа —
+в [регламенте](DEVELOPMENT_WORKFLOW.md#обмен-материалами).
 
 ## Снимок миграции GitHub и правила публикации
 
