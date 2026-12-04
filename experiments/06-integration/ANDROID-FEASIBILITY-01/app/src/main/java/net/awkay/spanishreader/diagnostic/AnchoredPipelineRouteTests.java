@@ -29,6 +29,9 @@ final class AnchoredPipelineRouteTests {
         invariantViolationSurfaces();
         routingSelectsTheAnchoredCandidate();
         intermediatesReleasedAfterCase();
+        // R07 export-contract preservation is verified from the device export:
+        // the result carrier is nested inside the Android-only Pipeline and is
+        // not re-implemented on the JVM just to be tested.
         System.out.println();
         System.out.println("passed " + passed + ", failed " + failed);
         if (failed > 0) System.exit(1);
@@ -331,6 +334,10 @@ final class AnchoredPipelineRouteTests {
                         Config.accepted()),
                 "order or membership changed: " + Arrays.toString(Config.accepted()));
     }
+
+    // ------------------------------------------------------------------
+    // R07 export contract and error isolation
+    // ------------------------------------------------------------------
 
     // ------------------------------------------------------------------
     // R02 no heavy intermediate outlives the case

@@ -374,23 +374,43 @@ final class Pipeline implements AutoCloseable {
 
             // The target is tokenized exactly once and the same list is handed to
             // both candidates. Nothing downstream re-tokenizes or re-runs a model.
+            // The target is tokenized at most once and the same list reaches both
+            // candidates. R07: a tokenization failure is isolated to the SimAlign
+            // slot — it is recorded there and cannot destroy a successful Native A
+            // candidate, nor run the anchored step on a half-built state.
             List<Tokenizer.Token> targetTokens = null;
-            if (alignEnabled) targetTokens = targetTokens(result.mt);
-            if (alignEnabled) {
+            Throwable tokenizationError = null;
+            if (alignEnabled || anchoredEnabled) {
                 try {
-                    runSimAlign(result, sourceTokens, targetTokens);
-                } catch (Throwable alignError) {
+                    targetTokens = targetTokens(result.mt);
+                } catch (Throwable error) {
+                    tokenizationError = error;
+                    android.util.Log.e("DiagnosticPipeline", "target tokenization failed", error);
+                }
+            }
+            if (alignEnabled) {
+                if (tokenizationError != null) {
                     result.bImpacted = true;
-                    result.b.markError(message(alignError));
-                    android.util.Log.e("DiagnosticPipeline", "SimAlign failed", alignError);
+                    result.b.markError(message(tokenizationError));
+                } else {
+                    try {
+                        runSimAlign(result, sourceTokens, targetTokens);
+                    } catch (Throwable alignError) {
+                        result.bImpacted = true;
+                        result.b.markError(message(alignError));
+                        android.util.Log.e("DiagnosticPipeline", "SimAlign failed", alignError);
+                    }
                 }
             }
             if (anchoredEnabled) {
                 // A separate try block: an anchored failure is recorded in its own
                 // candidate and must never hide a valid SimAlign baseline.
                 try {
-                    if (targetTokens == null) targetTokens = targetTokens(result.mt);
-                    runAnchored(result, sourceTokens, targetTokens);
+                    if (tokenizationError != null) {
+                        result.anchored.markError(message(tokenizationError));
+                    } else {
+                        runAnchored(result, sourceTokens, targetTokens);
+                    }
                 } catch (Throwable anchoredError) {
                     result.anchored.markError(message(anchoredError));
                     android.util.Log.e("DiagnosticPipeline", "Anchored failed", anchoredError);
@@ -399,8 +419,6 @@ final class Pipeline implements AutoCloseable {
             // The similarity matrix has served its purpose; do not let it, or the
             // BPE strings, outlive the case.
             if (result.alignInputs != null) result.alignInputs.release();
-            result.sourceBpe = new String[0];
-            result.targetBpe = new String[0];
             result.status = topStatus(result.a, result.b);
         } catch (Throwable error) {
             android.util.Log.e("DiagnosticPipeline", "process failed", error);

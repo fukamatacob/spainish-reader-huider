@@ -1,0 +1,118 @@
+{
+  "apk": {
+    "bytes": 1011825888,
+    "published": false,
+    "required_for_handoff": false,
+    "sha256": "dd8cf14c7a0719bb5289cd3e105dad5f23f775c59b38d2e158b708b6c9bfcf89"
+  },
+  "artifact_identity": {
+    "baseline_records_sha256": "e2dee823d67114ef198c32d5142f452e32c283836926cffa10b9f1e53c31b63e",
+    "hashes_bytes_not_strings": true,
+    "negative_tests": {
+      "tampered_file_with_valid_checksum_line": "rejected",
+      "well_formed_wrong_checksum": "rejected"
+    },
+    "npz_verified": true,
+    "paired_records_sha256": "8c025eb38b5abb990eb2ea50e556e78553f69ddfea3c25328577addf65cf6550",
+    "seals_rehashed": true
+  },
+  "checkpoint": {
+    "branch": "work/lc-android-anchored-experimental-01",
+    "r1_commit": "4ff5a31012e2740c94fcbb2f76cf8785f8b0c71b",
+    "research_tag": "lc-research-anchored-v1",
+    "research_tag_sha": "c6ab0c51b49d97c405e4e54f41bfaa372df5bed5"
+  },
+  "note": "Functional parity only. No claim of improved translation quality on Android. Text-free aggregate: counts and identities only.",
+  "prohibitions": {
+    "frozen_algorithm_modified": false,
+    "models_modified": false,
+    "performance_benchmark": false,
+    "production_language_core_modified": false,
+    "research_branch_modified": false,
+    "research_tag_modified": false,
+    "semantic_evaluation": false,
+    "semdev03_bulk_inference": false
+  },
+  "public_safe": true,
+  "r03_same_matrix": {
+    "cases": 240,
+    "fields_compared": 3314,
+    "fixture_committed": false,
+    "harness": "tests/jvm/export_same_matrix_fixture.py (frozen research functions) + SameMatrixReplay.java",
+    "inference": false,
+    "java_input": "identical similarity, word maps, original pairs, selected indices",
+    "precision": "full float64 via Python repr and Double.parseDouble",
+    "python_path": [
+      "adapter.similarity_matrix",
+      "frozen anchored_span pipeline"
+    ],
+    "renamed_previous_pass": "same-vector",
+    "result": "PASS \u2014 same-matrix 240/240 identical",
+    "structural_mismatches": 0
+  },
+  "r06_numerical_preservation": {
+    "anchored_decisions": "240/240 identical",
+    "argmax_links": "240/240 identical",
+    "bit_identical_to_original_loop": true,
+    "epsilon_or_tolerance": false,
+    "operands_widened_before_multiply": true,
+    "synthetic_test": "40 random shapes, exact doubleToRawLongBits comparison"
+  },
+  "r07_export_and_isolation": {
+    "accepted_contracts_unchanged": {
+      "B-FP32": true,
+      "B-INT8": true
+    },
+    "device_evidence": {
+      "anchored_mode_bpe_lengths": "source 5-7, target 4-7 (non-empty)",
+      "b_fp32_bpe_lengths": "source 5, target 7",
+      "b_int8_bpe_lengths": "source 5, target 7"
+    },
+    "heavy_intermediates_released": true,
+    "source_bpe_exported": true,
+    "target_bpe_exported": true,
+    "target_tokenization_error_isolated": true
+  },
+  "stage": "r2-changes-requested",
+  "status": "READY FOR TL REVIEW",
+  "task": "LC-ANDROID-ANCHORED-01",
+  "verification": {
+    "accepted_modes": {
+      "A": "unchanged",
+      "B-FP32": "OK, BPE exported",
+      "B-INT8": "OK, BPE exported"
+    },
+    "android_outcomes": {
+      "SYN-001": "OK/OK",
+      "SYN-002": "OK/OK",
+      "SYN-003": "OK/OK",
+      "SYN-004": "OK/ABSTAIN"
+    },
+    "android_smoke_cases": 4,
+    "component_jvm_assertions": {
+      "failed": 0,
+      "passed": 71
+    },
+    "inference_per_case": {
+      "bergamot": 1,
+      "onnx_session_run": 1,
+      "retries": 0,
+      "warmup": 0
+    },
+    "negative_checks": {
+      "failed": 0,
+      "passed": 9
+    },
+    "numerics_assertions": {
+      "failed": 0,
+      "passed": 7
+    },
+    "pipeline_route_assertions": {
+      "failed": 0,
+      "passed": 51
+    },
+    "same_matrix_cases": 240,
+    "same_vector_anchored_decisions": "240/240",
+    "same_vector_argmax_links": "240/240"
+  }
+}

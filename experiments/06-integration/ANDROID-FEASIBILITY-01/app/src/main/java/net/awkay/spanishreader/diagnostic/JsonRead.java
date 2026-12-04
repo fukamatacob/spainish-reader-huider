@@ -130,6 +130,28 @@ final class JsonRead {
             return out;
         }
 
+        int size() {
+            return values.size();
+        }
+
+        /** One nested array's doubles, preserving every parsed bit. */
+        double[] doubles(int index) {
+            return arrays().get(index).doubles();
+        }
+
+        /** All values as doubles, preserving every parsed bit. */
+        double[] doubles() {
+            double[] out = new double[values.size()];
+            for (int i = 0; i < out.length; i++) {
+                Object entry = values.get(i);
+                if (!(entry instanceof Number)) {
+                    throw new IllegalArgumentException("not a number");
+                }
+                out[i] = ((Number) entry).doubleValue();
+            }
+            return out;
+        }
+
         List<Obj> objects() {
             List<Obj> out = new ArrayList<>();
             for (Object entry : values) {

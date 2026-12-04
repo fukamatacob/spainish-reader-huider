@@ -45,31 +45,27 @@ final class SimilarityComputation {
             }
         }
 
-        double[] sourceNorms = new double[source.length];
-        for (int i = 0; i < source.length; i++) {
-            double norm = 0.0;
-            for (int d = 0; d < hidden; d++) {
-                double value = source[i][d];
-                norm += value * value;
-            }
-            sourceNorms[i] = Math.sqrt(norm);
-        }
-        double[] targetNorms = new double[target.length];
-        for (int j = 0; j < target.length; j++) {
-            double norm = 0.0;
-            for (int d = 0; d < hidden; d++) {
-                double value = target[j][d];
-                norm += value * value;
-            }
-            targetNorms[j] = Math.sqrt(norm);
-        }
-
+        // Mirrors the original SimAlign loop exactly. Both operands are widened
+        // to double *before* the multiplication; multiplying as float and widening
+        // the product afterwards rounds differently and was the R06 defect.
         double[][] sim = new double[source.length][target.length];
         for (int i = 0; i < source.length; i++) {
+            double sourceNorm = 0.0;
+            for (int d = 0; d < hidden; d++) {
+                double value = source[i][d];
+                sourceNorm += value * value;
+            }
+            sourceNorm = Math.sqrt(sourceNorm);
             for (int j = 0; j < target.length; j++) {
                 double dot = 0.0;
-                for (int d = 0; d < hidden; d++) dot += source[i][d] * target[j][d];
-                double cosine = dot / (sourceNorms[i] * targetNorms[j]);
+                double targetNorm = 0.0;
+                for (int d = 0; d < hidden; d++) {
+                    double s = source[i][d];
+                    double t = target[j][d];
+                    dot += s * t;
+                    targetNorm += t * t;
+                }
+                double cosine = dot / (sourceNorm * Math.sqrt(targetNorm));
                 sim[i][j] = (cosine + 1.0) / 2.0;
             }
         }

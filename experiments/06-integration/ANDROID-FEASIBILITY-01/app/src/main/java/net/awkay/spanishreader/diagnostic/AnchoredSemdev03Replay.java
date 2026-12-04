@@ -8,6 +8,7 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -38,6 +39,9 @@ import java.util.Map;
  */
 public final class AnchoredSemdev03Replay {
 
+    // The previous "same-matrix" claim was really a same-vector check. It is
+    // kept, renamed, and reported separately from the genuine same-matrix replay.
+
     private static final int HIDDEN_SIZE = 768;
     private static final int EXPECTED_CASES = 240;
 
@@ -46,8 +50,13 @@ public final class AnchoredSemdev03Replay {
     private static int negativeFailures;
 
     public static void main(String[] args) throws Exception {
+        if (args.length == 2 && "--same-matrix".equals(args[0])) {
+            SameMatrixReplay.run(java.nio.file.Paths.get(args[1]));
+            return;
+        }
         if (args.length != 1) {
             System.err.println("usage: AnchoredSemdev03Replay <ANCHORED-INDEPENDENT-DEV-01 dir>");
+            System.err.println("       AnchoredSemdev03Replay --same-matrix <fixture.jsonl>");
             System.exit(2);
         }
         Path root = Paths.get(args[0]).toAbsolutePath();
@@ -65,7 +74,7 @@ public final class AnchoredSemdev03Replay {
 
         List<String> recordLines = Files.readAllLines(records, StandardCharsets.UTF_8);
         List<String> referenceLines = Files.readAllLines(reference, StandardCharsets.UTF_8);
-        System.out.println("ANCHORED-INDEPENDENT-DEV-01 — SEMDEV-03 R03 replay");
+        System.out.println("ANCHORED-INDEPENDENT-DEV-01 — SEMDEV-03 SAME-VECTOR pass");
         System.out.println("baseline records=" + recordLines.size()
                 + " reference=" + referenceLines.size());
 
@@ -208,7 +217,7 @@ public final class AnchoredSemdev03Replay {
         SimilarityDrift drift = compareSimilarity(root, recordLines, referenceLines);
 
         System.out.println();
-        System.out.println("SAME-MATRIX REPLAY");
+        System.out.println("ANCHORED DECISIONS (similarity recomputed from the saved vectors)");
         System.out.println("  rows compared        : " + recordLines.size());
         System.out.println("  fields compared      : " + comparedFields);
         System.out.println("  attempted            : " + attempted);
@@ -227,6 +236,14 @@ public final class AnchoredSemdev03Replay {
                                 + drift.firstLinkDetail + ")" : ""));
         System.out.println("  reference            : recorded bpe_inter_pairs (NumPy)");
         System.out.println("  production path      : " + SimilarityComputation.pathDescription());
+        System.out.println("  ArgMax links         : "
+                + (drift.linkRowsDiffering == 0
+                        ? drift.linkRowsCompared + "/" + drift.rows + " identical"
+                        : drift.linkRowsDiffering + " rows differ"));
+        System.out.println("  Anchored decisions   : "
+                + (structuralFailures == 0
+                        ? recordLines.size() + "/" + recordLines.size() + " identical"
+                        : structuralFailures + " rows differ"));
         System.out.println();
         System.out.println("NEGATIVE TESTS");
         runNegativeTests(root, recordLines, referenceLines);
@@ -242,7 +259,7 @@ public final class AnchoredSemdev03Replay {
             System.out.println("RESULT: FAIL — the harness accepts inputs it must reject");
             System.exit(1);
         }
-        System.out.println("RESULT: PASS — same-matrix 240/240 identical, "
+        System.out.println("RESULT: PASS — 240/240 decisions identical, "
                 + negativeChecks + " negative checks hold");
     }
 
@@ -382,7 +399,60 @@ public final class AnchoredSemdev03Replay {
             }
         });
 
-        // 4. An out-of-range BPE-to-word index must be rejected by the component.
+        // 4. A tampered sealed file with an intact, correctly formatted checksum
+        //    must still be rejected: the digest has to be recomputed, not trusted.
+        negative("a tampered sealed file is rejected despite a valid checksum line", () -> {
+            try {
+                Path scratch = Files.createTempDirectory("r03-seal");
+                try {
+                Path tensorsSource = root.resolve("stage-d-run1/tensors");
+                Path copied = scratch.resolve("tensors");
+                Files.createDirectories(copied);
+                Path tensor = Files.list(tensorsSource).sorted().findFirst().orElseThrow();
+                Path copy = copied.resolve(tensor.getFileName());
+                byte[] bytes = Files.readAllBytes(tensor);
+                bytes[0] ^= 0xFF;                       // corrupt the payload
+                Files.write(copy, bytes);
+                Path seal = scratch.resolve("SHA256SUMS");
+                Files.writeString(seal, sha256(tensor) + "  tensors/"
+                        + tensor.getFileName() + "\n");
+                List<String> sealProblems = new ArrayList<>();
+                checkSeal(seal, "tensors/" + tensor.getFileName(), sealProblems, "tampered");
+                if (sealProblems.isEmpty()) {
+                    throw new AssertionError("a corrupted payload passed the seal check");
+                }
+                } finally {
+                    deleteTree(scratch);
+                }
+            } catch (IOException error) {
+                throw new RuntimeException(error);
+            }
+        });
+        // 5. A seal whose recorded digest is syntactically fine but wrong for an
+        //    untouched file must also be rejected.
+        negative("a wrong but well-formed checksum is rejected", () -> {
+            try {
+                Path scratch = Files.createTempDirectory("r03-seal-wrong");
+                try {
+                    Path sealedRecord = root.resolve("stage-d-run1/records.jsonl");
+                    Path copy = scratch.resolve("records.jsonl");
+                    Files.copy(sealedRecord, copy);
+                    Path seal = scratch.resolve("SHA256SUMS");
+                    Files.writeString(seal, "0".repeat(64) + "  records.jsonl\n");
+                    List<String> sealProblems = new ArrayList<>();
+                    checkSeal(seal, "records.jsonl", sealProblems, "wrong");
+                    if (sealProblems.isEmpty()) {
+                        throw new AssertionError("a wrong checksum was accepted");
+                    }
+                } finally {
+                    deleteTree(scratch);
+                }
+            } catch (IOException error) {
+                throw new RuntimeException(error);
+            }
+        });
+
+        // 6. An out-of-range BPE-to-word index must be rejected by the component.
         negative("an out-of-range BPE-to-word index is rejected", () -> {
             int[] broken = alignment.intArray("bpe_to_word", 1).clone();
             broken[0] = targetTokens.size() + 5;
@@ -413,6 +483,18 @@ public final class AnchoredSemdev03Replay {
             }
             throw new AssertionError("the truncated matrix was accepted");
         });
+    }
+
+    private static void deleteTree(Path root) {
+        try (java.util.stream.Stream<Path> walk = Files.walk(root)) {
+            walk.sorted(java.util.Comparator.reverseOrder()).forEach(path -> {
+                try {
+                    Files.deleteIfExists(path);
+                } catch (IOException ignored) {
+                }
+            });
+        } catch (IOException ignored) {
+        }
     }
 
     private static void negative(String label, Runnable body) {
@@ -576,22 +658,72 @@ public final class AnchoredSemdev03Replay {
     }
 
     /** The seal must cover the named artifact with a well-formed SHA-256. */
-    private static void checkSeal(Path seal, String name, List<String> problems,
-                                  String label) throws IOException {
-        Map<String, String> entries = new HashMap<>();
+    /**
+     * Verify a seal by hashing the bytes of every file it lists.
+     *
+     * <p>Parsing the digest strings alone proves nothing: a tampered file with a
+     * correctly formatted but unchanged checksum would pass. Every listed file is
+     * re-hashed here, and a listed file that is missing or whose digest differs is
+     * a hard failure.
+     */
+    private static void checkSeal(Path seal, String required, List<String> problems,
+                                 String label) throws IOException {
+        Path root = seal.getParent();
+        Map<String, String> entries = new LinkedHashMap<>();
         for (String line : Files.readAllLines(seal, StandardCharsets.UTF_8)) {
             if (line.trim().isEmpty()) continue;
-            String[] parts = line.split("  ", 2);
-            if (parts.length == 2) entries.put(parts[1], parts[0]);
+            int split = line.indexOf("  ");
+            if (split != 64) {
+                problems.add(label + ": malformed seal line");
+                continue;
+            }
+            entries.put(line.substring(split + 2), line.substring(0, split));
         }
-        if (!entries.containsKey(name)) {
-            problems.add(label + ": seal does not cover " + name);
+        if (!entries.containsKey(required)) {
+            problems.add(label + ": seal does not cover " + required);
             return;
         }
-        String digest = entries.get(name);
-        if (digest.length() != 64 || !digest.matches("[0-9a-f]+")) {
-            problems.add(label + ": seal digest for " + name + " is malformed");
+        if (entries.size() < 2) {
+            problems.add(label + ": seal lists fewer files than expected");
         }
+        int verified = 0;
+        for (Map.Entry<String, String> entry : entries.entrySet()) {
+            Path file = root.resolve(entry.getKey());
+            if (!Files.isRegularFile(file)) {
+                problems.add(label + ": sealed file is missing: " + entry.getKey());
+                continue;
+            }
+            String actual = sha256(file);
+            if (!actual.equals(entry.getValue())) {
+                problems.add(label + ": sealed payload hash mismatch for "
+                        + entry.getKey() + " (recorded " + entry.getValue()
+                        + ", actual " + actual + ")");
+                continue;
+            }
+            verified++;
+        }
+        if (verified != entries.size()
+                && problems.stream().noneMatch(p -> p.startsWith(label))) {
+            problems.add(label + ": not every sealed file verified");
+        }
+    }
+
+    /** SHA-256 of a file's bytes. */
+    static String sha256(Path file) throws IOException {
+        java.security.MessageDigest digest;
+        try {
+            digest = java.security.MessageDigest.getInstance("SHA-256");
+        } catch (java.security.NoSuchAlgorithmException error) {
+            throw new IOException("SHA-256 is unavailable", error);
+        }
+        try (java.io.InputStream stream = Files.newInputStream(file)) {
+            byte[] buffer = new byte[1 << 20];
+            int read;
+            while ((read = stream.read(buffer)) >= 0) digest.update(buffer, 0, read);
+        }
+        StringBuilder hex = new StringBuilder(64);
+        for (byte value : digest.digest()) hex.append(String.format("%02x", value));
+        return hex.toString();
     }
 
     private AnchoredSemdev03Replay() {

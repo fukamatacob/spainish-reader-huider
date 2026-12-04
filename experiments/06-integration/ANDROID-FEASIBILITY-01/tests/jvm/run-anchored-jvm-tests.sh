@@ -128,13 +128,17 @@ echo "== compiling =="
     "$SRC/MutualArgMax.java" \
     "$SRC/AnchoredTargetSpan.java" "$SRC/AnchoredCandidateRouting.java" \
     "$SRC/AnchoredTargetSpanTests.java" "$SRC/AnchoredPipelineRouteTests.java" \
-    "$SRC/AnchoredSemdev03Replay.java" "$SRC/JsonRead.java" "$SRC/NpzReader.java" 2>&1
+    "$SRC/AnchoredSemdev03Replay.java" "$SRC/SameMatrixReplay.java" \
+    "$SRC/SimilarityNumericsTests.java" "$SRC/JsonRead.java" "$SRC/NpzReader.java" 2>&1
 
 echo "== component unit tests =="
 "$JAVA" -cp "$OUT/classes" net.awkay.spanishreader.diagnostic.AnchoredTargetSpanTests
 
-echo "== pipeline route regression tests (R01/R02/R04) =="
+echo "== pipeline route regression tests (R01/R02/R04/R07) =="
 "$JAVA" -cp "$OUT/classes" net.awkay.spanishreader.diagnostic.AnchoredPipelineRouteTests
+
+echo "== similarity numerics regression tests (R06) =="
+"$JAVA" -cp "$OUT/classes" net.awkay.spanishreader.diagnostic.SimilarityNumericsTests
 
 if [ "${1:-}" != "" ]; then
     echo "== SEMDEV-03 same-input replay =="
