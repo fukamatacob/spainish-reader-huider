@@ -1,0 +1,35 @@
+ALPHA-TXT-IMPORT-CRASH-01 — прогон по матрице случаев
+База: принятый продукт 65c22fc553f62728d91e49484b906fc1d76738fa
+APK: 57f792a6d0d1f34c0ebaed34dd1f6e2bf583408e3897fe18fbe50f1fbc59ead0
+Устройство: emulator-5566, sdk_gphone64_arm64, API 36, 1080x2340, density 420, font_scale=1.0
+Путь: приложение -> "Load TXT" -> системный SAF picker -> файл в /sdcard/Download/
+
+file                                            | verdict | detail
+------------------------------------------------|---------|-------------------------------
+отмена в picker                                  | OK      | возврат в Library, процесс жив
+short.txt (~50 B)                                | OK      | точный текст, "short.txt · UTF_8"
+02_espanol_largo_utf8.txt (1 685 040 B)          | CRASH   | height of 4350345
+04_sinteticheskij_windows1251.txt (892 913 B)    | CRASH   | height of 3132606
+mid-50k.txt  (50 013 симв. / 1 099 строк)        | OK      | "mid-50k.txt · UTF_8"
+mid-70k.txt  (69 999 симв. / 1 543 строки)       | OK      | "mid-70k.txt · UTF_8"
+mid-75k.txt  (75 022 симв. / 1 656 строк)        | CRASH   | height of 266043
+mid-80k.txt  (80 002 симв. / 1 771 строка)       | CRASH   | height of 284748
+mid-110k.txt (110 006 симв. / 2 423 строки)      | CRASH   | height of 392193
+mid-120k.txt (120 037 симв. / 2 667 строк)       | CRASH   | height of 429081
+one-paragraph-700k.txt (637 529 симв., 0 \n)     | CRASH   | height of 1638990
+
+Замечания по методике:
+- short.txt и 04_sinteticheskij_windows1251.txt в общем прогоне оказались ниже
+  видимой части списка picker (файлы отсортированы по времени добавления),
+  поэтому проверены отдельным прогоном с прокруткой. Результат в таблице —
+  из этого отдельного прогона.
+- Для всех CRASH-строк процесс после падения отсутствует
+  (APP_NOT_RUNNING), сверху launcher; в crash-буфере записан
+  IllegalArgumentException из OutlinedTextFieldMeasurePolicy.
+- Высоты для 02_espanol_largo_utf8.txt и 04_sinteticheskij_windows1251.txt
+  совпали при повторном прогоне до пикселя — падение детерминированное.
+
+Состояние данных после падения (оба целевых фикстура):
+  documents = 0, document_blocks = 0, reading_progress = 0, lookup_events = 0
+  files/ содержит только profileInstalled; снимка черновика нет
+  Library пуста; два перезапуска подряд — приложение живо, повторного краха нет

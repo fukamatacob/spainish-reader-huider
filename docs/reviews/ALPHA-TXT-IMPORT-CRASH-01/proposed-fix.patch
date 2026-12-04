@@ -1,0 +1,17 @@
+diff --git a/experiments/06-integration/INT0/app/src/main/kotlin/net/awkay/spanishreader/integration/ImportScreen.kt b/experiments/06-integration/INT0/app/src/main/kotlin/net/awkay/spanishreader/integration/ImportScreen.kt
+index e2da166..36e04a3 100644
+--- a/experiments/06-integration/INT0/app/src/main/kotlin/net/awkay/spanishreader/integration/ImportScreen.kt
++++ b/experiments/06-integration/INT0/app/src/main/kotlin/net/awkay/spanishreader/integration/ImportScreen.kt
+@@ -205,6 +205,12 @@ fun ImportScreen(
+                 label = { Text("Spanish text") },
+                 enabled = !frozen && !preparing,
+                 minLines = 12,
++                // The field is laid out at its full text height. A draft past roughly
++                // 1,600 rendered lines exceeds Compose's packed constraint limit
++                // (2^18 - 1 px) and the measure pass throws, killing the process.
++                // Capping the visible lines keeps the field scrollable and bounded,
++                // and the saved/committed text is still the whole draft.
++                maxLines = 24,
+                 modifier = Modifier.fillMaxWidth().testTag("import-text"),
+             )
+             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
