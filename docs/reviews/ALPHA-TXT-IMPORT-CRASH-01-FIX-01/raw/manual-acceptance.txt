@@ -1,0 +1,53 @@
+== provenance ==
+HEAD=6d86a4b92d763c8560fe6b9b297a7c70f351d22c
+TREE=c0ec9d38610f8986649e7238bd5e5609151f2544
+BRANCH=fix/alpha-txt-import-crash-01
+INSTALLED_APK_SHA=a1b1b2b63b951545231d0d609922fc5e46cb6d18169b3e06c0f16efa3fb54343
+    versionCode=5 minSdk=26 targetSdk=36
+    lastUpdateTime=2026-12-05 01:41:28
+DEVICE_FINGERPRINT=google/sdk_gphone64_arm64/emu64a:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys
+FONT_SCALE=1.0
+DENSITY=Physical density: 420
+
+== c1: original Spanish TXT ==
+PASS|c1 Spanish TXT opened, editor on screen
+INFO|text="02_espanol_largo_utf8.txt · UTF_8"
+INFO|c1 editor field height = 1327px (bounds="[53,652][1027,1979]")
+PASS|c1 editor field height 1327 px is bounded (pre-fix draft asked for 4350345 px)
+
+== c2: original Windows-1251 ==
+PASS|c2 Windows-1251 opened, editor on screen
+
+== c3: one paragraph without line breaks ==
+PASS|c3 one paragraph opened, editor on screen
+
+== c4: editing and scrolling available on the long draft ==
+PASS|c4 typing and scrolling on the long draft, process alive
+
+== c5: leave and reopen — whole draft restored ==
+PASS|c5 snapshot exists in noBackupFilesDir (3380442 bytes)
+PASS|c5 editor reopened with the saved draft
+INFO|c5 snapshot pulled: 3380442 bytes
+PASS|c5 snapshot text equals the source exactly (1620040 chars)
+
+== c6: save a long document — whole content in the DB ==
+PASS|c6 save returned to Library
+INFO|c6 db bytes=4878336 wal=4960512
+PASS|c6 documents.source_text equals the source exactly (1620040 chars)
+PASS|c6 word_count matches the source (300006)
+PASS|c6 all 2501 blocks appear in the source in order
+INFO|c6 document id=7ab4f14a-f07c-49fc-a93d-00eaccbdae60 title='02_espanol_largo_utf8' blocks=2501
+== c7: increased system font scale ==
+INFO|font_scale now 1.5
+PASS|c7 Spanish TXT at font_scale 1.5 opened, editor on screen
+PASS|c7 actions reachable at font_scale 1.5
+
+== c8: short TXT and picker cancel ==
+PASS|c8 short TXT opened, editor on screen
+INFO|text="short.txt · UTF_8"
+PASS|c8 cancel returns to Library, process alive
+
+== crash buffer after the whole run ==
+       0 <ROOT>/artifacts/ALPHA-TXT-IMPORT-CRASH-01-FIX-01/crash-buffer.txt
+
+RESULT|failures=0

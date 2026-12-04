@@ -1,0 +1,3 @@
+INFO|provenance=text="04_sinteticheskij_windows1251.txt · WINDOWS_1252 · Invalid UTF-8; decoded as Windows-1252 with explicit fallback policy. Encoding is ambiguous."
+PASS|c2 no crash, encoding stated explicitly
+RESULT|failures=0

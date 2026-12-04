@@ -205,6 +205,12 @@ fun ImportScreen(
                 label = { Text("Spanish text") },
                 enabled = !frozen && !preparing,
                 minLines = 12,
+                // The field is laid out at its full text height. A draft past roughly
+                // 1,600 rendered lines exceeds Compose's packed constraint limit
+                // (2^18 - 1 px) and the measure pass throws, killing the process.
+                // Capping the visible lines bounds the measured height while the whole
+                // draft stays in `value`; the rest is reachable by scrolling the field.
+                maxLines = 24,
                 modifier = Modifier.fillMaxWidth().testTag("import-text"),
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

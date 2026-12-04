@@ -1,0 +1,29 @@
+SIGSEGV в RenderThread во время первого комбинированного прогона четырёх import-suite.
+Источник: logcat -b crash + logcat SIGSEGV, эмулятор emulator-5566, 2026-12-05 01:30:45.
+
+12-05 01:30:45.070 22692 22710 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x18 in tid 22710 (RenderThread), pid 22692 (der.integration)
+12-05 01:30:45.860   666  1068 I ActivityManager: Process net.awkay.spanishreader.integration (pid 22692) has died: fg  TOP
+
+Signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0000000000000018
+Cause: null pointer dereference
+pid: 22692, tid: 22710, name: RenderThread  >>> net.awkay.spanishreader.integration <<<
+Process uptime: 87s
+ABI: 'arm64'
+
+backtrace (12 total frames):
+  #00 pc 00000000002034bc  /system/lib64/libhwui.so (android::uirenderer::BaseRenderNodeAnimator::pushStaging(android::uirenderer::AnimationContext&)+16)
+  #01 pc 00000000003a3a28  /system/lib64/libhwui.so (android::uirenderer::AnimatorManager::pushStaging()+208)
+  #02 pc 00000000003a43fc  /system/lib64/libhwui.so (android::uirenderer::AnimationContext::runRemainingAnimations(android::uirenderer::TreeInfo&)+56)
+
+Вывод: падение целиком внутри системного libhwui (RenderThread, аниматоры),
+ни одного кадра из net.awkay.spanishreader. Инструментальный прогон
+закончился на ImportLifecycleTest.systemBackLeavesTheEditorThroughItsOwnExitAndKeepsTheDraft
+с "Process crashed".
+
+Проверка на воспроизводимость:
+- ImportLifecycleTest отдельно: 2/2 прогона OK (5 tests).
+- Тот же комбинированный набор из четырёх suite: 2/2 прогона OK (31 tests), SIGSEGV не повторился.
+- logcat после повторов: 0 записей "Fatal signal 11".
+
+Классифицируется как флейк системного рендерера эмулятора, не регрессия фикса:
+падение не в коде приложения и не воспроизводится при повторе.
