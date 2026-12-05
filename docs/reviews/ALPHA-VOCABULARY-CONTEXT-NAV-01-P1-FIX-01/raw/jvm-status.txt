@@ -1,0 +1,2 @@
+JVM_RESULT|net.awkay.spanishreader.integration.VocabularyLoaderTest|tests=8|failures=0|errors=0|skipped=0
+JVM_RESULT|net.awkay.spanishreader.integration.VocabularyProjectionTest|tests=13|failures=0|errors=0|skipped=0
