@@ -58,6 +58,56 @@
   Исторические desktop-эксперименты dict-xs/Bergamot на development-наборе
   выполнены и приняты ранее; новых desktop-прогонов не требуется.
 
+## LC-READER-EXPERIMENTAL-01 — Anchored внутри Reader Huider
+
+| Поле | Значение |
+|---|---|
+| Статус | **ACCEPTED WITH LIMITATIONS** (TL, #132) |
+| Ветка | `work/lc-reader-experimental-01` |
+| Продуктовая база | `f890dfd2c2352fa2cb50d04535fc5931b2960495` (tree `e3f9c61d`) |
+| Принятый checkpoint | `4b440a20edcf9a3abca8732162dc34cfb676cc19` (tree `7f66cbca`) |
+| Нормативная реализация | `f9c8e29b178ab76af0c44dce332886c73f7f2fa3` (#131) |
+| Research-тег | `lc-research-anchored-v1` = `c6ab0c5` — не изменён |
+| Issue | [#132](https://github.com/fukamatacob/spainish-reader-huider/issues/132) — CLOSED |
+| Экспериментальная APK | локально `INT0/app/build/outputs/apk/debug/app-debug.apk`, 473 741 440 B, не публикуется |
+| Обычная APK | 21 576 401 B, 0 элементов движка |
+| Приватные записи | `experiments/06-integration/INT0/artifacts/lc-reader-experimental-01/` (gitignored) |
+| Агрегат | `experiments/06-integration/INT0/evidence/lc-reader-experimental-01/summary.json` |
+
+**Что принято:** Anchored Language Core подключён к реальному Reader Huider как
+вторая реализация `LexicalLookupPort`. U-LONGEST восстановлен и работает на
+поставляемом inventory. Запрос валидируется до inference. Непрерывная единица
+возвращается одним span. Очередь ограничена одной выполняющейся и одной
+ожидающей операцией. Lease покрывает загрузку и исполнение. Результат не
+записывается в History/Vocabulary/User DB.
+
+**Проверки на устройстве:** шесть назначенных случаев через `ReaderController`
+с реальным `ReaderToken`; расширение span подтверждено на обоих случаях
+SEMDEV-03 (SD03-0012 «of» → «of the», SD03-0026 «caused» → «exposed caused»);
+JVM replay на захваченных intermediates совпадает по всем структурным полям;
+246 JVM-тестов, 0 провалов; обычная сборка 188 тестов, 0 провалов.
+
+**Практические характеристики:** холодная инициализация 7,71 с; медиана
+прогретого запроса 66 мс; runtime assets 466 МБ; память после загрузки
+≈ 832 МБ. Основное ограничение UX — первоначальная загрузка моделей.
+
+**Ограничения приёмки:**
+
+- TL самостоятельно не запускал Android и JVM-тесты; один capture проверен
+  независимым вычислением.
+- Сосуществование с настоящим English pack не проверено — на эмуляторе пакет
+  отсутствует, coexistence проверен управляемой legacy-реализацией.
+- Языковое качество и производительность на физическом устройстве не
+  оценивались. Расширенный перевод SD03-0026 выглядит сомнительно, но алгоритм
+  по одному известному случаю не меняется.
+- `assumeTrue` в JVM replay может молча пропустить сравнение без capture; при
+  приёмочном запуске отсутствие capture должно означать незавершённую проверку.
+
+**Следующий этап:** практическое тестирование на Samsung S25 Plus — **READY FOR
+OWNER APPROVAL**. Установка только после разрешения владельца, отдельным
+приложением, без замены текущего Reader Huider. Production adoption **NOT
+AUTHORIZED**.
+
 ## ANDROID-FEASIBILITY-01 — диагностическая APK
 
 | Поле | Значение |
