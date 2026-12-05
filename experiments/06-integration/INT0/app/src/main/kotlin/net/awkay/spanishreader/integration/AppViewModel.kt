@@ -442,6 +442,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             viewModelScope,
             binding,
             lookupError,
+            // The experimental build starts the context request on the ordinary
+            // tap; the ordinary build installs no provider, so this is a no-op.
+            autoContextTranslation = ContextualTranslationSeam.provider != null,
         )
         reader = controller
         screen = Screen.Reader(documentId)

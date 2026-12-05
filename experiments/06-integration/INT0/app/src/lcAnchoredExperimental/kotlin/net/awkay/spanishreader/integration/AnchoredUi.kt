@@ -103,6 +103,9 @@ object AnchoredPresentationMapper {
             val targetSurface: String?,
             val spanExtended: Boolean,
             val selectionStatus: String,
+            /** Block-local span of the validated continuous source unit. */
+            val sourceStartUtf16: Int? = null,
+            val sourceEndUtf16: Int? = null,
         ) : Presentation
 
         data class Unrepresentable(val reason: String) : Presentation
@@ -149,15 +152,23 @@ object AnchoredPresentationMapper {
             result.engine?.resourceGeneration?.let { append(" · ").append(it) }
         }
         val outcome = observation?.outcome
+        val multiword = unit.kind == net.awkay.spanishreader.integration.core.language.contract
+            .DetectedUnitKind.MULTIWORD
+        // The adapter already proved these are exact block-local slices of the
+        // displayed text; the highlight uses them as they are.
+        val sourceSpan = unit.sourceSegments.singleOrNull()?.takeIf {
+            multiword && it.endUtf16 > it.startUtf16
+        }
         return Presentation.Representable(
             detectedForm = unit.form,
-            multiword = unit.kind == net.awkay.spanishreader.integration.core.language.contract
-                .DetectedUnitKind.MULTIWORD,
+            multiword = multiword,
             translation = translation.text,
             engineLabel = engineLabel,
             targetSurface = target?.segments?.firstOrNull()?.surface,
             spanExtended = outcome?.changedPrimary == true,
             selectionStatus = outcome?.selectionStatus ?: "UNKNOWN",
+            sourceStartUtf16 = sourceSpan?.startUtf16,
+            sourceEndUtf16 = sourceSpan?.endUtf16,
         )
     }
 }

@@ -140,7 +140,15 @@ class AnchoredOnDeviceSmokeTest {
                 as ImportResult.Success).document
             val documentId = repository.importDocument(
                 document, DocumentSourceKind.PASTE, now = 1_000)
-            val controller = ReaderController(documentId, repository, llm, scope)
+            val controller = ReaderController(
+                documentId,
+                repository,
+                llm,
+                scope,
+                // The owner path: the ordinary tap starts the one context request.
+                // The full card is display-only and never repeats inference.
+                autoContextTranslation = true,
+            )
             controller.load()
 
             // The real ReaderToken from the loaded document at the exact offsets.
@@ -175,7 +183,7 @@ class AnchoredOnDeviceSmokeTest {
             val before = runtime?.measurements()
             val started = android.os.SystemClock.elapsedRealtime()
             controller.onTokenTap(token, 1_000L, 500L, case.tapStartUtf16)
-            controller.requestContextualTranslation()
+            // No explicit request: the ordinary tap must have started it.
             val terminal = withTimeoutOrNull(180_000) {
                 while (true) {
                     val view = controller.contextualTranslation

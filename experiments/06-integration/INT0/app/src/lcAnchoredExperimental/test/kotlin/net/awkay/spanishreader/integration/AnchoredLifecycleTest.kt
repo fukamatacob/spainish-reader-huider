@@ -428,6 +428,47 @@ class AnchoredLifecycleTest {
         assertEquals("ventana", published.last().detectedForm)
     }
 
+    @Test
+    fun aMultiwordUnitPublishesItsExactBlockLocalSourceOffsets() = runTest {
+        val block = "Cuando llegué, acababa de salir."
+        val runtime = ControlledRuntime(scope = this, multiwordSuffix = " de")
+        val queue = queue(runtime, this)
+        val published = CopyOnWriteArrayList<ContextualTranslationSeam.View>()
+        val request = request(block, form = "acababa")
+
+        queue.submit(entry("session", request, published))
+        runCurrent()
+
+        val view = published.last()
+        assertEquals("OK", view.state)
+        assertEquals("acababa de", view.detectedForm)
+        assertTrue(view.multiword)
+        assertEquals(block.indexOf("acababa de"), view.sourceStartUtf16)
+        assertEquals(block.indexOf("acababa de") + "acababa de".length, view.sourceEndUtf16)
+        // The offsets are exact slices of the displayed block, not a re-search.
+        assertEquals(
+            "acababa de",
+            block.substring(view.sourceStartUtf16!!, view.sourceEndUtf16!!),
+        )
+    }
+
+    @Test
+    fun aWordUnitPublishesNoMultiwordHighlightOffsets() = runTest {
+        val runtime = ControlledRuntime(scope = this)
+        val queue = queue(runtime, this)
+        val published = CopyOnWriteArrayList<ContextualTranslationSeam.View>()
+        val request = request("La ventana está abierta.")
+
+        queue.submit(entry("session", request, published))
+        runCurrent()
+
+        val view = published.last()
+        assertEquals("ventana", view.detectedForm)
+        assertFalse(view.multiword)
+        assertNull(view.sourceStartUtf16)
+        assertNull(view.sourceEndUtf16)
+    }
+
     // ---------------------------------------------------------------- helpers
 
     private fun queue(runtime: AnchoredRuntime, scope: TestScope): AnchoredLookupQueue {
@@ -468,10 +509,14 @@ class AnchoredLifecycleTest {
 
     private var counter = 0
 
-    private fun request(block: String): net.awkay.spanishreader.integration.core.language.contract
+    private fun request(
+        block: String,
+        form: String? = null,
+    ): net.awkay.spanishreader.integration.core.language.contract
         .LexicalLookupRequest {
         val factory = LexicalLookupRequestFactory(ReaderDocumentIdentity("doc", "hash", "0.2", 1))
-        val token = ReaderTokenizer.tokenize(0, block).first { it.text.length > 3 }
+        val token = ReaderTokenizer.tokenize(0, block)
+            .first { if (form == null) it.text.length > 3 else it.text == form }
         return requireNotNull(factory.tapRequest("block", block, token))
     }
 
@@ -479,7 +524,10 @@ class AnchoredLifecycleTest {
      * A controlled runtime: records the context-relative spans it was asked to
      * analyse and can block or fail on demand.
      */
-    private class ControlledRuntime(private val scope: TestScope) : AnchoredRuntime {
+    private class ControlledRuntime(
+        private val scope: TestScope,
+        private val multiwordSuffix: String? = null,
+    ) : AnchoredRuntime {
         val started = CopyOnWriteArrayList<String>()
         private val gates = LinkedHashMap<String, CompletableDeferred<Unit>>()
         @Volatile var failure: String? = null
@@ -504,19 +552,25 @@ class AnchoredLifecycleTest {
             gates[contextText]?.await()
             if (!isStillWanted()) return AnchoredRuntime.Observation.Dropped
             failure?.let { return AnchoredRuntime.Observation.Unavailable(it) }
+            val sourceEnd = tapEnd + (multiwordSuffix?.length ?: 0)
+            val form = contextText.substring(tapStart, sourceEnd)
+            val multiword = multiwordSuffix != null
+            val primary = if (multiword) "was just" else "window"
+            val target = if (multiword) "She was just leaving." else "The window is open."
+            val targetStart = target.indexOf(primary)
             return AnchoredRuntime.Observation.Ready(
                 AnchoredRuntime.Outcome(
                     status = "OK",
                     reason = null,
-                    detectedForm = contextText.substring(tapStart, tapEnd),
-                    detectedKind = "WORD",
-                    selectionStatus = "TAP_ONLY",
-                    sourceSegments = listOf(intArrayOf(tapStart, tapEnd)),
-                    primary = "window",
-                    targetText = "The window is open.",
-                    targetSegments = listOf(intArrayOf(4, 10)),
+                    detectedForm = form,
+                    detectedKind = if (multiword) "MULTIWORD" else "WORD",
+                    selectionStatus = if (multiword) "EXPRESSION_SELECTED" else "TAP_ONLY",
+                    sourceSegments = listOf(intArrayOf(tapStart, sourceEnd)),
+                    primary = primary,
+                    targetText = target,
+                    targetSegments = listOf(intArrayOf(targetStart, targetStart + primary.length)),
                     baselineStatus = "OK",
-                    baselinePrimary = "window",
+                    baselinePrimary = primary,
                     attempted = true,
                     changedPrimary = false,
                 ),

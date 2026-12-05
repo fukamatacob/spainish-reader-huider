@@ -219,6 +219,8 @@ class AnchoredLookupQueue(
                                 text = presentation.translation,
                                 detectedForm = presentation.detectedForm,
                                 multiword = presentation.multiword,
+                                sourceStartUtf16 = presentation.sourceStartUtf16,
+                                sourceEndUtf16 = presentation.sourceEndUtf16,
                                 detail = buildString {
                                     append(presentation.engineLabel)
                                     append(" · baseline ")

@@ -1,0 +1,126 @@
+{
+  "task": "LC-READER-UX-01",
+  "issue": 136,
+  "branch": "work/lc-reader-ux-01",
+  "base": "64251f7109fe99e1c3066a5a31dd72e49f1da8f2",
+  "status": "READY FOR TL REVIEW",
+  "scope": {
+    "anchored_algorithms_models_inventory_unchanged": true,
+    "public_language_core_contract_unchanged": true,
+    "user_db_schema_unchanged": true,
+    "ordinary_alpha_default_build_unchanged": true,
+    "new_dependencies": 0,
+    "new_models_or_data_downloaded": false,
+    "specific_owner_smoke_examples_special_cased": false
+  },
+  "english_pack": {
+    "cause": "The three int1-english-*.tsv assets are gitignored by the repository root .gitignore and were absent from this fresh worktree, so AppContainer had no dictionary to load.",
+    "files_restored_from_existing_local_copy": [
+      "int1-english-pack.tsv",
+      "int1-english-expressions.tsv",
+      "int1-english-forms.tsv"
+    ],
+    "pack_bytes": 14508036,
+    "pack_sha256": "bd3ef0786b0aa95368f2e3ce99edc7fb3447dd6f2e1bda8db7218ba18ea5d598",
+    "expressions_sha256": "07c8013c267fcd73ad0d1dd8d9c943c7bbe55d3faa7ebd67be6ff078d68096ef",
+    "forms_sha256": "721730124b49216709b4e4c03a746b901a1337f2128329d86043e5ece825c5d6",
+    "identical_copies_found_across_local_worktrees": 28,
+    "committed_to_git": false,
+    "real_legacy_lookup_verified_on_device": true
+  },
+  "automatic_context_translation": {
+    "entry_point": "ReaderController.onTokenTap (autoContextTranslation enabled only by the experimental composition root)",
+    "reuses_existing_request_validator_provider_queue_runtime": true,
+    "parallel_inference_paths": 0,
+    "open_card_runs_inference": false,
+    "cold_init_remains_lazy": true,
+    "popover_waits_for_engine": false,
+    "cancellation_invalidation_and_stale_guards_preserved": true,
+    "duplicate_request_guard": "one view per Reader displayVersion"
+  },
+  "multiword_highlight": {
+    "offsets_source": "validated continuous source unit from AnchoredLanguageCoreAdapter (block-local UTF-16)",
+    "string_research_performed": false,
+    "cleared_on_word_change": true,
+    "cleared_on_card_close": true,
+    "cleared_on_document_change": true,
+    "verified_example": {
+      "tapped": "acababa",
+      "highlighted": "acababa de",
+      "span_utf16": [15, 25]
+    }
+  },
+  "presentation_policy": {
+    "anchored_ok_first": true,
+    "loading_shows_legacy_plus_indicator": true,
+    "abstain_shows_legacy_if_present": true,
+    "error_or_unavailable_leaves_legacy_working": true,
+    "legacy_missing_with_anchored_ok_shows_context": true,
+    "neither_result_shows_one_clear_message": true,
+    "merged_into_artificial_dictionary_sense": false,
+    "provenance_distinguishable": true,
+    "diagnostic_fallback_launches_inference": false,
+    "user_view_removes": [
+      "model hashes",
+      "component versions",
+      "baseline OK",
+      "span extended",
+      "internal ABSTAIN reason codes"
+    ],
+    "diagnostics_retained_in_logcat_tag": "AnchoredReader"
+  },
+  "verification": {
+    "jvm_experimental_suite": {"tests": 248, "failures": 0, "errors": 0, "skipped": 1},
+    "jvm_ordinary_suites": {"app": 188, "core": 109, "llm": 3, "secure": 29, "failures": 0},
+    "instrumented_experimental_targeted": {"tests": 36, "failures": 0},
+    "instrumented_experimental_full": {
+      "tests": 211,
+      "clean_full_runs": false,
+      "note": "Full-package runs show intermittent failures in unrelated ActivityScenario/DB-teardown tests (ReaderResumeFilePickerTest, ImportEditorTest, IntegrationFlowTest, ReaderControllerTest). The same failures reproduce on the untouched checkpoint worktree; targeted Reader/Anchored suites pass."
+    },
+    "instrumented_ordinary_reader": {"tests": 15, "failures": 0},
+    "controlled_runtime_used": true,
+    "real_engine_used_for_owner_smoke": true,
+    "semdev_bulk_inference": false
+  },
+  "owner_smoke_on_device": {
+    "device": "Android emulator sdk_gphone64_arm64, API 36, arm64-v8a",
+    "cold_load_seconds": 5.2,
+    "warm_translation": "near-instant",
+    "ordinary_word": {"tapped": "comió", "contextual": "ate", "legacy": "to eat"},
+    "multiword": {"tapped": "acababa", "detected": "acababa de", "highlighted": "acababa de"},
+    "abstain": {"tapped": "Mañana", "state": "ABSTAIN", "legacy": "Multiple"},
+    "screenshots": [
+      "evidence/lc-reader-ux-01/screenshots/anchored-owner-word-popover.png",
+      "evidence/lc-reader-ux-01/screenshots/anchored-owner-word-card.png",
+      "evidence/lc-reader-ux-01/screenshots/anchored-owner-multiword-popover.png",
+      "evidence/lc-reader-ux-01/screenshots/anchored-owner-multiword-card.png",
+      "evidence/lc-reader-ux-01/screenshots/anchored-owner-abstain-popover.png"
+    ],
+    "limitations": "Emulator only; long-term stability, energy use, offline mode and language accuracy were not verified."
+  },
+  "user_db": {
+    "contextual_result_read_only": true,
+    "fabricated_dictionary_sense_id": false,
+    "automatic_vocabulary_history_or_learning_writes": false,
+    "legacy_action_semantics_unchanged": true,
+    "new_experimental_rows": 0
+  },
+  "build_isolation": {
+    "experimental_application_id": "net.awkay.spanishreader.integration.anchored",
+    "experimental_version_name": "0.3.1-ux1-int1-lc-anchored-experimental",
+    "release_variants": "absent; :app:assembleRelease is not a task when the opt-in flag is set",
+    "ordinary_apk_bytes": 26642703,
+    "ordinary_engine_entries": 0,
+    "ordinary_build_default_unchanged": true
+  },
+  "owner_apk": {
+    "path": "/Users/gregorymatasov/Open Code Projects/ReaderHuider/artifacts/lc-reader-ux-01/reader-huider-anchored-0.3.1-ux1-int1-arm64-debug.apk",
+    "size_bytes": 479368961,
+    "sha256": "6e26dd6fb5684996e99b21a8bfc925f89922dbd508e524ed6279801257ddd822",
+    "application_id": "net.awkay.spanishreader.integration.anchored",
+    "signing_sha256": "d918f15699f0ac491cec1f67c222a1d34f05d05080760fa685eb49bf7f7f1cae",
+    "signing_note": "Android debug keystore, certificate identical to the installed experimental app so an update preserves data",
+    "published": false
+  }
+}

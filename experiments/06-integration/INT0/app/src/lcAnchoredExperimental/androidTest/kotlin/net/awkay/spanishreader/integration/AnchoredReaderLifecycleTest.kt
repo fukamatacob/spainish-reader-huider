@@ -21,6 +21,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assume
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -158,6 +159,114 @@ class AnchoredReaderLifecycleTest {
         record("DOCUMENT_SWITCH", "new reader contextual=null")
     }
 
+    // ------------------------------------------------- automatic owner path
+
+    @Test
+    fun anOrdinaryTapStartsOneRequestAndOpeningTheCardDoesNotRepeatIt() = runBlocking {
+        val control = ControlledRuntime()
+        AnchoredProcessRuntime.installForTest(control)
+        val controller = controller(autoContext = true)
+        controller.load()
+        val token = controller.readerDocument!!.tokens.first { it.text == "ventana" }
+
+        // Only the ordinary tap starts the experimental request.
+        controller.onTokenTap(token, 1_000L, 500L)
+        control.awaitStarted()
+        assertEquals("the tap starts exactly one inference", 1, control.requests.get())
+
+        // Opening the card is display-only.
+        controller.openCard()
+        assertEquals("opening the card starts nothing", 1, control.requests.get())
+        control.complete()
+        control.awaitFinished()
+        val view = awaitPublished(controller)
+        if (view == null) {
+            record("AUTO_TAP", "INCOMPLETE: no terminal result")
+            return@runBlocking
+        }
+        assertEquals("OK", view.state)
+        assertEquals("the whole gesture produced one inference", 1, control.requests.get())
+        assertTrue(controller.cardVisible)
+        record("AUTO_TAP", "state=${view.state} requests=${control.requests.get()}")
+    }
+
+    @Test
+    fun aMultiwordResultPublishesItsExactSourceSpanAndTheReaderClearsIt() = runBlocking {
+        val block = "Cuando llegué, acababa de salir."
+        val control = ControlledRuntime(multiwordSuffix = " de")
+        AnchoredProcessRuntime.installForTest(control)
+        val controller = controller(text = block, autoContext = true)
+        controller.load()
+        val tokens = controller.readerDocument!!.tokens
+        val token = tokens.first { it.text == "acababa" }
+
+        controller.onTokenTap(token, 1_000L, 500L)
+        control.awaitStarted()
+        control.complete()
+        control.awaitFinished()
+        val view = awaitPublished(controller)
+        if (view == null) {
+            record("MULTIWORD_SPAN", "INCOMPLETE: no terminal result")
+            return@runBlocking
+        }
+
+        val expectedStart = block.indexOf("acababa de")
+        assertEquals("acababa de", view.detectedForm)
+        assertTrue(view.multiword)
+        assertEquals(expectedStart to expectedStart + "acababa de".length,
+            controller.contextualSourceSpan)
+        assertEquals("acababa de", block.substring(expectedStart, expectedStart + "acababa de".length))
+
+        // A new word clears the old highlight before its own result exists.
+        controller.onTokenTap(tokens.first { it.text == "salir" }, 5_000L, 500L)
+        assertNull("a word change must clear the old span", controller.contextualSourceSpan)
+
+        controller.closeCard()
+        assertNull("closing the card must clear the span", controller.contextualSourceSpan)
+        record("MULTIWORD_SPAN", "source=${view.detectedForm} start=$expectedStart")
+    }
+
+    @Test
+    fun aRealLegacyDictionaryResultCoexistsWithTheContextualResult() = runBlocking {
+        val container = (context.applicationContext as IntegrationApplication).container
+        val realBinding = container.lexicalLookupBinding
+        Assume.assumeTrue("English pack is missing from this test APK", realBinding != null)
+        val control = ControlledRuntime()
+        AnchoredProcessRuntime.installForTest(control)
+        val controller = controller(
+            text = "El niño comió pan.",
+            binding = realBinding,
+            autoContext = true,
+        )
+        controller.load()
+        val token = controller.readerDocument!!.tokens.first { it.text == "comió" }
+        controller.onTokenTap(token, 1_000L, 500L)
+
+        val legacy = withTimeoutOrNull(TIMEOUT) {
+            while (true) {
+                val success = controller.lookup as? LookupUi.Success
+                if (success != null) return@withTimeoutOrNull success.entry
+                kotlinx.coroutines.delay(20)
+            }
+            @Suppress("UNREACHABLE_CODE")
+            null
+        }
+        if (legacy == null) {
+            record("REAL_PACK_COEXIST", "INCOMPLETE: real dictionary did not resolve")
+            return@runBlocking
+        }
+        control.awaitStarted()
+        control.complete()
+        control.awaitFinished()
+        val view = awaitPublished(controller)
+        assertEquals("the real dictionary still resolves", "to eat", legacy.primary)
+        assertEquals("the contextual result is published too", "OK", view?.state)
+        assertEquals("the dictionary result is untouched", legacy.primary,
+            (controller.lookup as LookupUi.Success).entry.primary)
+        assertTrue("the contextual origin keeps its own text", view?.text == "window")
+        record("REAL_PACK_COEXIST", "legacy=${legacy.primary} contextual=${view?.text}")
+    }
+
     // -------------------------------------------------------- failure paths
 
     @Test
@@ -207,6 +316,41 @@ class AnchoredReaderLifecycleTest {
     }
 
     @Test
+    fun anAbstainedContextLeavesTheLegacyResultWorkingAndCarriesNoFakeSense() = runBlocking {
+        val control = ControlledRuntime(abstain = true)
+        AnchoredProcessRuntime.installForTest(control)
+        val controller = controller(
+            text = "El niño comió pan.",
+            binding = fixtureBinding(),
+            autoContext = true,
+        )
+        controller.load()
+        val token = controller.readerDocument!!.tokens.first { it.text == "comió" }
+        val before = repository.history().size
+
+        controller.onTokenTap(token, 1_000L, 500L)
+        control.awaitStarted()
+        control.complete()
+        control.awaitFinished()
+        val view = awaitPublished(controller)
+        if (view == null) {
+            record("ABSTAIN", "INCOMPLETE: no terminal result")
+            return@runBlocking
+        }
+
+        assertEquals("ABSTAIN", view.state)
+        assertNull("no translation is invented", view.text)
+        assertNull("no source span is highlighted", view.sourceStartUtf16)
+        assertEquals("the legacy dictionary result still works",
+            "ate (preterite of comer)",
+            (controller.lookup as? LookupUi.Success)?.entry?.primary)
+        assertEquals("nothing is written to the experimental User DB",
+            before, repository.history().size)
+        assertTrue(repository.vocabularyEntries().isEmpty())
+        record("ABSTAIN", "state=${view.state} legacy=ate history=$before")
+    }
+
+    @Test
     fun theExperimentalPathWritesNothingToTheUserDatabase() = runBlocking {
         val control = ControlledRuntime()
         AnchoredProcessRuntime.installForTest(control)
@@ -236,11 +380,19 @@ class AnchoredReaderLifecycleTest {
     private fun controller(
         text: String = "La ventana está abierta.\n\nEl café está caliente.",
         binding: LexicalLookupBinding? = null,
+        autoContext: Boolean = false,
     ): ReaderController {
         val document = (TxtImporter.importText(text, "smoke.txt") as ImportResult.Success)
             .document
         val id = repository.importDocument(document, DocumentSourceKind.PASTE, now = 1_000)
-        return ReaderController(id, repository, llm, scope, binding)
+        return ReaderController(
+            id,
+            repository,
+            llm,
+            scope,
+            binding,
+            autoContextTranslation = autoContext,
+        )
     }
 
     /** Waits for a terminal published state; null means incomplete. */
@@ -264,7 +416,11 @@ class AnchoredReaderLifecycleTest {
      * A controlled runtime with explicit start and finish control points. It
      * never sleeps: the test decides when the operation starts and completes.
      */
-    private class ControlledRuntime(private val failure: String? = null) : AnchoredRuntime {
+    private class ControlledRuntime(
+        private val failure: String? = null,
+        private val multiwordSuffix: String? = null,
+        private val abstain: Boolean = false,
+    ) : AnchoredRuntime {
         val requests = AtomicInteger()
         private val started = CompletableDeferred<Unit>()
         private val finish = CompletableDeferred<Unit>()
@@ -299,17 +455,53 @@ class AnchoredReaderLifecycleTest {
             failure?.let { return AnchoredRuntime.Observation.Unavailable(it) }
             if (!isStillWanted()) return AnchoredRuntime.Observation.Dropped
             val word = contextText.substring(tapStart, tapEnd)
-            val primary = if (word == "café") "coffee" else "window"
-            val target = if (word == "café") "The coffee is hot." else "The window is open."
+            val sourceEnd = tapEnd + (multiwordSuffix?.length ?: 0)
+            val form = contextText.substring(tapStart, sourceEnd)
+            if (abstain) {
+                return AnchoredRuntime.Observation.Ready(
+                    AnchoredRuntime.Outcome(
+                        status = "ABSTAIN",
+                        reason = "ANCHORED_ABSTAIN_TEST",
+                        detectedForm = form,
+                        detectedKind = if (multiwordSuffix != null) "MULTIWORD" else "WORD",
+                        selectionStatus = "TAP_ONLY",
+                        sourceSegments = listOf(intArrayOf(tapStart, sourceEnd)),
+                        primary = null,
+                        targetText = null,
+                        targetSegments = emptyList(),
+                        baselineStatus = "ABSTAIN",
+                        baselinePrimary = null,
+                        attempted = true,
+                        changedPrimary = false,
+                    ),
+                    "test",
+                )
+            }
+            val primary = when {
+                multiwordSuffix != null -> "was just"
+                word == "café" -> "coffee"
+                word == "guagua" -> "bus"
+                else -> "window"
+            }
+            val target = when (primary) {
+                "was just" -> "She was just leaving."
+                "coffee" -> "The coffee is hot."
+                "bus" -> "The bus arrives."
+                else -> "The window is open."
+            }
             val start = target.indexOf(primary)
             return AnchoredRuntime.Observation.Ready(
                 AnchoredRuntime.Outcome(
                     status = "OK",
                     reason = null,
-                    detectedForm = word,
-                    detectedKind = "WORD",
-                    selectionStatus = "TAP_ONLY",
-                    sourceSegments = listOf(intArrayOf(tapStart, tapEnd)),
+                    detectedForm = form,
+                    detectedKind = if (multiwordSuffix != null) "MULTIWORD" else "WORD",
+                    selectionStatus = if (multiwordSuffix != null) {
+                        "EXPRESSION_SELECTED"
+                    } else {
+                        "TAP_ONLY"
+                    },
+                    sourceSegments = listOf(intArrayOf(tapStart, sourceEnd)),
                     primary = primary,
                     targetText = target,
                     targetSegments = listOf(intArrayOf(start, start + primary.length)),

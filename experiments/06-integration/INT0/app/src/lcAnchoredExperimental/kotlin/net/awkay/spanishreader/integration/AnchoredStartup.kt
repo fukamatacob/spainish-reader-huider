@@ -1,6 +1,7 @@
 package net.awkay.spanishreader.integration
 
 import android.app.Application
+import android.util.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -71,8 +72,16 @@ private class AnchoredSeamProvider(private val application: Application) :
         paragraphText: String,
         publish: (ContextualTranslationSeam.View) -> Unit,
     ) {
+        // The technical detail stays available in logcat; the Reader surfaces
+        // never render it as the translation or as an internal failure code.
+        val logAndPublish: (ContextualTranslationSeam.View) -> Unit = { view ->
+            Log.i(TAG, "state=${view.state} requestId=${view.requestId}" +
+                " multiword=${view.multiword} extended=${view.spanExtended}" +
+                " detail=${view.detail}")
+            publish(view)
+        }
         val id = "${sessionToken}#${queue.nextId()}"
-        publish(ContextualTranslationSeam.View(
+        logAndPublish(ContextualTranslationSeam.View(
             state = "LOADING",
             requestId = id,
             displayVersion = displayVersion,
@@ -88,7 +97,7 @@ private class AnchoredSeamProvider(private val application: Application) :
         )
         val request = factory.tapRequest(paragraphId, paragraphText, token, tapUtf16)
         if (request == null) {
-            publish(ContextualTranslationSeam.View(
+            logAndPublish(ContextualTranslationSeam.View(
                 state = "ERROR",
                 detail = "The current selection has no valid context",
                 requestId = id,
@@ -101,12 +110,16 @@ private class AnchoredSeamProvider(private val application: Application) :
             sessionToken = sessionToken,
             displayVersion = displayVersion,
             request = request,
-            publish = publish,
+            publish = logAndPublish,
         ))
     }
 
     override fun invalidate(sessionToken: String) {
         queue.invalidate(sessionToken)
+    }
+
+    private companion object {
+        const val TAG = "AnchoredReader"
     }
 }
 

@@ -553,6 +553,8 @@ fun ReaderScreen(
                             style = readerTextStyle(settings),
                             readingPreferences = readingPreferences,
                             highlights = controller.highlights.filter { it.blockId == paragraph.blockId },
+                            contextualSourceSpan = controller.contextualSourceSpan
+                                ?.takeIf { selection?.paragraphIndex == paragraph.index },
                             onLayout = { index, result -> layouts[index] = result; layoutVersion += 1 },
                             onPosition = { index, origin -> origins[index] = origin },
                             onForget = { index ->
@@ -826,6 +828,7 @@ private fun ReaderParagraphText(
     style: androidx.compose.ui.text.TextStyle,
     readingPreferences: ReadingPreferences,
     highlights: List<HighlightOccurrence>,
+    contextualSourceSpan: Pair<Int, Int>?,
     onLayout: (Int, TextLayoutResult) -> Unit,
     onPosition: (Int, Offset) -> Unit,
     onForget: (Int) -> Unit,
@@ -847,10 +850,14 @@ private fun ReaderParagraphText(
             .drawBehind {
                 val result = layout ?: return@drawBehind
                 val selected = selection?.takeIf { it.paragraphIndex == paragraph.index }
-                val focusRange = selected?.let {
+                val tappedRange = selected?.let {
                     document.tokens[it.firstToken].startUtf16 to
                         document.tokens[it.lastToken].endUtf16
                 }
+                // A validated continuous multiword unit replaces the single tapped
+                // token with its exact block-local source span. Nothing is searched
+                // in the text again, and a word change clears it before drawing.
+                val focusRange = contextualSourceSpan ?: tappedRange
                 // Learning markings are flat amber fills. The active focus replaces
                 // the marking on the same range instead of blending over it.
                 highlights.forEach { range ->
@@ -933,54 +940,56 @@ private fun ReaderParagraphText(
 
 @Composable
 private fun ContextualTranslationBlock(controller: ReaderController) {
-    if (ContextualTranslationSeam.provider == null) return
+    if (!controller.contextualUiEnabled) return
     val view = controller.contextualTranslation
-    Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp)) {
-        Text(
-            "Context translation (experimental)",
-            style = MaterialTheme.typography.labelSmall,
-            color = ReaderColors.inkMuted,
-        )
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp)
+            .testTag("full-card-context"),
+    ) {
+        Text("In context", style = WordCardType.sectionLabel)
         Spacer(Modifier.height(4.dp))
-        if (view == null) {
-            TextButton(onClick = { controller.requestContextualTranslation() }) {
-                Text("Request context translation", style = MaterialTheme.typography.bodyMedium)
+        when {
+            view == null || view.state == "LOADING" -> Row(
+                modifier = Modifier
+                    .heightIn(min = 28.dp)
+                    .testTag("full-card-context-loading"),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                CircularProgressIndicator(
+                    modifier = Modifier.width(14.dp).height(14.dp),
+                    strokeWidth = 2.dp,
+                    color = ReaderColors.burntOrange,
+                )
+                Spacer(Modifier.width(8.dp))
+                Text("Translating in context…", style = LibraryType.ui)
             }
-        } else {
-            when (view.state) {
-                "LOADING" -> Text("Context translation…", style = MaterialTheme.typography.bodyMedium)
-                "OK" -> Column {
-                    Text(view.text ?: "No translation", style = MaterialTheme.typography.bodyMedium)
-                    view.detectedForm?.let {
-                        Spacer(Modifier.height(2.dp))
-                        Text(
-                            "source: $it" +
-                                if (view.multiword) " · multiword" else "" +
-                                if (view.spanExtended) " · span extended" else "",
-                            style = LibraryType.ui,
-                            color = ReaderColors.inkMuted,
-                        )
-                    }
-                    view.detail?.let {
-                        Spacer(Modifier.height(2.dp))
-                        Text(it, style = LibraryType.ui, color = ReaderColors.inkMuted)
-                    }
+            view.state == "OK" && !view.text.isNullOrBlank() -> {
+                Text(
+                    view.text,
+                    style = WordCardType.translation,
+                    modifier = Modifier.testTag("full-card-context-translation"),
+                )
+                // The exact source unit the validated result detected, shown
+                // as-is. It is the only place the expression spelling appears, so
+                // the header can keep showing the word the reader tapped.
+                if (view.multiword && !view.detectedForm.isNullOrBlank()) {
+                    Spacer(Modifier.height(3.dp))
+                    Text(
+                        view.detectedForm,
+                        style = LibraryType.ui,
+                        color = ReaderColors.inkMuted,
+                        modifier = Modifier.testTag("full-card-context-source"),
+                    )
                 }
-                "ABSTAIN" -> Text(
-                    "Abstain" + (view.detail?.let { ": $it" } ?: ""),
-                    style = MaterialTheme.typography.bodyMedium,
-                )
-                "UNAVAILABLE" -> Text(
-                    "Unavailable" + (view.detail?.let { ": $it" } ?: ""),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = ReaderColors.inkMuted,
-                )
-                else -> Text(
-                    "Error" + (view.detail?.let { ": $it" } ?: ""),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = ReaderColors.error,
-                )
             }
+            else -> Text(
+                "No contextual translation for this word.",
+                style = LibraryType.ui,
+                color = ReaderColors.inkMuted,
+                modifier = Modifier.testTag("full-card-context-unavailable"),
+            )
         }
     }
 }
@@ -1001,6 +1010,21 @@ private fun QuickPopover(
     }
     val multiple = lookup as? LookupUi.Multiple
     val hiddenCount = multiple?.entry?.candidates?.size?.minus(3)?.coerceAtLeast(0) ?: 0
+    val contextEnabled = controller.contextualUiEnabled
+    val contextual = if (contextEnabled) controller.contextualTranslation else null
+    val contextReady = contextEnabled && contextual?.state == "OK" && !contextual.text.isNullOrBlank()
+    val contextLoading = contextEnabled &&
+        (contextual == null || contextual.state == "LOADING")
+    val contextEmpty = contextEnabled && !contextReady && !contextLoading
+    val legacyResolved = lookup is LookupUi.Success || lookup is LookupUi.Multiple
+    val legacyLoading = lookup is LookupUi.Loading || lookup is LookupUi.Idle
+    // "Neither mechanism produced anything" means the dictionary genuinely has
+    // no local form, not that the local lookup failed. A failure keeps its own
+    // accepted message instead of being masked by a generic statement.
+    val legacyEmpty = lookup is LookupUi.Missing || lookup is LookupUi.Idle
+    val maxPopoverHeight = with(LocalDensity.current) {
+        (LocalWindowInfo.current.containerSize.height * 0.55f).toDp().coerceIn(180.dp, 360.dp)
+    }
     Surface(
         modifier = modifier
             .pointerInput(Unit) { detectTapGestures { } }
@@ -1024,43 +1048,164 @@ private fun QuickPopover(
         shadowElevation = 2.dp,
         border = androidx.compose.foundation.BorderStroke(1.dp, ReaderColors.outline),
     ) {
-        // The experimental context-translation block, when a provider is
-        // installed and the user explicitly asked for it. In the ordinary build
-        // there is no provider and this renders nothing.
-        when (lookup) {
-            is LookupUi.Success -> ResolvedPopoverRow(
-                lookup = lookup,
-                viewport = viewport,
-                ancestor = popupScreenBounds,
-                coordinateOffset = popupOrigin,
-                onVisible = { sessionId, version ->
-                    controller.acknowledgeDisplayed(sessionId, version)
-                },
-                onDetails = onDetails,
-                hiddenCount = 0,
-            )
-            is LookupUi.Multiple -> AmbiguousPopoverBody(
-                lookup = lookup,
-                viewport = viewport,
-                ancestor = popupScreenBounds,
-                coordinateOffset = popupOrigin,
-                onVisible = { sessionId, version ->
-                    controller.acknowledgeDisplayed(sessionId, version)
-                },
-                onSelect = { candidate ->
-                    lookup.sessionIdentity()?.let { identity ->
-                        controller.selectCandidate(
-                            identity.first,
-                            identity.second,
-                            candidate.candidateKey,
-                        )
-                    }
-                },
-                onDetails = onDetails,
-                hiddenCount = hiddenCount,
-            )
-            else -> StatusPopoverRow(lookup = lookup, onDetails = onDetails, hiddenCount = 0)
+        // One surface, never a second card stacked on this one. In the
+        // experimental build the contextual result is the first thing shown, and
+        // the dictionary keeps its own row below a divider.
+        Column(
+            modifier = if (contextEnabled) {
+                Modifier
+                    .widthIn(max = 300.dp)
+                    .heightIn(max = maxPopoverHeight)
+                    .verticalScroll(rememberScrollState())
+            } else {
+                Modifier
+            },
+        ) {
+            if (contextReady) {
+                ContextualPopoverRow(
+                    view = contextual,
+                    onDetails = onDetails,
+                    withExpand = !legacyResolved,
+                )
+                if (legacyResolved) {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = 12.dp),
+                        color = ReaderColors.outline,
+                    )
+                    Text(
+                        "Dictionary",
+                        style = WordCardType.sectionLabel,
+                        modifier = Modifier.padding(start = 14.dp, end = 4.dp, top = 5.dp),
+                    )
+                }
+            }
+            when {
+                legacyResolved -> when (lookup) {
+                    is LookupUi.Success -> ResolvedPopoverRow(
+                        lookup = lookup,
+                        viewport = viewport,
+                        ancestor = popupScreenBounds,
+                        coordinateOffset = popupOrigin,
+                        onVisible = { sessionId, version ->
+                            controller.acknowledgeDisplayed(sessionId, version)
+                        },
+                        onDetails = onDetails,
+                        hiddenCount = 0,
+                    )
+                    is LookupUi.Multiple -> AmbiguousPopoverBody(
+                        lookup = lookup,
+                        viewport = viewport,
+                        ancestor = popupScreenBounds,
+                        coordinateOffset = popupOrigin,
+                        onVisible = { sessionId, version ->
+                            controller.acknowledgeDisplayed(sessionId, version)
+                        },
+                        onSelect = { candidate ->
+                            lookup.sessionIdentity()?.let { identity ->
+                                controller.selectCandidate(
+                                    identity.first,
+                                    identity.second,
+                                    candidate.candidateKey,
+                                )
+                            }
+                        },
+                        onDetails = onDetails,
+                        hiddenCount = hiddenCount,
+                    )
+                    else -> Unit
+                }
+                // A ready contextual result already carries the expand action.
+                contextReady -> Unit
+                legacyLoading -> StatusPopoverRow(
+                    lookup = LookupUi.Loading(""),
+                    onDetails = onDetails,
+                    hiddenCount = 0,
+                )
+                contextLoading -> ContextualLoadingPopoverRow(
+                    onDetails = onDetails,
+                    withExpand = true,
+                )
+                contextEmpty && legacyEmpty -> NoTranslationPopoverRow(onDetails = onDetails)
+                else -> StatusPopoverRow(
+                    lookup = lookup,
+                    onDetails = onDetails,
+                    hiddenCount = 0,
+                )
+            }
+            if (contextLoading && legacyResolved) {
+                HorizontalDivider(
+                    modifier = Modifier.padding(horizontal = 12.dp),
+                    color = ReaderColors.outline,
+                )
+                ContextualLoadingPopoverRow(onDetails = onDetails, withExpand = false)
+            }
         }
+    }
+}
+
+/** The validated contextual translation, labelled as a different origin. */
+@Composable
+private fun ContextualPopoverRow(
+    view: ContextualTranslationSeam.View,
+    onDetails: () -> Unit,
+    withExpand: Boolean,
+) {
+    Row(
+        modifier = Modifier.padding(start = 14.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.widthIn(max = 234.dp)) {
+            Text("In context", style = WordCardType.sectionLabel)
+            Spacer(Modifier.height(2.dp))
+            Text(
+                view.text.orEmpty(),
+                style = readerPopoverStyle(),
+                maxLines = 8,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.testTag("bubble-context-translation"),
+            )
+        }
+        if (withExpand) ExpandButton(onClick = onDetails, hiddenCount = 0)
+    }
+}
+
+/** Compact loading indicator; never blocks the dictionary row. */
+@Composable
+private fun ContextualLoadingPopoverRow(onDetails: () -> Unit, withExpand: Boolean) {
+    Row(
+        modifier = Modifier
+            .padding(start = 14.dp, end = 4.dp, top = 5.dp, bottom = 5.dp)
+            .heightIn(min = 28.dp)
+            .testTag("bubble-context-loading"),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        CircularProgressIndicator(
+            modifier = Modifier.width(12.dp).height(12.dp),
+            strokeWidth = 2.dp,
+            color = ReaderColors.burntOrange,
+        )
+        Spacer(Modifier.width(8.dp))
+        Text("In context…", style = LibraryType.meta)
+        if (withExpand) {
+            Spacer(Modifier.weight(1f))
+            ExpandButton(onClick = onDetails, hiddenCount = 0)
+        }
+    }
+}
+
+/** Both mechanisms produced no translation: one clear statement, no codes. */
+@Composable
+private fun NoTranslationPopoverRow(onDetails: () -> Unit) {
+    Row(
+        modifier = Modifier.padding(start = 14.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            "No translation available for this word.",
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.widthIn(max = 234.dp).testTag("bubble-no-translation"),
+        )
+        ExpandButton(onClick = onDetails, hiddenCount = 0)
     }
 }
 
@@ -1304,14 +1449,27 @@ private fun FullCard(
                         .verticalScroll(rememberScrollState())
                         .testTag("full-card-body"),
                 ) {
-                    // The explicit experimental section sits above the legacy body so
-                    // it stays visible when the legacy lookup produced nothing.
-                    if (ContextualTranslationSeam.provider != null) {
+                    // The experimental section sits above the legacy body so it
+                    // stays visible when the legacy lookup produced nothing. The
+                    // dictionary keeps its own separately labelled block, but only
+                    // when it actually has a resolved result to show.
+                    val legacyResolved = controller.lookup is LookupUi.Success ||
+                        controller.lookup is LookupUi.Multiple
+                    if (controller.contextualUiEnabled) {
                         ContextualTranslationBlock(controller)
-                        HorizontalDivider(
-                            modifier = Modifier.padding(vertical = 8.dp),
-                            color = ReaderColors.outline,
-                        )
+                        if (legacyResolved) {
+                            HorizontalDivider(
+                                modifier = Modifier.padding(vertical = 8.dp),
+                                color = ReaderColors.outline,
+                            )
+                            Text(
+                                "Dictionary",
+                                style = WordCardType.sectionLabel,
+                                modifier = Modifier
+                                    .padding(bottom = 6.dp)
+                                    .testTag("full-card-dictionary-label"),
+                            )
+                        }
                     }
                     CardBody(controller, viewportOnScreen, cardOnScreen, windowOrigin)
                     val ai = controller.ai

@@ -10,7 +10,8 @@ package net.awkay.spanishreader.integration
  *
  * <p>Everything crossing this interface is a plain type. The provider owns the
  * experimental queue and runtime; the Reader owns the accepted request factory
- * and the displayed paragraph, and supplies them for one explicit request only.
+ * and the displayed paragraph, and supplies them for the one request a tap
+ * starts.
  */
 object ContextualTranslationSeam {
 
@@ -24,6 +25,13 @@ object ContextualTranslationSeam {
         val detectedForm: String? = null,
         /** True when U-LONGEST selected a multiword source unit. */
         val multiword: Boolean = false,
+        /**
+         * Block-local UTF-16 half-open range of the validated continuous source
+         * unit, when the engine selected a multiword one. The Reader highlights
+         * exactly this range and never searches the text again for it.
+         */
+        val sourceStartUtf16: Int? = null,
+        val sourceEndUtf16: Int? = null,
         /** An exact reason or message; never a substituted conclusion. */
         val detail: String? = null,
         /** True when the anchored span differs from the accepted baseline span. */
@@ -34,13 +42,14 @@ object ContextualTranslationSeam {
     )
 
     interface Provider {
+        /** Descriptive label for diagnostics; never a user-facing action. */
         val actionLabel: String
 
-        /** True when the action can be offered for this selection. */
+        /** True when the provider could serve this selection at all. */
         fun isAvailable(tokenText: String): Boolean
 
         /**
-         * Submit one explicit request.
+         * Submit one request for a tap.
          *
          * @param sessionToken identity of the Reader session the request belongs
          *   to; a request from an older session is never published.
