@@ -1,0 +1,24 @@
+== LLM / network evidence boundary ==
+`lookup_events` is a lookup-history counter, not a network-request counter; it is NOT
+used here as proof of "no LLM call".
+
+There is no LLM mock/count seam in the app module, so this is source-path inspection,
+not an execution counter:
+
+- `AppViewModel.commitImport` -> `prepareHeavy` -> `prepareImport`/`TxtImporter` ->
+  `container.userRepository.importDocument(...)`.
+- `AppViewModel` share admission -> `adoptShare` -> same `prepareHeavy`.
+- No reference to `LlmCoordinator`, `llm`, `prefill`, `preflightError`, `clarify`,
+  `translate` exists anywhere in the Share admission, import preparation, commit or
+  editor path. The only `container.llm` uses are key management (`refreshKeyState`,
+  `saveKey`, `deleteKey`) and the Reader controller.
+
+Confirmed by:
+grep -n "llm\|Llm" AppViewModel.kt ImportDraft.kt ImportScreen.kt ShareText.kt MainActivity.kt
+
+== grep output ==
+AppViewModel.kt:506:            keyConfigured = container.llm.hasKey()
+AppViewModel.kt:540:            llm = container.llm,
+AppViewModel.kt:606:            llm = container.llm,
+AppViewModel.kt:2162:                container.llm.saveKey(key)
+AppViewModel.kt:2177:                container.llm.deleteKey()
