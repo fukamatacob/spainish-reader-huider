@@ -217,7 +217,12 @@ class ImportEditorTest {
         assertEquals(net.awkay.spanishreader.integration.core.userdb.DocumentSourceKind.TXT, stored.sourceKind)
         assertEquals("UTF_8", stored.encoding)
         assertTrue("the BOM flag must be preserved", stored.hadBom)
-        // Start reading is the action that marks a document opened.
+        // Start reading is the action that marks a document opened. The Reader load that
+        // performs that write is asynchronous, so wait for the durable signal itself
+        // instead of assuming it landed with the screen change.
+        compose.waitUntil(15_000) {
+            repository.listLibrary().single().document.lastOpenedAt != null
+        }
         assertNotNull("Start reading must mark the document as opened", stored.lastOpenedAt)
         compose.waitUntil(15_000) {
             compose.onAllNodesWithTag("reader-paragraph-1").fetchSemanticsNodes().isNotEmpty()
@@ -290,6 +295,11 @@ class ImportEditorTest {
             viewModel().openDocument(original.id)
         }
         compose.waitUntil(15_000) { viewModel().screen is Screen.Reader }
+        // The load that records recency is asynchronous; wait for the durable result
+        // before leaving, otherwise the fixture is not actually "opened".
+        compose.waitUntil(15_000) {
+            repository.listLibrary().single().document.lastOpenedAt != null
+        }
         compose.waitForIdle()
         compose.runOnUiThread { viewModel().showLibrary() }
         compose.waitUntil(15_000) { viewModel().screen is Screen.Library }
