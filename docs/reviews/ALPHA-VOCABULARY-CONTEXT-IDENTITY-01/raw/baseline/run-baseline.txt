@@ -1,0 +1,39 @@
+# Файл назван .txt, чтобы попасть в публикацию: .gitignore исключает *.log.
+# Локальный префикс рабочего каталога заменён на <ROOT>.
+
+== committed tree ==
+6deee57f578ee948bbb829361a4ac91d4a425444
+20d203eccf58f73569749c22243473afca822402
+== scratch worktree with ONLY the projection reverted ==
+Preparing worktree (detached HEAD 6deee57)
+projection reverted to event counting
+PROJECTION_REVERTED=1
+== build reverted projection with the new tests ==
+BASELINE_BUILD_APK_SHA=a4bd08500a42715fc6730414fa6dd8f075a8bb2500b327eedc1d956f813da505
+== install ==
+Performing Streamed Install
+Success
+Performing Streamed Install
+Success
+BASELINE_INSTALLED_APK_SHA=a4bd08500a42715fc6730414fa6dd8f075a8bb2500b327eedc1d956f813da505
+BINDING=installed-apk-equals-build
+== run the normative suites against the old projection ==
+BASELINE_RESULT|VocabularyRepositoryTest|FAILURES!!!|Tests run: 20,  Failures: 7
+BASELINE_RESULT|VocabularyNavigationTest|FAILURES!!!|Tests run: 13,  Failures: 1
+BASELINE_RESULT|VocabularyDuplicateContextProbeTest|FAILURES!!!|Tests run: 1,  Failures: 1
+--- the assertions that fire ---
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: three events, one distinct context expected:<1> but was:<3>
+java.lang.AssertionError: three events, one distinct context expected:<1> but was:<3>
+java.lang.AssertionError: three events, one distinct context expected:<1> but was:<3>
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: three events add one distinct context at most expected:<1> but was:<3>
+java.lang.AssertionError: three events add one distinct context at most expected:<1> but was:<3>
+java.lang.AssertionError: three events add one distinct context at most expected:<1> but was:<3>
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: the true distinct total ignores duplicates and the cap expected:<205> but was:<415>
+java.lang.AssertionError: the true distinct total ignores duplicates and the cap expected:<205> but was:<415>
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: stale rows are not counted as distinct expected:<0> but was:<1>
+java.lang.AssertionError: stale rows are not counted as distinct expected:<0> but was:<1>
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: both occurrences share one sentence expected:<1> but was:<2>
+java.lang.AssertionError: both occurrences share one sentence expected:<1> but was:<2>
+== restore the fixed build on the device ==
+RESTORED_APK_SHA=bb4fde5c516f7813815e1c2e38b653c76b179060211cf31f9c5fa6a4aeb8d9d8
+DONE

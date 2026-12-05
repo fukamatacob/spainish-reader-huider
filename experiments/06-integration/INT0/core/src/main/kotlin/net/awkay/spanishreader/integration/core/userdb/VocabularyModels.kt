@@ -42,7 +42,11 @@ data class VocabularyContext(
  * event of the group, so the card can still address an exact stored occurrence.
  */
 data class VocabularyContextGroup(
-    /** Block-local sentence identity; null when the stored source could not verify it. */
+    /**
+     * The typed sentence identity of this group. Always present for a group that came
+     * from [VocabularyDetail.distinctContexts]: a row without a verified key is counted
+     * as unavailable and never grouped.
+     */
     val identity: SentenceIdentity?,
     /** Newest event of the group: the representative, used for addressing. */
     val representative: VocabularyContext,
