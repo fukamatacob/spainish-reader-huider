@@ -248,8 +248,7 @@ fun ReaderHuiderApp(viewModel: AppViewModel) {
                     ?.let { pending ->
                     val blockedByReader = viewModel.shareBlockedByReader
                     val canOpen = viewModel.sharePromptCanOpen
-                    val recovering = viewModel.importDraftRecoveryError != null ||
-                        viewModel.importDraftRecovering
+                    val blockedReason = viewModel.sharePromptBlockedReason
                     Surface(
                         modifier = Modifier
                             .align(Alignment.BottomCenter)
@@ -266,19 +265,11 @@ fun ReaderHuiderApp(viewModel: AppViewModel) {
                             Text("Shared text received", style = LibraryType.rowTitle)
                             Spacer(Modifier.height(4.dp))
                             Text(
-                                when {
-                                    blockedByReader ->
-                                        "The shared text is waiting. Leave the Reader with Back, " +
-                                            "then open it here; nothing is saved automatically."
-                                    recovering ->
-                                        "The shared text is waiting. Restore or discard the saved " +
-                                            "draft below, then open it here."
-                                    else ->
-                                        "\"${pending.title}\" is waiting. Open it in the editor to " +
-                                            "read or save it; nothing is saved automatically."
-                                },
+                                blockedReason ?: "\"${pending.title}\" is waiting. Open it in " +
+                                    "the editor to read or save it; nothing is saved automatically.",
                                 style = LibraryType.meta,
                                 color = ReaderColors.inkMuted,
+                                modifier = Modifier.testTag("share-notice-reason"),
                             )
                             Row(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),

@@ -544,6 +544,200 @@ class ShareTextDeliveryTest {
         assertEquals(0, count("documents"))
     }
 
+    @Test
+    fun editorBackDuringHeldSharePreparationReleasesOwnershipAndAdmitsTheNextShare() {
+        val scenario = launchWithShare("Borrador persistido original.")
+        val vm = viewModel(scenario)
+        compose.waitUntil(20_000) { vm.screen is Screen.Import }
+        compose.waitUntil(20_000) { vm.importPreview is ImportPreview.Ready }
+        compose.onNodeWithTag("import-back").performClick()
+        compose.waitUntil(20_000) { vm.screen is Screen.Library }
+        compose.waitUntil(20_000) { draftFile.isFile }
+        compose.waitForIdle()
+        val snapshotBefore = draftFile.readBytes()
+
+        // Hold preparation deterministically with the existing seam.
+        val entered = java.util.concurrent.CountDownLatch(1)
+        val release = java.util.concurrent.CountDownLatch(1)
+        compose.runOnUiThread {
+            vm.importTestSeams.beforePrepare = {
+                entered.countDown()
+                release.await()
+            }
+        }
+        scenario.onActivity { activity ->
+            activity.onNewIntent(shareIntent("Primer compartido retenido."))
+        }
+        compose.waitUntil(20_000) { vm.pendingShareReplace != null }
+        compose.waitForIdle()
+        compose.onNodeWithTag("share-replace-confirm").performClick()
+        assertTrue(
+            "preparation must be held",
+            entered.await(15, java.util.concurrent.TimeUnit.SECONDS),
+        )
+
+        // The actual editor Back while preparation is held: it must release operation
+        // ownership synchronously and persist the untouched original draft.
+        compose.onNodeWithTag("import-back").performClick()
+        compose.waitUntil(20_000) { vm.screen is Screen.Library }
+        compose.waitForIdle()
+        assertTrue(
+            "the original persisted snapshot is untouched",
+            snapshotBefore.contentEquals(draftFile.readBytes()),
+        )
+        assertEquals(0, count("documents"))
+
+        // Without the fix the stale adoption flag would refuse every later Share forever.
+        // A next valid Share must be admitted and only publish after its own preparation.
+        val second = java.util.concurrent.CountDownLatch(1)
+        compose.runOnUiThread {
+            vm.importTestSeams.beforePrepare = { second.countDown() }
+        }
+        scenario.onActivity { activity ->
+            activity.onNewIntent(shareIntent("Segundo compartido válido."))
+        }
+        compose.waitUntil(20_000) { vm.pendingShareReplace != null }
+        compose.waitForIdle()
+        // Release the older held preparation first; it must not publish as non-owner.
+        release.countDown()
+        compose.onNodeWithTag("share-replace-confirm").performClick()
+        assertTrue(
+            "the next Share reaches preparation",
+            second.await(15, java.util.concurrent.TimeUnit.SECONDS),
+        )
+        compose.waitUntil(20_000) { vm.importDraft?.text == "Segundo compartido válido." }
+        compose.waitUntil(20_000) { vm.importPreview is ImportPreview.Ready }
+        compose.waitForIdle()
+        compose.runOnUiThread { vm.importTestSeams.beforePrepare = null }
+
+        assertEquals(
+            "only the exact new text is adopted after valid preparation",
+            "Segundo compartido válido.",
+            vm.importDraft?.text,
+        )
+        assertNull("the older held candidate never publishes", vm.message)
+        assertTrue(
+            "the original snapshot is still untouched before commit",
+            snapshotBefore.contentEquals(draftFile.readBytes()),
+        )
+        assertEquals(0, count("documents"))
+    }
+
+    @Test
+    fun aHeldInitialRestoreFollowedByANewerRouteKeepsTheShareVisibleWithoutAutoOpening() {
+        val entered = java.util.concurrent.CountDownLatch(1)
+        val release = java.util.concurrent.CountDownLatch(1)
+        val store = (context.applicationContext as IntegrationApplication).container.importDraftStore
+        store.beforeLoadForTest = {
+            entered.countDown()
+            release.await()
+        }
+
+        val scenario = launchWithShare("Compartido durante el restore.")
+        val vm = viewModel(scenario)
+        assertTrue(
+            "the initial restore must be held",
+            entered.await(15, java.util.concurrent.TimeUnit.SECONDS),
+        )
+        compose.waitForIdle()
+
+        // A newer explicit route while the initial restore is still held.
+        compose.runOnUiThread { vm.showHistory() }
+        compose.waitUntil(20_000) { vm.screen is Screen.History }
+        compose.waitForIdle()
+
+        store.beforeLoadForTest = null
+        release.countDown()
+        compose.waitUntil(20_000) { vm.importDraftRestored }
+        compose.waitForIdle()
+
+        assertTrue("a newer route must not be replaced by an auto-open", vm.screen is Screen.History)
+        assertNull(vm.importDraft)
+        assertEquals(
+            "the request stays visible for an explicit Open",
+            "Compartido durante el restore.",
+            vm.pendingShare?.text,
+        )
+
+        compose.runOnUiThread { vm.showLibrary() }
+        compose.waitUntil(20_000) { vm.screen is Screen.Library }
+        compose.waitForIdle()
+        compose.waitUntil(20_000) {
+            compose.onAllNodesWithTag("share-open").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("share-open").performClick()
+        compose.waitUntil(20_000) { vm.importDraft?.text == "Compartido durante el restore." }
+        compose.waitForIdle()
+        assertEquals(0, count("documents"))
+    }
+
+    @Test
+    fun aFailedInitialRestoreDoesNotAutoAdoptTheHeldShareAndKeepsItVisible() {
+        draftFile.writeText("{ corrupt")
+        val scenario = launchWithShare("Compartido tras restore fallido.")
+        val vm = viewModel(scenario)
+        compose.waitUntil(20_000) { vm.importDraftRestored }
+        compose.waitUntil(20_000) { vm.importDraftRecoveryError != null }
+        compose.waitForIdle()
+
+        assertNull("a failed initial restore must not auto-open the Share", vm.importDraft)
+        assertFalse(vm.screen is Screen.Import)
+        assertEquals(
+            "the pending request is still visible",
+            "Compartido tras restore fallido.",
+            vm.pendingShare?.text,
+        )
+        compose.onNodeWithTag("share-notice").assertExists()
+        compose.onNodeWithTag("share-open").assertIsNotEnabled()
+
+        compose.onNodeWithTag("library-recovery-discard").performClick()
+        compose.waitUntil(20_000) { vm.importDraftRecoveryError == null }
+        compose.waitForIdle()
+        compose.waitUntil(20_000) {
+            compose.onAllNodesWithTag("share-open").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("share-open").performClick()
+        compose.waitUntil(20_000) { vm.importDraft?.text == "Compartido tras restore fallido." }
+        compose.waitForIdle()
+        assertEquals(0, count("documents"))
+    }
+
+    @Test
+    fun aPendingFileConfirmationOwnsTheSlotAndANewerShareCannotReplaceIt() {
+        val scenario = launchWithShare("Borrador con texto.")
+        val vm = viewModel(scenario)
+        compose.waitUntil(20_000) { vm.screen is Screen.Import }
+        compose.waitUntil(20_000) { vm.importPreview is ImportPreview.Ready }
+
+        // A file pick over a nonempty draft opens the existing file-confirmation slot.
+        val file = java.io.File(context.filesDir, "pending.txt")
+        file.writeText("Archivo pendiente.")
+        compose.runOnUiThread { vm.importTxt(android.net.Uri.fromFile(file)) }
+        compose.waitUntil(20_000) { vm.pendingFileImport != null }
+        compose.waitForIdle()
+
+        // An incoming Share must not silently take the slot from the unresolved file.
+        scenario.onActivity { activity ->
+            activity.onNewIntent(shareIntent("Share competidor."))
+        }
+        compose.waitUntil(20_000) { vm.message != null }
+        compose.waitForIdle()
+        assertNotNull("the file confirmation is still the slot owner", vm.pendingFileImport)
+        assertNull("no competing Share was queued", vm.pendingShare)
+        assertEquals("the original draft is untouched", "Borrador con texto.", vm.importDraft?.text)
+
+        // After the explicit file Cancel the slot is free and a Share is admitted.
+        compose.onNodeWithTag("import-replace-cancel").performClick()
+        compose.waitUntil(20_000) { vm.pendingFileImport == null }
+        compose.waitForIdle()
+        scenario.onActivity { activity ->
+            activity.onNewIntent(shareIntent("Share admitido después."))
+        }
+        compose.waitUntil(20_000) { vm.pendingShareReplace?.text == "Share admitido después." }
+        compose.waitForIdle()
+        assertEquals(0, count("documents"))
+    }
+
     // ---------------------------------------------------------------- helpers
 
     private fun shareIntent(
