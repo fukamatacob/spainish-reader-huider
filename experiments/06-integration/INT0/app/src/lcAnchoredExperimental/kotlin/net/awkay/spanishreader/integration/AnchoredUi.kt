@@ -3,6 +3,7 @@ package net.awkay.spanishreader.integration
 import net.awkay.spanishreader.integration.core.language.contract.DetectedLexicalUnit
 import net.awkay.spanishreader.integration.core.language.contract.LexicalDisposition
 import net.awkay.spanishreader.integration.core.language.contract.LexicalPart
+import net.awkay.spanishreader.integration.core.language.contract.ReadOnlyLexicalLookup
 import net.awkay.spanishreader.integration.core.language.contract.TargetSpanEvidence
 
 /**
@@ -113,8 +114,19 @@ object AnchoredPresentationMapper {
         data class Failed(val message: String) : Presentation
     }
 
-    fun map(analysis: AnchoredLanguageCoreAdapter.Analysis): Presentation {
-        val result = analysis.result
+    /**
+     * Map one validated projection, with the request-local observation supplied
+     * separately.
+     *
+     * <p>The projection is the value the accepted gate approved; the observation
+     * only adds diagnostics for that same request and never influences which
+     * translation is shown.
+     */
+    fun map(
+        projection: ReadOnlyLexicalLookup.Projection,
+        observation: AnchoredRuntime.Observation.Ready? = null,
+    ): Presentation {
+        val result = projection
         when (val disposition = result.disposition) {
             is LexicalDisposition.Error -> return Presentation.Failed(
                 disposition.issue.detail ?: disposition.issue.code.name)
@@ -136,7 +148,7 @@ object AnchoredPresentationMapper {
             append(AnchoredLanguageCoreAdapter.VERSION)
             result.engine?.resourceGeneration?.let { append(" · ").append(it) }
         }
-        val observation = analysis.observation?.outcome
+        val outcome = observation?.outcome
         return Presentation.Representable(
             detectedForm = unit.form,
             multiword = unit.kind == net.awkay.spanishreader.integration.core.language.contract
@@ -144,8 +156,8 @@ object AnchoredPresentationMapper {
             translation = translation.text,
             engineLabel = engineLabel,
             targetSurface = target?.segments?.firstOrNull()?.surface,
-            spanExtended = observation?.changedPrimary == true,
-            selectionStatus = observation?.selectionStatus ?: "UNKNOWN",
+            spanExtended = outcome?.changedPrimary == true,
+            selectionStatus = outcome?.selectionStatus ?: "UNKNOWN",
         )
     }
 }

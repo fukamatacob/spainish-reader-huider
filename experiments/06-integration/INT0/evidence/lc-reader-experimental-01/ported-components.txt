@@ -18,12 +18,12 @@ NEW READER-SPECIFIC CODE (no algorithm)
   SourceSelection.java        the accepted select/index/gate sequence, isolated for JVM tests
   AnchoredEngine.kt          resident runtime, lazy load, verified assets, counters
   EngineAnchoredRuntime.kt   Android binding over the engine
-  AnchoredRuntimeHolder.kt   lease + one owner per process + testable holder
+  AnchoredRuntimeHolder.kt   cancellation-safe lease + one owner per process
   AnchoredLookupQueue.kt     bounded single-slot queue with session identity
   AnchoredLanguageCoreAdapter.kt  LexicalLookupPort implementation
   AnchoredUi.kt              read-only presentation mapper
   AnchoredStartup.kt         provider registration
-  AnchoredSameIntermediate*  request-sink capture + JVM comparison on its intermediates
+  AnchoredSameIntermediateTest  JVM replay of the Reader request's own capture
 
 UINVENTORY BODY DIFF (should be package/visibility only)
 < final class UInventory {

@@ -232,6 +232,32 @@ class AnchoredLifecycleTest {
     }
 
     @Test
+    fun aCancellationUnderContentionStillReturnsTheSlot() = runTest {
+        // Several operations compete for one lease and one of them is cancelled
+        // while waiting for the lock. The count must still return to zero and the
+        // release must still close exactly once.
+        var closed = 0
+        val lease = AnchoredRuntimeLease { closed += 1 }
+        val holder = CompletableDeferred<Unit>()
+        val operations = (1..8).map { index ->
+            launch {
+                lease.use {
+                    if (index == 1) holder.complete(Unit)
+                    kotlinx.coroutines.yield()
+                }
+            }
+        }
+        // Cancel the whole set mid-flight, then release.
+        runCurrent()
+        operations.forEach { it.cancel() }
+        lease.release()
+        runCurrent()
+        operations.forEach { it.join() }
+        assertEquals("the lease closes once after cancellations", 1, closed)
+        assertNull("no reuse after release", lease.use { Unit })
+    }
+
+    @Test
     fun aTerminalReleaseForbidsReuseEvenWhileItWasBusy() = runTest {
         var closed = 0
         val lease = AnchoredRuntimeLease { closed += 1 }

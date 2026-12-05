@@ -45,16 +45,24 @@ class AnchoredRuntimeLease(
         try {
             return block()
         } finally {
-            val closeNow = mutex.withLock {
-                inFlight--
-                if (released && inFlight == 0 && !closed) {
-                    closed = true
-                    true
-                } else {
-                    false
+            // The decrement must survive cancellation. A cancelled coroutine
+            // resumes its finally inside a cancelled context, where a suspending
+            // mutex acquisition would throw immediately and leak the count; the
+            // non-cancellable section guarantees the slot is returned.
+            val closeNow = kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                mutex.withLock {
+                    inFlight--
+                    if (released && inFlight == 0 && !closed) {
+                        closed = true
+                        true
+                    } else {
+                        false
+                    }
                 }
             }
-            if (closeNow) close()
+            if (closeNow) {
+                kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { close() }
+            }
         }
     }
 
@@ -64,16 +72,20 @@ class AnchoredRuntimeLease(
      * <p>Idempotent and safe while an operation is running.
      */
     suspend fun release() {
-        val closeNow = mutex.withLock {
-            released = true
-            if (inFlight == 0 && !closed) {
-                closed = true
-                true
-            } else {
-                false
+        val closeNow = kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+            mutex.withLock {
+                released = true
+                if (inFlight == 0 && !closed) {
+                    closed = true
+                    true
+                } else {
+                    false
+                }
             }
         }
-        if (closeNow) close()
+        if (closeNow) {
+            kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { close() }
+        }
     }
 }
 
@@ -141,6 +153,17 @@ object AnchoredProcessRuntime {
     suspend fun release() {
         val current = synchronized(lock) { holder }
         current?.release()
+    }
+
+    /**
+     * Test-only: install a controlled runtime as the process owner's instance.
+     * Production never calls this; it exists so failure and blocking paths can be
+     * exercised through the real provider rather than a reconstruction.
+     */
+    fun installForTest(runtime: AnchoredRuntime) {
+        synchronized(lock) {
+            holder = AnchoredRuntimeHolder(create = { runtime })
+        }
     }
 
     /** Test-only reset so a managed test starts from a clean process state. */

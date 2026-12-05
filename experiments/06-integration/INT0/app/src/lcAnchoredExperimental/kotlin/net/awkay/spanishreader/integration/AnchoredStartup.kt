@@ -31,21 +31,23 @@ object AnchoredStartup {
  * identified by the Reader session that submitted it, so a request from a
  * closed card, a changed word or a closed document can never publish.
  */
-private class AnchoredSeamProvider(application: Application) :
+private class AnchoredSeamProvider(private val application: Application) :
     ContextualTranslationSeam.Provider {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
-    // One resident runtime per process, obtained from the process owner. A new
-    // provider (a new Reader, a new document) receives the same instance; a card
-    // close never unloads it.
-    private val runtime: AnchoredRuntime? = AnchoredProcessRuntime.runtime {
+    // The runtime is resolved from the process owner for every request, so the
+    // provider never pins a stale instance: a new Reader keeps using the one
+    // resident engine, and a card close never unloads it.
+    private fun runtime(): AnchoredRuntime? = AnchoredProcessRuntime.runtime {
         EngineAnchoredRuntime(application)
     }
-    private val adapter = AnchoredLanguageCoreAdapter(
-        runtime ?: ReleasedRuntime)
+
     private val queue = AnchoredLookupQueue(
-        analyze = { request, isStillWanted -> adapter.analyzeValidated(request, isStillWanted) },
+        analyze = { request, isStillWanted ->
+            AnchoredLanguageCoreAdapter(runtime() ?: ReleasedRuntime)
+                .analyzeValidated(request, isStillWanted)
+        },
         scope = scope,
         workDispatcher = Dispatchers.Default,
         publishDispatcher = Dispatchers.Main,
@@ -54,7 +56,7 @@ private class AnchoredSeamProvider(application: Application) :
     override val actionLabel: String = "Context translation (experimental)"
 
     override fun isAvailable(tokenText: String): Boolean =
-        tokenText.isNotBlank() && runtime?.unavailableReason() == null
+        tokenText.isNotBlank() && runtime()?.unavailableReason() == null
 
     override fun request(
         sessionToken: String,

@@ -12,10 +12,12 @@ import org.junit.Test
  * Same-intermediate comparison against the capture taken by the real Reader
  * request.
  *
- * <p>The device test offers the intermediates the engine itself used for that
- * request; this test replays the routing on exactly those arrays and compares
- * the parts the TL named: proposed / eligible / admitted edges, candidate pairs,
- * status, target span, attempted and changedPrimary.
+ * <p>The smoke test captures the intermediates of the request that actually went
+ * through [ReaderController]; this test replays the routing on exactly those
+ * arrays and compares proposed / eligible / admitted edges, candidate pairs,
+ * status, target span, attempted and changedPrimary. The capture also carries the
+ * case id, request id, context hash and tap offsets, which are verified against
+ * the published result before the replay.
  */
 class AnchoredSameIntermediateTest {
 
@@ -36,6 +38,31 @@ class AnchoredSameIntermediateTest {
     }
 
     private fun compareOne(capture: Capture, label: String) {
+        // The capture must belong to a real published Reader result.
+        val caseId = capture.string("case_id")
+        assertTrue("$label must carry a case id", caseId.isNotEmpty())
+        assertTrue("$label must carry a request id", capture.string("request_id").isNotEmpty())
+        assertTrue("$label must carry a context hash", capture.string("context_sha256").length == 64)
+        assertTrue("$label tap offsets must be recorded",
+            capture.int("tap_end") > capture.int("tap_start"))
+        assertEquals("$label published state", capture.string("android_status"),
+            capture.string("published_state"))
+        // The published primary is the target surface the evidence points at; the
+        // published detected form is the source unit, checked against its own span.
+        assertEquals("$label published primary",
+            capture.string("android_surface").ifEmpty { null },
+            capture.string("published_primary").ifEmpty { null })
+        val detected = capture.string("published_detected")
+        if (detected.isNotEmpty()) {
+            val sourceText = capture.strings("source_token", capture.int("source_count"))
+            val span = capture.string("android_surface")
+            assertTrue("$label detected source must be a real source token",
+                sourceText.any { it == detected })
+            assertTrue("$label target span must be non-empty", span.isNotEmpty())
+        }
+        assertEquals("$label published extension",
+            capture.int("android_changed_primary") == 1,
+            capture.int("published_extended") == 1)
 
         val sourceCount = capture.int("source_count")
         val selected = IntArray(count(capture, "selected")) { capture.int("selected[$it]") }
@@ -85,7 +112,13 @@ class AnchoredSameIntermediateTest {
         assertEquals("$label attempted", capture.int("android_attempted") == 1, routed.attempted)
         assertEquals("$label changedPrimary",
             capture.int("android_changed_primary") == 1, routed.changedPrimary)
-        assertTrue("$label must be an actually-extended case", routed.changedPrimary)
+        // Every captured case is replayed; an extended one must reproduce the
+        // extension, and a non-extended one must reproduce that too.
+        assertEquals(
+            "$label extension flag",
+            capture.int("published_extended") == 1,
+            routed.changedPrimary,
+        )
 
         // Edges and pairs.
         assertArrayEquals("$label proposed edges", capture.pairs("proposed_count", "proposed"),
@@ -147,5 +180,8 @@ class AnchoredSameIntermediateTest {
         fun int(name: String): Int = numbers[name]!!.toInt()
         fun intOrNull(name: String): Int? = numbers[name]?.toInt()
         fun long(name: String): Long = numbers[name]!!
+
+        fun strings(prefix: String, count: Int): List<String> =
+            (0 until count).mapNotNull { scalars["$prefix[$it].surface"] }
     }
 }

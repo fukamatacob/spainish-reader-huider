@@ -36,9 +36,6 @@ class EngineAnchoredRuntime(
     /** Descriptive measurements of the resident runtime. */
     fun measurements(): AnchoredEngine.Measurements = engine.measurements()
 
-    /** Warm the runtime without running inference; used by managed tests. */
-    suspend fun prepare(): String? = engine.ensureLoaded()
-
     /** True once the lease terminally released the runtime. */
     val released: Boolean
         get() = lease.isReleased

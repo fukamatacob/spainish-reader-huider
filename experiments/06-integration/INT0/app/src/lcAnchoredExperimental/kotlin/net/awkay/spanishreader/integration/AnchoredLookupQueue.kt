@@ -210,7 +210,8 @@ class AnchoredLookupQueue(
                     displayVersion = displayVersion,
                 )
                 LexicalDisposition.Selected, is LexicalDisposition.Ambiguous -> {
-                    val presentation = AnchoredPresentationMapper.map(analysis)
+                    val presentation = AnchoredPresentationMapper.map(
+                        projection, analysis.observation as? AnchoredRuntime.Observation.Ready)
                     when (presentation) {
                         is AnchoredPresentationMapper.Presentation.Representable ->
                             ContextualTranslationSeam.View(

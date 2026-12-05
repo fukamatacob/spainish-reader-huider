@@ -1,258 +1,222 @@
 {
-  "assets_and_isolation": {
-    "atomic_install": true,
+  "build_isolation": {
     "ordinary_apk_bytes": 21576401,
     "ordinary_engine_entries": 0,
-    "release_exclusion": "AGP beforeVariants",
-    "verified_assets": 9,
-    "verified_by_hash": true
+    "release_variant_excluded_by_agp": true
   },
   "checkpoint": {
-    "base": "7c060bba279f24bf3f1a256d57d1cfdc9536bb01",
+    "base": "8570c686b8afda6d4ef783ead483024c08f75916",
     "normative_implementation": "f9c8e29b178ab76af0c44dce332886c73f7f2fa3",
     "research_tag": "lc-research-anchored-v1 = c6ab0c51b49d97c405e4e54f41bfaa372df5bed5"
   },
-  "note": "Text-free aggregate. Per-case measurements are tied to the exact case and run that produced them; no sentence text, MT output or user data.",
+  "measurements": {
+    "apk_bytes": 473741440,
+    "bergamot_requests": 6,
+    "cold_initialization_ms": 7709,
+    "onnx_session_runs": 6,
+    "runtime_assets_bytes": 465979450,
+    "warm_request_to_result_ms": [
+      66,
+      44,
+      42,
+      85,
+      114
+    ]
+  },
+  "note": "Text-free aggregate. Cold initialization is reported separately from per-request warm latency; no sentence text, MT output or user data.",
   "prohibitions": {
-    "models_or_thresholds_modified": false,
-    "new_benchmark_or_bulk_inference": false,
-    "public_contract_modified": false,
-    "research_sources_modified": false,
-    "semantic_evaluation": false,
-    "u_longest_modified": false,
-    "user_db_or_legacy_logic_modified": false
+    "algorithms_models_u_longest_unchanged": true,
+    "app_architecture_ui_contract_unchanged": true,
+    "bulk_inference_or_benchmark": false,
+    "semantic_evaluation": false
   },
   "public_safe": true,
-  "r2_1_validation_order": {
-    "display": "the returned validated projection",
-    "invalid_requests_runtime_calls": 0,
-    "observation": "carried separately, same request only",
-    "port": "request-local port; evaluate runs only after admission",
-    "precomputed_result_via_fake_port": false,
-    "regression_cases": [
-      "document identity",
-      "document revision",
-      "invalid UTF-16",
-      "incompatible context",
-      "incompatible tap",
-      "selectedSpan on LEXICAL_TAP",
-      "valid request"
+  "r07_actual_reader_capture": {
+    "capture_binding": [
+      "case_id",
+      "request_id",
+      "context_sha256",
+      "tap offsets",
+      "published result"
     ],
-    "valid_requests_runtime_calls": 1,
-    "validator": "ReadOnlyLexicalLookup before analyze"
-  },
-  "r2_2_source_unit": {
-    "continuous_unit_spans": 1,
-    "exact_surface_with_spacing_and_punctuation": true,
-    "segmentation_into_words": false,
-    "source_token_indices_kept_for_alignment": true,
-    "u_longest_changed": false
-  },
-  "r2_3_lifecycle": {
-    "cancellation_returns_lease": true,
-    "card_close_unloads_models": false,
-    "lease_covers_load_and_execution": true,
-    "one_owner_per_process": true,
-    "reader_lifecycle": [
-      {
-        "check": "READER_DESTROY",
-        "observed": "contextual=null"
-      },
-      {
-        "check": "DOCUMENT_SWITCH",
-        "observed": "new reader contextual=null"
-      },
-      {
-        "check": "CARD_CLOSE",
-        "observed": "contextual=null"
-      },
-      {
-        "check": "WORD_CHANGE",
-        "observed": "detected=caf\u00e9 state=OK"
-      },
-      {
-        "check": "LEGACY_COEXIST",
-        "observed": "legacy=ate (preterite of comer) experimental=OK"
-      },
-      {
-        "check": "NO_DB_WRITES",
-        "observed": "history=0 vocabulary=0"
-      },
-      {
-        "check": "READER_DESTROY",
-        "observed": "contextual=null"
-      },
-      {
-        "check": "DOCUMENT_SWITCH",
-        "observed": "new reader contextual=null"
-      },
-      {
-        "check": "CARD_CLOSE",
-        "observed": "contextual=null"
-      },
-      {
-        "check": "WORD_CHANGE",
-        "observed": "detected=caf\u00e9 state=OK"
-      },
-      {
-        "check": "LEGACY_COEXIST",
-        "observed": "legacy=ate (preterite of comer) experimental=OK"
-      },
-      {
-        "check": "NO_DB_WRITES",
-        "observed": "history=0 vocabulary=0"
-      }
-    ],
-    "reader_tests_use_real_provider_and_queue": true,
-    "release_after_all_admitted_operations": true,
-    "relies_on_onTerminate": false,
-    "reuse_after_release": false,
-    "stale_session_invalidation_ignored": true,
-    "stale_test_no_pending": true,
-    "terminal_close_admits_nothing": true,
-    "terminal_close_publishes_nothing": true
-  },
-  "r2_4_android_verification": {
-    "assigned_cases": 6,
-    "cases": [
-      {
-        "anchored_ms": 0,
-        "bergamot_ms": 13,
-        "bergamot_requests": 1,
-        "case": "SYN-001",
-        "cold_init_ms": 2118,
-        "multiword": false,
-        "onnx_session_runs": 1,
-        "request_to_result_ms": 56,
-        "rss_kb": 832092,
-        "simalign_ms": 13,
-        "span_extended": false,
-        "state": "OK",
-        "tap_end_utf16": 7,
-        "tap_length_utf16": 4,
-        "tap_start_utf16": 3,
-        "translation_present": true
-      },
-      {
-        "anchored_ms": 0,
-        "bergamot_ms": 34,
-        "bergamot_requests": 1,
-        "case": "SYN-002",
-        "cold_init_ms": 2118,
-        "multiword": false,
-        "onnx_session_runs": 1,
-        "request_to_result_ms": 53,
-        "rss_kb": 832092,
-        "simalign_ms": 11,
-        "span_extended": false,
-        "state": "OK",
-        "tap_end_utf16": 7,
-        "tap_length_utf16": 4,
-        "tap_start_utf16": 3,
-        "translation_present": true
-      },
-      {
-        "anchored_ms": 1,
-        "bergamot_ms": 9,
-        "bergamot_requests": 1,
-        "case": "SYN-003",
-        "cold_init_ms": 2118,
-        "multiword": false,
-        "onnx_session_runs": 1,
-        "request_to_result_ms": 27,
-        "rss_kb": 832092,
-        "simalign_ms": 11,
-        "span_extended": false,
-        "state": "OK",
-        "tap_end_utf16": 8,
-        "tap_length_utf16": 5,
-        "tap_start_utf16": 3,
-        "translation_present": true
-      },
-      {
-        "anchored_ms": 0,
-        "bergamot_ms": 11,
-        "bergamot_requests": 1,
-        "case": "SYN-004",
-        "cold_init_ms": 2118,
-        "multiword": false,
-        "onnx_session_runs": 1,
-        "request_to_result_ms": 27,
-        "rss_kb": 832092,
-        "simalign_ms": 9,
-        "span_extended": false,
-        "state": "ABSTAIN",
-        "tap_end_utf16": 6,
-        "tap_length_utf16": 6,
-        "tap_start_utf16": 0,
-        "translation_present": true
-      },
-      {
-        "anchored_ms": 0,
-        "bergamot_ms": 44,
-        "bergamot_requests": 1,
-        "case": "SD03-0012",
-        "cold_init_ms": 2118,
-        "multiword": false,
-        "onnx_session_runs": 1,
-        "request_to_result_ms": 82,
-        "rss_kb": 832092,
-        "simalign_ms": 34,
-        "span_extended": true,
-        "state": "OK",
-        "tap_end_utf16": 65,
-        "tap_length_utf16": 3,
-        "tap_start_utf16": 62,
-        "translation_present": true
-      },
-      {
-        "anchored_ms": 1,
-        "bergamot_ms": 46,
-        "bergamot_requests": 1,
-        "case": "SD03-0026",
-        "cold_init_ms": 2118,
-        "multiword": false,
-        "onnx_session_runs": 1,
-        "request_to_result_ms": 112,
-        "rss_kb": 832092,
-        "simalign_ms": 36,
-        "span_extended": true,
-        "state": "OK",
-        "tap_end_utf16": 132,
-        "tap_length_utf16": 7,
-        "tap_start_utf16": 125,
-        "translation_present": true
-      }
-    ],
-    "compared_parts": [
-      "proposed edges",
-      "eligible edges",
-      "admitted edges",
+    "capture_source": "diagnostics sink on the request that went through ReaderController",
+    "cases_captured": 6,
+    "cases_total": 6,
+    "context_and_relative_offsets_verified": true,
+    "controller_calls_on_main": true,
+    "jvm_replay": "all six captures replay identically",
+    "missing_capture_counts_as_pass": false,
+    "real_reader_token_from_loaded_document": true,
+    "replay_compares": [
+      "proposed",
+      "eligible",
+      "admitted",
       "candidate pairs",
       "status",
       "target span",
       "attempted",
       "changedPrimary"
     ],
-    "completed_cases": 6,
-    "consumer_path": "ReaderController + installed provider + real queue + real runtime",
-    "extra_inference_for_capture": false,
-    "hardcoded_tap_lengths_used": false,
-    "incomplete_cases": 0,
-    "index_of_or_first_match_used": false,
-    "original_utf16_offsets_used": true,
-    "physical_gesture_automation": false,
-    "same_intermediate_jvm_comparison": "identical for both extended cases"
+    "selected_cases": 6,
+    "separate_adapter_inference_for_capture": false
   },
-  "revision": "R2 (narrow correction)",
+  "r08_lifecycle": {
+    "arbitrary_sleep_used": false,
+    "cancellation_safe_decrement": "NonCancellable cleanup",
+    "exactly_once_release_after_actual_completion": true,
+    "lease_admission_race_test": true,
+    "mapper_receives_validated_projection": true,
+    "observation_passed_separately": true,
+    "prepare_removed": true,
+    "reader_checks": [
+      {
+        "check": "READER_DESTROY",
+        "observed": "contextual=null"
+      },
+      {
+        "check": "DOCUMENT_SWITCH",
+        "observed": "new reader contextual=null"
+      },
+      {
+        "check": "CARD_CLOSE",
+        "observed": "contextual=null requests=1"
+      },
+      {
+        "check": "WORD_CHANGE",
+        "observed": "detected=caf\u00e9 state=OK"
+      },
+      {
+        "check": "LEGACY_COEXIST",
+        "observed": "legacy=ate (preterite of comer) experimental=UNAVAILABLE history=0 vocabulary=0"
+      },
+      {
+        "check": "NO_DB_WRITES",
+        "observed": "history=0 vocabulary=0 state=OK"
+      }
+    ],
+    "timeout_means_incomplete": true
+  },
+  "r09_failure_isolation": {
+    "controlled_failure_through_real_provider": true,
+    "experimental_state_on_failure": "ERROR or UNAVAILABLE",
+    "experimental_user_db_rows": 0,
+    "legacy_result_unchanged": true,
+    "positive_coexistence_retained": true
+  },
+  "revision": "R3 (final targeted corrections)",
+  "smoke_cases": [
+    {
+      "bergamot_requests": 1,
+      "capture_captured": true,
+      "case": "SYN-001",
+      "cold_init_ms": 7709,
+      "context_sha256": "6c88e442095a9d2a30de5586ec5cac50f92a332fee09fafef805dc5bbf62cad7",
+      "detected_length": 4,
+      "multiword": false,
+      "onnx_session_runs": 1,
+      "request_id": "28eef3bb-4bfe-4450-aad0-4a8d38c2b436#anchored-1",
+      "span_extended": false,
+      "state": "OK",
+      "tap_end_utf16": 7,
+      "tap_start_utf16": 3,
+      "translation_present": true,
+      "warm_request_to_result_ms": 7981
+    },
+    {
+      "bergamot_requests": 1,
+      "capture_captured": true,
+      "case": "SYN-002",
+      "cold_init_ms": 7709,
+      "context_sha256": "2c4119afb3b7aac75b7a5ff2359d806ea91468e2f0ab8c6c9a5d0581a77078ba",
+      "detected_length": 4,
+      "multiword": false,
+      "onnx_session_runs": 1,
+      "request_id": "048829a2-b768-444d-90df-52593a3e3460#anchored-2",
+      "span_extended": false,
+      "state": "OK",
+      "tap_end_utf16": 7,
+      "tap_start_utf16": 3,
+      "translation_present": true,
+      "warm_request_to_result_ms": 66
+    },
+    {
+      "bergamot_requests": 1,
+      "capture_captured": true,
+      "case": "SYN-003",
+      "cold_init_ms": 7709,
+      "context_sha256": "841517f4bd7f903140a7f2b91d702582d51d92bea18205ed0ac7d9a4e2f074e0",
+      "detected_length": 5,
+      "multiword": false,
+      "onnx_session_runs": 1,
+      "request_id": "0a5d6f2f-9bc2-4cd7-a10e-14c906cac6d8#anchored-3",
+      "span_extended": false,
+      "state": "OK",
+      "tap_end_utf16": 8,
+      "tap_start_utf16": 3,
+      "translation_present": true,
+      "warm_request_to_result_ms": 44
+    },
+    {
+      "bergamot_requests": 1,
+      "capture_captured": true,
+      "case": "SYN-004",
+      "cold_init_ms": 7709,
+      "context_sha256": "304c89fe565faec3c21d9ab0befc9758d219e68794dce5b8fe01066fbfe105ce",
+      "detected_length": 4,
+      "multiword": false,
+      "onnx_session_runs": 1,
+      "request_id": "5d713be1-9fe5-496a-9635-01e4b8f07fff#anchored-4",
+      "span_extended": false,
+      "state": "ABSTAIN",
+      "tap_end_utf16": 6,
+      "tap_start_utf16": 0,
+      "translation_present": false,
+      "warm_request_to_result_ms": 42
+    },
+    {
+      "bergamot_requests": 1,
+      "capture_captured": true,
+      "case": "SD03-0012",
+      "cold_init_ms": 7709,
+      "context_sha256": "e2c34f293ebab360f18bd302dd574ef14d165847881379cfff4bfdea16e29415",
+      "detected_length": 3,
+      "multiword": false,
+      "onnx_session_runs": 1,
+      "request_id": "e611b5bc-aaa1-4748-a1b9-6c4b3eba0543#anchored-5",
+      "span_extended": true,
+      "state": "OK",
+      "tap_end_utf16": 65,
+      "tap_start_utf16": 62,
+      "translation_present": true,
+      "warm_request_to_result_ms": 85
+    },
+    {
+      "bergamot_requests": 1,
+      "capture_captured": true,
+      "case": "SD03-0026",
+      "cold_init_ms": 7709,
+      "context_sha256": "3d1b4d318b7d0edffe77e628bc369ae4862403007678691b98a78e09c5aebd57",
+      "detected_length": 7,
+      "multiword": false,
+      "onnx_session_runs": 1,
+      "request_id": "874a8af1-2bb4-4e70-b2b1-6c5b8ea95398#anchored-6",
+      "span_extended": true,
+      "state": "OK",
+      "tap_end_utf16": 132,
+      "tap_start_utf16": 125,
+      "translation_present": true,
+      "warm_request_to_result_ms": 114
+    }
+  ],
   "status": "READY FOR TL REVIEW",
   "task": "LC-READER-EXPERIMENTAL-01",
   "tests": {
     "adapter_contract": 29,
-    "device_anchored": 10,
-    "experimental_app_total": 245,
+    "device_lifecycle": 6,
+    "device_smoke": "6/6 captured",
+    "experimental_app_total": 246,
     "failures": 0,
-    "lifecycle_jvm": 17,
+    "lifecycle_jvm": 18,
     "ordinary_app_core_llm_secure": "BUILD SUCCESSFUL",
     "same_intermediate": 1,
     "source_selection": 10
