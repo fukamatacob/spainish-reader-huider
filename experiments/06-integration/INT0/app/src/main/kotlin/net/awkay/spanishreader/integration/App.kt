@@ -198,6 +198,74 @@ fun ReaderHuiderApp(viewModel: AppViewModel) {
                         },
                     )
                 }
+
+                // A Share over an existing nonempty/title draft goes through the same
+                // explicit replace decision; Cancel leaves the original draft untouched.
+                viewModel.pendingShareReplace
+                    ?.takeIf { viewModel.importDraftEntryAllowed() && viewModel.pendingFileImport == null }
+                    ?.let { pending ->
+                    AlertDialog(
+                        onDismissRequest = viewModel::cancelShareReplace,
+                        title = { Text("Replace the current text?") },
+                        text = {
+                            Text(
+                                "Shared text is waiting, but this editor already has unsaved " +
+                                    "text. Opening the shared text replaces the current draft.",
+                            )
+                        },
+                        confirmButton = {
+                            TextButton(
+                                onClick = viewModel::confirmShareReplace,
+                                modifier = Modifier.testTag("share-replace-confirm"),
+                            ) { Text("Replace") }
+                        },
+                        dismissButton = {
+                            TextButton(
+                                onClick = viewModel::cancelShareReplace,
+                                modifier = Modifier.testTag("share-replace-cancel"),
+                            ) { Text("Cancel") }
+                        },
+                    )
+                }
+
+                // One visible pending Share. It never navigates by itself here; Open is an
+                // explicit user action, and a live Reader is never closed behind the back.
+                viewModel.pendingShare
+                    ?.takeIf {
+                        viewModel.sharePromptVisible &&
+                            viewModel.pendingShareReplace == null &&
+                            viewModel.pendingFileImport == null
+                    }
+                    ?.let { pending ->
+                    val blockedByReader = viewModel.shareBlockedByReader
+                    AlertDialog(
+                        onDismissRequest = viewModel::cancelPendingShare,
+                        title = { Text("Shared text received") },
+                        text = {
+                            Text(
+                                if (blockedByReader) {
+                                    "The shared text is waiting. Leave the Reader with Back, " +
+                                        "then open it from here; nothing is saved automatically."
+                                } else {
+                                    "\"${pending.title}\" is waiting. Open it in the editor to " +
+                                        "read or save it; nothing is saved automatically."
+                                },
+                            )
+                        },
+                        confirmButton = {
+                            TextButton(
+                                onClick = viewModel::openPendingShare,
+                                modifier = Modifier.testTag("share-open"),
+                            ) { Text(if (blockedByReader) "OK" else "Open") }
+                        },
+                        dismissButton = {
+                            TextButton(
+                                onClick = viewModel::cancelPendingShare,
+                                modifier = Modifier.testTag("share-cancel"),
+                            ) { Text("Cancel") }
+                        },
+                    )
+                }
             }
         }
     }

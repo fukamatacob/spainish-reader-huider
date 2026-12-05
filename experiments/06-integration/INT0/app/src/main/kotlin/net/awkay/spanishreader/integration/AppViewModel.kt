@@ -32,6 +32,15 @@ import java.io.IOException
 /** A picked file waiting for the user to confirm replacing the current draft. */
 data class PendingFileImport(val uri: Uri)
 
+/**
+ * One bounded in-memory text received through Android Share.
+ *
+ * It is not durable and is never written to a Bundle or log. It waits until the user
+ * explicitly opens it or cancels it; nothing is committed until the normal editor
+ * actions are used.
+ */
+data class PendingShareText(val text: String, val title: String)
+
 /** Same bound the pre-existing TXT path enforced. */
 private const val MAX_TXT_BYTES = 5 * 1024 * 1024
 
@@ -167,6 +176,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      * accepted old anchor/recency write cannot land after the new position restored.
      */
     private var readerExitBarrier: Job? = null
+
+    /** Observable mirror of the barrier, so UI prompts recompose when it settles. */
+    private var readerExitActive: Boolean by mutableStateOf(false)
 
     /** Test-only ordering seam for the context load; production never sets it. */
     internal val readerTestSeams = ReaderNavigationTestSeams()
@@ -745,7 +757,16 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
         readerExitBarrier = barrier
-        barrier.invokeOnCompletion { if (readerExitBarrier === barrier) readerExitBarrier = null }
+        readerExitActive = true
+        barrier.invokeOnCompletion {
+            if (readerExitBarrier === barrier) {
+                readerExitBarrier = null
+                readerExitActive = false
+                // The Reader is really gone now; surface the request that was waiting
+                // behind it, without navigating anywhere by itself.
+                if (pendingShare != null) sharePromptVisible = true
+            }
+        }
         return barrier
     }
 
@@ -772,7 +793,184 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         refreshVocabulary()
     }
 
-    // ------------------------------------------------------------ import editor
+    /** Diag: reader exit barrier reference for share gating. */
+    private val readerTransitionSettled: Boolean
+        get() = !readerExitActive
+
+    /**
+     * Receives one already-parsed external Share.
+     *
+     * Only the first request is kept. A later Share while the slot is occupied or while
+     * the editor owns an admitted write is refused with an actionable message instead of
+     * silently replacing the earlier one.
+     */
+    fun onShareText(parsed: ShareTextParse) {
+        when (parsed) {
+            ShareTextParse.Ignored -> Unit
+            is ShareTextParse.Rejected -> {
+                // An explicit navigation action by the sender: the received content is
+                // not adopted, and no stored draft or pending request is touched.
+                consumeStartupResume()
+                invalidatePendingAdmissions()
+                message = parsed.message
+            }
+            is ShareTextParse.Accepted -> acceptSharedText(parsed)
+        }
+    }
+
+    private fun acceptSharedText(parsed: ShareTextParse.Accepted) {
+        // A Share is an explicit action, so it takes the one-shot startup decision before
+        // the first Library snapshot can open a Reader over it.
+        consumeStartupResume()
+        invalidatePendingAdmissions()
+        if (pendingShare != null || pendingShareReplace != null) {
+            message = "A shared text is already waiting. Open it or cancel it before sharing another."
+            return
+        }
+        // An admitted commit/persistence or a competing picker/rename owns the flow.
+        // Refuse explicitly instead of queueing a second request behind it.
+        if (importBusy || importPreparing || renameTarget != null ||
+            pendingFileImport != null || queuedFileImport != null
+        ) {
+            message = "Reader Huider is busy with another action. Try sharing the text again."
+            return
+        }
+        if (!importDraftEntryAllowed()) {
+            // Restore/retry/error owns entry. Keep one request in memory and let the
+            // existing restore path resume the prompt; the unreadable snapshot stays.
+            pendingShare = PendingShareText(parsed.text, parsed.title)
+            sharePromptVisible = true
+            return
+        }
+        pendingShare = PendingShareText(parsed.text, parsed.title)
+        sharePromptVisible = true
+        if (reader != null) {
+            // A live Reader owns the screen: do not force-close it or bypass its anchor
+            // save. The pending text waits behind the normal Back route.
+            return
+        }
+        if (!readerTransitionSettled) return
+        if (screen is Screen.Library || screen is Screen.Import) {
+            // The library (cold start or warm) and a blank editor are safe to adopt.
+            // Any other explicit route keeps the request visible instead of navigating
+            // over it; the user opens it from the prompt.
+            openPendingShareIfSafe()
+        }
+    }
+
+    /**
+     * Adopts the pending Share into the one editor when that cannot discard work.
+     *
+     * The editor may already be open with a nonblank text or a title: in that case the
+     * normal replacement confirmation is raised instead of overwriting it. Nothing is
+     * changed until that confirmation is accepted.
+     */
+    private fun openPendingShareIfSafe() {
+        val pending = pendingShare ?: return
+        if (!sharePromptCanOpen) return
+        val existing = importDraft
+        if (existing.hasUnsavedDraft()) {
+            // The existing explicit Replace/Cancel confirmation owns this decision. The
+            // dialog is visible only when a screen that can render it is current.
+            pendingShareReplace = pending
+            sharePromptVisible = false
+            return
+        }
+        adoptShare(pending)
+    }
+
+    /** The user explicitly opens the waiting Share (cold prompt or after closing Reader). */
+    fun openPendingShare() {
+        if (pendingShare == null) return
+        if (reader != null) {
+            // Hiding the prompt is not cancellation: the text stays in memory and the
+            // barrier reveals it again once the Reader is really gone.
+            sharePromptVisible = false
+            return
+        }
+        if (!readerTransitionSettled) {
+            sharePromptVisible = false
+            return
+        }
+        if (!importDraftEntryAllowed()) {
+            message = "The saved draft is not ready yet. Finish its restore first."
+            return
+        }
+        openPendingShareIfSafe()
+    }
+
+    /** Dismisses the prompt without discarding the request (used over a Reader). */
+    fun hidePendingSharePrompt() {
+        if (pendingShare == null) return
+        sharePromptVisible = false
+    }
+
+    fun cancelPendingShare() {
+        pendingShare = null
+        pendingShareReplace = null
+        sharePromptVisible = false
+    }
+
+    fun confirmShareReplace() {
+        val pending = pendingShareReplace ?: return
+        if (importBusy || renameTarget != null || pendingFileImport != null) return
+        pendingShareReplace = null
+        adoptShare(pending)
+    }
+
+    fun cancelShareReplace() {
+        // Cancel is not destructive: the old draft and its snapshot stay exactly as they
+        // were, and the Share request is dropped explicitly.
+        pendingShareReplace = null
+        pendingShare = null
+        sharePromptVisible = false
+    }
+
+    /** Writes the accepted Share into the existing draft slot and opens the editor. */
+    private fun adoptShare(pending: PendingShareText) {
+        // A Share replaces any in-flight file read/preview: its token dies here.
+        importOwner.begin()
+        importPreparing = false
+        pendingShare = null
+        pendingShareReplace = null
+        sharePromptVisible = false
+        importDraft = ImportDraft(
+            sourceKind = DocumentSourceKind.PASTE,
+            sourceName = SHARED_SOURCE_NAME,
+            title = pending.title,
+            text = pending.text,
+            original = null,
+        )
+        screen = Screen.Import
+        preview(importDraft!!)
+    }
+
+    /** The existing replacement rule, extended to a title-only draft. */
+    private fun ImportDraft?.hasUnsavedDraft(): Boolean =
+        this != null && (text.isNotBlank() || title.isNotBlank())
+
+    /**
+     * Offers a held Share once the saved draft restore has settled.
+     *
+     * Called from the existing restore/resume and discard paths only; a request waiting
+     * behind an unreadable snapshot stays exactly there until the user resolves it.
+     */
+    private fun resumePendingShareAfterRestore() {
+        if (pendingShare == null || !importDraftEntryAllowed()) return
+        val safeLibraryOwner = screen is Screen.Library &&
+            renameTarget == null &&
+            pendingFileImport == null &&
+            !importBusy
+        if (!safeLibraryOwner) {
+            // Not the cold-start owner any more: keep the request visible but never
+            // navigate over a newer explicit route.
+            sharePromptVisible = true
+            return
+        }
+        sharePromptVisible = false
+        if (reader == null && readerTransitionSettled) openPendingShareIfSafe()
+    }
+
     //
     // One ownership boundary covers preparation, editing and saving. Every async step
     // runs under the same [ImportOwner], which owns a single cancelable Job and a
@@ -885,14 +1083,41 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     var importSaving: Boolean by mutableStateOf(false)
         private set
 
-    /**
-     * A file picked while a nonempty draft existed; the user must confirm replacing it.
+    /** A file picked while a nonempty draft existed; the user must confirm replacing it.
      *
      * This is deliberately separate from [queuedFileImport]: a confirmation dialog must
      * never appear for a pick that is still waiting on the restore.
      */
     var pendingFileImport: PendingFileImport? by mutableStateOf(null)
         private set
+
+    /** The single Share request held in memory until it is opened or cancelled. */
+    var pendingShare: PendingShareText? by mutableStateOf(null)
+        private set
+
+    /** True while the Share prompt is currently surfaced to the user. */
+    var sharePromptVisible: Boolean by mutableStateOf(false)
+        private set
+
+    /** A Share waiting for the existing-style replace confirmation over a draft. */
+    var pendingShareReplace: PendingShareText? by mutableStateOf(null)
+        private set
+
+    /** True when a pending Share may be opened without disturbing a Reader session. */
+    val sharePromptCanOpen: Boolean
+        get() = pendingShare != null &&
+            importDraftEntryAllowed() &&
+            !importBusy &&
+            !importPreparing &&
+            reader == null &&
+            readerTransitionSettled &&
+            renameTarget == null &&
+            pendingFileImport == null &&
+            !vocabularyStatusBusy
+
+    /** True while an active Reader session makes the Share prompt informational only. */
+    val shareBlockedByReader: Boolean
+        get() = reader != null
 
     /**
      * A file picked before the saved draft was read. It is queued silently and only
@@ -1072,6 +1297,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     /** A file picked while the restore ran must not be dropped. */
     private fun resumeQueuedFileAfterRestore() {
+        resumePendingShareAfterRestore()
         val queued = queuedFileImport ?: return
         // A queued pick becomes a real replacement decision only once the saved draft is
         // readable. While it is not, the URI stays queued and no dialog is shown.
