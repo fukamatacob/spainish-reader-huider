@@ -3,6 +3,7 @@
 - Issue: [#136](https://github.com/fukamatacob/spainish-reader-huider/issues/136)
 - Branch: `work/lc-reader-ux-01`
 - Base: `64251f7109fe99e1c3066a5a31dd72e49f1da8f2`
+- Реализация: `b577c6ff6b256a9dd16a020b8cc182ffcb9a603d`
 - Status: **READY FOR TL REVIEW — stopped for technical-lead independent review**
 
 Экспериментальная сборка `.anchored` перестала требовать ручного запуска
@@ -128,8 +129,8 @@ diff они не относятся.
 | Поле | Значение |
 |---|---|
 | Файл | `artifacts/lc-reader-ux-01/reader-huider-anchored-0.3.1-ux1-int1-arm64-debug.apk` |
-| Размер | 479 368 961 B |
-| SHA-256 | `6e26dd6fb5684996e99b21a8bfc925f89922dbd508e524ed6279801257ddd822` |
+| Размер | 478 807 742 B |
+| SHA-256 | `2d4ffb497cf1d50e268fc027b09da505b18adeb65b895ae85fb52f4360c1fb51` |
 | applicationId | `net.awkay.spanishreader.integration.anchored` |
 | Подпись | Android debug, SHA-256 `d918f156…7f1cae` — совместима с установленным экспериментальным приложением, обновление сохраняет данные |
 | Публикация | не выполнялась |

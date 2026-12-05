@@ -116,8 +116,8 @@
   },
   "owner_apk": {
     "path": "/Users/gregorymatasov/Open Code Projects/ReaderHuider/artifacts/lc-reader-ux-01/reader-huider-anchored-0.3.1-ux1-int1-arm64-debug.apk",
-    "size_bytes": 479368961,
-    "sha256": "6e26dd6fb5684996e99b21a8bfc925f89922dbd508e524ed6279801257ddd822",
+    "size_bytes": 478807742,
+    "sha256": "2d4ffb497cf1d50e268fc027b09da505b18adeb65b895ae85fb52f4360c1fb51",
     "application_id": "net.awkay.spanishreader.integration.anchored",
     "signing_sha256": "d918f15699f0ac491cec1f67c222a1d34f05d05080760fa685eb49bf7f7f1cae",
     "signing_note": "Android debug keystore, certificate identical to the installed experimental app so an update preserves data",
