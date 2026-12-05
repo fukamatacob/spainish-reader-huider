@@ -115,6 +115,15 @@ class ReaderController(
      */
     private val contextRequest: VocabularyContextRequest? = null,
     private val progressGate: ProgressWriteGate = ProgressWriteGate.None,
+    /**
+     * Start the experimental context translation as part of an ordinary word tap.
+     *
+     * <p>Only the experimental composition root enables this. Direct controller
+     * construction (including the accepted Reader tests) keeps the legacy behaviour
+     * unless it is explicitly requested, so the ordinary build is untouched and a
+     * test never starts a heavy runtime by side effect.
+     */
+    private val autoContextTranslation: Boolean = false,
 ) {
     var document: Document? by mutableStateOf(null)
         private set
@@ -124,6 +133,45 @@ class ReaderController(
         private set
     var lookup: LookupUi by mutableStateOf(LookupUi.Idle)
         private set
+
+    /** True when an experimental provider is installed for this process. */
+    val contextualTranslationAvailable: Boolean
+        get() = ContextualTranslationSeam.provider != null
+
+    /**
+     * True when this Reader both has a provider and starts the request on a tap.
+     *
+     * <p>The surfaces key their contextual section off this, not merely off the
+     * installed provider: a Reader that never starts a request must not show a
+     * perpetual loading row, and the ordinary build shows nothing at all.
+     */
+    val contextualUiEnabled: Boolean
+        get() = autoContextTranslation && ContextualTranslationSeam.provider != null
+
+    /** Null until the tap starts a context request, or after the card closes. */
+    var contextualTranslation: ContextualTranslationSeam.View? by mutableStateOf(null)
+        private set
+
+    /**
+     * The validated continuous multiword source span of the current selection, or
+     * null when the current result is not an extended source unit.
+     *
+     * <p>The range comes from the validated projection and is already block-local.
+     * It is published only while the view belongs to the active session, so a late
+     * result, a word change or a closed card can never leave a stale highlight.
+     */
+    val contextualSourceSpan: Pair<Int, Int>?
+        get() {
+            val view = contextualTranslation ?: return null
+            val session = activeSession ?: return null
+            if (session.closed || view.displayVersion != session.displayVersion) return null
+            if (view.state != "OK" || !view.multiword) return null
+            val start = view.sourceStartUtf16 ?: return null
+            val end = view.sourceEndUtf16 ?: return null
+            if (start < 0 || end <= start) return null
+            return start to end
+        }
+
     var cardVisible: Boolean by mutableStateOf(false)
         private set
     var ai: AiUi by mutableStateOf(AiUi.Idle)
@@ -268,6 +316,10 @@ class ReaderController(
         val generation: Int,
         val displayVersion: Int,
         val selection: Selection,
+        /** The exact token the gesture produced; the experimental action needs it. */
+        val token: ReaderToken? = null,
+        /** The real gesture coordinate when the path has one. */
+        val tapUtf16: Int? = null,
     ) {
         var acknowledgement: LookupAcknowledgement? = null
         var admitted: Boolean = false
@@ -481,6 +533,9 @@ class ReaderController(
             close()
             return
         }
+        val previousSession = activeSession
+        previousSession?.let { ContextualTranslationSeam.provider?.invalidate(it.id) }
+        contextualTranslation = null
         closeActiveSession()
         cardVisible = false
         aiGeneration += 1
@@ -502,6 +557,8 @@ class ReaderController(
             generation = nextGeneration,
             displayVersion = nextGeneration,
             selection = selected,
+            token = token,
+            tapUtf16 = tapUtf16,
         )
         activeSession = session
         encounterObserver.invalidateLookup()
@@ -586,6 +643,11 @@ class ReaderController(
                 LexicalLookupFlow.Outcome.Stale -> Unit
             }
         }
+        // The experimental build starts its own bounded request as part of the
+        // same gesture. It is asynchronous, so the legacy popover is never blocked
+        // by the cold start, and this is the only place a tap starts it: opening
+        // the card later never repeats the inference.
+        if (autoContextTranslation) requestContextualTranslation()
     }
 
     /**
@@ -791,7 +853,78 @@ class ReaderController(
         }
     }
 
+    /**
+     * Start the experimental context translation for the current word.
+     *
+     * <p>Offered for any valid current gesture, including a legacy Missing. It
+     * never replaces [lookup], never writes vocabulary, pin/known, history or an
+     * encounter, and does nothing when no experimental provider is installed.
+     *
+     * <p>A tap owns at most one context request: once this session already has a
+     * loading or terminal view, another call is a no-op rather than a second
+     * inference. Opening the full card therefore cannot repeat the work.
+     */
+    fun requestContextualTranslation() {
+        val provider = ContextualTranslationSeam.provider ?: return
+        val session = activeSession ?: return
+        // The request identity is the session's display version. It is unique in
+        // this Reader lifetime, so this also rejects a late duplicate call after
+        // the terminal state has already been published.
+        if (contextualTranslation?.displayVersion == session.displayVersion) return
+        val token = session.token ?: return
+        val factory = requestFactory ?: return
+        val paragraph = readerDocument?.paragraphs?.getOrNull(token.blockIndex) ?: return
+        val request = tapRequest(token, session.tapUtf16)
+        val hint = request?.tokenHint
+        if (request == null || hint == null) {
+            contextualTranslation = ContextualTranslationSeam.View(
+                state = "ABSTAIN",
+                detail = "No valid context for this selection",
+                displayVersion = session.displayVersion,
+            )
+            return
+        }
+        // A new request for this session supersedes the previous one before it
+        // can publish, and the card shows the explicit loading state.
+        contextualTranslation = ContextualTranslationSeam.View(
+            state = "LOADING",
+            requestId = null,
+            displayVersion = session.displayVersion,
+        )
+        provider.request(
+            sessionToken = session.id,
+            blockIndex = token.blockIndex,
+            tokenText = token.text,
+            tokenStartUtf16 = hint.startUtf16,
+            tokenEndUtf16 = hint.endUtf16,
+            tapUtf16 = session.tapUtf16,
+            displayVersion = session.displayVersion,
+            factory = factory,
+            paragraphId = paragraph.blockId,
+            paragraphText = paragraph.text,
+            publish = publish@ { view ->
+                // A late result must never reach the UI: the session identity and
+                // the display version must both still match the open card.
+                if (view.displayVersion != null && view.displayVersion != session.displayVersion) {
+                    return@publish
+                }
+                if (!isCurrent(session)) return@publish
+                contextualTranslation = view
+            },
+        )
+    }
+
+    /** Drops the experimental view and invalidates this session's request. */
+    private fun invalidateContextual() {
+        val session = activeSession
+        contextualTranslation = null
+        if (session != null) {
+            ContextualTranslationSeam.provider?.invalidate(session.id)
+        }
+    }
+
     fun closeCard() {
+        invalidateContextual()
         cardVisible = false
         encounterObserver.invalidateModal()
         aiGeneration += 1
@@ -806,6 +939,7 @@ class ReaderController(
     }
 
     fun close() {
+        invalidateContextual()
         closeActiveSession()
         generation += 1
         selection = null

@@ -558,6 +558,8 @@ fun ReaderScreen(
                             style = readerTextStyle(settings),
                             readingPreferences = readingPreferences,
                             highlights = controller.highlights.filter { it.blockId == paragraph.blockId },
+                            contextualSourceSpan = controller.contextualSourceSpan
+                                ?.takeIf { selection?.paragraphIndex == paragraph.index },
                             onLayout = { index, result -> layouts[index] = result; layoutVersion += 1 },
                             onPosition = { index, origin -> origins[index] = origin },
                             onForget = { index ->
@@ -831,6 +833,7 @@ private fun ReaderParagraphText(
     style: androidx.compose.ui.text.TextStyle,
     readingPreferences: ReadingPreferences,
     highlights: List<HighlightOccurrence>,
+    contextualSourceSpan: Pair<Int, Int>?,
     onLayout: (Int, TextLayoutResult) -> Unit,
     onPosition: (Int, Offset) -> Unit,
     onForget: (Int) -> Unit,
@@ -852,10 +855,14 @@ private fun ReaderParagraphText(
             .drawBehind {
                 val result = layout ?: return@drawBehind
                 val selected = selection?.takeIf { it.paragraphIndex == paragraph.index }
-                val focusRange = selected?.let {
+                val tappedRange = selected?.let {
                     document.tokens[it.firstToken].startUtf16 to
                         document.tokens[it.lastToken].endUtf16
                 }
+                // A validated continuous multiword unit replaces the single tapped
+                // token with its exact block-local source span. Nothing is searched
+                // in the text again, and a word change clears it before drawing.
+                val focusRange = contextualSourceSpan ?: tappedRange
                 // Learning markings are flat amber fills. The active focus replaces
                 // the marking on the same range instead of blending over it.
                 highlights.forEach { range ->
@@ -937,6 +944,62 @@ private fun ReaderParagraphText(
 }
 
 @Composable
+private fun ContextualTranslationBlock(controller: ReaderController) {
+    if (!controller.contextualUiEnabled) return
+    val view = controller.contextualTranslation
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp)
+            .testTag("full-card-context"),
+    ) {
+        Text("In context", style = WordCardType.sectionLabel)
+        Spacer(Modifier.height(4.dp))
+        when {
+            view == null || view.state == "LOADING" -> Row(
+                modifier = Modifier
+                    .heightIn(min = 28.dp)
+                    .testTag("full-card-context-loading"),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                CircularProgressIndicator(
+                    modifier = Modifier.width(14.dp).height(14.dp),
+                    strokeWidth = 2.dp,
+                    color = ReaderColors.burntOrange,
+                )
+                Spacer(Modifier.width(8.dp))
+                Text("Translating in context…", style = LibraryType.ui)
+            }
+            view.state == "OK" && !view.text.isNullOrBlank() -> {
+                Text(
+                    view.text,
+                    style = WordCardType.translation,
+                    modifier = Modifier.testTag("full-card-context-translation"),
+                )
+                // The exact source unit the validated result detected, shown
+                // as-is. It is the only place the expression spelling appears, so
+                // the header can keep showing the word the reader tapped.
+                if (view.multiword && !view.detectedForm.isNullOrBlank()) {
+                    Spacer(Modifier.height(3.dp))
+                    Text(
+                        view.detectedForm,
+                        style = LibraryType.ui,
+                        color = ReaderColors.inkMuted,
+                        modifier = Modifier.testTag("full-card-context-source"),
+                    )
+                }
+            }
+            else -> Text(
+                "No contextual translation for this word.",
+                style = LibraryType.ui,
+                color = ReaderColors.inkMuted,
+                modifier = Modifier.testTag("full-card-context-unavailable"),
+            )
+        }
+    }
+}
+
+@Composable
 private fun QuickPopover(
     controller: ReaderController,
     lookup: LookupUi,
@@ -952,6 +1015,14 @@ private fun QuickPopover(
     }
     val multiple = lookup as? LookupUi.Multiple
     val hiddenCount = multiple?.entry?.candidates?.size?.minus(3)?.coerceAtLeast(0) ?: 0
+    val contextEnabled = controller.contextualUiEnabled
+    val contextual = if (contextEnabled) controller.contextualTranslation else null
+    val contextReady = contextEnabled && contextual?.state == "OK" && !contextual.text.isNullOrBlank()
+    val contextLoading = contextEnabled &&
+        (contextual == null || contextual.state == "LOADING")
+    val onVisible: (String, Int) -> Unit = { sessionId, version ->
+        controller.acknowledgeDisplayed(sessionId, version)
+    }
     Surface(
         modifier = modifier
             .pointerInput(Unit) { detectTapGestures { } }
@@ -975,40 +1046,197 @@ private fun QuickPopover(
         shadowElevation = 2.dp,
         border = androidx.compose.foundation.BorderStroke(1.dp, ReaderColors.outline),
     ) {
-        when (lookup) {
-            is LookupUi.Success -> ResolvedPopoverRow(
-                lookup = lookup,
-                viewport = viewport,
-                ancestor = popupScreenBounds,
-                coordinateOffset = popupOrigin,
-                onVisible = { sessionId, version ->
-                    controller.acknowledgeDisplayed(sessionId, version)
-                },
-                onDetails = onDetails,
-                hiddenCount = 0,
-            )
-            is LookupUi.Multiple -> AmbiguousPopoverBody(
-                lookup = lookup,
-                viewport = viewport,
-                ancestor = popupScreenBounds,
-                coordinateOffset = popupOrigin,
-                onVisible = { sessionId, version ->
-                    controller.acknowledgeDisplayed(sessionId, version)
-                },
-                onSelect = { candidate ->
-                    lookup.sessionIdentity()?.let { identity ->
-                        controller.selectCandidate(
-                            identity.first,
-                            identity.second,
-                            candidate.candidateKey,
+        if (!contextEnabled) {
+            // The accepted ordinary popover is untouched.
+            when (lookup) {
+                is LookupUi.Success -> ResolvedPopoverRow(
+                    lookup = lookup,
+                    viewport = viewport,
+                    ancestor = popupScreenBounds,
+                    coordinateOffset = popupOrigin,
+                    onVisible = onVisible,
+                    onDetails = onDetails,
+                    hiddenCount = 0,
+                )
+                is LookupUi.Multiple -> AmbiguousPopoverBody(
+                    lookup = lookup,
+                    viewport = viewport,
+                    ancestor = popupScreenBounds,
+                    coordinateOffset = popupOrigin,
+                    onVisible = onVisible,
+                    onSelect = { candidate ->
+                        lookup.sessionIdentity()?.let { identity ->
+                            controller.selectCandidate(
+                                identity.first,
+                                identity.second,
+                                candidate.candidateKey,
+                            )
+                        }
+                    },
+                    onDetails = onDetails,
+                    hiddenCount = hiddenCount,
+                )
+                else -> StatusPopoverRow(lookup = lookup, onDetails = onDetails, hiddenCount = 0)
+            }
+        } else {
+            // One primary translation, one compact row. With an experimental
+            // provider the contextual result owns the popover; the dictionary is
+            // shown only when that result is not available.
+            when {
+                contextReady -> CompactTranslationRow(
+                    text = contextual?.text.orEmpty(),
+                    testTag = "bubble-context-translation",
+                    onDetails = onDetails,
+                )
+                lookup is LookupUi.Success -> CompactTranslationRow(
+                    text = lookup.entry.candidates.firstOrNull()?.gloss
+                        ?: lookup.entry.primary,
+                    testTag = "bubble-translation",
+                    onDetails = onDetails,
+                    loading = contextLoading,
+                    visibility = candidateVisibilityModifier(
+                        viewport = viewport,
+                        ancestor = popupScreenBounds,
+                        visibilityKey = lookup.sessionIdentity(),
+                        coordinateOffset = popupOrigin,
+                    ) {
+                        lookup.sessionIdentity()?.let { onVisible(it.first, it.second) }
+                    },
+                )
+                lookup is LookupUi.Multiple -> CompactTranslationRow(
+                    // The first ranked meaning only. It is not confirmed by being
+                    // shown; the full card keeps the explicit choice.
+                    text = lookup.entry.candidates.firstOrNull()?.gloss
+                        ?: lookup.entry.primary,
+                    testTag = "bubble-translation",
+                    onDetails = onDetails,
+                    loading = contextLoading,
+                    expandDescription = "Show full card, choose another meaning",
+                    visibility = candidateVisibilityModifier(
+                        viewport = viewport,
+                        ancestor = popupScreenBounds,
+                        visibilityKey = lookup.sessionIdentity(),
+                        coordinateOffset = popupOrigin,
+                    ) {
+                        lookup.sessionIdentity()?.let { onVisible(it.first, it.second) }
+                    },
+                )
+                lookup is LookupUi.Missing ->
+                    if (contextLoading) {
+                        CompactLoadingRow(onDetails = onDetails)
+                    } else {
+                        CompactMessageRow(
+                            text = "No translation available.",
+                            testTag = "bubble-no-translation",
+                            onDetails = onDetails,
                         )
                     }
-                },
-                onDetails = onDetails,
-                hiddenCount = hiddenCount,
-            )
-            else -> StatusPopoverRow(lookup = lookup, onDetails = onDetails, hiddenCount = 0)
+                lookup is LookupUi.Failure -> CompactMessageRow(
+                    text = lookup.message,
+                    testTag = "bubble-local-failure",
+                    onDetails = onDetails,
+                    isError = true,
+                )
+                else -> CompactLoadingRow(onDetails = onDetails)
+            }
         }
+    }
+}
+
+/**
+ * The single translation the quick popover shows.
+ *
+ * It is content-sized and capped at two lines: a one-line gloss is a 48 dp row,
+ * a wrapped one stays at 56 dp, and the full text is reachable from the full
+ * card. The expand action keeps its 48 dp touch target at every font scale.
+ */
+@Composable
+private fun CompactTranslationRow(
+    text: String,
+    testTag: String,
+    onDetails: () -> Unit,
+    loading: Boolean = false,
+    expandDescription: String? = null,
+    visibility: Modifier = Modifier,
+) {
+    Row(
+        modifier = Modifier
+            .heightIn(min = 48.dp)
+            .padding(start = 14.dp, end = 4.dp, top = 2.dp, bottom = 2.dp)
+            .then(visibility),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = text,
+            style = readerPopoverStyle(),
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier
+                .widthIn(max = 218.dp)
+                .testTag(testTag),
+        )
+        if (loading) {
+            Spacer(Modifier.width(6.dp))
+            CircularProgressIndicator(
+                modifier = Modifier.width(12.dp).height(12.dp),
+                strokeWidth = 2.dp,
+                color = ReaderColors.burntOrange,
+            )
+        }
+        ExpandButton(
+            onClick = onDetails,
+            hiddenCount = 0,
+            description = expandDescription,
+        )
+    }
+}
+
+/** Compact cold-start state; one row, never a stack of placeholders. */
+@Composable
+private fun CompactLoadingRow(onDetails: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .heightIn(min = 48.dp)
+            .padding(start = 14.dp, end = 4.dp, top = 2.dp, bottom = 2.dp)
+            .testTag("bubble-context-loading"),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        CircularProgressIndicator(
+            modifier = Modifier.width(14.dp).height(14.dp),
+            strokeWidth = 2.dp,
+            color = ReaderColors.burntOrange,
+        )
+        Spacer(Modifier.width(10.dp))
+        Text("Translating…", style = LibraryType.ui)
+        ExpandButton(onClick = onDetails, hiddenCount = 0)
+    }
+}
+
+/** One clear statement when neither mechanism has a translation. */
+@Composable
+private fun CompactMessageRow(
+    text: String,
+    testTag: String,
+    onDetails: () -> Unit,
+    isError: Boolean = false,
+) {
+    Row(
+        modifier = Modifier
+            .heightIn(min = 48.dp)
+            .padding(start = 14.dp, end = 4.dp, top = 2.dp, bottom = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = text,
+            style = readerPopoverStyle(),
+            color = if (isError) ReaderColors.error else ReaderColors.ink,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier
+                .widthIn(max = 218.dp)
+                .testTag(testTag),
+        )
+        ExpandButton(onClick = onDetails, hiddenCount = 0)
     }
 }
 
@@ -1174,7 +1402,11 @@ private fun StatusPopoverRow(lookup: LookupUi, onDetails: () -> Unit, hiddenCoun
  * accessible name stays explicit and the `bubble-more` test tag is preserved.
  */
 @Composable
-private fun ExpandButton(onClick: () -> Unit, hiddenCount: Int) {
+private fun ExpandButton(
+    onClick: () -> Unit,
+    hiddenCount: Int,
+    description: String? = null,
+) {
     IconButton(
         onClick = onClick,
         modifier = Modifier
@@ -1183,7 +1415,7 @@ private fun ExpandButton(onClick: () -> Unit, hiddenCount: Int) {
     ) {
         Icon(
             Icons.Default.ExpandMore,
-            contentDescription = if (hiddenCount > 0) {
+            contentDescription = description ?: if (hiddenCount > 0) {
                 "Show full card, $hiddenCount more meanings"
             } else {
                 "Show full card"
@@ -1252,6 +1484,28 @@ private fun FullCard(
                         .verticalScroll(rememberScrollState())
                         .testTag("full-card-body"),
                 ) {
+                    // The experimental section sits above the legacy body so it
+                    // stays visible when the legacy lookup produced nothing. The
+                    // dictionary keeps its own separately labelled block, but only
+                    // when it actually has a resolved result to show.
+                    val legacyResolved = controller.lookup is LookupUi.Success ||
+                        controller.lookup is LookupUi.Multiple
+                    if (controller.contextualUiEnabled) {
+                        ContextualTranslationBlock(controller)
+                        if (legacyResolved) {
+                            HorizontalDivider(
+                                modifier = Modifier.padding(vertical = 8.dp),
+                                color = ReaderColors.outline,
+                            )
+                            Text(
+                                "Dictionary",
+                                style = WordCardType.sectionLabel,
+                                modifier = Modifier
+                                    .padding(bottom = 6.dp)
+                                    .testTag("full-card-dictionary-label"),
+                            )
+                        }
+                    }
                     CardBody(controller, viewportOnScreen, cardOnScreen, windowOrigin)
                     val ai = controller.ai
                     if (ai is AiUi.Success) {

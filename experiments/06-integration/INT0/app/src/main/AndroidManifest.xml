@@ -3,7 +3,7 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <application
-        android:name=".IntegrationApplication"
+        android:name="${applicationClass}"
         android:allowBackup="false"
         android:fullBackupContent="false"
         android:icon="@mipmap/huider_launcher"

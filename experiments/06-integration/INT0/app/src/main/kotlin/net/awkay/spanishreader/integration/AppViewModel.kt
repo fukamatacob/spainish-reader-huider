@@ -532,6 +532,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             lexicalLookupError = container.languageCoreError,
             statusGate = readerTestSeams.statusGate,
             progressGate = readerTestSeams.progressGate,
+            // The experimental build starts the context request on the ordinary
+            // tap; the ordinary build installs no provider, so this is a no-op.
+            autoContextTranslation = ContextualTranslationSeam.provider != null,
         )
         reader = controller
         screen = Screen.Reader(documentId)
@@ -599,6 +602,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             contextRequest = request,
             statusGate = readerTestSeams.statusGate,
             progressGate = readerTestSeams.progressGate,
+            // A passive context open never runs a lookup; only a later real tap
+            // starts the one automatic context request.
+            autoContextTranslation = ContextualTranslationSeam.provider != null,
         )
         reader = controller
         screen = Screen.Reader(request.identity.documentId)
