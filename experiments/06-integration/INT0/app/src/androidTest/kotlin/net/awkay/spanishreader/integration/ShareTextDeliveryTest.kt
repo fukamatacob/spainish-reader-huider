@@ -1,6 +1,8 @@
 package net.awkay.spanishreader.integration
 
 import android.content.Intent
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -60,6 +62,8 @@ class ShareTextDeliveryTest {
         draftFile.delete()
         (context.applicationContext as IntegrationApplication).container.importDraftStore
             .beforeWriteForTest = null
+        (context.applicationContext as IntegrationApplication).container.importDraftStore
+            .beforeLoadForTest = null
         awaitNoMainActivity()
     }
 
@@ -132,7 +136,8 @@ class ShareTextDeliveryTest {
             activity.onNewIntent(shareIntent("Texto compartido número dos."))
         }
         compose.waitUntil(20_000) {
-            vm.pendingShare?.text == "Texto compartido número dos."
+            vm.pendingShareReplace?.text == "Texto compartido número dos." ||
+                vm.pendingShare?.text == "Texto compartido número dos."
         }
         assertEquals("the first text is already in the editor", "Texto compartido número uno.", vm.importDraft?.text)
         compose.waitForIdle()
@@ -148,13 +153,18 @@ class ShareTextDeliveryTest {
         }
         compose.waitForIdle()
         assertEquals(0, count("documents"))
-        assertTrue(
-            "the same ViewModel keeps one draft only",
-            restored.importDraft?.text in setOf(
-                "Texto compartido número uno.",
-                "Texto compartido número dos.",
-            ),
+        assertEquals(
+            "the first approved draft must be unchanged, not swapped at recreation",
+            "Texto compartido número uno.",
+            restored.importDraft?.text,
         )
+        assertEquals(
+            "exactly one second request still waits for the same replacement decision",
+            "Texto compartido número dos.",
+            restored.pendingShareReplace?.text,
+        )
+        assertNull("the pending slot is not duplicated", restored.pendingShare)
+        assertNull("no replay or busy message may appear", restored.message)
     }
 
     @Test
@@ -324,6 +334,16 @@ class ShareTextDeliveryTest {
         compose.waitForIdle()
         assertTrue("a live Reader is never closed by a Share", vm.screen is Screen.Reader)
         assertNull("no draft may be adopted behind the Reader", vm.importDraft)
+        // The notice is non-modal: while the Reader owns the screen it is informational,
+        // and its Open is disabled rather than silently cancelling anything.
+        compose.onNodeWithTag("share-open").assertIsNotEnabled()
+        compose.onNodeWithTag("share-notice").assertExists()
+        assertEquals(
+            "the notice never cancels the request by itself",
+            "Compartido durante la lectura.",
+            vm.pendingShare?.text,
+        )
+        assertTrue("the Reader stays the active screen", vm.screen is Screen.Reader)
 
         // Existing Back path drains the Reader; the Share remains pending meanwhile.
         first.onActivity { activity -> activity.onBackPressedDispatcher.onBackPressed() }
@@ -332,10 +352,21 @@ class ShareTextDeliveryTest {
         assertEquals("the durable anchor row is unchanged", anchorBefore, repository.loadProgress(documentId))
         assertEquals("Compartido durante la lectura.", vm.pendingShare?.text)
 
-        compose.runOnUiThread { vm.openPendingShare() }
+        // Real user-facing open: the notice reappears after the drain and its Open now
+        // starts the bounded preparation of the shared text.
+        compose.waitUntil(20_000) {
+            compose.onAllNodesWithTag("share-open").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("share-open").performClick()
         compose.waitUntil(20_000) { vm.importDraft?.text == "Compartido durante la lectura." }
         compose.waitForIdle()
         assertEquals("still nothing committed", 1, count("documents"))
+        assertNull("the drained Reader stays gone", vm.reader)
+        assertEquals(
+            "the durable anchor was not rewritten by the Share route",
+            anchorBefore,
+            repository.loadProgress(documentId),
+        )
     }
 
     @Test
@@ -355,6 +386,162 @@ class ShareTextDeliveryTest {
         compose.waitUntil(20_000) { vm.importDraft?.text == "Segundo compartido." }
         compose.waitForIdle()
         assertTrue(compose.onAllNodesWithTag("import-editor").fetchSemanticsNodes().size == 1)
+    }
+
+    @Test
+    fun anInvalidSharedDraftNeverReplacesTheExistingDraftOrItsSnapshot() {
+        // A real valid original draft, persisted through the normal exit.
+        val scenario = launchWithShare("Borrador válido original.")
+        val vm = viewModel(scenario)
+        compose.waitUntil(20_000) { vm.screen is Screen.Import }
+        compose.waitUntil(20_000) { vm.importPreview is ImportPreview.Ready }
+        compose.onNodeWithTag("import-back").performClick()
+        compose.waitUntil(20_000) { vm.screen is Screen.Library }
+        compose.waitUntil(20_000) { draftFile.isFile }
+        compose.waitForIdle()
+        val snapshotBefore = draftFile.readBytes()
+
+        // Same VM, a shared paragraph over ReaderSupport.MAX_BLOCK_UTF16 (50_000) that the
+        // top-level 2M parser accepts but the existing preparation must reject.
+        val overlong = "Palabra ".repeat(9_000)
+        scenario.onActivity { activity ->
+            activity.onNewIntent(shareIntent(overlong))
+        }
+        compose.waitUntil(20_000) { vm.pendingShareReplace != null }
+        compose.waitForIdle()
+        compose.onNodeWithTag("share-replace-confirm").performClick()
+        compose.waitUntil(20_000) {
+            vm.message != null || vm.importDraft?.text == "Borrador válido original."
+        }
+        compose.waitUntil(20_000) { vm.importPreview is ImportPreview.Ready }
+        compose.waitForIdle()
+
+        assertEquals(
+            "a failed preparation must keep the exact original draft",
+            "Borrador válido original.",
+            vm.importDraft?.text,
+        )
+        assertEquals(
+            "the original draft keeps its suggested title",
+            "Borrador válido original.",
+            vm.importDraft?.title,
+        )
+        assertEquals(
+            "the original preview is restored rather than left invalid",
+            ImportPreview.Ready::class,
+            vm.importPreview::class,
+        )
+        assertTrue(
+            "the existing preparation message is surfaced",
+            vm.message?.isNotBlank() == true,
+        )
+        assertTrue(
+            "the persisted snapshot bytes are exactly unchanged",
+            snapshotBefore.contentEquals(draftFile.readBytes()),
+        )
+        assertEquals("no partial document was written", 0, count("documents"))
+        assertEquals(0, count("documents") + count("reading_progress"))
+    }
+
+    @Test
+    fun anInvalidSharedDraftWithNulNeverReplacesTheExistingDraft() {
+        val scenario = launchWithShare("Otro borrador válido.")
+        val vm = viewModel(scenario)
+        compose.waitUntil(20_000) { vm.screen is Screen.Import }
+        compose.waitUntil(20_000) { vm.importPreview is ImportPreview.Ready }
+        compose.onNodeWithTag("import-back").performClick()
+        compose.waitUntil(20_000) { vm.screen is Screen.Library }
+        compose.waitUntil(20_000) { draftFile.isFile }
+        compose.waitForIdle()
+
+        scenario.onActivity { activity ->
+            activity.onNewIntent(shareIntent("vino\u0000comió"))
+        }
+        compose.waitUntil(20_000) { vm.pendingShareReplace != null }
+        compose.waitForIdle()
+        compose.onNodeWithTag("share-replace-confirm").performClick()
+        compose.waitUntil(20_000) {
+            vm.message != null || vm.importDraft?.text == "Otro borrador válido."
+        }
+        compose.waitForIdle()
+
+        assertEquals(
+            "a NUL candidate must not discard the original draft",
+            "Otro borrador válido.",
+            vm.importDraft?.text,
+        )
+        assertTrue("the existing NUL validation message is surfaced", vm.message?.isNotBlank() == true)
+        assertEquals("no partial document was written", 0, count("documents"))
+    }
+
+    @Test
+    fun aPendingShareOverAnUnreadableSnapshotKeepsRecoveryReachableAndResumesAfterDiscard() {
+        val corrupt = java.io.File(context.noBackupFilesDir, ImportDraftStore.FILE_NAME)
+        corrupt.writeText("{ corrupt")
+        val bytesBefore = corrupt.readBytes()
+
+        val scenario = launchWithShare("Texto compartido tras recuperar.")
+        val vm = viewModel(scenario)
+        compose.waitUntil(20_000) { vm.importDraftRestored }
+        compose.waitUntil(20_000) { vm.importDraftRecoveryError != null }
+        compose.waitForIdle()
+
+        // The request is kept, but the non-blocking notice must not cover Retry/Discard.
+        assertEquals(
+            "the request survives the unreadable snapshot",
+            "Texto compartido tras recuperar.",
+            vm.pendingShare?.text,
+        )
+        compose.onNodeWithTag("share-notice").assertExists()
+        compose.onNodeWithTag("library-draft-notice").assertExists()
+        compose.onNodeWithTag("library-recovery-retry").assertExists()
+        compose.onNodeWithTag("library-recovery-discard").assertExists()
+        compose.onNodeWithTag("library-recovery-retry").assertIsDisplayed()
+        compose.onNodeWithTag("library-recovery-discard").performClick()
+        compose.waitUntil(20_000) { vm.importDraftRecoveryError == null }
+        compose.waitForIdle()
+        assertFalse("the unreadable bytes are gone only after explicit discard", corrupt.isFile)
+
+        // Discard success must resume the request; explicit Open adopts it without a
+        // second Share delivery.
+        compose.waitUntil(20_000) {
+            compose.onAllNodesWithTag("share-open").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("share-open").performClick()
+        compose.waitUntil(20_000) { vm.importDraft?.text == "Texto compartido tras recuperar." }
+        compose.waitForIdle()
+        assertNull(vm.pendingShare)
+        assertEquals(0, count("documents"))
+        assertTrue("bytes were only removed by the explicit discard", bytesBefore.isNotEmpty())
+    }
+
+    @Test
+    fun aFailedRecoveryRetryPreservesTheSnapshotAndThePendingShare() {
+        val corrupt = java.io.File(context.noBackupFilesDir, ImportDraftStore.FILE_NAME)
+        corrupt.writeText("{ corrupt")
+        val bytesBefore = corrupt.readBytes()
+        val store = (context.applicationContext as IntegrationApplication).container.importDraftStore
+        store.beforeLoadForTest = { throw java.io.IOException("read failed") }
+
+        val scenario = launchWithShare("Texto que espera el retry.")
+        val vm = viewModel(scenario)
+        compose.waitUntil(20_000) { vm.importDraftRestored }
+        compose.waitUntil(20_000) { vm.importDraftRecoveryError != null }
+        compose.waitForIdle()
+
+        compose.onNodeWithTag("library-recovery-retry").performClick()
+        compose.waitUntil(20_000) { !vm.importDraftRecovering }
+        compose.waitForIdle()
+        // The retry failed; both the bytes and the request survive.
+        assertNotNull("the recovery error remains after a failed retry", vm.importDraftRecoveryError)
+        assertTrue("the snapshot bytes are untouched", bytesBefore.contentEquals(corrupt.readBytes()))
+        assertEquals(
+            "the pending request is not lost on a failed retry",
+            "Texto que espera el retry.",
+            vm.pendingShare?.text,
+        )
+        store.beforeLoadForTest = null
+        assertEquals(0, count("documents"))
     }
 
     // ---------------------------------------------------------------- helpers

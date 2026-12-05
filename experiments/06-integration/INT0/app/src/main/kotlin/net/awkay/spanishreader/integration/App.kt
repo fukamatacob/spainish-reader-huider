@@ -4,11 +4,16 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
@@ -228,43 +233,73 @@ fun ReaderHuiderApp(viewModel: AppViewModel) {
                     )
                 }
 
-                // One visible pending Share. It never navigates by itself here; Open is an
-                // explicit user action, and a live Reader is never closed behind the back.
+                // One visible pending Share. It is deliberately a non-blocking notice, not
+                // a modal dialog: while a saved draft is unreadable the user must still be
+                // able to reach the existing Retry/Discard notice, and an ordinary Back on
+                // a Reader must not silently drop the request. Only explicit Cancel drops
+                // it.
                 viewModel.pendingShare
                     ?.takeIf {
                         viewModel.sharePromptVisible &&
+                            viewModel.message == null &&
                             viewModel.pendingShareReplace == null &&
                             viewModel.pendingFileImport == null
                     }
                     ?.let { pending ->
                     val blockedByReader = viewModel.shareBlockedByReader
-                    AlertDialog(
-                        onDismissRequest = viewModel::cancelPendingShare,
-                        title = { Text("Shared text received") },
-                        text = {
+                    val canOpen = viewModel.sharePromptCanOpen
+                    val recovering = viewModel.importDraftRecoveryError != null ||
+                        viewModel.importDraftRecovering
+                    Surface(
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .navigationBarsPadding()
+                            .padding(horizontal = 12.dp, vertical = 88.dp)
+                            .fillMaxWidth()
+                            .testTag("share-notice"),
+                        color = ReaderColors.floating,
+                        shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+                        shadowElevation = 3.dp,
+                        border = androidx.compose.foundation.BorderStroke(1.dp, ReaderColors.outline),
+                    ) {
+                        Column(Modifier.padding(12.dp)) {
+                            Text("Shared text received", style = LibraryType.rowTitle)
+                            Spacer(Modifier.height(4.dp))
                             Text(
-                                if (blockedByReader) {
-                                    "The shared text is waiting. Leave the Reader with Back, " +
-                                        "then open it from here; nothing is saved automatically."
-                                } else {
-                                    "\"${pending.title}\" is waiting. Open it in the editor to " +
-                                        "read or save it; nothing is saved automatically."
+                                when {
+                                    blockedByReader ->
+                                        "The shared text is waiting. Leave the Reader with Back, " +
+                                            "then open it here; nothing is saved automatically."
+                                    recovering ->
+                                        "The shared text is waiting. Restore or discard the saved " +
+                                            "draft below, then open it here."
+                                    else ->
+                                        "\"${pending.title}\" is waiting. Open it in the editor to " +
+                                            "read or save it; nothing is saved automatically."
                                 },
+                                style = LibraryType.meta,
+                                color = ReaderColors.inkMuted,
                             )
-                        },
-                        confirmButton = {
-                            TextButton(
-                                onClick = viewModel::openPendingShare,
-                                modifier = Modifier.testTag("share-open"),
-                            ) { Text(if (blockedByReader) "OK" else "Open") }
-                        },
-                        dismissButton = {
-                            TextButton(
-                                onClick = viewModel::cancelPendingShare,
-                                modifier = Modifier.testTag("share-cancel"),
-                            ) { Text("Cancel") }
-                        },
-                    )
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                TextButton(
+                                    onClick = viewModel::openPendingShare,
+                                    enabled = canOpen,
+                                    modifier = Modifier
+                                        .heightIn(min = 48.dp)
+                                        .testTag("share-open"),
+                                ) { Text(if (blockedByReader) "OK" else "Open") }
+                                TextButton(
+                                    onClick = viewModel::cancelPendingShare,
+                                    modifier = Modifier
+                                        .heightIn(min = 48.dp)
+                                        .testTag("share-cancel"),
+                                ) { Text("Cancel") }
+                            }
+                        }
+                    }
                 }
             }
         }
