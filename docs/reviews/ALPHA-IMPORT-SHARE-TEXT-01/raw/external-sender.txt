@@ -1,0 +1,105 @@
+# External sender evidence — ALPHA-IMPORT-SHARE-TEXT-01
+
+Delivered through the Android intent resolver from the shell (`am start -a
+android.intent.action.SEND -t text/plain`), i.e. **outside the app and test process**,
+not by calling the ViewModel. The manifest filter is the real one; the system resolved
+`net.awkay.spanishreader.integration/.MainActivity` directly.
+
+Device: `emulator-5566` (handoff-alpha), adb server `127.0.0.1:15372`,
+`google/sdk_gphone64_arm64/emu64a:16/BE2A.250530.026.F3/13894323:userdebug/dev-keys`,
+1080x2340, 420 dpi, `font_scale 1.0`. Installed APK
+`7bbd857dc76f1e6d4609cf77e5e476ceee127c6a3a72e72307b83769156dff4b`.
+
+The stored rows are read with `run-as ... sqlite3 databases/int0-user.db`; the database
+is created lazily on first use, hence the "unable to open database file" line before the
+very first cold launch. After every delivery the counts are reported again.
+
+## 1. Cold delivery, exact text, nothing committed
+
+```
+-- cold implicit ACTION_SEND text/plain --
+Starting: Intent { act=android.intent.action.SEND typ=text/plain pkg=net.awkay.spanishreader.integration (has extras) }
+Status: ok
+LaunchState: COLD
+Activity: net.awkay.spanishreader.integration/.MainActivity
+TotalTime: 2499
+WaitTime: 2506
+Complete
+visible editor:
+text="New text"
+text="Evidencia externa: el ñandú leyó café &#120088;&#120107;&#120102;&#120096;&#120108;&#120097;&#120098; &#128640;"
+
+-- after cold delivery: still nothing committed --
+documents=0
+reading_progress=0
+lookup_events=0
+```
+
+The two `text="..."` lines are the editor field and its preview; the HTML entities are
+`uiautomator`'s XML escaping of the same non-BMP characters (U+1D518 etc.), which are
+preserved in the actual text.
+
+## 2. Warm delivery to the same task, no second Activity, explicit Replace
+
+```
+-- warm second send to same task (singleTask) --
+Starting: Intent { act=android.intent.action.SEND typ=text/plain pkg=net.awkay.spanishreader.integration (has extras) }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+Status: ok
+LaunchState: UNKNOWN (0)
+Activity: net.awkay.spanishreader.integration/.MainActivity
+TotalTime: 0
+WaitTime: 3
+Complete
+text="Replace the current text?"
+text="Shared text is waiting, but this editor already has unsaved text. Opening the shared text replaces the current draft."
+text="Cancel"
+text="Replace"
+
+-- after Replace --
+text="Segundo: reemplazo aprobado."
+
+-- still nothing committed --
+documents=0
+reading_progress=0
+lookup_events=0
+```
+
+The system explicitly reports "intent has been delivered to currently running
+top-most instance", which is the `singleTask` route from the TASK: no second editor
+Activity, no second ViewModel, and the second share is refused in place until the user
+confirms the existing Replace dialog.
+
+## 3. One product task in recents
+
+```
+* Recent #0: Task{21fcf9d #5295 type=standard A=10252:net.awkay.spanishreader.integration}
+* Recent #1: Task{327db7e #2 type=home I=com.google.android.apps.nexuslauncher/.NexusLauncherActivity}
+* Recent #2: Task{1db988e #5291 type=standard A=10253:net.awkay.spanishreader.integration.test}
+    realActivity={net.awkay.spanishreader.integration/net.awkay.spanishreader.integration.MainActivity}
+```
+
+Only one product task exists. The `.test` task is the instrumentation host, not an
+editor copy.
+
+## 4. No replay after recreation
+
+"Recreation" is covered two ways:
+
+- the in-app `ShareTextDeliveryTest` launches the Activity with the send intent, calls
+  the real `onNewIntent`, then `recreate()`s the Activity and asserts one draft only
+  (`aWarmDeliveryThroughOnNewIntentDoesNotDuplicateAndDoesNotReplayOnRecreation`);
+- `MainActivity` dispatches the launch intent only when `savedInstanceState == null` and
+  remembers the exact delivered `Intent` object, so the framework's re-delivery on
+  recreation cannot duplicate the request. Nothing about the shared text is placed in a
+  `Bundle`, `SavedState` or a log.
+
+## 5. What is not claimed
+
+- This is a functional external-delivery check on an emulator, not on the owner's
+  physical device.
+- The shell sender uses `--es` (String) extras; `getCharSequenceExtra` accepts that as
+  well as a CharSequence extra from a real app, and the exact-text assertions run in the
+  in-app tests.
+- No network or LLM call is involved in any step: the editor has no automatic request,
+  and the tests assert `lookup_events = 0`.
