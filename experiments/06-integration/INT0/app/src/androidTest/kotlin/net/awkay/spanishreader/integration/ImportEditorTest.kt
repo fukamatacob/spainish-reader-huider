@@ -223,7 +223,8 @@ class ImportEditorTest {
         compose.waitUntil(15_000) {
             repository.listLibrary().single().document.lastOpenedAt != null
         }
-        assertNotNull("Start reading must mark the document as opened", stored.lastOpenedAt)
+        val opened = repository.listLibrary().single().document
+        assertNotNull("Start reading must mark the document as opened", opened.lastOpenedAt)
         compose.waitUntil(15_000) {
             compose.onAllNodesWithTag("reader-paragraph-1").fetchSemanticsNodes().isNotEmpty()
         }
