@@ -276,8 +276,20 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      */
     private var pendingAdmissionGeneration = 0
 
+    /**
+     * Marks a new explicit navigation or entry intent.
+     *
+     * Besides the deferred Reader admission token, this also invalidates every cold
+     * Share auto-adoption that belonged to the previous intent: leaving and returning
+     * must not revive a request that was received under an older navigation. Clearing
+     * the Share request itself would be wrong; only its auto-adoption eligibility goes
+     * away, and the visible notice with an explicit Open remains.
+     */
     private fun invalidatePendingAdmissions() {
         pendingAdmissionGeneration += 1
+        explicitNavigationGeneration += 1
+        coldShareNavigationGeneration = null
+        coldShareRestoreGeneration = null
     }
 
     init {
@@ -820,21 +832,28 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun acceptSharedText(parsed: ShareTextParse.Accepted) {
         // A Share is an explicit action, so it takes the one-shot startup decision before
-        // the first Library snapshot can open a Reader over it. It also becomes the newest
-        // import intent owner, so a stale picker result cannot replace it later.
+        // the first Library snapshot can open a Reader over it.
         consumeStartupResume()
         invalidatePendingAdmissions()
-        importIntentGeneration += 1
+        // Admission is decided BEFORE any slot/generation state is touched: a rejected
+        // Share must never invalidate a previously admitted picker, confirmation or read.
         if (pendingShare != null || pendingShareReplace != null) {
             message = "A shared text is already waiting. Open it or cancel it before sharing another."
             return
         }
-        // An admitted commit/persistence or a competing picker/rename owns the flow.
-        // Refuse explicitly instead of queueing a second request behind it.
+        // An admitted commit/persistence, an actual picker launch, its pending
+        // confirmation or a queued result all own the single import slot.
         if (importBusy || importPreparing || renameTarget != null ||
-            pendingFileImport != null || queuedFileImport != null
+            pendingFileImport != null || queuedFileImport != null ||
+            activePickerLaunch != null
         ) {
-            message = "Reader Huider is busy with another action. Try sharing the text again."
+            message = if (activePickerLaunch != null || pendingFileImport != null ||
+                queuedFileImport != null
+            ) {
+                "A selected file is waiting. Finish or cancel that first, then share again."
+            } else {
+                "Reader Huider is busy with another action. Try sharing the text again."
+            }
             return
         }
         // Only the very first restore attempt is an owner that may auto-adopt cold text.
@@ -844,14 +863,18 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             importDraftRecoveryError == null
         if (!importDraftEntryAllowed()) {
             // Restore/retry/error owns entry. Keep one visible request; only its own
-            // initial restore may adopt it without an explicit Open.
+            // initial restore, still owned by the same explicit navigation, may adopt it
+            // without an explicit Open.
             pendingShare = PendingShareText(parsed.text, parsed.title)
             coldShareRestoreGeneration = if (ownedInitialRestore) restoreGeneration else null
+            coldShareNavigationGeneration =
+                if (ownedInitialRestore) explicitNavigationGeneration else null
             sharePromptVisible = true
             return
         }
         pendingShare = PendingShareText(parsed.text, parsed.title)
         coldShareRestoreGeneration = null
+        coldShareNavigationGeneration = null
         sharePromptVisible = true
         if (reader != null) {
             // A live Reader owns the screen: do not force-close it or bypass its anchor
@@ -941,9 +964,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             return
         }
         if (!importDraftEntryAllowed()) return
-        // The confirmation is an explicit Share admission: it invalidates any older
-        // picker result that has not been applied yet.
-        importIntentGeneration += 1
         pendingShareReplace = null
         adoptShare(pending)
     }
@@ -1073,18 +1093,23 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      */
     private fun resumePendingShareAfterRestore() {
         if (pendingShare == null || !importDraftEntryAllowed()) return
-        // Auto-adoption belongs only to the very restore attempt that received the cold
-        // Share. A retry (new restore generation), a later failure or any newer explicit
-        // navigation leaves only the visible request for an explicit Open.
+        // Auto-adoption belongs only to the very restore attempt and the very navigation
+        // intent that received the cold Share. A retry (new restore generation), a later
+        // failure or any newer explicit navigation leaves only the visible request for an
+        // explicit Open.
         val ownedColdRestore = coldShareRestoreGeneration == restoreGeneration &&
             coldShareRestoreGeneration != null &&
+            coldShareNavigationGeneration == explicitNavigationGeneration &&
             screen is Screen.Library &&
             renameTarget == null &&
             pendingFileImport == null &&
+            activePickerLaunch == null &&
             !importBusy
         coldShareRestoreGeneration = null
+        coldShareNavigationGeneration = null
         if (!ownedColdRestore) {
-            // Never hide the request here: the notice keeps it actionable.
+            // Never hide the request here: the notice keeps it actionable, and the user
+            // can still discard/recover the draft and then open it explicitly.
             sharePromptVisible = true
             return
         }
@@ -1215,9 +1240,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     var pendingFileImport: PendingFileImport? by mutableStateOf(null)
         private set
 
-    /** The import-intent generation the pending file confirmation belongs to. */
-    private var pendingFileIntentGeneration: Int = 0
-
     /** The single Share request held in memory until it is opened or cancelled. */
     var pendingShare: PendingShareText? by mutableStateOf(null)
         private set
@@ -1236,14 +1258,24 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     /** True while the initial draft restore is the only owner of cold Share adoption. */
     private var coldShareRestoreGeneration: Int? = null
 
+    /** The explicit navigation intent that owned the cold Share, or null. */
+    private var coldShareNavigationGeneration: Int? = null
+
     /** Restore attempt identity; a retry is never the original cold restore. */
     private var restoreGeneration: Int = 0
 
+    /** Identity of the current explicit navigation intent. */
+    private var explicitNavigationGeneration: Int = 0
+
     /**
-     * Identity of the explicit picker launch. A picker result may only be applied while
-     * it still owns the newest import entry intent; a newer Share advances the token.
+     * The single actual picker launch that currently owns the import slot, or null.
+     *
+     * It is allocated when the launcher is really started, not when its result arrives,
+     * so a result can be matched against the launch that produced it and a rejected Share
+     * can never invalidate an admitted launch.
      */
-    private var importIntentGeneration: Int = 0
+    private var activePickerLaunch: Int? = null
+    private var pickerLaunchGeneration: Int = 0
 
     /** True while the current Share candidate preparation still owns the importer. */
     private val sharePreparationActive: Boolean
@@ -1267,6 +1299,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             renameTarget == null &&
             pendingFileImport == null &&
             queuedFileImport == null &&
+            activePickerLaunch == null &&
             !vocabularyStatusBusy
 
     /** True when the pending Share may be opened without disturbing another flow. */
@@ -1288,6 +1321,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 importDraftRecovering -> "The saved draft is being read. Try again in a moment."
                 importBusy -> "Another import action is in progress. Try again in a moment."
                 sharePreparationActive -> "The shared text is being prepared."
+                activePickerLaunch != null ->
+                    "A file picker is open. Choose or cancel it first."
                 pendingFileImport != null || queuedFileImport != null ->
                     "A selected file is waiting. Resolve it first."
                 renameTarget != null -> "Close the rename dialog first."
@@ -1714,19 +1749,23 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      *
      * Nothing is read when the user cancels, and a file picked while a nonempty draft
      * exists is not applied silently: it waits for an explicit replace confirmation.
+     *
+     * [launchToken] is the identity allocated by [beginPickerLaunch] when the system
+     * picker was actually started. It is matched here so a late result from an old picker
+     * cannot be applied after a newer entry intent. A result with no active launch
+     * (a direct/test caller) is accepted as its own launch.
      */
-    fun importTxt(uri: Uri) {
+    fun importTxt(uri: Uri, launchToken: Int? = null) {
         consumeStartupResume()
         invalidatePendingAdmissions()
-        // A picked file is a newer import intent, so it cancels a pending Share request
-        // instead of competing with it for the single editor slot.
-        importIntentGeneration += 1
-        val intent = importIntentGeneration
         if (importBusy) return
-        // A file picked before the restore settles is queued, never treated as an
-        // approved replacement.
-        if (!importDraftEntryAllowed()) {
-            queuedFileImport = uri
+        // Match the result to the launch that produced it before any slot decision, so
+        // the launch identity is always released exactly once by its own result.
+        if (launchToken != null) {
+            if (launchToken != activePickerLaunch) return
+            activePickerLaunch = null
+        } else if (activePickerLaunch != null) {
+            // A real picker is still outstanding; an unidentified result is stale.
             return
         }
         // A Share request already owns the slot: refuse explicitly instead of replacing.
@@ -1734,13 +1773,41 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             message = "A shared text is waiting. Open it or cancel it before loading a file."
             return
         }
+        if (pendingFileImport != null) {
+            // The existing confirmation is the slot owner; never queue a duplicate result.
+            message = "A selected file is waiting. Confirm or cancel it first."
+            return
+        }
+        // A file picked before the restore settles is queued, never treated as an
+        // approved replacement.
+        if (!importDraftEntryAllowed()) {
+            queuedFileImport = uri
+            return
+        }
         val existing = importDraft
         if (existing.hasUnsavedText()) {
             pendingFileImport = PendingFileImport(uri)
-            pendingFileIntentGeneration = intent
             return
         }
-        loadFileIntoEditor(uri, intent)
+        loadFileIntoEditor(uri)
+    }
+
+    /**
+     * Allocates the identity of a real picker launch.
+     *
+     * The composition calls this immediately before `fileLauncher.launch(...)`, so the
+     * result can be matched to its own launch rather than to whenever the callback
+     * happened to arrive.
+     */
+    fun beginPickerLaunch(): Int {
+        pickerLaunchGeneration += 1
+        activePickerLaunch = pickerLaunchGeneration
+        return pickerLaunchGeneration
+    }
+
+    /** The user cancelled the system picker: its launch no longer owns the slot. */
+    fun cancelPickerLaunch(launchToken: Int) {
+        if (activePickerLaunch == launchToken) activePickerLaunch = null
     }
 
     fun confirmReplaceWithPendingFile() {
@@ -1748,18 +1815,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         // Same gate as the picker: no replacement until the saved draft is readable.
         if (!importDraftEntryAllowed()) return
         val pending = pendingFileImport ?: return
-        val intent = pendingFileIntentGeneration
-        pendingFileImport = null
-        pendingFileIntentGeneration = 0
-        // A newer Share/editor intent owns the slot now; this confirmation is stale.
-        if (intent != importIntentGeneration) return
         if (pendingShare != null || pendingShareReplace != null) return
-        loadFileIntoEditor(pending.uri, intent)
+        pendingFileImport = null
+        loadFileIntoEditor(pending.uri)
     }
 
     fun cancelReplaceWithPendingFile() {
         pendingFileImport = null
-        pendingFileIntentGeneration = 0
     }
 
     /** Drops a file that was queued before the restore settled. */
@@ -1774,7 +1836,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      * active screen and Back is available while the provider is slow. The existing
      * draft stays untouched until the read actually succeeds.
      */
-    private fun loadFileIntoEditor(uri: Uri, intent: Int) {
+    private fun loadFileIntoEditor(uri: Uri) {
         if (importBusy) return
         val retainedDraft = importDraft
         val token = importOwner.begin()
@@ -1789,8 +1851,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 val loaded = withContext(Dispatchers.IO) { readTxtFile(uri) }
                 // Ownership is checked before anything is published.
                 if (!importOwner.owns(token)) return@launch
-                // A newer Share/editor intent makes this late pick result stale.
-                if (intent != importIntentGeneration) return@launch
                 importDraft = loaded
                 importPreparing = false
                 preview(loaded)

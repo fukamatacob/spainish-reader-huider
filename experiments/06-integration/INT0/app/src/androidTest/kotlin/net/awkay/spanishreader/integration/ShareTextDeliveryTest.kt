@@ -641,9 +641,13 @@ class ShareTextDeliveryTest {
         )
         compose.waitForIdle()
 
-        // A newer explicit route while the initial restore is still held.
+        // Leave to History and come BACK to Library before the restore settles. A mere
+        // screen check would pass; the navigation ownership must not.
         compose.runOnUiThread { vm.showHistory() }
         compose.waitUntil(20_000) { vm.screen is Screen.History }
+        compose.waitForIdle()
+        compose.runOnUiThread { vm.showLibrary() }
+        compose.waitUntil(20_000) { vm.screen is Screen.Library }
         compose.waitForIdle()
 
         store.beforeLoadForTest = null
@@ -651,7 +655,10 @@ class ShareTextDeliveryTest {
         compose.waitUntil(20_000) { vm.importDraftRestored }
         compose.waitForIdle()
 
-        assertTrue("a newer route must not be replaced by an auto-open", vm.screen is Screen.History)
+        assertTrue(
+            "an old cold request must not auto-open after leaving and returning",
+            vm.screen is Screen.Library,
+        )
         assertNull(vm.importDraft)
         assertEquals(
             "the request stays visible for an explicit Open",
@@ -659,9 +666,6 @@ class ShareTextDeliveryTest {
             vm.pendingShare?.text,
         )
 
-        compose.runOnUiThread { vm.showLibrary() }
-        compose.waitUntil(20_000) { vm.screen is Screen.Library }
-        compose.waitForIdle()
         compose.waitUntil(20_000) {
             compose.onAllNodesWithTag("share-open").fetchSemanticsNodes().isNotEmpty()
         }
@@ -711,12 +715,13 @@ class ShareTextDeliveryTest {
 
         // A file pick over a nonempty draft opens the existing file-confirmation slot.
         val file = java.io.File(context.filesDir, "pending.txt")
-        file.writeText("Archivo pendiente.")
+        file.writeText("Archivo pendiente exacto.")
         compose.runOnUiThread { vm.importTxt(android.net.Uri.fromFile(file)) }
         compose.waitUntil(20_000) { vm.pendingFileImport != null }
         compose.waitForIdle()
 
-        // An incoming Share must not silently take the slot from the unresolved file.
+        // An incoming Share must not silently take the slot from the unresolved file,
+        // and, critically, it must not invalidate the admitted confirmation.
         scenario.onActivity { activity ->
             activity.onNewIntent(shareIntent("Share competidor."))
         }
@@ -726,15 +731,80 @@ class ShareTextDeliveryTest {
         assertNull("no competing Share was queued", vm.pendingShare)
         assertEquals("the original draft is untouched", "Borrador con texto.", vm.importDraft?.text)
 
-        // After the explicit file Cancel the slot is free and a Share is admitted.
-        compose.onNodeWithTag("import-replace-cancel").performClick()
-        compose.waitUntil(20_000) { vm.pendingFileImport == null }
+        // Dismiss the rejection message, then actually confirm: the file must load with
+        // its exact content and a ready preview. Before the fix this click silently died.
+        compose.onNodeWithText("OK").performClick()
+        compose.waitUntil(20_000) { vm.message == null }
         compose.waitForIdle()
+        assertEquals(
+            "the original draft is retained until the confirmed file is ready",
+            "Borrador con texto.",
+            vm.importDraft?.text,
+        )
+        compose.onNodeWithTag("import-replace-confirm").performClick()
+        compose.waitUntil(20_000) { vm.importDraft?.text == "Archivo pendiente exacto." }
+        compose.waitUntil(20_000) { vm.importPreview is ImportPreview.Ready }
+        compose.waitForIdle()
+        assertNull("the admitted confirmation completed", vm.pendingFileImport)
+        assertFalse("the read must not leave a stuck preparing flag", vm.importPreparing)
+        assertEquals(0, count("documents"))
+
+        // After the file slot is settled, a Share is admitted normally.
         scenario.onActivity { activity ->
             activity.onNewIntent(shareIntent("Share admitido después."))
         }
         compose.waitUntil(20_000) { vm.pendingShareReplace?.text == "Share admitido después." }
         compose.waitForIdle()
+        assertEquals(0, count("documents"))
+    }
+
+    @Test
+    fun aRejectedShareDoesNotInvalidateAnAdmittedFileRead() {
+        // Ordinary launcher route with no draft, so the picked file starts a real read.
+        val scenario = launchWithShareIntent(
+            Intent(context, MainActivity::class.java).apply {
+                action = Intent.ACTION_MAIN
+                addCategory(Intent.CATEGORY_LAUNCHER)
+            },
+        )
+        val vm = viewModel(scenario)
+        compose.waitUntil(20_000) { vm.importDraftRestored }
+        compose.waitForIdle()
+        assertNull(vm.importDraft)
+
+        val file = java.io.File(context.filesDir, "held.txt")
+        file.writeText("Contenido del archivo retenido.")
+        // Hold the actual read with the existing seam.
+        val entered = java.util.concurrent.CountDownLatch(1)
+        val release = java.util.concurrent.CountDownLatch(1)
+        compose.runOnUiThread {
+            vm.importTestSeams.beforeRead = {
+                entered.countDown()
+                release.await()
+            }
+        }
+        compose.runOnUiThread { vm.importTxt(android.net.Uri.fromFile(file)) }
+        assertTrue(
+            "the file read must be held",
+            entered.await(15, java.util.concurrent.TimeUnit.SECONDS),
+        )
+        compose.waitForIdle()
+        assertTrue("the read owns the flow", vm.importPreparing)
+
+        // A Share while a real file read owns the slot is refused.
+        scenario.onActivity { activity ->
+            activity.onNewIntent(shareIntent("Share rechazado."))
+        }
+        compose.waitUntil(20_000) { vm.message != null }
+        compose.waitForIdle()
+        assertNull("the rejected Share is not queued", vm.pendingShare)
+
+        // Releasing the read must still publish its own result and clear preparing.
+        release.countDown()
+        compose.waitUntil(20_000) { vm.importDraft?.text == "Contenido del archivo retenido." }
+        compose.waitUntil(20_000) { !vm.importPreparing }
+        compose.waitForIdle()
+        compose.runOnUiThread { vm.importTestSeams.beforeRead = null }
         assertEquals(0, count("documents"))
     }
 

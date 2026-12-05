@@ -36,10 +36,20 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun ReaderHuiderApp(viewModel: AppViewModel) {
     val context = LocalContext.current
+    // The launch identity of the system picker currently in front, if any.
+    var pendingPickerLaunch by remember { mutableStateOf<Int?>(null) }
     val fileLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument(),
     ) { uri ->
-        if (uri != null) viewModel.importTxt(uri)
+        // The result is matched to the launch that produced it; a late result from an
+        // older picker cannot be adopted after a newer entry intent.
+        val launchToken = pendingPickerLaunch
+        pendingPickerLaunch = null
+        if (uri != null && launchToken != null) {
+            viewModel.importTxt(uri, launchToken)
+        } else if (launchToken != null) {
+            viewModel.cancelPickerLaunch(launchToken)
+        }
     }
     TerraBentoTheme {
         Surface(modifier = Modifier.fillMaxSize().background(ReaderColors.paper)) {
@@ -61,6 +71,9 @@ fun ReaderHuiderApp(viewModel: AppViewModel) {
                                 // picker is in front, and a cancelled pick would return the
                                 // user into that Reader against their own choice.
                                 viewModel.consumeStartupResumeForExplicitAction()
+                                // Allocate the real launch identity before the system
+                                // picker opens, so its callback can be matched to it.
+                                pendingPickerLaunch = viewModel.beginPickerLaunch()
                                 fileLauncher.launch(arrayOf("text/plain"))
                             }
                         },
