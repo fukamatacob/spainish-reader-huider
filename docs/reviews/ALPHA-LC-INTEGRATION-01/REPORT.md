@@ -124,6 +124,7 @@ ARM64 эмулятор `sdk_gphone64_arm64`, API 36; принятые локал
 SEMDEV bulk inference и новая семантическая/performance-оценка не выполнялись.
 
 Скриншоты: `docs/reviews/ALPHA-LC-INTEGRATION-01/renders/`.
+Сырой журнал прогона: `experiments/06-integration/INT0/evidence/alpha-lc-integration-01/owner-smoke.txt`.
 
 ## 8. Тестовая APK (не публиковалась)
 

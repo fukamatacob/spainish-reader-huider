@@ -1,0 +1,8 @@
+# ALPHA-LC-INTEGRATION-01 owner smoke — sdk_gphone64_arm64, API 36
+SCREENSHOT	/storage/emulated/0/Android/data/net.awkay.spanishreader.integration.anchored/files/anchored-owner-word-popover.png
+SCREENSHOT	/storage/emulated/0/Android/data/net.awkay.spanishreader.integration.anchored/files/anchored-owner-word-card.png
+MULTIWORD	state=OK detected=acababa de multiword=true span=(15, 25)
+SCREENSHOT	/storage/emulated/0/Android/data/net.awkay.spanishreader.integration.anchored/files/anchored-owner-multiword-popover.png
+SCREENSHOT	/storage/emulated/0/Android/data/net.awkay.spanishreader.integration.anchored/files/anchored-owner-multiword-card.png
+ABSTAIN	state=ABSTAIN detected=null text=null detail=DISCONTIGUOUS_TARGET_ALIGNMENT legacy=Multiple
+SCREENSHOT	/storage/emulated/0/Android/data/net.awkay.spanishreader.integration.anchored/files/anchored-owner-abstain-popover.png
