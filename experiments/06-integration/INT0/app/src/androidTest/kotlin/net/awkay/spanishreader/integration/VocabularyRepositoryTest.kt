@@ -563,6 +563,45 @@ class VocabularyRepositoryTest {
     }
 
     @Test
+    fun aBlockMissingFromTheDocumentIsQueriedOnceAndNotOnceperEvent() = runBlocking {
+        // The read must cache absence. A nullable getOrPut treats the stored null as
+        // "not computed" and re-queries the missing block for every event.
+        //
+        // Foreign keys and the immutability triggers keep a real user database from ever
+        // reaching this state, so the fixture is built with enforcement temporarily off.
+        // That does not change the schema and only prepares the unverifiable input; the
+        // read under test runs with the normal configuration.
+        val documentId = importText("La ventana está abierta.")
+        val window = candidate("ventana:window", "ventana", "window")
+        val (_, blocks) = repository.loadDocument(documentId)!!
+        val block = blocks.single()
+        val start = block.text.indexOf("ventana")
+        repeat(3) { index ->
+            recordAt(documentId, block.blockId, block.text, start, "ventana", window, now = 1_000L + index)
+        }
+        val entry = repository.vocabularyEntries().single()
+
+        val db = repository.databaseForTests()
+        db.execSQL("PRAGMA foreign_keys = OFF")
+        try {
+            db.execSQL(
+                "DELETE FROM document_blocks WHERE document_id = ? AND block_id = ?",
+                arrayOf(documentId, block.blockId),
+            )
+        } finally {
+            db.execSQL("PRAGMA foreign_keys = ON")
+        }
+        assertEquals("the fixture must have no block row", 0, countRows("document_blocks"))
+
+        repository.resetBlockSourceReadsForTest()
+        val detail = repository.vocabularyDetail(entry.lexicalUnitId)!!
+        assertEquals("the missing block is queried once, not per event", 1, repository.blockSourceReadsForTest)
+        assertEquals("a missing block is not a distinct context", 0, detail.totalContextCount)
+        assertEquals("every affected event is reported honestly", 3, detail.unverifiedLookupEventCount)
+        assertEquals("history is preserved", 3, countRows("lookup_events"))
+    }
+
+    @Test
     fun unverifiableContextsAreCountedSeparatelyAndNeverMergedByText() = runBlocking {
         val documentId = importText("La ventana está abierta.")
         val window = candidate("ventana:window", "ventana", "window")

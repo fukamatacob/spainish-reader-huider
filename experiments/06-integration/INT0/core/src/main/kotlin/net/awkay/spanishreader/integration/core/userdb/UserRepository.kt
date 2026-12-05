@@ -983,8 +983,8 @@ class UserRepository(
             arrayOf(lexicalUnitId),
         ).use { cursor ->
             // One metadata query and one chunk-safe text read per block, cached together.
-            // A block that is absent or unreadable is cached as Missing, so a repeated
-            // event never re-queries it and a null never re-triggers getOrPut.
+            // Absence is cached via containsKey below: a nullable getOrPut would treat the
+            // stored null as "absent" and re-query the block for every event.
             val blocks = mutableMapOf<Pair<String, String>, BlockSource?>()
             // The same token span in the same block always segments to the same sentence;
             // bounds are derived once per span instead of once per event.
@@ -1007,8 +1007,12 @@ class UserRepository(
                 val tokenEnd = cursor.getInt(9)
                 val blockKey = context.documentId to blockId
 
-                val block = blocks.getOrPut(blockKey) {
-                    readBlockSource(context.documentId, blockId)
+                // containsKey is the explicit missing sentinel: a cached null must not be
+                // treated as "not computed yet", which is what a nullable getOrPut does.
+                val block = if (blocks.containsKey(blockKey)) {
+                    blocks[blockKey]
+                } else {
+                    readBlockSource(context.documentId, blockId).also { blocks[blockKey] = it }
                 }
                 if (block == null) {
                     unverified += 1
@@ -1025,18 +1029,17 @@ class UserRepository(
                     continue
                 }
                 val spanKey = Triple(blockKey.first, tokenStart, tokenEnd)
-                val sentence = bounds.getOrPut(spanKey) {
+                // Same sentinel rule: an invalid span caches null and is not recomputed.
+                val sentence = if (bounds.containsKey(spanKey)) {
+                    bounds[spanKey]
+                } else {
                     val derived = SentenceSegmenter.boundsAt(block.text, tokenStart, tokenEnd)
                     // The validated range contract: both ends are real code-point
                     // boundaries inside the text and describe a non-empty sentence.
-                    if (derived.endUtf16 <= derived.startUtf16 ||
-                        !isCodePointBoundary(block.text, derived.startUtf16) ||
-                        !isCodePointBoundary(block.text, derived.endUtf16)
-                    ) {
-                        null
-                    } else {
-                        derived
-                    }
+                    val valid = derived.endUtf16 > derived.startUtf16 &&
+                        isCodePointBoundary(block.text, derived.startUtf16) &&
+                        isCodePointBoundary(block.text, derived.endUtf16)
+                    (if (valid) derived else null).also { bounds[spanKey] = it }
                 }
                 if (sentence == null) {
                     unverified += 1
