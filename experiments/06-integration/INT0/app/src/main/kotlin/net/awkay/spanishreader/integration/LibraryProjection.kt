@@ -24,8 +24,9 @@ data class LibraryProjection(
     val finished: List<LibraryItem>,
     /** Everything above, in the same order, for a cheap completeness assertion. */
     val all: List<LibraryItem>,
+    val archived: List<LibraryItem> = emptyList(),
 ) {
-    val isEmpty: Boolean get() = all.isEmpty()
+    val isEmpty: Boolean get() = all.isEmpty() && archived.isEmpty()
 
     companion object {
         /**
@@ -49,7 +50,8 @@ data class LibraryProjection(
             val openedUnfinished = mutableListOf<LibraryItem>()
             val neverOpened = mutableListOf<LibraryItem>()
 
-            items.forEach { item ->
+            val (archived, active) = items.partition { it.document.archivedAt != null }
+            active.forEach { item ->
                 val permille = item.progress?.progressPermille
                 val opened = item.progress != null || item.document.lastOpenedAt != null
                 when {
@@ -76,6 +78,9 @@ data class LibraryProjection(
                 wantToRead = neverOpened,
                 finished = finished,
                 all = listOfNotNull(continueReading) + readingNow + neverOpened + finished,
+                archived = archived.sortedWith(
+                    compareByDescending<LibraryItem> { it.document.archivedAt }.thenBy { it.document.id },
+                ),
             )
         }
 

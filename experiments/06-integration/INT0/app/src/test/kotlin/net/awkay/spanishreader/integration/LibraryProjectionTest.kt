@@ -70,6 +70,28 @@ class LibraryProjectionTest {
     )
 
     @Test
+    fun archiveIsOrderedSeparatelyAndRestoreReclassifiesWithoutChangingProgress() {
+        val newest = item("newest", permille = 320, lastOpenedAt = 900)
+        val finished = item("a", permille = 1000)
+        val unread = item("b")
+        val archived = listOf(unread, newest, finished).map {
+            it.copy(document = it.document.copy(archivedAt = if (it == newest) 20 else 10))
+        }
+        val active = item("active", permille = 100, lastOpenedAt = 10)
+        val snapshot = archived + active
+        val projected = LibraryProjection.from(snapshot)
+        assertEquals(listOf("newest", "a", "b"), projected.archived.map { it.document.id })
+        assertEquals(active, projected.continueReading)
+        assertEquals(listOf(active), projected.all)
+        assertTrue(LibrarySearch.searchLibrary(snapshot, "newest").results.isEmpty())
+        val restored = LibraryProjection.from(listOf(newest, finished, unread, active))
+        assertEquals(newest, restored.continueReading)
+        assertEquals(listOf(finished), restored.finished)
+        assertEquals(listOf(unread), restored.wantToRead)
+        assertTrue(restored.archived.isEmpty())
+    }
+
+    @Test
     fun emptyLibraryHasNoSections() {
         val projection = LibraryProjection.from(emptyList())
         assertTrue(projection.isEmpty)

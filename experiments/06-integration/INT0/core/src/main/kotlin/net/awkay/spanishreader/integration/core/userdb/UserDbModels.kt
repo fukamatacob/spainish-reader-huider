@@ -4,8 +4,8 @@ import net.awkay.spanishreader.integration.core.dictionary.LocalDictionaryCandid
 import net.awkay.spanishreader.integration.core.learning.LearningIntensity
 import net.awkay.spanishreader.integration.core.model.CanonicalHash
 
-/** User DB schema version. v2 adds the additive encounter tables. */
-const val USER_DB_VERSION = 2
+/** User DB schema version. v3 adds the optional archive timestamp. */
+const val USER_DB_VERSION = 3
 const val DOCUMENT_MODEL_VERSION = "0.2"
 const val DOCUMENT_BLOCKS_REVISION = 1
 
@@ -36,6 +36,7 @@ data class StoredDocument(
     val updatedAt: Long,
     val lastOpenedAt: Long?,
     val deletedAt: Long?,
+    val archivedAt: Long? = null,
 )
 
 data class StoredBlock(

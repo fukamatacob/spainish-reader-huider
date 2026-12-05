@@ -99,6 +99,42 @@ class ImportEditorTest {
     }
 
     @Test
+    fun archivedCollisionKeepsEditorAndDraftSnapshotUntilExplicitRestore() {
+        val text = "Este texto archivado conserva su identidad."
+        val id = kotlinx.coroutines.runBlocking {
+            val imported = net.awkay.spanishreader.poc05a.document.TxtImporter.importText(text, "Archive.txt", "Archive")
+            repository.importDocument(
+                (imported as net.awkay.spanishreader.poc05a.document.ImportResult.Success).document,
+                net.awkay.spanishreader.integration.core.userdb.DocumentSourceKind.PASTE,
+            )
+        }
+        assertEquals(UserRepository.ArchiveResult.Changed, repository.setDocumentArchived(id, true, 10))
+        openPasteEditor()
+        typeText(text)
+        val draft = requireNotNull(viewModel().importDraft)
+        val snapshot = java.io.File(context.noBackupFilesDir, DRAFT_FILE)
+        compose.runOnUiThread { viewModel().leaveImportEditor() }
+        compose.waitUntil(15_000) { viewModel().screen is Screen.Library && snapshot.isFile }
+        val before = snapshot.readText()
+        openPasteEditor()
+        compose.waitUntil(15_000) { viewModel().importDraft?.text == text }
+        compose.onNodeWithTag("import-save-later").performClick()
+        compose.waitUntil(15_000) { viewModel().message?.contains("Restore it from Archive") == true }
+        assertTrue(viewModel().screen is Screen.Import)
+        assertEquals(draft, viewModel().importDraft)
+        assertEquals(before, snapshot.readText())
+        assertEquals(1, count("documents"))
+        assertEquals(10L, repository.listLibrary(includeArchived = true).single().document.archivedAt)
+        assertEquals(UserRepository.ArchiveResult.Changed, repository.setDocumentArchived(id, false))
+        compose.runOnUiThread { viewModel().clearMessage() }
+        compose.onNodeWithTag("import-save-later").performClick()
+        compose.waitUntil(15_000) { viewModel().screen is Screen.Library }
+        assertEquals(id, repository.listLibrary().single().document.id)
+        assertEquals(1, count("documents"))
+        assertNull(viewModel().importDraft)
+    }
+
+    @Test
     fun saveForLaterStoresOneUnreadDocumentAndOpensNothing() {
         openPasteEditor()
         typeText("El niño comió una manzana.\n\nLa ventana estaba abierta.")

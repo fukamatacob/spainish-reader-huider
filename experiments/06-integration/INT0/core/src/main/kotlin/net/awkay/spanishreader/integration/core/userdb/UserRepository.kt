@@ -136,11 +136,47 @@ class UserRepository(
         }
     }
 
-    fun listLibrary(): List<LibraryItem> {
+    class ArchivedDocumentConflict(val documentId: String) :
+        IllegalStateException("This text is archived. Restore it from Archive, then try importing again.")
+
+    enum class ArchiveResult { Changed, Unchanged, NotFound }
+
+    fun setDocumentArchived(
+        documentId: String,
+        archived: Boolean,
+        now: Long = System.currentTimeMillis(),
+    ): ArchiveResult {
+        db.beginTransaction()
+        try {
+            val changed = db.update(
+                "documents",
+                ContentValues().apply {
+                    if (archived) put("archived_at", now) else putNull("archived_at")
+                },
+                "id = ? AND deleted_at IS NULL AND archived_at IS " + if (archived) "NULL" else "NOT NULL",
+                arrayOf(documentId),
+            )
+            val result = if (changed != 0) {
+                ArchiveResult.Changed
+            } else {
+                db.rawQuery(
+                    "SELECT 1 FROM documents WHERE id = ? AND deleted_at IS NULL",
+                    arrayOf(documentId),
+                ).use { if (it.moveToFirst()) ArchiveResult.Unchanged else ArchiveResult.NotFound }
+            }
+            db.setTransactionSuccessful()
+            return result
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    fun listLibrary(includeArchived: Boolean = false): List<LibraryItem> {
         val documents = mutableListOf<StoredDocument>()
+        val archivedFilter = if (includeArchived) "" else " AND archived_at IS NULL"
         db.rawQuery(
             "SELECT $DOCUMENT_METADATA_COLUMNS FROM documents " +
-                "WHERE deleted_at IS NULL ORDER BY COALESCE(last_opened_at, created_at) DESC",
+                "WHERE deleted_at IS NULL$archivedFilter ORDER BY COALESCE(last_opened_at, created_at) DESC",
             null,
         ).use { cursor ->
             while (cursor.moveToNext()) documents += readDocument(cursor, sourceText = null)
@@ -1419,9 +1455,14 @@ class UserRepository(
 
     private fun findActiveDocumentByHash(hash: String): String? =
         db.rawQuery(
-            "SELECT id FROM documents WHERE content_hash = ? AND deleted_at IS NULL LIMIT 1",
+            "SELECT id, archived_at FROM documents WHERE content_hash = ? AND deleted_at IS NULL LIMIT 1",
             arrayOf(hash),
-        ).use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
+        ).use { cursor ->
+            if (!cursor.moveToFirst()) return@use null
+            val id = cursor.getString(0)
+            if (!cursor.isNull(1)) throw ArchivedDocumentConflict(id)
+            id
+        }
 
     private fun loadDocumentMetadata(documentId: String): StoredDocument? =
         db.rawQuery(
@@ -1692,6 +1733,7 @@ class UserRepository(
         updatedAt = cursor.getLong(cursor.getColumnIndexOrThrow("updated_at")),
         lastOpenedAt = cursor.getNullableLong(cursor.getColumnIndexOrThrow("last_opened_at")),
         deletedAt = cursor.getNullableLong(cursor.getColumnIndexOrThrow("deleted_at")),
+        archivedAt = cursor.getNullableLong(cursor.getColumnIndexOrThrow("archived_at")),
     )
 
     private fun readProgress(cursor: Cursor): ReadingProgressRecord = ReadingProgressRecord(
@@ -1867,7 +1909,7 @@ class UserRepository(
         const val DOCUMENT_METADATA_COLUMNS =
             "id, title, source_kind, source_name, content_hash, document_model_version, " +
                 "blocks_revision, encoding, had_bom, ambiguous_encoding, word_count, " +
-                "created_at, updated_at, last_opened_at, deleted_at"
+                "created_at, updated_at, last_opened_at, deleted_at, archived_at"
 
         // CursorWindow is 2 MiB by default. These limits keep each window well below it
         // even for four-byte UTF-8 characters.

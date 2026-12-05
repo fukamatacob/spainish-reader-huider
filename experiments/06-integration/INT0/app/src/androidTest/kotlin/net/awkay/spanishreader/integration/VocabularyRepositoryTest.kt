@@ -751,6 +751,8 @@ class VocabularyRepositoryTest {
         assertEquals("ventana", found.occurrence.surfaceForm)
         assertEquals(3, found.occurrence.tokenStartUtf16)
         assertEquals(10, found.occurrence.tokenEndUtf16)
+        assertEquals(UserRepository.ArchiveResult.Changed, repository.setDocumentArchived(documentId, true))
+        assertEquals(found, repository.lookupVocabularyContext(request))
 
         suspend fun unavailable(next: net.awkay.spanishreader.integration.core.userdb.VocabularyContextRequest) {
             val result = repository.lookupVocabularyContext(next)

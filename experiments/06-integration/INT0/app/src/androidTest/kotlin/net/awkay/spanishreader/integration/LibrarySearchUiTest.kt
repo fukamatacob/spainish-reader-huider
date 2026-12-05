@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -254,6 +255,54 @@ class LibrarySearchUiTest {
         compose.waitForIdle()
         compose.onNodeWithTag("library-search-error").assertDoesNotExist()
         compose.onNodeWithText(UNREAD_TITLE).assertExists()
+    }
+
+    @Test
+    fun archiveContinueExcludesSearchAndFreshResumeThenExplicitOpenAndRestore() {
+        val original = repository.listLibrary().first { it.document.title == STARTED_TITLE }
+        fun awaitArchive(archived: Boolean) {
+            compose.waitUntil(15_000) {
+                val item = viewModel().library.firstOrNull { it.document.id == original.document.id }
+                item != null && (item.document.archivedAt != null) == archived
+            }
+        }
+
+        compose.onNodeWithTag("library-overflow-continue").performClick()
+        compose.onNodeWithTag("library-archive-item").performClick()
+        awaitArchive(true)
+        assertTrue(repository.listLibrary().none { it.document.id == original.document.id })
+
+        compose.runOnUiThread { viewModel().openLibrarySearch(); viewModel().updateLibrarySearchQuery(STARTED_TITLE) }
+        compose.waitUntil(15_000) { viewModel().librarySearch.results.isEmpty() }
+        compose.runOnUiThread { viewModel().closeLibrarySearch() }
+        val store = androidx.lifecycle.ViewModelStore()
+        try {
+            val application = ApplicationProvider.getApplicationContext<IntegrationApplication>()
+            lateinit var fresh: AppViewModel
+            compose.runOnUiThread {
+                fresh = androidx.lifecycle.ViewModelProvider(
+                    store, androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.getInstance(application),
+                )[AppViewModel::class.java]
+            }
+            compose.waitUntil(15_000) { fresh.startupResumeDecided }
+            assertTrue(fresh.screen is Screen.Library)
+        } finally {
+            compose.runOnUiThread { store.clear() }
+        }
+
+        compose.onNodeWithTag("library-archive-toggle").performScrollTo().performClick()
+        compose.onNodeWithText(STARTED_TITLE).performScrollTo().performClick()
+        compose.waitUntil(15_000) { (viewModel().screen as? Screen.Reader)?.documentId == original.document.id }
+        assertTrue(repository.listLibrary().none { it.document.id == original.document.id })
+        compose.runOnUiThread { viewModel().showLibrary() }
+        compose.waitUntil(15_000) { viewModel().screen is Screen.Library && !viewModel().libraryLoading }
+        val toggle = compose.onNodeWithTag("library-archive-toggle").performScrollTo()
+        if (compose.onAllNodesWithText(STARTED_TITLE).fetchSemanticsNodes().isEmpty()) toggle.performClick()
+        compose.onNodeWithTag("library-overflow-" + original.document.id).performScrollTo().performClick()
+        compose.onNodeWithTag("library-restore-item").performClick()
+        awaitArchive(false)
+        assertTrue(viewModel().screen is Screen.Library)
+        assertEquals(original.progress, repository.listLibrary().first { it.document.id == original.document.id }.progress)
     }
 
     private data class Snapshot(

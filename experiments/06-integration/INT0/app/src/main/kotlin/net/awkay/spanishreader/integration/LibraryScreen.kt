@@ -79,6 +79,7 @@ fun LibraryScreen(
 ) {
     val projection = remember(viewModel.library) { LibraryProjection.from(viewModel.library) }
     var readingExpanded by rememberSaveable { mutableStateOf(false) }
+    var archiveExpanded by rememberSaveable { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -172,11 +173,14 @@ fun LibraryScreen(
                     onRetry = viewModel::refreshLibrary,
                     onOpen = onOpen,
                     onRename = onRename,
+                    onArchive = viewModel::setLibraryDocumentArchived,
                 )
             } else {
                 LibraryHomeSections(
                     projection = projection,
                     readingExpanded = readingExpanded,
+                    archiveExpanded = archiveExpanded,
+                    onArchiveExpandedChange = { archiveExpanded = it },
                     onReadingExpandedChange = { readingExpanded = it },
                     loading = viewModel.libraryLoading,
                     error = viewModel.libraryError,
@@ -185,6 +189,7 @@ fun LibraryScreen(
                     onPaste = onPaste,
                     onFile = onFile,
                     onRename = onRename,
+                    onArchive = viewModel::setLibraryDocumentArchived,
                 )
             }
         }
@@ -230,6 +235,7 @@ private fun LibrarySearchResults(
     onRetry: () -> Unit,
     onOpen: (String) -> Unit,
     onRename: (String, String) -> Unit,
+    onArchive: (String, Boolean) -> Unit,
 ) {
     // Errors and loading are kept apart from the results so neither replaces the list
     // the user is currently looking at.
@@ -273,6 +279,7 @@ private fun LibrarySearchResults(
                 item,
                 onClick = { onOpen(item.document.id) },
                 onRename = { onRename(item.document.id, item.document.title) },
+                onArchive = { onArchive(item.document.id, true) },
             )
         }
     }
@@ -353,6 +360,8 @@ private fun LibrarySearchField(
 private fun LibraryHomeSections(
     projection: LibraryProjection,
     readingExpanded: Boolean,
+    archiveExpanded: Boolean,
+    onArchiveExpandedChange: (Boolean) -> Unit,
     onReadingExpandedChange: (Boolean) -> Unit,
     loading: Boolean,
     error: String?,
@@ -361,11 +370,13 @@ private fun LibraryHomeSections(
     onPaste: () -> Unit,
     onFile: () -> Unit,
     onRename: (String, String) -> Unit,
+    onArchive: (String, Boolean) -> Unit,
 ) {
     if (projection.continueReading != null) {
         ContinueCard(
             item = projection.continueReading,
             onClick = { onOpen(projection.continueReading.document.id) },
+            onArchive = { onArchive(projection.continueReading.document.id, true) },
             onRename = {
                 onRename(projection.continueReading.document.id, projection.continueReading.document.title)
             },
@@ -405,6 +416,7 @@ private fun LibraryHomeSections(
                 item,
                 onClick = { onOpen(item.document.id) },
                 onRename = { onRename(item.document.id, item.document.title) },
+                onArchive = { onArchive(item.document.id, true) },
             )
         }
         if (projection.readingNow.size > READING_NOW_COLLAPSED) {
@@ -424,6 +436,7 @@ private fun LibraryHomeSections(
                 item,
                 onClick = { onOpen(item.document.id) },
                 onRename = { onRename(item.document.id, item.document.title) },
+                onArchive = { onArchive(item.document.id, true) },
             )
         }
     }
@@ -436,7 +449,29 @@ private fun LibraryHomeSections(
                 item,
                 onClick = { onOpen(item.document.id) },
                 onRename = { onRename(item.document.id, item.document.title) },
+                onArchive = { onArchive(item.document.id, true) },
             )
+        }
+    }
+
+    if (projection.archived.isNotEmpty()) {
+        Spacer(Modifier.height(32.dp))
+        TextButton(
+            onClick = { onArchiveExpandedChange(!archiveExpanded) },
+            modifier = Modifier.heightIn(min = 48.dp).testTag("library-archive-toggle"),
+        ) {
+            val action = if (archiveExpanded) "Hide" else "Show"
+            Text("$action Archive (" + projection.archived.size + ")", style = LibraryType.ui)
+        }
+        if (archiveExpanded) {
+            projection.archived.forEach { item ->
+                ReadingRow(
+                    item,
+                    onClick = { onOpen(item.document.id) },
+                    onRename = { onRename(item.document.id, item.document.title) },
+                    onArchive = { onArchive(item.document.id, false) },
+                )
+            }
         }
     }
 
@@ -526,6 +561,7 @@ private fun ContinueCard(
     item: LibraryItem,
     onClick: () -> Unit,
     onRename: () -> Unit,
+    onArchive: () -> Unit,
 ) {
     val percent = item.progressPercent()
     Column(
@@ -547,6 +583,8 @@ private fun ContinueCard(
             DocumentOverflowAction(
                 title = item.document.title,
                 onRename = onRename,
+                onArchive = onArchive,
+                archived = item.document.archivedAt != null,
                 tag = "library-overflow-continue",
             )
         }
@@ -623,6 +661,7 @@ private fun ReadingRow(
     item: LibraryItem,
     onClick: () -> Unit,
     onRename: () -> Unit,
+    onArchive: () -> Unit,
 ) {
     val percent = item.progressPercent()
     val target = item.progressFraction()
@@ -656,6 +695,8 @@ private fun ReadingRow(
             DocumentOverflowAction(
                 title = item.document.title,
                 onRename = onRename,
+                onArchive = onArchive,
+                archived = item.document.archivedAt != null,
                 tag = "library-overflow-${item.document.id}",
             )
         }
@@ -678,13 +719,14 @@ private fun ReadingRow(
  * The single overflow action for one document.
  *
  * The tag sits on the IconButton itself, which is the clickable node, so a test or an
- * accessibility tool addresses the action and never the surrounding row. Menu contents
- * are Rename only: this task approves no archive or delete policy.
+ * accessibility tool addresses the action and never the surrounding row.
  */
 @Composable
 private fun DocumentOverflowAction(
     title: String,
     onRename: () -> Unit,
+    onArchive: () -> Unit,
+    archived: Boolean,
     tag: String,
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -707,6 +749,15 @@ private fun DocumentOverflowAction(
                     onRename()
                 },
                 modifier = Modifier.heightIn(min = 48.dp).testTag("library-rename-item"),
+            )
+            DropdownMenuItem(
+                text = { Text(if (archived) "Restore" else "Archive", style = LibraryType.ui, color = ReaderColors.ink) },
+                onClick = {
+                    expanded = false
+                    onArchive()
+                },
+                modifier = Modifier.heightIn(min = 48.dp)
+                    .testTag(if (archived) "library-restore-item" else "library-archive-item"),
             )
         }
     }

@@ -73,6 +73,38 @@ class UserRepositoryTest {
     }
 
     @Test
+    fun archivedDuplicateIsRefusedOnInitialLookupAndOnUniqueIndexRecovery() {
+        val existing = importSample()
+        assertEquals(UserRepository.ArchiveResult.Changed, repository.setDocumentArchived(existing, true, 50))
+        val first = assertThrows(UserRepository.ArchivedDocumentConflict::class.java) { importSample() }
+        assertEquals(existing, first.documentId)
+        assertTrue(repository.listLibrary().isEmpty())
+
+        // Simulate a winner becoming visible only at the failed insert boundary.
+        // RAISE(FAIL) leaves the trigger's changes visible to the recovery lookup,
+        // and the enclosing failed import rolls them back.
+        val db = repository.databaseForTests()
+        db.execSQL(
+            """CREATE TEMP TRIGGER simulate_archive_unique_race BEFORE INSERT ON documents
+               BEGIN
+                 UPDATE documents SET content_hash = NEW.content_hash WHERE id = '$existing';
+                 SELECT RAISE(FAIL, 'simulated unique constraint');
+               END""",
+        )
+        val distinctText = "Otro texto para el límite de unicidad."
+        val second = assertThrows(UserRepository.ArchivedDocumentConflict::class.java) {
+            importText(distinctText, "distinct.txt")
+        }
+        assertEquals(existing, second.documentId)
+        assertEquals(existing, repository.listLibrary(includeArchived = true).single().document.id)
+        db.execSQL("DROP TRIGGER simulate_archive_unique_race")
+        assertEquals(50L, repository.listLibrary(includeArchived = true).single().document.archivedAt)
+        assertEquals(UserRepository.ArchiveResult.Changed, repository.setDocumentArchived(existing, false))
+        assertEquals(existing, importSample())
+        assertEquals(1, repository.listLibrary().size)
+    }
+
+    @Test
     fun progressRestoresAndNewLifetimeCanSaveAfterRelaunch() {
         val id = importSample()
         val document = repository.loadDocument(id)!!

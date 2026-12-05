@@ -8,16 +8,14 @@ import android.database.sqlite.SQLiteOpenHelper
  * Separate app-private user database. WAL is enabled on the helper before its first open;
  * foreign keys are enabled in onConfigure. The read-only dictionary asset is never opened here.
  *
- * Version 2 adds the additive encounter tables. The v1 DDL is preserved byte for byte:
- * a fresh install runs the packaged `schemas/2.sql`, an existing v1 install runs the
- * incremental `schemas/migration-1-2.sql` inside the framework's upgrade transaction,
- * and both paths must produce the same schema. A failed migration throws, which makes
+ * Version 3 adds the archive timestamp. The v1 and v2 assets stay intact. Fresh installs
+ * use the v3 schema and earlier installs upgrade sequentially in the framework transaction. A failed migration throws, which makes
  * SQLiteOpenHelper roll the upgrade back instead of leaving a half-migrated database.
  */
 class UserDatabase(
     context: Context,
     name: String = "int0-user.db",
-    private val schemaAsset: String = "schemas/2.sql",
+    private val schemaAsset: String = "schemas/3.sql",
 ) : SQLiteOpenHelper(context.applicationContext, name, null, USER_DB_VERSION) {
     private val appContext = context.applicationContext
 
@@ -41,16 +39,23 @@ class UserDatabase(
     }
 
     /**
-     * Additive v1 -> v2 only. Any other pair is refused: there is no downgrade and no
+     * Additive upgrades from v1 or v2. There is no downgrade and no
      * destructive path that could silently drop user data.
      */
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        if (oldVersion != 1 || newVersion != 2) {
+        if (oldVersion !in 1..2 || newVersion != 3) {
             throw IllegalStateException("Unsupported user DB migration: $oldVersion -> $newVersion")
         }
-        val migration = appContext.assets.open(MIGRATION_1_2).bufferedReader().use { it.readText() }
+        if (oldVersion == 1) {
+            applyMigration(db, MIGRATION_1_2)
+            seedMissingEpochs(db)
+        }
+        applyMigration(db, MIGRATION_2_3)
+    }
+
+    private fun applyMigration(db: SQLiteDatabase, asset: String) {
+        val migration = appContext.assets.open(asset).bufferedReader().use { it.readText() }
         statements(migration).forEach { db.execSQL(it) }
-        seedMissingEpochs(db)
     }
 
     override fun onDowngrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
@@ -71,6 +76,7 @@ class UserDatabase(
     }
 
     companion object {
+        const val MIGRATION_2_3 = "schemas/migration-2-3.sql"
         const val MIGRATION_1_2 = "schemas/migration-1-2.sql"
 
         internal fun statements(schema: String): List<String> =

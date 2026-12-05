@@ -58,6 +58,72 @@ class EncounterPersistenceTest {
     // ------------------------------------------------------------- migration
 
     @Test
+    fun archiveMigrationPreservesPopulatedV2AndMatchesFreshV3() {
+        seedV1()
+        val before = openLegacy().use { db ->
+            val ddl = context.assets.open("schemas/migration-1-2.sql").bufferedReader().use { it.readText() }
+            UserDatabase.statements(ddl).forEach { db.execSQL(it) }
+            db.execSQL("INSERT INTO learning_epochs(lexical_unit_id, epoch) SELECT lexical_unit_id, 4 FROM saved_words")
+            db.execSQL(
+                """INSERT INTO learning_encounters
+                   (lexical_unit_id, sentence_key, epoch, content_hash, document_model_version,
+                    blocks_revision, document_id, block_id, block_ordinal, block_text_hash,
+                    sentence_start_utf16, sentence_end_utf16, evidence_lookup_event_id, recorded_at)
+                   SELECT e.lexical_unit_id, 'legacy-sentence', 4, d.content_hash, d.document_model_version,
+                          d.blocks_revision, e.document_id, e.block_id, b.ordinal, b.block_text_hash,
+                          0, e.token_end_utf16, e.id, 123
+                   FROM lookup_events e JOIN documents d ON d.id=e.document_id
+                   JOIN document_blocks b ON b.document_id=e.document_id AND b.block_id=e.block_id""",
+            )
+            db.version = 2
+            archiveRelevantRows(db, documentColumns = null)
+        }
+        UserDatabase(context, LEGACY_DB).use { helper ->
+            val migrated = helper.writableDatabase
+            val v3 = archiveRelevantRows(migrated, documentColumns =
+                "id,title,source_kind,source_name,source_text,content_hash,document_model_version,blocks_revision," +
+                    "encoding,had_bom,ambiguous_encoding,word_count,created_at,updated_at,last_opened_at,deleted_at")
+            assertEquals(3, migrated.version)
+            assertEquals(before, v3)
+            assertNull(queryNullableString(migrated, "SELECT archived_at FROM documents"))
+            assertEquals(schemaOf(freshV1ThenUpgrade = false), schemaMap(migrated))
+            val preserved = UserRepository(context, helper)
+            val id = queryString(migrated, "SELECT id FROM documents")
+            assertEquals(UserRepository.ArchiveResult.Changed, preserved.setDocumentArchived(id, true, 80))
+            assertEquals(UserRepository.ArchiveResult.Unchanged, preserved.setDocumentArchived(id, true, 81))
+            assertEquals(80L, queryLong(migrated, "SELECT archived_at FROM documents"))
+            assertTrue(preserved.listLibrary().isEmpty())
+            assertEquals(id, preserved.listLibrary(includeArchived = true).single().document.id)
+            assertEquals(UserRepository.ArchiveResult.Changed, preserved.setDocumentArchived(id, false, 82))
+            assertEquals(UserRepository.ArchiveResult.Unchanged, preserved.setDocumentArchived(id, false, 83))
+            assertEquals(UserRepository.ArchiveResult.NotFound, preserved.setDocumentArchived("missing", true, 84))
+            assertEquals(before, archiveRelevantRows(migrated, documentColumns = null, excludeArchive = true))
+            migrated.execSQL("UPDATE documents SET deleted_at = 90 WHERE id = ?", arrayOf(id))
+            assertEquals(UserRepository.ArchiveResult.NotFound, preserved.setDocumentArchived(id, true, 91))
+            assertNull(queryNullableString(migrated, "SELECT archived_at FROM documents"))
+        }
+    }
+
+    private fun archiveRelevantRows(
+        db: SQLiteDatabase,
+        documentColumns: String?,
+        excludeArchive: Boolean = false,
+    ): Map<String, List<List<String?>>> = listOf(
+        "documents", "document_blocks", "reading_progress", "lexical_units", "lookup_events",
+        "lookup_candidates", "saved_words", "learning_epochs", "learning_encounters",
+    ).associateWith { table ->
+        val columns = if (table == "documents") documentColumns ?: "*" else "*"
+        db.rawQuery("SELECT $columns FROM $table ORDER BY rowid", null).use { cursor ->
+            val indices = (0 until cursor.columnCount).filterNot {
+                excludeArchive && cursor.getColumnName(it) == "archived_at"
+            }
+            buildList {
+                while (cursor.moveToNext()) add(indices.map { cursor.getString(it) })
+            }
+        }
+    }
+
+    @Test
     fun freshInstallAndMigratedV1ProduceTheSameSchema() {
         val fresh = schemaOf(freshV1ThenUpgrade = false)
         val migrated = schemaOf(freshV1ThenUpgrade = true)

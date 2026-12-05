@@ -104,7 +104,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         // ordinary refresh never pays for the test hook.
         if (startupResumePending) startupTestSeams.beforeInitialLibraryRead?.invoke()
         startupTestSeams.beforeEveryLibraryRead?.invoke()
-        withContext(Dispatchers.IO) { container.userRepository.listLibrary() }
+        withContext(Dispatchers.IO) { container.userRepository.listLibrary(includeArchived = true) }
     }
     /**
      * True while the Library is in search mode.
@@ -148,6 +148,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     /** True while an admitted rename write is in flight; blocks dismissal and re-submit. */
     var renameSaving: Boolean by mutableStateOf(false)
+        private set
+
+    var archiveSaving: Boolean by mutableStateOf(false)
         private set
 
     var history: List<LookupEventRecord> by mutableStateOf(emptyList())
@@ -388,11 +391,39 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      * the dialog appears; a slow first snapshot must not replace the user's screen.
      */
     fun openRename(documentId: String, currentTitle: String) {
-        if (renameSaving) return
+        if (renameSaving || archiveSaving) return
         consumeStartupResume()
         invalidatePendingAdmissions()
         renameTarget = RenameTarget(documentId, currentTitle)
         renameDraft = currentTitle
+    }
+
+    fun setLibraryDocumentArchived(documentId: String, archived: Boolean) {
+        if (screen !is Screen.Library || !readerTransitionSettled || archiveSaving ||
+            renameTarget != null || importBusy || importPreparing || sharePreparationActive ||
+            pickerLaunchPending || pendingFileImport != null || queuedFileImport != null ||
+            pendingShareReplace != null
+        ) return
+        consumeStartupResume()
+        invalidatePendingAdmissions()
+        archiveSaving = true
+        viewModelScope.launch {
+            try {
+                val result = withContext(Dispatchers.IO) {
+                    container.userRepository.setDocumentArchived(documentId, archived)
+                }
+                if (result == UserRepository.ArchiveResult.NotFound) {
+                    message = "This document no longer exists."
+                }
+                refreshLibrary()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                message = "Could not update Archive: " + (error.message ?: "Try again.")
+            } finally {
+                archiveSaving = false
+            }
+        }
     }
 
     fun updateRenameDraft(title: String) {
@@ -520,6 +551,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun openDocument(documentId: String) {
+        if (archiveSaving) return
         consumeStartupResume()
         invalidatePendingAdmissions()
         val admission = pendingAdmissionGeneration
@@ -1514,7 +1546,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      * reads this one predicate, so rendering and admission cannot drift apart.
      */
     fun importDraftEntryAllowed(): Boolean =
-        importDraftRestored && !importDraftRecovering && importDraftRecoveryError == null
+        !archiveSaving && importDraftRestored && !importDraftRecovering && importDraftRecoveryError == null
 
     /** A file picked while the restore ran must not be dropped. */
     private fun resumeQueuedFileAfterRestore() {
@@ -2088,6 +2120,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun showHistory() {
+        if (archiveSaving) return
         consumeStartupResume()
         invalidatePendingAdmissions()
         refreshHistory()
@@ -2095,6 +2128,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun showSettings() {
+        if (archiveSaving) return
         consumeStartupResume()
         invalidatePendingAdmissions()
         refreshKeyState()
@@ -2156,6 +2190,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      * saved user data.
      */
     fun showVocabulary() {
+        if (archiveSaving) return
         consumeStartupResume()
         invalidatePendingAdmissions()
         screen = Screen.Vocabulary
