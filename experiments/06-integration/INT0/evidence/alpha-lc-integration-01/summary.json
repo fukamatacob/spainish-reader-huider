@@ -1,0 +1,103 @@
+{
+  "task": "ALPHA-LC-INTEGRATION-01",
+  "issue": 137,
+  "status": "READY FOR TL REVIEW",
+  "branch": "development/alpha-lc-integration-01",
+  "merge": {
+    "sha": "159819553bc42a4684b5f6f5983ab04acf3d9f45",
+    "tree": "18b83ff6a06a7e7719b7087ebaa05aef90ee0215",
+    "parents": [
+      "4580d3ba82ea77bf38bfbd3804adb17672adb37f",
+      "71903a03b11f9164a962d0b4bbdcdd6d58fa0090"
+    ],
+    "diff_vs_accepted_alpha": {"files": 46, "insertions": 8623, "deletions": 35}
+  },
+  "conflicts": {
+    "files": [
+      "experiments/06-integration/INT0/app/src/main/kotlin/net/awkay/spanishreader/integration/AppViewModel.kt",
+      "experiments/06-integration/INT0/app/src/main/kotlin/net/awkay/spanishreader/integration/ReaderController.kt"
+    ],
+    "resolution": "Kept the accepted Alpha named construction, test seams, progress gate, departing guard, freezeForExit, awaitAcceptedWrites, trackWrite, navigation generation and session-bound acknowledgement; added the frozen contextual state, automatic request entry point and multiword source span. Both Reader creation points pass the experimental flag.",
+    "wholesale_side_taken": false
+  },
+  "algorithm_core_unchanged": {
+    "compared_to": "71903a03b11f9164a962d0b4bbdcdd6d58fa0090",
+    "changed_files_in_lcengine_adapter_runtime_contract": 0
+  },
+  "reader_lifecycle": {
+    "context_invalidated_on_freeze_for_exit": true,
+    "context_invalidated_on_reader_close": true,
+    "waits_for_stale_native_call_on_ui_thread": false,
+    "contextual_lookup_in_durable_write_queue": false,
+    "runtime_released_on_document_switch": false,
+    "wired_ordinary_open": true,
+    "wired_vocabulary_context_open": true,
+    "passive_context_open_starts_lookup": false
+  },
+  "compact_popover": {
+    "primary_translation_only": true,
+    "anchored_ok_shows_dictionary_simultaneously": false,
+    "headers_removed": ["In context", "Dictionary"],
+    "short_height_dp": 52,
+    "target_range_dp": [48, 56],
+    "long_max_height_dp": 96,
+    "max_lines": 2,
+    "expand_touch_target_dp": 48,
+    "one_surface": true,
+    "full_text_in_full_card": true,
+    "fallback_first_candidate_only": true,
+    "ambiguous_confirmed_without_choice": false
+  },
+  "history_vocabulary": {
+    "anchored_only_popover_acknowledges_dictionary": false,
+    "fallback_keeps_visibility_acknowledgement": true,
+    "full_card_keeps_visibility_acknowledgement": true,
+    "ambiguous_auto_resolution": false,
+    "contextual_result_read_only": true,
+    "fabricated_dictionary_sense_id": false,
+    "new_experimental_user_db_rows": 0,
+    "db_schema_changed": false
+  },
+  "verification": {
+    "jvm_merged_experimental": {"app": 248, "core": 109, "llm": 3, "secure": 29, "failures": 0, "skipped": 1},
+    "jvm_ordinary": {"app": 188, "core": 109, "llm": 3, "secure": 29, "failures": 0},
+    "android_ordinary_reader": {"tests": 61, "failures": 0},
+    "android_ordinary_navigation_import": {"tests": 58, "failures": 1, "note": "ImportEditorTest flaked only in the mixed suite; 8/8 alone"},
+    "android_ordinary_encounters": {"tests": 23, "failures": 0},
+    "android_experimental_anchored": {"tests": 24, "failures": 0},
+    "android_experimental_navigation_import": {"tests": 28, "failures": 0},
+    "release_variant_of_experimental_build": "absent"
+  },
+  "device_smoke": {
+    "device": "Android emulator sdk_gphone64_arm64, API 36, arm64-v8a",
+    "models": "accepted local models and real English pack",
+    "ordinary_word": {"tapped": "comió", "popover": "ate", "full_card_dictionary": "to eat"},
+    "multiword": {"tapped": "acababa", "detected": "acababa de", "highlight": "acababa de"},
+    "abstain": {"tapped": "Mañana", "state": "ABSTAIN", "fallback_first": "tomorrow"},
+    "one_inference_per_gesture": true,
+    "full_card_repeats_inference": false,
+    "screenshots": [
+      "docs/reviews/ALPHA-LC-INTEGRATION-01/renders/anchored-owner-word-popover.png",
+      "docs/reviews/ALPHA-LC-INTEGRATION-01/renders/anchored-owner-word-card.png",
+      "docs/reviews/ALPHA-LC-INTEGRATION-01/renders/anchored-owner-multiword-popover.png",
+      "docs/reviews/ALPHA-LC-INTEGRATION-01/renders/anchored-owner-multiword-card.png",
+      "docs/reviews/ALPHA-LC-INTEGRATION-01/renders/anchored-owner-abstain-popover.png"
+    ]
+  },
+  "build_isolation": {
+    "ordinary_apk_bytes": 26659087,
+    "ordinary_experimental_entries": 0,
+    "experimental_application_id": "net.awkay.spanishreader.integration.anchored",
+    "experimental_version_name": "0.3.1-ux1-int1-lc-anchored-experimental",
+    "release_variants": "not buildable"
+  },
+  "test_apk": {
+    "path": "/Users/gregorymatasov/Open Code Projects/ReaderHuider/artifacts/alpha-lc-integration-01/reader-huider-alpha-lc-integration-0.3.1-ux1-int1-arm64-debug.apk",
+    "size_bytes": 478840510,
+    "sha256": "70686913e5614a784ffb6d60ed143c3701f6a9a0198896734e49043c5438d110",
+    "application_id": "net.awkay.spanishreader.integration.anchored",
+    "signing_sha256": "d918f15699f0ac491cec1f67c222a1d34f05d05080760fa685eb49bf7f7f1cae",
+    "signing_note": "same Android debug certificate as the previously installed experimental app; update preserves data",
+    "published": false
+  }
+}

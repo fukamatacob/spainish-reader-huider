@@ -157,6 +157,50 @@ app/core/llm/secure 188/109/3/29, 0 failures; instrumented targeted 36 и 15,
 Исследовательское ядро и алгоритмы **FROZEN**. Production adoption **NOT
 AUTHORIZED**.
 
+## ALPHA-LC-INTEGRATION-01 — единая Alpha и Language Core v1
+
+| Поле | Значение |
+|---|---|
+| Статус | **READY FOR TL REVIEW** (#137) |
+| Ветка | `development/alpha-lc-integration-01` |
+| Merge | `159819553bc42a4684b5f6f5983ab04acf3d9f45`, tree `18b83ff6a06a7e7719b7087ebaa05aef90ee0215` |
+| Родители | Alpha `4580d3ba82ea77bf38bfbd3804adb17672adb37f`; Language Core v1 `71903a03b11f9164a962d0b4bbdcdd6d58fa0090` |
+| Issue | [#137](https://github.com/fukamatacob/spainish-reader-huider/issues/137) |
+| Тестовая APK | `artifacts/alpha-lc-integration-01/reader-huider-alpha-lc-integration-0.3.1-ux1-int1-arm64-debug.apk`, 478 840 510 B, SHA-256 `70686913e5614a784ffb6d60ed143c3701f6a9a0198896734e49043c5438d110` |
+| applicationId | `net.awkay.spanishreader.integration.anchored` |
+
+Объединены принятая продуктовая Alpha и замороженный Language Core v1.
+ReaderController основан на Alpha-lifecycle; автоматический контекстный
+перевод перенесён в него, инвалидируется при `freezeForExit` и закрытии
+Reader, не входит в очередь durable-записей и не ждёт устаревший native
+вызов на UI thread; runtime не освобождается при переходе между документами.
+Language Core подключён в обеих точках создания Reader: обычное открытие и
+открытие сохранённого Vocabulary context; пассивный контекст lookup не
+запускает.
+
+Quick popover приведён к утверждённой компактной модели: один основной
+перевод (48–56 dp для одной строки, не более двух строк и 96 dp, полный текст
+в карточке), кнопка раскрытия сохраняет 48 dp. Anchored OK показывает только
+контекстный перевод; Loading, ABSTAIN, ERROR и UNAVAILABLE используют
+компактный словарный fallback; при AMBIGUOUS показывается только первый
+ранжированный вариант, выбор остаётся в полной карточке.
+
+Граница History/Vocabulary: popover только с Anchored не подтверждает
+скрытый словарный кандидат; показанный fallback и полная карточка сохраняют
+прежнее visibility-based acknowledgement; AMBIGUOUS не становится RESOLVED
+без выбора; контекстный результат read-only и не создаёт записей.
+
+Проверки: JVM Alpha+LC 248/109/3/29 без падений; Android ordinary Reader 61,
+navigation/import/draft 58, encounters 23; Android experimental targeted 23
+(engine smoke, lifecycle, compact presentation) и 28 (Vocabulary/Resume/Import).
+Алгоритмические файлы идентичны `71903a0`. Обычная сборка 26 659 087 B без
+экспериментальных entry; `assembleRelease` эксперимента отсутствует.
+Известная нестабильность полного пакета в одном процессе и одного
+import-теста в смешанном прогоне воспроизводится на базовой линии.
+
+Ограничения: независимой оценки языкового качества нет; интеграция Anchored
+с обучением — следующий отдельный этап; production adoption не авторизована.
+
 ## LC-READER-EXPERIMENTAL-01 — Anchored внутри Reader Huider
 
 | Поле | Значение |
