@@ -845,14 +845,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         // confirmation or a queued result all own the single import slot.
         if (importBusy || importPreparing || renameTarget != null ||
             pendingFileImport != null || queuedFileImport != null ||
-            activePickerLaunch != null
+            pickerLaunchPending
         ) {
-            message = if (activePickerLaunch != null || pendingFileImport != null ||
-                queuedFileImport != null
-            ) {
-                "A selected file is waiting. Finish or cancel that first, then share again."
-            } else {
-                "Reader Huider is busy with another action. Try sharing the text again."
+            message = when {
+                pickerLaunchPending ->
+                    "A file picker is open. Choose or cancel it first, then share again."
+                pendingFileImport != null || queuedFileImport != null ->
+                    "A selected file is waiting. Finish or cancel that first, then share again."
+                else ->
+                    "Reader Huider is busy with another action. Try sharing the text again."
             }
             return
         }
@@ -1103,7 +1104,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             screen is Screen.Library &&
             renameTarget == null &&
             pendingFileImport == null &&
-            activePickerLaunch == null &&
+            !pickerLaunchPending &&
             !importBusy
         coldShareRestoreGeneration = null
         coldShareNavigationGeneration = null
@@ -1268,14 +1269,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private var explicitNavigationGeneration: Int = 0
 
     /**
-     * The single actual picker launch that currently owns the import slot, or null.
+     * True while the one registered system picker owns the import slot.
      *
-     * It is allocated when the launcher is really started, not when its result arrives,
-     * so a result can be matched against the launch that produced it and a rejected Share
-     * can never invalidate an admitted launch.
+     * The retained ViewModel owns this slot, not the composition: an Activity recreation
+     * with the picker in front must not lose the outstanding launch, because the result
+     * still belongs to it. The launcher is only started after admission, so a rejected
+     * Share can never invalidate it.
      */
-    private var activePickerLaunch: Int? = null
-    private var pickerLaunchGeneration: Int = 0
+    var pickerLaunchPending: Boolean by mutableStateOf(false)
+        private set
 
     /** True while the current Share candidate preparation still owns the importer. */
     private val sharePreparationActive: Boolean
@@ -1299,12 +1301,14 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             renameTarget == null &&
             pendingFileImport == null &&
             queuedFileImport == null &&
-            activePickerLaunch == null &&
+            !pickerLaunchPending &&
             !vocabularyStatusBusy
 
     /** True when the pending Share may be opened without disturbing another flow. */
     val sharePromptCanOpen: Boolean
-        get() = pendingShare != null && shareAdmissionOpen()
+        get() = pendingShare != null &&
+            (screen is Screen.Library || screen is Screen.Import) &&
+            shareAdmissionOpen()
 
     /**
      * Why the visible pending Share currently cannot be opened, or null when it can.
@@ -1321,7 +1325,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 importDraftRecovering -> "The saved draft is being read. Try again in a moment."
                 importBusy -> "Another import action is in progress. Try again in a moment."
                 sharePreparationActive -> "The shared text is being prepared."
-                activePickerLaunch != null ->
+                pickerLaunchPending ->
                     "A file picker is open. Choose or cancel it first."
                 pendingFileImport != null || queuedFileImport != null ->
                     "A selected file is waiting. Resolve it first."
@@ -1750,24 +1754,41 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      * Nothing is read when the user cancels, and a file picked while a nonempty draft
      * exists is not applied silently: it waits for an explicit replace confirmation.
      *
-     * [launchToken] is the identity allocated by [beginPickerLaunch] when the system
-     * picker was actually started. It is matched here so a late result from an old picker
-     * cannot be applied after a newer entry intent. A result with no active launch
-     * (a direct/test caller) is accepted as its own launch.
+     * A direct caller (a test) is not a registry result, so it must never be mistaken for
+     * one: while a real launch is outstanding an unidentified import is ignored.
      */
-    fun importTxt(uri: Uri, launchToken: Int? = null) {
+    fun importTxt(uri: Uri) {
+        if (pickerLaunchPending) return
+        adoptPickedFile(uri)
+    }
+
+    /**
+     * The real `ActivityResult` callback of the one registered picker.
+     *
+     * The retained ViewModel, not the composition, owns the launch slot, so an Activity
+     * recreation cannot lose it. A callback for the outstanding launch consumes it
+     * exactly once before any decision: a null result (cancellation) only releases the
+     * slot, a duplicate callback finds nothing and is ignored, and a URI runs the same
+     * safe entry gates as any other picked file. A non-null result with no outstanding
+     * launch can only be a registry result restored after process death; it takes the
+     * normal safe import/recovery entry instead of leaving a phantom owner.
+     */
+    fun finishPickerResult(uri: Uri?) {
+        val outstanding = pickerLaunchPending
+        pickerLaunchPending = false
+        if (uri == null || !outstanding) {
+            // Cancellation, or a duplicate/late callback: nothing to adopt. A restored
+            // result is adopted through the same gates only when it still carries a URI.
+            if (uri != null) adoptPickedFile(uri)
+            return
+        }
+        adoptPickedFile(uri)
+    }
+
+    private fun adoptPickedFile(uri: Uri) {
         consumeStartupResume()
         invalidatePendingAdmissions()
         if (importBusy) return
-        // Match the result to the launch that produced it before any slot decision, so
-        // the launch identity is always released exactly once by its own result.
-        if (launchToken != null) {
-            if (launchToken != activePickerLaunch) return
-            activePickerLaunch = null
-        } else if (activePickerLaunch != null) {
-            // A real picker is still outstanding; an unidentified result is stale.
-            return
-        }
         // A Share request already owns the slot: refuse explicitly instead of replacing.
         if (pendingShare != null || pendingShareReplace != null) {
             message = "A shared text is waiting. Open it or cancel it before loading a file."
@@ -1793,22 +1814,41 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     /**
-     * Allocates the identity of a real picker launch.
+     * Admits the one system picker launch and takes the slot for it.
      *
-     * The composition calls this immediately before `fileLauncher.launch(...)`, so the
-     * result can be matched to its own launch rather than to whenever the callback
-     * happened to arrive.
+     * The caller must start the launcher only when this returns true, and must release
+     * the slot through [cancelPickerLaunch] if starting it fails. Admission is checked
+     * before any state is touched, so a refused launch never invalidates an admitted
+     * Share preparation, file confirmation or read.
      */
-    fun beginPickerLaunch(): Int {
-        pickerLaunchGeneration += 1
-        activePickerLaunch = pickerLaunchGeneration
-        return pickerLaunchGeneration
+    fun beginPickerLaunch(): Boolean {
+        if (!pickerAdmissionOpen()) return false
+        pickerLaunchPending = true
+        return true
     }
 
-    /** The user cancelled the system picker: its launch no longer owns the slot. */
-    fun cancelPickerLaunch(launchToken: Int) {
-        if (activePickerLaunch == launchToken) activePickerLaunch = null
+    /** The picker could not start, or its result was already consumed: free the slot. */
+    fun cancelPickerLaunch() {
+        pickerLaunchPending = false
     }
+
+    /**
+     * True when a picker may take the slot: the saved draft is readable and nothing else
+     * (Share candidate, file confirmation, queued file, busy write) owns the importer.
+     */
+    private fun pickerAdmissionOpen(): Boolean =
+        importDraftEntryAllowed() &&
+            !importBusy &&
+            !importPreparing &&
+            !sharePreparationActive &&
+            !importDraftRecovering &&
+            renameTarget == null &&
+            pendingShare == null &&
+            pendingShareReplace == null &&
+            pendingFileImport == null &&
+            queuedFileImport == null &&
+            !pickerLaunchPending &&
+            !vocabularyStatusBusy
 
     fun confirmReplaceWithPendingFile() {
         if (importBusy) return

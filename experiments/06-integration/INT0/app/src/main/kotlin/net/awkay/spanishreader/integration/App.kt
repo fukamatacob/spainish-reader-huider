@@ -1,7 +1,10 @@
 package net.awkay.spanishreader.integration
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.ActivityResultRegistry
+import androidx.activity.result.ActivityResultRegistryOwner
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -23,10 +26,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -35,21 +36,52 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun ReaderHuiderApp(viewModel: AppViewModel) {
-    val context = LocalContext.current
-    // The launch identity of the system picker currently in front, if any.
-    var pendingPickerLaunch by remember { mutableStateOf<Int?>(null) }
+    val application = LocalContext.current.applicationContext
+    val injectedRegistry = (application as? IntegrationApplication)?.filePickerRegistryForTest
+    PickerResultRegistryHost(injectedRegistry) {
+        ReaderHuiderContent(viewModel)
+    }
+}
+
+/**
+ * Hosts the one picker registration in an explicit registry.
+ *
+ * Production passes null and the real Activity registry from the composition local is
+ * used. Instrumentation installs a registry that records the launch instead of opening
+ * SAF, so the real registered callback can be driven through the framework's own
+ * `dispatchResult` path rather than by calling the ViewModel directly.
+ */
+@Composable
+private fun PickerResultRegistryHost(
+    registry: ActivityResultRegistry?,
+    content: @Composable () -> Unit,
+) {
+    if (registry == null) {
+        content()
+        return
+    }
+    CompositionLocalProvider(
+        LocalActivityResultRegistryOwner provides remember(registry) {
+            object : ActivityResultRegistryOwner {
+                override val activityResultRegistry: ActivityResultRegistry = registry
+            }
+        },
+        content = content,
+    )
+}
+
+@Composable
+private fun ReaderHuiderContent(viewModel: AppViewModel) {
+    // The single registered OpenDocument launcher. The launch slot it fills belongs to
+    // the retained ViewModel, so an Activity recreation with the picker outstanding
+    // cannot lose ownership of the result: the re-registered launcher delivers the
+    // restored callback to the same ViewModel slot.
     val fileLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument(),
     ) { uri ->
-        // The result is matched to the launch that produced it; a late result from an
-        // older picker cannot be adopted after a newer entry intent.
-        val launchToken = pendingPickerLaunch
-        pendingPickerLaunch = null
-        if (uri != null && launchToken != null) {
-            viewModel.importTxt(uri, launchToken)
-        } else if (launchToken != null) {
-            viewModel.cancelPickerLaunch(launchToken)
-        }
+        // Every actual callback, including a null cancellation, is consumed by the
+        // ViewModel exactly once before it decides whether to adopt or reject the result.
+        viewModel.finishPickerResult(uri)
     }
     TerraBentoTheme {
         Surface(modifier = Modifier.fillMaxSize().background(ReaderColors.paper)) {
@@ -60,21 +92,19 @@ fun ReaderHuiderApp(viewModel: AppViewModel) {
                         onOpen = viewModel::openDocument,
                         onPaste = viewModel::showPasteEditor,
                         onFile = {
-                            // The picker is gated on the saved draft being readable: while
-                            // the restore has not settled, or a retry is running, or the
-                            // snapshot is unreadable, picking a file could replace bytes
-                            // that are still recoverable.
-                            if (viewModel.importDraftEntryAllowed()) {
-                                // The picker is an explicit user action, so the startup
-                                // decision is consumed *before* it opens. Otherwise a slow
-                                // first snapshot could open the Reader while the system
-                                // picker is in front, and a cancelled pick would return the
-                                // user into that Reader against their own choice.
+                            // The picker is gated on the saved draft being readable and on
+                            // no other owner of the import slot. The decision is made
+                            // before the startup resume can open a Reader behind it, and
+                            // the launcher only starts when the slot was actually admitted.
+                            if (viewModel.beginPickerLaunch()) {
                                 viewModel.consumeStartupResumeForExplicitAction()
-                                // Allocate the real launch identity before the system
-                                // picker opens, so its callback can be matched to it.
-                                pendingPickerLaunch = viewModel.beginPickerLaunch()
-                                fileLauncher.launch(arrayOf("text/plain"))
+                                try {
+                                    fileLauncher.launch(arrayOf("text/plain"))
+                                } catch (error: Exception) {
+                                    // A launcher that cannot start must not keep the slot:
+                                    // otherwise every later Share would be refused forever.
+                                    viewModel.cancelPickerLaunch()
+                                }
                             }
                         },
                         onHistory = viewModel::showHistory,
