@@ -1,0 +1,71 @@
+INSTRUMENTATION_STATUS: class=net.awkay.spanishreader.integration.FilePickerRegistryLifecycleTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=
+net.awkay.spanishreader.integration.FilePickerRegistryLifecycleTest:
+INSTRUMENTATION_STATUS: test=aPickedFileAfterRecreationReachesTheEditorWithItsExactText
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=net.awkay.spanishreader.integration.FilePickerRegistryLifecycleTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stack=androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:901)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:500)
+	at net.awkay.spanishreader.integration.FilePickerRegistryLifecycleTest.aPickedFileAfterRecreationReachesTheEditorWithItsExactText(FilePickerRegistryLifecycleTest.kt:182)
+
+INSTRUMENTATION_STATUS: stream=
+Error in aPickedFileAfterRecreationReachesTheEditorWithItsExactText(net.awkay.spanishreader.integration.FilePickerRegistryLifecycleTest):
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:901)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:500)
+	at net.awkay.spanishreader.integration.FilePickerRegistryLifecycleTest.aPickedFileAfterRecreationReachesTheEditorWithItsExactText(FilePickerRegistryLifecycleTest.kt:182)
+
+INSTRUMENTATION_STATUS: test=aPickedFileAfterRecreationReachesTheEditorWithItsExactText
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=net.awkay.spanishreader.integration.FilePickerRegistryLifecycleTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=aCancelledPickerSurvivesRecreationAndReleasesTheSlotExactlyOnce
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=net.awkay.spanishreader.integration.FilePickerRegistryLifecycleTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stack=androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:901)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:500)
+	at net.awkay.spanishreader.integration.FilePickerRegistryLifecycleTest.aCancelledPickerSurvivesRecreationAndReleasesTheSlotExactlyOnce(FilePickerRegistryLifecycleTest.kt:129)
+
+INSTRUMENTATION_STATUS: stream=
+Error in aCancelledPickerSurvivesRecreationAndReleasesTheSlotExactlyOnce(net.awkay.spanishreader.integration.FilePickerRegistryLifecycleTest):
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:901)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:500)
+	at net.awkay.spanishreader.integration.FilePickerRegistryLifecycleTest.aCancelledPickerSurvivesRecreationAndReleasesTheSlotExactlyOnce(FilePickerRegistryLifecycleTest.kt:129)
+
+INSTRUMENTATION_STATUS: test=aCancelledPickerSurvivesRecreationAndReleasesTheSlotExactlyOnce
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 48.786
+There were 2 failures:
+1) aPickedFileAfterRecreationReachesTheEditorWithItsExactText(net.awkay.spanishreader.integration.FilePickerRegistryLifecycleTest)
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:901)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:500)
+	at net.awkay.spanishreader.integration.FilePickerRegistryLifecycleTest.aPickedFileAfterRecreationReachesTheEditorWithItsExactText(FilePickerRegistryLifecycleTest.kt:182)
+2) aCancelledPickerSurvivesRecreationAndReleasesTheSlotExactlyOnce(net.awkay.spanishreader.integration.FilePickerRegistryLifecycleTest)
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:901)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:500)
+	at net.awkay.spanishreader.integration.FilePickerRegistryLifecycleTest.aCancelledPickerSurvivesRecreationAndReleasesTheSlotExactlyOnce(FilePickerRegistryLifecycleTest.kt:129)
+
+FAILURES!!!
+Tests run: 2,  Failures: 2
+
+
+INSTRUMENTATION_CODE: -1
