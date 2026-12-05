@@ -1,0 +1,71 @@
+INSTRUMENTATION_STATUS: class=net.awkay.spanishreader.integration.ShareTextDeliveryTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=
+net.awkay.spanishreader.integration.ShareTextDeliveryTest:
+INSTRUMENTATION_STATUS: test=aPendingFileConfirmationOwnsTheSlotAndANewerShareCannotReplaceIt
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=net.awkay.spanishreader.integration.ShareTextDeliveryTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stack=androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:901)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:500)
+	at net.awkay.spanishreader.integration.ShareTextDeliveryTest.aPendingFileConfirmationOwnsTheSlotAndANewerShareCannotReplaceIt(ShareTextDeliveryTest.kt:745)
+
+INSTRUMENTATION_STATUS: stream=
+Error in aPendingFileConfirmationOwnsTheSlotAndANewerShareCannotReplaceIt(net.awkay.spanishreader.integration.ShareTextDeliveryTest):
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:901)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:500)
+	at net.awkay.spanishreader.integration.ShareTextDeliveryTest.aPendingFileConfirmationOwnsTheSlotAndANewerShareCannotReplaceIt(ShareTextDeliveryTest.kt:745)
+
+INSTRUMENTATION_STATUS: test=aPendingFileConfirmationOwnsTheSlotAndANewerShareCannotReplaceIt
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_STATUS: class=net.awkay.spanishreader.integration.ShareTextDeliveryTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stream=
+INSTRUMENTATION_STATUS: test=aRejectedShareDoesNotInvalidateAnAdmittedFileRead
+INSTRUMENTATION_STATUS_CODE: 1
+INSTRUMENTATION_STATUS: class=net.awkay.spanishreader.integration.ShareTextDeliveryTest
+INSTRUMENTATION_STATUS: current=2
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=2
+INSTRUMENTATION_STATUS: stack=androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:901)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:500)
+	at net.awkay.spanishreader.integration.ShareTextDeliveryTest.aRejectedShareDoesNotInvalidateAnAdmittedFileRead(ShareTextDeliveryTest.kt:804)
+
+INSTRUMENTATION_STATUS: stream=
+Error in aRejectedShareDoesNotInvalidateAnAdmittedFileRead(net.awkay.spanishreader.integration.ShareTextDeliveryTest):
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:901)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:500)
+	at net.awkay.spanishreader.integration.ShareTextDeliveryTest.aRejectedShareDoesNotInvalidateAnAdmittedFileRead(ShareTextDeliveryTest.kt:804)
+
+INSTRUMENTATION_STATUS: test=aRejectedShareDoesNotInvalidateAnAdmittedFileRead
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 93.974
+There were 2 failures:
+1) aPendingFileConfirmationOwnsTheSlotAndANewerShareCannotReplaceIt(net.awkay.spanishreader.integration.ShareTextDeliveryTest)
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:901)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:500)
+	at net.awkay.spanishreader.integration.ShareTextDeliveryTest.aPendingFileConfirmationOwnsTheSlotAndANewerShareCannotReplaceIt(ShareTextDeliveryTest.kt:745)
+2) aRejectedShareDoesNotInvalidateAnAdmittedFileRead(net.awkay.spanishreader.integration.ShareTextDeliveryTest)
+androidx.compose.ui.test.ComposeTimeoutException: Condition still not satisfied after 20000 ms
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:901)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:500)
+	at net.awkay.spanishreader.integration.ShareTextDeliveryTest.aRejectedShareDoesNotInvalidateAnAdmittedFileRead(ShareTextDeliveryTest.kt:804)
+
+FAILURES!!!
+Tests run: 2,  Failures: 2
+
+
+INSTRUMENTATION_CODE: -1
