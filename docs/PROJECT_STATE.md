@@ -58,6 +58,50 @@
   Исторические desktop-эксперименты dict-xs/Bergamot на development-наборе
   выполнены и приняты ранее; новых desktop-прогонов не требуется.
 
+## LC-READER-UX-01 — автоматический контекстный перевод в Reader
+
+| Поле | Значение |
+|---|---|
+| Статус | **ACCEPTED WITH LIMITATIONS** (TL, #136) |
+| Ветка | `work/lc-reader-ux-01` |
+| Source checkpoint | `b577c6ff6b256a9dd16a020b8cc182ffcb9a603d` |
+| Evidence checkpoint | `150af7d75706a40cfe166e5b9921b8fa00338da3` |
+| База | `64251f7109fe99e1c3066a5a31dd72e49f1da8f2` |
+| Issue | [#136](https://github.com/fukamatacob/spainish-reader-huider/issues/136) — CLOSED |
+| Принятая APK | `artifacts/lc-reader-ux-01/reader-huider-anchored-0.3.1-ux1-int1-arm64-debug.apk`, 478 807 742 B, SHA-256 `2d4ffb497cf1d50e268fc027b09da505b18adeb65b895ae85fb52f4360c1fb51` |
+| applicationId | `net.awkay.spanishreader.integration.anchored` |
+| Дифференциал | 19 файлов, +1546/−119 |
+
+**Что принято:** обычный тап сам запускает один Anchored-запрос через
+существующие request, валидатор, provider, ограниченную очередь и resident
+runtime. Раскрытие полной карточки не повторяет inference, ручная кнопка
+удалена. Контекстный перевод показывается первым в popover и вверху полной
+карточки; словарь остаётся отдельным блоком и различим по происхождению.
+Многословная единица подсвечивается по валидированным block-local UTF-16
+offsets. Реальный English pack восстановлен из существующей локальной копии
+без добавления в Git. Контекстный результат остаётся read-only: новых строк в
+User DB нет.
+
+**Проверки:** JVM experimental 248 / 0 failures / 1 skipped; JVM ordinary
+app/core/llm/secure 188/109/3/29, 0 failures; instrumented targeted 36 и 15,
+0 failures; обычная APK 26 642 703 B без экспериментальных entry;
+`assembleRelease` эксперимента отсутствует; research-тег `c6ab0c5` и ветка
+`ac4badd` не изменены.
+
+**Ограничения приёмки:**
+
+- геометрия и компактность popover требуют доработки;
+- словарный блок перегружен;
+- контекстный перевод остаётся read-only;
+- полный Android test suite нестабилен (211 тестов, перемежающиеся падения
+  несвязанных ActivityScenario/DB-teardown; воспроизводятся и на базе);
+- независимой оценки языкового качества нет.
+
+**Следующий этап:** практическое использование сборки владельцем; следующее
+техническое задание формируется по недостаткам, найденным при обычном чтении.
+Исследовательское ядро и алгоритмы **FROZEN**. Production adoption **NOT
+AUTHORIZED**.
+
 ## LC-READER-EXPERIMENTAL-01 — Anchored внутри Reader Huider
 
 | Поле | Значение |
