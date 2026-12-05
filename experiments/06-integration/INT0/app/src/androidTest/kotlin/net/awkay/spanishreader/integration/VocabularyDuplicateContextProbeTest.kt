@@ -107,7 +107,7 @@ class VocabularyDuplicateContextProbeTest {
             "PROBE|lookup_events=3|encounterCount=${entry.encounterCount}" +
                 "|distinctContexts=${detail.totalContextCount}" +
                 "|visibleContexts=${detail.contexts.size}" +
-                "|unavailable=${detail.unavailableContextCount}",
+                "|unavailable=${detail.unverifiedLookupEventCount}",
         )
 
         // The contract: three events are ONE distinct saved context.
@@ -116,7 +116,7 @@ class VocabularyDuplicateContextProbeTest {
         assertEquals(1, repository.vocabularyContextCount(entry.lexicalUnitId))
         assertEquals("all three events belong to that context", 3, detail.distinctContexts.single().eventCount)
         assertEquals("the representative is the newest event", 1_002L, detail.contexts.single().occurredAt)
-        assertEquals(0, detail.unavailableContextCount)
+        assertEquals(0, detail.unverifiedLookupEventCount)
         // The projection never rewrites history.
         assertEquals(3, entry.encounterCount)
         assertEquals("the raw events are preserved", 3, countRows())

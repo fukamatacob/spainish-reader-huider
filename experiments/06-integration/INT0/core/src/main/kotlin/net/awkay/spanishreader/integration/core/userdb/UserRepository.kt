@@ -19,6 +19,7 @@ import net.awkay.spanishreader.integration.core.learning.SpanIdentity
 import net.awkay.spanishreader.integration.core.model.CanonicalHash
 import net.awkay.spanishreader.integration.core.model.SpanishNormalizer
 import net.awkay.spanishreader.integration.core.reader.ContextClipper
+import net.awkay.spanishreader.integration.core.reader.SentenceBounds
 import net.awkay.spanishreader.integration.core.reader.SentenceSegmenter
 import net.awkay.spanishreader.poc05a.document.Block
 import net.awkay.spanishreader.poc05a.document.BlockType
@@ -54,6 +55,21 @@ class UserRepository(
      * accessor: no schema, admission or identity logic changes.
      */
     fun databaseForTests(): SQLiteDatabase = db
+
+    /**
+     * Test-only counter of block reads performed by the Vocabulary context read.
+     *
+     * It exists to prove the read is per block, not per lookup event, without adding
+     * SQL instrumentation. Production never reads or resets it; the value is only
+     * meaningful within one read.
+     */
+    var blockSourceReadsForTest: Int = 0
+        private set
+
+    /** Resets the counter above. Test-only; production never calls it. */
+    fun resetBlockSourceReadsForTest() {
+        blockSourceReadsForTest = 0
+    }
 
     private val lifetimeLock = Any()
     private var processLifetimeOrdinal = 0
@@ -934,7 +950,7 @@ class UserRepository(
             contexts = read.groups.map { it.representative },
             totalContextCount = read.totalDistinct,
             distinctContexts = read.groups,
-            unavailableContextCount = read.unavailable,
+            unverifiedLookupEventCount = read.unverifiedEventCount,
         )
     }
 
@@ -966,12 +982,16 @@ class UserRepository(
                ORDER BY e.occurred_at DESC, e.id ASC""",
             arrayOf(lexicalUnitId),
         ).use { cursor ->
-            // One chunk-safe read per block, reused for every event in it.
-            // One chunk-safe read per block, reused for every event in it.
-            val blockTexts = mutableMapOf<Pair<String, String>, String?>()
+            // One metadata query and one chunk-safe text read per block, cached together.
+            // A block that is absent or unreadable is cached as Missing, so a repeated
+            // event never re-queries it and a null never re-triggers getOrPut.
+            val blocks = mutableMapOf<Pair<String, String>, BlockSource?>()
+            // The same token span in the same block always segments to the same sentence;
+            // bounds are derived once per span instead of once per event.
+            val bounds = mutableMapOf<Triple<String, Int, Int>, SentenceBounds?>()
             // Events arrive newest first, so the first event of a key is its representative.
             val grouped = LinkedHashMap<SentenceIdentity, VocabularyContextGroup>()
-            var unavailable = 0
+            var unverified = 0
             while (cursor.moveToNext()) {
                 val context = VocabularyContext(
                     eventId = cursor.getString(0),
@@ -982,70 +1002,50 @@ class UserRepository(
                     occurredAt = cursor.getLong(5),
                 )
                 val blockId = cursor.getString(6)
-                val blockTextHash = cursor.getString(7)
+                val eventBlockHash = cursor.getString(7)
                 val tokenStart = cursor.getInt(8)
                 val tokenEnd = cursor.getInt(9)
                 val blockKey = context.documentId to blockId
 
-                val text = blockTexts.getOrPut(blockKey) {
-                    runCatching {
-                        readTextChunked(
-                            table = "document_blocks",
-                            where = "document_id = ? AND block_id = ?",
-                            args = arrayOf(context.documentId, blockId),
-                            column = "text",
-                        )
-                    }.getOrNull()
-                } ?: run { unavailable += 1; continue }
-                val blockRow = runCatching {
-                    db.rawQuery(
-                        "SELECT ordinal, block_text_hash FROM document_blocks " +
-                            "WHERE document_id = ? AND block_id = ?",
-                        arrayOf(context.documentId, blockId),
-                    ).use { row -> if (row.moveToFirst()) row.getInt(0) to row.getString(1) else null }
-                }.getOrNull()
-                if (blockRow == null) {
-                    unavailable += 1
+                val block = blocks.getOrPut(blockKey) {
+                    readBlockSource(context.documentId, blockId)
+                }
+                if (block == null) {
+                    unverified += 1
                     continue
                 }
-                val (ordinal, storedBlockHash) = blockRow
-
-                if (tokenStart < 0 || tokenEnd <= tokenStart || tokenEnd > text.length) {
-                    unavailable += 1
+                // The event must belong to the stored revision of this block. This is
+                // checked before segmentation, so stale coordinates are never used.
+                if (eventBlockHash != block.blockTextHash) {
+                    unverified += 1
                     continue
                 }
-                val sentence = SentenceSegmenter.boundsAt(text, tokenStart, tokenEnd)
-                // Reuse the existing verified-identity gate instead of a look-alike
-                // check. matchesBlock reads only the ordinal, the block hash and the
-                // sentence bounds, so the document-level fields are not needed here.
-                val key = SentenceKey(
-                    lexicalUnitId = lexicalUnitId,
-                    documentId = context.documentId,
-                    contentHash = "",
-                    documentModelVersion = "",
-                    blocksRevision = 0,
-                    blockOrdinal = ordinal,
-                    // The STORED hash, so a changed block is detected rather than
-                    // compared against the event's own copy of itself.
-                    blockTextHash = storedBlockHash,
-                    sentenceStartUtf16 = sentence.startUtf16,
-                    sentenceEndUtf16 = sentence.endUtf16,
-                    blockId = blockId,
-                )
-                if (blockTextHash != storedBlockHash) {
-                    // The event was recorded against a different revision of the block;
-                    // its sentence coordinates cannot be trusted.
-                    unavailable += 1
+                if (tokenStart < 0 || tokenEnd <= tokenStart || tokenEnd > block.text.length) {
+                    unverified += 1
                     continue
                 }
-                if (!EncounterIdentity.matchesBlock(text, ordinal, storedBlockHash, key)) {
-                    unavailable += 1
+                val spanKey = Triple(blockKey.first, tokenStart, tokenEnd)
+                val sentence = bounds.getOrPut(spanKey) {
+                    val derived = SentenceSegmenter.boundsAt(block.text, tokenStart, tokenEnd)
+                    // The validated range contract: both ends are real code-point
+                    // boundaries inside the text and describe a non-empty sentence.
+                    if (derived.endUtf16 <= derived.startUtf16 ||
+                        !isCodePointBoundary(block.text, derived.startUtf16) ||
+                        !isCodePointBoundary(block.text, derived.endUtf16)
+                    ) {
+                        null
+                    } else {
+                        derived
+                    }
+                }
+                if (sentence == null) {
+                    unverified += 1
                     continue
                 }
                 val identity = SentenceIdentity(
                     documentId = context.documentId,
                     blockId = blockId,
-                    blockTextHash = storedBlockHash,
+                    blockTextHash = block.blockTextHash,
                     sentenceStartUtf16 = sentence.startUtf16,
                     sentenceEndUtf16 = sentence.endUtf16,
                 )
@@ -1059,10 +1059,42 @@ class UserRepository(
             return ContextRead(
                 groups = grouped.values.take(VOCABULARY_CONTEXT_LIMIT),
                 totalDistinct = grouped.size,
-                unavailable = unavailable,
+                unverifiedEventCount = unverified,
             )
         }
     }
+
+    /**
+     * Metadata and chunk-safe text of one stored block, read once per block.
+     *
+     * Returns null only when the block row genuinely does not exist. Any other failure
+     * (an unreadable or malformed text column) is rethrown: an unexpected database
+     * error must reach the caller's existing error path, not be reported as missing
+     * vocabulary history.
+     */
+    private fun readBlockSource(documentId: String, blockId: String): BlockSource? {
+        blockSourceReadsForTest += 1
+        val metadata = db.rawQuery(
+            "SELECT ordinal, block_text_hash FROM document_blocks " +
+                "WHERE document_id = ? AND block_id = ?",
+            arrayOf(documentId, blockId),
+        ).use { row ->
+            if (!row.moveToFirst()) null else row.getInt(0) to row.getString(1)
+        } ?: return null
+        val text = readTextChunked(
+            table = "document_blocks",
+            where = "document_id = ? AND block_id = ?",
+            args = arrayOf(documentId, blockId),
+            column = "text",
+        )
+        return BlockSource(ordinal = metadata.first, blockTextHash = metadata.second, text = text)
+    }
+
+    private data class BlockSource(
+        val ordinal: Int,
+        val blockTextHash: String,
+        val text: String,
+    )
 
     /**
      * Total *distinct* committed resolved contexts of one unit, independent of the
@@ -1073,7 +1105,8 @@ class UserRepository(
     private data class ContextRead(
         val groups: List<VocabularyContextGroup>,
         val totalDistinct: Int,
-        val unavailable: Int,
+        /** Lookup events whose stored sentence could not be verified; not contexts. */
+        val unverifiedEventCount: Int,
     )
 
     /**

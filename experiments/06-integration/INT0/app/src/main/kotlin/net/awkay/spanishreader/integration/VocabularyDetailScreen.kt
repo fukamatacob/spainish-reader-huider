@@ -203,18 +203,19 @@ private fun VocabularyDetailBody(
                 )
                 Spacer(Modifier.height(6.dp))
             }
-            // Unverifiable history is reported separately: it is never merged into the
-            // distinct total by guessing coordinates or comparing clipped text.
-            if (detail.unavailableContextCount > 0) {
+            // Unverified history is reported separately: it is never merged into the
+            // distinct total by guessing coordinates or comparing clipped text. The
+            // number counts lookup events, so the wording says "lookups", not contexts.
+            if (detail.unverifiedLookupEventCount > 0) {
                 Text(
-                    "${detail.unavailableContextCount} saved " +
-                        (if (detail.unavailableContextCount == 1) "context" else "contexts") +
-                        " could not be located in the stored text and " +
-                        (if (detail.unavailableContextCount == 1) "is" else "are") +
-                        " not counted above.",
+                    "${detail.unverifiedLookupEventCount} " +
+                        (if (detail.unverifiedLookupEventCount == 1) "lookup" else "lookups") +
+                        " could not be verified against the stored text and " +
+                        (if (detail.unverifiedLookupEventCount == 1) "is" else "are") +
+                        " not included in the distinct count above.",
                     style = LibraryType.meta,
                     color = ReaderColors.inkMuted,
-                    modifier = Modifier.testTag("vocabulary-context-unavailable"),
+                    modifier = Modifier.testTag("vocabulary-context-unverified"),
                 )
                 Spacer(Modifier.height(6.dp))
             }

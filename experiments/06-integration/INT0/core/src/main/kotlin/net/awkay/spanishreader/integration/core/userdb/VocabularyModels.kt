@@ -85,9 +85,11 @@ data class VocabularyDetail(
      */
     val distinctContexts: List<VocabularyContextGroup> = emptyList(),
     /**
-     * Committed resolved events whose sentence identity could not be verified against
-     * the stored source (missing block, stale hash, out-of-range offsets). They are
-     * never merged into the distinct count by text.
+     * Lookup *events*, not contexts, whose stored sentence could not be verified
+     * against the source (missing block, stale hash, out-of-range offsets, malformed
+     * bounds). The counter increments per event, so it must never be described as a
+     * number of distinct contexts, and these events are never merged into the distinct
+     * count by text.
      */
-    val unavailableContextCount: Int = 0,
+    val unverifiedLookupEventCount: Int = 0,
 )

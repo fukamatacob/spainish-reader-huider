@@ -338,7 +338,7 @@ class VocabularyRepositoryTest {
         assertEquals(1, detail.distinctContexts.size)
         assertEquals("the whole event count stays inside the group", 3, detail.distinctContexts.single().eventCount)
         assertEquals("the representative is the newest event", 3_000L, detail.contexts.single().occurredAt)
-        assertEquals(0, detail.unavailableContextCount)
+        assertEquals(0, detail.unverifiedLookupEventCount)
         assertEquals(1, repository.vocabularyContextCount(entry.lexicalUnitId))
 
         // Nothing was physically deleted: the raw rows are all still there.
@@ -363,6 +363,32 @@ class VocabularyRepositoryTest {
         assertEquals(2, repository.vocabularyContextCount(entry.lexicalUnitId))
         // The first group is the repeated one.
         assertEquals(2, detail.distinctContexts.map { it.eventCount }.max())
+    }
+
+    @Test
+    fun equalSentenceTextAtTwoPositionsInsideOneBlockCountsSeparately() = runBlocking {
+        // One block, one paragraph, the SAME sentence text twice. Both occurrences share
+        // the block hash, so only the sentence offsets can tell them apart.
+        val text = "La ventana está abierta y la puerta cerrada. La ventana está abierta."
+        val documentId = importText(text)
+        val window = candidate("ventana:window", "ventana", "window")
+        val (_, blocks) = repository.loadDocument(documentId)!!
+        val block = blocks.single()
+        val first = block.text.indexOf("ventana")
+        val second = block.text.indexOf("ventana", first + 1)
+        assertTrue("the fixture must repeat the sentence in one block", second > first)
+
+        recordAt(documentId, block.blockId, block.text, first, "ventana", window, now = 1_000)
+        recordAt(documentId, block.blockId, block.text, second, "ventana", window, now = 2_000)
+
+        val entry = repository.vocabularyEntries().single()
+        val detail = repository.vocabularyDetail(entry.lexicalUnitId)!!
+        assertEquals("two sentence positions in one block are two contexts", 2, detail.totalContextCount)
+        assertEquals(2, detail.distinctContexts.size)
+        assertEquals(2, repository.vocabularyContextCount(entry.lexicalUnitId))
+        val identities = detail.distinctContexts.map { requireNotNull(it.identity) }
+        assertEquals("both rows share the block", 1, identities.map { it.blockId }.toSet().size)
+        assertEquals("but differ by sentence start", 2, identities.map { it.sentenceStartUtf16 }.toSet().size)
     }
 
     @Test
@@ -429,7 +455,15 @@ class VocabularyRepositoryTest {
         val entry = repository.vocabularyEntries().single()
         assertEquals("encounter count still counts every event", 205 + 210, entry.encounterCount)
 
+        // The read must touch each block once, not once per event. Set the counter to a
+        // known value and check the exact number of block reads this read performs.
+        repository.resetBlockSourceReadsForTest()
         val detail = repository.vocabularyDetail(entry.lexicalUnitId)!!
+        assertEquals(
+            "one block read per distinct block, not per event",
+            205,
+            repository.blockSourceReadsForTest,
+        )
         assertEquals("the true distinct total ignores duplicates and the cap", 205, detail.totalContextCount)
         assertEquals(205, repository.vocabularyContextCount(entry.lexicalUnitId))
         assertEquals("only the display window is returned", 200, detail.contexts.size)
@@ -445,12 +479,29 @@ class VocabularyRepositoryTest {
             211,
             detail.distinctContexts.first().eventCount,
         )
-        // The cap dropped the five oldest distinct sentences, never a duplicate.
-        assertEquals(200, detail.distinctContexts.size)
+        // The cap must keep the ACTUAL latest 200 distinct keys, not merely 200 rows.
+        // Build the expected keys from the fixture itself: every block is one distinct
+        // sentence, ordered by its newest event time. The newest block has 211 events,
+        // the other blocks one each, so the expected window is the newest 200 blocks.
+        val expectedBlocks = blocks.map { it.blockId }.toSet()
+        val returnedBlocks = keys.map { it.blockId }.toSet()
+        assertEquals("200 distinct block keys are shown", 200, returnedBlocks.size)
+        assertTrue(
+            "every returned key belongs to a real fixture block",
+            returnedBlocks.all { it in expectedBlocks },
+        )
+        // The five oldest blocks must be exactly the ones outside the window.
+        val expectedNewest200 = blocks.takeLast(200).map { it.blockId }.toSet()
         assertEquals(
-            "the oldest five distinct contexts are outside the window",
-            5,
-            detail.totalContextCount - detail.distinctContexts.size,
+            "the window is exactly the newest 200 distinct locations",
+            expectedNewest200,
+            returnedBlocks,
+        )
+        val excluded = expectedBlocks - expectedNewest200
+        assertEquals("exactly five distinct locations are outside the window", 5, excluded.size)
+        assertTrue(
+            "the excluded keys are the five oldest",
+            excluded == blocks.take(5).map { it.blockId }.toSet(),
         )
         // Deterministic order: strictly descending by representative time.
         val times = detail.contexts.map { it.occurredAt }
@@ -458,24 +509,57 @@ class VocabularyRepositoryTest {
     }
 
     @Test
-    fun distinctTiesAreBrokenByEventIdForAStableOrder() = runBlocking {
-        // Two distinct sentences recorded with the SAME timestamp: the newest-event rule
-        // cannot decide, so the event id must break the tie deterministically.
-        val documentId = importText("La ventana está abierta.\n\nLa puerta está abierta.")
+    fun aTieInsideOneGroupPicksTheLowestEventIdAndStaysStable() = runBlocking {
+        // One unit, two distinct sentences, the SAME occurred_at. The newest-event rule
+        // cannot decide, so the event id must order them, and inside a single group the
+        // representative must be the lowest id of that group's events. This is the tie
+        // the earlier test did not actually create (it used two different units).
+        val documentId = importText("La ventana está abierta.\n\nLa ventana está cerrada.")
         val window = candidate("ventana:window", "ventana", "window")
-        val door = candidate("puerta:door", "puerta", "door")
-        record(documentId, "ventana", window, now = 5_000)
-        record(documentId, "puerta", door, now = 5_000)
+        val (_, blocks) = repository.loadDocument(documentId)!!
+        assertEquals(2, blocks.size)
+        val first = blocks[0]
+        val second = blocks[1]
+        val firstStart = first.text.indexOf("ventana")
+        val secondStart = second.text.indexOf("ventana")
 
-        val entry = repository.vocabularyEntries().first { it.lemma == "ventana" }
+        recordAt(documentId, first.blockId, first.text, firstStart, "ventana", window, now = 7_000)
+        recordAt(documentId, first.blockId, first.text, firstStart, "ventana", window, now = 7_000)
+        recordAt(documentId, second.blockId, second.text, secondStart, "ventana", window, now = 7_000)
+
+        fun eventIds(blockId: String, start: Int): List<String> =
+            repository.databaseForTests().rawQuery(
+                "SELECT id FROM lookup_events WHERE document_id = ? AND block_id = ? " +
+                    "AND token_start_utf16 = ? ORDER BY id ASC",
+                arrayOf(documentId, blockId, start.toString()),
+            ).use { cursor -> buildList { while (cursor.moveToNext()) add(cursor.getString(0)) } }
+
+        val repeatedIds = eventIds(first.blockId, firstStart)
+        val singleIds = eventIds(second.blockId, secondStart)
+        assertEquals("the first sentence has two events", 2, repeatedIds.size)
+        assertEquals("the second sentence has one event", 1, singleIds.size)
+
+        val entry = repository.vocabularyEntries().single()
         val detail = repository.vocabularyDetail(entry.lexicalUnitId)!!
-        assertEquals(1, detail.totalContextCount)
-        val again = repository.vocabularyDetail(entry.lexicalUnitId)!!
+        assertEquals("two distinct sentences", 2, detail.totalContextCount)
+
+        // Inside the repeated group the representative is the lowest id of its own events.
+        val repeatedGroup = detail.distinctContexts.single { it.eventCount == 2 }
         assertEquals(
-            "repeated reads must return the same representative",
-            detail.contexts.single().eventId,
-            again.contexts.single().eventId,
+            "inside one group the representative is the lowest event id",
+            repeatedIds.first(),
+            repeatedGroup.representative.eventId,
         )
+        val singleGroup = detail.distinctContexts.single { it.eventCount == 1 }
+        assertEquals(singleIds.single(), singleGroup.representative.eventId)
+
+        // With equal timestamps rows are ordered by ascending id.
+        val orderedIds = detail.distinctContexts.map { it.representative.eventId }
+        assertEquals("equal timestamps order by ascending event id", orderedIds.sorted(), orderedIds)
+
+        // Stable across reads: no dependence on SQLite row order.
+        val again = repository.vocabularyDetail(entry.lexicalUnitId)!!
+        assertEquals(orderedIds, again.distinctContexts.map { it.representative.eventId })
     }
 
     @Test
@@ -487,7 +571,7 @@ class VocabularyRepositoryTest {
         val entry = repository.vocabularyEntries().single()
         val before = repository.vocabularyDetail(entry.lexicalUnitId)!!
         assertEquals(1, before.totalContextCount)
-        assertEquals(0, before.unavailableContextCount)
+        assertEquals(0, before.unverifiedLookupEventCount)
 
         // Staling the stored block hash simulates a source the read cannot verify. The
         // event is not deleted, and it must not be merged into the distinct total.
@@ -496,7 +580,7 @@ class VocabularyRepositoryTest {
         )
         val after = repository.vocabularyDetail(entry.lexicalUnitId)!!
         assertEquals("stale rows are not counted as distinct", 0, after.totalContextCount)
-        assertEquals("stale rows are reported honestly", 1, after.unavailableContextCount)
+        assertEquals("stale rows are reported honestly", 1, after.unverifiedLookupEventCount)
         assertEquals("history is preserved", 1, countRows("lookup_events"))
         assertEquals(0, repository.vocabularyContextCount(entry.lexicalUnitId))
     }
