@@ -24,14 +24,25 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import net.awkay.spanishreader.integration.core.dictionary.LexicalIdentity
+import net.awkay.spanishreader.integration.core.dictionary.LocalDictionaryCandidate
+import net.awkay.spanishreader.integration.core.model.CanonicalHash
+import net.awkay.spanishreader.integration.core.reader.SentenceSegmenter
 import net.awkay.spanishreader.integration.core.userdb.DocumentSourceKind
+import net.awkay.spanishreader.integration.core.userdb.LookupAcknowledgement
+import net.awkay.spanishreader.integration.core.userdb.LookupCandidateSnapshot
 import net.awkay.spanishreader.integration.core.userdb.LookupResolution
+import net.awkay.spanishreader.integration.core.userdb.LookupResultSource
+import net.awkay.spanishreader.integration.core.userdb.LookupTrigger
 import net.awkay.spanishreader.integration.core.userdb.SavedWordStatus
+import net.awkay.spanishreader.integration.core.userdb.SentenceIdentity
 import net.awkay.spanishreader.integration.core.userdb.UserDatabase
+import net.awkay.spanishreader.integration.core.userdb.VocabularyContextRequest
 import net.awkay.spanishreader.integration.core.language.LanguageCore
 import net.awkay.spanishreader.integration.core.language.LexicalMeaning
 import net.awkay.spanishreader.integration.core.language.MissingReason
@@ -43,6 +54,7 @@ import net.awkay.spanishreader.poc05a.document.TxtImporter
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assume
@@ -73,6 +85,10 @@ class ReaderControllerTest {
     @After
     fun tearDown() {
         scope.cancel()
+        // A cancelled IO read cannot be interrupted mid-statement. Drain it before the
+        // database closes, otherwise teardown races a still-running read and the next
+        // case sees an "already-closed object" failure unrelated to its assertions.
+        runBlocking { scope.coroutineContext[Job]?.join() }
         repository.close()
         context.deleteDatabase(DB)
     }
@@ -1640,6 +1656,183 @@ class ReaderControllerTest {
             controller.close()
             llm.close()
         }
+    }
+
+    @Test
+    fun contextLoadPublishesOnlyAnExactTokenAnchorFromTheSameModel() = runBlocking {
+        val llm = LlmCoordinator(context)
+        val id = importText(
+            "La casa estaba vacía y el jardín dormía.\n\n" +
+                "Vi la ventana abierta desde la calle.\n\n" +
+                "Después volví al trabajo.",
+        )
+        val request = recordContextRequest(id, "ventana", blockIndex = 1)
+        val controller = ReaderController(
+            id, repository, llm, scope, fixtureBinding(), contextRequest = request,
+        )
+        try {
+            assertTrue(controller.load())
+            assertEquals(1, controller.pendingAnchor?.paragraphIndex)
+            assertEquals(request.identity.blockId, controller.pendingAnchor?.blockId)
+            val start = request.identity.sentenceStartUtf16 + "Vi la ".length
+            assertEquals(start, controller.pendingAnchor?.offsetInBlockUtf16)
+            assertNotNull(controller.document)
+            assertNotNull(controller.readerDocument)
+            assertNull(controller.error)
+        } finally {
+            controller.close()
+            llm.close()
+        }
+
+        // The same committed event with a wrong derived sentence must publish nothing:
+        // the target is checked against the single loaded Reader model, not trusted.
+        val corrupted = request.copy(
+            identity = request.identity.copy(
+                sentenceEndUtf16 = request.identity.sentenceEndUtf16 + 1,
+            ),
+        )
+        val rejectedLlm = LlmCoordinator(context)
+        val rejected = ReaderController(
+            id, repository, rejectedLlm, scope, fixtureBinding(), contextRequest = corrupted,
+        )
+        try {
+            assertFalse(rejected.load())
+            assertNotNull("the card needs an actionable reason", rejected.error)
+            assertNull("no partial Reader may be published", rejected.document)
+            assertNull(rejected.readerDocument)
+        } finally {
+            rejected.close()
+            rejectedLlm.close()
+        }
+    }
+
+    @Test
+    fun passiveContextLoadLeavesProgressAndRecencyUntouchedButNormalLoadDoesNot() = runBlocking {
+        val llm = LlmCoordinator(context)
+        val id = importText(
+            "La ventana estava abierta.\n\n" +
+                "El jardín dormía junto al río.",
+        )
+        val request = recordContextRequest(id, "ventana", blockIndex = 0)
+        val (_, blocks) = repository.loadDocument(id)!!
+        repository.saveProgress(id, blocks.first().blockId, 0, 1, 1, now = 900)
+        repository.touchDocument(id, now = 1_500)
+        val progressBefore = repository.loadProgress(id)!!
+        val openedBefore = repository.loadDocument(id)!!.first.lastOpenedAt
+
+        val inspection = ReaderController(
+            id, repository, llm, scope, fixtureBinding(), contextRequest = request,
+        )
+        try {
+            assertTrue(inspection.load())
+            assertEquals("the stored row is preserved", progressBefore, repository.loadProgress(id))
+            assertEquals("opening for inspection is not recency", openedBefore,
+                repository.loadDocument(id)!!.first.lastOpenedAt)
+        } finally {
+            inspection.close()
+            llm.close()
+        }
+
+        // A genuine user scroll is reading activity: recency may now move, and the
+        // normal save path writes the new anchor.
+        val readingLlm = LlmCoordinator(context)
+        val reading = ReaderController(
+            id, repository, readingLlm, scope, fixtureBinding(), contextRequest = request,
+        )
+        try {
+            assertTrue(reading.load())
+            reading.onGenuineUserScroll()
+            waitFor {
+                repository.loadDocument(id)!!.first.lastOpenedAt != openedBefore
+            }
+            val target = reading.readerDocument!!.paragraphs[1]
+            reading.saveAnchor(ReadingAnchor(1, target.blockId, 4))
+            reading.awaitPendingProgress()
+            val after = repository.loadProgress(id)!!
+            assertEquals(target.blockId, after.anchorBlockId)
+            assertEquals(4, after.anchorOffsetUtf16)
+        } finally {
+            reading.close()
+            readingLlm.close()
+        }
+    }
+
+    @Test
+    fun ordinaryLoadStillCreatesTheInitialProgressRowAndRecency() = runBlocking {
+        val llm = LlmCoordinator(context)
+        val id = importText("La ventana estaba abierta.")
+        val controller = ReaderController(id, repository, llm, scope, fixtureBinding())
+        try {
+            assertTrue(controller.load())
+            assertNotNull("ordinary open keeps its first-block progress", repository.loadProgress(id))
+            assertNotNull("ordinary open keeps last-opened recency",
+                repository.loadDocument(id)!!.first.lastOpenedAt)
+        } finally {
+            controller.close()
+            llm.close()
+        }
+    }
+
+    /**
+     * Records one committed resolved lookup in [blockIndex] and returns the exact
+     * request a Vocabulary card would build from its representative row.
+     */
+    private fun recordContextRequest(
+        documentId: String,
+        surface: String,
+        blockIndex: Int,
+        now: Long = 1_000,
+    ): VocabularyContextRequest {
+        val (_, blocks) = repository.loadDocument(documentId)!!
+        val block = blocks[blockIndex]
+        val start = block.text.indexOf(surface)
+        val end = start + surface.length
+        val sentence = SentenceSegmenter.boundsAt(block.text, start, end)
+        val candidate = LocalDictionaryCandidate(
+            candidateKey = "$surface:$blockIndex",
+            lexemeUid = "lex:$surface",
+            senseUid = "$surface:$blockIndex",
+            formUid = "form:$surface",
+            lemma = surface,
+            normalizedLemma = surface,
+            pos = "noun",
+            upos = "NOUN",
+            gloss = "window",
+            dictionaryVersion = "int0-dict-v1",
+            rank = 0,
+        )
+        val eventId = repository.recordDisplayedLookup(
+            LookupAcknowledgement(
+                sessionId = java.util.UUID.randomUUID().toString(),
+                documentId = documentId,
+                blockId = block.blockId,
+                blockTextHash = CanonicalHash.block(block.text),
+                tokenStartUtf16 = start,
+                tokenEndUtf16 = end,
+                surfaceForm = surface,
+                normalizedForm = net.awkay.spanishreader.integration.core.model.SpanishNormalizer.normalize(surface),
+                contextSentence = sentence.text,
+                dictionaryVersion = candidate.dictionaryVersion,
+                displayResolution = LookupResolution.RESOLVED,
+                candidates = listOf(
+                    LookupCandidateSnapshot(candidate, LexicalIdentity.unitId(candidate)),
+                ),
+                resultSource = LookupResultSource.LOCAL_DICTIONARY,
+                trigger = LookupTrigger.SINGLE_TAP,
+                occurredAt = now,
+            ),
+        )
+        return VocabularyContextRequest(
+            lexicalUnitId = LexicalIdentity.unitId(candidate),
+            eventId = eventId,
+            identity = SentenceIdentity(
+                documentId = documentId,
+                blockId = block.blockId,
+                blockTextHash = CanonicalHash.block(block.text),
+                sentenceStartUtf16 = sentence.startUtf16,
+                sentenceEndUtf16 = sentence.endUtf16,
+            ),
+        )
     }
 
     @Suppress("UNCHECKED_CAST")

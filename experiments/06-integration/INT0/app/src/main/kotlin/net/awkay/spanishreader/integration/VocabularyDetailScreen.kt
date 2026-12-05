@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import net.awkay.spanishreader.integration.core.userdb.SavedWordStatus
 import net.awkay.spanishreader.integration.core.userdb.VocabularyContext
+import net.awkay.spanishreader.integration.core.userdb.VocabularyContextRequest
 import net.awkay.spanishreader.integration.core.userdb.VocabularyDetail
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -49,7 +50,9 @@ import java.util.Locale
  * It shows the saved unit and its *distinct* stored contexts of that exact
  * `lexical_unit_id`: the same sentence reached through several events is one row, and
  * its representative is the newest event. Pin/known are available as status actions.
- * A Reader jump is not offered here yet; that is a separate dependent slice.
+ * A verified context row opens its exact stored occurrence in the Reader; the typed
+ * request carries the representative event and the sentence identity, never a text
+ * search or a guessed anchor.
  *
  * The hierarchy follows SPEC §11.2: the unit first, then its saved gloss, then the
  * read-only metadata, then the forms actually met, then the stored contexts. Every
@@ -64,6 +67,7 @@ fun VocabularyDetailScreen(
     statusBusy: Boolean,
     onPinned: (Boolean) -> Unit,
     onKnown: (Boolean) -> Unit,
+    onOpenContext: (VocabularyContextRequest) -> Unit,
     onBack: () -> Unit,
 ) {
     Column(
@@ -112,6 +116,7 @@ fun VocabularyDetailScreen(
                 statusBusy = statusBusy,
                 onPinned = onPinned,
                 onKnown = onKnown,
+                onOpenContext = onOpenContext,
             )
         }
     }
@@ -123,8 +128,12 @@ private fun VocabularyDetailBody(
     statusBusy: Boolean,
     onPinned: (Boolean) -> Unit,
     onKnown: (Boolean) -> Unit,
+    onOpenContext: (VocabularyContextRequest) -> Unit,
 ) {
     val entry = detail.entry
+    // The rendered rows are the representatives; their group carries the typed identity
+    // that makes the Reader jump exact. A row without a verified key stays read-only.
+    val groupsByEventId = detail.distinctContexts.associateBy { it.representative.eventId }
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -239,7 +248,21 @@ private fun VocabularyDetailBody(
             Spacer(Modifier.height(4.dp))
         }
         items(detail.contexts, key = { it.eventId }) { context ->
-            VocabularyContextRow(context)
+            val identity = groupsByEventId[context.eventId]?.identity
+            VocabularyContextRow(
+                context = context,
+                onClick = identity?.let {
+                    {
+                        onOpenContext(
+                            VocabularyContextRequest(
+                                lexicalUnitId = entry.lexicalUnitId,
+                                eventId = context.eventId,
+                                identity = it,
+                            ),
+                        )
+                    }
+                },
+            )
             HorizontalDivider(color = ReaderColors.outline)
         }
     }
@@ -333,10 +356,17 @@ private fun TonalPill(text: String, tag: String? = null) {
  * repositioned: the sentence is exactly what the User DB kept.
  */
 @Composable
-private fun VocabularyContextRow(context: VocabularyContext) {
+private fun VocabularyContextRow(context: VocabularyContext, onClick: (() -> Unit)?) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .then(
+                if (onClick != null) {
+                    Modifier.clickable(onClickLabel = "Open in Reader", onClick = onClick)
+                } else {
+                    Modifier
+                },
+            )
             .padding(vertical = 14.dp)
             .testTag("vocabulary-context-${context.eventId}"),
     ) {

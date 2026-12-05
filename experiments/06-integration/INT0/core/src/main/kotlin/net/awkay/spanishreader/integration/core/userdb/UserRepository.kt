@@ -1102,6 +1102,72 @@ class UserRepository(
     )
 
     /**
+     * Resolves the exact committed RESOLVED event a Vocabulary card asked to open.
+     *
+     * Only the event row and its active document are read here; the block text is
+     * deliberately left to the Reader, which validates the stored coordinates against
+     * the single model it is about to publish. A missing, soft-deleted, uncommitted,
+     * ambiguous or retargeted event is refused instead of being guessed. Nothing is
+     * written: the lookup cannot alter history, progress or recency.
+     */
+    fun lookupVocabularyContext(request: VocabularyContextRequest): VocabularyContextLookup =
+        db.rawQuery(
+            """SELECT e.document_id, e.block_id, e.block_text_hash, b.block_text_hash,
+                      e.token_start_utf16, e.token_end_utf16, e.surface_form
+               FROM lookup_events e
+               JOIN documents d ON d.id = e.document_id
+               JOIN document_blocks b
+                 ON b.document_id = e.document_id AND b.block_id = e.block_id
+               WHERE e.id = ?
+                 AND e.lexical_unit_id = ?
+                 AND e.document_id = ?
+                 AND e.display_committed = 1
+                 AND e.resolution = 'RESOLVED'
+                 AND d.deleted_at IS NULL""",
+            arrayOf(request.eventId, request.lexicalUnitId, request.identity.documentId),
+        ).use { cursor ->
+            if (!cursor.moveToFirst()) {
+                return@use VocabularyContextLookup.Unavailable(
+                    "This saved context is no longer available.",
+                )
+            }
+            val documentId = cursor.getString(0)
+            val blockId = cursor.getString(1)
+            val eventBlockTextHash = cursor.getString(2)
+            val storedBlockTextHash = cursor.getString(3)
+            val tokenStart = cursor.getInt(4)
+            val tokenEnd = cursor.getInt(5)
+            val surfaceForm = cursor.getString(6)
+            if (documentId != request.identity.documentId || blockId != request.identity.blockId) {
+                return@use VocabularyContextLookup.Unavailable(
+                    "This saved context no longer matches the stored source.",
+                )
+            }
+            if (eventBlockTextHash != storedBlockTextHash ||
+                storedBlockTextHash != request.identity.blockTextHash
+            ) {
+                return@use VocabularyContextLookup.Unavailable(
+                    "The source for this saved context has changed.",
+                )
+            }
+            if (tokenStart < 0 || tokenEnd <= tokenStart) {
+                return@use VocabularyContextLookup.Unavailable(
+                    "The saved position is not valid in the stored text.",
+                )
+            }
+            VocabularyContextLookup.Found(
+                CommittedVocabularyContext(
+                    documentId = documentId,
+                    blockId = blockId,
+                    blockTextHash = storedBlockTextHash,
+                    tokenStartUtf16 = tokenStart,
+                    tokenEndUtf16 = tokenEnd,
+                    surfaceForm = surfaceForm,
+                ),
+            )
+        }
+
+    /**
      * Total *distinct* committed resolved contexts of one unit, independent of the
      * display cap.
      */

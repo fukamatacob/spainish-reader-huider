@@ -15,7 +15,6 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.performScrollToNode
@@ -562,15 +561,13 @@ class VocabularyNavigationTest {
         // The stored context row itself shows the real source title and the
         // stored sentence, not a generated or translated replacement. Assertions
         // are scoped to that row because the synthetic DB accumulates events.
-        // Scoped to the rendered row: the stored sentence and the real source
-        // title are both present, and the row's own texts are exactly the stored
-        // values (sentence, met form, source title · time).
-        val rowNodes = compose.onAllNodes(
-            hasAnyAncestor(hasTestTag("vocabulary-context-${context.eventId}")),
-        ).fetchSemanticsNodes()
-        val rowTexts = rowNodes.flatMap { node ->
-            node.config.getOrNull(SemanticsProperties.Text)?.map { it.text }.orEmpty()
-        }
+        // The row is now one clickable semantics unit, so its merged text list is the
+        // rendered sentence, met form and source title · time.
+        val rowTexts = compose.onNodeWithTag("vocabulary-context-${context.eventId}")
+            .fetchSemanticsNode().config
+            .getOrNull(SemanticsProperties.Text)
+            ?.map { it.text }
+            .orEmpty()
         assertTrue(
             "stored sentence not rendered: $rowTexts",
             rowTexts.contains(context.sentence),

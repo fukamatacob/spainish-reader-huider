@@ -25,6 +25,7 @@ import net.awkay.spanishreader.integration.core.reader.ContextClipper
 import net.awkay.spanishreader.integration.core.reader.ReaderToken
 import net.awkay.spanishreader.integration.core.reader.SentenceSegmenter
 import net.awkay.spanishreader.integration.core.userdb.HighlightOccurrence
+import net.awkay.spanishreader.integration.core.userdb.CommittedVocabularyContext
 import net.awkay.spanishreader.integration.core.userdb.ConfirmedOccurrence
 import net.awkay.spanishreader.integration.core.userdb.LookupAcknowledgement
 import net.awkay.spanishreader.integration.core.userdb.LookupCandidateSnapshot
@@ -33,7 +34,10 @@ import net.awkay.spanishreader.integration.core.userdb.LookupResultSource
 import net.awkay.spanishreader.integration.core.userdb.LookupTrigger
 import net.awkay.spanishreader.integration.core.userdb.ProgressRestore
 import net.awkay.spanishreader.integration.core.userdb.SavedWordStatus
+import net.awkay.spanishreader.integration.core.userdb.SentenceIdentity
 import net.awkay.spanishreader.integration.core.userdb.UserRepository
+import net.awkay.spanishreader.integration.core.userdb.VocabularyContextLookup
+import net.awkay.spanishreader.integration.core.userdb.VocabularyContextRequest
 import net.awkay.spanishreader.poc05a.document.Document
 import net.awkay.spanishreader.poc05d.llm.LlmError
 import net.awkay.spanishreader.poc05d.llm.LlmResult
@@ -89,6 +93,13 @@ class ReaderController(
     private val lexicalLookupError: String? = null,
     private val statusGate: StatusGate = StatusGate.None,
     private val monotonicClock: MonotonicClock = MonotonicClock { android.os.SystemClock.elapsedRealtime() },
+    /**
+     * Exact Vocabulary context this Reader was opened to inspect, or null for every
+     * ordinary Library/Start-reading route. An inspection load restores the requested
+     * token instead of the durable anchor and never writes recency or a new progress
+     * row merely because the document was opened.
+     */
+    private val contextRequest: VocabularyContextRequest? = null,
 ) {
     var document: Document? by mutableStateOf(null)
         private set
@@ -193,6 +204,9 @@ class ReaderController(
     private val progressWriteMutex = Mutex()
     private var lastProgressSave: Job? = null
 
+    /** True once a real user scroll turned a context inspection into reading activity. */
+    private var inspectionTouchStarted = false
+
     /**
      * One focus/display session. Admission is decided on the UI thread, while the
      * frozen payload is written under [lookupWriteMutex]. Once admission succeeds the
@@ -228,17 +242,34 @@ class ReaderController(
         var committedUnitId: String? = null
     }
 
-    suspend fun load() {
+    /**
+     * Loads the document and publishes it only after every read succeeded.
+     *
+     * An ordinary open keeps the established progress behaviour. A Vocabulary context
+     * inspection is different: it resolves and validates the exact stored occurrence,
+     * anchors at that token, and does not touch recency or create an initial progress
+     * row. Recency and a normal save are allowed only after a genuine user scroll.
+     *
+     * @return true once the Reader model is published, false when nothing was published
+     *         and [error] explains why.
+     */
+    suspend fun load(): Boolean {
         val loaded = try {
             withContext(Dispatchers.IO) { repository.loadDocument(documentId) }
         } catch (error: Exception) {
             this.error = "Document load failed: ${error.message}"
-            return
+            return false
         } ?: run {
             error = "Document not found"
-            return
+            return false
         }
         val (stored, blocks) = loaded
+        // A context jump must never publish a soft-deleted source. Ordinary Library
+        // entry already filters it out, but the race is checked explicitly here.
+        if (contextRequest != null && stored.deletedAt != null) {
+            error = "This document is no longer available."
+            return false
+        }
         // Reserve the lifetime and read the saved anchor before publishing the Reader.
         // Otherwise a gesture could arrive while lifetimeOrdinal still has its default
         // value and write progress under an ordinal that was never assigned.
@@ -247,11 +278,30 @@ class ReaderController(
         val model = withContext(Dispatchers.IO) { repository.toDocument(stored, blocks) }
         ReaderSupport.problem(model)?.let {
             error = it
-            return
+            return false
         }
         // Tokenization and paragraph construction can be large; keep it off the UI
         // thread so opening an accepted but large TXT does not block input dispatch.
         val reader = withContext(Dispatchers.IO) { ReaderDocument.from(model, blocks) }
+        val inspectionAnchor = if (contextRequest != null) {
+            val occurrence = when (
+                val lookup = withContext(Dispatchers.IO) {
+                    repository.lookupVocabularyContext(contextRequest)
+                }
+            ) {
+                is VocabularyContextLookup.Found -> lookup.occurrence
+                is VocabularyContextLookup.Unavailable -> {
+                    error = lookup.message
+                    return false
+                }
+            }
+            validateContextAnchor(reader, occurrence, contextRequest.identity) ?: run {
+                error = "This saved context no longer matches the stored text."
+                return false
+            }
+        } else {
+            null
+        }
         val identity = ReaderDocumentIdentity(
             documentId = documentId,
             contentHash = stored.contentHash,
@@ -259,7 +309,7 @@ class ReaderController(
             blocksRevision = stored.blocksRevision,
         )
         lifetimeOrdinal = assignedLifetime
-        pendingAnchor = when (restored) {
+        pendingAnchor = inspectionAnchor ?: when (restored) {
             is ProgressRestore.Valid -> {
                 reader.paragraphForBlock(restored.progress.anchorBlockId)?.let {
                     ReadingAnchor(it, restored.progress.anchorBlockId, restored.progress.anchorOffsetUtf16)
@@ -299,18 +349,66 @@ class ReaderController(
             occurrences = confirmedOccurrences,
             identity = readerIdentity,
         )
-        if (restored == ProgressRestore.None) {
-            // A new document has no saved anchor to overwrite. This is the one
-            // non-passive open decision allowed by the contract; existing progress is
-            // never rewritten merely because the Reader opened.
-            val first = blocks.firstOrNull()
-            if (first != null) {
-                withContext(Dispatchers.IO) {
-                    repository.saveProgress(documentId, first.blockId, 0, lifetimeOrdinal, 0)
+        if (contextRequest != null) {
+            // Positioning for a context jump is programmatic, not reading activity.
+            // Until a real user scroll takes provenance, a passive dwell must not
+            // qualify encounters; the ordinary scroll path restores provenance.
+            encounterObserver.onProgrammaticScrollStarted()
+        }
+        if (contextRequest == null) {
+            if (restored == ProgressRestore.None) {
+                // A new document has no saved anchor to overwrite. This is the one
+                // non-passive open decision allowed by the contract; existing progress is
+                // never rewritten merely because the Reader opened.
+                val first = blocks.firstOrNull()
+                if (first != null) {
+                    withContext(Dispatchers.IO) {
+                        repository.saveProgress(documentId, first.blockId, 0, lifetimeOrdinal, 0)
+                    }
                 }
             }
+            withContext(Dispatchers.IO) { repository.touchDocument(documentId) }
         }
-        withContext(Dispatchers.IO) { repository.touchDocument(documentId) }
+        return true
+    }
+
+    /**
+     * Validates the committed event against the exact Reader model that is about to be
+     * published.
+     *
+     * The repository already checked the event's unit, document, active source and
+     * stored block hash. Here the stored token span, code-point boundaries, surface
+     * text and the derived sentence identity must all agree with that same model. Only
+     * then may the token start become the pending anchor; no text search or fallback
+     * anchor is attempted.
+     */
+    private fun validateContextAnchor(
+        reader: ReaderDocument,
+        occurrence: CommittedVocabularyContext,
+        requested: SentenceIdentity,
+    ): ReadingAnchor? {
+        if (occurrence.documentId != requested.documentId) return null
+        if (occurrence.blockId != requested.blockId) return null
+        if (occurrence.blockTextHash != requested.blockTextHash) return null
+        val paragraphIndex = reader.paragraphForBlock(occurrence.blockId) ?: return null
+        val paragraph = reader.paragraphs[paragraphIndex]
+        if (paragraph.documentId != requested.documentId) return null
+        if (paragraph.blockTextHash != requested.blockTextHash) return null
+        if (CanonicalHash.block(paragraph.text) != requested.blockTextHash) return null
+        val start = occurrence.tokenStartUtf16
+        val end = occurrence.tokenEndUtf16
+        if (start < 0 || end <= start || end > paragraph.text.length) return null
+        if (!isCodePointBoundary(paragraph.text, start)) return null
+        if (!isCodePointBoundary(paragraph.text, end)) return null
+        if (paragraph.text.substring(start, end) != occurrence.surfaceForm) return null
+        val sentence = SentenceSegmenter.boundsAt(paragraph.text, start, end)
+        if (sentence.startUtf16 != requested.sentenceStartUtf16) return null
+        if (sentence.endUtf16 != requested.sentenceEndUtf16) return null
+        if (sentence.endUtf16 <= sentence.startUtf16) return null
+        if (start < sentence.startUtf16 || end > sentence.endUtf16) return null
+        if (!isCodePointBoundary(paragraph.text, sentence.startUtf16)) return null
+        if (!isCodePointBoundary(paragraph.text, sentence.endUtf16)) return null
+        return ReadingAnchor(paragraphIndex, paragraph.blockId, start)
     }
 
     fun onTokenTap(
@@ -677,6 +775,28 @@ class ReaderController(
 
     fun saveAnchor(anchor: ReadingAnchor) {
         saveAnchor(anchor, reserveActivitySequence())
+    }
+
+    /**
+     * Reports the first real pointer-origin scroll the list actually consumed.
+     *
+     * An ordinary Reader already touched the document on load, so this is a no-op
+     * there. A Vocabulary inspection deliberately skipped that write; the first genuine
+     * scroll is the moment it becomes reading activity, so only now is recency updated
+     * (and the normal progress-save path becomes available to the screen).
+     */
+    fun onGenuineUserScroll() {
+        if (contextRequest == null || inspectionTouchStarted) return
+        inspectionTouchStarted = true
+        scope.launch {
+            try {
+                withContext(Dispatchers.IO) { repository.touchDocument(documentId) }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                this@ReaderController.error = "Reading activity could not be saved: ${error.message}"
+            }
+        }
     }
 
     fun saveAnchor(anchor: ReadingAnchor, sequence: Int) {
@@ -1236,4 +1356,15 @@ class ReaderController(
         }
         return LlmErrorPresenter.userMessage(error)
     }
+}
+
+/** The same UTF-16 boundary contract the User DB applies to stored offsets. */
+private fun isCodePointBoundary(text: String, offset: Int): Boolean {
+    if (offset !in 0..text.length) return false
+    if (offset in 1 until text.length &&
+        Character.isLowSurrogate(text[offset]) && Character.isHighSurrogate(text[offset - 1])
+    ) {
+        return false
+    }
+    return true
 }

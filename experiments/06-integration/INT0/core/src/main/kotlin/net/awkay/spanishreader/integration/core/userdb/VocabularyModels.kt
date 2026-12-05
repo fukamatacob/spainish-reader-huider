@@ -71,6 +71,43 @@ data class SentenceIdentity(
     val sentenceEndUtf16: Int,
 )
 
+/**
+ * Explicit request to open one *verified* Vocabulary context in the Reader.
+ *
+ * It carries the exact unit, the representative event of the card group and that
+ * group's typed sentence identity. The Reader must resolve this event again and
+ * compare it with its own loaded block before it may publish anything; a search by
+ * text or lemma is deliberately not part of this contract.
+ */
+data class VocabularyContextRequest(
+    val lexicalUnitId: String,
+    val eventId: String,
+    val identity: SentenceIdentity,
+)
+
+/**
+ * Stored coordinates of the exact committed RESOLVED event behind a card row.
+ *
+ * [tokenStartUtf16]/[tokenEndUtf16] are the stored event offsets, not a reconstructed
+ * token span. The caller still has to validate them against the loaded Reader block.
+ */
+data class CommittedVocabularyContext(
+    val documentId: String,
+    val blockId: String,
+    val blockTextHash: String,
+    val tokenStartUtf16: Int,
+    val tokenEndUtf16: Int,
+    val surfaceForm: String,
+)
+
+/** Result of resolving a [VocabularyContextRequest] against committed history. */
+sealed interface VocabularyContextLookup {
+    data class Found(val occurrence: CommittedVocabularyContext) : VocabularyContextLookup
+
+    /** A deleted/missing/mismatched source is refused instead of being guessed. */
+    data class Unavailable(val message: String) : VocabularyContextLookup
+}
+
 data class VocabularyDetail(
     val entry: VocabularyEntry,
     val contexts: List<VocabularyContext>,

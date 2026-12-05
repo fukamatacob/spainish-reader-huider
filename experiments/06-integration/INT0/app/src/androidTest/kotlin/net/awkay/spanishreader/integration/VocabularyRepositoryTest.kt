@@ -727,6 +727,98 @@ class VocabularyRepositoryTest {
         assertEquals(0, repository.vocabularyContextCount(entry.lexicalUnitId))
     }
 
+    @Test
+    fun committedContextLookupResolvesTheExactEventAndRejectsMismatchedKeys() = runBlocking {
+        val documentId = importText("La ventana está abierta.")
+        val window = candidate("ventana:window", "ventana", "window")
+        record(documentId, "ventana", window, now = 1_000)
+        val entry = repository.vocabularyEntries().single()
+        val group = repository.vocabularyDetail(entry.lexicalUnitId)!!.distinctContexts.single()
+        val identity = requireNotNull(group.identity)
+        val request = net.awkay.spanishreader.integration.core.userdb.VocabularyContextRequest(
+            lexicalUnitId = entry.lexicalUnitId,
+            eventId = group.representative.eventId,
+            identity = identity,
+        )
+
+        val found = repository.lookupVocabularyContext(request)
+        assertTrue("the exact committed event must resolve", found is
+            net.awkay.spanishreader.integration.core.userdb.VocabularyContextLookup.Found)
+        found as net.awkay.spanishreader.integration.core.userdb.VocabularyContextLookup.Found
+        assertEquals(documentId, found.occurrence.documentId)
+        assertEquals(identity.blockId, found.occurrence.blockId)
+        assertEquals(identity.blockTextHash, found.occurrence.blockTextHash)
+        assertEquals("ventana", found.occurrence.surfaceForm)
+        assertEquals(3, found.occurrence.tokenStartUtf16)
+        assertEquals(10, found.occurrence.tokenEndUtf16)
+
+        suspend fun unavailable(next: net.awkay.spanishreader.integration.core.userdb.VocabularyContextRequest) {
+            val result = repository.lookupVocabularyContext(next)
+            assertTrue("request must be refused: $next", result is
+                net.awkay.spanishreader.integration.core.userdb.VocabularyContextLookup.Unavailable)
+        }
+        unavailable(request.copy(eventId = "missing"))
+        unavailable(request.copy(lexicalUnitId = "other"))
+        unavailable(request.copy(identity = identity.copy(documentId = "other")))
+        unavailable(request.copy(identity = identity.copy(blockId = "other")))
+        unavailable(request.copy(identity = identity.copy(blockTextHash = "stale")))
+        // The stored block changed after the event: its hash no longer agrees.
+        database.writableDatabase.execSQL(
+            "UPDATE document_blocks SET block_text_hash = 'stale'",
+        )
+        unavailable(request)
+        // A soft-deleted source is refused even though the event row is intact.
+        database.writableDatabase.execSQL(
+            "UPDATE document_blocks SET block_text_hash = ?",
+            arrayOf<Any?>(identity.blockTextHash),
+        )
+        database.writableDatabase.execSQL(
+            "UPDATE documents SET deleted_at = 1 WHERE id = ?",
+            arrayOf<Any?>(documentId),
+        )
+        unavailable(request)
+        assertEquals("history is untouched", 1, countRows("lookup_events"))
+    }
+
+    @Test
+    fun committedContextLookupRefusesAnAmbiguousOrUncommittedEvent() = runBlocking {
+        val documentId = importText("El vino estaba frío.")
+        val wine = candidate("vino:wine", "vino", "wine")
+        val come = candidate("venir:come", "venir", "came")
+        val ambiguousId = recordAmbiguous(documentId, "vino", listOf(wine, come))
+        val located = locate(documentId, "vino")
+        val identity = net.awkay.spanishreader.integration.core.userdb.SentenceIdentity(
+            documentId = documentId,
+            blockId = located.blockId,
+            blockTextHash = CanonicalHash.block(located.blockText),
+            sentenceStartUtf16 = 0,
+            sentenceEndUtf16 = SentenceSegmenter.boundsAt(
+                located.blockText, located.start, located.end,
+            ).endUtf16,
+        )
+        // An ambiguous (not RESOLVED) event is never a verified card row.
+        val ambiguous = repository.lookupVocabularyContext(
+            net.awkay.spanishreader.integration.core.userdb.VocabularyContextRequest(
+                lexicalUnitId = LexicalIdentity.unitId(wine),
+                eventId = ambiguousId,
+                identity = identity,
+            ),
+        )
+        assertTrue(ambiguous is net.awkay.spanishreader.integration.core.userdb.VocabularyContextLookup.Unavailable)
+
+        // Even after promotion the event is resolved, so the same exact event opens.
+        repository.promoteCandidate(ambiguousId, wine.candidateKey, now = 2_000)
+        val promoted = repository.lookupVocabularyContext(
+            net.awkay.spanishreader.integration.core.userdb.VocabularyContextRequest(
+                lexicalUnitId = LexicalIdentity.unitId(wine),
+                eventId = ambiguousId,
+                identity = identity,
+            ),
+        )
+        assertTrue(promoted is net.awkay.spanishreader.integration.core.userdb.VocabularyContextLookup.Found)
+        assertEquals(1, countRows("lookup_events"))
+    }
+
     // ---------------------------------------------------------------- helpers
 
     /** Raw lookup events attributed to one unit, independent of the projection. */

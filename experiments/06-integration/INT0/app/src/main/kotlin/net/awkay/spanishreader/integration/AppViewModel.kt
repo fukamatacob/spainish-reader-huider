@@ -10,6 +10,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
@@ -20,6 +21,7 @@ import net.awkay.spanishreader.integration.core.userdb.DocumentSourceKind
 import net.awkay.spanishreader.integration.core.userdb.LibraryItem
 import net.awkay.spanishreader.integration.core.userdb.LookupEventRecord
 import net.awkay.spanishreader.integration.core.userdb.UserRepository
+import net.awkay.spanishreader.integration.core.userdb.VocabularyContextRequest
 import net.awkay.spanishreader.poc05a.document.Document
 import net.awkay.spanishreader.poc05a.document.EncodingPolicy
 import net.awkay.spanishreader.poc05a.document.ImportResult
@@ -143,6 +145,26 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         private set
     var reader: ReaderController? by mutableStateOf(null)
         private set
+
+    /**
+     * The Vocabulary card this Reader session must return to, or null for an ordinary
+     * Library/Start-reading route. It is scoped to the current Reader session, so a
+     * late load from an older request can never restore an outdated card.
+     */
+    private var contextReturnUnitId: String? = null
+    private var contextOpenInFlight = false
+    private var settingsFromContextReader = false
+
+    /**
+     * Request identity for the Reader route. Every new Reader route advances it; a
+     * completion from a superseded request publishes nothing.
+     */
+    private var readerSessionGeneration = 0
+    private var readerLoadJob: Job? = null
+
+    /** Test-only ordering seam for the context load; production never sets it. */
+    internal val readerTestSeams = ReaderNavigationTestSeams()
+
     var busy: Boolean by mutableStateOf(false)
         private set
     var message: String? by mutableStateOf(null)
@@ -433,6 +455,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun openDocument(documentId: String) {
         consumeStartupResume()
+        invalidateReaderSession()
         val binding = container.lexicalLookupBinding
         val lookupError = container.languageCoreError
         val controller = ReaderController(
@@ -445,7 +468,104 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         )
         reader = controller
         screen = Screen.Reader(documentId)
-        viewModelScope.launch { controller.load() }
+        val job = viewModelScope.launch { controller.load() }
+        readerLoadJob = job
+        job.invokeOnCompletion { if (readerLoadJob === job) readerLoadJob = null }
+    }
+
+    /**
+     * Opens the exact source occurrence of one verified Vocabulary card row.
+     *
+     * The card must still be the active screen and the request must name its unit.
+     * The Reader resolves the event and validates the stored block/sentence against
+     * its own loaded model before publishing anything; a failure returns to this same
+     * card with an actionable message and leaves history/progress untouched.
+     *
+     * Duplicate taps are refused while the route is being admitted, and the request
+     * generation prevents a late load from publishing after Back or another route.
+     */
+    fun openVocabularyContext(request: VocabularyContextRequest) {
+        val current = screen as? Screen.VocabularyDetail ?: return
+        if (current.lexicalUnitId != request.lexicalUnitId) return
+        if (contextOpenInFlight) return
+        consumeStartupResume()
+        contextOpenInFlight = true
+        settingsFromContextReader = false
+        contextReturnUnitId = request.lexicalUnitId
+        readerSessionGeneration += 1
+        val generation = readerSessionGeneration
+        readerLoadJob?.cancel()
+        readerLoadJob = null
+        val controller = ReaderController(
+            documentId = request.identity.documentId,
+            repository = container.userRepository,
+            llm = container.llm,
+            scope = viewModelScope,
+            lexicalLookupBinding = container.lexicalLookupBinding,
+            lexicalLookupError = container.languageCoreError,
+            contextRequest = request,
+        )
+        reader = controller
+        screen = Screen.Reader(request.identity.documentId)
+        val job = viewModelScope.launch {
+            var failure: String? = null
+            val loaded = try {
+                readerTestSeams.beforeContextLoad?.invoke()
+                controller.load()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                failure = "The saved context could not be opened: ${error.message}"
+                false
+            }
+            if (generation != readerSessionGeneration || reader !== controller) return@launch
+            contextOpenInFlight = false
+            if (loaded) return@launch
+            val message = controller.error ?: failure ?: "The saved context could not be opened."
+            controller.close()
+            reader = null
+            contextReturnUnitId = null
+            screen = Screen.VocabularyDetail(request.lexicalUnitId)
+            ensureDetailLoaded(request.lexicalUnitId)
+            publishDetailState()
+            this@AppViewModel.message = message
+        }
+        readerLoadJob = job
+        job.invokeOnCompletion { if (readerLoadJob === job) readerLoadJob = null }
+    }
+
+    /**
+     * Leaves the current Reader. A context session returns to its originating card;
+     * every ordinary Reader route keeps the established Library return.
+     */
+    fun leaveReader() {
+        val unitId = contextReturnUnitId
+        if (unitId == null) {
+            // A second Back can still be delivered by the departing Reader
+            // composition after the first one already returned to its card.
+            if (screen is Screen.VocabularyDetail) return
+            showLibrary()
+            return
+        }
+        val controller = reader
+        readerSessionGeneration += 1
+        contextOpenInFlight = false
+        readerLoadJob?.cancel()
+        readerLoadJob = null
+        contextReturnUnitId = null
+        settingsFromContextReader = false
+        // Return to the card immediately, so a second Back acts on the card instead of
+        // racing the asynchronous close and escaping to Library.
+        screen = Screen.VocabularyDetail(unitId)
+        ensureDetailLoaded(unitId)
+        publishDetailState()
+        viewModelScope.launch {
+            // A passive inspection has no pending save, but a genuine scroll before
+            // Back does; drain it before closing the session.
+            controller?.awaitPendingProgress()
+            controller?.close()
+            if (reader === controller) reader = null
+        }
     }
 
     fun showLibrary() {
@@ -455,6 +575,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             vocabularyLoader.cancelDetail()
             publishDetailState()
         }
+        invalidateReaderSession()
         val controller = reader
         if (controller == null) {
             screen = Screen.Library
@@ -471,6 +592,19 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             screen = Screen.Library
             refreshLibrary()
         }
+    }
+
+    /**
+     * Invalidates any Reader route that has not published yet and drops the context
+     * return target, so nothing from a superseded session can surface later.
+     */
+    private fun invalidateReaderSession() {
+        readerSessionGeneration += 1
+        contextOpenInFlight = false
+        readerLoadJob?.cancel()
+        readerLoadJob = null
+        contextReturnUnitId = null
+        settingsFromContextReader = false
     }
 
     // ------------------------------------------------------------ import editor
@@ -1255,7 +1389,56 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun showSettings() {
         consumeStartupResume()
         refreshKeyState()
+        // Remember only whether this settings visit belongs to a context Reader. An
+        // ordinary Reader keeps its established Library return; a context session must
+        // not leave a dangling return target behind the settings screen.
+        settingsFromContextReader =
+            screen is Screen.Reader && contextReturnUnitId != null && reader != null
         screen = Screen.Settings
+    }
+
+    /**
+     * Leaves Settings without changing the established ordinary-Reader route.
+     *
+     * A Settings visit opened from a context Reader explicitly closes that inspection
+     * session (after draining any pending progress) and returns to the originating
+     * card. Ordinary Library/Vocabulary/Reader visits still return to Library.
+     */
+    fun leaveSettings() {
+        // Ignore a second Back delivered by the departing Settings composition after
+        // the first one already moved to the card or Library.
+        if (screen !is Screen.Settings) return
+        val returnUnit = contextReturnUnitId.takeIf { settingsFromContextReader }
+        settingsFromContextReader = false
+        if (returnUnit == null) {
+            showLibrary()
+            return
+        }
+        val controller = reader
+        readerSessionGeneration += 1
+        contextOpenInFlight = false
+        readerLoadJob?.cancel()
+        readerLoadJob = null
+        contextReturnUnitId = null
+        screen = Screen.VocabularyDetail(returnUnit)
+        ensureDetailLoaded(returnUnit)
+        publishDetailState()
+        viewModelScope.launch {
+            controller?.awaitPendingProgress()
+            controller?.close()
+            if (reader === controller) reader = null
+        }
+    }
+
+    /**
+     * Makes the originating card the loader's current request without disturbing a
+     * load that is already in flight for it. The card is never patched locally.
+     */
+    private fun ensureDetailLoaded(lexicalUnitId: String) {
+        val state = vocabularyLoader.detail
+        if (state.requestedUnitId != lexicalUnitId || (state.detail == null && !state.reading)) {
+            vocabularyLoader.openDetail(lexicalUnitId)
+        }
     }
 
     /**

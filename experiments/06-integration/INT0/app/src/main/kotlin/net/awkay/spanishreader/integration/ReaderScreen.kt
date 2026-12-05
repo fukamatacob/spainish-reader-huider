@@ -144,7 +144,10 @@ fun ReaderScreen(
     val reducedMotion = motionScale == 0f
     if (document == null) {
         BackHandler(onBack = onBack)
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier.fillMaxSize().testTag("reader-loading"),
+            contentAlignment = Alignment.Center,
+        ) {
             if (controller.error != null) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(controller.error!!)
@@ -258,6 +261,7 @@ fun ReaderScreen(
                         controller.onEncounterScrollStarted(userDriven = false)
                     } else if (scrollProvenance.onScrollStarted()) {
                         hasReadingActivity = true
+                        controller.onGenuineUserScroll()
                         controller.onEncounterScrollStarted(userDriven = true)
                     }
                 } else {
@@ -526,6 +530,7 @@ fun ReaderScreen(
                                                 .onConsumedUserDelta(consumed.y)
                                             if (firstProof && !restoring) {
                                                 hasReadingActivity = true
+                                                controller.onGenuineUserScroll()
                                                 controller.onEncounterScrollStarted(
                                                     userDriven = true,
                                                 )

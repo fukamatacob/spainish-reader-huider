@@ -114,12 +114,13 @@ fun ReaderHuiderApp(viewModel: AppViewModel) {
                         statusBusy = viewModel.vocabularyStatusBusy,
                         onPinned = { viewModel.setVocabularyStatus(pinned = it) },
                         onKnown = { viewModel.setVocabularyStatus(known = it) },
+                        onOpenContext = viewModel::openVocabularyContext,
                         onBack = viewModel::backToVocabulary,
                     )
                     Screen.Settings -> SettingsScreen(
                         keyConfigured = viewModel.keyConfigured,
                         busy = viewModel.busy,
-                        onBack = viewModel::showLibrary,
+                        onBack = viewModel::leaveSettings,
                         onSave = viewModel::saveKey,
                         onDelete = viewModel::deleteKey,
                     )
@@ -132,7 +133,7 @@ fun ReaderHuiderApp(viewModel: AppViewModel) {
                         } else {
                             ReaderScreen(
                                 controller = controller,
-                                onBack = viewModel::showLibrary,
+                                onBack = viewModel::leaveReader,
                                 onSettings = viewModel::showSettings,
                                 readingPreferences = viewModel.readingPreferences,
                                 onReadingModeSelected = viewModel::setReadingMode,
@@ -215,7 +216,10 @@ fun ReaderHuiderApp(viewModel: AppViewModel) {
         // `leaveImportEditor` refuses, and Back must then be consumed rather than fall
         // through to the Activity default, which would finish the screen mid-commit.
         Screen.Import -> BackHandler { viewModel.leaveImportEditor() }
-        Screen.History, Screen.Settings -> BackHandler { viewModel.showLibrary() }
+        Screen.History -> BackHandler { viewModel.showLibrary() }
+        // Settings may belong to a context Reader: its own exit drains progress and
+        // returns to the originating card instead of dropping the return route.
+        Screen.Settings -> BackHandler { viewModel.leaveSettings() }
     }
 }
 
