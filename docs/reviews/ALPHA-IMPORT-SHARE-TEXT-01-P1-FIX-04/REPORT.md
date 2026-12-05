@@ -108,7 +108,7 @@ BINDING=installed-apk-equals-build
 | `IntegrationApplication.kt` | тестовый seam: инжектируемый `ActivityResultRegistry` |
 | `FilePickerRegistryLifecycleTest.kt` | новый фокусный lifecycle-тест (2 пути) |
 
-Продуктовый diff (без теста): 3 файла, +109/−70.
+Продуктовый diff (без теста): 3 файла, +152/−71.
 
 ## 7. Инварианты
 
