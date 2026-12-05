@@ -34,13 +34,17 @@ internal class LookupFocus(
 /** Sent by the UI visibility gate, independently of layout or inference readiness. */
 internal enum class Visibility { VISIBLE, OFFSCREEN, CLIPPED_OUT, INELIGIBLE }
 
+internal enum class CandidateRole { PRIMARY, ALTERNATIVE }
+internal enum class PartSelection { PRIMARY_DESIGNATED, AMBIGUOUS, UNSELECTED }
+
 internal sealed interface DisplayContent {
     val sourceSegments: List<LexicalSpan>
 
     data class Contextual(
         override val sourceSegments: List<LexicalSpan>,
         val detectedUnit: LexicalPart<DetectedLexicalUnit>,
-        val translations: LexicalPart.Available<List<ContextualTranslation>>,
+        val translations: LexicalPart.Available<List<VisibleContextualTranslation>>,
+        val partSelection: PartSelection,
         val disposition: LexicalDisposition,
         val engine: LexicalEngineInfo?,
         val sourceMorphology: LexicalPart<List<MorphologicalAnalysis>>,
@@ -51,11 +55,19 @@ internal sealed interface DisplayContent {
         override val sourceSegments: List<LexicalSpan>,
         val candidates: List<VisibleDictionaryCandidate>,
         val provenance: LexicalProvenance,
+        val partSelection: PartSelection,
+        val disposition: LexicalDisposition,
     ) : DisplayContent
 }
 
-/** Slot in this result's primary-then-alternatives list, not a lexical or external ID. */
-internal data class VisibleDictionaryCandidate(val slot: Int, val sense: DictionarySense)
+/** Slots address the original primary-then-alternatives list. They are local to the result. */
+internal data class VisibleContextualTranslation(
+    val slot: Int,
+    val role: CandidateRole,
+    val translation: ContextualTranslation,
+)
+
+internal data class VisibleDictionaryCandidate(val slot: Int, val role: CandidateRole, val sense: DictionarySense)
 
 internal data class DisplaySnapshot(
     val presentationId: String,
@@ -186,17 +198,21 @@ internal class LookupAdmission(
             projection.disposition is LexicalDisposition.Error
         ) return null
         val part = projection.contextualTranslations as? LexicalPart.Available ?: return null
-        val entries = listOfNotNull(part.value.primary) + part.value.alternatives
+        val (primary, alternatives) = part.value
+        val entries = (listOfNotNull(primary) + alternatives).mapIndexed { slot, translation ->
+            VisibleContextualTranslation(slot, roleAt(slot, primary != null), translation)
+        }
         val selected = displayedSlots.selectFrom(entries) ?: return null
         val segments = contextualSegments(projection) ?: return null
         val content = DisplayContent.Contextual(
             sourceSegments = immutableList(segments),
             detectedUnit = projection.detectedUnit.freeze { it.copy(sourceSegments = immutableList(it.sourceSegments)) },
-            translations = LexicalPart.Available(immutableList(selected.map { translation ->
-                translation.copy(targetEvidence = translation.targetEvidence.freeze {
-                    it.copy(segments = immutableList(it.segments))
-                })
+            translations = LexicalPart.Available(immutableList(selected.map { candidate ->
+                val translation = candidate.translation
+                val evidence = translation.targetEvidence.freeze { it.copy(segments = immutableList(it.segments)) }
+                candidate.copy(translation = translation.copy(targetEvidence = evidence))
             }), part.provenance),
+            partSelection = partSelection(primary, alternatives),
             disposition = projection.disposition,
             engine = projection.engine?.let { it.copy(supportedKinds = immutableSet(it.supportedKinds)) },
             sourceMorphology = projection.morphology.freeze { analyses ->
@@ -209,15 +225,23 @@ internal class LookupAdmission(
     @Synchronized
     fun prepareDictionary(analysis: LookupAnalysis, id: String, displayedSlots: List<Int>): PreparedDisplay? {
         val current = currentAnalysis(analysis, id) ?: return null
+        val request = current.focus.request
+        // The gate already validates the exact, nonempty block-local gesture span.
+        // A dictionary snapshot also needs that anchor to lie inside this context.
+        val anchor = request.gestureSpan?.takeIf { request.containsInContext(it) } ?: return null
         val part = current.projection.dictionarySenses as? LexicalPart.Available ?: return null
-        val entries = (listOfNotNull(part.value.primary) + part.value.alternatives)
-            .mapIndexed { slot, sense -> VisibleDictionaryCandidate(slot, sense) }
+        val (primary, alternatives) = part.value
+        val entries = (listOfNotNull(primary) + alternatives).mapIndexed { slot, sense ->
+            VisibleDictionaryCandidate(slot, roleAt(slot, primary != null), sense)
+        }
         val selected = displayedSlots.selectFrom(entries) ?: return null
         if (selected.any { !it.sense.gloss.hasUsableText() }) return null
         val content = DisplayContent.Dictionary(
-            sourceSegments = immutableList(listOfNotNull(current.focus.request.gestureSpan)),
+            sourceSegments = immutableList(listOf(anchor)),
             candidates = immutableList(selected.map { it.copy(sense = it.sense.copy(tags = immutableSet(it.sense.tags))) }),
             provenance = part.provenance,
+            partSelection = partSelection(primary, alternatives),
+            disposition = current.projection.disposition,
         )
         return Presentation(current.focus, id, content)
     }
@@ -337,8 +361,7 @@ internal class LookupAdmission(
         val request = projection.request
         val detected = (projection.detectedUnit as? LexicalPart.Available)?.value
         val segments = detected?.sourceSegments ?: listOf(request.gestureSpan ?: return null)
-        val contextEnd = request.contextStartInBlock + request.contextText.length
-        if (segments.any { it.startUtf16 < request.contextStartInBlock || it.endUtf16 > contextEnd }) return null
+        if (segments.any { !request.containsInContext(it) }) return null
         if (detected == null) return segments
 
         val selection = request.selectedSpan
@@ -354,6 +377,9 @@ internal class LookupAdmission(
         }
         return segments.takeIf { sameFocus }
     }
+
+    private fun LexicalLookupRequest.containsInContext(span: LexicalSpan): Boolean =
+        span.startUtf16 >= contextStartInBlock && span.endUtf16 <= contextStartInBlock + contextText.length
 
     private fun LexicalSpan.overlaps(other: LexicalSpan): Boolean =
         startUtf16 < other.endUtf16 && other.startUtf16 < endUtf16
@@ -372,6 +398,16 @@ private fun <T> immutableSet(values: Set<T>): Set<T> = Collections.unmodifiableS
 private fun <T, R> LexicalPart<T>.freeze(copy: (T) -> R): LexicalPart<R> = when (this) {
     is LexicalPart.Available -> LexicalPart.Available(copy(value), provenance)
     is LexicalPart.Absent -> this
+}
+
+private fun roleAt(slot: Int, hasPrimary: Boolean): CandidateRole =
+    if (slot == 0 && hasPrimary) CandidateRole.PRIMARY else CandidateRole.ALTERNATIVE
+
+/** The contract describes a part by its designated primary and distinct alternatives. */
+private fun <T> partSelection(primary: T?, alternatives: List<T>): PartSelection = when {
+    primary != null -> PartSelection.PRIMARY_DESIGNATED
+    alternatives.size >= 2 && alternatives.any { it != alternatives.first() } -> PartSelection.AMBIGUOUS
+    else -> PartSelection.UNSELECTED
 }
 
 private fun <T> List<Int>.selectFrom(entries: List<T>): List<T>? {

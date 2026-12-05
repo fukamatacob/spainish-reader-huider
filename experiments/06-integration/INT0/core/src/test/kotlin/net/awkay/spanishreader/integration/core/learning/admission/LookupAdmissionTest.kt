@@ -53,7 +53,7 @@ class LookupAdmissionTest {
         val event = rig.event(focus)
         val snapshot = event.firstDisplay
         val content = snapshot.content as DisplayContent.Contextual
-        val translation = content.translations.value.single()
+        val translation = content.translations.value.single().translation
         assertEquals(LookupEventId("id-1"), event.id)
         assertEquals(focus.request, event.request)
         assertEquals(focus.generation, event.generation)
@@ -103,7 +103,7 @@ class LookupAdmissionTest {
         assertEquals("river bank", (first.content as DisplayContent.Dictionary).candidates.single().sense.gloss)
         assertNull(first.provisionalUnitId)
         val second = event.snapshots[1]
-        assertEquals("riverside", (second.content as DisplayContent.Contextual).translations.value.single().text)
+        assertEquals("riverside", (second.content as DisplayContent.Contextual).translations.value.single().translation.text)
         assertNotNull(second.provisionalUnitId)
         assertEquals(listOf(101L, 102L), event.snapshots.map { it.admittedAt })
         assertNull(event.choice)
@@ -132,7 +132,7 @@ class LookupAdmissionTest {
         assertEquals(reference.reference, (event.snapshots[1].content as DisplayContent.Dictionary)
             .candidates.single().sense.reference)
         assertEquals(reference.reference, (first.content as DisplayContent.Contextual)
-            .translations.value.single().dictionarySenseRef)
+            .translations.value.single().translation.dictionarySenseRef)
         assertNull(event.choice)
     }
 
@@ -200,6 +200,9 @@ class LookupAdmissionTest {
         assertEquals(listOf(request.tokenHint), stored.sourceSegments)
         assertEquals(visible, stored.candidates.single().sense)
         assertEquals(DICTIONARY, stored.provenance)
+        assertEquals(PartSelection.PRIMARY_DESIGNATED, stored.partSelection)
+        assertEquals(CandidateRole.PRIMARY, stored.candidates.single().role)
+        assertEquals(LexicalDisposition.Error(LexicalIssue(LexicalIssueCode.ENGINE_ERROR)), stored.disposition)
         assertNull(event.firstDisplay.provisionalUnitId)
     }
 
@@ -298,6 +301,123 @@ class LookupAdmissionTest {
     }
 
     @Test
+    fun oneVisibleAmbiguousDictionaryCandidateDoesNotBecomeASelectedPrimary() = runTest {
+        val rig = Rig()
+        val focus = rig.begin()
+        val candidate = sense("same-sense")
+        val ambiguous = rig.model.analyze(focus, fake {
+            dictionary(it, candidate, sense("hidden-sense", gloss = "unshown"))
+        })
+        val firstWrite = rig.accept(focus, rig.model.prepareDictionary(ambiguous, "ambiguous", listOf(0)))
+        rig.commit(firstWrite)
+        val first = rig.event(focus).firstDisplay
+
+        val otherSurface = rig.model.prepareDictionary(ambiguous, "ambiguous-full-card", listOf(0))
+        assertSame(firstWrite, (rig.visible(focus, otherSurface) as Admission.Replay).write)
+
+        val selected = rig.prepareDictionary(focus, "selected", candidate)
+        rig.commit(rig.accept(focus, selected))
+
+        val event = rig.event(focus)
+        val initialContent = first.content as DisplayContent.Dictionary
+        val laterContent = event.snapshots[1].content as DisplayContent.Dictionary
+        assertEquals(listOf("ambiguous", "selected"), event.snapshots.map { it.presentationId })
+        assertSame(first, event.firstDisplay)
+        assertEquals(PartSelection.AMBIGUOUS, initialContent.partSelection)
+        assertEquals(PartSelection.PRIMARY_DESIGNATED, laterContent.partSelection)
+        assertTrue(initialContent.disposition is LexicalDisposition.Ambiguous)
+        assertEquals(LexicalDisposition.Selected, laterContent.disposition)
+        assertEquals(
+            VisibleDictionaryCandidate(0, CandidateRole.ALTERNATIVE, candidate), initialContent.candidates.single(),
+        )
+        assertEquals(
+            VisibleDictionaryCandidate(0, CandidateRole.PRIMARY, candidate), laterContent.candidates.single(),
+        )
+        assertNull(event.choice)
+        assertEquals(1, rig.model.history().size)
+    }
+
+    @Test
+    fun contextualSubsetKeepsItsOwnPartSelectionAndOriginalCandidateRole() = runTest {
+        val rig = Rig()
+        val focus = rig.begin()
+        val visible = ContextualTranslation("bench", CONTEXT)
+        val hidden = ContextualTranslation("unshown", CONTEXT)
+        // The global selection is supported by a dictionary primary. The
+        // contextual part still has two alternatives and no designated primary.
+        val ambiguousPart = rig.model.analyze(focus, fake {
+            dictionary(it, sense("dictionary-primary")).copy(
+                engine = ENGINE,
+                contextualTranslations = LexicalPart.Available(
+                    ContextualTranslations(null, listOf(visible, hidden)), CONTEXT,
+                ),
+            )
+        })
+        val firstWrite = rig.accept(focus, rig.model.prepareContextual(ambiguousPart, "ambiguous-part", listOf(0)))
+        rig.commit(firstWrite)
+        val first = rig.event(focus).firstDisplay
+        rig.commit(rig.accept(focus, rig.prepareContext(focus, "contextual-primary")))
+
+        val hiddenPrimary = rig.model.analyze(focus, fake {
+            contextual(it).copy(
+                contextualTranslations = LexicalPart.Available(
+                    ContextualTranslations(hidden, listOf(visible)), CONTEXT,
+                ),
+            )
+        })
+        val alternative = rig.model.prepareContextual(hiddenPrimary, "hidden-primary", listOf(1))
+        rig.commit(rig.accept(focus, alternative))
+
+        val event = rig.event(focus)
+        val parts = event.snapshots.map { it.content as DisplayContent.Contextual }
+        assertSame(first, event.firstDisplay)
+        assertEquals(listOf("ambiguous-part", "contextual-primary", "hidden-primary"),
+            event.snapshots.map { it.presentationId })
+        assertEquals(List(3) { LexicalDisposition.Selected }, parts.map { it.disposition })
+        assertEquals(listOf(PartSelection.AMBIGUOUS, PartSelection.PRIMARY_DESIGNATED, PartSelection.PRIMARY_DESIGNATED),
+            parts.map { it.partSelection })
+        assertEquals(listOf(
+            VisibleContextualTranslation(0, CandidateRole.ALTERNATIVE, visible),
+            VisibleContextualTranslation(0, CandidateRole.PRIMARY, visible),
+            VisibleContextualTranslation(1, CandidateRole.ALTERNATIVE, visible),
+        ), parts.map { it.translations.value.single() })
+        assertNull(event.choice)
+        assertEquals(1, rig.model.history().size)
+    }
+
+    @Test
+    fun dictionaryTapWithoutAGestureSpanCannotCreateASnapshot() = runTest {
+        val rig = Rig()
+        val focus = rig.begin(request().copy(tokenHint = null))
+        val analysis = rig.model.analyze(focus, fake { dictionary(it, sense("dictionary-entry")) })
+
+        assertTrue(analysis is LookupAnalysis.Ready)
+        val prepared = rig.model.prepareDictionary(analysis, "missing-anchor", listOf(0))
+        assertNull(prepared)
+        assertEquals(rejected(Admission.Reason.INVALID_PRESENTATION), rig.visible(focus, prepared))
+        assertTrue(rig.model.history().isEmpty())
+    }
+
+    @Test
+    fun dictionaryHintOrSelectionOutsideContextCannotCreateASnapshot() = runTest {
+        val rig = Rig()
+        val clippedContext = request(contextStart = 8)
+        val selection = clippedContext.copy(
+            kind = LexicalRequestKind.LEXICAL_SELECTION, originalTapUtf16 = null, tokenHint = null, selectedSpan = TOKEN,
+        )
+        for (request in listOf(clippedContext, selection)) {
+            val focus = rig.begin(request)
+            val analysis = rig.model.analyze(focus, fake { dictionary(it, sense("dictionary-entry")) })
+
+            assertTrue(analysis is LookupAnalysis.Ready)
+            val prepared = rig.model.prepareDictionary(analysis, "out-of-context", listOf(0))
+            assertNull(prepared)
+            assertEquals(rejected(Admission.Reason.INVALID_PRESENTATION), rig.visible(focus, prepared))
+        }
+        assertTrue(rig.model.history().isEmpty())
+    }
+
+    @Test
     fun exactUtf16SourceAndTargetEvidenceSurvivesCallerListAndMapMutation() = runTest {
         val rig = Rig()
         val block = "🙂. Aquí se dio\u0301, sí, cuenta. Después dio\u0301."
@@ -343,7 +463,7 @@ class LookupAdmissionTest {
         rig.commit(rig.accept(focus, candidate))
         val event = rig.event(focus)
         val stored = event.firstDisplay.content as DisplayContent.Contextual
-        val translation = stored.translations.value.single()
+        val translation = stored.translations.value.single().translation
         val targetEvidence = (translation.targetEvidence as LexicalPart.Available)
         val sourcePart = stored.detectedUnit as LexicalPart.Available
         val analysis = (stored.sourceMorphology as LexicalPart.Available).value.single()
@@ -409,6 +529,7 @@ class LookupAdmissionTest {
         val event = rig.event(focus)
         assertEquals(10, event.request.originalTapUtf16)
         assertEquals(LexicalSpan(7, 10, "dio"), event.request.tokenHint)
+        assertTrue(10 !in checkNotNull(event.request.tokenHint))
         assertEquals(listOf(LexicalSpan(4, 10, "Se dio")), event.firstDisplay.content.sourceSegments)
         assertEquals(listOf(LexicalSpan(7, 10, "dio")), event.snapshots[1].content.sourceSegments)
     }
@@ -457,7 +578,7 @@ class LookupAdmissionTest {
         assertEquals(rejected(Admission.Reason.STALE), rig.visible(old, prepared))
         assertEquals(listOf(new.eventId), rig.model.history().map { it.id })
         assertEquals("new", ((rig.event(new).firstDisplay.content as DisplayContent.Contextual)
-            .translations.value.single().text))
+            .translations.value.single().translation.text))
     }
 
     @Test
@@ -535,7 +656,7 @@ class LookupAdmissionTest {
 
         val event = rig.event(focus)
         assertEquals(listOf("first", "second"), event.snapshots.map {
-            (it.content as DisplayContent.Contextual).translations.value.single().text
+            (it.content as DisplayContent.Contextual).translations.value.single().translation.text
         })
         assertEquals(1, event.snapshots.map { it.provisionalUnitId }.toSet().size)
         assertEquals(1, rig.model.history().size)
