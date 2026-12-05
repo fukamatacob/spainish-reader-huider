@@ -242,8 +242,31 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     /** Set while a Vocabulary status write is in flight, so buttons cannot double-fire. */
     var vocabularyStatusBusy: Boolean by mutableStateOf(false)
         private set
+
+    /**
+     * False while a departing Reader is still draining or the current card has not
+     * been re-read after those accepted writes. Status actions and context admission
+     * stay closed until the loader publishes the authoritative current card.
+     */
+    private var vocabularyStatusReady: Boolean by mutableStateOf(true)
+
+    /** The UI flag: both a local status write and a Reader drain block the actions. */
+    val vocabularyStatusActionsBlocked: Boolean
+        get() = vocabularyStatusBusy || !vocabularyStatusReady
+
     private var statusGeneration = 0
     private var vocabularyClampJob: Job? = null
+
+    /**
+     * Identity of the current explicit navigation intent. A deferred Reader admission
+     * is bound to this token and to its origin screen, so Settings/History/import or
+     * another route is never overwritten by an older queued open.
+     */
+    private var pendingAdmissionGeneration = 0
+
+    private fun invalidatePendingAdmissions() {
+        pendingAdmissionGeneration += 1
+    }
 
     init {
         libraryLoader.listener = {
@@ -275,6 +298,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             vocabularyDetail = null
             vocabularyDetailReading = false
             vocabularyDetailError = null
+            if (screen !is Screen.VocabularyDetail) vocabularyStatusReady = true
             return
         }
         val current = screen as? Screen.VocabularyDetail
@@ -282,6 +306,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         vocabularyDetail = state.detail
         vocabularyDetailReading = state.reading
         vocabularyDetailError = state.error
+        if (state.reading) {
+            vocabularyStatusReady = false
+        } else if (readerExitBarrier?.isActive != true) {
+            // The loader has published the authoritative current card after every
+            // accepted Reader write settled.
+            vocabularyStatusReady = true
+        }
     }
 
     /**
@@ -312,6 +343,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      */
     fun openLibrarySearch() {
         consumeStartupResume()
+        invalidatePendingAdmissions()
         librarySearchOpen = true
     }
 
@@ -334,6 +366,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun openRename(documentId: String, currentTitle: String) {
         if (renameSaving) return
         consumeStartupResume()
+        invalidatePendingAdmissions()
         renameTarget = RenameTarget(documentId, currentTitle)
         renameDraft = currentTitle
     }
@@ -442,6 +475,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      */
     fun consumeStartupResumeForExplicitAction() {
         consumeStartupResume()
+        invalidatePendingAdmissions()
     }
 
     fun refreshHistory() {
@@ -463,6 +497,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun openDocument(documentId: String) {
         consumeStartupResume()
+        invalidatePendingAdmissions()
+        val admission = pendingAdmissionGeneration
+        val origin = screen
         invalidateReaderSession()
         val generation = readerSessionGeneration
         // A previous Reader may still be draining an accepted anchor/recency write.
@@ -471,7 +508,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         if (readerExitBarrier?.isActive == true) {
             viewModelScope.launch {
                 awaitReaderExitBarrier()
+                // Explicit Settings/History/import/tab navigation advances the token or
+                // replaces the origin, so this older request must not open anything.
+                if (admission != pendingAdmissionGeneration) return@launch
                 if (generation != readerSessionGeneration) return@launch
+                if (screen != origin) return@launch
                 openDocumentNow(documentId, generation)
             }
         } else {
@@ -513,8 +554,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun openVocabularyContext(request: VocabularyContextRequest) {
         val current = screen as? Screen.VocabularyDetail ?: return
         if (current.lexicalUnitId != request.lexicalUnitId) return
+        // A card shown while accepted Reader writes drain, or while its own status
+        // write is in flight, is not authoritative and must not launch a Reader.
+        if (!vocabularyStatusReady || vocabularyStatusBusy) return
+        if (readerExitBarrier?.isActive == true) return
         if (contextOpenInFlight) return
         consumeStartupResume()
+        invalidatePendingAdmissions()
+        val admission = pendingAdmissionGeneration
+        val origin = current
         invalidateReaderSession()
         val generation = readerSessionGeneration
         contextOpenInFlight = true
@@ -522,9 +570,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             // A context row must not create a second Reader while the previous one
             // is still committing an accepted write.
             awaitReaderExitBarrier()
+            if (admission != pendingAdmissionGeneration) return@launch
             if (generation != readerSessionGeneration) return@launch
-            val stillOpen = screen as? Screen.VocabularyDetail
-            if (stillOpen?.lexicalUnitId != request.lexicalUnitId) {
+            if (screen != origin) {
+                contextOpenInFlight = false
+                return@launch
+            }
+            if (!vocabularyStatusReady || vocabularyStatusBusy) {
                 contextOpenInFlight = false
                 return@launch
             }
@@ -592,6 +644,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
         val controller = reader
         val loadJob = readerLoadJob
+        invalidatePendingAdmissions()
         readerSessionGeneration += 1
         val generation = readerSessionGeneration
         contextOpenInFlight = false
@@ -599,22 +652,22 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         readerLoadJob = null
         contextReturnUnitId = null
         settingsFromContextReader = false
-        // Stop new Reader writes now; admitted durable writes keep running and are
-        // drained by the barrier below.
-        controller?.close()
+        // Stop all new Reader input/writes now; already admitted durable writes keep
+        // running and are drained by the barrier below.
+        vocabularyStatusReady = false
+        controller?.freezeForExit()
         reader = null
-        // The card is shown immediately for navigation, then re-read authoritatively
-        // once the accepted Reader writes have settled.
+        // The card is shown immediately for navigation, but its actions stay blocked
+        // until the barrier re-reads the authoritative current card.
         screen = Screen.VocabularyDetail(unitId)
-        beginReaderExit(controller, loadJob, generation) {
-            refreshContextCard(unitId)
-        }
+        beginReaderExit(controller, loadJob, generation) { }
     }
 
     fun showLibrary() {
         // A repeated Back from the departing Reader composition must not start a
         // second drain after the first one already owns the screen transition.
         if (screen is Screen.Reader && readerExitBarrier?.isActive == true) return
+        invalidatePendingAdmissions()
         // Any route out of the card must invalidate its request, not only the arrow
         // and the system Back handled in App.kt.
         if (screen is Screen.VocabularyDetail) {
@@ -626,13 +679,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         invalidateReaderSession()
         val generation = readerSessionGeneration
         if (controller == null) {
+            vocabularyStatusReady = true
             screen = Screen.Library
             refreshLibrary()
             return
         }
-        // Stop new writes immediately; the Reader stays composed until the accepted
-        // progress/recency/lookup/status writes finish.
-        controller.close()
+        // Stop new writes immediately; the Reader stays composed but frozen until the
+        // accepted progress/recency/lookup/status writes finish.
+        vocabularyStatusReady = false
+        controller.freezeForExit()
         beginReaderExit(controller, loadJob, generation) {
             if (reader === controller) reader = null
             screen = Screen.Library
@@ -672,8 +727,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         val barrier = viewModelScope.launch {
             prior?.join()
             loadJob?.join()
+            controller?.freezeForExit()
             controller?.awaitAcceptedWrites()
             controller?.close()
+            // Required data refresh is independent of route generation: whatever card
+            // is open now (possibly another unit) and the collection must be re-read.
+            // It never reopens or retargets a departed card.
+            refreshVocabularyAfterReaderWrites()
             if (generation != readerSessionGeneration) return@launch
             try {
                 after()
@@ -694,15 +754,20 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     /**
-     * Re-reads the originating card and the whole Vocabulary list after accepted
-     * Reader writes. The loader stays the only source of these values; no count or
-     * status is patched locally. A card the user already left is not re-opened or
-     * retargeted, but the list is still refreshed.
+     * Reads the authoritative current Vocabulary view after accepted Reader writes.
+     *
+     * The card that is currently open is re-read even if it is not the origin of the
+     * departed Reader; a card the user already left is never re-opened. The list is
+     * always refreshed, independently of whether the route generation changed.
      */
-    private fun refreshContextCard(lexicalUnitId: String) {
-        if ((screen as? Screen.VocabularyDetail)?.lexicalUnitId == lexicalUnitId) {
-            vocabularyLoader.openDetail(lexicalUnitId)
+    private fun refreshVocabularyAfterReaderWrites() {
+        val current = screen as? Screen.VocabularyDetail
+        if (current != null) {
+            vocabularyStatusReady = false
+            vocabularyLoader.openDetail(current.lexicalUnitId)
             publishDetailState()
+        } else {
+            vocabularyStatusReady = true
         }
         refreshVocabulary()
     }
@@ -1127,6 +1192,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      */
     fun showPasteEditor() {
         consumeStartupResume()
+        invalidatePendingAdmissions()
         // An admitted commit or persistence owns the flow; a competing entry must not start.
         if (importBusy) return
         // A restore that has not settled (or is being retried) would be overwritten by a
@@ -1235,6 +1301,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      */
     fun importTxt(uri: Uri) {
         consumeStartupResume()
+        invalidatePendingAdmissions()
         if (importBusy) return
         // A file picked before the restore settles is queued, never treated as an
         // approved replacement.
@@ -1316,11 +1383,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      * with its original title, history and progress instead of being reset.
      */
     fun startReadingImport() {
+        invalidatePendingAdmissions()
         commitImport(openAfterCommit = true)
     }
 
     /** Save for later: commit once, then return to Library without opening or marking it. */
     fun saveImportForLater() {
+        invalidatePendingAdmissions()
         commitImport(openAfterCommit = false)
     }
 
@@ -1482,12 +1551,14 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun showHistory() {
         consumeStartupResume()
+        invalidatePendingAdmissions()
         refreshHistory()
         screen = Screen.History
     }
 
     fun showSettings() {
         consumeStartupResume()
+        invalidatePendingAdmissions()
         refreshKeyState()
         // Remember only whether this settings visit belongs to a context Reader. An
         // ordinary Reader keeps its established Library return; a context session must
@@ -1516,18 +1587,18 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
         val controller = reader
         val loadJob = readerLoadJob
+        invalidatePendingAdmissions()
         readerSessionGeneration += 1
         val generation = readerSessionGeneration
         contextOpenInFlight = false
         loadJob?.cancel()
         readerLoadJob = null
         contextReturnUnitId = null
-        controller?.close()
+        vocabularyStatusReady = false
+        controller?.freezeForExit()
         reader = null
         screen = Screen.VocabularyDetail(returnUnit)
-        beginReaderExit(controller, loadJob, generation) {
-            refreshContextCard(returnUnit)
-        }
+        beginReaderExit(controller, loadJob, generation) { }
     }
 
     /**
@@ -1548,8 +1619,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      */
     fun showVocabulary() {
         consumeStartupResume()
+        invalidatePendingAdmissions()
         screen = Screen.Vocabulary
         contextOpenInFlight = false
+        vocabularyStatusReady = true
         // Entering the list drops any card request left over from a previous session.
         vocabularyLoader.cancelDetail()
         publishDetailState()
@@ -1591,8 +1664,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun openVocabularyDetail(lexicalUnitId: String) {
+        invalidatePendingAdmissions()
         screen = Screen.VocabularyDetail(lexicalUnitId)
         contextOpenInFlight = false
+        vocabularyStatusReady = false
         vocabularyLoader.openDetail(lexicalUnitId)
         // The loader publishes synchronously on open; re-check so the new card starts
         // from a clean loading state even if the previous card left values behind.
@@ -1601,14 +1676,17 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     /** Returns to the list with the filter, search, sort and scroll position intact. */
     fun backToVocabulary() {
+        invalidatePendingAdmissions()
         screen = Screen.Vocabulary
         contextOpenInFlight = false
+        vocabularyStatusReady = true
         // Invalidating on exit is what makes a late result invisible.
         vocabularyLoader.cancelDetail()
         publishDetailState()
     }
 
     fun showLibraryFromVocabulary() {
+        invalidatePendingAdmissions()
         // Never bypass a pending Reader drain: if one is still holding writes, the
         // normal Library route keeps the same barrier before another document opens.
         if (reader != null) {
@@ -1638,7 +1716,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun setVocabularyStatus(pinned: Boolean? = null, known: Boolean? = null) {
         val current = screen as? Screen.VocabularyDetail ?: return
         val unitId = current.lexicalUnitId
-        if (vocabularyStatusBusy) return
+        // The card may be stale while a departing Reader drains, or its own previous
+        // status write may still be settling. Neither may accept a new mutation.
+        if (!vocabularyStatusReady || vocabularyStatusBusy) return
+        if (readerExitBarrier?.isActive == true) return
         statusGeneration += 1
         val generation = statusGeneration
         vocabularyStatusBusy = true

@@ -111,7 +111,7 @@ fun ReaderHuiderApp(viewModel: AppViewModel) {
                         detail = viewModel.vocabularyDetail,
                         reading = viewModel.vocabularyDetailReading,
                         error = viewModel.vocabularyDetailError,
-                        statusBusy = viewModel.vocabularyStatusBusy,
+                        statusBusy = viewModel.vocabularyStatusActionsBlocked,
                         onPinned = { viewModel.setVocabularyStatus(pinned = it) },
                         onKnown = { viewModel.setVocabularyStatus(known = it) },
                         onOpenContext = viewModel::openVocabularyContext,

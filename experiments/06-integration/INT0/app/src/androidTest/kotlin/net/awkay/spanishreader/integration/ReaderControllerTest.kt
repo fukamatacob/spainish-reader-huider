@@ -1875,6 +1875,42 @@ class ReaderControllerTest {
         }
     }
 
+    @Test
+    fun aDepartingControllerRejectsLateWritesButDrainsTheAcceptedOne() = runBlocking {
+        val llm = LlmCoordinator(context)
+        val id = importText("La ventana estaba abierta.")
+        val request = recordContextRequest(id, "ventana", blockIndex = 0)
+        val controller = ReaderController(
+            id, repository, llm, scope, fixtureBinding(), contextRequest = request,
+        )
+        try {
+            assertTrue(controller.load())
+            val block = controller.readerDocument!!.paragraphs.first()
+            val historyBefore = repository.history().size
+            // Accepted immediately before departure.
+            controller.saveAnchor(ReadingAnchor(0, block.blockId, 1))
+            controller.freezeForExit()
+
+            val token = controller.readerDocument!!.tokens.first { it.normalized == "ventana" }
+            controller.onTokenTap(token, 1L, 500L)
+            controller.saveAnchor(ReadingAnchor(0, block.blockId, 2))
+            controller.onGenuineUserScroll()
+            delay(250)
+            assertEquals("late tap must not commit history", historyBefore, repository.history().size)
+
+            controller.awaitAcceptedWrites()
+            val saved = requireNotNull(repository.loadProgress(id))
+            assertEquals("late progress callback is refused", 1, saved.anchorOffsetUtf16)
+            assertNull(
+                "late recency callback is refused",
+                repository.loadDocument(id)!!.first.lastOpenedAt,
+            )
+        } finally {
+            controller.close()
+            llm.close()
+        }
+    }
+
     /**
      * Records one committed resolved lookup in [blockIndex] and returns the exact
      * request a Vocabulary card would build from its representative row.

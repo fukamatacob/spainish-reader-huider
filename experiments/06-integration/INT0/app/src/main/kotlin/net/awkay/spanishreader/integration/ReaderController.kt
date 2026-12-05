@@ -219,12 +219,44 @@ class ReaderController(
     private val progressWriteMutex = Mutex()
     private var lastProgressSave: Job? = null
     private var lastRecencyWrite: Job? = null
-    private var lastLookupWrite: Job? = null
-    private var lastPromotionWrite: Job? = null
-    private var lastStatusWrite: Job? = null
+
+    /**
+     * Every accepted durable write of this Reader lifetime. A set, not a "last job"
+     * reference: lookup writes and promotions can overlap, so joining one latest job
+     * would only be safe if serialization by another primitive proved it. Completion
+     * removes the job; the exit barrier joins a snapshot until the set is empty.
+     */
+    private val acceptedWrites: MutableSet<Job> =
+        java.util.Collections.synchronizedSet(mutableSetOf())
+
+    /**
+     * True after the screen has asked to leave this Reader. Accepted writes keep
+     * running, but late taps, status actions, progress saves, recency touches and
+     * encounter observations are refused from that moment on.
+     */
+    private var departing = false
 
     /** True once a real user scroll turned a context inspection into reading activity. */
     private var inspectionTouchStarted = false
+
+    private fun trackWrite(job: Job): Job {
+        acceptedWrites.add(job)
+        job.invokeOnCompletion { acceptedWrites.remove(job) }
+        return job
+    }
+
+    /**
+     * Terminal departure state for this Reader instance.
+     *
+     * [close] only dismisses the current focus/card and is used by ordinary UI. This
+     * method additionally freezes every mutation entry point while leaving already
+     * accepted writes untouched for [awaitAcceptedWrites].
+     */
+    fun freezeForExit() {
+        departing = true
+        close()
+        encounterObserver.stop()
+    }
 
     /**
      * One focus/display session. Admission is decided on the UI thread, while the
@@ -436,6 +468,7 @@ class ReaderController(
         doubleTapWindow: Long,
         tapUtf16: Int? = null,
     ) {
+        if (departing) return
         val current = activeSession
         val same = current?.selection?.let {
             !it.isPhrase && it.firstToken == token.index && it.lastToken == token.index
@@ -561,6 +594,7 @@ class ReaderController(
      * display version so a late callback cannot attach to a newer focus.
      */
     fun acknowledgeDisplayed(sessionId: String, displayVersion: Int) {
+        if (departing) return
         val session = activeSession ?: return
         if (session.id != sessionId || session.displayVersion != displayVersion) return
         if (session.closed || session.acknowledgement == null) return
@@ -574,7 +608,7 @@ class ReaderController(
         session.admitted = true
         val deferred = CompletableDeferred<String>()
         session.write = deferred
-        lastLookupWrite = scope.launch {
+        trackWrite(scope.launch {
             try {
                 val id = lookupWriteMutex.withLock {
                     withContext(Dispatchers.IO) {
@@ -607,11 +641,12 @@ class ReaderController(
                 deferred.completeExceptionally(error)
                 if (isCurrent(session)) this@ReaderController.error = "History write failed: ${error.message}"
             }
-        }
+        })
         return true
     }
 
     fun selectCandidate(sessionId: String, displayVersion: Int, candidateKey: String) {
+        if (departing) return
         val session = activeSession ?: return
         if (session.id != sessionId || session.displayVersion != displayVersion) return
         if (session.closed) return
@@ -624,7 +659,7 @@ class ReaderController(
         if (!session.admitted) return
         val write = session.write ?: return
         val selectedGeneration = session.generation
-        lastPromotionWrite = scope.launch {
+        trackWrite(scope.launch {
             val eventId = try {
                 write.await()
             } catch (error: CancellationException) {
@@ -670,7 +705,7 @@ class ReaderController(
                 // and known actions become available only now.
                 refreshWordStatus(session)
             }
-        }
+        })
     }
 
     fun clarify() {
@@ -790,7 +825,7 @@ class ReaderController(
     }
 
     /** Reserves input order before a debounce so a stale delayed save cannot win. */
-    fun reserveActivitySequence(): Int = ++activitySeq
+    fun reserveActivitySequence(): Int = if (departing) activitySeq else ++activitySeq
 
     fun saveAnchor(anchor: ReadingAnchor) {
         saveAnchor(anchor, reserveActivitySequence())
@@ -805,9 +840,10 @@ class ReaderController(
      * (and the normal progress-save path becomes available to the screen).
      */
     fun onGenuineUserScroll() {
+        if (departing) return
         if (contextRequest == null || inspectionTouchStarted) return
         inspectionTouchStarted = true
-        lastRecencyWrite = scope.launch {
+        lastRecencyWrite = trackWrite(scope.launch {
             try {
                 progressGate.beforeWrite(documentId)
                 withContext(Dispatchers.IO) { repository.touchDocument(documentId) }
@@ -816,12 +852,13 @@ class ReaderController(
             } catch (error: Exception) {
                 this@ReaderController.error = "Reading activity could not be saved: ${error.message}"
             }
-        }
+        })
     }
 
     fun saveAnchor(anchor: ReadingAnchor, sequence: Int) {
+        if (departing) return
         if (sequence > activitySeq) activitySeq = sequence
-        lastProgressSave = scope.launch {
+        lastProgressSave = trackWrite(scope.launch {
             try {
                 progressWriteMutex.withLock {
                     progressGate.beforeWrite(documentId)
@@ -840,7 +877,7 @@ class ReaderController(
             } catch (error: Exception) {
                 this@ReaderController.error = "Progress save failed: ${error.message}"
             }
-        }
+        })
     }
 
     /**
@@ -863,9 +900,13 @@ class ReaderController(
      */
     suspend fun awaitAcceptedWrites() {
         awaitPendingProgress()
-        lastLookupWrite?.join()
-        lastPromotionWrite?.join()
-        lastStatusWrite?.join()
+        // Snapshot and re-check until empty: a promotion can be admitted while another
+        // write is completing, and a single "last job" reference could miss it.
+        while (true) {
+            val pending = synchronized(acceptedWrites) { acceptedWrites.toList() }
+            if (pending.isEmpty()) return
+            pending.forEach { it.join() }
+        }
     }
 
     fun clearError() {
@@ -898,6 +939,7 @@ class ReaderController(
         viewport: androidx.compose.ui.geometry.Rect,
         userScroll: Boolean,
     ) {
+        if (departing) return
         if (!encounterObserver.isReady) return
         if (encounterLifetimeClosed) return
         // A pass over a restoring list is not reading activity, whatever the caller
@@ -931,6 +973,7 @@ class ReaderController(
      * of being absorbed into the new cycle.
      */
     private fun commitEncounter(update: EncounterUpdate.Committed) {
+        if (departing) return
         val identity = encounterIdentity ?: return
         if (encounterLifetimeClosed) return
         val candidate = update.visit.candidate
@@ -1236,6 +1279,7 @@ class ReaderController(
     fun setCurrentWordKnown(known: Boolean) = applyWordStatus(pinned = null, known = known)
 
     private fun applyWordStatus(pinned: Boolean?, known: Boolean?) {
+        if (departing) return
         val session = activeSession ?: return
         // Actions stay inert until the authoritative status has been read back: the
         // published unit is set only together with a successful read, so this single
@@ -1249,7 +1293,7 @@ class ReaderController(
         // Reads that started before this write are stale from here on.
         statusReadGeneration += 1
         wordStatusBusy = true
-        lastStatusWrite = scope.launch {
+        trackWrite(scope.launch {
             val result = try {
                 withContext(Dispatchers.IO) {
                     val target = when {
@@ -1291,7 +1335,7 @@ class ReaderController(
             // the confirmed change above is already reflected in the document marking.
             // The result itself is never dropped — it is durable and its marking is live.
             wordStatusBusy = false
-        }
+        })
     }
 
     private fun closeActiveSession() {

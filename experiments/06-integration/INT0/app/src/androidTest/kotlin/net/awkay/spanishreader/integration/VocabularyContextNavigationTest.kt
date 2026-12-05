@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -468,6 +470,25 @@ class VocabularyContextNavigationTest {
             SavedWordStatus.KNOWN,
             viewModel().vocabularyDetail?.entry?.status,
         )
+        // The stale card must not accept a competing status intent, either through the
+        // UI or through a direct ViewModel call.
+        compose.onNodeWithTag("vocabulary-detail-pin").assertIsNotEnabled()
+        compose.onNodeWithTag("vocabulary-detail-known").assertIsNotEnabled()
+        compose.runOnUiThread { viewModel().setVocabularyStatus(known = false) }
+        android.os.SystemClock.sleep(300)
+        compose.waitForIdle()
+        assertEquals(
+            "a direct stale status mutation must be refused",
+            SavedWordStatus.KNOWN,
+            repository.savedWordStatus(fixture.unitId),
+        )
+        // A stale card must not admit a context Reader while the accepted write drains.
+        val request = requestFor(fixture)
+        compose.runOnUiThread { viewModel().openVocabularyContext(request) }
+        android.os.SystemClock.sleep(300)
+        compose.waitForIdle()
+        assertTrue(viewModel().screen is Screen.VocabularyDetail)
+        assertNull(viewModel().reader)
 
         statusRelease.complete(Unit)
         compose.waitUntil(20_000) {
@@ -492,6 +513,22 @@ class VocabularyContextNavigationTest {
             .joinToString(" ") { it.text }
         assertTrue("detail must show the new lookup count: $lookups", lookups.contains("${before + 1}"))
 
+        // After the authoritative read the card is actionable again. A new admitted
+        // action must be the final durable status, not an older in-flight one.
+        compose.waitUntil(20_000) { !viewModel().vocabularyStatusActionsBlocked }
+        compose.onNodeWithTag("vocabulary-detail-pin").assertIsEnabled()
+        compose.onNodeWithTag("vocabulary-detail-pin").performClick()
+        compose.waitUntil(20_000) {
+            repository.savedWordStatus(fixture.unitId) == SavedWordStatus.AUTO_TRACKED
+        }
+        compose.waitUntil(20_000) {
+            viewModel().vocabularyDetail?.entry?.status == SavedWordStatus.AUTO_TRACKED
+        }
+        compose.waitUntil(20_000) {
+            viewModel().vocabulary?.firstOrNull { it.lexicalUnitId == fixture.unitId }
+                ?.let { it.status == SavedWordStatus.AUTO_TRACKED && it.encounterCount == before + 1 } == true
+        }
+
         compose.onNodeWithTag("vocabulary-detail-back").performClick()
         compose.waitUntil(10_000) {
             compose.onAllNodesWithTag("vocabulary-list").fetchSemanticsNodes().isNotEmpty()
@@ -505,7 +542,7 @@ class VocabularyContextNavigationTest {
         val rowText = compose.onNodeWithTag("vocabulary-row-${fixture.unitId}")
             .fetchSemanticsNode().config[SemanticsProperties.Text]
             .joinToString(" ") { it.text }
-        assertTrue("list row must show Pinned: $rowText", rowText.contains("Pinned"))
+        assertFalse("the new action removed Pinned: $rowText", rowText.contains("Pinned"))
         assertTrue("list row must show the new count: $rowText", rowText.contains("${before + 1}"))
     }
 
@@ -551,7 +588,25 @@ class VocabularyContextNavigationTest {
         assertTrue("the new Reader must wait for the old write", viewModel().screen is Screen.Library)
         assertNull("no Reader may be admitted during the drain", viewModel().reader)
 
+        // A later explicit navigation must cancel that queued admission.
+        compose.onNodeWithContentDescription("Settings").performClick()
+        compose.waitUntil(10_000) { viewModel().screen is Screen.Settings }
         release.complete(Unit)
+        android.os.SystemClock.sleep(500)
+        compose.waitForIdle()
+        assertTrue(
+            "the released barrier must not open the queued Reader over Settings",
+            viewModel().screen is Screen.Settings,
+        )
+        assertNull(viewModel().reader)
+
+        compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
+        compose.waitUntil(10_000) { viewModel().screen is Screen.Library }
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("library-content").fetchSemanticsNodes().isNotEmpty()
+        }
+        // The later explicit reopen uses the saved anchor.
+        compose.onAllNodesWithText(fixture.title).onFirst().performClick()
         awaitReader(fixture.documentId)
         compose.waitUntil(20_000) { viewModel().reader?.pendingAnchor == null }
         compose.waitForIdle()
