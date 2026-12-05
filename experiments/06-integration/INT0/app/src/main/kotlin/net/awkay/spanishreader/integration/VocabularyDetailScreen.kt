@@ -194,6 +194,16 @@ private fun VocabularyDetailBody(
         item {
             SectionLabel("Saved contexts")
             val total = detail.totalContextCount
+            // SPEC §11.2 asks the card to state the number of distinct saved contexts.
+            // The number is shown in the section heading regardless of the display cap;
+            // the extra line below only explains the window when the cap actually trims.
+            Text(
+                "$total distinct " + (if (total == 1) "context" else "contexts"),
+                style = LibraryType.meta,
+                color = ReaderColors.inkMuted,
+                modifier = Modifier.testTag("vocabulary-context-total"),
+            )
+            Spacer(Modifier.height(6.dp))
             if (total > detail.contexts.size) {
                 Text(
                     "Showing the latest ${detail.contexts.size} of $total distinct saved contexts.",

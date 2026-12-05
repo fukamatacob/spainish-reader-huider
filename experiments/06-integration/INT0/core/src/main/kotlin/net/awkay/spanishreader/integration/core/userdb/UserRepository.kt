@@ -986,9 +986,11 @@ class UserRepository(
             // Absence is cached via containsKey below: a nullable getOrPut would treat the
             // stored null as "absent" and re-query the block for every event.
             val blocks = mutableMapOf<Pair<String, String>, BlockSource?>()
-            // The same token span in the same block always segments to the same sentence;
-            // bounds are derived once per span instead of once per event.
-            val bounds = mutableMapOf<Triple<String, Int, Int>, SentenceBounds?>()
+            // The same token span in the same block always segments to the same sentence.
+            // The key must carry the FULL block identity: the same offsets in two blocks
+            // of one document are different sentences, and a document-only key would
+            // reuse one block's bounds for another.
+            val bounds = mutableMapOf<Triple<Pair<String, String>, Int, Int>, SentenceBounds?>()
             // Events arrive newest first, so the first event of a key is its representative.
             val grouped = LinkedHashMap<SentenceIdentity, VocabularyContextGroup>()
             var unverified = 0
@@ -1028,7 +1030,7 @@ class UserRepository(
                     unverified += 1
                     continue
                 }
-                val spanKey = Triple(blockKey.first, tokenStart, tokenEnd)
+                val spanKey = Triple(blockKey, tokenStart, tokenEnd)
                 // Same sentinel rule: an invalid span caches null and is not recomputed.
                 val sentence = if (bounds.containsKey(spanKey)) {
                     bounds[spanKey]

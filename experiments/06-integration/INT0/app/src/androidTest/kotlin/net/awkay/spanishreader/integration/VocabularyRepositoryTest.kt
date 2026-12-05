@@ -16,6 +16,7 @@ import net.awkay.spanishreader.integration.core.userdb.UserDatabase
 import net.awkay.spanishreader.integration.core.userdb.UserRepository
 import net.awkay.spanishreader.integration.core.dictionary.LexicalIdentity
 import net.awkay.spanishreader.integration.core.model.CanonicalHash
+import net.awkay.spanishreader.integration.core.reader.SentenceSegmenter
 import net.awkay.spanishreader.poc05a.document.ImportResult
 import net.awkay.spanishreader.poc05a.document.TxtImporter
 import org.junit.After
@@ -366,10 +367,96 @@ class VocabularyRepositoryTest {
     }
 
     @Test
+    fun equalTokenOffsetsInTwoBlocksDoNotShareSentenceBounds() = runBlocking {
+        // Two blocks of ONE document with the word at the SAME token offsets but sentences
+        // of different length. A bounds cache keyed by document + offsets (without the
+        // block) would reuse the first block's sentence for the second, producing an
+        // identity that can run past the shorter block. The cache key must include the
+        // whole block identity.
+        val shortSentence = "La ventana está aquí."
+        val longSentence = "La ventana está abierta en el mercado desde ayer por la mañana."
+        val documentId = importText("$shortSentence\n\n$longSentence")
+        val window = candidate("ventana:window", "ventana", "window")
+        val (_, blocks) = repository.loadDocument(documentId)!!
+        assertEquals(2, blocks.size)
+        val shortBlock = blocks[0]
+        val longBlock = blocks[1]
+
+        val shortStart = shortBlock.text.indexOf("ventana")
+        val longStart = longBlock.text.indexOf("ventana")
+        assertEquals("the fixture needs equal token offsets", shortStart, longStart)
+        assertEquals("the sentences must differ in length", false, shortBlock.text.length == longBlock.text.length)
+        assertTrue("the long block must be longer", longBlock.text.length > shortBlock.text.length)
+
+        val shortBounds = SentenceSegmenter.boundsAt(shortBlock.text, shortStart, shortStart + "ventana".length)
+        val longBounds = SentenceSegmenter.boundsAt(longBlock.text, longStart, longStart + "ventana".length)
+        assertTrue(
+            "the fixture must produce different sentence bounds",
+            shortBounds.endUtf16 != longBounds.endUtf16,
+        )
+
+        // The NEWEST event is in the LONG block, so a shared cache would be seeded from
+        // the short block first only if it were newer; use the older/longer pairing and
+        // then the reverse too, so both traversal orders are covered.
+        recordAt(documentId, longBlock.blockId, longBlock.text, longStart, "ventana", window, now = 2_000)
+        recordAt(documentId, shortBlock.blockId, shortBlock.text, shortStart, "ventana", window, now = 1_000)
+
+        val entry = repository.vocabularyEntries().single()
+        val detail = repository.vocabularyDetail(entry.lexicalUnitId)!!
+        assertEquals("two blocks are two distinct contexts", 2, detail.totalContextCount)
+        val byBlock = detail.distinctContexts.associateBy { requireNotNull(it.identity).blockId }
+
+        val shortIdentity = requireNotNull(byBlock.getValue(shortBlock.blockId).identity)
+        val longIdentity = requireNotNull(byBlock.getValue(longBlock.blockId).identity)
+        assertEquals("short sentence start", shortBounds.startUtf16, shortIdentity.sentenceStartUtf16)
+        assertEquals("short sentence end", shortBounds.endUtf16, shortIdentity.sentenceEndUtf16)
+        assertEquals("long sentence start", longBounds.startUtf16, longIdentity.sentenceStartUtf16)
+        assertEquals("long sentence end", longBounds.endUtf16, longIdentity.sentenceEndUtf16)
+
+        // No identity may run past the block it claims.
+        assertTrue("short bounds stay inside the short block", shortIdentity.sentenceEndUtf16 <= shortBlock.text.length)
+        assertTrue("long bounds stay inside the long block", longIdentity.sentenceEndUtf16 <= longBlock.text.length)
+
+        // The newest event's block owns the representative.
+        assertEquals(longBlock.blockId, requireNotNull(detail.distinctContexts.first().identity).blockId)
+        assertEquals(2_000L, detail.distinctContexts.first().representative.occurredAt)
+        // Raw history is untouched: the two recorded events are still there.
+        assertEquals(2, countEventsFor(entry.lexicalUnitId))
+    }
+
+    @Test
+    fun equalTokenOffsetsInTwoBlocksAreStableWhenTheLongBlockIsOlder() = runBlocking {
+        // Reverse traversal order: the short block is newest, so it is read first. A
+        // document-only cache key would then leak the SHORT bounds into the long block.
+        val shortSentence = "La ventana está aquí."
+        val longSentence = "La ventana está abierta en el mercado desde ayer por la mañana."
+        val documentId = importText("$shortSentence\n\n$longSentence")
+        val window = candidate("ventana:window", "ventana", "window")
+        val (_, blocks) = repository.loadDocument(documentId)!!
+        val shortBlock = blocks[0]
+        val longBlock = blocks[1]
+        val shortStart = shortBlock.text.indexOf("ventana")
+        val longStart = longBlock.text.indexOf("ventana")
+
+        recordAt(documentId, shortBlock.blockId, shortBlock.text, shortStart, "ventana", window, now = 2_000)
+        recordAt(documentId, longBlock.blockId, longBlock.text, longStart, "ventana", window, now = 1_000)
+
+        val longBounds = SentenceSegmenter.boundsAt(longBlock.text, longStart, longStart + "ventana".length)
+        val entry = repository.vocabularyEntries().single()
+        val detail = repository.vocabularyDetail(entry.lexicalUnitId)!!
+        val longIdentity = requireNotNull(
+            detail.distinctContexts.single { requireNotNull(it.identity).blockId == longBlock.blockId }.identity,
+        )
+        assertEquals("the long block must keep its own sentence end", longBounds.endUtf16, longIdentity.sentenceEndUtf16)
+        assertTrue("the long sentence end stays inside its block", longIdentity.sentenceEndUtf16 <= longBlock.text.length)
+    }
+
+    @Test
     fun equalSentenceTextAtTwoPositionsInsideOneBlockCountsSeparately() = runBlocking {
         // One block, one paragraph, the SAME sentence text twice. Both occurrences share
-        // the block hash, so only the sentence offsets can tell them apart.
-        val text = "La ventana está abierta y la puerta cerrada. La ventana está abierta."
+        // the block hash AND the sentence text, so only the sentence offsets can tell
+        // them apart. The assertion below pins that the fixture really is identical.
+        val text = "La ventana está abierta. La ventana está abierta."
         val documentId = importText(text)
         val window = candidate("ventana:window", "ventana", "window")
         val (_, blocks) = repository.loadDocument(documentId)!!
@@ -377,6 +464,14 @@ class VocabularyRepositoryTest {
         val first = block.text.indexOf("ventana")
         val second = block.text.indexOf("ventana", first + 1)
         assertTrue("the fixture must repeat the sentence in one block", second > first)
+        val sentenceOne = SentenceSegmenter.boundsAt(block.text, first, first + "ventana".length)
+        val sentenceTwo = SentenceSegmenter.boundsAt(block.text, second, second + "ventana".length)
+        assertEquals(
+            "the fixture must contain two IDENTICAL sentences, not two different ones",
+            sentenceOne.text,
+            sentenceTwo.text,
+        )
+        assertTrue("but at different offsets", sentenceOne.startUtf16 != sentenceTwo.startUtf16)
 
         recordAt(documentId, block.blockId, block.text, first, "ventana", window, now = 1_000)
         recordAt(documentId, block.blockId, block.text, second, "ventana", window, now = 2_000)
@@ -490,6 +585,14 @@ class VocabularyRepositoryTest {
             "every returned key belongs to a real fixture block",
             returnedBlocks.all { it in expectedBlocks },
         )
+        // Exact bounds for the newest representative, not just its block id: the cached
+        // span must belong to THIS block.
+        val newestText = "La ventana número 204 está abierta."
+        val newestStart = newestText.indexOf("ventana")
+        val newestBounds = SentenceSegmenter.boundsAt(newestText, newestStart, newestStart + "ventana".length)
+        assertEquals(newestBounds.startUtf16, keys.first().sentenceStartUtf16)
+        assertEquals(newestBounds.endUtf16, keys.first().sentenceEndUtf16)
+
         // The five oldest blocks must be exactly the ones outside the window.
         val expectedNewest200 = blocks.takeLast(200).map { it.blockId }.toSet()
         assertEquals(
@@ -625,6 +728,13 @@ class VocabularyRepositoryTest {
     }
 
     // ---------------------------------------------------------------- helpers
+
+    /** Raw lookup events attributed to one unit, independent of the projection. */
+    private fun countEventsFor(lexicalUnitId: String): Int =
+        repository.databaseForTests().rawQuery(
+            "SELECT COUNT(*) FROM lookup_events WHERE lexical_unit_id = ?",
+            arrayOf(lexicalUnitId),
+        ).use { if (it.moveToFirst()) it.getInt(0) else -1 }
 
     private fun countRows(table: String): Int =
         database.readableDatabase.rawQuery("SELECT COUNT(*) FROM $table", null).use {

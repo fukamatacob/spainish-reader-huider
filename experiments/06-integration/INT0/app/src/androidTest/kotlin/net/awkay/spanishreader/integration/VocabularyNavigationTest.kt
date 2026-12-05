@@ -495,8 +495,27 @@ class VocabularyNavigationTest {
                 "vocabulary-context-${detail.distinctContexts.single().representative.eventId}",
             ).fetchSemanticsNodes().isNotEmpty(),
         )
-        // The lookup counter still reports every successful lookup.
-        compose.onNodeWithTag("vocabulary-detail-lookups").assertIsDisplayed()
+        // The lookup counter still reports every successful lookup, and the distinct
+        // context total is visible even though the collection is far below the cap.
+        val lookupText = compose.onNodeWithTag("vocabulary-detail-lookups")
+            .fetchSemanticsNode().config[SemanticsProperties.Text].joinToString(" ") { it.text }
+        org.junit.Assert.assertTrue(
+            "the lookup counter must state the full count, got: $lookupText",
+            lookupText.contains((eventsBefore + 3).toString()),
+        )
+        val totalText = compose.onNodeWithTag("vocabulary-context-total")
+            .fetchSemanticsNode().config[SemanticsProperties.Text].joinToString(" ") { it.text }
+        org.junit.Assert.assertEquals(
+            "the card must state the distinct total below the cap, got: $totalText",
+            "${detail.totalContextCount} distinct " +
+                (if (detail.totalContextCount == 1) "context" else "contexts"),
+            totalText,
+        )
+        // Below the cap the trimming line must not appear.
+        org.junit.Assert.assertTrue(
+            "no cap line is shown below the cap",
+            compose.onAllNodesWithTag("vocabulary-context-limit").fetchSemanticsNodes().isEmpty(),
+        )
         // Exactly one row for the newest representative of this sentence.
         org.junit.Assert.assertEquals(
             "every distinct context has exactly one row",
