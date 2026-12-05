@@ -28,6 +28,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import net.awkay.spanishreader.integration.core.dictionary.LexicalIdentity
 import net.awkay.spanishreader.integration.core.dictionary.LocalDictionaryCandidate
@@ -1768,6 +1769,107 @@ class ReaderControllerTest {
             assertNotNull("ordinary open keeps last-opened recency",
                 repository.loadDocument(id)!!.first.lastOpenedAt)
         } finally {
+            controller.close()
+            llm.close()
+        }
+    }
+
+    @Test
+    fun awaitAcceptedWritesWaitsForADelayedAdmittedStatusWrite() = runBlocking {
+        val llm = LlmCoordinator(context)
+        val id = importSample()
+        val entered = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        val gate = object : StatusGate {
+            override suspend fun beforeRead(lexicalUnitId: String) = Unit
+            override suspend fun beforeWrite(lexicalUnitId: String, status: SavedWordStatus) {
+                entered.complete(Unit)
+                release.await()
+            }
+            override suspend fun afterCommit(sessionId: String) = Unit
+            override suspend fun afterRead(lexicalUnitId: String, status: SavedWordStatus?) = Unit
+            override suspend fun afterStatusPass(sessionId: String) = Unit
+        }
+        val controller = ReaderController(
+            id, repository, llm, scope, fixtureBinding(), statusGate = gate,
+        )
+        try {
+            controller.load()
+            val comio = controller.readerDocument!!.tokens.first { it.normalized == "comió" }
+            controller.onTokenTap(comio, 1L, 500L)
+            waitFor { controller.lookup is LookupUi.Success }
+            val lookup = controller.lookup as LookupUi.Success
+            controller.acknowledgeDisplayed(lookup.sessionId, lookup.displayVersion)
+            waitFor { controller.statusActionUnitId != null && controller.wordStatus != null }
+            val unitId = requireNotNull(controller.statusActionUnitId)
+
+            controller.setCurrentWordPinned(true)
+            waitFor { entered.isCompleted }
+            var drained = false
+            val drain = launch {
+                controller.awaitAcceptedWrites()
+                drained = true
+            }
+            delay(200)
+            assertFalse("the barrier must wait for the admitted status write", drained)
+            assertEquals(SavedWordStatus.AUTO_TRACKED, repository.savedWordStatus(unitId))
+
+            release.complete(Unit)
+            waitFor { drained }
+            drain.join()
+            assertEquals(SavedWordStatus.PINNED, repository.savedWordStatus(unitId))
+        } finally {
+            release.complete(Unit)
+            controller.close()
+            llm.close()
+        }
+    }
+
+    @Test
+    fun awaitPendingProgressWaitsForDelayedAnchorAndRecencyWrites() = runBlocking {
+        val llm = LlmCoordinator(context)
+        val id = importText(
+            "La ventana estaba abierta.\n\nEl jardín dormía junto al río.",
+        )
+        val request = recordContextRequest(id, "ventana", blockIndex = 0)
+        val entered = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        val gate = object : ProgressWriteGate {
+            override suspend fun beforeWrite(documentId: String) {
+                entered.complete(Unit)
+                release.await()
+            }
+        }
+        val controller = ReaderController(
+            id, repository, llm, scope, fixtureBinding(),
+            contextRequest = request, progressGate = gate,
+        )
+        try {
+            assertTrue(controller.load())
+            val block = controller.readerDocument!!.paragraphs.first()
+            controller.onGenuineUserScroll()
+            controller.saveAnchor(ReadingAnchor(0, block.blockId, 2))
+            waitFor { entered.isCompleted }
+
+            var drained = false
+            val drain = launch {
+                controller.awaitPendingProgress()
+                drained = true
+            }
+            delay(200)
+            assertFalse("the barrier must wait for anchor and recency", drained)
+            assertNull(repository.loadProgress(id))
+            assertNull(repository.loadDocument(id)!!.first.lastOpenedAt)
+
+            release.complete(Unit)
+            waitFor { drained }
+            drain.join()
+            val saved = requireNotNull(repository.loadProgress(id))
+            assertEquals(block.blockId, saved.anchorBlockId)
+            assertEquals(2, saved.anchorOffsetUtf16)
+            assertNotNull(repository.loadDocument(id)!!.first.lastOpenedAt)
+        } finally {
+            release.complete(Unit)
             controller.close()
             llm.close()
         }

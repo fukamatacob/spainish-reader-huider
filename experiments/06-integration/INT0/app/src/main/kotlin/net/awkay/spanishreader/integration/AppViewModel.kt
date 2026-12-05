@@ -162,6 +162,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private var readerSessionGeneration = 0
     private var readerLoadJob: Job? = null
 
+    /**
+     * The drain of the departing Reader. A newer Reader admission awaits it, so an
+     * accepted old anchor/recency write cannot land after the new position restored.
+     */
+    private var readerExitBarrier: Job? = null
+
     /** Test-only ordering seam for the context load; production never sets it. */
     internal val readerTestSeams = ReaderNavigationTestSeams()
 
@@ -237,6 +243,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     var vocabularyStatusBusy: Boolean by mutableStateOf(false)
         private set
     private var statusGeneration = 0
+    private var vocabularyClampJob: Job? = null
 
     init {
         libraryLoader.listener = {
@@ -253,6 +260,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             vocabularyReading = vocabularyLoader.list.reading
             vocabularyError = vocabularyLoader.list.error
             publishDetailState()
+            clampVocabularyListPosition()
         }
     }
 
@@ -456,15 +464,33 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun openDocument(documentId: String) {
         consumeStartupResume()
         invalidateReaderSession()
-        val binding = container.lexicalLookupBinding
-        val lookupError = container.languageCoreError
+        val generation = readerSessionGeneration
+        // A previous Reader may still be draining an accepted anchor/recency write.
+        // The user stays on the current screen until that barrier settles, so a new
+        // load can never restore an older row and then be overwritten by the old save.
+        if (readerExitBarrier?.isActive == true) {
+            viewModelScope.launch {
+                awaitReaderExitBarrier()
+                if (generation != readerSessionGeneration) return@launch
+                openDocumentNow(documentId, generation)
+            }
+        } else {
+            openDocumentNow(documentId, generation)
+        }
+    }
+
+    private fun openDocumentNow(documentId: String, generation: Int) {
+        if (generation != readerSessionGeneration) return
         val controller = ReaderController(
-            documentId,
-            container.userRepository,
-            container.llm,
-            viewModelScope,
-            binding,
-            lookupError,
+            documentId = documentId,
+            repository = container.userRepository,
+            llm = container.llm,
+            scope = viewModelScope,
+            lexicalLookupBinding = readerTestSeams.lookupBindingOverride
+                ?: container.lexicalLookupBinding,
+            lexicalLookupError = container.languageCoreError,
+            statusGate = readerTestSeams.statusGate,
+            progressGate = readerTestSeams.progressGate,
         )
         reader = controller
         screen = Screen.Reader(documentId)
@@ -489,21 +515,38 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         if (current.lexicalUnitId != request.lexicalUnitId) return
         if (contextOpenInFlight) return
         consumeStartupResume()
+        invalidateReaderSession()
+        val generation = readerSessionGeneration
         contextOpenInFlight = true
+        viewModelScope.launch {
+            // A context row must not create a second Reader while the previous one
+            // is still committing an accepted write.
+            awaitReaderExitBarrier()
+            if (generation != readerSessionGeneration) return@launch
+            val stillOpen = screen as? Screen.VocabularyDetail
+            if (stillOpen?.lexicalUnitId != request.lexicalUnitId) {
+                contextOpenInFlight = false
+                return@launch
+            }
+            admitVocabularyContext(request, generation)
+        }
+    }
+
+    private fun admitVocabularyContext(request: VocabularyContextRequest, generation: Int) {
+        if (generation != readerSessionGeneration) return
         settingsFromContextReader = false
         contextReturnUnitId = request.lexicalUnitId
-        readerSessionGeneration += 1
-        val generation = readerSessionGeneration
-        readerLoadJob?.cancel()
-        readerLoadJob = null
         val controller = ReaderController(
             documentId = request.identity.documentId,
             repository = container.userRepository,
             llm = container.llm,
             scope = viewModelScope,
-            lexicalLookupBinding = container.lexicalLookupBinding,
+            lexicalLookupBinding = readerTestSeams.lookupBindingOverride
+                ?: container.lexicalLookupBinding,
             lexicalLookupError = container.languageCoreError,
             contextRequest = request,
+            statusGate = readerTestSeams.statusGate,
+            progressGate = readerTestSeams.progressGate,
         )
         reader = controller
         screen = Screen.Reader(request.identity.documentId)
@@ -548,47 +591,50 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             return
         }
         val controller = reader
+        val loadJob = readerLoadJob
         readerSessionGeneration += 1
+        val generation = readerSessionGeneration
         contextOpenInFlight = false
-        readerLoadJob?.cancel()
+        loadJob?.cancel()
         readerLoadJob = null
         contextReturnUnitId = null
         settingsFromContextReader = false
-        // Return to the card immediately, so a second Back acts on the card instead of
-        // racing the asynchronous close and escaping to Library.
+        // Stop new Reader writes now; admitted durable writes keep running and are
+        // drained by the barrier below.
+        controller?.close()
+        reader = null
+        // The card is shown immediately for navigation, then re-read authoritatively
+        // once the accepted Reader writes have settled.
         screen = Screen.VocabularyDetail(unitId)
-        ensureDetailLoaded(unitId)
-        publishDetailState()
-        viewModelScope.launch {
-            // A passive inspection has no pending save, but a genuine scroll before
-            // Back does; drain it before closing the session.
-            controller?.awaitPendingProgress()
-            controller?.close()
-            if (reader === controller) reader = null
+        beginReaderExit(controller, loadJob, generation) {
+            refreshContextCard(unitId)
         }
     }
 
     fun showLibrary() {
+        // A repeated Back from the departing Reader composition must not start a
+        // second drain after the first one already owns the screen transition.
+        if (screen is Screen.Reader && readerExitBarrier?.isActive == true) return
         // Any route out of the card must invalidate its request, not only the arrow
         // and the system Back handled in App.kt.
         if (screen is Screen.VocabularyDetail) {
             vocabularyLoader.cancelDetail()
             publishDetailState()
         }
-        invalidateReaderSession()
         val controller = reader
+        val loadJob = readerLoadJob
+        invalidateReaderSession()
+        val generation = readerSessionGeneration
         if (controller == null) {
             screen = Screen.Library
             refreshLibrary()
             return
         }
-        viewModelScope.launch {
-            // The explicit leave anchor is queued asynchronously. Keep the previous
-            // Reader alive until that write commits so an immediate reopen cannot
-            // restore an older row and then be overwritten by the late save.
-            controller.awaitPendingProgress()
-            controller.close()
-            reader = null
+        // Stop new writes immediately; the Reader stays composed until the accepted
+        // progress/recency/lookup/status writes finish.
+        controller.close()
+        beginReaderExit(controller, loadJob, generation) {
+            if (reader === controller) reader = null
             screen = Screen.Library
             refreshLibrary()
         }
@@ -605,6 +651,60 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         readerLoadJob = null
         contextReturnUnitId = null
         settingsFromContextReader = false
+    }
+
+    /**
+     * Drains one departing Reader before the route is allowed to complete.
+     *
+     * The controller was already closed so no new lookup/status can start. Its
+     * admitted commit/promotion/status writes and the anchor/recency writes must all
+     * settle before a newer Reader may load, otherwise an old anchor could overwrite
+     * the newer restored position. [after] runs only while this route still owns the
+     * screen generation.
+     */
+    private fun beginReaderExit(
+        controller: ReaderController?,
+        loadJob: Job?,
+        generation: Int,
+        after: suspend () -> Unit,
+    ): Job {
+        val prior = readerExitBarrier
+        val barrier = viewModelScope.launch {
+            prior?.join()
+            loadJob?.join()
+            controller?.awaitAcceptedWrites()
+            controller?.close()
+            if (generation != readerSessionGeneration) return@launch
+            try {
+                after()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                this@AppViewModel.message =
+                    "Reader did not close cleanly: ${error.message ?: "unknown error"}"
+            }
+        }
+        readerExitBarrier = barrier
+        barrier.invokeOnCompletion { if (readerExitBarrier === barrier) readerExitBarrier = null }
+        return barrier
+    }
+
+    private suspend fun awaitReaderExitBarrier() {
+        readerExitBarrier?.join()
+    }
+
+    /**
+     * Re-reads the originating card and the whole Vocabulary list after accepted
+     * Reader writes. The loader stays the only source of these values; no count or
+     * status is patched locally. A card the user already left is not re-opened or
+     * retargeted, but the list is still refreshed.
+     */
+    private fun refreshContextCard(lexicalUnitId: String) {
+        if ((screen as? Screen.VocabularyDetail)?.lexicalUnitId == lexicalUnitId) {
+            vocabularyLoader.openDetail(lexicalUnitId)
+            publishDetailState()
+        }
+        refreshVocabulary()
     }
 
     // ------------------------------------------------------------ import editor
@@ -1415,18 +1515,18 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             return
         }
         val controller = reader
+        val loadJob = readerLoadJob
         readerSessionGeneration += 1
+        val generation = readerSessionGeneration
         contextOpenInFlight = false
-        readerLoadJob?.cancel()
+        loadJob?.cancel()
         readerLoadJob = null
         contextReturnUnitId = null
+        controller?.close()
+        reader = null
         screen = Screen.VocabularyDetail(returnUnit)
-        ensureDetailLoaded(returnUnit)
-        publishDetailState()
-        viewModelScope.launch {
-            controller?.awaitPendingProgress()
-            controller?.close()
-            if (reader === controller) reader = null
+        beginReaderExit(controller, loadJob, generation) {
+            refreshContextCard(returnUnit)
         }
     }
 
@@ -1449,6 +1549,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun showVocabulary() {
         consumeStartupResume()
         screen = Screen.Vocabulary
+        contextOpenInFlight = false
         // Entering the list drops any card request left over from a previous session.
         vocabularyLoader.cancelDetail()
         publishDetailState()
@@ -1459,6 +1560,22 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         // A newer refresh cancels the older one and wins by generation, so a slow
         // earlier read can never overwrite a newer collection.
         vocabularyLoader.refreshList()
+    }
+
+    /**
+     * Keeps the existing list position when a refreshed collection is still large
+     * enough, and clamps it only when a filter/status change removed trailing rows.
+     * The query itself is never reset.
+     */
+    private fun clampVocabularyListPosition() {
+        val entries = vocabulary ?: return
+        if (vocabularyReading) return
+        val lastIndex = VocabularyProjection.list(entries, vocabularyQuery).rows.lastIndex
+        if (lastIndex < 0) return
+        val state = vocabularyListState
+        if (state.firstVisibleItemIndex <= lastIndex) return
+        vocabularyClampJob?.cancel()
+        vocabularyClampJob = viewModelScope.launch { state.scrollToItem(lastIndex) }
     }
 
     fun setVocabularyFilter(filter: VocabularyFilter) {
@@ -1475,6 +1592,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun openVocabularyDetail(lexicalUnitId: String) {
         screen = Screen.VocabularyDetail(lexicalUnitId)
+        contextOpenInFlight = false
         vocabularyLoader.openDetail(lexicalUnitId)
         // The loader publishes synchronously on open; re-check so the new card starts
         // from a clean loading state even if the previous card left values behind.
@@ -1484,12 +1602,19 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     /** Returns to the list with the filter, search, sort and scroll position intact. */
     fun backToVocabulary() {
         screen = Screen.Vocabulary
+        contextOpenInFlight = false
         // Invalidating on exit is what makes a late result invisible.
         vocabularyLoader.cancelDetail()
         publishDetailState()
     }
 
     fun showLibraryFromVocabulary() {
+        // Never bypass a pending Reader drain: if one is still holding writes, the
+        // normal Library route keeps the same barrier before another document opens.
+        if (reader != null) {
+            showLibrary()
+            return
+        }
         screen = Screen.Library
         refreshLibrary()
     }

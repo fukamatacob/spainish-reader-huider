@@ -1,11 +1,15 @@
 package net.awkay.spanishreader.integration
 
 import android.content.Context
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -14,6 +18,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -21,6 +26,10 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.runBlocking
 import net.awkay.spanishreader.integration.core.dictionary.LexicalIdentity
 import net.awkay.spanishreader.integration.core.dictionary.LocalDictionaryCandidate
+import net.awkay.spanishreader.integration.core.language.LanguageCore
+import net.awkay.spanishreader.integration.core.language.MissingReason
+import net.awkay.spanishreader.integration.core.language.WordAnalysis
+import net.awkay.spanishreader.integration.core.language.WordTarget
 import net.awkay.spanishreader.integration.core.model.CanonicalHash
 import net.awkay.spanishreader.integration.core.reader.SentenceSegmenter
 import net.awkay.spanishreader.integration.core.userdb.DocumentSourceKind
@@ -29,6 +38,7 @@ import net.awkay.spanishreader.integration.core.userdb.LookupCandidateSnapshot
 import net.awkay.spanishreader.integration.core.userdb.LookupResolution
 import net.awkay.spanishreader.integration.core.userdb.LookupResultSource
 import net.awkay.spanishreader.integration.core.userdb.LookupTrigger
+import net.awkay.spanishreader.integration.core.userdb.SavedWordStatus
 import net.awkay.spanishreader.integration.core.userdb.UserDatabase
 import net.awkay.spanishreader.integration.core.userdb.UserRepository
 import net.awkay.spanishreader.integration.core.userdb.VocabularyContextRequest
@@ -379,6 +389,237 @@ class VocabularyContextNavigationTest {
         assertNull("the inspection session was closed explicitly", viewModel().reader)
     }
 
+    @Test
+    fun acceptedLookupAndPinRefreshTheDetailAndListWithoutResettingTheQuery() {
+        val fixture = seedLongContextFixture("f")
+        val before = requireNotNull(repository.vocabularyDetail(fixture.unitId)).entry.encounterCount
+        val statusEntered = CompletableDeferred<Unit>()
+        val statusRelease = CompletableDeferred<Unit>()
+        compose.runOnUiThread {
+            viewModel().readerTestSeams.lookupBindingOverride =
+                bindingFor(targetCore(fixture.surface, "large window"))
+            viewModel().readerTestSeams.statusGate = object : StatusGate {
+                override suspend fun beforeRead(lexicalUnitId: String) = Unit
+                override suspend fun beforeWrite(
+                    lexicalUnitId: String,
+                    status: SavedWordStatus,
+                ) {
+                    statusEntered.complete(Unit)
+                    statusRelease.await()
+                }
+                override suspend fun afterCommit(sessionId: String) = Unit
+                override suspend fun afterRead(lexicalUnitId: String, status: SavedWordStatus?) = Unit
+                override suspend fun afterStatusPass(sessionId: String) = Unit
+            }
+        }
+
+        openVocabulary()
+        compose.onNodeWithTag("vocabulary-sort-alphabetical").performClick()
+        compose.onNodeWithTag("vocabulary-search").performTextInput("vent")
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("vocabulary-list").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("vocabulary-list").performScrollToNode(
+            hasTestTag("vocabulary-row-${fixture.unitId}"),
+        )
+        compose.waitForIdle()
+        val list = viewModel().vocabularyListState
+        val indexBefore = list.firstVisibleItemIndex
+        val offsetBefore = list.firstVisibleItemScrollOffset
+        assertTrue("the target row must be scrolled", indexBefore > 0)
+
+        compose.onNodeWithTag("vocabulary-row-${fixture.unitId}").performClick()
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("vocabulary-detail").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithTag("vocabulary-detail-list").performScrollToNode(
+            hasTestTag("vocabulary-context-${fixture.newestEventId}"),
+        )
+        compose.onNodeWithTag("vocabulary-context-${fixture.newestEventId}").performClick()
+        awaitReader(fixture.documentId)
+        compose.waitUntil(20_000) { viewModel().reader?.pendingAnchor == null }
+
+        // A real Reader lookup through the same controller/admission path the UI uses.
+        val reader = requireNotNull(viewModel().reader)
+        val token = reader.readerDocument!!.tokens.first { it.normalized == fixture.surface }
+        compose.runOnUiThread { reader.onTokenTap(token, 1_000L, 500L) }
+        compose.waitUntil(10_000) { reader.lookup is LookupUi.Success }
+        val success = reader.lookup as LookupUi.Success
+        compose.runOnUiThread {
+            reader.acknowledgeDisplayed(success.sessionId, success.displayVersion)
+        }
+        compose.waitUntil(20_000) {
+            repository.vocabularyDetail(fixture.unitId)?.entry?.encounterCount == before + 1
+        }
+        compose.waitUntil(20_000) {
+            reader.statusActionUnitId == fixture.unitId && reader.wordStatus != null
+        }
+        compose.runOnUiThread { reader.setCurrentWordPinned(true) }
+        compose.waitUntil(10_000) { statusEntered.isCompleted }
+
+        // Return while the accepted status write is deliberately still in flight.
+        compose.onNodeWithContentDescription("Back").performClick()
+        compose.waitUntil(10_000) { viewModel().screen is Screen.VocabularyDetail }
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("vocabulary-detail").fetchSemanticsNodes().isNotEmpty()
+        }
+        assertEquals(
+            "the stale card is visible until the barrier re-reads it",
+            SavedWordStatus.KNOWN,
+            viewModel().vocabularyDetail?.entry?.status,
+        )
+
+        statusRelease.complete(Unit)
+        compose.waitUntil(20_000) {
+            viewModel().vocabularyDetail?.entry?.status == SavedWordStatus.PINNED
+        }
+        compose.waitUntil(20_000) {
+            viewModel().vocabularyDetail?.entry?.encounterCount == before + 1
+        }
+        compose.waitUntil(20_000) {
+            viewModel().vocabulary?.firstOrNull { it.lexicalUnitId == fixture.unitId }
+                ?.let { it.status == SavedWordStatus.PINNED && it.encounterCount == before + 1 } == true
+        }
+        assertEquals(SavedWordStatus.PINNED, repository.savedWordStatus(fixture.unitId))
+        assertEquals(VocabularyFilter.ALL, viewModel().vocabularyQuery.filter)
+        assertEquals(VocabularySort.ALPHABETICAL, viewModel().vocabularyQuery.sort)
+        assertEquals("vent", viewModel().vocabularyQuery.search)
+        assertEquals(indexBefore, viewModel().vocabularyListState.firstVisibleItemIndex)
+        assertEquals(offsetBefore, viewModel().vocabularyListState.firstVisibleItemScrollOffset)
+
+        val lookups = compose.onNodeWithTag("vocabulary-detail-lookups")
+            .fetchSemanticsNode().config[SemanticsProperties.Text]
+            .joinToString(" ") { it.text }
+        assertTrue("detail must show the new lookup count: $lookups", lookups.contains("${before + 1}"))
+
+        compose.onNodeWithTag("vocabulary-detail-back").performClick()
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("vocabulary-list").fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("vocabulary-row-${fixture.unitId}")
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        assertEquals(indexBefore, viewModel().vocabularyListState.firstVisibleItemIndex)
+        assertEquals(offsetBefore, viewModel().vocabularyListState.firstVisibleItemScrollOffset)
+        val rowText = compose.onNodeWithTag("vocabulary-row-${fixture.unitId}")
+            .fetchSemanticsNode().config[SemanticsProperties.Text]
+            .joinToString(" ") { it.text }
+        assertTrue("list row must show Pinned: $rowText", rowText.contains("Pinned"))
+        assertTrue("list row must show the new count: $rowText", rowText.contains("${before + 1}"))
+    }
+
+    @Test
+    fun delayedProgressIsDrainedBeforeAnImmediateLibraryReopenAndRestoresTheNewAnchor() {
+        val fixture = seedLongContextFixture("g")
+        val oldProgress = requireNotNull(repository.loadProgress(fixture.documentId))
+        val oldOpened = repository.loadDocument(fixture.documentId)!!.first.lastOpenedAt
+        val entered = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        compose.runOnUiThread {
+            viewModel().readerTestSeams.progressGate = object : ProgressWriteGate {
+                override suspend fun beforeWrite(documentId: String) {
+                    entered.complete(Unit)
+                    release.await()
+                }
+            }
+        }
+
+        openVocabulary()
+        openTargetDetail(fixture)
+        compose.onNodeWithTag("vocabulary-context-${fixture.newestEventId}").performClick()
+        awaitReader(fixture.documentId)
+        compose.waitUntil(20_000) { viewModel().reader?.pendingAnchor == null }
+        compose.onNodeWithTag("reader-list").performTouchInput { swipeUp() }
+        compose.waitUntil(20_000) { entered.isCompleted }
+
+        // Leave while the accepted anchor/recency writes are still held.
+        compose.onNodeWithContentDescription("Back").performClick()
+        compose.waitUntil(10_000) { viewModel().screen is Screen.VocabularyDetail }
+        compose.onNodeWithTag("vocabulary-detail-back").performClick()
+        compose.waitUntil(10_000) { viewModel().screen is Screen.Vocabulary }
+        compose.onNodeWithTag("tab-library").performClick()
+        compose.waitUntil(10_000) {
+            compose.onAllNodesWithTag("library-content").fetchSemanticsNodes().isNotEmpty()
+        }
+
+        // Reopen the same document immediately from Library. It must not start a load
+        // until the old write has settled.
+        compose.onAllNodesWithText(fixture.title).onFirst().performClick()
+        android.os.SystemClock.sleep(300)
+        compose.waitForIdle()
+        assertTrue("the new Reader must wait for the old write", viewModel().screen is Screen.Library)
+        assertNull("no Reader may be admitted during the drain", viewModel().reader)
+
+        release.complete(Unit)
+        awaitReader(fixture.documentId)
+        compose.waitUntil(20_000) { viewModel().reader?.pendingAnchor == null }
+        compose.waitForIdle()
+
+        val saved = requireNotNull(repository.loadProgress(fixture.documentId))
+        assertTrue(
+            "the old progress row must be replaced by the genuine scroll position",
+            saved.anchorBlockId != oldProgress.anchorBlockId ||
+                saved.anchorOffsetUtf16 != oldProgress.anchorOffsetUtf16,
+        )
+        assertTrue(
+            "the old lifetime is not reused",
+            saved.readerLifetimeOrdinal > oldProgress.readerLifetimeOrdinal,
+        )
+        assertNotNull("recency must be drained too", repository.loadDocument(fixture.documentId)!!.first.lastOpenedAt)
+        assertTrue(
+            "recency must move for genuine reading",
+            repository.loadDocument(fixture.documentId)!!.first.lastOpenedAt != oldOpened,
+        )
+
+        val blocks = repository.loadDocument(fixture.documentId)!!.second
+        val restoredIndex = blocks.indexOfFirst { it.blockId == saved.anchorBlockId }
+        assertTrue("the saved block must be in the document", restoredIndex >= 0)
+        assertTargetVisible(restoredIndex)
+
+        val admitted = viewModel().reader
+        assertNotNull(admitted)
+        android.os.SystemClock.sleep(300)
+        compose.waitForIdle()
+        assertSame("a late old completion must not replace the new Reader", admitted, viewModel().reader)
+        assertEquals("the final durable row must not change", saved, repository.loadProgress(fixture.documentId))
+    }
+
+    @Test
+    fun contextAnchorRestoresTheExactLineInsideOneLongParagraph() {
+        val fixture = seedLongParagraphFixture("h")
+        openVocabulary()
+        openTargetDetail(fixture)
+        compose.onNodeWithTag("vocabulary-context-${fixture.newestEventId}").performClick()
+        awaitReader(fixture.documentId)
+        compose.waitUntil(20_000) { viewModel().reader?.pendingAnchor == null }
+        compose.waitForIdle()
+
+        val target = viewModel().reader!!.readerDocument!!.tokens
+            .first { it.normalized == fixture.surface }
+        val layout = textLayoutFor("reader-paragraph-0")
+        val line = layout.getLineForOffset(target.startUtf16)
+        assertTrue("the target must be deep in the paragraph, line=$line", line > 10)
+
+        val paragraph = compose.onNodeWithTag("reader-paragraph-0").getUnclippedBoundsInRoot()
+        val viewport = compose.onNodeWithTag("reader-list").getUnclippedBoundsInRoot()
+        assertTrue(
+            "the anchor must move inside the paragraph, paragraphTop=${paragraph.top} viewportTop=${viewport.top}",
+            paragraph.top < viewport.top,
+        )
+        val density = compose.density
+        val lineTop = paragraph.top + with(density) { layout.getLineTop(line).toDp() }
+        val lineBottom = paragraph.top + with(density) { layout.getLineBottom(line).toDp() }
+        assertTrue(
+            "the target line must start inside the viewport: $lineTop vs ${viewport.top}",
+            lineTop >= viewport.top - 1.dp,
+        )
+        assertTrue(
+            "the target line must end inside the viewport: $lineBottom vs ${viewport.bottom}",
+            lineBottom <= viewport.bottom + 1.dp,
+        )
+    }
+
     // ---------------------------------------------------------------- fixtures
 
     private data class Fixture(
@@ -386,6 +627,8 @@ class VocabularyContextNavigationTest {
         val unitId: String,
         val newestEventId: String,
         val targetParagraphIndex: Int,
+        val surface: String,
+        val title: String,
     )
 
     /**
@@ -404,7 +647,8 @@ class VocabularyContextNavigationTest {
         for (index in 0 until 8) {
             blocks += "Después caminé por la calle $index y miré el cielo."
         }
-        val documentId = importBlocks("$prefix long context", blocks)
+        val title = "$prefix long context"
+        val documentId = importBlocks(title, blocks)
         val blockIds = blockIds(documentId)
         for (index in 0 until 20) {
             val surface = "${prefix}venta${index.toString().padStart(2, '0')}"
@@ -421,7 +665,27 @@ class VocabularyContextNavigationTest {
         // Durable resume position far away from the context target.
         createProgress(documentId, blockIds.first(), now = 900)
         repository.touchDocument(documentId, now = 1_500)
-        return Fixture(documentId, unitId, newest, targetParagraphIndex = 21)
+        return Fixture(
+            documentId, unitId, newest, targetParagraphIndex = 21,
+            surface = targetSurface, title = title,
+        )
+    }
+
+    private fun seedLongParagraphFixture(prefix: String): Fixture {
+        val surface = "ventanal$prefix"
+        val leading = (0 until 90).joinToString(" ") { index ->
+            "La frase $index sigue con calma."
+        }
+        val block = "$leading El $surface estaba abierto al final."
+        val title = "$prefix long paragraph"
+        val documentId = importBlocks(title, listOf(block))
+        val eventId = recordInBlock(
+            documentId, 0, surface, gloss = "large window", now = 2_000,
+        )
+        return Fixture(
+            documentId, unitIdFor(surface), eventId, targetParagraphIndex = 0,
+            surface = surface, title = title,
+        )
     }
 
     private fun seedSimpleContextFixture(prefix: String): Fixture {
@@ -433,12 +697,16 @@ class VocabularyContextNavigationTest {
                 "Párrafo $index de la ${prefix}historia junto al mar."
             }
         }
-        val documentId = importBlocks("$prefix simple context", blocks)
+        val title = "$prefix simple context"
+        val documentId = importBlocks(title, blocks)
         val eventId = recordInBlock(
             documentId, 2, targetSurface, gloss = "large window", now = 2_000,
         )
         val unitId = unitIdFor(targetSurface)
-        return Fixture(documentId, unitId, eventId, targetParagraphIndex = 2)
+        return Fixture(
+            documentId, unitId, eventId, targetParagraphIndex = 2,
+            surface = targetSurface, title = title,
+        )
     }
 
     private fun importBlocks(title: String, blocks: List<String>): String = runBlocking {
@@ -469,9 +737,9 @@ class VocabularyContextNavigationTest {
         val sentence = SentenceSegmenter.boundsAt(block.text, start, end)
         val candidate = LocalDictionaryCandidate(
             candidateKey = "$surface:1",
-            lexemeUid = "lex:$surface",
+            lexemeUid = "test:$surface",
             senseUid = "$surface:1",
-            formUid = "form:$surface",
+            formUid = "test:$surface",
             lemma = surface,
             normalizedLemma = surface,
             pos = "noun",
@@ -507,9 +775,9 @@ class VocabularyContextNavigationTest {
     private fun unitIdFor(surface: String): String {
         val candidate = LocalDictionaryCandidate(
             candidateKey = "$surface:1",
-            lexemeUid = "lex:$surface",
+            lexemeUid = "test:$surface",
             senseUid = "$surface:1",
-            formUid = "form:$surface",
+            formUid = "test:$surface",
             lemma = surface,
             normalizedLemma = surface,
             pos = "noun",
@@ -523,6 +791,34 @@ class VocabularyContextNavigationTest {
 
     private fun markKnown(unitId: String) {
         repository.setWordKnown(unitId, true)
+    }
+
+    /**
+     * A synthetic legacy core that represents the fixture surface with the same
+     * meaning identity the seeded event uses. It exercises the real Reader tap →
+     * admission → repository write path without a production dictionary asset.
+     */
+    private fun targetCore(surface: String, gloss: String): LanguageCore = object : LanguageCore {
+        override val version = "int0-dict-v1"
+
+        override suspend fun analyze(target: WordTarget): WordAnalysis =
+            if (target.normalizedForm == surface) {
+                WordAnalysis.Resolved(
+                    target,
+                    fixtureMeaning("$surface:1", surface, surface, "noun", "NOUN", gloss),
+                )
+            } else {
+                WordAnalysis.Missing(target, MissingReason.NO_FORM)
+            }
+    }
+
+    private fun textLayoutFor(tag: String): TextLayoutResult {
+        val node = compose.onNodeWithTag(tag).fetchSemanticsNode()
+        val results = mutableListOf<TextLayoutResult>()
+        val action = node.config[SemanticsActions.GetTextLayoutResult].action
+            ?: error("No text layout action for $tag")
+        action(results)
+        return results.firstOrNull() ?: error("No text layout result for $tag")
     }
 
     private fun createProgress(documentId: String, blockId: String, now: Long) {

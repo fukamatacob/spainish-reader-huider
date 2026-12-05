@@ -59,6 +59,20 @@ data class Selection(
  * be produced on purpose instead of hoped for. It wraps the repository calls the
  * controller already makes, so no production behaviour changes.
  */
+/**
+ * Test seam for ordering progress/recency writes without timing assumptions.
+ *
+ * Production uses [ProgressWriteGate.None]; instrumentation can hold the write and
+ * prove that leaving a Reader is not admitted into a newer Reader before it settles.
+ */
+interface ProgressWriteGate {
+    suspend fun beforeWrite(documentId: String)
+
+    data object None : ProgressWriteGate {
+        override suspend fun beforeWrite(documentId: String) = Unit
+    }
+}
+
 interface StatusGate {
     /** Called before a stored-status read; may suspend to order it against a write. */
     suspend fun beforeRead(lexicalUnitId: String)
@@ -100,6 +114,7 @@ class ReaderController(
      * row merely because the document was opened.
      */
     private val contextRequest: VocabularyContextRequest? = null,
+    private val progressGate: ProgressWriteGate = ProgressWriteGate.None,
 ) {
     var document: Document? by mutableStateOf(null)
         private set
@@ -203,6 +218,10 @@ class ReaderController(
     private val lookupWriteMutex = Mutex()
     private val progressWriteMutex = Mutex()
     private var lastProgressSave: Job? = null
+    private var lastRecencyWrite: Job? = null
+    private var lastLookupWrite: Job? = null
+    private var lastPromotionWrite: Job? = null
+    private var lastStatusWrite: Job? = null
 
     /** True once a real user scroll turned a context inspection into reading activity. */
     private var inspectionTouchStarted = false
@@ -555,7 +574,7 @@ class ReaderController(
         session.admitted = true
         val deferred = CompletableDeferred<String>()
         session.write = deferred
-        scope.launch {
+        lastLookupWrite = scope.launch {
             try {
                 val id = lookupWriteMutex.withLock {
                     withContext(Dispatchers.IO) {
@@ -605,7 +624,7 @@ class ReaderController(
         if (!session.admitted) return
         val write = session.write ?: return
         val selectedGeneration = session.generation
-        scope.launch {
+        lastPromotionWrite = scope.launch {
             val eventId = try {
                 write.await()
             } catch (error: CancellationException) {
@@ -788,8 +807,9 @@ class ReaderController(
     fun onGenuineUserScroll() {
         if (contextRequest == null || inspectionTouchStarted) return
         inspectionTouchStarted = true
-        scope.launch {
+        lastRecencyWrite = scope.launch {
             try {
+                progressGate.beforeWrite(documentId)
                 withContext(Dispatchers.IO) { repository.touchDocument(documentId) }
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -804,6 +824,7 @@ class ReaderController(
         lastProgressSave = scope.launch {
             try {
                 progressWriteMutex.withLock {
+                    progressGate.beforeWrite(documentId)
                     withContext(Dispatchers.IO) {
                         repository.saveProgress(
                             documentId,
@@ -822,9 +843,29 @@ class ReaderController(
         }
     }
 
-    /** Wait for the latest explicit anchor write before leaving or reopening. */
+    /**
+     * Waits for the latest accepted anchor and recency writes.
+     *
+     * Both are activity writes of this Reader lifetime; leaving it must not publish
+     * either one after a newer Reader has restored an older row.
+     */
     suspend fun awaitPendingProgress() {
         lastProgressSave?.join()
+        lastRecencyWrite?.join()
+    }
+
+    /**
+     * Waits for every accepted durable write this Reader may still have in flight.
+     *
+     * The caller closes the controller first, so no new lookup or status can start;
+     * already admitted commit/promotion/status writes are allowed to finish. Network
+     * inference and unadmitted lookups are deliberately not part of this barrier.
+     */
+    suspend fun awaitAcceptedWrites() {
+        awaitPendingProgress()
+        lastLookupWrite?.join()
+        lastPromotionWrite?.join()
+        lastStatusWrite?.join()
     }
 
     fun clearError() {
@@ -1208,7 +1249,7 @@ class ReaderController(
         // Reads that started before this write are stale from here on.
         statusReadGeneration += 1
         wordStatusBusy = true
-        scope.launch {
+        lastStatusWrite = scope.launch {
             val result = try {
                 withContext(Dispatchers.IO) {
                     val target = when {
