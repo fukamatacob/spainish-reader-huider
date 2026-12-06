@@ -187,6 +187,9 @@ class VocabularyContextNavigationTest {
         compose.waitUntil(20_000) { viewModel().reader?.pendingAnchor == null }
         compose.waitForIdle()
 
+        val inspectingReader = requireNotNull(viewModel().reader)
+        assertEquals(ContextualTranslationSeam.provider != null, inspectingReader.contextualUiEnabled)
+        assertNull("opening an exact saved occurrence is passive", inspectingReader.contextualTranslation)
         assertTargetVisible(fixture.targetParagraphIndex)
         // The durable resume position (block 0) is not the context target.
         compose.onNodeWithTag("reader-paragraph-0").assertDoesNotExist()
@@ -457,6 +460,9 @@ class VocabularyContextNavigationTest {
         val reader = requireNotNull(viewModel().reader)
         val token = reader.readerDocument!!.tokens.first { it.normalized == fixture.surface }
         compose.runOnUiThread { reader.onTokenTap(token, 1_000L, 500L) }
+        if (reader.contextualUiEnabled) {
+            assertEquals("only the user's tap starts the context request", true, reader.contextualTranslation != null)
+        }
         compose.waitUntil(10_000) { reader.lookup is LookupUi.Success }
         val success = reader.lookup as LookupUi.Success
         compose.runOnUiThread {

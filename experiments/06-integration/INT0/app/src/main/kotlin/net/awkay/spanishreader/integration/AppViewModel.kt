@@ -627,6 +627,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             lexicalLookupError = container.languageCoreError,
             statusGate = readerTestSeams.statusGate,
             progressGate = readerTestSeams.progressGate,
+            autoContextTranslation = ContextualTranslationSeam.provider != null,
         )
         reader = controller
         screen = Screen.Reader(documentId)
@@ -694,6 +695,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             contextRequest = request,
             statusGate = readerTestSeams.statusGate,
             progressGate = readerTestSeams.progressGate,
+            autoContextTranslation = ContextualTranslationSeam.provider != null,
         )
         reader = controller
         screen = Screen.Reader(request.identity.documentId)
