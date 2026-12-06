@@ -46,7 +46,7 @@ data class PendingFileImport(val uri: Uri)
  * explicitly opens it or cancels it; nothing is committed until the normal editor
  * actions are used.
  */
-data class PendingShareText(val text: String, val title: String)
+data class PendingShareText(val text: String, val title: String, val articleUrl: String? = null)
 
 /** Same bound the pre-existing TXT path enforced. */
 private const val MAX_TXT_BYTES = 5 * 1024 * 1024
@@ -81,6 +81,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 ++studioVisit
                 invalidateStudioRequest()
             }
+            closeUrlImport()
             currentScreen = value
         }
     var library: List<LibraryItem> by mutableStateOf(emptyList())
@@ -985,7 +986,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
         // An admitted commit/persistence, an actual picker launch, its pending
         // confirmation or a queued result all own the single import slot.
-        if (importBusy || importPreparing || renameTarget != null ||
+        if (urlInput != null || importBusy || importPreparing || renameTarget != null ||
             pendingFileImport != null || queuedFileImport != null ||
             pickerLaunchPending
         ) {
@@ -1008,14 +1009,14 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             // Restore/retry/error owns entry. Keep one visible request; only its own
             // initial restore, still owned by the same explicit navigation, may adopt it
             // without an explicit Open.
-            pendingShare = PendingShareText(parsed.text, parsed.title)
+            pendingShare = PendingShareText(parsed.text, parsed.title, parsed.articleUrl)
             coldShareRestoreGeneration = if (ownedInitialRestore) restoreGeneration else null
             coldShareNavigationGeneration =
                 if (ownedInitialRestore) explicitNavigationGeneration else null
             sharePromptVisible = true
             return
         }
-        pendingShare = PendingShareText(parsed.text, parsed.title)
+        pendingShare = PendingShareText(parsed.text, parsed.title, parsed.articleUrl)
         coldShareRestoreGeneration = null
         coldShareNavigationGeneration = null
         sharePromptVisible = true
@@ -1044,6 +1045,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         if (studioResultEditing) return
         val pending = pendingShare ?: return
         if (!shareAdmissionOpen()) return
+        if (pending.articleUrl != null) {
+            openSharedArticle(pending)
+            return
+        }
         val existing = importDraft
         if (existing.hasUnsavedDraft()) {
             // The existing explicit Replace/Cancel confirmation owns this decision. The
@@ -1435,7 +1440,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      * write cannot be bypassed by a stale confirmation.
      */
     private fun shareAdmissionOpen(): Boolean =
-        !studioOwnsImporter &&
+        urlInput == null && !studioOwnsImporter &&
         importDraftEntryAllowed() &&
             !importBusy &&
             !importPreparing &&
@@ -1585,7 +1590,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      * write is admitted. Retry paths use this too, so a retry can never run during a
      * commit and erase the snapshot that commit is about to write.
      */
-    private fun draftStoreAdmissionOpen(): Boolean = !importBusy && !studioOwnsImporter
+    private fun draftStoreAdmissionOpen(): Boolean = !importBusy && !studioOwnsImporter && urlInput == null
 
     init {
         // Started here, after every piece of import state is initialized. A ViewModel
@@ -1798,7 +1803,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      * not lose it; only the source kind is guaranteed to be a paste when there was none.
      */
     fun showPasteEditor() {
-        if (studioOwnsImporter) return
+        if (studioOwnsImporter || urlInput != null) return
         consumeStartupResume()
         invalidatePendingAdmissions()
         // An admitted commit or persistence owns the flow; a competing entry must not start.
@@ -1944,6 +1949,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun adoptPickedFile(uri: Uri) {
+        if (urlInput != null) {
+            message = "Finish or cancel the web article import, then select the file again."
+            return
+        }
         if (studioOwnsImporter) {
             message = "Finish or leave the AI editor, then select the file again."
             return
@@ -1999,7 +2008,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      * (Share candidate, file confirmation, queued file, busy write) owns the importer.
      */
     private fun pickerAdmissionOpen(): Boolean =
-        !studioOwnsImporter &&
+        urlInput == null && !studioOwnsImporter &&
             importDraftEntryAllowed() &&
             !importBusy &&
             !importPreparing &&
@@ -2014,7 +2023,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             !vocabularyStatusBusy
 
     fun confirmReplaceWithPendingFile() {
-        if (importBusy || studioOwnsImporter) return
+        if (importBusy || studioOwnsImporter || urlInput != null) return
         // Same gate as the picker: no replacement until the saved draft is readable.
         if (!importDraftEntryAllowed()) return
         val pending = pendingFileImport ?: return
@@ -2040,7 +2049,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      * draft stays untouched until the read actually succeeds.
      */
     private fun loadFileIntoEditor(uri: Uri) {
-        if (importBusy || studioOwnsImporter) return
+        if (importBusy || studioOwnsImporter || urlInput != null) return
         val retainedDraft = importDraft
         val token = importOwner.begin()
         cancelSharePreparation()
@@ -2113,7 +2122,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         pending: PendingImportDuplicate? = null,
         resetPosition: Boolean = false,
     ) {
-        if (importBusy || screen != Screen.Import) return
+        if (importBusy || urlInput != null || screen != Screen.Import) return
         val draft = importDraft ?: return
         val token = importOwner.begin()
         cancelSharePreparation()
@@ -2583,6 +2592,96 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 }
             }
         }
+    }
+
+    var urlInput by mutableStateOf<String?>(null)
+        private set
+    var urlLoading by mutableStateOf(false)
+        private set
+    var urlError by mutableStateOf<String?>(null)
+        private set
+    private var urlJob: Job? = null
+
+    val draftHasTextForUrl: Boolean get() = importDraft.hasUnsavedDraft()
+
+    fun openUrlImport(initial: String = "") {
+        if (!pickerAdmissionOpen() || reader != null || !readerTransitionSettled) {
+            message = "Finish the current import or navigation before importing a URL."
+            return
+        }
+        consumeStartupResume()
+        invalidatePendingAdmissions()
+        urlInput = initial
+    }
+
+    private fun openSharedArticle(pending: PendingShareText) {
+        if (!shareAdmissionOpen() || pendingShare !== pending) return
+        val link = pending.articleUrl ?: return
+        pendingShare = null
+        sharePromptVisible = false
+        urlInput = link
+    }
+
+    fun editUrlInput(value: String) {
+        if (urlLoading) return
+        urlInput = value
+        urlError = null
+    }
+
+    fun closeUrlImport() {
+        if (urlInput == null) return
+        val refreshOriginal = urlJob != null && screen == Screen.Import && importPreview is ImportPreview.Checking
+        if (urlJob != null) importOwner.begin()
+        urlJob = null
+        urlInput = null
+        urlLoading = false
+        urlError = null
+        if (refreshOriginal) importDraft?.let { preview(it) }
+    }
+
+    fun fetchUrlArticle() {
+        val url = urlInput ?: return
+        if (urlLoading || importBusy) return
+        val original = importDraft
+        urlLoading = true
+        urlError = null
+        val token = importOwner.begin()
+        val work = viewModelScope.launch(start = kotlinx.coroutines.CoroutineStart.LAZY) {
+            try {
+                when (val result = container.articleImporter.fetch(url.trim())) {
+                    is net.awkay.spanishreader.poc05c.web.ArticleResult.Failed -> {
+                        if (importOwner.owns(token) && urlInput != null) urlError = result.message
+                    }
+                    is net.awkay.spanishreader.poc05c.web.ArticleResult.Ready -> {
+                        val candidate = ImportDraft(DocumentSourceKind.PASTE, result.sourceName,
+                            result.title, result.text, titleIsSuggested = false)
+                        val prepared = prepareHeavy(candidate)
+                        if (!importOwner.owns(token) || urlInput == null || importDraft !== original) return@launch
+                        if (prepared !is HeavyPreparation.Ready) {
+                            urlError = "This article could not be prepared for the editor."
+                            return@launch
+                        }
+                        urlJob = null
+                        closeUrlImport()
+                        importDraft = candidate
+                        screen = Screen.Import
+                        publishPreview(ImportPreview.Ready(prepared.document, prepared.wordCount))
+                    }
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                if (importOwner.owns(token) && urlInput != null) urlError = "Could not prepare the article."
+            } finally {
+                if (urlJob === coroutineContext[Job]) {
+                    urlLoading = false
+                    urlJob = null
+                }
+            }
+        }
+        urlJob = work
+        importOwner.attach(token, work)
+        work.start()
     }
 
     private val studioPrefs = application.getSharedPreferences("text-studio-settings", 0)

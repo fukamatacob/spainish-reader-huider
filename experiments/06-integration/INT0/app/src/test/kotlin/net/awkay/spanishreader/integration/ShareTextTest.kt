@@ -65,11 +65,9 @@ class ShareTextTest {
             "  http://example.com/articulo  ",
             "HTTPS://Example.com/A",
         )) {
-            val rejected = parse(text = url)
-            assertTrue("$url must be refused", rejected is ShareTextParse.Rejected)
-            assertTrue(
-                (rejected as ShareTextParse.Rejected).message.contains("copy its text", true),
-            )
+            val offered = parse(text = url) as ShareTextParse.Accepted
+            assertEquals(url.trim(), offered.articleUrl)
+            assertEquals(url, offered.text)
         }
     }
 

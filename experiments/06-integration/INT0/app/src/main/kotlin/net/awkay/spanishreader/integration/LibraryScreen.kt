@@ -190,6 +190,7 @@ fun LibraryScreen(
                     onOpen = onOpen,
                     onPaste = onPaste,
                     onGenerate = { viewModel.openTextStudio(StudioMode.GENERATE) },
+                    onUrl = { viewModel.openUrlImport() },
                     onFile = onFile,
                     onRename = onRename,
                     onArchive = viewModel::setLibraryDocumentArchived,
@@ -375,6 +376,7 @@ private fun LibraryHomeSections(
     onOpen: (String) -> Unit,
     onPaste: () -> Unit,
     onGenerate: () -> Unit,
+    onUrl: () -> Unit,
     onFile: () -> Unit,
     onRename: (String, String) -> Unit,
     onArchive: (String, Boolean) -> Unit,
@@ -423,6 +425,14 @@ private fun LibraryHomeSections(
         onClick = onGenerate,
     )
 
+    Spacer(Modifier.height(12.dp))
+    BentoAction(
+        title = "Import URL",
+        subtitle = "Web article",
+        icon = Icons.Outlined.FolderOpen,
+        modifier = Modifier.fillMaxWidth().testTag("bento-url"),
+        onClick = onUrl,
+    )
     if (projection.readingNow.isNotEmpty()) {
         Spacer(Modifier.height(32.dp))
         SectionHeader("Reading now")

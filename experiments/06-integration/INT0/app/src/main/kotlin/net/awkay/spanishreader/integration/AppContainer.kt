@@ -26,6 +26,8 @@ class AppContainer(
      */
     draftFileName: String = ImportDraftStore.FILE_NAME,
     llmFactory: (Context) -> LlmCoordinator = { LlmCoordinator(it) },
+    val articleImporter: net.awkay.spanishreader.poc05c.web.WebArticleImporter =
+        net.awkay.spanishreader.poc05c.web.WebArticleImporter(),
 ) : Closeable {
     private val appContext = context.applicationContext
     val userRepository: UserRepository by lazy {

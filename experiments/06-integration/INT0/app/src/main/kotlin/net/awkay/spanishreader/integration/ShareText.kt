@@ -9,7 +9,7 @@ private const val SHARE_ACTION = "android.intent.action.SEND"
 private const val SHARE_MIME = "text/plain"
 
 /** A single absolute http/https link and nothing else around it. */
-private val URL_ONLY = Regex("^https?://\\S+$", RegexOption.IGNORE_CASE)
+internal val URL_ONLY = Regex("^[A-Za-z][A-Za-z0-9+.-]*://\\S+$", RegexOption.IGNORE_CASE)
 
 /**
  * Result of reading one external share intent.
@@ -26,7 +26,7 @@ sealed interface ShareTextParse {
     data class Rejected(val message: String) : ShareTextParse
 
     /** Accepted plain text, exactly as the sender provided it. */
-    data class Accepted(val text: String, val title: String) : ShareTextParse
+    data class Accepted(val text: String, val title: String, val articleUrl: String? = null) : ShareTextParse
 }
 
 /**
@@ -35,9 +35,8 @@ sealed interface ShareTextParse {
  * Content is converted with `toString()` and never trimmed, normalized, re-wrapped or
  * truncated: line endings, accents and non-BMP characters are preserved. The existing
  * import character limit is the only size bound; a too-long share is refused rather
- * than shortened. A lone URL is refused with an instruction, because a link is not the
- * article text SPEC §10.2.2 describes. Text that merely contains a URL is original text
- * and is accepted unchanged.
+ * than shortened. A standalone web link selects the explicit article-fetch flow.
+ * Ambiguous shares keep the original text and can offer a link import in the editor.
  */
 fun parseSharedText(
     action: String?,
@@ -66,10 +65,10 @@ fun parseSharedText(
     }
     // Surrounding whitespace is ignored only for deciding that the content is a link;
     // the original text is never modified.
-    if (URL_ONLY.matches(text.trim())) {
-        return ShareTextParse.Rejected(
-            "This is a web link. Open the article, copy its text, and share the text instead.",
-        )
-    }
-    return ShareTextParse.Accepted(text = text, title = suggestedPasteTitle(text))
+    val lines = text.lineSequence().map(String::trim).filter(String::isNotEmpty).toList()
+    val link = lines.lastOrNull()?.takeIf(URL_ONLY::matches)
+    val plainTitle = text.trim().lines().size == 2 && lines.size == 2 && lines.first().length <= 120 &&
+        !lines.first().contains("://") && lines.first().last() !in ".?!"
+    return ShareTextParse.Accepted(text, suggestedPasteTitle(text),
+        link?.takeIf { lines.size == 1 || plainTitle })
 }

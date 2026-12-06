@@ -138,6 +138,11 @@ private fun ReaderHuiderContent(viewModel: AppViewModel) {
                         adaptLabel = "Adapt with AI · ${viewModel.studioSettings.level.name}",
                         onAdapt = { viewModel.openTextStudio(StudioMode.ADAPT, immediate = true) },
                         onAdaptSettings = { viewModel.openTextStudio(StudioMode.ADAPT) },
+                        onImportSharedLink = viewModel.importDraft
+                            ?.takeIf { it.sourceName == SHARED_SOURCE_NAME }
+                            ?.text?.lineSequence()?.map(String::trim)
+                            ?.filter(URL_ONLY::matches)?.take(2)?.toList()?.singleOrNull()
+                            ?.let { link -> { viewModel.openUrlImport(link) } },
                     )
                     Screen.History -> HistoryScreen(
                         items = viewModel.history,
@@ -199,6 +204,37 @@ private fun ReaderHuiderContent(viewModel: AppViewModel) {
                             )
                         }
                     }
+                }
+                viewModel.urlInput?.let { url ->
+                    AlertDialog(
+                        onDismissRequest = viewModel::closeUrlImport,
+                        title = { Text("Import URL") },
+                        text = {
+                            Column {
+                                OutlinedTextField(
+                                    value = url,
+                                    onValueChange = viewModel::editUrlInput,
+                                    enabled = !viewModel.urlLoading,
+                                    label = { Text("HTTPS article URL") },
+                                    modifier = Modifier.testTag("url-input"),
+                                )
+                                viewModel.urlError?.let { Text(it) }
+                            }
+                        },
+                        confirmButton = {
+                            TextButton(
+                                enabled = url.isNotBlank() && !viewModel.urlLoading,
+                                onClick = viewModel::fetchUrlArticle,
+                            ) {
+                                Text(when {
+                                    viewModel.urlLoading -> "Fetching…"
+                                    viewModel.draftHasTextForUrl -> "Fetch and replace draft"
+                                    else -> "Fetch article"
+                                })
+                            }
+                        },
+                        dismissButton = { TextButton(onClick = viewModel::closeUrlImport) { Text("Cancel") } },
+                    )
                 }
                 if (viewModel.confirmDiscardStudioResult) {
                     AlertDialog(

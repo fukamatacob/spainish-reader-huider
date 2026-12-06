@@ -77,6 +77,7 @@ android {
     }
 
     compileOptions {
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -139,8 +140,16 @@ if (lcAnchoredExperimental) {
     android.buildFeatures.buildConfig = true
 }
 
+// Android uses the JVM stdlib shipped with Klead. Some older Compose metadata
+// also requests the legacy common-only module, which supplies no Android classes.
+configurations.configureEach {
+    exclude(group = "org.jetbrains.kotlin", module = "kotlin-stdlib-common")
+}
+
 dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
     implementation(project(":core"))
+    implementation(project(":web"))
     implementation(project(":llm"))
     implementation(project(":secure"))
 

@@ -80,6 +80,7 @@ fun ImportScreen(
     adaptLabel: String = "Adapt with AI · A2",
     onAdapt: (() -> Unit)? = null,
     onAdaptSettings: (() -> Unit)? = null,
+    onImportSharedLink: (() -> Unit)? = null,
 ) {
     val text = draft?.text.orEmpty()
     val title = draft?.title.orEmpty()
@@ -233,6 +234,9 @@ fun ImportScreen(
 
             if (aiResult && hasOriginal) {
                 TextButton(onClick = onBack, enabled = !frozen) { Text("Use original draft") }
+            }
+            if (canSave && onImportSharedLink != null) {
+                TextButton(onClick = onImportSharedLink) { Text("Import shared link") }
             }
             if (!aiResult && canSave && onAdapt != null && onAdaptSettings != null) {
                 Text("Adapting sends this text and any enabled pinned words to DeepSeek. Requests may incur charges.")

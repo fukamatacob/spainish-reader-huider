@@ -18,3 +18,5 @@ include(":app")
 include(":core")
 include(":llm")
 include(":secure")
+
+include(":web")
