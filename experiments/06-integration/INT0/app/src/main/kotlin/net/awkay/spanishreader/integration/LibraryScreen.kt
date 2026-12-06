@@ -174,6 +174,7 @@ fun LibraryScreen(
                     onOpen = onOpen,
                     onRename = onRename,
                     onArchive = viewModel::setLibraryDocumentArchived,
+                    onDelete = viewModel::openLibraryDelete,
                 )
             } else {
                 LibraryHomeSections(
@@ -190,6 +191,7 @@ fun LibraryScreen(
                     onFile = onFile,
                     onRename = onRename,
                     onArchive = viewModel::setLibraryDocumentArchived,
+                    onDelete = viewModel::openLibraryDelete,
                 )
             }
         }
@@ -236,6 +238,7 @@ private fun LibrarySearchResults(
     onOpen: (String) -> Unit,
     onRename: (String, String) -> Unit,
     onArchive: (String, Boolean) -> Unit,
+    onDelete: (String, String) -> Unit,
 ) {
     // Errors and loading are kept apart from the results so neither replaces the list
     // the user is currently looking at.
@@ -280,6 +283,7 @@ private fun LibrarySearchResults(
                 onClick = { onOpen(item.document.id) },
                 onRename = { onRename(item.document.id, item.document.title) },
                 onArchive = { onArchive(item.document.id, true) },
+                onDelete = { onDelete(item.document.id, item.document.title) },
             )
         }
     }
@@ -371,12 +375,16 @@ private fun LibraryHomeSections(
     onFile: () -> Unit,
     onRename: (String, String) -> Unit,
     onArchive: (String, Boolean) -> Unit,
+    onDelete: (String, String) -> Unit,
 ) {
     if (projection.continueReading != null) {
         ContinueCard(
             item = projection.continueReading,
             onClick = { onOpen(projection.continueReading.document.id) },
             onArchive = { onArchive(projection.continueReading.document.id, true) },
+            onDelete = {
+                onDelete(projection.continueReading.document.id, projection.continueReading.document.title)
+            },
             onRename = {
                 onRename(projection.continueReading.document.id, projection.continueReading.document.title)
             },
@@ -417,6 +425,7 @@ private fun LibraryHomeSections(
                 onClick = { onOpen(item.document.id) },
                 onRename = { onRename(item.document.id, item.document.title) },
                 onArchive = { onArchive(item.document.id, true) },
+                onDelete = { onDelete(item.document.id, item.document.title) },
             )
         }
         if (projection.readingNow.size > READING_NOW_COLLAPSED) {
@@ -437,6 +446,7 @@ private fun LibraryHomeSections(
                 onClick = { onOpen(item.document.id) },
                 onRename = { onRename(item.document.id, item.document.title) },
                 onArchive = { onArchive(item.document.id, true) },
+                onDelete = { onDelete(item.document.id, item.document.title) },
             )
         }
     }
@@ -450,6 +460,7 @@ private fun LibraryHomeSections(
                 onClick = { onOpen(item.document.id) },
                 onRename = { onRename(item.document.id, item.document.title) },
                 onArchive = { onArchive(item.document.id, true) },
+                onDelete = { onDelete(item.document.id, item.document.title) },
             )
         }
     }
@@ -470,6 +481,7 @@ private fun LibraryHomeSections(
                     onClick = { onOpen(item.document.id) },
                     onRename = { onRename(item.document.id, item.document.title) },
                     onArchive = { onArchive(item.document.id, false) },
+                    onDelete = { onDelete(item.document.id, item.document.title) },
                 )
             }
         }
@@ -562,6 +574,7 @@ private fun ContinueCard(
     onClick: () -> Unit,
     onRename: () -> Unit,
     onArchive: () -> Unit,
+    onDelete: () -> Unit,
 ) {
     val percent = item.progressPercent()
     Column(
@@ -584,6 +597,7 @@ private fun ContinueCard(
                 title = item.document.title,
                 onRename = onRename,
                 onArchive = onArchive,
+                onDelete = onDelete,
                 archived = item.document.archivedAt != null,
                 tag = "library-overflow-continue",
             )
@@ -662,6 +676,7 @@ private fun ReadingRow(
     onClick: () -> Unit,
     onRename: () -> Unit,
     onArchive: () -> Unit,
+    onDelete: () -> Unit,
 ) {
     val percent = item.progressPercent()
     val target = item.progressFraction()
@@ -696,6 +711,7 @@ private fun ReadingRow(
                 title = item.document.title,
                 onRename = onRename,
                 onArchive = onArchive,
+                onDelete = onDelete,
                 archived = item.document.archivedAt != null,
                 tag = "library-overflow-${item.document.id}",
             )
@@ -726,6 +742,7 @@ private fun DocumentOverflowAction(
     title: String,
     onRename: () -> Unit,
     onArchive: () -> Unit,
+    onDelete: () -> Unit,
     archived: Boolean,
     tag: String,
 ) {
@@ -758,6 +775,14 @@ private fun DocumentOverflowAction(
                 },
                 modifier = Modifier.heightIn(min = 48.dp)
                     .testTag(if (archived) "library-restore-item" else "library-archive-item"),
+            )
+            DropdownMenuItem(
+                text = { Text("Delete", style = LibraryType.ui, color = ReaderColors.ink) },
+                onClick = {
+                    expanded = false
+                    onDelete()
+                },
+                modifier = Modifier.heightIn(min = 48.dp).testTag("library-delete-item"),
             )
         }
     }

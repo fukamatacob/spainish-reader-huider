@@ -217,6 +217,27 @@ private fun ReaderHuiderContent(viewModel: AppViewModel) {
                         onDismiss = viewModel::dismissRename,
                     )
                 }
+                viewModel.deleteTarget?.let { target ->
+                    AlertDialog(
+                        onDismissRequest = viewModel::dismissLibraryDelete,
+                        title = { Text("Delete “${target.title}”?") },
+                        text = { Text("The full text will be permanently deleted. Learning history and saved excerpts will remain.") },
+                        confirmButton = {
+                            TextButton(
+                                onClick = viewModel::confirmLibraryDelete,
+                                enabled = !viewModel.libraryMutationSaving,
+                                modifier = Modifier.testTag("library-delete-confirm"),
+                            ) { Text("Delete permanently") }
+                        },
+                        dismissButton = {
+                            TextButton(
+                                onClick = viewModel::dismissLibraryDelete,
+                                enabled = !viewModel.libraryMutationSaving,
+                                modifier = Modifier.testTag("library-delete-cancel"),
+                            ) { Text("Cancel") }
+                        },
+                    )
+                }
                 // A picked file never silently discards a draft the user already wrote.
                 // Only a pick that survived the restore is a replacement decision. A pick
                 // queued during the restore must not show this dialog.

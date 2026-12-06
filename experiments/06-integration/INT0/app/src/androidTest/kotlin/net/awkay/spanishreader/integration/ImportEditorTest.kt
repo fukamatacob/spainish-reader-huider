@@ -99,6 +99,35 @@ class ImportEditorTest {
     }
 
     @Test
+    fun reimportOfDeletedTextKeepsDraftAndSnapshotAndDoesNotCreateACopy() {
+        val text = "Este texto eliminado conserva el historial."
+        val id = kotlinx.coroutines.runBlocking {
+            val result = net.awkay.spanishreader.poc05a.document.TxtImporter.importText(text, "Deleted.txt", "Deleted")
+            repository.importDocument(
+                (result as net.awkay.spanishreader.poc05a.document.ImportResult.Success).document,
+                net.awkay.spanishreader.integration.core.userdb.DocumentSourceKind.PASTE,
+            )
+        }
+        assertEquals(UserRepository.DeleteResult.Deleted, repository.deleteDocument(id, 10))
+        openPasteEditor()
+        typeText(text)
+        val draft = requireNotNull(viewModel().importDraft)
+        val snapshot = java.io.File(context.noBackupFilesDir, DRAFT_FILE)
+        compose.runOnUiThread { viewModel().leaveImportEditor() }
+        compose.waitUntil(15_000) { viewModel().screen is Screen.Library && snapshot.isFile }
+        val before = snapshot.readText()
+        openPasteEditor()
+        compose.waitUntil(15_000) { viewModel().importDraft?.text == text }
+        compose.onNodeWithTag("import-save-later").performClick()
+        compose.waitUntil(15_000) { viewModel().message?.contains("previously deleted") == true }
+        assertTrue(viewModel().screen is Screen.Import)
+        assertEquals(draft, viewModel().importDraft)
+        assertEquals(before, snapshot.readText())
+        assertEquals(1, count("documents"))
+        assertTrue(repository.listLibrary(includeArchived = true).isEmpty())
+    }
+
+    @Test
     fun archivedCollisionKeepsEditorAndDraftSnapshotUntilExplicitRestore() {
         val text = "Este texto archivado conserva su identidad."
         val id = kotlinx.coroutines.runBlocking {

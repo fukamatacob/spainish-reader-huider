@@ -8,14 +8,14 @@ import android.database.sqlite.SQLiteOpenHelper
  * Separate app-private user database. WAL is enabled on the helper before its first open;
  * foreign keys are enabled in onConfigure. The read-only dictionary asset is never opened here.
  *
- * Version 3 adds the archive timestamp. The v1 and v2 assets stay intact. Fresh installs
- * use the v3 schema and earlier installs upgrade sequentially in the framework transaction. A failed migration throws, which makes
+ * Version 4 adds positional metadata for deleted contexts. Earlier assets stay intact.
+ * Fresh installs use the v4 schema and earlier installs upgrade sequentially in the framework transaction. A failed migration throws, which makes
  * SQLiteOpenHelper roll the upgrade back instead of leaving a half-migrated database.
  */
 class UserDatabase(
     context: Context,
     name: String = "int0-user.db",
-    private val schemaAsset: String = "schemas/3.sql",
+    private val schemaAsset: String = "schemas/4.sql",
 ) : SQLiteOpenHelper(context.applicationContext, name, null, USER_DB_VERSION) {
     private val appContext = context.applicationContext
 
@@ -39,18 +39,19 @@ class UserDatabase(
     }
 
     /**
-     * Additive upgrades from v1 or v2. There is no downgrade and no
+     * Additive upgrades from v1, v2 or v3. There is no downgrade and no
      * destructive path that could silently drop user data.
      */
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        if (oldVersion !in 1..2 || newVersion != 3) {
+        if (oldVersion !in 1..3 || newVersion != 4) {
             throw IllegalStateException("Unsupported user DB migration: $oldVersion -> $newVersion")
         }
         if (oldVersion == 1) {
             applyMigration(db, MIGRATION_1_2)
             seedMissingEpochs(db)
         }
-        applyMigration(db, MIGRATION_2_3)
+        if (oldVersion < 3) applyMigration(db, MIGRATION_2_3)
+        applyMigration(db, MIGRATION_3_4)
     }
 
     private fun applyMigration(db: SQLiteDatabase, asset: String) {
@@ -76,6 +77,7 @@ class UserDatabase(
     }
 
     companion object {
+        const val MIGRATION_3_4 = "schemas/migration-3-4.sql"
         const val MIGRATION_2_3 = "schemas/migration-2-3.sql"
         const val MIGRATION_1_2 = "schemas/migration-1-2.sql"
 

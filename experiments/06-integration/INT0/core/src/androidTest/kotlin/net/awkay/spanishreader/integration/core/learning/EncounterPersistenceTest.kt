@@ -58,7 +58,131 @@ class EncounterPersistenceTest {
     // ------------------------------------------------------------- migration
 
     @Test
-    fun archiveMigrationPreservesPopulatedV2AndMatchesFreshV3() {
+    fun populatedV3UpgradeRetainsAllRowsAndMatchesFreshV4() {
+        seedV1()
+        val before = openLegacy().use { db ->
+            for (asset in listOf("migration-1-2.sql", "migration-2-3.sql")) {
+                val ddl = context.assets.open("schemas/$asset").bufferedReader().use { it.readText() }
+                UserDatabase.statements(ddl).forEach { db.execSQL(it) }
+            }
+            db.execSQL("UPDATE documents SET archived_at = 43")
+            db.execSQL("INSERT INTO learning_epochs(lexical_unit_id, epoch) SELECT lexical_unit_id, 4 FROM saved_words")
+            db.execSQL(
+                """INSERT INTO learning_encounters
+                   (lexical_unit_id, sentence_key, epoch, content_hash, document_model_version,
+                    blocks_revision, document_id, block_id, block_ordinal, block_text_hash,
+                    sentence_start_utf16, sentence_end_utf16, evidence_lookup_event_id, recorded_at)
+                   SELECT e.lexical_unit_id, 'legacy-sentence', 4, d.content_hash, d.document_model_version,
+                          d.blocks_revision, e.document_id, e.block_id, b.ordinal, b.block_text_hash,
+                          0, e.token_end_utf16, e.id, 123
+                   FROM lookup_events e JOIN documents d ON d.id=e.document_id
+                   JOIN document_blocks b ON b.document_id=e.document_id AND b.block_id=e.block_id""",
+            )
+            db.version = 3
+            archiveRelevantRows(db, documentColumns = null)
+        }
+        UserDatabase(context, LEGACY_DB).use { helper ->
+            val db = helper.writableDatabase
+            assertEquals(4, db.version)
+            assertEquals(before, archiveRelevantRows(db, documentColumns = null))
+            assertEquals(schemaOf(freshV1ThenUpgrade = false), schemaMap(db))
+            assertEquals(0, count(db, "SELECT COUNT(*) FROM deleted_context_positions"))
+            db.rawQuery("PRAGMA foreign_key_check", null).use { assertFalse(it.moveToFirst()) }
+        }
+    }
+
+    @Test
+    fun permanentDeleteErasesPayloadAndKeepsLifetimeHistoryAndEpochZeroIdentity() {
+        val fixture = importAndResolve()
+        val ambiguous = importAndResolveAmbiguous(promote = false)
+        val db = repository.databaseForTests()
+        val occurrence = fixture.allOccurrences().first()
+        repository.saveProgress(fixture.documentId, occurrence.block.blockId, 3, 1, 1, 25)
+        repository.touchDocument(fixture.documentId, 30)
+        val key = fixture.key(0)
+        val event = fixture.eventFor(0)
+        assertTrue(repository.recordEncounter(key, event, fixture.epoch, 31) is EncounterWrite.Inserted)
+        repository.setWordPinned(fixture.unitId, true, 32)
+        db.execSQL(
+            "UPDATE learning_epochs SET epoch=0,reset_event_id=NULL,reset_block_id=NULL," +
+                "reset_sentence_start_utf16=NULL,reset_sentence_end_utf16=NULL WHERE lexical_unit_id=?",
+            arrayOf(fixture.unitId),
+        )
+        db.execSQL("UPDATE learning_encounters SET epoch=0 WHERE lexical_unit_id=?", arrayOf(fixture.unitId))
+        repository.setDocumentArchived(fixture.documentId, true, 40)
+        val before = deletionRetainedRows(db)
+        val priorResets = repository.resetSentences(fixture.unitId)
+        assertTrue(priorResets.single().isHistorical)
+        val progress = repository.loadProgress(fixture.documentId)
+        val pendingAck = DictionaryInstaller.open(context).use { dictionary ->
+            acknowledgement(fixture.documentId, occurrence.block.blockId, occurrence.block.text,
+                occurrence.tokenStartUtf16, occurrence.tokenEndUtf16, dictionary.lookup("comió"), 90)
+        }
+        val ambiguousEvent = ambiguous.allOccurrences().first().eventId
+        val candidate = db.rawQuery(
+            "SELECT candidate_key FROM lookup_candidates WHERE event_id=? ORDER BY rank LIMIT 1", arrayOf(ambiguousEvent),
+        ).use { it.moveToFirst(); it.getString(0) }
+
+        assertEquals(UserRepository.DeleteResult.Deleted, repository.deleteDocument(fixture.documentId, 50))
+        assertEquals(UserRepository.DeleteResult.Deleted, repository.deleteDocument(ambiguous.documentId, 60))
+        assertEquals(UserRepository.DeleteResult.AlreadyDeleted, repository.deleteDocument(fixture.documentId, 70))
+        assertEquals(UserRepository.DeleteResult.NotFound, repository.deleteDocument("missing", 80))
+        assertEquals(50L, queryLong(db, "SELECT MIN(deleted_at) FROM documents"))
+        assertEquals(0, count(db, "SELECT COUNT(*) FROM documents WHERE source_text <> '' OR archived_at IS NOT NULL"))
+        assertEquals(0, count(db, "SELECT COUNT(*) FROM document_blocks WHERE text <> ''"))
+        assertEquals(9, count(db, "SELECT COUNT(*) FROM deleted_context_positions"))
+        assertTrue(repository.listLibrary(includeArchived = true).isEmpty())
+        assertNull(repository.loadDocument(fixture.documentId))
+        assertEquals(net.awkay.spanishreader.integration.core.userdb.ProgressRestore.None, repository.restoreProgress(fixture.documentId))
+        assertEquals(progress, repository.loadProgress(fixture.documentId))
+        assertEquals(priorResets, repository.resetSentences(fixture.unitId))
+
+        repository.touchDocument(fixture.documentId, 100)
+        assertTrue(runCatching { repository.saveProgress(fixture.documentId, occurrence.block.blockId, 0, 9, 9) }.isFailure)
+        assertTrue(runCatching { repository.recordDisplayedLookup(pendingAck) }.isFailure)
+        assertTrue(runCatching { repository.promoteCandidate(ambiguousEvent, candidate) }.isFailure)
+        assertEquals(EncounterWrite.Rejected(RejectReason.STALE_REVISION), repository.recordEncounter(key, event, 0, 100))
+        assertEquals(before, deletionRetainedRows(db))
+        assertEquals(9, repository.history().size)
+        db.rawQuery("PRAGMA foreign_key_check", null).use { assertFalse(it.moveToFirst()) }
+    }
+
+    @Test
+    fun midDeleteFailureRollsBackPositionsAndBlockScrubbing() {
+        val fixture = importAndResolve()
+        val db = repository.databaseForTests()
+        val before = repository.loadDocument(fixture.documentId)
+        val unit = repository.vocabularyDetail(fixture.unitId)
+        val retained = deletionRetainedRows(db)
+        db.execSQL(
+            """CREATE TEMP TRIGGER fail_delete BEFORE UPDATE OF deleted_at ON documents
+               BEGIN SELECT RAISE(ABORT, 'injected final delete failure'); END""",
+        )
+        try {
+            assertTrue(runCatching { repository.deleteDocument(fixture.documentId, 50) }.isFailure)
+            assertEquals(0, count(db, "SELECT COUNT(*) FROM deleted_context_positions"))
+            assertEquals(before, repository.loadDocument(fixture.documentId))
+            assertEquals(unit, repository.vocabularyDetail(fixture.unitId))
+            assertEquals(retained, deletionRetainedRows(db))
+        } finally {
+            db.execSQL("DROP TRIGGER fail_delete")
+        }
+    }
+
+    private fun deletionRetainedRows(db: SQLiteDatabase): Map<String, List<List<String?>>> {
+        val rows = archiveRelevantRows(
+            db, documentColumns = "id,title,source_kind,source_name,content_hash,document_model_version," +
+                "blocks_revision,encoding,had_bom,ambiguous_encoding,word_count,created_at,updated_at,last_opened_at",
+        )
+        // Block payload is the fifth zero-based column of the packaged schema.
+        val cell = db.rawQuery("SELECT * FROM document_blocks LIMIT 0", null).use { it.getColumnIndexOrThrow("text") }
+        return rows + ("document_blocks" to rows.getValue("document_blocks").map { row ->
+            row.filterIndexed { index, _ -> index != cell }
+        })
+    }
+
+    @Test
+    fun archiveMigrationPreservesPopulatedV2AndMatchesFreshSchema() {
         seedV1()
         val before = openLegacy().use { db ->
             val ddl = context.assets.open("schemas/migration-1-2.sql").bufferedReader().use { it.readText() }
@@ -83,7 +207,7 @@ class EncounterPersistenceTest {
             val v3 = archiveRelevantRows(migrated, documentColumns =
                 "id,title,source_kind,source_name,source_text,content_hash,document_model_version,blocks_revision," +
                     "encoding,had_bom,ambiguous_encoding,word_count,created_at,updated_at,last_opened_at,deleted_at")
-            assertEquals(3, migrated.version)
+            assertEquals(4, migrated.version)
             assertEquals(before, v3)
             assertNull(queryNullableString(migrated, "SELECT archived_at FROM documents"))
             assertEquals(schemaOf(freshV1ThenUpgrade = false), schemaMap(migrated))

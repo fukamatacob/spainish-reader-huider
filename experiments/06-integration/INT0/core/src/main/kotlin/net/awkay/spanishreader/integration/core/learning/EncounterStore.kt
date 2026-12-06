@@ -425,6 +425,10 @@ class EncounterStore(private val db: SQLiteDatabase) {
         expectedEpoch: Int,
         recordedAt: Long,
     ): EncounterWrite {
+        val live = db.rawQuery(
+            "SELECT 1 FROM documents WHERE id = ? AND deleted_at IS NULL", arrayOf(key.documentId),
+        ).use { it.moveToFirst() }
+        if (!live) return EncounterWrite.Rejected(RejectReason.STALE_REVISION)
         val status = savedStatus(key.lexicalUnitId)
             ?: return EncounterWrite.Rejected(RejectReason.UNKNOWN_UNIT)
         if (!DecayPolicy.accumulatesEncounters(status)) {
@@ -639,9 +643,11 @@ class EncounterStore(private val db: SQLiteDatabase) {
         // exact-type coercion never silently excludes every tied row.
         val events = mutableListOf<HistoricalEvent>()
         db.rawQuery(
-            """SELECT id, document_id, block_id, token_start_utf16, token_end_utf16
-               FROM lookup_events
-               WHERE lexical_unit_id = ?
+            """SELECT e.id, e.document_id, e.block_id, e.token_start_utf16, e.token_end_utf16,
+                      d.deleted_at, p.sentence_start_utf16, p.sentence_end_utf16
+               FROM lookup_events e JOIN documents d ON d.id = e.document_id
+               LEFT JOIN deleted_context_positions p ON p.event_id = e.id
+               WHERE e.lexical_unit_id = ?
                  AND display_committed = 1
                  AND resolution = 'RESOLVED'
                  AND COALESCE(
@@ -650,7 +656,7 @@ class EncounterStore(private val db: SQLiteDatabase) {
                              ELSE occurred_at
                          END,
                          occurred_at) = CAST(? AS INTEGER)
-               ORDER BY id""",
+               ORDER BY e.id""",
             arrayOf(lexicalUnitId, maxAt.toString()),
         ).use { cursor ->
             while (cursor.moveToNext()) {
@@ -659,24 +665,31 @@ class EncounterStore(private val db: SQLiteDatabase) {
                     blockId = cursor.getString(2),
                     tokenStartUtf16 = cursor.getInt(3),
                     tokenEndUtf16 = cursor.getInt(4),
+                    deleted = !cursor.isNull(5),
+                    savedOffsets = if (cursor.isNull(6)) null else cursor.getInt(6) to cursor.getInt(7),
                 )
             }
         }
         val result = LinkedHashMap<String, ResetSentence>()
         events.forEach { event ->
-            val blockText = blockText(event.documentId, event.blockId) ?: return@forEach
-            if (event.tokenEndUtf16 > blockText.length) return@forEach
-            val bounds = net.awkay.spanishreader.integration.core.reader.SentenceSegmenter.boundsAt(
-                blockText, event.tokenStartUtf16, event.tokenEndUtf16,
-            )
-            val key = "${event.documentId}|${event.blockId}|${bounds.startUtf16}|${bounds.endUtf16}"
+            val (start, end) = if (event.deleted) {
+                event.savedOffsets ?: return@forEach
+            } else {
+                val text = blockText(event.documentId, event.blockId) ?: return@forEach
+                if (event.tokenEndUtf16 > text.length) return@forEach
+                val bounds = net.awkay.spanishreader.integration.core.reader.SentenceSegmenter.boundsAt(
+                    text, event.tokenStartUtf16, event.tokenEndUtf16,
+                )
+                bounds.startUtf16 to bounds.endUtf16
+            }
+            val key = listOf(event.documentId, event.blockId, start, end).joinToString("|")
             result.getOrPut(key) {
                 ResetSentence(
                     epoch = 0,
                     resetEventId = null,
                     blockId = event.blockId,
-                    sentenceStartUtf16 = bounds.startUtf16,
-                    sentenceEndUtf16 = bounds.endUtf16,
+                    sentenceStartUtf16 = start,
+                    sentenceEndUtf16 = end,
                     isHistorical = true,
                 ).withCanonicalIdentity(null, event.blockId, event.documentId)
             }
@@ -799,6 +812,8 @@ class EncounterStore(private val db: SQLiteDatabase) {
         val blockId: String,
         val tokenStartUtf16: Int,
         val tokenEndUtf16: Int,
+        val deleted: Boolean,
+        val savedOffsets: Pair<Int, Int>?,
     )
 }
 

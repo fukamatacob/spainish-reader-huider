@@ -5,6 +5,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasTestTag
@@ -112,6 +113,17 @@ class VocabularyContextNavigationTest {
         } finally {
             db.endTransaction()
         }
+    }
+
+    @Test
+    fun deletedSourceStillShowsSavedContextWithoutAnOpenAction() {
+        val fixture = seedSimpleContextFixture("deleted-source")
+        assertEquals(UserRepository.DeleteResult.Deleted, repository.deleteDocument(fixture.documentId))
+        openVocabulary()
+        openTargetDetail(fixture)
+        compose.onNodeWithTag("vocabulary-context-" + fixture.newestEventId).assertHasNoClickAction()
+        compose.onNodeWithText("Source unavailable").assertExists()
+        assertTrue(viewModel().screen is Screen.VocabularyDetail)
     }
 
     @Test

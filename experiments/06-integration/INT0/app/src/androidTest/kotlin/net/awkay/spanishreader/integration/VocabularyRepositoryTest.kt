@@ -367,6 +367,39 @@ class VocabularyRepositoryTest {
     }
 
     @Test
+    fun deletedContextsKeepExactGroupsAndExposeUnverifiedExcerptsSeparately() = runBlocking {
+        val id = importText("La ventana está abierta.\n\nLa ventana está abierta.")
+        val window = candidate("delete-window", "ventana", "window")
+        repeat(2) { record(id, "ventana", window, now = 1_000L + it) }
+        recordInBlock(id, 1, "ventana", window, now = 2_000)
+        val secondId = importText("Otra ventana en la casa.")
+        record(secondId, "ventana", window, now = 3_000)
+        database.writableDatabase.execSQL(
+            "UPDATE document_blocks SET block_text_hash='unverified' WHERE document_id=?", arrayOf(secondId),
+        )
+        val unit = repository.vocabularyEntries().single().lexicalUnitId
+        val before = requireNotNull(repository.vocabularyDetail(unit))
+        assertEquals(2, before.totalContextCount)
+        assertEquals(1, before.unverifiedLookupEventCount)
+        assertEquals(UserRepository.DeleteResult.Deleted, repository.deleteDocument(id, 5_000))
+        assertEquals(UserRepository.DeleteResult.Deleted, repository.deleteDocument(secondId, 6_000))
+        val after = requireNotNull(repository.vocabularyDetail(unit))
+        assertEquals(before.totalContextCount, after.totalContextCount)
+        assertEquals(before.distinctContexts.map { group ->
+            group.copy(representative = group.representative.copy(sourceAvailable = false))
+        }, after.distinctContexts)
+        assertEquals(1, after.unverifiedLookupEventCount)
+        assertEquals("Otra ventana en la casa.", after.unavailableSnapshots.single().sentence)
+        assertTrue(!after.unavailableSnapshots.single().sourceAvailable)
+        val group = after.distinctContexts.first()
+        val request = net.awkay.spanishreader.integration.core.userdb.VocabularyContextRequest(
+            unit, group.representative.eventId, requireNotNull(group.identity),
+        )
+        assertTrue(repository.lookupVocabularyContext(request) is
+            net.awkay.spanishreader.integration.core.userdb.VocabularyContextLookup.Unavailable)
+    }
+
+    @Test
     fun equalTokenOffsetsInTwoBlocksDoNotShareSentenceBounds() = runBlocking {
         // Two blocks of ONE document with the word at the SAME token offsets but sentences
         // of different length. A bounds cache keyed by document + offsets (without the

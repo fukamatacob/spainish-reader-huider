@@ -30,6 +30,7 @@ data class VocabularyContext(
     val documentId: String,
     val documentTitle: String,
     val occurredAt: Long,
+    val sourceAvailable: Boolean = true,
 )
 
 /**
@@ -129,4 +130,5 @@ data class VocabularyDetail(
      * count by text.
      */
     val unverifiedLookupEventCount: Int = 0,
+    val unavailableSnapshots: List<VocabularyContext> = emptyList(),
 )

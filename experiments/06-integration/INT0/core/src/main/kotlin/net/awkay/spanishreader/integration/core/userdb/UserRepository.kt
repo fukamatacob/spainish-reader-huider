@@ -88,11 +88,18 @@ class UserRepository(
             DOCUMENT_BLOCKS_REVISION,
             document.sourceText,
         )
-        findActiveDocumentByHash(contentHash)?.let { return it }
         val id = UUID.randomUUID().toString()
         val wordCount = document.storedWordCount()
         db.beginTransaction()
         try {
+            findActiveDocumentByHash(contentHash)?.let {
+                db.setTransactionSuccessful()
+                return it
+            }
+            db.rawQuery(
+                "SELECT id FROM documents WHERE content_hash = ? AND deleted_at IS NOT NULL ORDER BY id LIMIT 1",
+                arrayOf(contentHash),
+            ).use { if (it.moveToFirst()) throw DeletedDocumentConflict(it.getString(0)) }
             db.insertOrThrow("documents", null, ContentValues().apply {
                 put("id", id)
                 put("title", document.title)
@@ -138,6 +145,60 @@ class UserRepository(
 
     class ArchivedDocumentConflict(val documentId: String) :
         IllegalStateException("This text is archived. Restore it from Archive, then try importing again.")
+
+    class DeletedDocumentConflict(val documentId: String) :
+        IllegalStateException("This text was previously deleted. Restoration is not available yet.")
+
+    enum class DeleteResult { Deleted, AlreadyDeleted, NotFound }
+
+    fun deleteDocument(documentId: String, now: Long = System.currentTimeMillis()): DeleteResult {
+        db.beginTransaction()
+        try {
+            val document = loadDocumentMetadata(documentId) ?: return DeleteResult.NotFound
+            if (document.deletedAt != null) return DeleteResult.AlreadyDeleted
+
+            saveDeletedContextPositions(documentId)
+            db.update("document_blocks", ContentValues().apply { put("text", "") },
+                "document_id = ?", arrayOf(documentId))
+            check(db.update("documents", ContentValues().apply {
+                put("source_text", "")
+                put("deleted_at", now)
+                putNull("archived_at")
+            }, "id = ? AND deleted_at IS NULL", arrayOf(documentId)) == 1)
+            db.setTransactionSuccessful()
+            return DeleteResult.Deleted
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    private fun saveDeletedContextPositions(documentId: String) {
+        db.rawQuery(
+            """SELECT id, block_id, block_text_hash, token_start_utf16, token_end_utf16
+               FROM lookup_events WHERE document_id = ? AND display_committed = 1
+               ORDER BY block_id, token_start_utf16, token_end_utf16""",
+            arrayOf(documentId),
+        ).use { events ->
+            var blockId: String? = null
+            var block: BlockSource? = null
+            val bounds = mutableMapOf<Pair<Int, Int>, SentenceBounds?>()
+            while (events.moveToNext()) {
+                val eventBlock = events.getString(1)
+                if (blockId != eventBlock) {
+                    blockId = eventBlock
+                    block = readBlockSource(documentId, eventBlock)
+                    bounds.clear()
+                }
+                val sentence = verifiedSentence(block, events.getString(2), events.getInt(3), events.getInt(4), bounds)
+                    ?: continue
+                db.insertOrThrow("deleted_context_positions", null, ContentValues().apply {
+                    put("event_id", events.getString(0))
+                    put("sentence_start_utf16", sentence.startUtf16)
+                    put("sentence_end_utf16", sentence.endUtf16)
+                })
+            }
+        }
+    }
 
     enum class ArchiveResult { Changed, Unchanged, NotFound }
 
@@ -185,14 +246,20 @@ class UserRepository(
     }
 
     fun loadDocument(documentId: String): Pair<StoredDocument, List<StoredBlock>>? {
-        val metadata = loadDocumentMetadata(documentId) ?: return null
-        val sourceText = readTextChunked(
-            table = "documents",
-            where = "id = ?",
-            args = arrayOf(documentId),
-            column = "source_text",
-        )
-        return metadata.copy(sourceText = sourceText) to loadBlocks(documentId)
+        db.beginTransactionNonExclusive()
+        try {
+            val metadata = loadDocumentMetadata(documentId) ?: return null
+            if (metadata.deletedAt != null) return null
+            val sourceText = readTextChunked(
+                table = "documents",
+                where = "id = ?",
+                args = arrayOf(documentId),
+                column = "source_text",
+            )
+            return metadata.copy(sourceText = sourceText) to loadBlocks(documentId)
+        } finally {
+            db.endTransaction()
+        }
     }
 
     fun toDocument(document: StoredDocument, blocks: List<StoredBlock>): Document {
@@ -312,7 +379,7 @@ class UserRepository(
     }
 
     fun touchDocument(documentId: String, now: Long = System.currentTimeMillis()) {
-        db.update("documents", ContentValues().apply { put("last_opened_at", now) }, "id = ?", arrayOf(documentId))
+        db.update("documents", ContentValues().apply { put("last_opened_at", now) }, "id = ? AND deleted_at IS NULL", arrayOf(documentId))
     }
 
     /**
@@ -339,21 +406,27 @@ class UserRepository(
     }
 
     fun restoreProgress(documentId: String): ProgressRestore = withProgressLock(documentId) {
-        val progress = loadProgress(documentId) ?: return@withProgressLock ProgressRestore.None
-        val document = loadDocumentMetadata(documentId) ?: return@withProgressLock ProgressRestore.None
-        val blocks = loadBlocks(documentId)
-        val block = blocks.firstOrNull { it.blockId == progress.anchorBlockId }
-            ?: return@withProgressLock ProgressRestore.Fallback(
-                blocks.firstOrNull()?.blockId ?: return@withProgressLock ProgressRestore.None,
-            )
-        val versionMatches = progress.contentHash == document.contentHash &&
-            progress.documentModelVersion == document.documentModelVersion &&
-            progress.blocksRevision == document.blocksRevision
-        if (!versionMatches) return@withProgressLock ProgressRestore.Rebased(block.blockId)
-        if (!validOffset(block.text, progress.anchorOffsetUtf16)) {
-            return@withProgressLock ProgressRestore.SafePosition(block.blockId)
+        db.beginTransactionNonExclusive()
+        try {
+            val progress = loadProgress(documentId) ?: return@withProgressLock ProgressRestore.None
+            val document = loadDocumentMetadata(documentId) ?: return@withProgressLock ProgressRestore.None
+            if (document.deletedAt != null) return@withProgressLock ProgressRestore.None
+            val blocks = loadBlocks(documentId)
+            val block = blocks.firstOrNull { it.blockId == progress.anchorBlockId }
+                ?: return@withProgressLock ProgressRestore.Fallback(
+                    blocks.firstOrNull()?.blockId ?: return@withProgressLock ProgressRestore.None,
+                )
+            val versionMatches = progress.contentHash == document.contentHash &&
+                progress.documentModelVersion == document.documentModelVersion &&
+                progress.blocksRevision == document.blocksRevision
+            if (!versionMatches) return@withProgressLock ProgressRestore.Rebased(block.blockId)
+            if (!validOffset(block.text, progress.anchorOffsetUtf16)) {
+                return@withProgressLock ProgressRestore.SafePosition(block.blockId)
+            }
+            ProgressRestore.Valid(progress)
+        } finally {
+            db.endTransaction()
         }
-        ProgressRestore.Valid(progress)
     }
 
     fun saveProgress(
@@ -407,6 +480,7 @@ class UserRepository(
         }
         db.beginTransaction()
         try {
+            requireLiveDocument(documentId)
             val current = loadProgress(documentId)
             if (current == null) {
                 db.insertOrThrow("reading_progress", null, values)
@@ -510,6 +584,7 @@ class UserRepository(
     ): String {
         db.beginTransaction()
         try {
+            requireLiveDocument(snapshot.documentId)
             val existing = readEventSnapshot(snapshot.sessionId)
             if (existing != null) {
                 require(existing == expected) { "session already has a different display payload" }
@@ -627,8 +702,9 @@ class UserRepository(
         db.beginTransaction()
         try {
             val event = db.rawQuery(
-                "SELECT display_committed, display_resolution, resolution, selected_candidate_key, dictionary_version " +
-                    "FROM lookup_events WHERE id = ?",
+                "SELECT e.display_committed, e.display_resolution, e.resolution, e.selected_candidate_key, " +
+                    "e.dictionary_version FROM lookup_events e JOIN documents d ON d.id = e.document_id " +
+                    "WHERE e.id = ? AND d.deleted_at IS NULL",
                 arrayOf(eventId),
             ).use { cursor ->
                 if (!cursor.moveToFirst()) null else EventPromotionState(
@@ -987,6 +1063,7 @@ class UserRepository(
             totalContextCount = read.totalDistinct,
             distinctContexts = read.groups,
             unverifiedLookupEventCount = read.unverifiedEventCount,
+            unavailableSnapshots = read.unavailableSnapshots,
         )
     }
 
@@ -1006,12 +1083,24 @@ class UserRepository(
      * their events and the unverifiable count come from the same traversal.
      */
     private fun readVocabularyContexts(lexicalUnitId: String): ContextRead {
+        db.beginTransactionNonExclusive()
+        try {
+            return readVocabularyContextsSnapshot(lexicalUnitId)
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    private fun readVocabularyContextsSnapshot(lexicalUnitId: String): ContextRead {
         db.rawQuery(
             """SELECT e.id, e.surface_form, e.context_sentence, e.document_id, d.title,
                       e.occurred_at, e.block_id, e.block_text_hash,
-                      e.token_start_utf16, e.token_end_utf16
+                      e.token_start_utf16, e.token_end_utf16, d.deleted_at,
+                      p.sentence_start_utf16, p.sentence_end_utf16, b.block_text_hash
                FROM lookup_events e
                JOIN documents d ON d.id = e.document_id
+               LEFT JOIN deleted_context_positions p ON p.event_id = e.id
+               LEFT JOIN document_blocks b ON b.document_id = e.document_id AND b.block_id = e.block_id
                WHERE e.display_committed = 1
                  AND e.resolution = 'RESOLVED'
                  AND e.lexical_unit_id = ?
@@ -1026,10 +1115,11 @@ class UserRepository(
             // The key must carry the FULL block identity: the same offsets in two blocks
             // of one document are different sentences, and a document-only key would
             // reuse one block's bounds for another.
-            val bounds = mutableMapOf<Triple<Pair<String, String>, Int, Int>, SentenceBounds?>()
+            val bounds = mutableMapOf<Pair<String, String>, MutableMap<Pair<Int, Int>, SentenceBounds?>>()
             // Events arrive newest first, so the first event of a key is its representative.
             val grouped = LinkedHashMap<SentenceIdentity, VocabularyContextGroup>()
             var unverified = 0
+            val unavailableSnapshots = mutableListOf<VocabularyContext>()
             while (cursor.moveToNext()) {
                 val context = VocabularyContext(
                     eventId = cursor.getString(0),
@@ -1038,6 +1128,7 @@ class UserRepository(
                     documentId = cursor.getString(3),
                     documentTitle = cursor.getString(4),
                     occurredAt = cursor.getLong(5),
+                    sourceAvailable = cursor.isNull(10),
                 )
                 val blockId = cursor.getString(6)
                 val eventBlockHash = cursor.getString(7)
@@ -1045,50 +1136,24 @@ class UserRepository(
                 val tokenEnd = cursor.getInt(9)
                 val blockKey = context.documentId to blockId
 
-                // containsKey is the explicit missing sentinel: a cached null must not be
-                // treated as "not computed yet", which is what a nullable getOrPut does.
-                val block = if (blocks.containsKey(blockKey)) {
-                    blocks[blockKey]
-                } else {
-                    readBlockSource(context.documentId, blockId).also { blocks[blockKey] = it }
-                }
-                if (block == null) {
+                val offsets = if (context.sourceAvailable) {
+                    val block = if (blocks.containsKey(blockKey)) blocks[blockKey] else {
+                        readBlockSource(context.documentId, blockId).also { blocks[blockKey] = it }
+                    }
+                    verifiedSentence(block, eventBlockHash, tokenStart, tokenEnd, bounds.getOrPut(blockKey) { mutableMapOf() })
+                        ?.let { it.startUtf16 to it.endUtf16 }
+                } else if (!cursor.isNull(11) && eventBlockHash == cursor.getString(13)) {
+                    cursor.getInt(11) to cursor.getInt(12)
+                } else null
+                if (offsets == null) {
                     unverified += 1
-                    continue
-                }
-                // The event must belong to the stored revision of this block. This is
-                // checked before segmentation, so stale coordinates are never used.
-                if (eventBlockHash != block.blockTextHash) {
-                    unverified += 1
-                    continue
-                }
-                if (tokenStart < 0 || tokenEnd <= tokenStart || tokenEnd > block.text.length) {
-                    unverified += 1
-                    continue
-                }
-                val spanKey = Triple(blockKey, tokenStart, tokenEnd)
-                // Same sentinel rule: an invalid span caches null and is not recomputed.
-                val sentence = if (bounds.containsKey(spanKey)) {
-                    bounds[spanKey]
-                } else {
-                    val derived = SentenceSegmenter.boundsAt(block.text, tokenStart, tokenEnd)
-                    // The validated range contract: both ends are real code-point
-                    // boundaries inside the text and describe a non-empty sentence.
-                    val valid = derived.endUtf16 > derived.startUtf16 &&
-                        isCodePointBoundary(block.text, derived.startUtf16) &&
-                        isCodePointBoundary(block.text, derived.endUtf16)
-                    (if (valid) derived else null).also { bounds[spanKey] = it }
-                }
-                if (sentence == null) {
-                    unverified += 1
+                    if (!context.sourceAvailable && unavailableSnapshots.size < VOCABULARY_CONTEXT_LIMIT) {
+                        unavailableSnapshots += context
+                    }
                     continue
                 }
                 val identity = SentenceIdentity(
-                    documentId = context.documentId,
-                    blockId = blockId,
-                    blockTextHash = block.blockTextHash,
-                    sentenceStartUtf16 = sentence.startUtf16,
-                    sentenceEndUtf16 = sentence.endUtf16,
+                    context.documentId, blockId, eventBlockHash, offsets.first, offsets.second,
                 )
                 val existing = grouped[identity]
                 grouped[identity] = if (existing == null) {
@@ -1101,6 +1166,7 @@ class UserRepository(
                 groups = grouped.values.take(VOCABULARY_CONTEXT_LIMIT),
                 totalDistinct = grouped.size,
                 unverifiedEventCount = unverified,
+                unavailableSnapshots = unavailableSnapshots,
             )
         }
     }
@@ -1128,7 +1194,29 @@ class UserRepository(
             args = arrayOf(documentId, blockId),
             column = "text",
         )
+        if (CanonicalHash.block(text) != metadata.second) return null
         return BlockSource(ordinal = metadata.first, blockTextHash = metadata.second, text = text)
+    }
+
+    private fun verifiedSentence(
+        block: BlockSource?,
+        eventBlockHash: String,
+        tokenStart: Int,
+        tokenEnd: Int,
+        cache: MutableMap<Pair<Int, Int>, SentenceBounds?>,
+    ): SentenceBounds? {
+        if (block == null || block.blockTextHash != eventBlockHash) return null
+        val text = block.text
+        if (tokenStart < 0 || tokenEnd <= tokenStart || tokenEnd > text.length ||
+            !isCodePointBoundary(text, tokenStart) || !isCodePointBoundary(text, tokenEnd)
+        ) return null
+        val key = tokenStart to tokenEnd
+        if (cache.containsKey(key)) return cache[key]
+        val bounds = SentenceSegmenter.boundsAt(text, tokenStart, tokenEnd)
+        return bounds.takeIf {
+            it.startUtf16 in 0..tokenStart && it.endUtf16 in tokenEnd..text.length &&
+                isCodePointBoundary(text, it.startUtf16) && isCodePointBoundary(text, it.endUtf16)
+        }.also { cache[key] = it }
     }
 
     private data class BlockSource(
@@ -1214,6 +1302,7 @@ class UserRepository(
         val totalDistinct: Int,
         /** Lookup events whose stored sentence could not be verified; not contexts. */
         val unverifiedEventCount: Int,
+        val unavailableSnapshots: List<VocabularyContext>,
     )
 
     /**
@@ -1463,6 +1552,13 @@ class UserRepository(
             if (!cursor.isNull(1)) throw ArchivedDocumentConflict(id)
             id
         }
+
+    private fun requireLiveDocument(documentId: String) {
+        val live = db.rawQuery(
+            "SELECT 1 FROM documents WHERE id = ? AND deleted_at IS NULL", arrayOf(documentId),
+        ).use { it.moveToFirst() }
+        require(live) { "Document no longer has a live source." }
+    }
 
     private fun loadDocumentMetadata(documentId: String): StoredDocument? =
         db.rawQuery(

@@ -4,8 +4,8 @@ import net.awkay.spanishreader.integration.core.dictionary.LocalDictionaryCandid
 import net.awkay.spanishreader.integration.core.learning.LearningIntensity
 import net.awkay.spanishreader.integration.core.model.CanonicalHash
 
-/** User DB schema version. v3 adds the optional archive timestamp. */
-const val USER_DB_VERSION = 3
+/** User DB schema version. v4 retains positional metadata for deleted contexts. */
+const val USER_DB_VERSION = 4
 const val DOCUMENT_MODEL_VERSION = "0.2"
 const val DOCUMENT_BLOCKS_REVISION = 1
 

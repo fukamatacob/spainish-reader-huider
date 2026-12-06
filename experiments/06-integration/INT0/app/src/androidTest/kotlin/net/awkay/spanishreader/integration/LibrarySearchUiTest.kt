@@ -305,6 +305,44 @@ class LibrarySearchUiTest {
         assertEquals(original.progress, repository.listLibrary().first { it.document.id == original.document.id }.progress)
     }
 
+    @Test
+    fun confirmsPermanentDeleteByNameCancelsSafelyAndSkipsDocumentOnRestart() {
+        val original = repository.listLibrary().first { it.document.title == STARTED_TITLE }
+        fun openConfirm() {
+            compose.onNodeWithTag("library-overflow-continue").performClick()
+            compose.onNodeWithTag("library-delete-item").performClick()
+            compose.onNodeWithText("Delete “$STARTED_TITLE”?").assertExists()
+        }
+        openConfirm()
+        compose.onNodeWithTag("library-delete-cancel").performClick()
+        assertEquals(original.document.id, repository.listLibrary().first { it.document.title == STARTED_TITLE }.document.id)
+        openConfirm()
+        compose.onNodeWithTag("library-delete-confirm").performClick()
+        compose.waitUntil(15_000) {
+            viewModel().library.none { it.document.id == original.document.id } && !viewModel().libraryLoading
+        }
+        assertTrue(repository.listLibrary(includeArchived = true).none { it.document.id == original.document.id })
+        assertNull(repository.loadDocument(original.document.id))
+        assertEquals(original.progress, repository.loadProgress(original.document.id))
+        compose.runOnUiThread { viewModel().openLibrarySearch(); viewModel().updateLibrarySearchQuery(STARTED_TITLE) }
+        compose.waitUntil(15_000) { viewModel().librarySearch.results.isEmpty() }
+        val store = androidx.lifecycle.ViewModelStore()
+        try {
+            val application = ApplicationProvider.getApplicationContext<IntegrationApplication>()
+            lateinit var fresh: AppViewModel
+            compose.runOnUiThread {
+                fresh = androidx.lifecycle.ViewModelProvider(
+                    store, androidx.lifecycle.ViewModelProvider.AndroidViewModelFactory.getInstance(application),
+                )[AppViewModel::class.java]
+            }
+            compose.waitUntil(15_000) { fresh.startupResumeDecided }
+            assertTrue(fresh.screen is Screen.Library)
+            assertTrue(fresh.library.none { it.document.id == original.document.id })
+        } finally {
+            compose.runOnUiThread { store.clear() }
+        }
+    }
+
     private data class Snapshot(
         val progress: List<String>,
         val lookups: Int,

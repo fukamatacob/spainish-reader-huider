@@ -150,7 +150,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     var renameSaving: Boolean by mutableStateOf(false)
         private set
 
-    var archiveSaving: Boolean by mutableStateOf(false)
+    var libraryMutationSaving: Boolean by mutableStateOf(false)
         private set
 
     var history: List<LookupEventRecord> by mutableStateOf(emptyList())
@@ -391,37 +391,75 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      * the dialog appears; a slow first snapshot must not replace the user's screen.
      */
     fun openRename(documentId: String, currentTitle: String) {
-        if (renameSaving || archiveSaving) return
+        if (renameSaving || libraryMutationSaving || deleteTarget != null) return
         consumeStartupResume()
         invalidatePendingAdmissions()
         renameTarget = RenameTarget(documentId, currentTitle)
         renameDraft = currentTitle
     }
 
-    fun setLibraryDocumentArchived(documentId: String, archived: Boolean) {
-        if (screen !is Screen.Library || !readerTransitionSettled || archiveSaving ||
-            renameTarget != null || importBusy || importPreparing || sharePreparationActive ||
-            pickerLaunchPending || pendingFileImport != null || queuedFileImport != null ||
-            pendingShareReplace != null
-        ) return
+    var deleteTarget: DeleteTarget? by mutableStateOf(null)
+        private set
+
+    data class DeleteTarget(val documentId: String, val title: String)
+
+    private fun libraryMutationAllowed(): Boolean =
+        screen is Screen.Library && reader == null && readerTransitionSettled && !libraryMutationSaving &&
+            renameTarget == null && !renameSaving && !importBusy && !importPreparing && !sharePreparationActive &&
+            !importDraftRecovering && !importDraftPersisting && !pickerLaunchPending &&
+            pendingFileImport == null && queuedFileImport == null && pendingShareReplace == null
+
+    fun openLibraryDelete(documentId: String, title: String) {
+        if (!libraryMutationAllowed() || deleteTarget != null) return
         consumeStartupResume()
         invalidatePendingAdmissions()
-        archiveSaving = true
+        deleteTarget = DeleteTarget(documentId, title)
+    }
+
+    fun dismissLibraryDelete() {
+        if (!libraryMutationSaving) deleteTarget = null
+    }
+
+    fun confirmLibraryDelete() {
+        val target = deleteTarget ?: return
+        if (!libraryMutationAllowed()) return
+        mutateLibrary("Could not delete the document") {
+            val result = withContext(Dispatchers.IO) {
+                container.userRepository.deleteDocument(target.documentId)
+            }
+            if (result == UserRepository.DeleteResult.NotFound) {
+                message = "This document no longer exists."
+            }
+            deleteTarget = null
+        }
+    }
+
+    fun setLibraryDocumentArchived(documentId: String, archived: Boolean) {
+        if (!libraryMutationAllowed() || deleteTarget != null) return
+        mutateLibrary("Could not update Archive") {
+            val result = withContext(Dispatchers.IO) {
+                container.userRepository.setDocumentArchived(documentId, archived)
+            }
+            if (result == UserRepository.ArchiveResult.NotFound) {
+                message = "This document no longer exists."
+            }
+        }
+    }
+
+    private fun mutateLibrary(failureMessage: String, write: suspend () -> Unit) {
+        consumeStartupResume()
+        invalidatePendingAdmissions()
+        libraryMutationSaving = true
         viewModelScope.launch {
             try {
-                val result = withContext(Dispatchers.IO) {
-                    container.userRepository.setDocumentArchived(documentId, archived)
-                }
-                if (result == UserRepository.ArchiveResult.NotFound) {
-                    message = "This document no longer exists."
-                }
+                write()
                 refreshLibrary()
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
-                message = "Could not update Archive: " + (error.message ?: "Try again.")
+                message = "$failureMessage: " + (error.message ?: "Try again.")
             } finally {
-                archiveSaving = false
+                libraryMutationSaving = false
             }
         }
     }
@@ -551,7 +589,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun openDocument(documentId: String) {
-        if (archiveSaving) return
+        if (libraryMutationSaving || deleteTarget != null) return
         consumeStartupResume()
         invalidatePendingAdmissions()
         val admission = pendingAdmissionGeneration
@@ -1546,7 +1584,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      * reads this one predicate, so rendering and admission cannot drift apart.
      */
     fun importDraftEntryAllowed(): Boolean =
-        !archiveSaving && importDraftRestored && !importDraftRecovering && importDraftRecoveryError == null
+        !libraryMutationSaving && deleteTarget == null && importDraftRestored && !importDraftRecovering && importDraftRecoveryError == null
 
     /** A file picked while the restore ran must not be dropped. */
     private fun resumeQueuedFileAfterRestore() {
@@ -2120,7 +2158,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun showHistory() {
-        if (archiveSaving) return
+        if (libraryMutationSaving || deleteTarget != null) return
         consumeStartupResume()
         invalidatePendingAdmissions()
         refreshHistory()
@@ -2128,7 +2166,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun showSettings() {
-        if (archiveSaving) return
+        if (libraryMutationSaving || deleteTarget != null) return
         consumeStartupResume()
         invalidatePendingAdmissions()
         refreshKeyState()
@@ -2190,7 +2228,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      * saved user data.
      */
     fun showVocabulary() {
-        if (archiveSaving) return
+        if (libraryMutationSaving || deleteTarget != null) return
         consumeStartupResume()
         invalidatePendingAdmissions()
         screen = Screen.Vocabulary

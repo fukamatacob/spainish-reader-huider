@@ -238,7 +238,7 @@ private fun VocabularyDetailBody(
                 )
                 Spacer(Modifier.height(6.dp))
             }
-            if (detail.contexts.isEmpty()) {
+            if (detail.contexts.isEmpty() && detail.unavailableSnapshots.isEmpty()) {
                 Text(
                     "No stored sentence for this word yet.",
                     style = LibraryType.ui,
@@ -251,7 +251,7 @@ private fun VocabularyDetailBody(
             val identity = groupsByEventId[context.eventId]?.identity
             VocabularyContextRow(
                 context = context,
-                onClick = identity?.let {
+                onClick = identity?.takeIf { context.sourceAvailable }?.let {
                     {
                         onOpenContext(
                             VocabularyContextRequest(
@@ -264,6 +264,13 @@ private fun VocabularyDetailBody(
                 },
             )
             HorizontalDivider(color = ReaderColors.outline)
+        }
+        if (detail.unavailableSnapshots.isNotEmpty()) {
+            item { SectionLabel("Saved lookup excerpts without verified positions") }
+            items(detail.unavailableSnapshots, key = { it.eventId }) { context ->
+                VocabularyContextRow(context, onClick = null)
+                HorizontalDivider(color = ReaderColors.outline)
+            }
         }
     }
 }
@@ -371,6 +378,9 @@ private fun VocabularyContextRow(context: VocabularyContext, onClick: (() -> Uni
             .testTag("vocabulary-context-${context.eventId}"),
     ) {
         Text(context.sentence, style = LibraryType.ui, color = ReaderColors.ink)
+        if (!context.sourceAvailable) {
+            Text("Source unavailable", style = LibraryType.meta, color = ReaderColors.inkMuted)
+        }
         Spacer(Modifier.height(8.dp))
         TonalPill(context.surfaceForm)
         Spacer(Modifier.height(6.dp))
