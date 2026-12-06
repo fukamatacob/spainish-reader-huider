@@ -40,6 +40,21 @@ class WebArticleImporterTest {
         assertTrue(importer.fetch(url) is ArticleResult.Failed)
     }
 
+    @Test fun specialPurposeAddressesBlockTheEntireDnsAnswer() {
+        val public = InetAddress.getByAddress(byteArrayOf(8, 8, 8, 8))
+        for (special in listOf("192.88.99.2", "2001:2::1", "3fff::1", "5f00::1")) {
+            val answer = InetAddress.getByName(special)
+            assertThrows(special, UnknownHostException::class.java) {
+                PublicDns(Dns { listOf(public, answer) }).lookup("example.com")
+            }
+        }
+        val mapped = java.net.Inet6Address.getByAddress(null,
+            byteArrayOf(0,0,0,0,0,0,0,0,0,0,-1,-1,8,8,8,8), -1)
+        assertThrows(UnknownHostException::class.java) {
+            PublicDns(Dns { listOf(public, mapped) }).lookup("example.com")
+        }
+    }
+
     @Test fun policyRejectsPrivateMixedAnswersAndUnsafeRedirects() {
         val policy = WebUrlPolicy()
         for (url in listOf("https://8.8.8.8/", "https://2130706433/", "https:////example.com/", "https://[::1]/", "https://@example.com/", "http://example.com/")) {

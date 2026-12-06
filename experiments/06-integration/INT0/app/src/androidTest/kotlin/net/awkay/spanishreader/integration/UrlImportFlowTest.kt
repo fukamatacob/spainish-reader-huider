@@ -14,6 +14,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import net.awkay.spanishreader.poc05a.document.EncodingKind
 import net.awkay.spanishreader.poc05c.web.WebArticleImporter
 import net.awkay.spanishreader.poc05c.web.WebFetchResult
@@ -33,6 +35,9 @@ class UrlImportFlowTest {
         val calls = AtomicInteger()
         val cancelled = AtomicInteger()
         val firstFetch = CompletableDeferred<Unit>()
+        val previewEntered = CompletableDeferred<Unit>()
+        val releasePreview = CompletableDeferred<Unit>()
+        val previewReleased = CompletableDeferred<Unit>()
         val html = """
             <html><head><title>La estación</title></head><body><main><article><h1>La estación</h1>
             <p>En la estación de la ciudad, los viajeros esperan el primer tren del día. El café está listo y los anuncios informan sobre el nuevo horario.</p>
@@ -75,23 +80,57 @@ class UrlImportFlowTest {
                 assertSame(original, vm.importDraft)
                 assertTrue(store.userRepository.listLibrary().isEmpty())
 
-                scenario.onActivity { activity ->
-                    val launchIntent = activity.intent
-                    try {
-                        activity.onNewIntent(Intent(Intent.ACTION_SEND).setType("text/plain")
-                            .putExtra(Intent.EXTRA_TEXT, "La estación\nhttps://example.com/a?label=synthetic"))
-                    } finally {
-                        // ActivityScenario matches the platform launch intent on close.
-                        activity.intent = launchIntent
+                fun share(text: String) {
+                    scenario.onActivity { activity ->
+                        val launchIntent = activity.intent
+                        try {
+                            activity.onNewIntent(Intent(Intent.ACTION_SEND).setType("text/plain")
+                                .putExtra(Intent.EXTRA_TEXT, text))
+                        } finally {
+                            activity.intent = launchIntent
+                        }
                     }
                 }
-                compose.waitUntil(20_000) { vm.urlInput != null }
+                val prose = "La estación\r\nhttps://example.com/a?label=synthetic"
+                share(prose)
+                compose.onNodeWithTag("share-replace-confirm").performClick()
+                compose.waitUntil(20_000) { vm.importDraft?.text == prose && vm.importPreview is ImportPreview.Ready }
                 assertEquals(1, calls.get())
+                compose.onNodeWithText("Import shared link").performScrollTo().performClick()
                 compose.onNodeWithText("Fetch and replace draft").performClick()
                 compose.waitUntil(20_000) { vm.urlError != null }
-                assertSame(original, vm.importDraft)
+                assertEquals(prose, vm.importDraft!!.text)
+                compose.onNodeWithText("Cancel").performClick()
+
+                compose.runOnIdle {
+                    vm.importTestSeams.beforePreviewPublish = {
+                        previewEntered.complete(Unit)
+                        withContext(NonCancellable) {
+                            releasePreview.await()
+                            previewReleased.complete(Unit)
+                            error("Synthetic stale preview failure")
+                        }
+                    }
+                    vm.setImportTitle("Original shared title")
+                }
+                compose.waitUntil(20_000) { previewEntered.isCompleted }
+                share("https://example.com/a?label=synthetic")
+                compose.waitUntil(20_000) { vm.urlInput != null }
+                assertEquals(2, calls.get())
+                compose.runOnIdle { vm.setImportText("Stale callback must not modify the source") }
+                assertEquals(prose, vm.importDraft!!.text)
                 compose.onNodeWithText("Fetch and replace draft").performClick()
-                compose.waitUntil(20_000) { vm.screen == Screen.Import && vm.importPreview is ImportPreview.Ready }
+                compose.waitUntil(20_000) { vm.screen == Screen.Import && vm.urlInput == null && vm.importPreview is ImportPreview.Ready }
+                val resultDraft = vm.importDraft!!
+                val resultPreview = vm.importPreview as ImportPreview.Ready
+                releasePreview.complete(Unit)
+                compose.waitUntil(20_000) { previewReleased.isCompleted }
+                compose.runOnIdle {
+                    assertSame(resultDraft, vm.importDraft)
+                    assertSame(resultPreview, vm.importPreview)
+                    assertEquals(resultDraft.text, resultPreview.document.sourceText)
+                    vm.importTestSeams.beforePreviewPublish = null
+                }
                 assertEquals("Web · example.com", vm.importDraft!!.sourceName)
                 assertTrue(vm.importDraft!!.text.contains("café"))
                 assertTrue(store.userRepository.listLibrary().isEmpty())
@@ -117,6 +156,7 @@ class UrlImportFlowTest {
             }
         } finally {
             firstFetch.complete(Unit)
+            releasePreview.complete(Unit)
             app.restoreProductionContainer()
             app.deleteDatabase(db)
             java.io.File(app.noBackupFilesDir, draft).delete()

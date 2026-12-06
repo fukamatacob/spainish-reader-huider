@@ -70,10 +70,6 @@ fun parseSharedText(
     }
     // Surrounding whitespace is ignored only for deciding that the content is a link;
     // the original text is never modified.
-    val lines = text.lineSequence().map(String::trim).filter(String::isNotEmpty).toList()
-    val link = lines.lastOrNull()?.takeIf(URL_ONLY::matches)
-    val plainTitle = text.trim().lines().size == 2 && lines.size == 2 && lines.first().length <= 120 &&
-        !lines.first().contains("://") && lines.first().last() !in ".?!"
-    return ShareTextParse.Accepted(text, suggestedPasteTitle(text),
-        link?.takeIf { lines.size == 1 || plainTitle })
+    val link = text.trim().takeIf(URL_ONLY::matches)
+    return ShareTextParse.Accepted(text, suggestedPasteTitle(text), link)
 }

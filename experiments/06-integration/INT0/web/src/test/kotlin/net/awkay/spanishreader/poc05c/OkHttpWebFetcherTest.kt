@@ -286,6 +286,18 @@ class OkHttpWebFetcherTest {
     }
 
     @Test
+    fun partialAndDeltaResponsesAreRejectedWithoutRetry() = runBlocking {
+        for (status in listOf(206, 226)) {
+            server.enqueue(MockResponse.Builder().code(status).addHeader("Content-Type", "text/html")
+                .body("<article>Incomplete article.</article>").build())
+            val result = fetcher.fetch(articleUrl()) as WebFetchResult.Failure
+            assertEquals("INCOMPLETE_ARTICLE", result.error.code)
+            assertEquals(status, result.error.httpStatus)
+        }
+        assertEquals(2, server.requestCount)
+    }
+
+    @Test
     fun bodyLimitUsesActualBytes() = runBlocking {
         server.enqueue(
             MockResponse.Builder()

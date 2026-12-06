@@ -179,6 +179,8 @@ internal object PublicAddress {
         if (a == 172 && b in 16..31) return false
         if (a == 192 && b == 0 && c in 0..0) return false
         if (a == 192 && b == 0 && c == 2) return false
+        // IANA special-purpose registry: deprecated 6to4 relay block, including 6a44.
+        if (a == 192 && b == 88 && c == 99) return false
         if (a == 192 && b == 168) return false
         if (a == 198 && b in 18..19) return false
         if (a == 198 && b == 51 && c == 100) return false
@@ -195,10 +197,8 @@ internal object PublicAddress {
         val third = bytes[2].toInt() and 0xff
         val fourth = bytes[3].toInt() and 0xff
 
-        // IPv4-mapped/6to4 addresses inherit the embedded IPv4 policy.
-        if (isIpv4Mapped(bytes)) {
-            return isPublicIpv4(bytes.copyOfRange(12, 16))
-        }
+        // A mapped IPv6 entry is not itself globally reachable.
+        if (isIpv4Mapped(bytes)) return false
         // Native IPv6 is public only inside the IANA global-unicast /3.
         // This rejects reserved, ULA, link-local, multicast and transition
         // space even when a prefix is missing from an explicit exception list.

@@ -86,6 +86,15 @@ class ShareTextTest {
     }
 
     @Test
+    fun shortTwoLineProseStaysExactAndOffersLinkSeparately() {
+        val text = "Hola familia\r\nhttps://example.com/a"
+        val accepted = parse(text = text) as ShareTextParse.Accepted
+        assertEquals(text, accepted.text)
+        assertEquals(null, accepted.articleUrl)
+        assertEquals("https://example.com/a", optionalArticleLink(accepted.text))
+    }
+
+    @Test
     fun theExistingImportLimitIsTheOnlySizeBoundAndOverflowIsRefusedNotTruncated() {
         val max = ImportLimits().maxChars
         val atLimit = "a".repeat(max)

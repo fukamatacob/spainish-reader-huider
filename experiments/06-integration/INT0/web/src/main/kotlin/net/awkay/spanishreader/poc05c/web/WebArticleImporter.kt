@@ -70,6 +70,7 @@ class WebArticleImporter(private val fetcher: WebFetcher = OkHttpWebFetcher()) {
         code == "HTTPS_REQUIRED" -> "Enter an absolute HTTPS article URL."
         code.contains("PRIVATE") || code == "IP_LITERAL" || code.contains("BLOCKED") ->
             "This website destination is blocked. Use a public HTTPS website."
+        code == "INCOMPLETE_ARTICLE" -> "The website returned an incomplete article."
         code.contains("LARGE") -> "This article is too large to import."
         code.contains("TIMEOUT") -> "Article request timed out. Try again."
         code.contains("TYPE") || code.contains("ENCOD") -> "This page format or encoding is unsupported."

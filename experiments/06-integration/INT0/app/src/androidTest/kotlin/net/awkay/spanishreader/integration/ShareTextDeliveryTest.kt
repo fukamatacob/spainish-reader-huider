@@ -192,6 +192,29 @@ class ShareTextDeliveryTest {
     }
 
     @Test
+    fun coldLoneUrlOpensFetchDialogAndCancelKeepsDurableDraftAndResumeCandidate() {
+        val document = (TxtImporter.importText("Texto en curso.\n\nOtro párrafo.", "actual.txt")
+            as ImportResult.Success).document
+        val id = repository.importDocument(document, DocumentSourceKind.PASTE, now = 1_000)
+        repository.touchDocument(id, now = 5_000)
+        val original = ImportDraft(DocumentSourceKind.PASTE, "fixture.txt", "Borrador", "Borrador previo.")
+        val store = (context.applicationContext as IntegrationApplication).container.importDraftStore
+        assertTrue(store.save(original.toSnapshot()) is ImportDraftStore.SaveResult.Saved)
+        val scenario = launchWithShare("https://article.invalid/a")
+        val vm = viewModel(scenario)
+        compose.waitUntil(20_000) { vm.urlInput != null && !vm.libraryLoading }
+        assertEquals(Screen.Library, vm.screen)
+        assertNull(vm.reader)
+        assertFalse(vm.urlLoading)
+        assertNull(vm.urlError)
+        assertEquals(original.toSnapshot(), vm.importDraft!!.toSnapshot())
+        compose.onNodeWithText("Cancel").performClick()
+        assertNull(vm.urlInput)
+        assertEquals(original.toSnapshot(), (store.load() as ImportDraftStore.LoadResult.Loaded).snapshot)
+        assertEquals(1, repository.listLibrary().size)
+    }
+
+    @Test
     fun emptyMalformedAndLoneLinkSharesNeverCreateADraftOrDocument() {
         // A non-text MIME never resolves to this app at all (the manifest filter is
         // text/plain only), so refusal for that case is proven by the pure parser test.

@@ -195,6 +195,9 @@ class OkHttpWebFetcher(
                         val code = if (value.code in 400..499) "HTTP_CLIENT_ERROR" else "HTTP_SERVER_ERROR"
                         return@withContext failure(code, "HTTP ${value.code}", current, value.code)
                     }
+                    if (value.code == 206 || value.code == 226) {
+                        return@withContext failure("INCOMPLETE_ARTICLE", "HTTP ${value.code} is not a complete article", current, value.code)
+                    }
                     if (value.code == 204) {
                         return@withContext failure("EMPTY_RESPONSE", "HTTP 204 has no article body", current, value.code)
                     }

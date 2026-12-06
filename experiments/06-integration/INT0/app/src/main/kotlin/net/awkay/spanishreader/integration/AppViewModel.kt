@@ -1292,6 +1292,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             return generation
         }
 
+        fun finish(token: Int) {
+            check(owns(token))
+            job = null
+            generation += 1
+        }
+
         fun owns(token: Int): Boolean = token == generation
 
         /** The current owner token, for callers that must not hold another boolean. */
@@ -1828,14 +1834,14 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun setImportTitle(title: String) {
-        if (importBusy || screen == Screen.TextStudio) return
+        if (urlInput != null || importBusy || screen == Screen.TextStudio) return
         val draft = importDraft ?: return
         importDraft = draft.copy(title = title, titleIsSuggested = false)
         schedulePreview()
     }
 
     fun setImportText(text: String) {
-        if (importBusy || screen == Screen.TextStudio) return
+        if (urlInput != null || importBusy || screen == Screen.TextStudio) return
         val draft = importDraft ?: return
         val title = if (draft.titleIsSuggested) suggestedPasteTitle(text) else draft.title
         importDraft = draft.copy(text = text, title = title)
@@ -1843,7 +1849,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun clearImportText() {
-        if (importBusy || screen == Screen.TextStudio) return
+        if (urlInput != null || importBusy || screen == Screen.TextStudio) return
         val draft = importDraft ?: return
         val title = if (draft.titleIsSuggested) "" else draft.title
         importDraft = draft.copy(text = "", title = title)
@@ -2261,7 +2267,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
-                if (!importOwner.owns(token)) return@launch
+                if (!importOwner.owns(token) || importDraft !== draft || screen == Screen.TextStudio) return@launch
                 publishPreview(ImportPreview.Invalid(error.message ?: "Preview failed"))
             }
         }
@@ -2632,11 +2638,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         if (urlInput == null) return
         val refreshOriginal = screen == Screen.Import && importPreview is ImportPreview.Checking
         if (urlJob != null) importOwner.begin()
+        clearUrlEditor()
+        if (refreshOriginal) importDraft?.let { preview(it) }
+    }
+
+    private fun clearUrlEditor() {
         urlJob = null
         urlInput = null
         urlLoading = false
         urlError = null
-        if (refreshOriginal) importDraft?.let { preview(it) }
     }
 
     fun fetchUrlArticle() {
@@ -2650,7 +2660,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             try {
                 when (val result = container.articleImporter.fetch(url.trim())) {
                     is net.awkay.spanishreader.poc05c.web.ArticleResult.Failed -> {
-                        if (importOwner.owns(token) && urlInput != null) urlError = result.message
+                        if (importOwner.owns(token) && urlInput != null && importDraft === original) urlError = result.message
                     }
                     is net.awkay.spanishreader.poc05c.web.ArticleResult.Ready -> {
                         val candidate = ImportDraft(DocumentSourceKind.PASTE, result.sourceName,
@@ -2661,8 +2671,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                             urlError = "This article could not be prepared for the editor."
                             return@launch
                         }
-                        urlJob = null
-                        closeUrlImport()
+                        importOwner.finish(token)
+                        clearUrlEditor()
                         importDraft = candidate
                         screen = Screen.Import
                         publishPreview(ImportPreview.Ready(prepared.document, prepared.wordCount))
@@ -2671,7 +2681,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                if (importOwner.owns(token) && urlInput != null) urlError = "Could not prepare the article."
+                if (importOwner.owns(token) && urlInput != null && importDraft === original) urlError = "Could not prepare the article."
             } finally {
                 if (urlJob === coroutineContext[Job]) {
                     urlLoading = false
