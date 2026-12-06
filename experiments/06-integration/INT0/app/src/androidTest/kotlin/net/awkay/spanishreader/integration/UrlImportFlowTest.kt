@@ -18,6 +18,7 @@ import net.awkay.spanishreader.poc05a.document.EncodingKind
 import net.awkay.spanishreader.poc05c.web.WebArticleImporter
 import net.awkay.spanishreader.poc05c.web.WebFetchResult
 import net.awkay.spanishreader.poc05c.web.WebFetcher
+import net.awkay.spanishreader.poc05c.web.WebError
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -45,8 +46,9 @@ class UrlImportFlowTest {
             """{\"title\":\"Adaptada\",\"text\":\"La estación está abierta.\",\"level\":\"A2\",\"usedTargetWords\":[],\"uncertainty\":\"CONFIDENT\"}""")
         runBlocking { cloud.coordinator.saveKey("synthetic-url-fixture-key") }
         val store = AppContainer(app, db, draft, llmFactory = { cloud.coordinator }, articleImporter = WebArticleImporter(WebFetcher { url ->
-            if (calls.incrementAndGet() == 1) {
-                try { firstFetch.await() } finally { cancelled.incrementAndGet() }
+            when (calls.incrementAndGet()) {
+                1 -> try { firstFetch.await() } finally { cancelled.incrementAndGet() }
+                2 -> return@WebFetcher WebFetchResult.Failure(WebError("NETWORK_ERROR", "Synthetic failure"))
             }
             WebFetchResult.Success(url, url, 200, "text/html", html, EncodingKind.UTF_8, false, false,
                 html.toByteArray().size, emptyList())
@@ -80,6 +82,9 @@ class UrlImportFlowTest {
                 compose.waitUntil(20_000) { vm.urlInput != null }
                 assertEquals(1, calls.get())
                 compose.onNodeWithText("Fetch and replace draft").performClick()
+                compose.waitUntil(20_000) { vm.urlError != null }
+                assertSame(original, vm.importDraft)
+                compose.onNodeWithText("Fetch and replace draft").performClick()
                 compose.waitUntil(20_000) { vm.screen == Screen.Import && vm.importPreview is ImportPreview.Ready }
                 assertEquals("Web · example.com", vm.importDraft!!.sourceName)
                 assertTrue(vm.importDraft!!.text.contains("café"))
@@ -100,7 +105,9 @@ class UrlImportFlowTest {
                 val document = store.userRepository.listLibrary().single().document
                 assertEquals("Web · example.com", document.sourceName)
                 assertEquals("La estación estaba abierta.", store.userRepository.loadDocument(document.id)!!.first.sourceText)
-                assertEquals(2, calls.get())
+                compose.runOnIdle { vm.openDocument(document.id) }
+                compose.waitUntil(20_000) { vm.reader?.readerDocument != null }
+                assertEquals(3, calls.get())
             }
         } finally {
             firstFetch.complete(Unit)
