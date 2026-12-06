@@ -268,6 +268,16 @@ private fun ReaderHuiderContent(viewModel: AppViewModel) {
                     )
                 }
 
+                if (viewModel.screen == Screen.Import) {
+                    viewModel.pendingImportDuplicate?.let { pending ->
+                        ImportDuplicateDialog(
+                            pending = pending,
+                            onConfirm = { reset -> viewModel.confirmImportDuplicate(pending, reset) },
+                            onCancel = { viewModel.cancelImportDuplicate(pending) },
+                        )
+                    }
+                }
+
                 // A Share over an existing nonempty/title draft goes through the same
                 // explicit replace decision; Cancel leaves the original draft untouched.
                 viewModel.pendingShareReplace
@@ -388,6 +398,48 @@ private fun ReaderHuiderContent(viewModel: AppViewModel) {
  * reject. The dialog stays open on an invalid value and keeps the draft, and it cannot
  * be dismissed while an admitted save is in flight.
  */
+@Composable
+private fun ImportDuplicateDialog(
+    pending: AppViewModel.PendingImportDuplicate,
+    onConfirm: (resetPosition: Boolean) -> Unit,
+    onCancel: () -> Unit,
+) {
+    val duplicate = pending.duplicate
+    val archived = duplicate.archivedAt != null
+    val finished = duplicate.progressPermille == LibraryProjection.FINISHED_PERMILLE
+    val status = when {
+        finished -> "Finished"
+        duplicate.progressPermille != null || duplicate.lastOpenedAt != null -> "Reading"
+        else -> "Unread"
+    }
+    val keep = when {
+        pending.openAfterCommit && finished -> "Open existing"
+        pending.openAfterCommit -> "Continue"
+        else -> "Keep saved position"
+    }
+    val reset = if (pending.openAfterCommit) "Start from beginning" else "Reset position"
+    AlertDialog(
+        onDismissRequest = onCancel,
+        title = { Text(duplicate.title) },
+        text = { Text(if (archived) "Archived · $status" else "Active · $status") },
+        confirmButton = {
+            Column(horizontalAlignment = Alignment.End) {
+                TextButton(onClick = { onConfirm(false) }, modifier = Modifier.testTag("import-duplicate-keep")) {
+                    Text(if (archived) "Restore and ${keep.replaceFirstChar { it.lowercase() }}" else keep)
+                }
+                TextButton(onClick = { onConfirm(true) }, modifier = Modifier.testTag("import-duplicate-reset")) {
+                    Text(if (archived) "Restore and ${reset.replaceFirstChar { it.lowercase() }}" else reset)
+                }
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onCancel, modifier = Modifier.testTag("import-duplicate-cancel")) {
+                Text("Cancel")
+            }
+        },
+    )
+}
+
 @Composable
 private fun RenameDialog(
     draft: String,

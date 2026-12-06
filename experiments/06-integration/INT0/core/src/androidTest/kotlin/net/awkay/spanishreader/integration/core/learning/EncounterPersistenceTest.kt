@@ -8,6 +8,7 @@ import net.awkay.spanishreader.integration.core.dictionary.DictionaryInstaller
 import net.awkay.spanishreader.integration.core.dictionary.LexicalIdentity
 import net.awkay.spanishreader.integration.core.reader.SentenceSegmenter
 import net.awkay.spanishreader.integration.core.userdb.DocumentSourceKind
+import net.awkay.spanishreader.integration.core.userdb.ImportAdmission
 import net.awkay.spanishreader.integration.core.userdb.LookupAcknowledgement
 import net.awkay.spanishreader.integration.core.userdb.LookupCandidateSnapshot
 import net.awkay.spanishreader.integration.core.userdb.LookupResolution
@@ -145,6 +146,90 @@ class EncounterPersistenceTest {
         assertEquals(before, deletionRetainedRows(db))
         assertEquals(9, repository.history().size)
         db.rawQuery("PRAGMA foreign_key_check", null).use { assertFalse(it.moveToFirst()) }
+    }
+
+    @Test
+    fun duplicateKeepAndResetPreserveLearningAndRejectAnIssuedOldLifetime() {
+        val fixture = importAndResolve()
+        val id = fixture.documentId
+        val source = repository.loadDocument(id)!!
+        val later = source.second.last()
+        repository.touchDocument(id, 30)
+        val savedLifetime = repository.beginReaderLifetime(id)
+        repository.saveProgress(id, later.blockId, 3, savedLifetime, 2, 31)
+        val issuedLifetime = repository.beginReaderLifetime(id)
+        assertTrue(repository.recordEncounter(fixture.key(0), fixture.eventFor(0), fixture.epoch, 32) is EncounterWrite.Inserted)
+        repository.setWordPinned(fixture.unitId, true, 33)
+        val db = repository.databaseForTests()
+        val original = archiveRelevantRows(db, documentColumns = null)
+        val doc = importText(requireNotNull(source.first.sourceText), "New title")
+
+        val active = repository.admitImport(doc, DocumentSourceKind.TXT) as ImportAdmission.Duplicate
+        assertEquals(id, active.documentId)
+        assertEquals(original, archiveRelevantRows(db, documentColumns = null))
+        assertEquals(id, repository.confirmImportDuplicate(active, resetPosition = false))
+        assertEquals(original, archiveRelevantRows(db, documentColumns = null))
+
+        assertEquals(id, repository.confirmImportDuplicate(active, resetPosition = true, now = 40))
+        val reset = repository.loadProgress(id)!!
+        assertEquals(source.second.first().blockId, reset.anchorBlockId)
+        assertEquals(0, reset.anchorOffsetUtf16)
+        assertEquals(0, reset.progressPermille)
+        assertEquals(0, reset.activitySeq)
+        assertEquals("VALID", reset.anchorStatus)
+        assertEquals(source.first.contentHash, reset.contentHash)
+        assertEquals(source.first.documentModelVersion, reset.documentModelVersion)
+        assertEquals(source.first.blocksRevision, reset.blocksRevision)
+        assertTrue(reset.readerLifetimeOrdinal > issuedLifetime)
+
+        repository.saveProgress(id, later.blockId, 4, issuedLifetime, 999, 41)
+        assertEquals(reset, repository.loadProgress(id))
+        assertTrue(repository.beginReaderLifetime(id) > reset.readerLifetimeOrdinal)
+        assertEquals(
+            original - "reading_progress",
+            archiveRelevantRows(db, documentColumns = null) - "reading_progress",
+        )
+    }
+
+    @Test
+    fun archivedRestoreKeepsPositionOrResetsAtomicallyAndCanRetry() {
+        val fixture = importAndResolve()
+        val id = fixture.documentId
+        val source = repository.loadDocument(id)!!
+        val doc = importText(requireNotNull(source.first.sourceText), "New title")
+        val later = source.second.last()
+        val lifetime = repository.beginReaderLifetime(id)
+        repository.saveProgress(id, later.blockId, 3, lifetime, 2, 31)
+        val db = repository.databaseForTests()
+        val active = archiveRelevantRows(db, documentColumns = null)
+
+        repository.setDocumentArchived(id, true, 40)
+        val asArchived = archiveRelevantRows(db, documentColumns = null)
+        val duplicate = repository.admitImport(doc, DocumentSourceKind.TXT) as ImportAdmission.Duplicate
+        assertEquals(40L, duplicate.archivedAt)
+        assertEquals(asArchived, archiveRelevantRows(db, documentColumns = null))
+        db.execSQL(
+            """CREATE TEMP TRIGGER fail_reset BEFORE UPDATE ON reading_progress
+               BEGIN SELECT RAISE(ABORT, 'injected reset failure'); END""",
+        )
+        try {
+            assertTrue(runCatching { repository.confirmImportDuplicate(duplicate, resetPosition = true) }.isFailure)
+            assertEquals(asArchived, archiveRelevantRows(db, documentColumns = null))
+        } finally {
+            db.execSQL("DROP TRIGGER fail_reset")
+        }
+        assertEquals(id, repository.confirmImportDuplicate(duplicate, resetPosition = false))
+        assertEquals(active, archiveRelevantRows(db, documentColumns = null))
+
+        repository.setDocumentArchived(id, true, 50)
+        val archivedAgain = repository.admitImport(doc, DocumentSourceKind.TXT) as ImportAdmission.Duplicate
+        assertEquals(id, repository.confirmImportDuplicate(archivedAgain, resetPosition = true))
+        assertEquals(source.second.first().blockId, repository.loadProgress(id)?.anchorBlockId)
+        assertEquals(0, repository.loadProgress(id)?.progressPermille)
+        assertEquals(
+            active - "reading_progress",
+            archiveRelevantRows(db, documentColumns = null) - "reading_progress",
+        )
     }
 
     @Test

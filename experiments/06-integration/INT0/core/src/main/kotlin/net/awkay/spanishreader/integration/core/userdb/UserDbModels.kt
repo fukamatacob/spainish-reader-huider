@@ -39,6 +39,21 @@ data class StoredDocument(
     val archivedAt: Long? = null,
 )
 
+sealed interface ImportAdmission {
+    data class Committed(val documentId: String) : ImportAdmission
+
+    data class Duplicate(
+        val documentId: String,
+        val title: String,
+        val contentHash: String,
+        val documentModelVersion: String,
+        val blocksRevision: Int,
+        val archivedAt: Long?,
+        val progressPermille: Int?,
+        val lastOpenedAt: Long?,
+    ) : ImportAdmission
+}
+
 data class StoredBlock(
     val documentId: String,
     val blockId: String,

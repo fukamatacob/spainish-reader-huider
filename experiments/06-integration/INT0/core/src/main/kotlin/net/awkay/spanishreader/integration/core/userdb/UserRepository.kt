@@ -78,7 +78,27 @@ class UserRepository(
     private fun <T> withProgressLock(documentId: String, block: () -> T): T =
         progressLocks.getOrPut(documentId) { ReentrantLock() }.withLock(block)
 
-    fun importDocument(document: Document, sourceKind: DocumentSourceKind, now: Long = System.currentTimeMillis()): String {
+    fun importDocument(document: Document, sourceKind: DocumentSourceKind, now: Long = System.currentTimeMillis()): String =
+        when (val admission = admitImportInternal(document, sourceKind, now, legacyConstraintRecovery = true)) {
+            is ImportAdmission.Committed -> admission.documentId
+            is ImportAdmission.Duplicate -> {
+                if (admission.archivedAt != null) throw ArchivedDocumentConflict(admission.documentId)
+                admission.documentId
+            }
+        }
+
+    fun admitImport(
+        document: Document,
+        sourceKind: DocumentSourceKind,
+        now: Long = System.currentTimeMillis(),
+    ): ImportAdmission = admitImportInternal(document, sourceKind, now, legacyConstraintRecovery = false)
+
+    private fun admitImportInternal(
+        document: Document,
+        sourceKind: DocumentSourceKind,
+        now: Long,
+        legacyConstraintRecovery: Boolean,
+    ): ImportAdmission {
         require(!document.sourceText.contains('\u0000')) { "NUL is not supported in text documents" }
         require(document.chapters.flatMap { it.blocks }.none { it.text.contains('\u0000') }) {
             "NUL is not supported in text documents"
@@ -91,8 +111,9 @@ class UserRepository(
         val id = UUID.randomUUID().toString()
         val wordCount = document.storedWordCount()
         db.beginTransaction()
+        var insertedDocument = false
         try {
-            findActiveDocumentByHash(contentHash)?.let {
+            findImportDuplicate(contentHash)?.let {
                 db.setTransactionSuccessful()
                 return it
             }
@@ -116,6 +137,7 @@ class UserRepository(
                 put("created_at", now)
                 put("updated_at", now)
             })
+            insertedDocument = true
             document.chapters.flatMap { chapter -> chapter.blocks.map { chapter.index to it } }
                 .forEach { (chapterIndex, block) ->
                     db.insertOrThrow("document_blocks", null, ContentValues().apply {
@@ -133,14 +155,73 @@ class UserRepository(
                     })
                 }
             db.setTransactionSuccessful()
-            return id
+            return ImportAdmission.Committed(id)
         } catch (error: SQLiteConstraintException) {
-            // A concurrent identical import won the unique active-content index.
-            findActiveDocumentByHash(contentHash)?.let { return it }
+            // The old API retains its unique-index recovery at the document insert boundary.
+            // Admission itself must never offer a match from a transaction about to roll back.
+            if (legacyConstraintRecovery && !insertedDocument) {
+                findImportDuplicate(contentHash)?.let { return it }
+            }
             throw error
         } finally {
             db.endTransaction()
         }
+    }
+
+    class ImportDuplicateChanged :
+        IllegalStateException("The saved document changed. Choose Start reading or Save for later to try again.")
+
+    fun confirmImportDuplicate(
+        duplicate: ImportAdmission.Duplicate,
+        resetPosition: Boolean,
+        now: Long = System.currentTimeMillis(),
+    ): String = synchronized(lifetimeLock) {
+        // Same lock order as beginReaderLifetime and saveProgress. A late save from
+        // any already-issued lifetime must lose to the reset's persisted ordinal.
+        withProgressLock(duplicate.documentId) {
+            db.beginTransaction()
+            try {
+                val current = loadDocumentMetadata(duplicate.documentId)
+                if (current == null || current.deletedAt != null ||
+                    current.contentHash != duplicate.contentHash ||
+                    current.documentModelVersion != duplicate.documentModelVersion ||
+                    current.blocksRevision != duplicate.blocksRevision ||
+                    current.archivedAt != duplicate.archivedAt || current.title != duplicate.title
+                ) throw ImportDuplicateChanged()
+
+                if (current.archivedAt != null) {
+                    check(setDocumentArchived(current.id, archived = false) == ArchiveResult.Changed)
+                }
+                if (resetPosition) resetImportPosition(current, now)
+                db.setTransactionSuccessful()
+                current.id
+            } finally {
+                db.endTransaction()
+            }
+        }
+    }
+
+    private fun resetImportPosition(document: StoredDocument, now: Long) {
+        val progress = loadProgress(document.id) ?: return
+        val firstBlock = db.rawQuery(
+            "SELECT block_id FROM document_blocks WHERE document_id = ? AND length(text) > 0 ORDER BY ordinal LIMIT 1",
+            arrayOf(document.id),
+        ).use { cursor ->
+            check(cursor.moveToFirst()) { "The saved document has no readable blocks." }
+            cursor.getString(0)
+        }
+        check(db.update("reading_progress", ContentValues().apply {
+            put("anchor_block_id", firstBlock)
+            put("anchor_offset_utf16", 0)
+            put("content_hash", document.contentHash)
+            put("document_model_version", document.documentModelVersion)
+            put("blocks_revision", document.blocksRevision)
+            put("reader_lifetime_ordinal", maxOf(progress.readerLifetimeOrdinal, processLifetimeOrdinal) + 1)
+            put("activity_seq", 0)
+            put("progress_permille", 0)
+            put("anchor_status", "VALID")
+            put("updated_at", now)
+        }, "document_id = ?", arrayOf(document.id)) == 1)
     }
 
     class ArchivedDocumentConflict(val documentId: String) :
@@ -1542,15 +1623,26 @@ class UserRepository(
         return id
     }
 
-    private fun findActiveDocumentByHash(hash: String): String? =
+    private fun findImportDuplicate(hash: String): ImportAdmission.Duplicate? =
         db.rawQuery(
-            "SELECT id, archived_at FROM documents WHERE content_hash = ? AND deleted_at IS NULL LIMIT 1",
+            """SELECT d.id, d.title, d.content_hash, d.document_model_version, d.blocks_revision,
+                d.archived_at, p.progress_permille, d.last_opened_at
+                FROM documents d LEFT JOIN reading_progress p ON p.document_id = d.id
+                WHERE d.content_hash = ? AND d.deleted_at IS NULL
+                ORDER BY d.archived_at IS NOT NULL, d.id LIMIT 1""",
             arrayOf(hash),
         ).use { cursor ->
             if (!cursor.moveToFirst()) return@use null
-            val id = cursor.getString(0)
-            if (!cursor.isNull(1)) throw ArchivedDocumentConflict(id)
-            id
+            ImportAdmission.Duplicate(
+                documentId = cursor.getString(0),
+                title = cursor.getString(1),
+                contentHash = cursor.getString(2),
+                documentModelVersion = cursor.getString(3),
+                blocksRevision = cursor.getInt(4),
+                archivedAt = if (cursor.isNull(5)) null else cursor.getLong(5),
+                progressPermille = if (cursor.isNull(6)) null else cursor.getInt(6),
+                lastOpenedAt = if (cursor.isNull(7)) null else cursor.getLong(7),
+            )
         }
 
     private fun requireLiveDocument(documentId: String) {

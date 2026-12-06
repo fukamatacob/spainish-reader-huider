@@ -18,6 +18,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import net.awkay.spanishreader.integration.core.userdb.DocumentSourceKind
+import net.awkay.spanishreader.integration.core.userdb.ImportAdmission
 import net.awkay.spanishreader.integration.core.userdb.LibraryItem
 import net.awkay.spanishreader.integration.core.userdb.LookupEventRecord
 import net.awkay.spanishreader.integration.core.userdb.UserRepository
@@ -1479,11 +1480,20 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         private set
 
     /**
-     * True while the import flow is frozen: an admitted commit or an admitted draft
-     * persistence. Every mutating entry and every Back route reads this, so the UI cannot
-     * edit, preview, commit or leave while the store is writing.
+     * An admitted write or an explicit duplicate decision owns the editor slot.
+     * Back can cancel a decision, while a write must settle before leaving.
      */
-    val importBusy: Boolean get() = importSaving || importDraftPersisting
+    val importBusy: Boolean get() = importSaving || importDraftPersisting || pendingImportDuplicate != null
+
+    data class PendingImportDuplicate internal constructor(
+        val duplicate: ImportAdmission.Duplicate,
+        val openAfterCommit: Boolean,
+        internal val owner: Int,
+        internal val draft: ImportDraft,
+    )
+
+    var pendingImportDuplicate: PendingImportDuplicate? by mutableStateOf(null)
+        private set
 
     /**
      * Serializes every store operation (load, save, clear, discard, cleanup).
@@ -1500,8 +1510,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      * write is admitted. Retry paths use this too, so a retry can never run during a
      * commit and erase the snapshot that commit is about to write.
      */
-    private fun draftStoreAdmissionOpen(): Boolean =
-        !importSaving && !importDraftPersisting
+    private fun draftStoreAdmissionOpen(): Boolean = !importBusy
 
     init {
         // Started here, after every piece of import state is initialized. A ViewModel
@@ -1768,6 +1777,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      * A draft is kept; an in-flight read's result is discarded, not applied.
      */
     fun leaveImportEditor() {
+        pendingImportDuplicate?.let {
+            cancelImportDuplicate(it)
+            return
+        }
         if (importBusy) return
         // Cancel anything in flight first, then freeze and capture the draft that is
         // actually on screen. Nothing may publish between capture and navigation.
@@ -1981,12 +1994,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         importOwner.attach(token, started)
     }
 
-    /**
-     * Start reading: commit once, then open the resulting ID.
-     *
-     * A repository duplicate returns the existing ID, so an already-stored text opens
-     * with its original title, history and progress instead of being reset.
-     */
+    /** Start reading after a new insert or an explicit duplicate decision. */
     fun startReadingImport() {
         invalidatePendingAdmissions()
         commitImport(openAfterCommit = true)
@@ -1998,49 +2006,72 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         commitImport(openAfterCommit = false)
     }
 
-    /**
-     * The single commit path, admitted before any write.
-     *
-     * Admission freezes the flow: [importSaving] is already true when this method
-     * returns, so a second submit is rejected here and Back/edit are inert. The
-     * generation is validated *before* the repository write, so an operation that was
-     * superseded while it waited never writes. [importSaving] is released from a
-     * `finally` that is not generation-gated, so a newer operation cannot be left
-     * stuck behind a busy flag.
-     */
-    private fun commitImport(openAfterCommit: Boolean) {
-        if (importBusy) return
+    fun cancelImportDuplicate(pending: PendingImportDuplicate) {
+        if (pendingImportDuplicate !== pending) return
+        pendingImportDuplicate = null
+        importOwner.begin()
+    }
+
+    fun confirmImportDuplicate(pending: PendingImportDuplicate, resetPosition: Boolean) {
+        if (pendingImportDuplicate !== pending) return
+        if (!importOwner.owns(pending.owner) || screen != Screen.Import || importDraft !== pending.draft) {
+            pendingImportDuplicate = null
+            return
+        }
+        if (reader != null || !readerTransitionSettled) {
+            cancelImportDuplicate(pending)
+            message = "Wait for the Reader to finish, then try importing again."
+            return
+        }
+        pendingImportDuplicate = null
+        commitImport(pending.openAfterCommit, pending.duplicate, resetPosition)
+    }
+
+    /** One admitted operation owns the write and the post-commit snapshot cleanup. */
+    private fun commitImport(
+        openAfterCommit: Boolean,
+        duplicate: ImportAdmission.Duplicate? = null,
+        resetPosition: Boolean = false,
+    ) {
+        if (importBusy || screen != Screen.Import) return
         val draft = importDraft ?: return
         val token = importOwner.begin()
         cancelSharePreparation()
+        var readyPreview = importPreview as? ImportPreview.Ready
         importSaving = true
         publishPreview(ImportPreview.Checking)
         val started = viewModelScope.launch {
-            // The ready preview for this draft, computed on IO with the document. Kept so
-            // a transient write failure can restore a usable state without re-parsing on
-            // the main thread.
-            var readyPreview: ImportPreview.Ready? = null
             try {
-                // The same bounded preparation the preview uses: parse, validate and
-                // count together, under the one mutex, never on the main thread.
-                val document = when (val prepared = prepareHeavy(draft)) {
-                    is HeavyPreparation.Invalid -> throw InvalidImportText(prepared.message)
-                    is HeavyPreparation.Ready -> {
-                        readyPreview = ImportPreview.Ready(prepared.document, prepared.wordCount)
-                        prepared.document
+                val admission = if (duplicate == null) {
+                    val document = when (val prepared = prepareHeavy(draft)) {
+                        is HeavyPreparation.Invalid -> throw InvalidImportText(prepared.message)
+                        is HeavyPreparation.Ready -> {
+                            readyPreview = readyPreview ?: ImportPreview.Ready(prepared.document, prepared.wordCount)
+                            prepared.document
+                        }
                     }
+                    if (!importOwner.owns(token)) return@launch
+                    withContext(Dispatchers.IO) {
+                        importTestSeams.beforeWrite?.invoke()
+                        container.userRepository.admitImport(document, draft.sourceKind)
+                    }
+                } else {
+                    val id = withContext(Dispatchers.IO) {
+                        importTestSeams.beforeWrite?.invoke()
+                        container.userRepository.confirmImportDuplicate(duplicate, resetPosition)
+                    }
+                    ImportAdmission.Committed(id)
                 }
-                // Admission is re-checked before the write, never only after it.
                 if (!importOwner.owns(token)) return@launch
-                val id = withContext(Dispatchers.IO) {
-                    importTestSeams.beforeWrite?.invoke()
-                    container.userRepository.importDocument(document, draft.sourceKind)
+                val id = when (admission) {
+                    is ImportAdmission.Duplicate -> {
+                        pendingImportDuplicate = PendingImportDuplicate(admission, openAfterCommit, token, draft)
+                        publishPreview(checkNotNull(readyPreview))
+                        return@launch
+                    }
+                    is ImportAdmission.Committed -> admission.documentId
                 }
-                if (!importOwner.owns(token)) return@launch
-                // The repository returned a durable id (possibly an existing duplicate),
-                // so the in-memory draft is now redundant. The saved snapshot is cleared
-                // next; its failure is reported separately and never rolls back the
-                // document, because the document write already committed.
+                // Only a completed insert or confirmation makes the saved draft redundant.
                 importDraft = null
                 publishPreview(ImportPreview.Empty)
                 // The post-commit clear takes ownership before it runs, for the same
@@ -2072,7 +2103,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 // The text itself is not saveable: this is a permanent state until edited.
                 if (importOwner.owns(token)) {
                     importSaving = false
-                    publishPreview(ImportPreview.Invalid(error.message ?: "Import failed"))
+                    publishPreview(ImportPreview.Invalid(error.message))
                 }
             } catch (error: Exception) {
                 // A transient failure (for example storage) is retryable: the draft and

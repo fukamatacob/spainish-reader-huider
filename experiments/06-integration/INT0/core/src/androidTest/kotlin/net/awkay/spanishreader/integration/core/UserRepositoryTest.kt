@@ -13,6 +13,7 @@ import net.awkay.spanishreader.integration.core.dictionary.LexicalIdentity
 import net.awkay.spanishreader.integration.core.reader.ContextClipper
 import net.awkay.spanishreader.integration.core.reader.SentenceSegmenter
 import net.awkay.spanishreader.integration.core.userdb.DocumentSourceKind
+import net.awkay.spanishreader.integration.core.userdb.ImportAdmission
 import net.awkay.spanishreader.integration.core.userdb.LookupAcknowledgement
 import net.awkay.spanishreader.integration.core.userdb.LookupCandidateSnapshot
 import net.awkay.spanishreader.integration.core.userdb.LookupResolution
@@ -70,6 +71,68 @@ class UserRepositoryTest {
         val second = importSample()
         assertEquals(first, second)
         assertEquals(1, repository.listLibrary().size)
+    }
+
+    @Test
+    fun admissionInsertsOnceThenOffersTheStoredTitleWithoutWriting() {
+        val text = "Primer texto guardado."
+        val original = (TxtImporter.importText(text, title = "Original") as ImportResult.Success).document
+        val incoming = (TxtImporter.importText(text, title = "Incoming") as ImportResult.Success).document
+        val committed = repository.admitImport(original, DocumentSourceKind.PASTE, 10) as ImportAdmission.Committed
+        val id = committed.documentId
+        val before = repository.loadDocument(id)
+        val duplicate = repository.admitImport(incoming, DocumentSourceKind.TXT, 20) as ImportAdmission.Duplicate
+
+        assertEquals(id, duplicate.documentId)
+        assertEquals("Original", duplicate.title)
+        assertEquals(null, duplicate.progressPermille)
+        assertEquals(before, repository.loadDocument(id))
+        assertEquals(id, repository.confirmImportDuplicate(duplicate, resetPosition = true, now = 30))
+        assertEquals(null, repository.loadProgress(id))
+        assertEquals(before, repository.loadDocument(id))
+        assertEquals(1, repository.listLibrary(includeArchived = true).size)
+    }
+
+    @Test
+    fun concurrentAdmissionCommitsExactlyOneDocumentForTheHash() {
+        val document = (TxtImporter.importText("Contenido concurrente.") as ImportResult.Success).document
+        val results = runBlocking {
+            (1..6).map {
+                async(Dispatchers.IO) { repository.admitImport(document, DocumentSourceKind.PASTE) }
+            }.awaitAll()
+        }
+        val id = results.filterIsInstance<ImportAdmission.Committed>().single().documentId
+        val duplicates = results.filterIsInstance<ImportAdmission.Duplicate>()
+        assertEquals(5, duplicates.size)
+        assertTrue(duplicates.all { it.documentId == id })
+        assertEquals(id, repository.listLibrary(includeArchived = true).single().document.id)
+    }
+
+    @Test
+    fun staleArchiveAndDeletedTargetsCannotBeConfirmedOrReassigned() {
+        val doc = (TxtImporter.importText("Texto que cambia de estado.") as ImportResult.Success).document
+        val id = (repository.admitImport(doc, DocumentSourceKind.PASTE) as ImportAdmission.Committed).documentId
+        val active = repository.admitImport(doc, DocumentSourceKind.PASTE) as ImportAdmission.Duplicate
+        assertEquals(UserRepository.ArchiveResult.Changed, repository.setDocumentArchived(id, true, 10))
+        assertThrows(UserRepository.ImportDuplicateChanged::class.java) {
+            repository.confirmImportDuplicate(active, resetPosition = true)
+        }
+        assertEquals(10L, repository.listLibrary(includeArchived = true).single().document.archivedAt)
+        val archived = repository.admitImport(doc, DocumentSourceKind.PASTE) as ImportAdmission.Duplicate
+        repository.databaseForTests().execSQL("UPDATE documents SET blocks_revision=blocks_revision+1")
+        assertThrows(UserRepository.ImportDuplicateChanged::class.java) {
+            repository.confirmImportDuplicate(archived, resetPosition = false)
+        }
+        val revised = repository.admitImport(doc, DocumentSourceKind.PASTE) as ImportAdmission.Duplicate
+        assertEquals(UserRepository.DeleteResult.Deleted, repository.deleteDocument(id, 20))
+        assertThrows(UserRepository.ImportDuplicateChanged::class.java) {
+            repository.confirmImportDuplicate(revised, resetPosition = false)
+        }
+        val conflict = assertThrows(UserRepository.DeletedDocumentConflict::class.java) {
+            repository.admitImport(doc, DocumentSourceKind.PASTE)
+        }
+        assertEquals(id, conflict.documentId)
+        assertTrue(repository.listLibrary(includeArchived = true).isEmpty())
     }
 
     @Test

@@ -1,11 +1,14 @@
 package net.awkay.spanishreader.integration
 
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -13,9 +16,16 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import kotlinx.coroutines.runBlocking
+import net.awkay.spanishreader.integration.core.userdb.DocumentSourceKind
 import net.awkay.spanishreader.integration.core.userdb.UserRepository
+import net.awkay.spanishreader.poc05a.document.ImportResult
+import net.awkay.spanishreader.poc05a.document.TxtImporter
+import org.junit.After
 import org.junit.AfterClass
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -55,6 +65,12 @@ class ImportEditorTest {
         }
         compose.waitUntil(20_000) { viewModel().screen is Screen.Library }
         compose.waitForIdle()
+    }
+
+    @After
+    fun clearTestSnapshot() {
+        compose.runOnUiThread { viewModel().importTestSeams.reset() }
+        java.io.File(context.noBackupFilesDir, DRAFT_FILE).delete()
     }
 
     private fun clearRows() {
@@ -128,39 +144,201 @@ class ImportEditorTest {
     }
 
     @Test
-    fun archivedCollisionKeepsEditorAndDraftSnapshotUntilExplicitRestore() {
+    fun archivedSaveForLaterRestoresAndResetsWithoutOpening() {
         val text = "Este texto archivado conserva su identidad."
-        val id = kotlinx.coroutines.runBlocking {
-            val imported = net.awkay.spanishreader.poc05a.document.TxtImporter.importText(text, "Archive.txt", "Archive")
-            repository.importDocument(
-                (imported as net.awkay.spanishreader.poc05a.document.ImportResult.Success).document,
-                net.awkay.spanishreader.integration.core.userdb.DocumentSourceKind.PASTE,
-            )
-        }
-        assertEquals(UserRepository.ArchiveResult.Changed, repository.setDocumentArchived(id, true, 10))
+        val id = seedDuplicate(text)
+        val block = repository.loadDocument(id)!!.second.first()
+        repository.saveProgress(id, block.blockId, 5, repository.beginReaderLifetime(id), 1)
+        repository.touchDocument(id, 17)
+        assertEquals(UserRepository.ArchiveResult.Changed, repository.setDocumentArchived(id, true, 20))
+
         openPasteEditor()
         typeText(text)
-        val draft = requireNotNull(viewModel().importDraft)
+        openDuplicateChoice("import-save-later")
+        compose.onNodeWithText("Archived · Reading").assertIsDisplayed()
+        compose.onNodeWithText("Restore and reset position").performClick()
+        compose.waitUntil(15_000) { viewModel().screen is Screen.Library }
+        val stored = repository.listLibrary().single()
+        assertEquals(id, stored.document.id)
+        assertEquals(17L, stored.document.lastOpenedAt)
+        assertEquals(0, stored.progress?.anchorOffsetUtf16)
+        assertEquals(0, stored.progress?.progressPermille)
+        assertNull(viewModel().reader)
+        assertNull(viewModel().importDraft)
+    }
+
+    @Test
+    fun cancelAndBackKeepExactSnapshotAndBlockCompetingSharePickerAndStaleConfirmation() {
+        val text = "Texto que se conserva cuando se cancela."
+        val id = seedDuplicate(text)
+        repository.setDocumentArchived(id, true, 20)
+        val snapshot = openPersistedDuplicateDraft(text)
+        val before = snapshot.readBytes()
+        val draft = viewModel().importDraft
+        val preview = viewModel().importPreview
+        openDuplicateChoice("import-save-later")
+        val pending = requireNotNull(viewModel().pendingImportDuplicate)
+
+        compose.runOnUiThread {
+            val vm = viewModel()
+            assertFalse(vm.beginPickerLaunch())
+            vm.finishPickerResult(Uri.parse("content://import.test/late.txt"))
+            vm.setImportText("Competing edit")
+            vm.startReadingImport()
+        }
+        compose.activityRule.scenario.onActivity { activity ->
+            val launchIntent = activity.intent
+            try {
+                activity.onNewIntent(Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_TEXT, "Texto compartido recién llegado.")
+                })
+            } finally {
+                // ActivityScenario matches lifecycle events against its launch intent.
+                activity.intent = launchIntent
+            }
+        }
+        compose.waitUntil(15_000) { viewModel().message?.contains("busy with another action") == true }
+        assertNull(viewModel().pendingShare)
+        compose.runOnUiThread { viewModel().clearMessage() }
+
+        compose.onNodeWithTag("import-duplicate-cancel").performClick()
+        assertDraftRetained(snapshot, before, draft)
+        assertTrue(preview === viewModel().importPreview)
+        openDuplicateChoice("import-save-later")
+        assertTrue(pending !== viewModel().pendingImportDuplicate)
+        compose.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        compose.waitUntil(15_000) { viewModel().pendingImportDuplicate == null }
+        compose.runOnUiThread { viewModel().confirmImportDuplicate(pending, resetPosition = true) }
+        assertDraftRetained(snapshot, before, draft)
+        assertTrue(preview === viewModel().importPreview)
+        assertEquals(1, count("documents"))
+        assertEquals(20L, repository.listLibrary(includeArchived = true).single().document.archivedAt)
+    }
+
+    @Test
+    fun changedTargetAndAdmittedWriteFailureKeepDraftAndAllowRetry() {
+        val text = "Documento para repetir una operación fallida."
+        val id = seedDuplicate(text)
+        val snapshot = openPersistedDuplicateDraft(text)
+        val before = snapshot.readBytes()
+        val draft = viewModel().importDraft
+        openDuplicateChoice("import-save-later")
+        repository.setDocumentArchived(id, true, 20)
+        compose.onNodeWithTag("import-duplicate-keep").performClick()
+        compose.waitUntil(15_000) { viewModel().message?.contains("saved document changed") == true }
+        assertDraftRetained(snapshot, before, draft)
+        compose.runOnUiThread { viewModel().clearMessage() }
+
+        openDuplicateChoice("import-save-later")
+        compose.onNodeWithText("Restore and keep saved position").assertIsDisplayed()
+        compose.runOnUiThread {
+            viewModel().importTestSeams.beforeWrite = { error("Injected duplicate write failure") }
+        }
+        compose.onNodeWithTag("import-duplicate-keep").performClick()
+        compose.waitUntil(15_000) { viewModel().message == "Injected duplicate write failure" }
+        assertDraftRetained(snapshot, before, draft)
+        assertTrue(repository.listLibrary().isEmpty())
+        compose.runOnUiThread {
+            viewModel().importTestSeams.reset()
+            viewModel().clearMessage()
+        }
+
+        openDuplicateChoice("import-save-later")
+        compose.onNodeWithTag("import-duplicate-keep").performClick()
+        compose.waitUntil(15_000) { viewModel().screen is Screen.Library && !snapshot.exists() }
+        assertEquals(id, repository.listLibrary().single().document.id)
+        assertNull(viewModel().importDraft)
+    }
+
+    @Test
+    fun startReadingContinuesFromStoredAnchor() {
+        assertDuplicateReaderAnchor(reset = false, archived = false)
+    }
+
+    @Test
+    fun finishedActiveDuplicateOffersOpenExistingAndKeepsTheFinishedPosition() {
+        val text = "Documento leído hasta el final."
+        val id = seedDuplicate(text)
+        val block = repository.loadDocument(id)!!.second.single()
+        repository.saveProgress(id, block.blockId, block.text.length, repository.beginReaderLifetime(id), 1)
+        val before = requireNotNull(repository.loadProgress(id))
+        assertEquals(1000, before.progressPermille)
+        openPasteEditor()
+        typeText(text)
+        openDuplicateChoice("import-start-reading")
+        compose.onNodeWithText("Active · Finished").assertIsDisplayed()
+        compose.onNodeWithText("Open existing").performClick()
+        compose.waitUntil(15_000) { viewModel().screen == Screen.Reader(id) && viewModel().importDraft == null }
+        assertEquals(before, repository.loadProgress(id))
+    }
+
+    @Test
+    fun startReadingRestoresArchivedDocumentFromBeginning() {
+        assertDuplicateReaderAnchor(reset = true, archived = true)
+    }
+
+    private fun assertDuplicateReaderAnchor(reset: Boolean, archived: Boolean) {
+        val text = (0 until 36).joinToString("\n\n") { index ->
+            "Párrafo $index. El árbol del patio tenía muchas hojas y daba sombra por la tarde."
+        }
+        val id = seedDuplicate(text)
+        val index = 20
+        val blocks = repository.loadDocument(id)!!.second
+        repository.saveProgress(id, blocks[index].blockId, 5, repository.beginReaderLifetime(id), 1)
+        val before = repository.loadProgress(id)
+        if (archived) repository.setDocumentArchived(id, true, 20)
+        openPasteEditor()
+        typeText(text)
+        openDuplicateChoice("import-start-reading")
+        val action = if (reset) "Restore and start from beginning" else "Continue"
+        compose.onNodeWithText(action).performClick()
+        compose.waitUntil(15_000) { viewModel().screen == Screen.Reader(id) }
+        val visible = if (reset) 0 else index
+        val hidden = if (reset) index else 0
+        compose.waitUntil(15_000) {
+            compose.onAllNodesWithTag("reader-paragraph-$visible").fetchSemanticsNodes().isNotEmpty() &&
+                compose.onAllNodesWithTag("reader-paragraph-$hidden").fetchSemanticsNodes().isEmpty()
+        }
+        compose.onNodeWithTag("reader-paragraph-$visible").assertIsDisplayed()
+        assertEquals(id, repository.listLibrary().single().document.id)
+        if (reset) {
+            assertEquals(blocks.first().blockId, repository.loadProgress(id)?.anchorBlockId)
+            assertEquals(0, repository.loadProgress(id)?.anchorOffsetUtf16)
+        } else {
+            assertEquals(before, repository.loadProgress(id))
+        }
+    }
+
+    private fun seedDuplicate(text: String): String = runBlocking {
+        val imported = TxtImporter.importText(text, "Stored.txt", "Stored title") as ImportResult.Success
+        repository.importDocument(imported.document, DocumentSourceKind.PASTE)
+    }
+
+    private fun openDuplicateChoice(action: String) {
+        compose.onNodeWithTag(action).performClick()
+        compose.waitUntil(15_000) {
+            compose.onAllNodesWithTag("import-duplicate-keep").fetchSemanticsNodes().isNotEmpty()
+        }
+    }
+
+    private fun openPersistedDuplicateDraft(text: String): java.io.File {
+        openPasteEditor()
+        typeText(text)
         val snapshot = java.io.File(context.noBackupFilesDir, DRAFT_FILE)
         compose.runOnUiThread { viewModel().leaveImportEditor() }
         compose.waitUntil(15_000) { viewModel().screen is Screen.Library && snapshot.isFile }
-        val before = snapshot.readText()
         openPasteEditor()
-        compose.waitUntil(15_000) { viewModel().importDraft?.text == text }
-        compose.onNodeWithTag("import-save-later").performClick()
-        compose.waitUntil(15_000) { viewModel().message?.contains("Restore it from Archive") == true }
+        compose.waitUntil(15_000) { viewModel().importPreview is ImportPreview.Ready }
+        return snapshot
+    }
+
+    private fun assertDraftRetained(snapshot: java.io.File, bytes: ByteArray, draft: ImportDraft?) {
         assertTrue(viewModel().screen is Screen.Import)
+        assertNull(viewModel().pendingImportDuplicate)
         assertEquals(draft, viewModel().importDraft)
-        assertEquals(before, snapshot.readText())
-        assertEquals(1, count("documents"))
-        assertEquals(10L, repository.listLibrary(includeArchived = true).single().document.archivedAt)
-        assertEquals(UserRepository.ArchiveResult.Changed, repository.setDocumentArchived(id, false))
-        compose.runOnUiThread { viewModel().clearMessage() }
-        compose.onNodeWithTag("import-save-later").performClick()
-        compose.waitUntil(15_000) { viewModel().screen is Screen.Library }
-        assertEquals(id, repository.listLibrary().single().document.id)
-        assertEquals(1, count("documents"))
-        assertNull(viewModel().importDraft)
+        assertTrue(viewModel().importPreview is ImportPreview.Ready)
+        assertArrayEquals(bytes, snapshot.readBytes())
     }
 
     @Test
@@ -343,14 +521,14 @@ class ImportEditorTest {
 
 
     /**
-     * The TASK's duplicate rule: a re-import of active identical content returns the
-     * existing document, so its ID, title and any learning state are preserved rather
-     * than reset.
+     * Keeping the saved position uses the existing ID, title and progress.
      */
     @Test
     fun savingIdenticalTextAgainKeepsTheOriginalDocumentAndItsState() {
         openPasteEditor()
         typeText("Texto que se guardará dos veces.")
+        compose.onNodeWithTag("import-title").performTextReplacement("Título guardado")
+        compose.waitUntil(15_000) { viewModel().importPreview is ImportPreview.Ready }
         compose.onNodeWithTag("import-save-later").performClick()
         compose.waitUntil(15_000) { viewModel().screen is Screen.Library }
         compose.waitForIdle()
@@ -375,13 +553,13 @@ class ImportEditorTest {
         assertNotNull("fixture must have been opened before the duplicate import", opened.lastOpenedAt)
         val progressBefore = count("reading_progress")
 
-        // Same active content again, with a different title.
-        compose.runOnUiThread {
-            val vm = viewModel()
-            vm.setImportText("Texto que se guardará dos veces.")
-            vm.setImportTitle("Otro título")
-            vm.saveImportForLater()
-        }
+        openPasteEditor()
+        typeText("Texto que se guardará dos veces.")
+        compose.onNodeWithTag("import-title").performTextReplacement("Otro título")
+        compose.waitUntil(15_000) { viewModel().importPreview is ImportPreview.Ready }
+        openDuplicateChoice("import-save-later")
+        compose.onNodeWithText(original.title).assertIsDisplayed()
+        compose.onNodeWithText("Keep saved position").performClick()
         compose.waitUntil(15_000) {
             viewModel().importDraft == null && viewModel().screen is Screen.Library
         }
@@ -399,8 +577,7 @@ class ImportEditorTest {
         private const val UI_DB = "import-editor-ui.db"
 
         /**
-         * This class has its own draft snapshot. Otherwise a draft persisted by one test
-         * would be restored into the next, which is the behaviour this suite is not about.
+         * Each test starts without the preceding test's synthetic snapshot.
          */
         private const val DRAFT_FILE = "import-editor-ui-draft.json"
 
