@@ -362,7 +362,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val vocabularyListState = androidx.compose.foundation.lazy.LazyListState()
 
     init {
-        refreshLibrary()
         refreshKeyState()
         // Parse the large real-English pack off the main thread while the user
         // is still in the library, so the first card does not pay the cold
@@ -2554,6 +2553,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 }
             }
         }
+    }
+
+    init {
+        // The first Library result can open Reader immediately when a text can resume.
+        // Start after the Reader and Library mutation state has been initialized.
+        refreshLibrary()
     }
 
 }
