@@ -76,8 +76,14 @@ class UrlImportFlowTest {
                 assertTrue(store.userRepository.listLibrary().isEmpty())
 
                 scenario.onActivity { activity ->
-                    activity.onNewIntent(Intent(Intent.ACTION_SEND).setType("text/plain")
-                        .putExtra(Intent.EXTRA_TEXT, "La estación\nhttps://example.com/a?label=synthetic"))
+                    val launchIntent = activity.intent
+                    try {
+                        activity.onNewIntent(Intent(Intent.ACTION_SEND).setType("text/plain")
+                            .putExtra(Intent.EXTRA_TEXT, "La estación\nhttps://example.com/a?label=synthetic"))
+                    } finally {
+                        // ActivityScenario matches the platform launch intent on close.
+                        activity.intent = launchIntent
+                    }
                 }
                 compose.waitUntil(20_000) { vm.urlInput != null }
                 assertEquals(1, calls.get())
