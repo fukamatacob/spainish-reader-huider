@@ -1,6 +1,14 @@
 package net.awkay.spanishreader.integration
 
 import android.content.Intent
+import android.net.Uri
+import android.os.Debug
+import android.os.Process
+import android.util.Log
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -12,6 +20,8 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.runBlocking
 import net.awkay.spanishreader.integration.core.userdb.DocumentSourceKind
 import org.junit.Assert.*
@@ -162,6 +172,189 @@ class TextStudioFlowTest {
             assertEquals("AI generated text", store.userRepository.listLibrary().single().document.sourceName)
             assertEquals(originalWords, store.userRepository.vocabularyEntries())
             assertTrue(store.userRepository.history().isEmpty())
+        }
+    }
+
+    @Test fun pickerKeepsPriorAdmissionAndCannotReplaceStudioRequestOrResult() = withStudio { app, store, cloud ->
+        val file = java.io.File(app.filesDir, "studio-owner-synthetic.txt")
+        file.writeText("\uFEFFEl mercado abrió a las ocho.")
+        val uri = Uri.fromFile(file)
+        try {
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                val vm = viewModel(scenario)
+                compose.waitUntil(20_000) { vm.importDraftRestored }
+                compose.runOnIdle {
+                    assertTrue(vm.beginPickerLaunch())
+                    vm.openTextStudio(StudioMode.GENERATE)
+                    assertEquals(Screen.Library, vm.screen)
+                    vm.clearMessage()
+                    vm.finishPickerResult(uri)
+                }
+                compose.waitUntil(20_000) { vm.importPreview is ImportPreview.Ready }
+                val original = vm.importDraft!!
+                assertEquals(DocumentSourceKind.TXT, original.sourceKind)
+                assertTrue(original.original!!.hadBom)
+                assertEquals(0, cloud.calls.get())
+                cloud.gate = CompletableDeferred()
+                compose.runOnIdle { vm.openTextStudio(StudioMode.ADAPT, immediate = true) }
+                compose.waitUntil(20_000) { cloud.calls.get() == 1 }
+                compose.runOnIdle {
+                    assertFalse(vm.beginPickerLaunch())
+                    vm.finishPickerResult(uri)
+                    assertNotNull(vm.message)
+                    assertEquals(Screen.TextStudio, vm.screen)
+                    assertSame(original, vm.importDraft)
+                    assertNull(vm.pendingFileImport)
+                    vm.clearMessage()
+                }
+                cloud.gate!!.complete(Unit)
+                compose.waitUntil(20_000) { vm.studioResultEditing }
+                val result = vm.importDraft!!
+                val preview = vm.importPreview
+                compose.runOnIdle {
+                    vm.finishPickerResult(uri)
+                    assertNotNull(vm.message)
+                    vm.clearMessage()
+                    assertSame(result, vm.importDraft)
+                    assertSame(preview, vm.importPreview)
+                    assertEquals("AI adaptation", result.sourceName)
+                    assertEquals(result.text, (preview as ImportPreview.Ready).document.sourceText)
+                }
+                assertEquals(original.toSnapshot(), (store.importDraftStore.load() as ImportDraftStore.LoadResult.Loaded).snapshot)
+                assertTrue(store.userRepository.listLibrary().isEmpty())
+                assertEquals(1, cloud.calls.get())
+            }
+        } finally {
+            file.delete()
+        }
+    }
+
+    @Test fun oldPreviewCannotPublishAfterGeneratedResultAndNavigationCancelsRequest() = withStudio { _, store, cloud ->
+        val entered = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        val resumed = CompletableDeferred<Unit>()
+        try {
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                val vm = viewModel(scenario)
+                compose.waitUntil(20_000) { vm.importDraftRestored }
+                compose.runOnIdle {
+                    vm.showPasteEditor()
+                    vm.importTestSeams.beforePreviewPublish = {
+                        entered.complete(Unit)
+                        withContext(NonCancellable) {
+                            release.await()
+                            resumed.complete(Unit)
+                        }
+                    }
+                    vm.setImportTitle("Original")
+                    vm.setImportText("Era una mañana tranquila.")
+                }
+                compose.waitUntil(20_000) { entered.isCompleted }
+                val original = vm.importDraft!!
+                compose.runOnIdle {
+                    vm.importTestSeams.beforePreviewPublish = null
+                    vm.showLibrary()
+                    vm.openTextStudio(StudioMode.GENERATE)
+                    vm.editStudioTopic("Mercado local")
+                    vm.requestStudioText()
+                }
+                compose.waitUntil(20_000) { vm.studioResultEditing }
+                val result = vm.importDraft!!
+                release.complete(Unit)
+                compose.waitUntil(20_000) { resumed.isCompleted }
+                compose.runOnIdle {
+                    assertEquals("AI generated text", result.sourceName)
+                    assertSame(result, vm.importDraft)
+                    assertEquals(result.text, (vm.importPreview as ImportPreview.Ready).document.sourceText)
+                    vm.discardStudioResult()
+                }
+                compose.waitUntil(20_000) { vm.importPreview is ImportPreview.Ready }
+                assertSame(original, vm.importDraft)
+                assertEquals(original.text, (vm.importPreview as ImportPreview.Ready).document.sourceText)
+                assertEquals(original.toSnapshot(), (store.importDraftStore.load() as ImportDraftStore.LoadResult.Loaded).snapshot)
+                cloud.gate = CompletableDeferred()
+                compose.runOnIdle {
+                    vm.openTextStudio(StudioMode.GENERATE)
+                    vm.editStudioTopic("Una biblioteca")
+                    vm.requestStudioText()
+                }
+                compose.waitUntil(20_000) { cloud.calls.get() == 2 }
+                compose.runOnIdle { vm.showHistory() }
+                compose.waitUntil(20_000) { cloud.cancelled.get() == 1 }
+                assertEquals(Screen.History, vm.screen)
+                assertFalse(vm.studioRunning)
+                assertSame(original, vm.importDraft)
+                assertTrue(store.userRepository.listLibrary().isEmpty())
+                assertTrue(store.userRepository.history().isEmpty())
+            }
+        } finally {
+            release.complete(Unit)
+        }
+    }
+
+    @Test fun boundedStudioAndOfflineReaderInOneProcess() = withStudio { app, store, cloud ->
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            val vm = viewModel(scenario)
+            compose.waitUntil(20_000) { vm.importDraftRestored }
+            val pid = Process.myPid()
+            fun sample(stage: String) {
+                val runtime = Runtime.getRuntime()
+                val memory = Debug.MemoryInfo().also(Debug::getMemoryInfo)
+                val line = "stage=$stage pid=$pid heap_used_bytes=${runtime.totalMemory() - runtime.freeMemory()} " +
+                    "heap_capacity_bytes=${runtime.totalMemory()} heap_limit_bytes=${runtime.maxMemory()} pss_kib=${memory.totalPss}"
+                Log.i("StudioMemory", line)
+                println("STUDIO_MEM $line")
+            }
+            sample("start")
+            repeat(3) { iteration ->
+                val calls = cloud.calls.get()
+                cloud.gate = CompletableDeferred()
+                compose.runOnIdle {
+                    vm.openTextStudio(StudioMode.GENERATE)
+                    vm.editStudioTopic("Tema de cancelación ${iteration + 1}")
+                    vm.requestStudioText()
+                }
+                compose.waitUntil(20_000) { cloud.calls.get() == calls + 1 }
+                compose.runOnIdle { vm.leaveTextStudio() }
+                compose.waitUntil(20_000) { cloud.cancelled.get() == iteration + 1 }
+                cloud.gate!!.complete(Unit)
+                cloud.gate = null
+                compose.runOnIdle {
+                    vm.openTextStudio(StudioMode.GENERATE)
+                    vm.editStudioTopic("El mercado ${iteration + 1}")
+                    vm.requestStudioText()
+                }
+                compose.waitUntil(20_000) { vm.studioResultEditing }
+                sample("generated-${iteration + 1}")
+                compose.runOnIdle { vm.discardStudioResult(); vm.showPasteEditor() }
+                val original = "El niño comió una manzana. La fruta era fresca. Número ${iteration + 1}."
+                compose.runOnIdle { vm.setImportText(original) }
+                compose.waitUntil(20_000) { vm.importPreview is ImportPreview.Ready }
+                compose.runOnIdle { vm.openTextStudio(StudioMode.ADAPT, immediate = true) }
+                compose.waitUntil(20_000) { vm.studioResultEditing }
+                val edited = "El niño comió una manzana. La fruta estaba fresca. Día ${iteration + 1}."
+                compose.runOnIdle { vm.setImportText(edited) }
+                compose.waitUntil(20_000) { vm.importPreview is ImportPreview.Ready }
+                compose.onNodeWithTag("import-start-reading").performClick()
+                compose.waitUntil(20_000) {
+                    compose.onAllNodesWithTag("reader-paragraph-0").fetchSemanticsNodes().isNotEmpty()
+                }
+                compose.onNodeWithTag("reader-paragraph-0").performTouchInput { click(Offset(20f, 20f)) }
+                compose.waitUntil(20_000) {
+                    vm.reader?.lookup is LookupUi.Success &&
+                        compose.onAllNodesWithTag("quick-popover").fetchSemanticsNodes().isNotEmpty()
+                }
+                sample("reader-${iteration + 1}")
+                compose.runOnIdle { vm.leaveReader() }
+                compose.waitUntil(20_000) { vm.screen == Screen.Library && vm.reader == null }
+                assertEquals(original, vm.importDraft?.text)
+                assertEquals(pid, Process.myPid())
+                assertSame(store, app.container)
+                sample("library-${iteration + 1}")
+            }
+            assertEquals(9, cloud.calls.get())
+            assertEquals(3, store.userRepository.listLibrary().size)
+            sample("complete")
         }
     }
 

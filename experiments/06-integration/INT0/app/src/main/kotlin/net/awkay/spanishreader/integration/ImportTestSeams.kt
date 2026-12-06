@@ -21,12 +21,16 @@ internal class ImportTestSeams {
     /** Runs inside the IO prepare, before the draft is parsed. */
     var beforePrepare: (suspend () -> Unit)? = null
 
+    /** Runs after a preview is computed, before its owner is checked for publication. */
+    var beforePreviewPublish: (suspend () -> Unit)? = null
+
     /** Runs inside the IO commit, after admission and immediately before the write. */
     var beforeWrite: (suspend () -> Unit)? = null
 
     fun reset() {
         beforeRead = null
         beforePrepare = null
+        beforePreviewPublish = null
         beforeWrite = null
     }
 }

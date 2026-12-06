@@ -71,8 +71,18 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     /** The same seam the Application carries, so a test can install it before construction. */
     internal val startupTestSeams: StartupResumeTestSeams =
         (application as IntegrationApplication).startupResumeSeams
-    var screen: Screen by mutableStateOf(Screen.Library)
-        private set
+    private var currentScreen: Screen by mutableStateOf(Screen.Library)
+    var screen: Screen
+        get() = currentScreen
+        private set(value) {
+            if (value == currentScreen) return
+            if (currentScreen == Screen.Import && studioResultEditing) return
+            if (currentScreen == Screen.TextStudio) {
+                ++studioVisit
+                invalidateStudioRequest()
+            }
+            currentScreen = value
+        }
     var library: List<LibraryItem> by mutableStateOf(emptyList())
         private set
 
@@ -1425,7 +1435,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      * write cannot be bypassed by a stale confirmation.
      */
     private fun shareAdmissionOpen(): Boolean =
-        screen != Screen.TextStudio && !studioResultEditing &&
+        !studioOwnsImporter &&
         importDraftEntryAllowed() &&
             !importBusy &&
             !importPreparing &&
@@ -1575,7 +1585,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      * write is admitted. Retry paths use this too, so a retry can never run during a
      * commit and erase the snapshot that commit is about to write.
      */
-    private fun draftStoreAdmissionOpen(): Boolean = !importBusy
+    private fun draftStoreAdmissionOpen(): Boolean = !importBusy && !studioOwnsImporter
 
     init {
         // Started here, after every piece of import state is initialized. A ViewModel
@@ -1788,6 +1798,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      * not lose it; only the source kind is guaranteed to be a paste when there was none.
      */
     fun showPasteEditor() {
+        if (studioOwnsImporter) return
         consumeStartupResume()
         invalidatePendingAdmissions()
         // An admitted commit or persistence owns the flow; a competing entry must not start.
@@ -1812,14 +1823,14 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun setImportTitle(title: String) {
-        if (importBusy) return
+        if (importBusy || screen == Screen.TextStudio) return
         val draft = importDraft ?: return
         importDraft = draft.copy(title = title, titleIsSuggested = false)
         schedulePreview()
     }
 
     fun setImportText(text: String) {
-        if (importBusy) return
+        if (importBusy || screen == Screen.TextStudio) return
         val draft = importDraft ?: return
         val title = if (draft.titleIsSuggested) suggestedPasteTitle(text) else draft.title
         importDraft = draft.copy(text = text, title = title)
@@ -1827,7 +1838,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun clearImportText() {
-        if (importBusy) return
+        if (importBusy || screen == Screen.TextStudio) return
         val draft = importDraft ?: return
         val title = if (draft.titleIsSuggested) "" else draft.title
         importDraft = draft.copy(text = "", title = title)
@@ -1926,18 +1937,17 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      * normal safe import/recovery entry instead of leaving a phantom owner.
      */
     fun finishPickerResult(uri: Uri?) {
-        val outstanding = pickerLaunchPending
         pickerLaunchPending = false
-        if (uri == null || !outstanding) {
-            // Cancellation, or a duplicate/late callback: nothing to adopt. A restored
-            // result is adopted through the same gates only when it still carries a URI.
-            if (uri != null) adoptPickedFile(uri)
-            return
-        }
-        adoptPickedFile(uri)
+        // A non-null result may be restored after process death. It still needs
+        // admission at the same boundary as an ordinary picker callback.
+        if (uri != null) adoptPickedFile(uri)
     }
 
     private fun adoptPickedFile(uri: Uri) {
+        if (studioOwnsImporter) {
+            message = "Finish or leave the AI editor, then select the file again."
+            return
+        }
         consumeStartupResume()
         invalidatePendingAdmissions()
         if (importBusy) return
@@ -1989,7 +1999,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      * (Share candidate, file confirmation, queued file, busy write) owns the importer.
      */
     private fun pickerAdmissionOpen(): Boolean =
-        importDraftEntryAllowed() &&
+        !studioOwnsImporter &&
+            importDraftEntryAllowed() &&
             !importBusy &&
             !importPreparing &&
             !sharePreparationActive &&
@@ -2003,7 +2014,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             !vocabularyStatusBusy
 
     fun confirmReplaceWithPendingFile() {
-        if (importBusy) return
+        if (importBusy || studioOwnsImporter) return
         // Same gate as the picker: no replacement until the saved draft is readable.
         if (!importDraftEntryAllowed()) return
         val pending = pendingFileImport ?: return
@@ -2029,7 +2040,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      * draft stays untouched until the read actually succeeds.
      */
     private fun loadFileIntoEditor(uri: Uri) {
-        if (importBusy) return
+        if (importBusy || studioOwnsImporter) return
         val retainedDraft = importDraft
         val token = importOwner.begin()
         cancelSharePreparation()
@@ -2235,7 +2246,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     is HeavyPreparation.Ready ->
                         ImportPreview.Ready(prepared.document, prepared.wordCount)
                 }
-                if (!importOwner.owns(token)) return@launch
+                importTestSeams.beforePreviewPublish?.invoke()
+                if (!importOwner.owns(token) || importDraft !== draft || screen == Screen.TextStudio) return@launch
                 publishPreview(next)
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -2595,13 +2607,17 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private var studioEdit by mutableStateOf<StudioOriginal?>(null)
     val studioResultEditing: Boolean get() = studioEdit != null
     val studioHasOriginal: Boolean get() = studioEdit?.draft != null
+    private val studioOwnsImporter: Boolean get() = screen == Screen.TextStudio || studioResultEditing
     var confirmDiscardStudioResult by mutableStateOf(false)
         private set
 
     fun openTextStudio(mode: StudioMode, immediate: Boolean = false) {
-        if (!importDraftEntryAllowed() || importBusy || studioResultEditing ||
-            pendingShareReplace != null || pendingFileImport != null || pendingImportDuplicate != null
-        ) return
+        if (!pickerAdmissionOpen() || reader != null || !readerTransitionSettled ||
+            pendingImportDuplicate != null
+        ) {
+            message = "Finish the current import or navigation before opening Text Studio."
+            return
+        }
         val origin = when (mode) {
             StudioMode.ADAPT -> Screen.Import
             StudioMode.PRACTICE -> Screen.Vocabulary
@@ -2617,6 +2633,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
         consumeStartupResume()
         invalidatePendingAdmissions()
+        // The only import work that may still exist after admission is a preview.
+        // Its draft remains available but its result must never reach the AI editor.
+        importOwner.begin()
+        dropStalePreview()
         studioOrigin = origin
         studioMode = mode
         studioTopic = ""
@@ -2670,9 +2690,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun leaveTextStudio() {
-        ++studioVisit
-        invalidateStudioRequest()
+        if (screen != Screen.TextStudio) return
         screen = studioOrigin
+        importDraft?.let { preview(it) }
     }
 
     fun dismissStudioDiscard() { confirmDiscardStudioResult = false }
@@ -2690,7 +2710,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun requestStudioText() {
-        if (screen != Screen.TextStudio || studioRunning) return
+        if (screen != Screen.TextStudio || studioRunning || importBusy) return
         val mode = studioMode
         val retained = StudioOriginal(importDraft, studioOrigin)
         val settings = studioSettings
@@ -2714,14 +2734,25 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         studioRunning = true
         val llm = container.llm
         val credential = llm.credentialGeneration()
-        beginSnapshotMutation()
         val job = viewModelScope.launch(start = kotlinx.coroutines.CoroutineStart.LAZY) {
             val self = coroutineContext[Job]
             try {
                 if (retained.draft != null) {
-                    val persisted = withContext(Dispatchers.IO) {
-                        draftStoreMutex.withLock { persistOrClear(retained.draft) }
+                    beginSnapshotMutation()
+                    importDraftPersisting = true
+                    val persisted = try {
+                        // Cancellation may stop the cloud request, but the admitted
+                        // atomic write keeps the slot until the durable save finishes.
+                        withContext(Dispatchers.IO + kotlinx.coroutines.NonCancellable) {
+                            draftStoreMutex.withLock { persistOrClear(retained.draft) }
+                        }
+                    } finally {
+                        importDraftPersisting = false
+                        if (screen == Screen.Import && importDraft === retained.draft) {
+                            preview(retained.draft)
+                        }
                     }
+                    if (studioRequest !== self || screen != Screen.TextStudio) return@launch
                     if (persisted is ImportDraftStore.SaveResult.Failed) {
                         studioError = "The original draft could not be saved. Try again."
                         return@launch
@@ -2762,10 +2793,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                                 if (studioRequest !== self || screen != Screen.TextStudio ||
                                     !llm.isCurrentCredentialGeneration(credential)
                                 ) return@launch
+                                importOwner.begin()
                                 studioEdit = retained
                                 importDraft = draft
-                                screen = Screen.Import
                                 publishPreview(ImportPreview.Ready(prepared.document, prepared.wordCount))
+                                // The successful request has finished owning navigation.
+                                studioRequest = null
+                                screen = Screen.Import
                             }
                         }
                     }
