@@ -86,6 +86,14 @@ class LlmService(
         client.generateText(prepared, request)
     }
 
+    suspend fun adaptText(
+        connectionId: String,
+        request: AdaptTextRequest,
+        origin: LlmInvocationOrigin = LlmInvocationOrigin.USER_EXPLICIT,
+    ): LlmResult<GeneratedLearningText> = cached(connectionId, request, origin) { prepared ->
+        client.adaptText(prepared, request)
+    }
+
     /** Clears completed results and prevents an older active request from restoring them. */
     fun clearCache() {
         synchronized(lock) {

@@ -1,6 +1,9 @@
 package net.awkay.spanishreader.integration
 
 import android.app.Application
+import net.awkay.spanishreader.poc05d.llm.AdaptTextRequest
+import net.awkay.spanishreader.poc05d.llm.GenerateTextRequest
+import net.awkay.spanishreader.poc05d.llm.LlmError
 import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.compose.runtime.getValue
@@ -52,6 +55,7 @@ private const val MAX_TXT_BYTES = 5 * 1024 * 1024
 data class RenameTarget(val documentId: String, val currentTitle: String)
 
 sealed interface Screen {
+    data object TextStudio : Screen
     data object Library : Screen
     data object Import : Screen
     data object History : Screen
@@ -1027,6 +1031,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      * changed until that confirmation is accepted.
      */
     private fun openPendingShareIfSafe() {
+        if (studioResultEditing) return
         val pending = pendingShare ?: return
         if (!shareAdmissionOpen()) return
         val existing = importDraft
@@ -1044,6 +1049,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     /** The user explicitly opens the waiting Share (cold prompt or after closing Reader). */
     fun openPendingShare() {
+        if (screen == Screen.TextStudio || studioResultEditing) return
         val pending = pendingShare ?: return
         if (reader != null) {
             // Hiding the notice is not cancellation: the text stays in memory and the
@@ -1419,6 +1425,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      * write cannot be bypassed by a stale confirmation.
      */
     private fun shareAdmissionOpen(): Boolean =
+        screen != Screen.TextStudio && !studioResultEditing &&
         importDraftEntryAllowed() &&
             !importBusy &&
             !importPreparing &&
@@ -1835,6 +1842,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      * A draft is kept; an in-flight read's result is discarded, not applied.
      */
     fun leaveImportEditor() {
+        if (studioResultEditing && pendingImportDuplicate == null) {
+            if (!importBusy) confirmDiscardStudioResult = true
+            return
+        }
         pendingImportDuplicate?.let {
             cancelImportDuplicate(it)
             return
@@ -2131,8 +2142,15 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     is ImportAdmission.Committed -> admission.documentId
                 }
                 // Only a completed insert or confirmation makes the saved draft redundant.
-                importDraft = null
+                val retainedOriginal = studioEdit
+                importDraft = if (retainedOriginal != null) retainedOriginal.draft else null
+                studioEdit = null
                 publishPreview(ImportPreview.Empty)
+                if (retainedOriginal != null) {
+                    // The disk slot still contains the original, which was saved before the request.
+                    if (openAfterCommit) openDocument(id) else showLibrary()
+                    return@launch
+                }
                 // The post-commit clear takes ownership before it runs, for the same
                 // unknown-outcome reason as any other mutation.
                 beginSnapshotMutation()
@@ -2553,6 +2571,220 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 }
             }
         }
+    }
+
+    private val studioPrefs = application.getSharedPreferences("text-studio-settings", 0)
+    var studioSettings by mutableStateOf(StudioSettings.load(studioPrefs))
+        private set
+    var studioMode by mutableStateOf(StudioMode.GENERATE)
+        private set
+    var studioTopic by mutableStateOf("")
+        private set
+    var studioUsePinned by mutableStateOf(false)
+        private set
+    var studioPinned by mutableStateOf<StudioPinned?>(null)
+        private set
+    var studioError by mutableStateOf<String?>(null)
+        private set
+    var studioRunning by mutableStateOf(false)
+        private set
+    private var studioRequest: Job? = null
+    private var studioVisit = 0
+    private var studioOrigin: Screen = Screen.Library
+    private data class StudioOriginal(val draft: ImportDraft?, val origin: Screen)
+    private var studioEdit by mutableStateOf<StudioOriginal?>(null)
+    val studioResultEditing: Boolean get() = studioEdit != null
+    val studioHasOriginal: Boolean get() = studioEdit?.draft != null
+    var confirmDiscardStudioResult by mutableStateOf(false)
+        private set
+
+    fun openTextStudio(mode: StudioMode, immediate: Boolean = false) {
+        if (!importDraftEntryAllowed() || importBusy || studioResultEditing ||
+            pendingShareReplace != null || pendingFileImport != null || pendingImportDuplicate != null
+        ) return
+        val origin = when (mode) {
+            StudioMode.ADAPT -> Screen.Import
+            StudioMode.PRACTICE -> Screen.Vocabulary
+            StudioMode.GENERATE -> Screen.Library
+        }
+        if (screen != origin) return
+        if (mode == StudioMode.ADAPT) {
+            if (importPreview !is ImportPreview.Ready) return
+            if (importDraft!!.text.length > AdaptTextRequest.MAX_SOURCE_LENGTH) {
+                message = "Choose a shorter passage (up to 8,000 characters)."
+                return
+            }
+        }
+        consumeStartupResume()
+        invalidatePendingAdmissions()
+        studioOrigin = origin
+        studioMode = mode
+        studioTopic = ""
+        studioUsePinned = mode == StudioMode.PRACTICE || (mode == StudioMode.ADAPT && studioSettings.adaptPinned)
+        studioPinned = null
+        studioError = null
+        val visit = ++studioVisit
+        screen = Screen.TextStudio
+        viewModelScope.launch {
+            val words = try {
+                withContext(Dispatchers.IO) { selectStudioPinned(container.userRepository.vocabularyEntries()) }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                null
+            }
+            if (studioVisit == visit && screen == Screen.TextStudio) {
+                studioPinned = words
+                if (words == null && studioUsePinned) studioError = "Pinned words could not be loaded."
+            }
+        }
+        if (immediate && !studioUsePinned) requestStudioText()
+    }
+
+    fun editStudioTopic(value: String) {
+        invalidateStudioRequest()
+        studioTopic = value
+    }
+
+    fun editStudioSettings(value: StudioSettings) {
+        invalidateStudioRequest()
+        studioSettings = value
+        value.save(studioPrefs)
+    }
+
+    fun useStudioPinned(value: Boolean) {
+        invalidateStudioRequest()
+        studioUsePinned = value
+        if (studioMode == StudioMode.ADAPT) {
+            studioSettings = studioSettings.copy(adaptPinned = value)
+            studioSettings.save(studioPrefs)
+        }
+    }
+
+    private fun invalidateStudioRequest() {
+        studioRequest?.cancel()
+        studioRequest = null
+        studioRunning = false
+        studioError = null
+    }
+
+    fun leaveTextStudio() {
+        ++studioVisit
+        invalidateStudioRequest()
+        screen = studioOrigin
+    }
+
+    fun dismissStudioDiscard() { confirmDiscardStudioResult = false }
+
+    fun discardStudioResult() {
+        val retained = studioEdit ?: return
+        if (importBusy) return
+        confirmDiscardStudioResult = false
+        importOwner.begin()
+        studioEdit = null
+        importDraft = retained.draft
+        screen = retained.origin
+        dropStalePreview()
+        retained.draft?.let { preview(it) }
+    }
+
+    fun requestStudioText() {
+        if (screen != Screen.TextStudio || studioRunning) return
+        val mode = studioMode
+        val retained = StudioOriginal(importDraft, studioOrigin)
+        val settings = studioSettings
+        val pinned = studioPinned
+        if (studioUsePinned && pinned?.words.isNullOrEmpty()) {
+            studioError = "Pin words in Vocabulary or turn off pinned words before requesting a text."
+            return
+        }
+        val words = if (studioUsePinned) pinned!!.words else emptyList()
+        val request = if (mode == StudioMode.ADAPT) {
+            val original = retained.draft ?: return
+            AdaptTextRequest(original.text, settings.level, words, settings.shorter, settings.variant.prompt)
+        } else {
+            val topic = studioTopic.trim().ifEmpty {
+                if (mode == StudioMode.PRACTICE) "An everyday topic for adult learners" else ""
+            }
+            GenerateTextRequest(topic, settings.level, words, settings.length, settings.variant.prompt)
+        }
+        request.problems().firstOrNull()?.let { studioError = it; return }
+        studioError = null
+        studioRunning = true
+        val llm = container.llm
+        val credential = llm.credentialGeneration()
+        beginSnapshotMutation()
+        val job = viewModelScope.launch(start = kotlinx.coroutines.CoroutineStart.LAZY) {
+            val self = coroutineContext[Job]
+            try {
+                if (retained.draft != null) {
+                    val persisted = withContext(Dispatchers.IO) {
+                        draftStoreMutex.withLock { persistOrClear(retained.draft) }
+                    }
+                    if (persisted is ImportDraftStore.SaveResult.Failed) {
+                        studioError = "The original draft could not be saved. Try again."
+                        return@launch
+                    }
+                }
+                if (!llm.isCurrentCredentialGeneration(credential)) {
+                    studioError = "DeepSeek settings changed. Retry."
+                    return@launch
+                }
+                val result = when (request) {
+                    is AdaptTextRequest -> llm.adapt(request)
+                    is GenerateTextRequest -> llm.generate(request)
+                    else -> error("Unsupported text operation")
+                }
+                if (studioRequest !== self || screen != Screen.TextStudio) return@launch
+                if (!llm.isCurrentCredentialGeneration(credential)) {
+                    studioError = "DeepSeek settings changed. Retry."
+                    return@launch
+                }
+                when (result) {
+                    is LlmResult.Failure -> studioError = when (result.error) {
+                        LlmError.Truncated -> "DeepSeek did not finish the text. Try a shorter length and retry."
+                        else -> connectionTestError(result.error)
+                    }
+                    is LlmResult.Success -> {
+                        val generated = result.value
+                        val draft = ImportDraft(
+                            sourceKind = DocumentSourceKind.PASTE,
+                            sourceName = if (mode == StudioMode.ADAPT) "AI adaptation" else "AI generated text",
+                            title = generated.title,
+                            text = generated.text,
+                            original = null,
+                            titleIsSuggested = false,
+                        )
+                        when (val prepared = prepareHeavy(draft)) {
+                            is HeavyPreparation.Invalid -> studioError = "DeepSeek returned text that could not be imported. Retry."
+                            is HeavyPreparation.Ready -> {
+                                if (studioRequest !== self || screen != Screen.TextStudio ||
+                                    !llm.isCurrentCredentialGeneration(credential)
+                                ) return@launch
+                                studioEdit = retained
+                                importDraft = draft
+                                screen = Screen.Import
+                                publishPreview(ImportPreview.Ready(prepared.document, prepared.wordCount))
+                            }
+                        }
+                    }
+                }
+            } catch (cancelled: CancellationException) {
+                if (studioRequest === self && !llm.isCurrentCredentialGeneration(credential)) {
+                    studioError = "DeepSeek settings changed. Retry."
+                }
+                throw cancelled
+            } catch (_: Exception) {
+                if (studioRequest === self) studioError = "Could not prepare an AI text. Retry."
+            } finally {
+                if (studioRequest === self) {
+                    studioRequest = null
+                    studioRunning = false
+                }
+            }
+        }
+        studioRequest = job
+        job.start()
     }
 
     init {

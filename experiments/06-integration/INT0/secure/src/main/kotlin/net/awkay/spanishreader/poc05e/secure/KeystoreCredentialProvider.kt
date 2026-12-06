@@ -15,6 +15,7 @@ import net.awkay.spanishreader.poc05d.llm.ClarifyWordRequest
 import net.awkay.spanishreader.poc05d.llm.ClarifyWordResponse
 import net.awkay.spanishreader.poc05d.llm.ExplainWordRequest
 import net.awkay.spanishreader.poc05d.llm.ExplainWordResponse
+import net.awkay.spanishreader.poc05d.llm.AdaptTextRequest
 import net.awkay.spanishreader.poc05d.llm.GenerateTextRequest
 import net.awkay.spanishreader.poc05d.llm.GeneratedLearningText
 import net.awkay.spanishreader.poc05d.llm.LlmClient
@@ -298,6 +299,13 @@ class SecureLlmSession(
         origin: LlmInvocationOrigin = LlmInvocationOrigin.USER_EXPLICIT,
     ): LlmResult<GeneratedLearningText> =
         withCurrentService { it.generateText(connectionId, request, origin) }
+
+    suspend fun adaptText(
+        connectionId: String,
+        request: AdaptTextRequest,
+        origin: LlmInvocationOrigin = LlmInvocationOrigin.USER_EXPLICIT,
+    ): LlmResult<GeneratedLearningText> =
+        withCurrentService { it.adaptText(connectionId, request, origin) }
 
     /**
      * Runs [block] as a child of both the caller and the current generation. Caller cancellation

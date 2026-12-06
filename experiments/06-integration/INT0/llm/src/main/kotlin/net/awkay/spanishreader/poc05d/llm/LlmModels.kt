@@ -10,6 +10,7 @@ enum class LlmOperation {
     TRANSLATE_SENTENCE,
     VISUAL_GRAMMAR,
     GENERATE_TEXT,
+    ADAPT_TEXT,
 }
 
 /** Explicit user action is the default; background work is opt-in and blocked by default. */
@@ -139,6 +140,31 @@ data class GenerateTextRequest(
         if (targetWords.size > 30) add("at most 30 target words are supported")
         if (targetWords.any { it.isBlank() || it.length > 80 }) add("target words must be non-blank and at most 80 chars")
         addAll(optionalProblems(variant, 300))
+    }
+}
+
+data class AdaptTextRequest(
+    val source: String,
+    val level: CefrLevel,
+    val targetWords: List<String> = emptyList(),
+    val shorter: Boolean = false,
+    val variant: String? = null,
+) : LlmRequest {
+    override val operation = LlmOperation.ADAPT_TEXT
+    override val stableKey: String = keyOf(operation, source, level, shorter, variant, *targetWords.toTypedArray())
+    override fun problems(): List<String> = buildList {
+        if (source.isBlank()) add("source text is required")
+        if (source.length > MAX_SOURCE_LENGTH) add("Choose a shorter passage (up to 8,000 characters).")
+        if (targetWords.size > 20 || targetWords.any { it.isBlank() || it.length > 80 }) {
+            add("Use up to 20 non-blank target words of at most 80 characters each.")
+        }
+        addAll(optionalProblems(variant, 300))
+    }
+
+    override fun toString(): String = "AdaptTextRequest(sourceChars=${source.length}, level=$level)"
+
+    companion object {
+        const val MAX_SOURCE_LENGTH = 8_000
     }
 }
 

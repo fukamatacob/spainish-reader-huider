@@ -75,6 +75,11 @@ fun ImportScreen(
     onClear: () -> Unit,
     onStartReading: () -> Unit,
     onSaveForLater: () -> Unit,
+    aiResult: Boolean = false,
+    hasOriginal: Boolean = false,
+    adaptLabel: String = "Adapt with AI · A2",
+    onAdapt: (() -> Unit)? = null,
+    onAdaptSettings: (() -> Unit)? = null,
 ) {
     val text = draft?.text.orEmpty()
     val title = draft?.title.orEmpty()
@@ -104,7 +109,7 @@ fun ImportScreen(
             ) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
             }
-            Text("New text", style = LibraryType.screenTitle)
+            Text(if (aiResult) "Review AI result" else "New text", style = LibraryType.screenTitle)
         }
 
         Column(
@@ -116,8 +121,8 @@ fun ImportScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(
-                "Paste Spanish text or edit a file you loaded. Original accents and line breaks are kept; " +
-                    "no network is used.",
+                if (aiResult) "Review and edit before saving. This AI result is kept for this session only." else
+                    "Paste Spanish text or edit a file you loaded. Original accents and line breaks are kept.",
                 style = MaterialTheme.typography.bodyMedium,
                 color = ReaderColors.inkMuted,
             )
@@ -226,6 +231,14 @@ fun ImportScreen(
                 ) { Text("Clear") }
             }
 
+            if (aiResult && hasOriginal) {
+                TextButton(onClick = onBack, enabled = !frozen) { Text("Use original draft") }
+            }
+            if (!aiResult && canSave && onAdapt != null && onAdaptSettings != null) {
+                Text("Adapting sends this text and any enabled pinned words to DeepSeek. Requests may incur charges.")
+                TextButton(onClick = onAdapt, modifier = Modifier.testTag("studio-adapt")) { Text(adaptLabel) }
+                TextButton(onClick = onAdaptSettings) { Text("Adapt settings") }
+            }
             ImportPreviewSection(
                 preview = preview,
                 preparing = preparing,

@@ -112,6 +112,7 @@ private fun ReaderHuiderContent(viewModel: AppViewModel) {
                         onVocabulary = viewModel::showVocabulary,
                         onRename = viewModel::openRename,
                     )
+                    Screen.TextStudio -> TextStudioScreen(viewModel)
                     Screen.Import -> ImportScreen(
                         draft = viewModel.importDraft,
                         preview = viewModel.importPreview,
@@ -132,6 +133,11 @@ private fun ReaderHuiderContent(viewModel: AppViewModel) {
                         onClear = viewModel::clearImportText,
                         onStartReading = viewModel::startReadingImport,
                         onSaveForLater = viewModel::saveImportForLater,
+                        aiResult = viewModel.studioResultEditing,
+                        hasOriginal = viewModel.studioHasOriginal,
+                        adaptLabel = "Adapt with AI · ${viewModel.studioSettings.level.name}",
+                        onAdapt = { viewModel.openTextStudio(StudioMode.ADAPT, immediate = true) },
+                        onAdaptSettings = { viewModel.openTextStudio(StudioMode.ADAPT) },
                     )
                     Screen.History -> HistoryScreen(
                         items = viewModel.history,
@@ -150,6 +156,7 @@ private fun ReaderHuiderContent(viewModel: AppViewModel) {
                         onFilter = viewModel::setVocabularyFilter,
                         onSearch = viewModel::setVocabularySearch,
                         onSort = viewModel::setVocabularySort,
+                        onPractice = { viewModel.openTextStudio(StudioMode.PRACTICE) },
                         onOpen = viewModel::openVocabularyDetail,
                         onLibrary = viewModel::showLibraryFromVocabulary,
                         onHistory = viewModel::showHistory,
@@ -192,6 +199,19 @@ private fun ReaderHuiderContent(viewModel: AppViewModel) {
                             )
                         }
                     }
+                }
+                if (viewModel.confirmDiscardStudioResult) {
+                    AlertDialog(
+                        onDismissRequest = viewModel::dismissStudioDiscard,
+                        title = { Text("Discard the AI result?") },
+                        text = { Text("Edits to this result are kept only until you discard or save it.") },
+                        confirmButton = {
+                            TextButton(onClick = viewModel::discardStudioResult) { Text("Discard result") }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = viewModel::dismissStudioDiscard) { Text("Keep editing") }
+                        },
+                    )
                 }
                 if (viewModel.busy) {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -386,6 +406,7 @@ private fun ReaderHuiderContent(viewModel: AppViewModel) {
         // deliberately always enabled while the editor is open: during an admitted save
         // `leaveImportEditor` refuses, and Back must then be consumed rather than fall
         // through to the Activity default, which would finish the screen mid-commit.
+        Screen.TextStudio -> BackHandler { viewModel.leaveTextStudio() }
         Screen.Import -> BackHandler { viewModel.leaveImportEditor() }
         Screen.History -> BackHandler { viewModel.showLibrary() }
         // Settings may belong to a context Reader: its own exit drains progress and

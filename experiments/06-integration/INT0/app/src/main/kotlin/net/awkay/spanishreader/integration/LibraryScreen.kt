@@ -26,6 +26,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.outlined.Create
 import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.History
@@ -188,6 +189,7 @@ fun LibraryScreen(
                     onRetry = viewModel::refreshLibrary,
                     onOpen = onOpen,
                     onPaste = onPaste,
+                    onGenerate = { viewModel.openTextStudio(StudioMode.GENERATE) },
                     onFile = onFile,
                     onRename = onRename,
                     onArchive = viewModel::setLibraryDocumentArchived,
@@ -372,6 +374,7 @@ private fun LibraryHomeSections(
     onRetry: () -> Unit,
     onOpen: (String) -> Unit,
     onPaste: () -> Unit,
+    onGenerate: () -> Unit,
     onFile: () -> Unit,
     onRename: (String, String) -> Unit,
     onArchive: (String, Boolean) -> Unit,
@@ -410,6 +413,15 @@ private fun LibraryHomeSections(
             onClick = onFile,
         )
     }
+
+    Spacer(Modifier.height(12.dp))
+    BentoAction(
+        title = "Generate text",
+        subtitle = "With DeepSeek",
+        icon = Icons.Outlined.Create,
+        modifier = Modifier.fillMaxWidth().testTag("bento-generate"),
+        onClick = onGenerate,
+    )
 
     if (projection.readingNow.isNotEmpty()) {
         Spacer(Modifier.height(32.dp))

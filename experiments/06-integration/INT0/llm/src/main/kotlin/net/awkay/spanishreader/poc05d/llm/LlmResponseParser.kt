@@ -15,6 +15,7 @@ internal data class ChatEnvelope(
     val responseModel: String?,
     val responseId: String?,
     val usage: LlmUsage,
+    val finishReason: String?,
 )
 
 /** Strict-enough parsing: transport JSON, then operation-specific semantic validation. */
@@ -60,6 +61,7 @@ internal object LlmResponseParser {
             responseModel = optionalString(root, "model", 200),
             responseId = optionalString(root, "id", 200),
             usage = usage,
+            finishReason = finish,
         )
     }
 
@@ -192,14 +194,14 @@ internal object LlmResponseParser {
         return VisualGrammarResponse(version, sentence, components, uncertainty(obj))
     }
 
-    fun generatedText(content: String, request: GenerateTextRequest): GeneratedLearningText {
+    fun generatedText(content: String, requestedLevel: CefrLevel): GeneratedLearningText {
         val obj = objectFrom(content)
         val title = requiredString(obj, "title", 120)
         val text = requiredString(obj, "text", 20_000)
         val levelName = requiredString(obj, "level", 10)
         val level = CefrLevel.entries.firstOrNull { it.name == levelName }
             ?: throw LlmParseException(LlmError.SchemaViolation("unsupported level"))
-        if (level != request.level) throw LlmParseException(LlmError.SchemaViolation("level does not match the request"))
+        if (level != requestedLevel) throw LlmParseException(LlmError.SchemaViolation("level does not match the request"))
         val used = requiredStringList(obj, "usedTargetWords", maxItems = 30, maxLength = 80)
         rejectUnsafeMarkup(title, "title")
         rejectUnsafeMarkup(text, "text")

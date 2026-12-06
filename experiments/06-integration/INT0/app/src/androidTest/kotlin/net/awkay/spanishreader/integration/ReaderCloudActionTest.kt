@@ -25,7 +25,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-internal class MockReaderCloud(initialOnline: Boolean = true) {
+internal class MockReaderCloud(
+    initialOnline: Boolean = true,
+    private val studioResponse: String? = null,
+) {
     val calls = AtomicInteger()
     @Volatile var online = initialOnline
     @Volatile var clock = 0L
@@ -62,13 +65,15 @@ internal class MockReaderCloud(initialOnline: Boolean = true) {
                     withContext(NonCancellable) { pending?.await() }
                     lateResponses.incrementAndGet()
                 }
-                val content = if (request.body.contains("partOfSpeech")) {
+                val content = if (studioResponse != null) {
+                    studioResponse
+                } else if (request.body.contains("partOfSpeech")) {
                     """{\"meaning\":\"ate\",\"lemma\":\"comer\",\"partOfSpeech\":\"verb\",\"alternatives\":[],\"uncertainty\":\"CONFIDENT\"}"""
                 } else {
                     "The child ate an apple."
                 }
                 return LlmHttpResponse(200,
-                    """{"choices":[{"message":{"content":"$content"}}]}""",
+                    """{"choices":[{"finish_reason":"stop","message":{"content":"$content"}}]}""",
                     "application/json", null, null)
             }
         }, admit)

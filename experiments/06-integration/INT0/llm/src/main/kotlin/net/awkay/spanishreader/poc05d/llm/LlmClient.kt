@@ -125,7 +125,16 @@ class LlmClient internal constructor(
         prepared: LlmPreparedConnection,
         request: GenerateTextRequest,
     ): LlmResult<GeneratedLearningText> =
-        execute(prepared, request) { LlmResponseParser.generatedText(it.content, request) }
+        execute(prepared, request) { LlmResponseParser.generatedText(it.content, request.level) }
+
+    suspend fun adaptText(connectionId: String, request: AdaptTextRequest): LlmResult<GeneratedLearningText> =
+        withPrepared(connectionId) { adaptText(it, request) }
+
+    internal suspend fun adaptText(
+        prepared: LlmPreparedConnection,
+        request: AdaptTextRequest,
+    ): LlmResult<GeneratedLearningText> =
+        execute(prepared, request) { LlmResponseParser.generatedText(it.content, request.level) }
 
     private suspend fun <T> withPrepared(
         connectionId: String,
@@ -140,7 +149,10 @@ class LlmClient internal constructor(
         request: LlmRequest,
         parse: (ChatEnvelope) -> T,
     ): LlmResult<T> {
-        val connection = prepared.connection
+        val studio = request is GenerateTextRequest || request is AdaptTextRequest
+        val connection = if (studio) {
+            prepared.connection.copy(timeoutMillis = 120_000, maxRetries = 0, maxOutputTokens = 4096)
+        } else prepared.connection
         val requestProblems = request.problems()
         if (requestProblems.isNotEmpty()) {
             return failure(LlmError.InvalidRequest(requestProblems.joinToString("; ")), 0, connection)
@@ -219,6 +231,9 @@ class LlmClient internal constructor(
                 LlmResponseParser.envelope(response.body)
             } catch (error: LlmParseException) {
                 return failure(error.error, attempt, connection, started)
+            }
+            if (studio && envelope.finishReason != "stop") {
+                return failure(LlmError.Truncated, attempt, connection, started)
             }
             val parsed = try {
                 withContext(Dispatchers.Default) {
