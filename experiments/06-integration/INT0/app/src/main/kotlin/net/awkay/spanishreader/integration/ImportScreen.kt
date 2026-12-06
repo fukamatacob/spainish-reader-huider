@@ -355,7 +355,7 @@ private fun PrepareAdaptationCard(
     val editable = !adapting && !vm.importBusy
     val canAdapt = if (adapting) !vm.studioRunning && !vm.importBusy else canSave && !tooLong && pinsAvailable
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(ReaderColors.clay).padding(12.dp)
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(ReaderColors.clay).padding(10.dp)
             .testTag("prepare-adaptation"),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -388,7 +388,7 @@ private fun PrepareAdaptationCard(
             }
         }
         if (expanded) {
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(8.dp))
             Text("Language level", style = PrepareType.group)
             Spacer(Modifier.height(4.dp))
             PrepareLevelSelector(settings.level, editable) { vm.editStudioSettings(settings.copy(level = it)) }
@@ -415,7 +415,6 @@ private fun PrepareAdaptationCard(
                     }
                 }
             }
-            Spacer(Modifier.height(4.dp))
             Row(
                 Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(
                     value = settings.adaptPinned, enabled = editable, role = Role.Checkbox,
@@ -448,7 +447,6 @@ private fun PrepareAdaptationCard(
                     modifier = Modifier.testTag("studio-selected-words"))
             }
         }
-        Spacer(Modifier.height(4.dp))
         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Shorten text", Modifier.weight(1f), style = PrepareType.choice)
             Switch(checked = vm.shortenAdaptation, onCheckedChange = { vm.shortenAdaptation = it },
@@ -491,7 +489,7 @@ private fun PrepareLevelSelector(level: CefrLevel, enabled: Boolean, onLevel: (C
                         .testTag("prepare-level-${option.name}"),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Box(Modifier.fillMaxWidth().padding(horizontal = 2.dp).height(32.dp)
+                    Box(Modifier.fillMaxWidth().padding(horizontal = 2.dp).heightIn(min = 32.dp)
                         .background(if (selected) ReaderColors.floating else Color.Transparent, trackShape),
                         contentAlignment = Alignment.Center) {
                         Text(option.name, style = (if (selected) PrepareType.selected else PrepareType.choice)
