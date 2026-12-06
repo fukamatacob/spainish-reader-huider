@@ -954,3 +954,28 @@ Contract tests (JVM where possible, Android/Robolectric for SQLite):
   conservative anchor/history handling before enabling it.
 - No automatic migration of old dictionary identities across dictionary versions;
   old events remain readable and are not silently reattributed.
+
+## Alpha User DB v5 candidate
+
+The D4 History slice adds `logical_lookup_roots`, `lookup_display_snapshots`
+and `contextual_provisional_units` to the existing User DB. The packaged v4
+schema plus `migration-4-5.sql` creates the fresh v5 schema. The same migration
+runs after any earlier mandatory upgrades in SQLiteOpenHelper's transaction.
+Backfill copies committed legacy event identifiers and admission timestamps to
+roots. Historical roots have a null request binding and use their original
+dictionary candidate rows for History.
+
+Each new root uses its Reader focus identifier. The root's request binding stores
+only the exact context slice, gesture and document/block revision identities.
+Snapshots have an immutable per-part slot key and an admission order, preserve
+the visible gloss, original role and disposition, and keep source and target
+offsets in their separate UTF-16 spaces. An explicit legacy choice remains
+separate. Contextual occurrence identity is an opaque UUID keyed by the exact
+revision, block, detected source segments, unit kind and language direction.
+
+The root, snapshot and applicable provisional unit or legacy dictionary
+projection commit together. Contextual evidence has no foreign key to any
+legacy lexical unit. A contextual-only root cannot affect saved words, epochs
+or persistent highlighting. Archive and delete retain the historical slices.
+Restore verifies the saved source bindings against the supplied text.
+Downgrade remains unsupported.

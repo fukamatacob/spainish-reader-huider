@@ -1,5 +1,9 @@
 package net.awkay.spanishreader.integration
 
+import net.awkay.spanishreader.integration.core.userdb.HistoryDisplay
+import net.awkay.spanishreader.integration.core.userdb.HistoryDisplayPart
+import net.awkay.spanishreader.integration.core.userdb.historyPartSelection
+import net.awkay.spanishreader.integration.core.userdb.historyRole
 import net.awkay.spanishreader.integration.core.dictionary.LocalDictionaryCandidate
 import net.awkay.spanishreader.integration.core.language.contract.ContextualTranslation
 import net.awkay.spanishreader.integration.core.language.contract.ContextualTranslations
@@ -29,17 +33,45 @@ class LexicalPresentationMapper {
             val candidates: List<LocalDictionaryCandidate>,
             val resolution: LookupResolution,
             val dictionaryVersion: String,
+            val history: Map<String, HistoryDisplay> = emptyMap(),
         ) : LexicalPresentation
 
         class Unrepresentable(val reason: String) : LexicalPresentation
     }
 
     fun map(projection: ReadOnlyLexicalLookup.Projection): LexicalPresentation {
-        val senses = (projection.dictionarySenses as? LexicalPart.Available)?.value
+        val part = projection.dictionarySenses as? LexicalPart.Available
             ?: return LexicalPresentation.Unrepresentable("No dictionary senses in the validated projection")
+        val senses = part.value
         val version = projection.engine?.legacyVersion?.takeIf { it.isNotBlank() }
             ?: return LexicalPresentation.Unrepresentable("Legacy dictionary version is missing")
         val displayed = displayedTexts(projection.contextualTranslations)
+        val gesture = projection.request.selectedSpan ?: projection.request.tokenHint
+        val inContext = gesture?.takeIf {
+            it.startUtf16 >= projection.request.contextStartInBlock &&
+                it.endUtf16 <= projection.request.contextStartInBlock + projection.request.contextText.length
+        }
+        val translations = (projection.contextualTranslations as? LexicalPart.Available)?.value
+        val ordered = listOfNotNull(senses.primary) + senses.alternatives
+        fun history(candidates: List<LocalDictionaryCandidate>): Map<String, HistoryDisplay> {
+            val anchor = inContext ?: return emptyMap()
+            val rows = candidates.associateBy { it.candidateKey }
+            return buildMap {
+                ordered.forEachIndexed { slot, sense ->
+                    val reference = sense.reference ?: return@forEachIndexed
+                    val candidate = rows[reference.opaqueId] ?: return@forEachIndexed
+                    val translation = (listOfNotNull(translations?.primary) + translations?.alternatives.orEmpty())
+                        .firstOrNull { it.dictionarySenseRef == reference && it.text == candidate.gloss }
+                    put(candidate.candidateKey, HistoryDisplay(
+                        HistoryDisplayPart.DICTIONARY, slot, historyRole(slot, senses.primary != null),
+                        historyPartSelection(senses.primary, senses.alternatives), projection.disposition,
+                        listOf(anchor), candidate.gloss, translation?.provenance ?: sense.provenance,
+                        part.provenance, projection.engine, dictionaryRef = reference,
+                        targetEvidence = translation?.targetEvidence,
+                    ))
+                }
+            }
+        }
 
         return when (projection.disposition) {
             LexicalDisposition.Selected -> {
@@ -63,6 +95,7 @@ class LexicalPresentationMapper {
                     candidates = candidates,
                     resolution = LookupResolution.RESOLVED,
                     dictionaryVersion = version,
+                    history = history(candidates),
                 )
             }
             is LexicalDisposition.Ambiguous -> {
@@ -93,6 +126,7 @@ class LexicalPresentationMapper {
                     candidates = ranked,
                     resolution = LookupResolution.AMBIGUOUS,
                     dictionaryVersion = version,
+                    history = history(ranked),
                 )
             }
             is LexicalDisposition.Abstain, is LexicalDisposition.Error ->

@@ -1,5 +1,6 @@
 package net.awkay.spanishreader.integration
 
+import net.awkay.spanishreader.integration.core.userdb.HistoryDisplayPart
 import android.content.Context
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -121,6 +122,10 @@ class AnchoredOwnerSmokeTest {
         )
         assertEquals(wordEnd.onnxSessionRuns, cardEnd.onnxSessionRuns)
         composeRule.waitUntil(TIMEOUT) { repository.history().size == 1 }
+        composeRule.waitUntil(TIMEOUT) {
+            repository.history().singleOrNull()?.displays?.map { it.part }?.toSet() ==
+                setOf(HistoryDisplayPart.DICTIONARY, HistoryDisplayPart.CONTEXTUAL)
+        }
         assertEquals("comió", repository.history().single().surfaceForm)
         assertTrue(
             "the full card must show the real dictionary block",
@@ -177,7 +182,18 @@ class AnchoredOwnerSmokeTest {
                 " legacy=${controller.lookup::class.simpleName} tap_to_terminal_ms=$abstainMs",
         )
         saveScreenshot("anchored-owner-abstain-popover.png")
-        controller.close()
+        composeRule.waitUntil(TIMEOUT) { repository.history().size == 3 }
+        composeRule.runOnIdle { controller.freezeForExit() }
+        controller.awaitAcceptedWrites()
+        val accepted = repository.history()
+        assertTrue(accepted.any { item -> item.displays.any {
+            it.part == HistoryDisplayPart.CONTEXTUAL && it.gloss == multi.text
+        } })
+        assertTrue(accepted.first().displays.all { it.part == HistoryDisplayPart.DICTIONARY })
+        UserRepository(context, UserDatabase(context, DB)).use { reopened ->
+            assertEquals(accepted, reopened.history())
+        }
+
     }
 
     // ---------------------------------------------------------------- helpers

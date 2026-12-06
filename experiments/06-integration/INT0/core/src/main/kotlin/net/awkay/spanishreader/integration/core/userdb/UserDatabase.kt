@@ -8,8 +8,8 @@ import android.database.sqlite.SQLiteOpenHelper
  * Separate app-private user database. WAL is enabled on the helper before its first open;
  * foreign keys are enabled in onConfigure. The read-only dictionary asset is never opened here.
  *
- * Version 4 adds positional metadata for deleted contexts. Earlier assets stay intact.
- * Fresh installs use the v4 schema and earlier installs upgrade sequentially in the framework transaction. A failed migration throws, which makes
+ * Version 5 adds logical lookup roots and immutable display evidence.
+ * Fresh installs use the same v5 additions as upgrades, inside the framework transaction. A failed migration throws, which makes
  * SQLiteOpenHelper roll the upgrade back instead of leaving a half-migrated database.
  */
 class UserDatabase(
@@ -36,14 +36,15 @@ class UserDatabase(
     override fun onCreate(db: SQLiteDatabase) {
         val schema = appContext.assets.open(schemaAsset).bufferedReader().use { it.readText() }
         statements(schema).forEach { db.execSQL(it) }
+        applyHistoryMigration(db)
     }
 
     /**
-     * Additive upgrades from v1, v2 or v3. There is no downgrade and no
+     * Additive upgrades from v1 through v4. There is no downgrade and no
      * destructive path that could silently drop user data.
      */
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        if (oldVersion !in 1..3 || newVersion != 4) {
+        if (oldVersion !in 1..4 || newVersion != 5) {
             throw IllegalStateException("Unsupported user DB migration: $oldVersion -> $newVersion")
         }
         if (oldVersion == 1) {
@@ -51,7 +52,17 @@ class UserDatabase(
             seedMissingEpochs(db)
         }
         if (oldVersion < 3) applyMigration(db, MIGRATION_2_3)
-        applyMigration(db, MIGRATION_3_4)
+        if (oldVersion < 4) applyMigration(db, MIGRATION_3_4)
+        applyHistoryMigration(db)
+    }
+
+    private fun applyHistoryMigration(db: SQLiteDatabase) {
+        applyMigration(db, MIGRATION_4_5)
+        db.execSQL(
+            """INSERT INTO logical_lookup_roots(id, document_id, block_id, first_admitted_at, request_binding)
+               SELECT id, document_id, block_id, occurred_at, NULL
+               FROM lookup_events WHERE display_committed = 1""",
+        )
     }
 
     private fun applyMigration(db: SQLiteDatabase, asset: String) {
@@ -77,6 +88,7 @@ class UserDatabase(
     }
 
     companion object {
+        const val MIGRATION_4_5 = "schemas/migration-4-5.sql"
         const val MIGRATION_3_4 = "schemas/migration-3-4.sql"
         const val MIGRATION_2_3 = "schemas/migration-2-3.sql"
         const val MIGRATION_1_2 = "schemas/migration-1-2.sql"

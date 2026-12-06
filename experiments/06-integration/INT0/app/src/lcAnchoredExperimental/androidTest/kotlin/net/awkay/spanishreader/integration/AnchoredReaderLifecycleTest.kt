@@ -413,7 +413,7 @@ class AnchoredReaderLifecycleTest {
     }
 
     @Test
-    fun theExperimentalPathWritesNothingToTheUserDatabase() = runBlocking {
+    fun aReadyContextWithoutARenderedSurfaceDoesNotWriteHistory() = runBlocking {
         val control = ControlledRuntime()
         AnchoredProcessRuntime.installForTest(control)
         val controller = controller()

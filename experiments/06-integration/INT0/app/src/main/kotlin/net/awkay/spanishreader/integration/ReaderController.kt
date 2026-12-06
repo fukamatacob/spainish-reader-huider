@@ -1,5 +1,7 @@
 package net.awkay.spanishreader.integration
 
+import net.awkay.spanishreader.integration.core.language.contract.LexicalLookupRequest
+import net.awkay.spanishreader.integration.core.userdb.HistoryDisplay
 import android.util.Log
 
 import androidx.compose.runtime.getValue
@@ -322,6 +324,10 @@ class ReaderController(
     ) {
         var contextRequested = false
         var acknowledgement: LookupAcknowledgement? = null
+        var historyRequest: LexicalLookupRequest? = null
+        var dictionaryDisplays: Map<String, HistoryDisplay> = emptyMap()
+        val acceptedDisplays = mutableSetOf<String>()
+        var lastHistoryWrite: CompletableDeferred<Unit>? = null
         var admitted: Boolean = false
         var closed: Boolean = false
         var write: CompletableDeferred<String>? = null
@@ -609,6 +615,8 @@ class ReaderController(
                         return@launch
                     }
                     session.acknowledgement = ack
+                    session.historyRequest = request
+                    session.dictionaryDisplays = presentation.history
                     lookup = if (presentation.resolution == LookupResolution.AMBIGUOUS) {
                         LookupUi.Multiple(
                             presentation.entry,
@@ -652,56 +660,87 @@ class ReaderController(
      * visible in the active Reader viewport. The caller passes the exact session and
      * display version so a late callback cannot attach to a newer focus.
      */
-    fun acknowledgeDisplayed(sessionId: String, displayVersion: Int) {
+    fun acknowledgeDisplayed(sessionId: String, displayVersion: Int, candidateKey: String? = null) {
         if (departing) return
         val session = activeSession ?: return
-        if (session.id != sessionId || session.displayVersion != displayVersion) return
-        if (session.closed || session.acknowledgement == null) return
-        admit(session)
+        if (!isCurrent(session) || session.id != sessionId || session.displayVersion != displayVersion) return
+        val ack = session.acknowledgement ?: return
+        val request = session.historyRequest ?: return
+        val key = candidateKey ?: ack.candidates.first().candidate.candidateKey
+        val display = session.dictionaryDisplays[key] ?: return
+        if (display.key in session.acceptedDisplays) return
+        // An alternative can be the first visible History snapshot, but it does not
+        // confirm a direct dictionary primary that has not been shown.
+        val firstDictionary = !session.admitted &&
+            (ack.displayResolution == LookupResolution.AMBIGUOUS ||
+                key == ack.candidates.singleOrNull()?.candidate?.candidateKey)
+        if (firstDictionary) {
+            session.admitted = true
+            session.write = CompletableDeferred()
+        }
+        admitHistory(session, request, display, ack.takeIf { firstDictionary })
     }
 
-    private fun admit(session: LookupSession): Boolean {
-        if (session.closed || activeSession !== session || session.acknowledgement == null) return false
-        if (session.admitted) return true
-        val ack = session.acknowledgement ?: return false
-        session.admitted = true
-        val deferred = CompletableDeferred<String>()
-        session.write = deferred
+    /** The geometry callback carries the exact immutable View that supplied this row. */
+    fun acknowledgeContextDisplayed(view: ContextualTranslationSeam.View) {
+        if (departing || contextualTranslation !== view || view.state != "OK") return
+        val session = activeSession ?: return
+        if (!isCurrent(session) || view.displayVersion != session.displayVersion) return
+        val evidence = view.history ?: return
+        val token = session.token ?: return
+        if (evidence.request != tapRequest(token, session.tapUtf16) || view.text != evidence.row.gloss) return
+        admitHistory(session, evidence.request, evidence.row, null)
+    }
+
+    private fun admitHistory(
+        session: LookupSession,
+        request: LexicalLookupRequest,
+        display: HistoryDisplay,
+        dictionary: LookupAcknowledgement?,
+    ) {
+        if (!session.acceptedDisplays.add(display.key)) return
+        val admittedAt = System.currentTimeMillis()
+        val before = session.lastHistoryWrite
+        val committed = CompletableDeferred<Unit>()
+        session.lastHistoryWrite = committed
+        val dictionaryWrite = session.write.takeIf { dictionary != null }
         trackWrite(scope.launch {
             try {
-                val id = lookupWriteMutex.withLock {
+                before?.await()
+                lookupWriteMutex.withLock {
                     withContext(Dispatchers.IO) {
-                        repository.recordDisplayedLookup(ack)
+                        try {
+                            repository.recordHistoryDisplay(session.id, request, display, admittedAt, dictionary)
+                        } catch (_: android.database.sqlite.SQLiteException) {
+                            // Retry precisely the command admitted by the original geometry callback.
+                            repository.recordHistoryDisplay(session.id, request, display, admittedAt, dictionary)
+                        }
                     }
                 }
-                session.eventId = id
-                // The event is durably committed and its identity is fixed now.
-                if (ack.displayResolution == LookupResolution.RESOLVED) {
-                    session.committedUnitId = ack.candidates.singleOrNull()?.lexicalUnitId
+                committed.complete(Unit)
+                if (error?.startsWith("History write failed") == true) error = null
+                if (dictionaryWrite != null && dictionary != null) {
+                    session.eventId = session.id
+                    if (dictionary.displayResolution == LookupResolution.RESOLVED) {
+                        session.committedUnitId = dictionary.candidates.singleOrNull()?.lexicalUnitId
+                    }
+                    dictionaryWrite.complete(session.id)
+                    statusGate.afterCommit(session.id)
+                    refreshHighlights()
+                    refreshEncounterCandidates()
+                    refreshWordStatus(session)?.join()
+                    statusGate.afterStatusPass(session.id)
                 }
-                deferred.complete(id)
-                if (error?.startsWith("History write failed") == true) {
-                    error = null
-                }
-                // Ordered seam: the commit is durable here, the status pass has not run.
-                statusGate.afterCommit(session.id)
-                // The document marking changed for every Reader, not only this card.
-                refreshHighlights()
-                // A newly confirmed identity becomes a qualifiable occurrence.
-                refreshEncounterCandidates()
-                // Publish the actionable identity and its stored status together, so
-                // the header can never enable an action on an uncommitted unit.
-                refreshWordStatus(session)?.join()
-                statusGate.afterStatusPass(session.id)
-            } catch (error: CancellationException) {
-                deferred.cancel(error)
-                throw error
+            } catch (cancelled: CancellationException) {
+                committed.cancel(cancelled)
+                dictionaryWrite?.cancel(cancelled)
+                throw cancelled
             } catch (error: Exception) {
-                deferred.completeExceptionally(error)
-                if (isCurrent(session)) this@ReaderController.error = "History write failed: ${error.message}"
+                committed.completeExceptionally(error)
+                dictionaryWrite?.completeExceptionally(error)
+                if (isCurrent(session)) this@ReaderController.error = "History write failed"
             }
         })
-        return true
     }
 
     fun selectCandidate(sessionId: String, displayVersion: Int, candidateKey: String) {
@@ -855,8 +894,7 @@ class ReaderController(
      * Start the experimental context translation for the current word.
      *
      * <p>Offered for any valid current gesture, including a legacy Missing. It
-     * never replaces [lookup], never writes vocabulary, pin/known, history or an
-     * encounter, and does nothing when no experimental provider is installed.
+     * never replaces [lookup] or writes vocabulary, pin/known or an encounter, and does nothing when no experimental provider is installed.
      *
      * <p>A tap owns at most one context request: once this session already has a
      * loading or terminal view, another call is a no-op rather than a second

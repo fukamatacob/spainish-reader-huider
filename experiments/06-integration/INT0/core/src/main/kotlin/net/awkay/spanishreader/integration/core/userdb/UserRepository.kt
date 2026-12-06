@@ -7,6 +7,10 @@ import android.database.sqlite.SQLiteConstraintException
 import android.database.sqlite.SQLiteDatabase
 import net.awkay.spanishreader.integration.core.dictionary.LocalDictionaryCandidate
 import net.awkay.spanishreader.integration.core.dictionary.LexicalIdentity
+import net.awkay.spanishreader.integration.core.language.contract.LexicalLookupRequest
+import net.awkay.spanishreader.integration.core.language.contract.invalidReason
+import net.awkay.spanishreader.integration.core.language.contract.matchesSegments
+import net.awkay.spanishreader.integration.core.language.contract.LexicalPart
 import net.awkay.spanishreader.integration.core.learning.EncounterEvidence
 import net.awkay.spanishreader.integration.core.learning.EncounterIdentity
 import net.awkay.spanishreader.integration.core.learning.EncounterState
@@ -218,6 +222,7 @@ class UserRepository(
         val blocks = validateRestoredBlocks(document.id, supplied)
         validateRestoredProgress(document, blocks)
         validateRestoredLookups(document.id, blocks)
+        validateRestoredHistory(document, blocks)
         validateRestoredLearning(document)
 
         blocks.forEach { (id, block) ->
@@ -234,6 +239,34 @@ class UserRepository(
             "event_id IN (SELECT id FROM lookup_events WHERE document_id = ?)",
             arrayOf(document.id),
         )
+    }
+
+    private fun validateRestoredHistory(document: StoredDocument, blocks: Map<String, BlockSource>) {
+        db.rawQuery(
+            """SELECT r.block_id, r.request_binding, s.evidence
+               FROM logical_lookup_roots r JOIN lookup_display_snapshots s ON s.root_id = r.id
+               WHERE r.document_id = ? AND r.request_binding IS NOT NULL""",
+            arrayOf(document.id),
+        ).use { rows ->
+            while (rows.moveToNext()) {
+                val block = blocks[rows.getString(0)]
+                    ?: throw DeletedSourceIncompatible("a lookup references a missing block")
+                val binding = org.json.JSONObject(rows.getString(1))
+                val spans = HistoryDisplayCodec.requestSpans(rows.getString(1)) +
+                    HistoryDisplayCodec.sourceSegments(rows.getString(2))
+                if (binding.getInt("revision") != document.blocksRevision ||
+                    binding.getString("contentHash") != document.contentHash ||
+                    binding.getString("model") != document.documentModelVersion ||
+                    binding.getString("documentId") != document.id ||
+                    binding.getString("blockId") != rows.getString(0) ||
+                    (!binding.isNull("tap") && binding.getInt("tap").let {
+                        it !in block.text.indices || !isCodePointBoundary(block.text, it)
+                    }) ||
+                    binding.getString("blockHash") != block.blockTextHash ||
+                    spans.any { !listOf(it).matchesSegments(block.text) }
+                ) throw DeletedSourceIncompatible("a lookup no longer matches its saved source")
+            }
+        }
     }
 
     private fun validateRestoredBlocks(documentId: String, supplied: Document): Map<String, BlockSource> {
@@ -787,6 +820,132 @@ class UserRepository(
      * The existing-session check and the insert run in one transaction. A retry compares
      * every frozen display field, not merely the payload digest.
      */
+    fun recordHistoryDisplay(
+        focusId: String,
+        request: LexicalLookupRequest,
+        display: HistoryDisplay,
+        admittedAt: Long,
+        dictionary: LookupAcknowledgement? = null,
+    ) {
+        require(focusId.isNotBlank())
+        require(request.invalidReason() == null && request.contextText.length <= 4_000)
+        require(display.slot >= 0 && display.gloss.isNotBlank() && display.gloss.length <= 12_000)
+        require(SpanishNormalizer.isWellFormedUtf16(display.gloss))
+        require(display.sourceSegments.matchesSegments(request.blockText) &&
+            display.sourceSegments.all { request.containsInContext(it) })
+        require(display.sourceSegments.size <= 64)
+        val target = (display.targetEvidence as? LexicalPart.Available)?.value
+        if (target != null) {
+            require(target.targetText.length <= 12_000 && target.segments.size <= 64)
+            require(target.targetTextHash == CanonicalHash.block(target.targetText))
+            require(target.segments.matchesSegments(target.targetText))
+        }
+        if (display.part == HistoryDisplayPart.DICTIONARY) {
+            val gesture = request.selectedSpan ?: request.tokenHint
+            require(gesture != null && display.sourceSegments == listOf(gesture))
+            if (dictionary != null) {
+                require(dictionary.sessionId == focusId && dictionary.documentId == request.documentId &&
+                    dictionary.blockId == request.blockId && dictionary.blockTextHash == request.blockTextHash)
+                require(gesture.startUtf16 == dictionary.tokenStartUtf16 && gesture.endUtf16 == dictionary.tokenEndUtf16)
+                require(dictionary.displayResolution == LookupResolution.AMBIGUOUS ||
+                    display.role == HistoryCandidateRole.PRIMARY) { "A hidden primary cannot confirm a unit" }
+            }
+        } else {
+            require(dictionary == null && display.dictionaryRef == null && display.detectedKind != null)
+            require(request.isContextualFocus(display.sourceSegments))
+            require(HistoryDisplayCodec.disposition(display.disposition) in setOf("SELECTED", "AMBIGUOUS"))
+        }
+        val binding = HistoryDisplayCodec.binding(request)
+        val evidence = HistoryDisplayCodec.evidence(display)
+        require(evidence.length <= 64_000) { "Lookup display evidence is too large" }
+        val disposition = HistoryDisplayCodec.disposition(display.disposition)
+        db.beginTransaction()
+        try {
+            val document = loadDocumentMetadata(request.documentId)
+            require(document != null && document.deletedAt == null &&
+                document.contentHash == request.contentHash && document.blocksRevision == request.blocksRevision &&
+                document.documentModelVersion == request.documentModelVersion) { "Document revision changed" }
+            val block = readBlockSource(request.documentId, request.blockId)
+            require(block != null && block.blockTextHash == request.blockTextHash && block.text == request.blockText) {
+                "Stored block no longer matches the admitted display"
+            }
+            ensureLookupRoot(focusId, request.documentId, request.blockId, admittedAt, binding)
+            val exists = db.rawQuery(
+                """SELECT part, candidate_role, disposition, gloss, evidence, admitted_at
+                   FROM lookup_display_snapshots WHERE root_id = ? AND snapshot_key = ?""",
+                arrayOf(focusId, display.key),
+            ).use { cursor ->
+                if (!cursor.moveToFirst()) false else {
+                    require(cursor.getString(0) == display.part.name && cursor.getString(1) == display.role.name &&
+                        cursor.getString(2) == disposition && cursor.getString(3) == display.gloss &&
+                        cursor.getString(4) == evidence && cursor.getLong(5) == admittedAt) {
+                        "Conflicting lookup display replay"
+                    }
+                    true
+                }
+            }
+            if (!exists) {
+                // Nested SQLite transaction participates in the enclosing root/snapshot transaction.
+                if (dictionary != null) recordDisplayedLookup(dictionary)
+                val provisional = if (display.part == HistoryDisplayPart.CONTEXTUAL) {
+                    ensureProvisionalUnit(HistoryDisplayCodec.occurrenceKey(request, display))
+                } else null
+                val ordinal = db.rawQuery(
+                    "SELECT COALESCE(MAX(admission_order) + 1, 0) FROM lookup_display_snapshots WHERE root_id = ?",
+                    arrayOf(focusId),
+                ).use { cursor -> check(cursor.moveToFirst()); cursor.getLong(0) }
+                db.insertOrThrow("lookup_display_snapshots", null, ContentValues().apply {
+                    put("root_id", focusId)
+                    put("snapshot_key", display.key)
+                    put("admission_order", ordinal)
+                    put("admitted_at", admittedAt)
+                    put("codec_version", HistoryDisplayCodec.VERSION)
+                    put("part", display.part.name)
+                    put("candidate_role", display.role.name)
+                    put("disposition", disposition)
+                    put("gloss", display.gloss)
+                    put("evidence", evidence)
+                    put("provisional_unit_id", provisional)
+                })
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
+
+    private fun ensureLookupRoot(id: String, documentId: String, blockId: String, time: Long, binding: String?) {
+        val exists = db.rawQuery(
+            "SELECT document_id, block_id, request_binding FROM logical_lookup_roots WHERE id = ?", arrayOf(id),
+        ).use { cursor ->
+            if (!cursor.moveToFirst()) false else {
+                require(cursor.getString(0) == documentId && cursor.getString(1) == blockId &&
+                    (binding == null || cursor.getNullableString(2) == binding)) { "Conflicting lookup focus binding" }
+                true
+            }
+        }
+        if (!exists) db.insertOrThrow("logical_lookup_roots", null, ContentValues().apply {
+            put("id", id)
+            put("document_id", documentId)
+            put("block_id", blockId)
+            put("first_admitted_at", time)
+            put("request_binding", binding)
+        })
+    }
+
+    private fun ensureProvisionalUnit(binding: String): String {
+        val existing = db.rawQuery(
+            "SELECT id FROM contextual_provisional_units WHERE occurrence_binding = ?", arrayOf(binding),
+        ).use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
+        if (existing != null) return existing
+        val id = java.util.UUID.randomUUID().toString()
+        db.insertOrThrow("contextual_provisional_units", null, ContentValues().apply {
+            put("id", id)
+            put("occurrence_binding", binding)
+        })
+        return id
+    }
+
     fun recordDisplayedLookup(ack: LookupAcknowledgement): String {
         require(ack.contextSentence.isNotEmpty()) { "context sentence is empty" }
         require(ack.contextSentence.length <= 4000) { "context sentence too long" }
@@ -954,6 +1113,7 @@ class UserRepository(
                 arrayOf(snapshot.sessionId),
             )
             require(finalized == 1) { "lookup event finalization failed" }
+            ensureLookupRoot(snapshot.sessionId, snapshot.documentId, snapshot.blockId, snapshot.occurredAt, null)
             directUnit?.let { unitId ->
                 db.insertWithOnConflict(
                     "saved_words", null,
@@ -1230,37 +1390,60 @@ class UserRepository(
             )
         }
 
-    fun history(limit: Int = 100): List<LookupEventRecord> {        val result = mutableListOf<LookupEventRecord>()
+    fun history(limit: Int = 100): List<LookupEventRecord> {
+        require(limit >= 0)
+        val rows = linkedMapOf<String, LookupEventRecord>()
+        val displays = mutableMapOf<String, MutableList<HistoryDisplayRecord>>()
         db.rawQuery(
-            """SELECT e.id, e.document_id, d.title, e.surface_form, e.resolution, e.occurred_at,
-                      l.lemma, l.gloss_snapshot,
-                      (SELECT GROUP_CONCAT(c.gloss, ' · ') FROM lookup_candidates c
-                       WHERE c.event_id = e.id ORDER BY c.rank)
-               FROM lookup_events e
-               JOIN documents d ON d.id = e.document_id
+            """WITH recent AS (
+                   SELECT * FROM logical_lookup_roots
+                   ORDER BY first_admitted_at DESC, id DESC LIMIT ?
+               )
+               SELECT r.id, r.document_id, d.title, e.surface_form, e.resolution, r.first_admitted_at,
+                      l.lemma, e.display_resolution,
+                      (SELECT GROUP_CONCAT(g.gloss, ' · ') FROM
+                          (SELECT c.gloss FROM lookup_candidates c WHERE c.event_id = e.id ORDER BY c.rank) g),
+                      (SELECT gloss FROM lookup_candidates
+                          WHERE event_id = e.id AND candidate_key = e.selected_candidate_key),
+                      s.part, s.candidate_role, s.disposition, s.gloss, s.evidence
+               FROM recent r
+               JOIN documents d ON d.id = r.document_id
+               LEFT JOIN lookup_events e ON e.id = r.id AND e.display_committed = 1
                LEFT JOIN lexical_units l ON l.id = e.lexical_unit_id
-               WHERE e.display_committed = 1
-               ORDER BY e.occurred_at DESC LIMIT ?""",
+               LEFT JOIN lookup_display_snapshots s ON s.root_id = r.id
+               ORDER BY r.first_admitted_at DESC, r.id DESC, s.admission_order ASC""",
             arrayOf(limit.toString()),
         ).use { cursor ->
             while (cursor.moveToNext()) {
-                val resolution = runCatching { LookupResolution.valueOf(cursor.getString(4)) }
-                    .getOrDefault(LookupResolution.AMBIGUOUS)
-                val individualGloss = cursor.getNullableString(7)
-                val candidateGlosses = cursor.getNullableString(8)
-                result += LookupEventRecord(
-                    id = cursor.getString(0),
-                    documentId = cursor.getString(1),
-                    documentTitle = cursor.getString(2),
-                    surfaceForm = cursor.getString(3),
-                    lemma = cursor.getNullableString(6),
-                    gloss = individualGloss ?: candidateGlosses,
-                    resolution = resolution,
-                    occurredAt = cursor.getLong(5),
-                )
+                val id = cursor.getString(0)
+                val part = cursor.getNullableString(10)?.let(HistoryDisplayPart::valueOf)
+                val gloss = cursor.getNullableString(13)
+                if (part != null && gloss != null) {
+                    displays.getOrPut(id) { mutableListOf() } += HistoryDisplayRecord(
+                        part, HistoryCandidateRole.valueOf(cursor.getString(11)), cursor.getString(12), gloss,
+                    )
+                }
+                if (id !in rows) {
+                    val resolution = cursor.getNullableString(4)?.let(LookupResolution::valueOf)
+                        ?: if (cursor.getNullableString(12) == "AMBIGUOUS") LookupResolution.AMBIGUOUS
+                        else LookupResolution.RESOLVED
+                    rows[id] = LookupEventRecord(
+                        id = id,
+                        documentId = cursor.getString(1),
+                        documentTitle = cursor.getString(2),
+                        surfaceForm = cursor.getNullableString(3)
+                            ?: HistoryDisplayCodec.sourceSegments(cursor.getString(14)).joinToString(" ") { it.surface },
+                        lemma = cursor.getNullableString(6),
+                        gloss = cursor.getNullableString(8) ?: gloss,
+                        resolution = resolution,
+                        occurredAt = cursor.getLong(5),
+                        selectedCandidateGloss = cursor.getNullableString(9),
+                        originalDictionaryResolution = cursor.getNullableString(7)?.let(LookupResolution::valueOf),
+                    )
+                }
             }
         }
-        return result
+        return rows.values.map { it.copy(displays = displays[it.id].orEmpty()) }
     }
 
     /**

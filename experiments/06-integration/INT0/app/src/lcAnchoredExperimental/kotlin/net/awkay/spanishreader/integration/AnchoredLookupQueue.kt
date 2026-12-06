@@ -1,5 +1,6 @@
 package net.awkay.spanishreader.integration
 
+import net.awkay.spanishreader.integration.core.userdb.HistoryDisplay
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -230,6 +231,9 @@ class AnchoredLookupQueue(
                                 spanExtended = presentation.spanExtended,
                                 requestId = requestId,
                                 displayVersion = displayVersion,
+                                history = HistoryDisplay.contextual(projection, slot = 0)?.let {
+                                    ContextualTranslationSeam.Evidence(projection.request, it)
+                                },
                             )
                         is AnchoredPresentationMapper.Presentation.Abstained ->
                             ContextualTranslationSeam.View("ABSTAIN", detail = presentation.reason,

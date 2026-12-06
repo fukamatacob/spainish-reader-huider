@@ -1,5 +1,6 @@
 package net.awkay.spanishreader.integration
 
+import net.awkay.spanishreader.integration.core.userdb.HistoryDisplayPart
 import android.content.Context
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -110,7 +111,16 @@ class AnchoredReaderPresentationTest {
         composeRule.onNodeWithText("bus").assertExists()
         // The no-result dictionary must not replace the contextual translation.
         composeRule.onAllNodesWithTag("bubble-no-translation").assertCountEquals(0)
-        controller.close()
+        composeRule.waitUntil(TIMEOUT) { repository.history().size == 1 }
+        val record = repository.history().single()
+        assertEquals(HistoryDisplayPart.CONTEXTUAL, record.displays.single().part)
+        assertEquals("bus", record.displays.single().gloss)
+        assertTrue(repository.vocabularyEntries().isEmpty())
+        composeRule.onNodeWithTag("bubble-more").performClick()
+        composeRule.onNodeWithTag("full-card-context-translation").assertExists()
+        composeRule.runOnIdle { controller.freezeForExit() }
+        controller.awaitAcceptedWrites()
+        assertEquals(listOf(record), repository.history())
     }
 
     @Test
@@ -132,10 +142,18 @@ class AnchoredReaderPresentationTest {
         composeRule.onNodeWithTag("bubble-context-translation").assertDoesNotExist()
         composeRule.onAllNodesWithTag("full-card").assertCountEquals(0)
 
+        composeRule.waitUntil(TIMEOUT) { repository.history().singleOrNull()?.displays?.size == 1 }
+        val first = repository.history().single()
+        assertEquals(HistoryDisplayPart.DICTIONARY, first.displays.single().part)
         control.complete()
         composeRule.waitUntil(TIMEOUT) { controller.contextualTranslation?.state == "OK" }
         composeRule.onNodeWithTag("bubble-context-translation").assertExists()
         composeRule.onNodeWithTag("bubble-translation").assertExists()
+        composeRule.waitUntil(TIMEOUT) { repository.history().singleOrNull()?.displays?.size == 2 }
+        val combined = repository.history().single()
+        assertEquals(first.id, combined.id)
+        assertEquals(first.displays.single(), combined.displays.first())
+        assertEquals(HistoryDisplayPart.CONTEXTUAL, combined.displays.last().part)
         controller.close()
     }
 
@@ -159,6 +177,7 @@ class AnchoredReaderPresentationTest {
         composeRule.onAllNodesWithTag("bubble-context-translation").assertCountEquals(0)
         composeRule.onAllNodesWithText("ABSTAIN", substring = true).assertCountEquals(0)
         composeRule.onAllNodesWithText("ANCHORED_", substring = true).assertCountEquals(0)
+        assertTrue(repository.history().isEmpty())
         controller.close()
     }
 

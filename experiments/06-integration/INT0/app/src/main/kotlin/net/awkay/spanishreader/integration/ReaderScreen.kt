@@ -944,7 +944,12 @@ private fun ReaderParagraphText(
 }
 
 @Composable
-private fun ContextualTranslationBlock(controller: ReaderController) {
+private fun ContextualTranslationBlock(
+    controller: ReaderController,
+    viewport: Rect,
+    ancestor: Rect,
+    coordinateOffset: Offset,
+) {
     if (!controller.contextualUiEnabled) return
     val view = controller.contextualTranslation
     Column(
@@ -974,7 +979,11 @@ private fun ContextualTranslationBlock(controller: ReaderController) {
                 Text(
                     view.text,
                     style = WordCardType.translation,
-                    modifier = Modifier.testTag("full-card-context-translation"),
+                    modifier = Modifier.testTag("full-card-context-translation").then(
+                        candidateVisibilityModifier(viewport, ancestor, view, coordinateOffset) {
+                            controller.acknowledgeContextDisplayed(view)
+                        },
+                    ),
                 )
                 // The exact source unit the validated result detected, shown
                 // as-is. It is the only place the expression spelling appears, so
@@ -1071,6 +1080,9 @@ private fun QuickPopover(
                     view = contextual,
                     onDetails = onDetails,
                     withExpand = !legacyResolved,
+                    visibility = candidateVisibilityModifier(viewport, popupScreenBounds, contextual, popupOrigin) {
+                        controller.acknowledgeContextDisplayed(contextual)
+                    },
                 )
                 if (legacyResolved) {
                     HorizontalDivider(
@@ -1091,8 +1103,8 @@ private fun QuickPopover(
                         viewport = viewport,
                         ancestor = popupScreenBounds,
                         coordinateOffset = popupOrigin,
-                        onVisible = { sessionId, version ->
-                            controller.acknowledgeDisplayed(sessionId, version)
+                        onVisible = { sessionId, version, candidateKey ->
+                            controller.acknowledgeDisplayed(sessionId, version, candidateKey)
                         },
                         onDetails = onDetails,
                         hiddenCount = 0,
@@ -1102,8 +1114,8 @@ private fun QuickPopover(
                         viewport = viewport,
                         ancestor = popupScreenBounds,
                         coordinateOffset = popupOrigin,
-                        onVisible = { sessionId, version ->
-                            controller.acknowledgeDisplayed(sessionId, version)
+                        onVisible = { sessionId, version, candidateKey ->
+                            controller.acknowledgeDisplayed(sessionId, version, candidateKey)
                         },
                         onSelect = { candidate ->
                             lookup.sessionIdentity()?.let { identity ->
@@ -1154,6 +1166,7 @@ private fun ContextualPopoverRow(
     view: ContextualTranslationSeam.View,
     onDetails: () -> Unit,
     withExpand: Boolean,
+    visibility: Modifier,
 ) {
     Row(
         modifier = Modifier.padding(start = 14.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
@@ -1167,7 +1180,7 @@ private fun ContextualPopoverRow(
                 style = readerPopoverStyle(),
                 maxLines = 8,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.testTag("bubble-context-translation"),
+                modifier = Modifier.testTag("bubble-context-translation").then(visibility),
             )
         }
         if (withExpand) ExpandButton(onClick = onDetails, hiddenCount = 0)
@@ -1227,7 +1240,7 @@ private fun ResolvedPopoverRow(
     viewport: Rect,
     ancestor: Rect,
     coordinateOffset: Offset,
-    onVisible: (String, Int) -> Unit,
+    onVisible: (String, Int, String) -> Unit,
     onDetails: () -> Unit,
     hiddenCount: Int,
 ) {
@@ -1250,7 +1263,7 @@ private fun ResolvedPopoverRow(
                     .testTag("bubble-translation")
                     .then(
                         candidateVisibilityModifier(viewport, ancestor, identity, coordinateOffset) {
-                            onVisible(identity.first, identity.second)
+                            onVisible(identity.first, identity.second, candidate.candidateKey)
                         },
                     ),
             )
@@ -1281,7 +1294,7 @@ private fun ResolvedPopoverRow(
  * here and the rest stay reachable in the full card.
  *
  * No candidate is promoted: the order is the ranking order from the lookup, and
- * display acknowledgement is attached to the first row exactly as before.
+ * each displayed row has its own visibility acknowledgement.
  */
 @Composable
 private fun AmbiguousPopoverBody(
@@ -1289,7 +1302,7 @@ private fun AmbiguousPopoverBody(
     viewport: Rect,
     ancestor: Rect,
     coordinateOffset: Offset,
-    onVisible: (String, Int) -> Unit,
+    onVisible: (String, Int, String) -> Unit,
     onSelect: (net.awkay.spanishreader.integration.core.dictionary.LocalDictionaryCandidate) -> Unit,
     onDetails: () -> Unit,
     hiddenCount: Int,
@@ -1309,9 +1322,9 @@ private fun AmbiguousPopoverBody(
                 .widthIn(max = 234.dp),
         ) {
             lookup.entry.candidates.take(3).forEachIndexed { index, candidate ->
-                val visibility = if (index == 0 && identity != null) {
+                val visibility = if (identity != null) {
                     candidateVisibilityModifier(viewport, ancestor, identity, coordinateOffset) {
-                        onVisible(identity.first, identity.second)
+                        onVisible(identity.first, identity.second, candidate.candidateKey)
                     }
                 } else {
                     Modifier
@@ -1461,7 +1474,7 @@ private fun FullCard(
                     val legacyResolved = controller.lookup is LookupUi.Success ||
                         controller.lookup is LookupUi.Multiple
                     if (controller.contextualUiEnabled) {
-                        ContextualTranslationBlock(controller)
+                        ContextualTranslationBlock(controller, viewportOnScreen, cardOnScreen, windowOrigin)
                         if (legacyResolved) {
                             HorizontalDivider(
                                 modifier = Modifier.padding(vertical = 8.dp),
@@ -1793,11 +1806,7 @@ private fun CardBody(
     when (val lookup = controller.lookup) {
         is LookupUi.Success -> {
             val entry = lookup.entry
-            val candidate = entry.candidates.firstOrNull()
             val identity = lookup.sessionIdentity()
-            val onVisible: (() -> Unit)? = identity?.let {
-                { controller.acknowledgeDisplayed(it.first, it.second) }
-            }
             val groups = meaningGroups(
                 candidates = entry.candidates,
                 fallbackGlosses = listOf(entry.primary) + entry.alternatives,
@@ -1808,18 +1817,8 @@ private fun CardBody(
                     MeaningGroupBlock(
                         group = group,
                         onRowClick = null,
-                        acknowledgeFirstRow = if (groupIndex == 0) {
-                            candidate?.let { c ->
-                                onVisible?.let { visible ->
-                                    {
-                                        // Same visibility gate as before: only the
-                                        // first row of the first block acknowledges.
-                                        visible()
-                                    }
-                                }
-                            }
-                        } else {
-                            null
+                        acknowledgeRow = { candidateKey ->
+                            identity?.let { controller.acknowledgeDisplayed(it.first, it.second, candidateKey) }
                         },
                         viewport = viewport,
                         ancestor = ancestor,
@@ -1862,12 +1861,8 @@ private fun CardBody(
                                 controller.selectCandidate(it.first, it.second, candidate.candidateKey)
                             }
                         },
-                        acknowledgeFirstRow = if (rowIndex == 0) {
-                            identity?.let { id ->
-                                { controller.acknowledgeDisplayed(id.first, id.second) }
-                            }
-                        } else {
-                            null
+                        acknowledgeRow = { candidateKey ->
+                            identity?.let { controller.acknowledgeDisplayed(it.first, it.second, candidateKey) }
                         },
                         viewport = viewport,
                         ancestor = ancestor,
@@ -1978,7 +1973,7 @@ private fun meaningGroups(
 private fun MeaningGroupBlock(
     group: MeaningGroup,
     onRowClick: ((net.awkay.spanishreader.integration.core.dictionary.LocalDictionaryCandidate) -> Unit)?,
-    acknowledgeFirstRow: (() -> Unit)?,
+    acknowledgeRow: (String) -> Unit,
     viewport: Rect,
     ancestor: Rect,
     identity: Any?,
@@ -2005,13 +2000,11 @@ private fun MeaningGroupBlock(
         }
         Column(Modifier.weight(1f)) {
             group.rows.forEachIndexed { index, row ->
-                val visibility = if (index == 0 && acknowledgeFirstRow != null) {
-                    candidateVisibilityModifier(viewport, ancestor, identity, coordinateOffset) {
-                        acknowledgeFirstRow()
+                val visibility = row.candidate?.let { candidate ->
+                    candidateVisibilityModifier(viewport, ancestor, identity to candidate.candidateKey, coordinateOffset) {
+                        acknowledgeRow(candidate.candidateKey)
                     }
-                } else {
-                    Modifier
-                }
+                } ?: Modifier
                 if (index > 0) {
                     HorizontalDivider(color = ReaderColors.outline, thickness = 0.7.dp)
                 }
@@ -2065,13 +2058,12 @@ private fun candidateVisibilityModifier(
     coordinateOffset: Offset,
     onVisible: () -> Unit,
 ): Modifier {
-    var bounds by remember { mutableStateOf(Rect.Zero) }
-    val latestOnVisible by rememberUpdatedState(onVisible)
+    var bounds by remember(visibilityKey) { mutableStateOf(Rect.Zero) }
     LaunchedEffect(bounds, viewport, ancestor, visibilityKey, coordinateOffset) {
         // Every rectangle is normalised into screen coordinates before the check, so a
         // window that does not start at the screen origin cannot shift the comparison.
         val candidateOnScreen = toScreen(bounds, coordinateOffset)
-        if (isCandidateAdmitted(candidateOnScreen, viewport, ancestor)) latestOnVisible()
+        if (isCandidateAdmitted(candidateOnScreen, viewport, ancestor)) onVisible()
     }
     return Modifier.onGloballyPositioned {
         bounds = it.boundsInWindow()

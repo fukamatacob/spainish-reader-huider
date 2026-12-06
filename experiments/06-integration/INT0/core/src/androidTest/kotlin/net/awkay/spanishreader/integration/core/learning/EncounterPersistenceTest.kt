@@ -436,7 +436,7 @@ class EncounterPersistenceTest {
             val v3 = archiveRelevantRows(migrated, documentColumns =
                 "id,title,source_kind,source_name,source_text,content_hash,document_model_version,blocks_revision," +
                     "encoding,had_bom,ambiguous_encoding,word_count,created_at,updated_at,last_opened_at,deleted_at")
-            assertEquals(4, migrated.version)
+            assertEquals(5, migrated.version)
             assertEquals(before, v3)
             assertNull(queryNullableString(migrated, "SELECT archived_at FROM documents"))
             assertEquals(schemaOf(freshV1ThenUpgrade = false), schemaMap(migrated))

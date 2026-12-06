@@ -1,5 +1,8 @@
 package net.awkay.spanishreader.integration
 
+import net.awkay.spanishreader.integration.core.language.contract.LexicalLookupRequest
+import net.awkay.spanishreader.integration.core.userdb.HistoryDisplay
+
 /**
  * Optional Reader integration point for the experimental Language Core.
  *
@@ -39,7 +42,10 @@ object ContextualTranslationSeam {
         /** Identity of the request this view belongs to. */
         val requestId: String? = null,
         val displayVersion: Int? = null,
+        val history: Evidence? = null,
     )
+
+    data class Evidence(val request: LexicalLookupRequest, val row: HistoryDisplay)
 
     interface Provider {
         /** Descriptive label for diagnostics; never a user-facing action. */

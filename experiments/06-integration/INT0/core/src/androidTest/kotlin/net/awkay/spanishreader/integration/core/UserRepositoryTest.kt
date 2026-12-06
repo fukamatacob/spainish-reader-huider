@@ -3,6 +3,17 @@ package net.awkay.spanishreader.integration.core
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import net.awkay.spanishreader.integration.core.language.contract.DetectedUnitKind
+import net.awkay.spanishreader.integration.core.language.contract.LexicalDisposition
+import net.awkay.spanishreader.integration.core.language.contract.LexicalLookupRequest
+import net.awkay.spanishreader.integration.core.language.contract.LexicalProvenance
+import net.awkay.spanishreader.integration.core.language.contract.LexicalRequestKind
+import net.awkay.spanishreader.integration.core.language.contract.LexicalRole
+import net.awkay.spanishreader.integration.core.language.contract.LexicalSpan
+import net.awkay.spanishreader.integration.core.userdb.HistoryCandidateRole
+import net.awkay.spanishreader.integration.core.userdb.HistoryDisplay
+import net.awkay.spanishreader.integration.core.userdb.HistoryDisplayPart
+import net.awkay.spanishreader.integration.core.userdb.HistoryPartSelection
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -919,6 +930,181 @@ class UserRepositoryTest {
         }
         assertEquals(0, repository.listLibrary().size)
     }
+
+    @Test
+    fun visibleContextHistoryIsAtomicOrderedAndOccurrenceScoped() {
+        val text = "😀 banco de madera y banco."
+        val imported = (TxtImporter.importText(text, "history.txt") as ImportResult.Success).document
+        val id = repository.importDocument(imported, DocumentSourceKind.PASTE)
+        val (document, blocks) = requireNotNull(repository.loadDocument(id))
+        val block = blocks.single()
+        val start = block.text.indexOf("banco")
+        val hint = LexicalSpan(start, start + 5, "banco")
+        val source = LexicalSpan(start, start + "banco de madera".length, "banco de madera")
+        val request = LexicalLookupRequest(id, document.contentHash, document.documentModelVersion,
+            document.blocksRevision, block.blockId, block.blockTextHash, block.text, block.text, 0,
+            "es", "en", LexicalRequestKind.LEXICAL_TAP, start, hint)
+        val provenance = LexicalProvenance(LexicalRole.CONTEXTUAL_TRANSLATION, "fixture", "1")
+        val contextual = HistoryDisplay(HistoryDisplayPart.CONTEXTUAL, 0, HistoryCandidateRole.PRIMARY,
+            HistoryPartSelection.PRIMARY_DESIGNATED, LexicalDisposition.Selected, listOf(source),
+            "wooden bench", provenance, provenance, null, DetectedUnitKind.MULTIWORD, source.surface)
+        assertThrows(IllegalArgumentException::class.java) {
+            repository.recordHistoryDisplay("bad-revision", request.copy(blocksRevision = request.blocksRevision + 1), contextual, 1)
+        }
+        assertThrows(IllegalArgumentException::class.java) {
+            repository.recordHistoryDisplay("split-surrogate", request,
+                contextual.copy(sourceSegments = listOf(LexicalSpan(1, 2, block.text.substring(1, 2)))), 1)
+        }
+        database.writableDatabase.execSQL("""
+            CREATE TRIGGER reject_snapshot BEFORE INSERT ON lookup_display_snapshots
+            BEGIN SELECT RAISE(ABORT, 'fixture write failure'); END
+        """.trimIndent())
+        assertThrows(android.database.sqlite.SQLiteConstraintException::class.java) {
+            repository.recordHistoryDisplay("a", request, contextual, 20)
+        }
+        assertEquals(0, count("SELECT COUNT(*) FROM logical_lookup_roots"))
+        assertEquals(0, count("SELECT COUNT(*) FROM contextual_provisional_units"))
+        database.writableDatabase.execSQL("DROP TRIGGER reject_snapshot")
+        repository.recordHistoryDisplay("a", request, contextual, 20)
+        repository.recordHistoryDisplay("a", request, contextual, 20)
+        repository.recordHistoryDisplay("b", request, contextual, 20)
+        assertEquals(1, count("SELECT COUNT(*) FROM contextual_provisional_units"))
+        assertThrows(IllegalArgumentException::class.java) {
+            repository.recordHistoryDisplay("a", request, contextual.copy(gloss = "changed"), 20)
+        }
+        database.writableDatabase.execSQL("""
+            CREATE TRIGGER reject_snapshot BEFORE INSERT ON lookup_display_snapshots
+            BEGIN SELECT RAISE(ABORT, 'fixture append failure'); END
+        """.trimIndent())
+        val alternative = contextual.copy(slot = 1, role = HistoryCandidateRole.ALTERNATIVE, gloss = "wooden seat")
+        assertThrows(android.database.sqlite.SQLiteConstraintException::class.java) {
+            repository.recordHistoryDisplay("b", request, alternative, 21)
+        }
+        assertEquals(listOf("wooden bench"), repository.history().first().displays.map { it.gloss })
+        database.writableDatabase.execSQL("DROP TRIGGER reject_snapshot")
+        repository.recordHistoryDisplay("b", request, alternative, 21)
+        assertEquals(listOf("wooden bench", "wooden seat"), repository.history().first().displays.map { it.gloss })
+        val lastStart = block.text.lastIndexOf("banco")
+        val other = LexicalSpan(lastStart, lastStart + 5, "banco")
+        assertThrows(IllegalArgumentException::class.java) {
+            repository.recordHistoryDisplay("wrong-occurrence", request, contextual.copy(sourceSegments = listOf(other)), 21)
+        }
+        repository.recordHistoryDisplay("c", request.copy(originalTapUtf16 = lastStart, tokenHint = other),
+            contextual.copy(sourceSegments = listOf(other), detectedKind = DetectedUnitKind.WORD,
+                detectedForm = "banco", gloss = "bank"), 21)
+        assertEquals(2, count("SELECT COUNT(*) FROM contextual_provisional_units"))
+        assertEquals(listOf("c", "b", "a"), repository.history().map { it.id })
+        assertEquals(listOf("c", "b"), repository.history(2).map { it.id })
+        assertEquals("wooden bench", repository.history().last().displays.single().gloss)
+        assertEquals(0, count("SELECT COUNT(*) FROM lookup_events"))
+        assertEquals(0, count("SELECT COUNT(*) FROM saved_words"))
+        assertEquals(0, count("SELECT COUNT(*) FROM learning_epochs"))
+        assertTrue(repository.highlights(id).isEmpty())
+
+        repository.setDocumentArchived(id, true)
+        assertEquals(3, repository.history().size)
+        repository.setDocumentArchived(id, false)
+        repository.deleteDocument(id)
+        assertEquals(3, repository.history().size)
+        assertThrows(IllegalArgumentException::class.java) {
+            repository.recordHistoryDisplay("deleted", request, contextual, 22)
+        }
+        val duplicate = repository.admitImport(imported, DocumentSourceKind.PASTE) as ImportAdmission.Duplicate
+        assertEquals(id, repository.confirmImportDuplicate(duplicate, false, restorationDocument = imported))
+        repository.close()
+        database = UserDatabase(context, DB)
+        repository = UserRepository(context, database)
+        assertEquals(listOf("c", "b", "a"), repository.history().map { it.id })
+        assertEquals(2, count("SELECT COUNT(*) FROM contextual_provisional_units"))
+    }
+
+    @Test
+    fun bothDisplayOrdersShareOneRootAndKeepTheFirstSnapshot() {
+        val id = importSample()
+        val (document, blocks) = requireNotNull(repository.loadDocument(id))
+        val block = blocks.first()
+        val start = block.text.indexOf("comió")
+        val hint = LexicalSpan(start, start + 5, "comió")
+        val request = LexicalLookupRequest(id, document.contentHash, document.documentModelVersion,
+            document.blocksRevision, block.blockId, block.blockTextHash, block.text, block.text, 0,
+            "es", "en", LexicalRequestKind.LEXICAL_TAP, start, hint)
+        val dictionary = DictionaryInstaller.open(context).use { it.lookup("comió") }
+        val contextProvenance = LexicalProvenance(LexicalRole.CONTEXTUAL_TRANSLATION, "fixture", "1")
+        val contextual = HistoryDisplay(HistoryDisplayPart.CONTEXTUAL, 0, HistoryCandidateRole.PRIMARY,
+            HistoryPartSelection.PRIMARY_DESIGNATED, LexicalDisposition.Selected, listOf(hint),
+            "ate in context", contextProvenance, contextProvenance, null, DetectedUnitKind.WORD, hint.surface)
+        val dictionaryProvenance = LexicalProvenance(LexicalRole.DICTIONARY, "fixture", "1")
+        val lexical = HistoryDisplay(HistoryDisplayPart.DICTIONARY, 0, HistoryCandidateRole.PRIMARY,
+            HistoryPartSelection.PRIMARY_DESIGNATED, LexicalDisposition.Selected, listOf(hint),
+            dictionary.candidates.single().gloss, dictionaryProvenance, dictionaryProvenance, null)
+        val ack = acknowledgement(id, block.blockId, block.text, start, start + 5, "comió", "comió",
+            dictionary, sessionId = "context-first")
+        repository.recordHistoryDisplay("context-first", request, contextual, 1)
+        repository.recordHistoryDisplay("context-first", request, lexical, 2, ack)
+        val other = ack.copy(sessionId = "dictionary-first")
+        repository.recordHistoryDisplay("dictionary-first", request, lexical, 3, other)
+        repository.recordHistoryDisplay("dictionary-first", request, contextual, 4)
+        assertEquals(2, repository.history().size)
+        val byId = repository.history().associateBy { it.id }
+        assertEquals(listOf(HistoryDisplayPart.CONTEXTUAL, HistoryDisplayPart.DICTIONARY),
+            byId.getValue("context-first").displays.map { it.part })
+        assertEquals(listOf(HistoryDisplayPart.DICTIONARY, HistoryDisplayPart.CONTEXTUAL),
+            byId.getValue("dictionary-first").displays.map { it.part })
+        assertEquals(1L, byId.getValue("context-first").occurredAt)
+        assertEquals(3L, byId.getValue("dictionary-first").occurredAt)
+        assertEquals(2, count("SELECT COUNT(*) FROM lookup_events"))
+        assertEquals(1, count("SELECT COUNT(*) FROM saved_words"))
+        assertEquals(1, count("SELECT COUNT(*) FROM contextual_provisional_units"))
+    }
+
+    @Test
+    fun legacyBackfillIsAdditiveAndMigrationFailureRollsBack() {
+        val id = importSample()
+        val block = repository.loadDocument(id)!!.second.first()
+        val start = block.text.indexOf("comió")
+        val event = DictionaryInstaller.open(context).use { dictionary ->
+            repository.recordDisplayedLookup(acknowledgement(id, block.blockId, block.text,
+                start, start + 5, "comió", "comió", dictionary.lookup("comió")))
+        }
+        val original = repository.history()
+        val freshSchema = historySchema(database.readableDatabase)
+        val tables = listOf("lookup_display_snapshots", "contextual_provisional_units", "logical_lookup_roots")
+        tables.forEach { database.writableDatabase.execSQL("DROP TABLE $it") }
+        database.writableDatabase.execSQL("CREATE TABLE lookup_display_snapshots (fixture INTEGER)")
+        database.writableDatabase.version = 4
+        repository.close()
+        UserDatabase(context, DB).use { failed ->
+            assertThrows(android.database.sqlite.SQLiteException::class.java) { failed.writableDatabase }
+        }
+        android.database.sqlite.SQLiteDatabase.openDatabase(
+            context.getDatabasePath(DB).path, null, android.database.sqlite.SQLiteDatabase.OPEN_READWRITE,
+        ).use { v4 ->
+            assertEquals(4, v4.version)
+            assertTrue(historySchema(v4).none { it.contains("logical_lookup_roots") })
+            v4.rawQuery("SELECT id FROM lookup_events", null).use { row ->
+                assertTrue(row.moveToFirst())
+                assertEquals(event, row.getString(0))
+            }
+            v4.execSQL("DROP TABLE lookup_display_snapshots")
+        }
+        database = UserDatabase(context, DB)
+        repository = UserRepository(context, database)
+        assertEquals(5, database.writableDatabase.version)
+        assertEquals(freshSchema, historySchema(database.readableDatabase))
+        assertEquals(original, repository.history())
+        assertEquals(1, count("SELECT COUNT(*) FROM logical_lookup_roots WHERE request_binding IS NULL"))
+        assertEquals(0, count("SELECT COUNT(*) FROM lookup_display_snapshots"))
+        assertEquals(1, count("SELECT COUNT(*) FROM saved_words"))
+        assertEquals(1, count("SELECT COUNT(*) FROM learning_epochs"))
+        assertEquals(1, repository.highlights(id).size)
+    }
+
+    private fun historySchema(db: android.database.sqlite.SQLiteDatabase): List<String> =
+        db.rawQuery("""SELECT sql FROM sqlite_master
+            WHERE tbl_name IN ('logical_lookup_roots', 'lookup_display_snapshots', 'contextual_provisional_units')
+            AND sql IS NOT NULL ORDER BY name""", null).use { rows ->
+            buildList { while (rows.moveToNext()) add(rows.getString(0)) }
+        }
 
     private fun importSample(): String {
         val text = "El niño comió una manzana en el mercado. El vino estaba frío.\n\nAyer fui al banco."

@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import net.awkay.spanishreader.integration.core.userdb.HistoryDisplayPart
 import net.awkay.spanishreader.integration.core.userdb.LookupEventRecord
 import net.awkay.spanishreader.integration.core.userdb.LookupResolution
 import java.text.SimpleDateFormat
@@ -42,8 +43,7 @@ fun HistoryScreen(items: List<LookupEventRecord>, onBack: () -> Unit) {
             Text("Lookup history", style = MaterialTheme.typography.headlineSmall)
         }
         Text(
-            "Only successful local dictionary displays are recorded. Missing words, errors, " +
-                "imports, scrolling and AI calls are not lookups.",
+            "Local meanings shown in the Reader appear here.",
             style = MaterialTheme.typography.labelMedium,
             modifier = Modifier.padding(bottom = 12.dp),
         )
@@ -56,14 +56,24 @@ fun HistoryScreen(items: List<LookupEventRecord>, onBack: () -> Unit) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(item.surfaceForm, style = MaterialTheme.typography.titleMedium)
                             Spacer(Modifier.fillMaxWidth(0.02f))
-                            if (item.resolution == LookupResolution.AMBIGUOUS) {
+                            if ((item.originalDictionaryResolution ?: item.resolution) == LookupResolution.AMBIGUOUS) {
                                 Text("ambiguous", style = MaterialTheme.typography.labelMedium, color = ReaderColors.burntOrange)
                             }
                         }
-                        Text(
-                            item.gloss ?: "No confident single meaning",
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
+                        if (item.displays.isEmpty()) {
+                            Text(item.gloss ?: "No confident single meaning", style = MaterialTheme.typography.bodyMedium)
+                        } else {
+                            item.displays.forEach { display ->
+                                val label = when (display.part) {
+                                    HistoryDisplayPart.CONTEXTUAL -> "In context"
+                                    HistoryDisplayPart.DICTIONARY -> "Dictionary"
+                                }
+                                Text("$label · ${display.gloss}", style = MaterialTheme.typography.bodyMedium)
+                            }
+                        }
+                        item.selectedCandidateGloss?.let {
+                            Text("Your choice · $it", style = MaterialTheme.typography.bodyMedium)
+                        }
                         Text(
                             "${item.documentTitle} · ${format(item.occurredAt)}" +
                                 (item.lemma?.let { " · $it" } ?: ""),
