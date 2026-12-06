@@ -48,6 +48,12 @@ class LlmService(
         client.clarifyWord(prepared, request)
     }
 
+    suspend fun testConnection(connectionId: String): LlmResult<ClarifyWordResponse> =
+        client.clarifyWord(
+            connectionId,
+            ClarifyWordRequest(form = "banco", sentence = "Me senté en un banco del parque.", explanationLanguage = "en"),
+        )
+
     suspend fun explainWord(
         connectionId: String,
         request: ExplainWordRequest,

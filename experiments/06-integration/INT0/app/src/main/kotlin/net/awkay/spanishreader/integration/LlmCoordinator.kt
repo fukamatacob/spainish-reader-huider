@@ -1,6 +1,7 @@
 package net.awkay.spanishreader.integration
 
 import android.content.Context
+import kotlinx.coroutines.CancellationException
 import net.awkay.spanishreader.poc05e.secure.AndroidKeystoreSecretStore
 import net.awkay.spanishreader.poc05d.llm.ClarifyWordRequest
 import net.awkay.spanishreader.poc05d.llm.ClarifyWordResponse
@@ -56,7 +57,13 @@ class LlmCoordinator internal constructor(
     )
     private val profile = secretProfileId(connection)
 
-    suspend fun hasKey(): Boolean = runCatching { store.exists(profile) }.getOrDefault(false)
+    suspend fun hasKey(): Boolean = try {
+        store.exists(profile)
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (_: Exception) {
+        false
+    }
 
     suspend fun saveKey(key: String) {
         session.setSecret(connection.id, key)
@@ -70,6 +77,9 @@ class LlmCoordinator internal constructor(
 
     internal fun isCurrentCredentialGeneration(generation: Long): Boolean =
         session.isCurrentGeneration(generation)
+
+    suspend fun testConnection(): LlmResult<ClarifyWordResponse> =
+        normalizeNetworkFailure(session.testConnection(connection.id))
 
     suspend fun clarify(form: String, sentence: String, previousMeaning: String? = null): LlmResult<ClarifyWordResponse> =
         normalizeNetworkFailure(

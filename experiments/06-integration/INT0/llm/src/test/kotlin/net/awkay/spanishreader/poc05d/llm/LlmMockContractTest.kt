@@ -65,6 +65,27 @@ class LlmMockContractTest {
     }
 
     @Test
+    fun diagnosticRejectsCleartextAndUntrustedTls() = runBlocking {
+        val connection = server.connection()
+        val cleartext = connection.copy(baseUrl = connection.baseUrl.replace("https:", "http:"))
+        val defaultTls = OkHttpLlmTransport(OkHttpLlmTransport.defaultClient().newBuilder()
+            .dns { listOf(java.net.InetAddress.getLoopbackAddress()) }
+            .build())
+        fun service(profile: LlmConnection) = LlmService(LlmClient(
+            connections = mapOf(profile.id to profile),
+            credentials = LlmTestServer.credentials(),
+            transport = defaultTls,
+        ))
+        val clearFailure = service(cleartext).testConnection(cleartext.id) as LlmResult.Failure
+        assertTrue(clearFailure.error is LlmError.InvalidConfig)
+        assertEquals(0, clearFailure.attempts)
+        val tlsFailure = service(connection).testConnection(connection.id) as LlmResult.Failure
+        assertEquals(LlmError.Network("TLS failure"), tlsFailure.error)
+        assertEquals(1, tlsFailure.attempts)
+        assertEquals(0, server.server.requestCount)
+    }
+
+    @Test
     fun sentenceTranslationIsASeparateExplicitOperation() = runBlocking {
         server.enqueue("The child ate an apple.")
         val result = client().translateSentence(

@@ -268,6 +268,9 @@ class SecureLlmSession(
     ): LlmResult<ClarifyWordResponse> =
         withCurrentService { it.clarifyWord(connectionId, request, origin) }
 
+    suspend fun testConnection(connectionId: String): LlmResult<ClarifyWordResponse> =
+        withCurrentService { it.testConnection(connectionId) }
+
     suspend fun explainWord(
         connectionId: String,
         request: ExplainWordRequest,

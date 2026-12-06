@@ -42,6 +42,26 @@ class LlmErrorPresenterTest {
     }
 
     @Test
+    fun settingsFailuresProvideSpecificActionsWithoutRawDetails() {
+        val detail = "synthetic-detail-that-must-not-be-shown"
+        val cases = listOf(
+            LlmError.NotConfigured to "Save a DeepSeek key",
+            LlmError.Internal(detail) to "Enter it again",
+            LlmError.Http(401, detail, false) to "rejected the saved key",
+            LlmError.Http(402, detail, false) to "account balance",
+            LlmError.RateLimited(null, detail) to "Wait before retrying",
+            LlmError.Timeout to "timed out",
+            LlmError.Network("TLS failure") to "Secure connection failed",
+            LlmError.EmptyResponse(detail) to "invalid response",
+        )
+        cases.forEach { (error, expected) ->
+            val message = connectionTestError(error)
+            assertTrue(message.contains(expected))
+            assertFalse(message.contains(detail))
+        }
+    }
+
+    @Test
     fun timeoutAndMissingKeyRemainDistinct() {
         assertEquals("DeepSeek request timed out. Retry.", LlmErrorPresenter.userMessage(LlmError.Timeout))
         assertTrue(LlmErrorPresenter.userMessage(LlmError.NotConfigured).contains("not configured"))

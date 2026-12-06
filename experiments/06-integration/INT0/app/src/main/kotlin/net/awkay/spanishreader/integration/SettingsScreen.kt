@@ -1,6 +1,8 @@
 package net.awkay.spanishreader.integration
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -36,6 +38,9 @@ fun SettingsScreen(
     onBack: () -> Unit,
     onSave: (String) -> Unit,
     onDelete: () -> Unit,
+    testing: Boolean,
+    connectionStatus: String?,
+    onTest: () -> Unit,
 ) {
     // Plain Compose state only: rememberSaveable would register the plaintext key in
     // Android saved-state restoration. Clear the draft on submit and on exit.
@@ -47,6 +52,7 @@ fun SettingsScreen(
         modifier = Modifier
             .fillMaxSize()
             .statusBarsPadding()
+            .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
@@ -57,7 +63,7 @@ fun SettingsScreen(
             Text("DeepSeek settings", style = MaterialTheme.typography.headlineSmall)
         }
         Text(
-            if (keyConfigured) "A DeepSeek key is stored in Android Keystore."
+            if (keyConfigured) "A DeepSeek key is stored in Android Keystore. Test it to check the connection."
             else "No DeepSeek key is configured. Local reading and dictionary lookup still work.",
             style = MaterialTheme.typography.bodyMedium,
         )
@@ -89,6 +95,13 @@ fun SettingsScreen(
             enabled = !busy && keyConfigured,
             modifier = Modifier.fillMaxWidth(),
         ) { Text("Delete stored key") }
+        Text("Test connection sends one diagnostic request and may incur a charge.")
+        OutlinedButton(
+            onClick = onTest,
+            enabled = keyConfigured && !busy && !testing,
+            modifier = Modifier.fillMaxWidth(),
+        ) { Text("Test connection") }
+        connectionStatus?.let { Text(it) }
         Text(
             "Saving does not make a test request. Clarify and sentence translation are explicit actions " +
                 "in the Reader card; no automatic paid request happens on open, tap or scroll.",

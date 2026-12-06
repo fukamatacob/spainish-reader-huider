@@ -167,10 +167,13 @@ private fun ReaderHuiderContent(viewModel: AppViewModel) {
                     )
                     Screen.Settings -> SettingsScreen(
                         keyConfigured = viewModel.keyConfigured,
-                        busy = viewModel.busy,
+                        busy = viewModel.changingKey,
                         onBack = viewModel::leaveSettings,
                         onSave = viewModel::saveKey,
                         onDelete = viewModel::deleteKey,
+                        testing = viewModel.testingConnection,
+                        connectionStatus = viewModel.connectionStatus,
+                        onTest = viewModel::testConnection,
                     )
                     is Screen.Reader -> {
                         val controller = viewModel.reader

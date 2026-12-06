@@ -193,6 +193,14 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         private set
     var keyConfigured: Boolean by mutableStateOf(false)
         private set
+    var connectionStatus by mutableStateOf<String?>(null)
+        private set
+    var testingConnection by mutableStateOf(false)
+        private set
+    var changingKey by mutableStateOf(false)
+        private set
+    private var connectionJob: kotlinx.coroutines.Job? = null
+    private var keyRefreshJob: kotlinx.coroutines.Job? = null
 
     /**
      * The one source of the current display preference. ReaderScreen receives it as
@@ -584,9 +592,50 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun refreshKeyState() {
-        viewModelScope.launch {
-            keyConfigured = container.llm.hasKey()
+        keyRefreshJob?.cancel()
+        if (changingKey) return
+        keyRefreshJob = viewModelScope.launch { keyConfigured = container.llm.hasKey() }
+    }
+
+    private fun resetConnectionTest() {
+        connectionJob?.cancel()
+        connectionJob = null
+        testingConnection = false
+        connectionStatus = null
+    }
+
+    fun testConnection() {
+        if (screen !is Screen.Settings || changingKey || testingConnection || !keyConfigured) return
+        val coordinator = container.llm
+        val generation = coordinator.credentialGeneration()
+        testingConnection = true
+        connectionStatus = "Testing connection…"
+        connectionJob = viewModelScope.launch(start = kotlinx.coroutines.CoroutineStart.LAZY) {
+            try {
+                val result = coordinator.testConnection()
+                if (screen is Screen.Settings && coordinator.isCurrentCredentialGeneration(generation)) {
+                    connectionStatus = when (result) {
+                        is net.awkay.spanishreader.poc05d.llm.LlmResult.Success ->
+                            "Connected to DeepSeek · ${result.meta.latencyMillis} ms"
+                        is net.awkay.spanishreader.poc05d.llm.LlmResult.Failure ->
+                            connectionTestError(result.error)
+                    }
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                if (screen is Screen.Settings && coordinator.isCurrentCredentialGeneration(generation)) {
+                    connectionStatus = "Connection test could not complete. Retry."
+                }
+            } finally {
+                // A cancelled visit or mutation may already have started a newer action.
+                if (kotlin.coroutines.coroutineContext[kotlinx.coroutines.Job] === connectionJob) {
+                    testingConnection = false
+                    if (connectionStatus == "Testing connection…") connectionStatus = null
+                }
+            }
         }
+        connectionJob?.start()
     }
 
     fun openDocument(documentId: String) {
@@ -2204,6 +2253,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         if (libraryMutationSaving || deleteTarget != null) return
         consumeStartupResume()
         invalidatePendingAdmissions()
+        resetConnectionTest()
         refreshKeyState()
         // Remember only whether this settings visit belongs to a context Reader. An
         // ordinary Reader keeps its established Library return; a context session must
@@ -2224,6 +2274,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         // Ignore a second Back delivered by the departing Settings composition after
         // the first one already moved to the card or Library.
         if (screen !is Screen.Settings) return
+        resetConnectionTest()
         val returnUnit = contextReturnUnitId.takeIf { settingsFromContextReader }
         settingsFromContextReader = false
         if (returnUnit == null) {
@@ -2463,38 +2514,37 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun saveKey(key: String) {
-        if (key.isBlank()) {
-            message = "Key is empty"
-            return
-        }
+        if (key.isBlank()) return
+        changeKey("DeepSeek key saved in Android Keystore") { container.llm.saveKey(key) }
+    }
+
+    fun deleteKey() {
+        changeKey("DeepSeek key deleted") { container.llm.deleteKey() }
+    }
+
+    private fun changeKey(success: String, mutate: suspend () -> Unit) {
+        if (screen !is Screen.Settings || changingKey) return
+        changingKey = true
+        keyRefreshJob?.cancel()
+        resetConnectionTest()
         viewModelScope.launch {
-            busy = true
             try {
-                container.llm.saveKey(key)
-                keyConfigured = true
-                message = "DeepSeek key saved in Android Keystore"
-            } catch (error: Exception) {
-                message = "Key save failed: ${error.message}"
+                mutate()
+                message = success
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                message = "Could not update the stored DeepSeek key. Retry."
             } finally {
-                busy = false
+                try {
+                    keyConfigured = container.llm.hasKey()
+                } finally {
+                    changingKey = false
+                }
             }
         }
     }
 
-    fun deleteKey() {
-        viewModelScope.launch {
-            busy = true
-            try {
-                container.llm.deleteKey()
-                keyConfigured = false
-                message = "DeepSeek key deleted"
-            } catch (error: Exception) {
-                message = "Key delete failed: ${error.message}"
-            } finally {
-                busy = false
-            }
-        }
-    }
 }
 
 internal fun requireImportableDocument(document: Document) {

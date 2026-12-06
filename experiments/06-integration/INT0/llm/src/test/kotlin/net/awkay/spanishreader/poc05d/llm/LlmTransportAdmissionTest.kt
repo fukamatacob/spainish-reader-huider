@@ -34,6 +34,28 @@ class LlmTransportAdmissionTest {
     }
 
     @Test
+    fun diagnosticNeverReadsOrWritesReaderCache() = runBlocking {
+        val content = """{"meaning":"bench","lemma":"banco","partOfSpeech":"noun","alternatives":[],"uncertainty":"CONFIDENT"}"""
+        val endpoint = service {
+            LlmHttpResponse(200, LlmTestServer.chatBody(content), "application/json", null, null)
+        }
+        val identical = ClarifyWordRequest("banco", "Me senté en un banco del parque.")
+        assertTrue(endpoint.testConnection("test") is LlmResult.Success)
+        assertTrue(endpoint.testConnection("test") is LlmResult.Success)
+        assertEquals(2, calls)
+        val reader = endpoint.clarifyWord("test", identical)
+        assertTrue(reader is LlmResult.Success)
+        assertEquals(3, calls)
+        assertTrue(endpoint.testConnection("test") is LlmResult.Success)
+        assertEquals(4, calls)
+        assertSame(reader, endpoint.clarifyWord("test", identical))
+        online = false
+        assertEquals(offline, (endpoint.testConnection("test") as LlmResult.Failure).error)
+        assertSame(reader, endpoint.clarifyWord("test", identical))
+        assertEquals(4, calls)
+    }
+
+    @Test
     fun offlineWaiterAndCachedResultNeedNoNetworkCheckButExpiredAndDifferentRequestsDo() = runBlocking {
         val started = CompletableDeferred<Unit>()
         val finish = CompletableDeferred<Unit>()
