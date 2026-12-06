@@ -1,7 +1,11 @@
 package net.awkay.spanishreader.integration
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
@@ -21,6 +25,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -39,7 +48,49 @@ Ayer fui al banco. La guagua llegó tarde.
 La ventana estaba abierta y el café estaba caliente."""
 
 private val PrepareShape = RoundedCornerShape(10.dp)
-private val PrepareOutline = BorderStroke(1.dp, ReaderColors.burntOrange)
+private val PrepareGutter = 16.dp
+
+private object PrepareType {
+    private fun ui(size: Int, line: Int, weight: FontWeight = FontWeight.Normal, color: Color = ReaderColors.ink) =
+        TextStyle(fontFamily = ReaderFonts.ui, fontSize = size.sp, lineHeight = line.sp, fontWeight = weight, color = color)
+
+    val header = ui(27, 34, FontWeight.SemiBold)
+    val label = ui(16, 22, FontWeight.SemiBold)
+    val button = ui(15, 20, FontWeight.SemiBold)
+    val group = ui(14, 18, FontWeight.Medium)
+    val choice = ui(14, 20)
+    val selected = ui(14, 20, FontWeight.SemiBold)
+    val meta = ui(12, 16, color = ReaderColors.inkMuted)
+    val title = TextStyle(fontFamily = ReaderFonts.book, fontSize = 19.sp, lineHeight = 25.sp, color = ReaderColors.ink)
+    val body = title.copy(lineHeight = 27.sp)
+}
+
+@Composable
+private fun PrepareAction(
+    label: String, onClick: () -> Unit, enabled: Boolean, modifier: Modifier,
+    filled: Boolean = false, icon: ImageVector? = null,
+) {
+    val accent = if (enabled) ReaderColors.burntOrange else ReaderColors.outline
+    val ink = when {
+        !enabled -> ReaderColors.inkMuted
+        filled -> MaterialTheme.colorScheme.onPrimary
+        else -> accent
+    }
+    Row(
+        modifier.heightIn(min = 48.dp).clip(PrepareShape)
+            .background(if (filled) accent else Color.Transparent)
+            .then(if (filled) Modifier else Modifier.border(1.dp, accent, PrepareShape))
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (icon != null) {
+            Icon(icon, null, Modifier.size(20.dp), tint = ink)
+            Spacer(Modifier.width(8.dp))
+        }
+        Text(label, style = PrepareType.button, color = ink, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+    }
+}
 
 @Composable
 fun ImportScreen(
@@ -87,7 +138,7 @@ fun ImportScreen(
             .safeDrawingPadding().imePadding().testTag("prepare-safe-area"),
     ) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp),
+            Modifier.fillMaxWidth().padding(horizontal = PrepareGutter - 12.dp).heightIn(min = 56.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onBack, enabled = !saving && (!persisting || adapting),
@@ -95,7 +146,7 @@ fun ImportScreen(
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
             }
             Text(if (aiResult) "Review AI result" else "Prepare text",
-                Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall.copy(fontFamily = ReaderFonts.ui, fontWeight = FontWeight.Bold))
+                Modifier.weight(1f), style = PrepareType.header)
             Box {
                 IconButton(onClick = { overflow = true }, enabled = !frozen && !preparing) {
                     Icon(Icons.Outlined.MoreVert, contentDescription = "More options")
@@ -129,9 +180,9 @@ fun ImportScreen(
             Column(
                 Modifier.fillMaxSize()
                     .then(if (scrollPage) Modifier.verticalScroll(rememberScrollState()) else Modifier)
-                    .padding(horizontal = 16.dp, vertical = 6.dp)
+                    .padding(horizontal = PrepareGutter, vertical = 8.dp)
                     .testTag("import-editor"),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
             // A saved draft that could not be read is surfaced with explicit choices.
             // Until the user discards it, the stored bytes are never overwritten.
@@ -204,8 +255,9 @@ fun ImportScreen(
             }
 
 
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text("Title", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                    Text("Title", Modifier.weight(1f), style = PrepareType.label)
                     val source = when {
                         aiResult && studio.adaptedLevel != null -> "AI adapted · ${studio.adaptedLevel}"
                         aiResult -> "AI generated"
@@ -214,19 +266,27 @@ fun ImportScreen(
                         draft?.sourceName == SHARED_SOURCE_NAME -> "Shared text"
                         else -> "Pasted text"
                     }
-                    Row(Modifier.clip(PrepareShape).background(ReaderColors.clay).padding(horizontal = 9.dp, vertical = 4.dp),
+                    Row(Modifier.clip(RoundedCornerShape(20.dp)).background(ReaderColors.clay).padding(horizontal = 10.dp, vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                         if (source == "Web article") Icon(Icons.Outlined.Link, null, Modifier.size(16.dp))
-                        Text(source, style = MaterialTheme.typography.labelMedium)
+                        Text(source, style = PrepareType.meta)
                     }
                 }
-                OutlinedTextField(
+                BasicTextField(
                     value = title, onValueChange = onTitleChange, singleLine = true,
                     readOnly = adapting, enabled = !saving && !persisting && !preparing || adapting,
-                    shape = PrepareShape, textStyle = MaterialTheme.typography.bodyLarge,
+                    textStyle = PrepareType.title, cursorBrush = SolidColor(ReaderColors.burntOrange),
                     modifier = Modifier.fillMaxWidth().testTag("import-title")
                         .semantics { contentDescription = "Title" },
+                    decorationBox = { input ->
+                        Box(Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                            .border(1.dp, ReaderColors.outline, PrepareShape)
+                            .padding(horizontal = 12.dp, vertical = 8.dp), contentAlignment = Alignment.CenterStart) {
+                            input()
+                        }
+                    },
                 )
+                }
                 if (onImportSharedLink != null && !adapting) {
                     TextButton(onClick = onImportSharedLink, enabled = canSave) { Text("Import shared link") }
                 }
@@ -240,18 +300,18 @@ fun ImportScreen(
                 }
                 Row(Modifier.fillMaxWidth().testTag("import-preview"), verticalAlignment = Alignment.CenterVertically) {
                     Text(if (aiResult) "Adapted text".takeIf { studio.adaptedLevel != null } ?: "Text" else "Text",
-                        Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                        Modifier.weight(1f), style = PrepareType.label)
                     when (preview) {
                         is ImportPreview.Ready -> Text("${preview.wordCount} words",
-                            Modifier.testTag("import-word-count"), style = MaterialTheme.typography.labelLarge, color = ReaderColors.inkMuted)
-                        ImportPreview.Checking -> Text("Checking…", color = ReaderColors.inkMuted)
+                            Modifier.testTag("import-word-count"), style = PrepareType.meta)
+                        ImportPreview.Checking -> Text("Checking…", style = PrepareType.meta)
                         else -> Unit
                     }
                 }
                 OutlinedTextField(
                     value = text, onValueChange = onTextChange,
                     readOnly = adapting, enabled = !saving && !persisting && !preparing || adapting,
-                    textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = ReaderFonts.book, lineHeight = 24.sp),
+                    textStyle = PrepareType.body,
                     shape = PrepareShape,
                     modifier = Modifier.fillMaxWidth()
                         .then(if (scrollPage) Modifier.height(180.dp) else Modifier.weight(1f))
@@ -270,30 +330,18 @@ fun ImportScreen(
             }
         }
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            Modifier.fillMaxWidth().padding(horizontal = PrepareGutter, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            OutlinedButton(onClick = onSaveForLater, enabled = canSave, shape = PrepareShape,
-                border = if (canSave) PrepareOutline else BorderStroke(1.dp, ReaderColors.outline),
-                modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("import-save-later"),
-                contentPadding = PaddingValues(horizontal = 9.dp, vertical = 6.dp)) {
-                Text("Save for later", color = if (canSave) ReaderColors.burntOrange else ReaderColors.inkMuted)
-            }
-            Button(onClick = onStartReading, enabled = canSave, shape = PrepareShape,
-                modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("import-start-reading"),
-                contentPadding = PaddingValues(horizontal = 9.dp, vertical = 6.dp)) {
-                if (LocalDensity.current.fontScale <= 1.15f) {
-                    Icon(Icons.Outlined.MenuBook, null, Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                }
-                Text(if (saving) "Saving…" else "Start reading",
-                    color = if (canSave) MaterialTheme.colorScheme.onPrimary else ReaderColors.inkMuted)
-            }
+            PrepareAction("Save for later", onSaveForLater, canSave,
+                Modifier.weight(1f).testTag("import-save-later"))
+            PrepareAction(if (saving) "Saving…" else "Start reading", onStartReading, canSave,
+                Modifier.weight(1f).testTag("import-start-reading"), filled = true,
+                icon = Icons.Outlined.MenuBook.takeIf { LocalDensity.current.fontScale <= 1.15f })
         }
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PrepareAdaptationCard(
     vm: AppViewModel,
@@ -305,80 +353,104 @@ private fun PrepareAdaptationCard(
     val pinned = vm.adaptPinnedPreview
     val pinsAvailable = !settings.adaptPinned || !pinned?.words.isNullOrEmpty()
     val editable = !adapting && !vm.importBusy
+    val canAdapt = if (adapting) !vm.studioRunning && !vm.importBusy else canSave && !tooLong && pinsAvailable
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(ReaderColors.clay).padding(10.dp)
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(ReaderColors.clay).padding(12.dp)
             .testTag("prepare-adaptation"),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            OutlinedButton(
-                onClick = { if (adapting) vm.requestStudioText() else vm.openTextStudio(StudioMode.ADAPT, immediate = true) },
-                enabled = if (adapting) !vm.studioRunning && !vm.importBusy else canSave && !tooLong && pinsAvailable,
-                shape = PrepareShape, border = PrepareOutline,
-                modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-                    .testTag(if (adapting) "studio-request" else "studio-adapt"),
-                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
-            ) {
-                Icon(Icons.Outlined.AutoAwesome, null, Modifier.size(19.dp), tint = ReaderColors.burntOrange)
-                Spacer(Modifier.width(6.dp))
-                Text(when {
+            PrepareAction(
+                label = when {
                     vm.studioRunning && adapting -> "Adapting…"
                     adapting -> "Retry"
                     else -> "Adapt to ${settings.level.name} Spanish"
-                }, color = if (canSave || adapting) ReaderColors.burntOrange else ReaderColors.inkMuted)
-            }
-            OutlinedIconButton(onClick = toggleExpanded, enabled = editable, shape = PrepareShape,
-                border = PrepareOutline, modifier = Modifier.size(48.dp)) {
-                Icon(Icons.Outlined.Tune, contentDescription = "Adaptation settings", tint = ReaderColors.burntOrange)
+                },
+                onClick = {
+                    if (adapting) vm.requestStudioText()
+                    else vm.openTextStudio(StudioMode.ADAPT, immediate = true)
+                },
+                enabled = canAdapt,
+                modifier = Modifier.weight(1f).testTag(if (adapting) "studio-request" else "studio-adapt"),
+                icon = Icons.Outlined.AutoAwesome,
+            )
+            Box(
+                Modifier.size(48.dp).clip(PrepareShape)
+                    .border(1.dp, if (editable) ReaderColors.burntOrange else ReaderColors.outline, PrepareShape)
+                    .clickable(enabled = editable, role = Role.Button, onClick = toggleExpanded)
+                    .semantics {
+                        contentDescription = "Adaptation settings"
+                        stateDescription = if (expanded) "Expanded" else "Collapsed"
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Outlined.Tune, null, Modifier.size(20.dp),
+                    tint = if (editable) ReaderColors.burntOrange else ReaderColors.inkMuted)
             }
         }
         if (expanded) {
-            Text("Language level", style = MaterialTheme.typography.labelLarge)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                CefrLevel.entries.forEach { level ->
-                    val selected = level == settings.level
-                    TextButton(onClick = { vm.editStudioSettings(settings.copy(level = level)) }, enabled = editable,
-                        modifier = Modifier.heightIn(min = 48.dp)
-                            .clip(PrepareShape).background(if (selected) ReaderColors.paper else ReaderColors.clay),
-                        contentPadding = PaddingValues(horizontal = 9.dp)) { Text(level.name) }
+            Spacer(Modifier.height(12.dp))
+            Text("Language level", style = PrepareType.group)
+            Spacer(Modifier.height(4.dp))
+            PrepareLevelSelector(settings.level, editable) { vm.editStudioSettings(settings.copy(level = it)) }
+            Spacer(Modifier.height(8.dp))
+            Text("Spanish variant", style = PrepareType.group)
+            Spacer(Modifier.height(4.dp))
+            Column(Modifier.selectableGroup()) {
+                StudioVariant.entries.forEach { variant ->
+                    val selected = variant == settings.variant
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(
+                            selected = selected, enabled = editable, role = Role.RadioButton,
+                            onClick = { vm.editStudioSettings(settings.copy(variant = variant)) }),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Box(Modifier.width(32.dp), contentAlignment = Alignment.Center) {
+                            RadioButton(selected, onClick = null, enabled = editable,
+                                modifier = Modifier.testTag("prepare-variant-mark-${variant.name}"))
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        Text(if (variant == StudioVariant.LATIN_AMERICAN) "Latin American" else "European",
+                            style = if (selected) PrepareType.selected else PrepareType.choice,
+                            modifier = Modifier.testTag("prepare-variant-label-${variant.name}"))
+                    }
                 }
             }
-            Text("Spanish variant", style = MaterialTheme.typography.labelLarge)
-            StudioVariant.entries.forEach { variant ->
-                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(
-                    selected = variant == settings.variant, enabled = editable, role = Role.RadioButton,
-                    onClick = { vm.editStudioSettings(settings.copy(variant = variant)) }),
-                    verticalAlignment = Alignment.CenterVertically) {
-                    RadioButton(variant == settings.variant, onClick = null, enabled = editable, modifier = Modifier.size(36.dp))
-                    Text(if (variant == StudioVariant.LATIN_AMERICAN) "Latin American" else "European",
-                        style = MaterialTheme.typography.bodyMedium)
+            Spacer(Modifier.height(4.dp))
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(
+                    value = settings.adaptPinned, enabled = editable, role = Role.Checkbox,
+                    onValueChange = { vm.editStudioSettings(settings.copy(adaptPinned = it)) })
+                    .testTag("prepare-pinned").padding(vertical = 4.dp),
+                verticalAlignment = Alignment.Top,
+            ) {
+                Box(Modifier.width(32.dp).height(with(LocalDensity.current) { PrepareType.choice.lineHeight.toDp() }),
+                    contentAlignment = Alignment.Center) {
+                    Checkbox(settings.adaptPinned, onCheckedChange = null, enabled = editable,
+                        modifier = Modifier.testTag("prepare-pinned-mark"))
+                }
+                Spacer(Modifier.width(8.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text("Include pinned words", style = PrepareType.choice, modifier = Modifier.testTag("prepare-pinned-label"))
+                    Text("Up to 20 words from your vocabulary", style = PrepareType.meta)
                 }
             }
-            Row(Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-                Checkbox(settings.adaptPinned, { vm.editStudioSettings(settings.copy(adaptPinned = it)) }, enabled = editable,
-                    modifier = Modifier.testTag("prepare-pinned"))
-                Column {
-                    Text("Include pinned words", style = MaterialTheme.typography.bodyMedium)
-                    Text("Up to 20 words from your vocabulary", style = MaterialTheme.typography.labelMedium,
-                        color = ReaderColors.inkMuted)
-                }
-            }
-            HorizontalDivider(color = ReaderColors.outline)
         }
         if (settings.adaptPinned) {
+            Spacer(Modifier.height(4.dp))
             Text(when {
                 vm.adaptPinnedError -> "Pinned words could not be loaded. Turn off pinned words or reopen the editor."
                 pinned == null -> "Loading pinned words…"
                 pinned.words.isEmpty() -> "Pin words in Vocabulary or turn off pinned words."
                 else -> "${pinned.words.size} selected · ${pinned.excluded} excluded"
-            }, style = MaterialTheme.typography.labelMedium)
+            }, style = PrepareType.meta)
             if ((expanded || info) && pinned != null && pinned.words.isNotEmpty()) {
-                Text(pinned.words.joinToString(" · "), style = MaterialTheme.typography.labelMedium,
+                Text(pinned.words.joinToString(" · "), style = PrepareType.meta,
                     modifier = Modifier.testTag("studio-selected-words"))
             }
         }
+        Spacer(Modifier.height(4.dp))
         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("Shorten text", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+            Text("Shorten text", Modifier.weight(1f), style = PrepareType.choice)
             Switch(checked = vm.shortenAdaptation, onCheckedChange = { vm.shortenAdaptation = it },
                 enabled = editable, colors = SwitchDefaults.colors(
                     uncheckedTrackColor = ReaderColors.outline,
@@ -387,19 +459,47 @@ private fun PrepareAdaptationCard(
                 ), modifier = Modifier.testTag("prepare-shorten").semantics { contentDescription = "Shorten text" })
         }
         HorizontalDivider(color = ReaderColors.outline)
-        TextButton(onClick = toggleInfo, contentPadding = PaddingValues(horizontal = 2.dp),
-            modifier = Modifier.heightIn(min = 48.dp)) {
-            Icon(Icons.Outlined.Info, contentDescription = null, Modifier.size(17.dp), tint = ReaderColors.inkMuted)
-            Spacer(Modifier.width(5.dp))
-            Text("DeepSeek · Cloud request · Charges may apply", color = ReaderColors.inkMuted,
-                style = MaterialTheme.typography.labelMedium)
+        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button, onClick = toggleInfo),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Icon(Icons.Outlined.Info, contentDescription = null, Modifier.size(16.dp), tint = ReaderColors.inkMuted)
+            Text("DeepSeek · Cloud request · Charges may apply", style = PrepareType.meta)
         }
         if (info) Text("Adapt sends the current text and any selected words shown here to DeepSeek. Shorten asks for about half the length.",
-            style = MaterialTheme.typography.labelMedium)
-        if (tooLong) Text("Choose a shorter passage (up to 8,000 characters).", color = ReaderColors.error)
+            style = PrepareType.meta)
+        if (tooLong) Text("Choose a shorter passage (up to 8,000 characters).",
+            style = PrepareType.meta, color = ReaderColors.error)
         if (adapting) {
-            vm.studioError?.let { Text(it, color = ReaderColors.error, modifier = Modifier.testTag("studio-error")) }
-            TextButton(onClick = vm::leaveTextStudio) { Text("Cancel") }
+            vm.studioError?.let { Text(it, color = ReaderColors.error, style = PrepareType.meta,
+                modifier = Modifier.testTag("studio-error")) }
+            TextButton(onClick = vm::leaveTextStudio) { Text("Cancel", style = PrepareType.button) }
+        }
+    }
+}
+
+@Composable
+private fun PrepareLevelSelector(level: CefrLevel, enabled: Boolean, onLevel: (CefrLevel) -> Unit) {
+    val trackShape = RoundedCornerShape(20.dp)
+    Box(Modifier.fillMaxWidth().testTag("prepare-level-track")) {
+        Box(Modifier.align(Alignment.Center).fillMaxWidth().height(36.dp)
+            .background(ReaderColors.terracotta.copy(alpha = 0.30f), trackShape))
+        Row(Modifier.fillMaxWidth().selectableGroup()) {
+            CefrLevel.entries.forEach { option ->
+                val selected = option == level
+                Box(
+                    Modifier.weight(1f).heightIn(min = 48.dp).selectable(
+                        selected, enabled = enabled, role = Role.RadioButton, onClick = { onLevel(option) })
+                        .testTag("prepare-level-${option.name}"),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Box(Modifier.fillMaxWidth().padding(horizontal = 2.dp).height(32.dp)
+                        .background(if (selected) ReaderColors.floating else Color.Transparent, trackShape),
+                        contentAlignment = Alignment.Center) {
+                        Text(option.name, style = (if (selected) PrepareType.selected else PrepareType.choice)
+                            .copy(color = if (selected) ReaderColors.ink else ReaderColors.inkMuted),
+                            maxLines = 1, softWrap = false)
+                    }
+                }
+            }
         }
     }
 }

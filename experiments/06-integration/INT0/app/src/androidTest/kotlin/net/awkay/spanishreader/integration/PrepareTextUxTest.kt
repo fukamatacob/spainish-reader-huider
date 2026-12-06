@@ -3,6 +3,7 @@ package net.awkay.spanishreader.integration
 import android.graphics.Bitmap
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -43,7 +44,7 @@ class PrepareTextUxTest {
             "Мастера восстановили вагон и показали, как жители добирались до работы сто лет назад."
         val draft = ImportDraft(DocumentSourceKind.PASTE, "Web · museum.example", "История городского трамвая",
             paragraph + "\n\n" + "На выставке можно увидеть фотографии, билеты и карты маршрутов.\n\n" +
-                paragraph.repeat(30), titleIsSuggested = false)
+                List(30) { paragraph }.joinToString(" "), titleIsSuggested = false)
         val cloud = MockReaderCloud(studioResponse =
             """{\"title\":\"El tranvía\",\"text\":\"El museo abrió una exposición sobre el tranvía.\",\"level\":\"B1\",\"usedTargetWords\":[],\"uncertainty\":\"CONFIDENT\"}""")
         runBlocking { cloud.coordinator.saveKey("synthetic-prepare-ux-key") }
@@ -64,9 +65,11 @@ class PrepareTextUxTest {
                 compose.onNodeWithContentDescription("Adaptation settings").performClick()
                 compose.onNodeWithText("Language level").assertExists()
                 assertSafeLayout(scenario)
+                assertControlAlignment()
                 capture(app, "prepare-expanded.png")
 
                 compose.onNodeWithText("B1").performClick()
+                compose.onNodeWithTag("prepare-level-B1").assertIsSelected()
                 compose.onNodeWithText("European").performClick()
                 compose.onNodeWithTag("prepare-pinned").performClick()
                 compose.waitUntil(20_000) { vm.adaptPinnedPreview?.words?.isEmpty() == true }
@@ -168,6 +171,24 @@ class PrepareTextUxTest {
             app.deleteDatabase("prepare-ime-synthetic.db")
             File(app.noBackupFilesDir, "prepare-ime-synthetic.json").delete()
         }
+    }
+
+    private fun assertControlAlignment() {
+        fun bounds(tag: String) = compose.onNodeWithTag(tag, useUnmergedTree = true)
+            .fetchSemanticsNode().boundsInRoot
+        val cells = listOf("A1", "A2", "B1", "B2", "C1").map { bounds("prepare-level-$it") }
+        val track = bounds("prepare-level-track")
+        assertTrue(cells.all { kotlin.math.abs(it.width - cells.first().width) <= 1f && it.top == cells.first().top })
+        assertTrue(kotlin.math.abs(cells.first().left - track.left) <= 1f)
+        assertTrue(kotlin.math.abs(cells.last().right - track.right) <= 1f)
+        assertTrue(cells.zipWithNext().all { (left, right) -> kotlin.math.abs(left.right - right.left) <= 1f })
+        compose.onNodeWithTag("prepare-level-A2").assertIsSelected()
+        val indicatorXs = listOf("prepare-variant-mark-LATIN_AMERICAN",
+            "prepare-variant-mark-EUROPEAN", "prepare-pinned-mark").map { bounds(it).center.x }
+        val labelXs = listOf("prepare-variant-label-LATIN_AMERICAN",
+            "prepare-variant-label-EUROPEAN", "prepare-pinned-label").map { bounds(it).left }
+        assertTrue(indicatorXs.all { kotlin.math.abs(it - indicatorXs.first()) <= 1f })
+        assertTrue(labelXs.all { kotlin.math.abs(it - labelXs.first()) <= 1f })
     }
 
     private fun assertSafeLayout(scenario: ActivityScenario<MainActivity>) {
