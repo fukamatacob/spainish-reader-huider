@@ -1603,7 +1603,7 @@ class UserRepository(
         val snapshots = provisionalVocabulary.snapshots(unit)
         val document = snapshots.firstOrNull()?.let { loadDocumentMetadata(it.identity.documentId) }
         val blocks = mutableMapOf<String, BlockSource?>()
-        val byContext = snapshots.groupBy { it.identity }
+        val byContext = snapshots.bySavedContext()
         val groups = byContext.values.take(VOCABULARY_CONTEXT_LIMIT).map { matches ->
             val snapshot = matches.first()
             val block = if (document?.deletedAt == null && document != null) {
@@ -1879,10 +1879,18 @@ class UserRepository(
         VocabularyContextLookup.Unavailable("This saved context no longer matches an available source.")
 
     /**
-     * Total *distinct* committed resolved contexts of one unit, independent of the
-     * display cap.
+     * Total distinct saved contexts of a dictionary or provisional unit, before
+     * the detail display cap. The provisional status primary key identifies its type.
      */
-    fun vocabularyContextCount(lexicalUnitId: String): Int = readVocabularyContexts(lexicalUnitId).totalDistinct
+    fun vocabularyContextCount(lexicalUnitId: String): Int {
+        val provisional = LearningUnitRef.Provisional(lexicalUnitId)
+        if (learningStatus(provisional) != null) {
+            return provisionalVocabulary.snapshots(provisional).bySavedContext().size
+        }
+        return readVocabularyContexts(lexicalUnitId).totalDistinct
+    }
+
+    private fun List<ProvisionalSnapshot>.bySavedContext() = groupBy { it.identity }
 
     private data class ContextRead(
         val groups: List<VocabularyContextGroup>,

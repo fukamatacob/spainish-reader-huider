@@ -1,5 +1,8 @@
 package net.awkay.spanishreader.integration.core
 
+import net.awkay.spanishreader.integration.core.learning.LearningIntensity
+import net.awkay.spanishreader.integration.core.userdb.HighlightOccurrence
+import net.awkay.spanishreader.integration.core.userdb.LearningUnitRef
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -1003,13 +1006,25 @@ class UserRepositoryTest {
         assertEquals(0, count("SELECT COUNT(*) FROM lookup_events"))
         assertEquals(0, count("SELECT COUNT(*) FROM saved_words"))
         assertEquals(0, count("SELECT COUNT(*) FROM learning_epochs"))
-        assertTrue(repository.highlights(id).isEmpty())
+        assertEquals(0, count("SELECT COUNT(*) FROM learning_encounters"))
+        assertTrue(repository.confirmedOccurrences(id).isEmpty())
+        fun marks() = repository.highlights(id).sortedBy { it.tokenStartUtf16 }
+        val expected = listOf(source, other).map { span ->
+            HighlightOccurrence(block.blockId, span.startUtf16, span.endUtf16, null, LearningIntensity.HIGH)
+        }
+        assertEquals(expected, marks())
+        val entries = repository.vocabularyEntries().associateBy { it.displayForm }
+        assertEquals(setOf("banco de madera", "banco"), entries.keys)
+        assertTrue(entries.values.all { it.unit is LearningUnitRef.Provisional && it.status == SavedWordStatus.AUTO_TRACKED })
+        assertEquals(2, entries.getValue("banco de madera").encounterCount)
+        assertEquals(1, entries.getValue("banco").encounterCount)
 
         repository.setDocumentArchived(id, true)
         assertEquals(3, repository.history().size)
         repository.setDocumentArchived(id, false)
         repository.deleteDocument(id)
         assertEquals(3, repository.history().size)
+        assertTrue(marks().isEmpty())
         assertThrows(IllegalArgumentException::class.java) {
             repository.recordHistoryDisplay("deleted", request, contextual, 22)
         }
@@ -1020,6 +1035,48 @@ class UserRepositoryTest {
         repository = UserRepository(context, database)
         assertEquals(listOf("c", "b", "a"), repository.history().map { it.id })
         assertEquals(2, count("SELECT COUNT(*) FROM contextual_provisional_units"))
+        assertEquals(expected, marks())
+        assertEquals(entries, repository.vocabularyEntries().associateBy { it.displayForm })
+        assertEquals(0, count("SELECT COUNT(*) FROM learning_encounters"))
+    }
+
+    @Test
+    fun vocabularyContextCountMatchesDetailForBothUnitTypesAndDeletedSources() {
+        val id = importSample()
+        val (document, blocks) = requireNotNull(repository.loadDocument(id))
+        val block = blocks.first()
+        val start = block.text.indexOf("comió")
+        val hint = LexicalSpan(start, start + 5, "comió")
+        val request = LexicalLookupRequest(id, document.contentHash, document.documentModelVersion,
+            document.blocksRevision, block.blockId, block.blockTextHash, block.text, block.text, 0,
+            "es", "en", LexicalRequestKind.LEXICAL_TAP, start, hint)
+        val provenance = LexicalProvenance(LexicalRole.CONTEXTUAL_TRANSLATION, "fixture", "1")
+        val contextual = HistoryDisplay(HistoryDisplayPart.CONTEXTUAL, 0, HistoryCandidateRole.PRIMARY,
+            HistoryPartSelection.PRIMARY_DESIGNATED, LexicalDisposition.Selected, listOf(hint),
+            "ate in context", provenance, provenance, null, DetectedUnitKind.WORD, hint.surface)
+        val provisional = requireNotNull(repository.recordHistoryDisplay("context-1", request, contextual, 1))
+        assertEquals(provisional, repository.recordHistoryDisplay("context-2", request, contextual, 2))
+        val local = DictionaryInstaller.open(context).use { it.lookup("comió") }
+        val ack = acknowledgement(id, block.blockId, block.text, hint.startUtf16, hint.endUtf16,
+            hint.surface, hint.surface, local, sessionId = "dictionary-1")
+        repository.recordDisplayedLookup(ack)
+        repository.recordDisplayedLookup(ack.copy(sessionId = "dictionary-2"))
+        val dictionary = LexicalIdentity.unitId(local.candidates.single())
+        val units = listOf(provisional.id, dictionary)
+
+        fun assertCounts(sourceAvailable: Boolean) {
+            units.forEach { unit ->
+                val detail = requireNotNull(repository.vocabularyDetail(unit))
+                assertEquals(2, detail.entry.encounterCount)
+                assertEquals(1, detail.totalContextCount)
+                assertEquals(detail.totalContextCount, repository.vocabularyContextCount(unit))
+                assertEquals(sourceAvailable, detail.contexts.single().sourceAvailable)
+            }
+        }
+        assertCounts(sourceAvailable = true)
+        assertEquals(0, repository.vocabularyContextCount("absent-fixture-unit"))
+        repository.deleteDocument(id)
+        assertCounts(sourceAvailable = false)
     }
 
     @Test
