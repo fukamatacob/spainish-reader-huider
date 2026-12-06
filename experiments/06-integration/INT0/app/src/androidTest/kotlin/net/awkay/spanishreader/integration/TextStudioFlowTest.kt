@@ -5,10 +5,7 @@ import android.net.Uri
 import android.os.Debug
 import android.os.Process
 import android.util.Log
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onAllNodesWithTag
-import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -339,9 +336,15 @@ class TextStudioFlowTest {
                 compose.waitUntil(20_000) {
                     compose.onAllNodesWithTag("reader-paragraph-0").fetchSemanticsNodes().isNotEmpty()
                 }
-                compose.onNodeWithTag("reader-paragraph-0").performTouchInput { click(Offset(20f, 20f)) }
+                val controller = checkNotNull(vm.reader)
+                val word = checkNotNull(controller.readerDocument).tokens.first { it.text == "comió" }
+                // Fix the lookup input independently of emulator text geometry.
+                compose.runOnIdle { controller.onTokenTap(word, System.currentTimeMillis(), 500L) }
                 compose.waitUntil(20_000) {
-                    vm.reader?.lookup is LookupUi.Success &&
+                    val dictionary = controller.lookup
+                    val context = controller.contextualTranslation
+                    (dictionary is LookupUi.Success || dictionary is LookupUi.Multiple) &&
+                        context != null && context.state != "LOADING" &&
                         compose.onAllNodesWithTag("quick-popover").fetchSemanticsNodes().isNotEmpty()
                 }
                 sample("reader-${iteration + 1}")
