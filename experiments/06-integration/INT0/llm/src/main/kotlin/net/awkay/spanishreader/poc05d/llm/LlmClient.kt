@@ -169,6 +169,7 @@ class LlmClient internal constructor(
             body = body,
             timeoutMillis = connection.timeoutMillis,
             maxResponseBytes = connection.maxResponseBytes,
+            readTimeoutMillis = connection.timeoutMillis.takeIf { studio },
         )
 
         val started = clock()

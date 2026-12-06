@@ -34,6 +34,7 @@ data class LlmHttpRequest(
     val body: String,
     val timeoutMillis: Long,
     val maxResponseBytes: Int,
+    val readTimeoutMillis: Long? = null,
 ) {
     override fun toString(): String =
         "LlmHttpRequest(url=$url, headerNames=${headers.keys.sorted()}, bodyChars=${body.length})"
@@ -78,6 +79,9 @@ internal class OkHttpLlmTransport internal constructor(
         val call = client.newBuilder()
             .addNetworkInterceptor(BlockTransportRetryInterceptor)
             .callTimeout(request.timeoutMillis, TimeUnit.MILLISECONDS)
+            .apply {
+                request.readTimeoutMillis?.let { readTimeout(it, TimeUnit.MILLISECONDS) }
+            }
             .build()
             .newCall(httpRequest)
         return try {
