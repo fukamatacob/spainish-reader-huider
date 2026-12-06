@@ -57,7 +57,7 @@ class LlmClient internal constructor(
             return LlmPreparedResult.Failed(LlmError.Internal("credential lookup failed"))
         }
         if (key.isNullOrBlank()) return LlmPreparedResult.Failed(LlmError.NotConfigured)
-        if (!isHeaderSafe(key, 4_096)) {
+        if (!isValidApiKey(key)) {
             return LlmPreparedResult.Failed(LlmError.InvalidConfig("API key contains invalid header characters"))
         }
         val scope = buildString {
@@ -307,6 +307,8 @@ class LlmClient internal constructor(
             .joinToString("") { "%02x".format(it) }
 
     companion object {
+        fun isValidApiKey(value: String): Boolean = value.isNotBlank() && isHeaderSafe(value, 4_096)
+
         /** Production factory: the secure transport is fixed and cannot be replaced by the caller. */
         fun create(
             connections: Map<String, LlmConnection>,

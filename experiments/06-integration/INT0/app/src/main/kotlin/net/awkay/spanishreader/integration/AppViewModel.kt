@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
@@ -17,6 +18,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import net.awkay.spanishreader.poc05d.llm.LlmClient
+import net.awkay.spanishreader.poc05d.llm.LlmResult
 import net.awkay.spanishreader.integration.core.userdb.DocumentSourceKind
 import net.awkay.spanishreader.integration.core.userdb.ImportAdmission
 import net.awkay.spanishreader.integration.core.userdb.LibraryItem
@@ -598,8 +601,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun resetConnectionTest() {
-        connectionJob?.cancel()
+        val previous = connectionJob
         connectionJob = null
+        previous?.cancel()
         testingConnection = false
         connectionStatus = null
     }
@@ -610,26 +614,29 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         val generation = coordinator.credentialGeneration()
         testingConnection = true
         connectionStatus = "Testing connection…"
-        connectionJob = viewModelScope.launch(start = kotlinx.coroutines.CoroutineStart.LAZY) {
+        connectionJob = viewModelScope.launch(start = CoroutineStart.LAZY) {
+            val diagnosticJob = coroutineContext[Job]
+            fun ownsDiagnostic(): Boolean =
+                screen is Screen.Settings && connectionJob === diagnosticJob && diagnosticJob?.isActive == true
             try {
                 val result = coordinator.testConnection()
-                if (screen is Screen.Settings && coordinator.isCurrentCredentialGeneration(generation)) {
-                    connectionStatus = when (result) {
-                        is net.awkay.spanishreader.poc05d.llm.LlmResult.Success ->
-                            "Connected to DeepSeek · ${result.meta.latencyMillis} ms"
-                        is net.awkay.spanishreader.poc05d.llm.LlmResult.Failure ->
-                            connectionTestError(result.error)
+                if (ownsDiagnostic()) {
+                    when (result) {
+                        is LlmResult.Success -> if (coordinator.isCurrentCredentialGeneration(generation)) {
+                            connectionStatus = "Connected to DeepSeek · ${result.meta.latencyMillis} ms"
+                        }
+                        is LlmResult.Failure -> connectionStatus = connectionTestError(result.error)
                     }
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                if (screen is Screen.Settings && coordinator.isCurrentCredentialGeneration(generation)) {
-                    connectionStatus = "Connection test could not complete. Retry."
+                if (ownsDiagnostic()) {
+                    connectionStatus = "Could not use the saved DeepSeek key. Re-enter it or delete it before retrying."
                 }
             } finally {
-                // A cancelled visit or mutation may already have started a newer action.
-                if (kotlin.coroutines.coroutineContext[kotlinx.coroutines.Job] === connectionJob) {
+                if (connectionJob === diagnosticJob) {
+                    connectionJob = null
                     testingConnection = false
                     if (connectionStatus == "Testing connection…") connectionStatus = null
                 }
@@ -2514,7 +2521,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun saveKey(key: String) {
-        if (key.isBlank()) return
+        if (!LlmClient.isValidApiKey(key)) {
+            message = "Enter a DeepSeek key with at most 4096 printable ASCII characters."
+            return
+        }
         changeKey("DeepSeek key saved in Android Keystore") { container.llm.saveKey(key) }
     }
 
