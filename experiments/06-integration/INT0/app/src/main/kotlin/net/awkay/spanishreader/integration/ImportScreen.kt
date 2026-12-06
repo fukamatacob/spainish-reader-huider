@@ -1,59 +1,45 @@
 package net.awkay.spanishreader.integration
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Link
+import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.MenuBook
+import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import net.awkay.spanishreader.integration.core.userdb.DocumentSourceKind
+import net.awkay.spanishreader.poc05d.llm.AdaptTextRequest
+import net.awkay.spanishreader.poc05d.llm.CefrLevel
 
 private const val SAMPLE_TEXT = """El niño comió una manzana en el mercado. El vino estaba frío.
 Ayer fui al banco. La guagua llegó tarde.
 
 La ventana estaba abierta y el café estaba caliente."""
 
-/** Paragraphs rendered in the preview; the rest is reported as a count. */
-private const val PREVIEW_PARAGRAPH_LIMIT = 40
+private val PrepareShape = RoundedCornerShape(10.dp)
+private val PrepareOutline = BorderStroke(1.dp, ReaderColors.burntOrange)
 
-/** Characters rendered per preview paragraph, so one huge paragraph stays bounded. */
-private const val PREVIEW_PARAGRAPH_CHARS = 400
-
-/**
- * The shared preparation editor for Paste and TXT (SPEC §10.2.2).
- *
- * It only renders the draft and the preview it is given and reports edits back. No
- * import, no DB write and no navigation decision happens here: the ViewModel owns both,
- * which is what keeps Save for later from opening a Reader and keeps a failed commit
- * from losing the draft.
- */
 @Composable
 fun ImportScreen(
     draft: ImportDraft?,
@@ -77,56 +63,75 @@ fun ImportScreen(
     onSaveForLater: () -> Unit,
     aiResult: Boolean = false,
     hasOriginal: Boolean = false,
-    adaptLabel: String = "Adapt with AI · A2",
-    onAdapt: (() -> Unit)? = null,
-    onAdaptSettings: (() -> Unit)? = null,
+    studio: AppViewModel,
+    adapting: Boolean = false,
     onImportSharedLink: (() -> Unit)? = null,
 ) {
     val text = draft?.text.orEmpty()
     val title = draft?.title.orEmpty()
     val ready = preview as? ImportPreview.Ready
-    val invalid = preview as? ImportPreview.Invalid
-    // Persistence freezes the whole editor, not just Back: a write in flight owns the
-    // draft, so editing or committing now could let an older snapshot win.
-    val frozen = saving || persisting
+    val frozen = saving || persisting || adapting
     val canSave = ready != null && !frozen && !preparing && recoveryError == null
+    val settings = studio.studioSettings
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    var info by rememberSaveable { mutableStateOf(false) }
+    var overflow by remember { mutableStateOf(false) }
+    var confirmClear by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(settings.adaptPinned, adapting, aiResult) {
+        if (settings.adaptPinned && !adapting && !aiResult) studio.loadAdaptPinnedPreview()
+    }
 
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(ReaderColors.paper)
-            .statusBarsPadding(),
+        Modifier.fillMaxSize().background(ReaderColors.paper)
+            .safeDrawingPadding().imePadding().testTag("prepare-safe-area"),
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            IconButton(
-                onClick = onBack,
-                // The toolbar arrow and system Back share one exit path, and neither
-                // is available while an admitted commit is in flight.
-                enabled = !frozen,
-                modifier = Modifier.heightIn(min = 48.dp).testTag("import-back"),
-            ) {
+            IconButton(onClick = onBack, enabled = !saving && (!persisting || adapting),
+                modifier = Modifier.testTag("import-back")) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
             }
-            Text(if (aiResult) "Review AI result" else "New text", style = LibraryType.screenTitle)
+            Text(if (aiResult) "Review AI result" else "Prepare text",
+                Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall.copy(fontFamily = ReaderFonts.ui))
+            Box {
+                IconButton(onClick = { overflow = true }, enabled = !frozen && !preparing) {
+                    Icon(Icons.Outlined.MoreVert, contentDescription = "More options")
+                }
+                DropdownMenu(expanded = overflow, onDismissRequest = { overflow = false }) {
+                    if (text.isBlank() && !aiResult) {
+                        DropdownMenuItem(text = { Text("Use sample text") }, onClick = {
+                            overflow = false
+                            onUseSample()
+                        })
+                    }
+                    DropdownMenuItem(text = { Text("Clear") }, enabled = text.isNotEmpty(), onClick = {
+                        overflow = false
+                        confirmClear = true
+                    })
+                }
+            }
+        }
+        if (confirmClear) {
+            AlertDialog(onDismissRequest = { confirmClear = false },
+                title = { Text("Clear this text?") },
+                confirmButton = { TextButton(onClick = { confirmClear = false; onClear() }) { Text("Clear") } },
+                dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("Cancel") } })
         }
 
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 20.dp)
-                .testTag("import-editor"),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Text(
-                if (aiResult) "Review and edit before saving. This AI result is kept for this session only." else
-                    "Paste Spanish text or edit a file you loaded. Original accents and line breaks are kept.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = ReaderColors.inkMuted,
-            )
+        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+            val fontScale = LocalDensity.current.fontScale
+            val scrollPage = maxHeight < (if (expanded) 530 else 330).dp ||
+                fontScale > 1.3f || recoveryError != null || cleanupPending ||
+                (expanded && settings.adaptPinned) || info || onImportSharedLink != null
+            Column(
+                Modifier.fillMaxSize()
+                    .then(if (scrollPage) Modifier.verticalScroll(rememberScrollState()) else Modifier)
+                    .padding(horizontal = 16.dp, vertical = 6.dp)
+                    .testTag("import-editor"),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
             // A saved draft that could not be read is surfaced with explicit choices.
             // Until the user discards it, the stored bytes are never overwritten.
             recoveryError?.let { reason ->
@@ -197,207 +202,199 @@ fun ImportScreen(
                 )
             }
 
-            OutlinedTextField(
-                value = title,
-                onValueChange = onTitleChange,
-                label = { Text("Title") },
-                singleLine = true,
-                enabled = !frozen && !preparing,
-                modifier = Modifier.fillMaxWidth().testTag("import-title"),
-            )
-            OutlinedTextField(
-                value = text,
-                onValueChange = onTextChange,
-                label = { Text("Spanish text") },
-                enabled = !frozen && !preparing,
-                minLines = 12,
-                // The field is laid out at its full text height. A draft past roughly
-                // 1,600 rendered lines exceeds Compose's packed constraint limit
-                // (2^18 - 1 px) and the measure pass throws, killing the process.
-                // Capping the visible lines bounds the measured height while the whole
-                // draft stays in `value`; the rest is reachable by scrolling the field.
-                maxLines = 24,
-                modifier = Modifier.fillMaxWidth().testTag("import-text"),
-            )
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(
-                    onClick = onUseSample,
-                    enabled = !frozen && !preparing,
-                    modifier = Modifier.heightIn(min = 48.dp),
-                ) { Text("Use sample text") }
-                TextButton(
-                    onClick = onClear,
-                    enabled = !frozen && !preparing && text.isNotEmpty(),
-                    modifier = Modifier.heightIn(min = 48.dp),
-                ) { Text("Clear") }
-            }
 
-            if (aiResult && hasOriginal) {
-                TextButton(onClick = onBack, enabled = !frozen) { Text("Use original draft") }
-            }
-            if (canSave && onImportSharedLink != null) {
-                TextButton(onClick = onImportSharedLink) { Text("Import shared link") }
-            }
-            if (!aiResult && canSave && onAdapt != null && onAdaptSettings != null) {
-                Text("Adapting sends this text and any enabled pinned words to DeepSeek. Requests may incur charges.")
-                TextButton(onClick = onAdapt, modifier = Modifier.testTag("studio-adapt")) { Text(adaptLabel) }
-                TextButton(onClick = onAdaptSettings) { Text("Adapt settings") }
-            }
-            ImportPreviewSection(
-                preview = preview,
-                preparing = preparing,
-                hasText = text.isNotBlank(),
-                onCancel = onBack,
-            )
-            Spacer(Modifier.height(8.dp))
-        }
-
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            HorizontalDivider(color = ReaderColors.outline)
-            Button(
-                onClick = onStartReading,
-                enabled = canSave,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("import-start-reading"),
-            ) { Text(if (saving) "Saving…" else "Start reading") }
-            OutlinedButton(
-                onClick = onSaveForLater,
-                enabled = canSave,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("import-save-later"),
-            ) { Text("Save for later") }
-            invalid?.let { state ->
-                Text(
-                    state.message,
-                    modifier = Modifier.testTag("import-error"),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = ReaderColors.error,
-                )
-            }
-        }
-    }
-}
-
-/**
- * The preview of exactly what will be stored.
- *
- * Paragraphs come from the already-parsed document, so nothing is re-derived here and
- * the preview cannot disagree with the commit. Rendering is bounded: long input shows
- * the first paragraphs plus a count instead of composing thousands of nodes.
- */
-@Composable
-private fun ImportPreviewSection(
-    preview: ImportPreview,
-    preparing: Boolean,
-    hasText: Boolean,
-    onCancel: () -> Unit,
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag("import-preview"),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Preview", style = LibraryType.sectionTitle, modifier = Modifier.weight(1f))
-            when (preview) {
-                is ImportPreview.Ready ->
-                    Text(
-                        "${preview.wordCount} words",
-                        modifier = Modifier.testTag("import-word-count"),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = ReaderColors.inkMuted,
-                    )
-                is ImportPreview.Checking ->
-                    Text(
-                        "Counting…",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = ReaderColors.inkMuted,
-                    )
-                else -> Unit
-            }
-        }
-        when {
-            preparing -> Row(verticalAlignment = Alignment.CenterVertically) {
-                CircularProgressIndicator(
-                    modifier = Modifier.height(18.dp),
-                    color = ReaderColors.burntOrange,
-                    strokeWidth = 2.dp,
-                )
-                Text(
-                    "Reading file…",
-                    modifier = Modifier.padding(start = 8.dp).weight(1f),
-                    style = MaterialTheme.typography.labelMedium,
-                )
-                // A slow provider must be escapable, and cancelling keeps the draft.
-                TextButton(onClick = onCancel, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text("Cancel")
-                }
-            }
-            !hasText -> Text(
-                "Nothing to preview yet.",
-                style = MaterialTheme.typography.labelMedium,
-                color = ReaderColors.inkMuted,
-            )
-            preview is ImportPreview.Invalid -> Text(
-                preview.message,
-                modifier = Modifier.testTag("import-error"),
-                style = MaterialTheme.typography.labelMedium,
-                color = ReaderColors.error,
-            )
-            preview is ImportPreview.Ready -> {
-                val blocks = preview.document.chapters.flatMap { it.blocks }
-                val shown = blocks.take(PREVIEW_PARAGRAPH_LIMIT)
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    shown.forEachIndexed { index, block ->
-                        val clipped = block.text.length > PREVIEW_PARAGRAPH_CHARS
-                        Text(
-                            text = if (clipped) {
-                                block.text.take(PREVIEW_PARAGRAPH_CHARS) + "…"
-                            } else {
-                                block.text
-                            },
-                            modifier = Modifier.testTag("import-preview-paragraph-$index"),
-                            style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
-                            color = ReaderColors.ink,
-                            maxLines = 8,
-                            overflow = TextOverflow.Ellipsis,
-                        )
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text("Title", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                    val source = when {
+                        aiResult && studio.adaptedLevel != null -> "AI adapted · ${studio.adaptedLevel}"
+                        aiResult -> "AI generated"
+                        draft?.sourceName?.startsWith("Web · ") == true -> "Web article"
+                        draft?.sourceKind == DocumentSourceKind.TXT -> "Text file"
+                        draft?.sourceName == SHARED_SOURCE_NAME -> "Shared text"
+                        else -> "Pasted text"
+                    }
+                    Row(Modifier.clip(PrepareShape).background(ReaderColors.clay).padding(horizontal = 9.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                        if (source == "Web article") Icon(Icons.Outlined.Link, null, Modifier.size(16.dp))
+                        Text(source, style = MaterialTheme.typography.labelMedium)
                     }
                 }
-                if (blocks.size > shown.size) {
-                    Text(
-                        "${blocks.size - shown.size} more paragraphs will be saved.",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = ReaderColors.inkMuted,
-                    )
+                OutlinedTextField(
+                    value = title, onValueChange = onTitleChange, singleLine = true,
+                    readOnly = adapting, enabled = !saving && !persisting && !preparing || adapting,
+                    shape = PrepareShape, textStyle = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.fillMaxWidth().testTag("import-title")
+                        .semantics { contentDescription = "Title" },
+                )
+                if (onImportSharedLink != null && !adapting) {
+                    TextButton(onClick = onImportSharedLink, enabled = canSave) { Text("Import shared link") }
                 }
-                val title = preview.document.title
-                Text(
-                    "Saved title: $title · source: ${sourceKindLabel(preview.document)}",
-                    modifier = Modifier.testTag("import-saved-summary"),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = ReaderColors.inkMuted,
+                if (aiResult) {
+                    Text("Edits to this AI result are kept for this session until saved.",
+                        style = MaterialTheme.typography.labelMedium, color = ReaderColors.inkMuted)
+                    if (hasOriginal) TextButton(onClick = onBack, enabled = !frozen) { Text("Use original draft") }
+                } else {
+                    PrepareAdaptationCard(studio, expanded, { expanded = !expanded }, info, { info = !info },
+                        adapting, canSave, text.length > AdaptTextRequest.MAX_SOURCE_LENGTH)
+                }
+                Row(Modifier.fillMaxWidth().testTag("import-preview"), verticalAlignment = Alignment.CenterVertically) {
+                    Text(if (aiResult) "Adapted text".takeIf { studio.adaptedLevel != null } ?: "Text" else "Text",
+                        Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                    when (preview) {
+                        is ImportPreview.Ready -> Text("${preview.wordCount} words",
+                            Modifier.testTag("import-word-count"), color = ReaderColors.inkMuted)
+                        ImportPreview.Checking -> Text("Checking…", color = ReaderColors.inkMuted)
+                        else -> Unit
+                    }
+                }
+                OutlinedTextField(
+                    value = text, onValueChange = onTextChange,
+                    readOnly = adapting, enabled = !saving && !persisting && !preparing || adapting,
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(fontFamily = ReaderFonts.book, lineHeight = 24.sp),
+                    shape = PrepareShape,
+                    modifier = Modifier.fillMaxWidth()
+                        .then(if (scrollPage) Modifier.height(180.dp) else Modifier.weight(1f))
+                        .testTag("import-text").semantics { contentDescription = "Text" },
                 )
-                Text(
-                    "Paragraphs: ${blocks.size}. Text is stored exactly as written above; " +
-                        "no cleaning, rewriting or normalization is applied.",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = ReaderColors.inkMuted,
-                )
+                if (preparing) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                        Text("Reading file…", Modifier.padding(start = 8.dp).weight(1f))
+                        TextButton(onClick = onBack) { Text("Cancel") }
+                    }
+                }
+                (preview as? ImportPreview.Invalid)?.let {
+                    Text(it.message, Modifier.testTag("import-error"), color = ReaderColors.error)
+                }
             }
-            else -> Text(
-                "Counting…",
-                style = MaterialTheme.typography.labelMedium,
-                color = ReaderColors.inkMuted,
-            )
+        }
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            OutlinedButton(onClick = onSaveForLater, enabled = canSave, shape = PrepareShape,
+                border = if (canSave) PrepareOutline else BorderStroke(1.dp, ReaderColors.outline),
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("import-save-later"),
+                contentPadding = PaddingValues(horizontal = 9.dp, vertical = 6.dp)) {
+                Text("Save for later")
+            }
+            Button(onClick = onStartReading, enabled = canSave, shape = PrepareShape,
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("import-start-reading"),
+                contentPadding = PaddingValues(horizontal = 9.dp, vertical = 6.dp)) {
+                if (LocalDensity.current.fontScale <= 1.15f) {
+                    Icon(Icons.Outlined.MenuBook, null, Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                }
+                Text(if (saving) "Saving…" else "Start reading")
+            }
         }
     }
 }
 
-private fun sourceKindLabel(document: net.awkay.spanishreader.poc05a.document.Document): String =
-    document.source.kind.name.lowercase()
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PrepareAdaptationCard(
+    vm: AppViewModel,
+    expanded: Boolean, toggleExpanded: () -> Unit,
+    info: Boolean, toggleInfo: () -> Unit,
+    adapting: Boolean, canSave: Boolean, tooLong: Boolean,
+) {
+    val settings = vm.studioSettings
+    val pinned = vm.adaptPinnedPreview
+    val pinsAvailable = !settings.adaptPinned || !pinned?.words.isNullOrEmpty()
+    val editable = !adapting && !vm.importBusy
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(ReaderColors.clay).padding(10.dp)
+            .testTag("prepare-adaptation"),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            OutlinedButton(
+                onClick = { if (adapting) vm.requestStudioText() else vm.openTextStudio(StudioMode.ADAPT, immediate = true) },
+                enabled = if (adapting) !vm.studioRunning && !vm.importBusy else canSave && !tooLong && pinsAvailable,
+                shape = PrepareShape, border = PrepareOutline,
+                modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                    .testTag(if (adapting) "studio-request" else "studio-adapt"),
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+            ) {
+                Icon(Icons.Outlined.AutoAwesome, null, Modifier.size(19.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(when {
+                    vm.studioRunning && adapting -> "Adapting…"
+                    adapting -> "Retry"
+                    else -> "Adapt to ${settings.level.name} Spanish"
+                })
+            }
+            OutlinedIconButton(onClick = toggleExpanded, enabled = editable, shape = PrepareShape,
+                border = PrepareOutline, modifier = Modifier.size(48.dp)) {
+                Icon(Icons.Outlined.Tune, contentDescription = "Adaptation settings", tint = ReaderColors.burntOrange)
+            }
+        }
+        if (expanded) {
+            Text("Language level", style = MaterialTheme.typography.labelLarge)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                CefrLevel.entries.forEach { level ->
+                    val selected = level == settings.level
+                    TextButton(onClick = { vm.editStudioSettings(settings.copy(level = level)) }, enabled = editable,
+                        modifier = Modifier.heightIn(min = 48.dp)
+                            .clip(PrepareShape).background(if (selected) ReaderColors.paper else ReaderColors.clay),
+                        contentPadding = PaddingValues(horizontal = 9.dp)) { Text(level.name) }
+                }
+            }
+            Text("Spanish variant", style = MaterialTheme.typography.labelLarge)
+            StudioVariant.entries.forEach { variant ->
+                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).selectable(
+                    selected = variant == settings.variant, enabled = editable, role = Role.RadioButton,
+                    onClick = { vm.editStudioSettings(settings.copy(variant = variant)) }),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    RadioButton(variant == settings.variant, onClick = null, enabled = editable, modifier = Modifier.size(36.dp))
+                    Text(if (variant == StudioVariant.LATIN_AMERICAN) "Latin American" else "European")
+                }
+            }
+            Row(Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                Checkbox(settings.adaptPinned, { vm.editStudioSettings(settings.copy(adaptPinned = it)) }, enabled = editable,
+                    modifier = Modifier.testTag("prepare-pinned"))
+                Column {
+                    Text("Include pinned words")
+                    Text("Up to 20 words from your vocabulary", style = MaterialTheme.typography.labelMedium,
+                        color = ReaderColors.inkMuted)
+                }
+            }
+            HorizontalDivider(color = ReaderColors.outline)
+        }
+        if (settings.adaptPinned) {
+            Text(when {
+                vm.adaptPinnedError -> "Pinned words could not be loaded. Turn off pinned words or reopen the editor."
+                pinned == null -> "Loading pinned words…"
+                pinned.words.isEmpty() -> "Pin words in Vocabulary or turn off pinned words."
+                else -> "${pinned.words.size} selected · ${pinned.excluded} excluded"
+            }, style = MaterialTheme.typography.labelMedium)
+            if ((expanded || info) && pinned != null && pinned.words.isNotEmpty()) {
+                Text(pinned.words.joinToString(" · "), style = MaterialTheme.typography.labelMedium,
+                    modifier = Modifier.testTag("studio-selected-words"))
+            }
+        }
+        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("Shorten text", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+            Switch(checked = vm.shortenAdaptation, onCheckedChange = { vm.shortenAdaptation = it },
+                enabled = editable, modifier = Modifier.testTag("prepare-shorten").semantics { contentDescription = "Shorten text" })
+        }
+        HorizontalDivider(color = ReaderColors.outline)
+        TextButton(onClick = toggleInfo, contentPadding = PaddingValues(horizontal = 2.dp),
+            modifier = Modifier.heightIn(min = 48.dp)) {
+            Icon(Icons.Outlined.Info, contentDescription = null, Modifier.size(17.dp), tint = ReaderColors.inkMuted)
+            Spacer(Modifier.width(5.dp))
+            Text("DeepSeek · Cloud request · Charges may apply", color = ReaderColors.inkMuted,
+                style = MaterialTheme.typography.labelMedium)
+        }
+        if (info) Text("Adapt sends the current text and any selected words shown here to DeepSeek. Shorten asks for about half the length.",
+            style = MaterialTheme.typography.labelMedium)
+        if (tooLong) Text("Choose a shorter passage (up to 8,000 characters).", color = ReaderColors.error)
+        if (adapting) {
+            vm.studioError?.let { Text(it, color = ReaderColors.error, modifier = Modifier.testTag("studio-error")) }
+            TextButton(onClick = vm::leaveTextStudio) { Text("Cancel") }
+        }
+    }
+}
 
-/** The sample action for Paste; kept beside the screen so Paste never needs a file. */
 fun sampleImportText(): String = SAMPLE_TEXT

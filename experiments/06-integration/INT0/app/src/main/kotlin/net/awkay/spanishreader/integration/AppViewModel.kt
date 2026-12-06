@@ -1185,6 +1185,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     is HeavyPreparation.Ready -> {
                         if (!importOwner.owns(token)) return@launch
                         finishShareOperation(token)
+                        shortenAdaptation = false
                         importDraft = candidate
                         publishPreview(
                             ImportPreview.Ready(prepared.document, prepared.wordCount),
@@ -1663,6 +1664,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         when (outcome) {
             is RestoreOutcome.Restored -> {
                 if (importDraft == null) {
+                    shortenAdaptation = false
                     importDraft = outcome.draft
                     preview(outcome.draft)
                 }
@@ -1822,6 +1824,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         importOwner.begin()
         cancelSharePreparation()
         if (importDraft == null) {
+            shortenAdaptation = false
             importDraft = ImportDraft(
                 sourceKind = DocumentSourceKind.PASTE,
                 sourceName = PASTE_SOURCE_NAME,
@@ -2069,6 +2072,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 val loaded = withContext(Dispatchers.IO) { readTxtFile(uri) }
                 // Ownership is checked before anything is published.
                 if (!importOwner.owns(token)) return@launch
+                shortenAdaptation = false
                 importDraft = loaded
                 importPreparing = false
                 preview(loaded)
@@ -2673,6 +2677,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                         }
                         importOwner.finish(token)
                         clearUrlEditor()
+                        shortenAdaptation = false
                         importDraft = candidate
                         screen = Screen.Import
                         publishPreview(ImportPreview.Ready(prepared.document, prepared.wordCount))
@@ -2692,6 +2697,28 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         urlJob = work
         importOwner.attach(token, work)
         work.start()
+    }
+
+    var shortenAdaptation by mutableStateOf(false)
+    var adaptPinnedPreview by mutableStateOf<StudioPinned?>(null)
+        private set
+    var adaptPinnedError by mutableStateOf(false)
+        private set
+    var adaptedLevel by mutableStateOf<String?>(null)
+        private set
+
+    suspend fun loadAdaptPinnedPreview() {
+        adaptPinnedPreview = null
+        adaptPinnedError = false
+        try {
+            adaptPinnedPreview = withContext(Dispatchers.IO) {
+                selectStudioPinned(container.userRepository.vocabularyEntries())
+            }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            adaptPinnedError = true
+        }
     }
 
     private val studioPrefs = application.getSharedPreferences("text-studio-settings", 0)
@@ -2745,15 +2772,19 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         // The only import work that may still exist after admission is a preview.
         // Its draft remains available but its result must never reach the AI editor.
         importOwner.begin()
-        dropStalePreview()
+        if (mode != StudioMode.ADAPT) dropStalePreview()
         studioOrigin = origin
         studioMode = mode
         studioTopic = ""
         studioUsePinned = mode == StudioMode.PRACTICE || (mode == StudioMode.ADAPT && studioSettings.adaptPinned)
-        studioPinned = null
+        studioPinned = if (mode == StudioMode.ADAPT && immediate) adaptPinnedPreview else null
         studioError = null
         val visit = ++studioVisit
         screen = Screen.TextStudio
+        if (mode == StudioMode.ADAPT && immediate) {
+            requestStudioText()
+            return
+        }
         viewModelScope.launch {
             val words = try {
                 withContext(Dispatchers.IO) { selectStudioPinned(container.userRepository.vocabularyEntries()) }
@@ -2831,7 +2862,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         val words = if (studioUsePinned) pinned!!.words else emptyList()
         val request = if (mode == StudioMode.ADAPT) {
             val original = retained.draft ?: return
-            AdaptTextRequest(original.text, settings.level, words, settings.shorter, settings.variant.prompt)
+            AdaptTextRequest(original.text, settings.level, words, shortenAdaptation, settings.variant.prompt)
         } else {
             val topic = studioTopic.trim().ifEmpty {
                 if (mode == StudioMode.PRACTICE) "An everyday topic for adult learners" else ""
@@ -2904,6 +2935,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                                 ) return@launch
                                 importOwner.begin()
                                 studioEdit = retained
+                                adaptedLevel = settings.level.name.takeIf { mode == StudioMode.ADAPT }
                                 importDraft = draft
                                 publishPreview(ImportPreview.Ready(prepared.document, prepared.wordCount))
                                 // The successful request has finished owning navigation.

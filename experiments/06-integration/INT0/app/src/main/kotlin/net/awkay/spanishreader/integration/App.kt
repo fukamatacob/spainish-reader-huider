@@ -112,8 +112,9 @@ private fun ReaderHuiderContent(viewModel: AppViewModel) {
                         onVocabulary = viewModel::showVocabulary,
                         onRename = viewModel::openRename,
                     )
-                    Screen.TextStudio -> TextStudioScreen(viewModel)
-                    Screen.Import -> ImportScreen(
+                    Screen.TextStudio, Screen.Import -> if (screen == Screen.TextStudio && viewModel.studioMode != StudioMode.ADAPT) {
+                        TextStudioScreen(viewModel)
+                    } else ImportScreen(
                         draft = viewModel.importDraft,
                         preview = viewModel.importPreview,
                         preparing = viewModel.importPreparing,
@@ -123,7 +124,7 @@ private fun ReaderHuiderContent(viewModel: AppViewModel) {
                         recoveryError = viewModel.importDraftRecoveryError,
                         cleanupPending = viewModel.importDraftCleanupPending,
                         sourceNote = viewModel.importDraft?.let { importSourceNote(it) },
-                        onBack = viewModel::leaveImportEditor,
+                        onBack = if (screen == Screen.TextStudio) viewModel::leaveTextStudio else viewModel::leaveImportEditor,
                         onRetryRecovery = viewModel::retryImportDraftRecovery,
                         onDiscardRecovery = viewModel::discardUnreadableImportDraft,
                         onRetryCleanup = viewModel::retryDraftCleanup,
@@ -135,9 +136,8 @@ private fun ReaderHuiderContent(viewModel: AppViewModel) {
                         onSaveForLater = viewModel::saveImportForLater,
                         aiResult = viewModel.studioResultEditing,
                         hasOriginal = viewModel.studioHasOriginal,
-                        adaptLabel = "Adapt with AI · ${viewModel.studioSettings.level.name}",
-                        onAdapt = { viewModel.openTextStudio(StudioMode.ADAPT, immediate = true) },
-                        onAdaptSettings = { viewModel.openTextStudio(StudioMode.ADAPT) },
+                        studio = viewModel,
+                        adapting = screen == Screen.TextStudio,
                         onImportSharedLink = viewModel.importDraft
                             ?.takeIf { it.sourceName == SHARED_SOURCE_NAME }
                             ?.text?.let(::optionalArticleLink)

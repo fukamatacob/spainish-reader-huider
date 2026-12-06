@@ -69,6 +69,7 @@ class IntegrationFlowTest {
     @Test
     fun pasteSampleOpenReaderLookupAndCard() {
         compose.onNodeWithText("Paste text").performClick()
+        compose.onNodeWithContentDescription("More options").performClick()
         compose.onNodeWithText("Use sample text").performClick()
         waitForImportPreview()
         compose.onNodeWithText("Start reading").performClick()
@@ -185,6 +186,7 @@ class IntegrationFlowTest {
         repeat(4) {
             if (compose.onAllNodesWithText("Paste text").fetchSemanticsNodes().isNotEmpty()) {
                 compose.onNodeWithText("Paste text").performClick()
+        compose.onNodeWithContentDescription("More options").performClick()
                 compose.onNodeWithText("Use sample text").performClick()
                 waitForImportPreview()
                 compose.onNodeWithText("Start reading").performClick()
