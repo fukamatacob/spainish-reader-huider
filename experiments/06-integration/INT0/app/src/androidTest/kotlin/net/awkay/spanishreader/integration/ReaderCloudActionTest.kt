@@ -15,6 +15,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.runBlocking
+import net.awkay.spanishreader.integration.core.userdb.HistoryDisplayPart
 import net.awkay.spanishreader.poc05d.llm.LlmClient
 import net.awkay.spanishreader.poc05d.llm.LlmHttpResponse
 import net.awkay.spanishreader.poc05d.llm.LlmTransport
@@ -111,13 +112,19 @@ class ReaderCloudActionTest {
                 compose.runOnIdle { reader.onGenuineUserScroll() }
                 open("comió", 1000)
                 compose.waitUntil(20_000) { reader.lookup is LookupUi.Success }
-                compose.waitUntil(20_000) { container.userRepository.history().size == 1 }
-                val history = container.userRepository.history()
-                val saved = container.userRepository.vocabularyEntries()
                 if (reader.contextualUiEnabled) compose.waitUntil(30_000) {
                     reader.contextualTranslation?.state in setOf("OK", "ABSTAIN")
                 }
                 val contextual = reader.contextualTranslation
+                compose.waitUntil(20_000) {
+                    val event = container.userRepository.history().singleOrNull() ?: return@waitUntil false
+                    event.originalDictionaryResolution != null &&
+                        (contextual?.state != "OK" || event.displays.any { it.part == HistoryDisplayPart.CONTEXTUAL })
+                }
+                // Compare against the completed local lookup, including its visible snapshots.
+                reader.awaitAcceptedWrites()
+                val history = container.userRepository.history()
+                val saved = container.userRepository.vocabularyEntries()
                 assertEquals(0, cloud.calls.get())
 
                 cloud.gate = CompletableDeferred()
