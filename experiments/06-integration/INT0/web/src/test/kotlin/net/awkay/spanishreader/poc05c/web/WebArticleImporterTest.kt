@@ -31,9 +31,18 @@ class WebArticleImporterTest {
         assertEquals("Web · example.com", result.sourceName)
     }
 
+    @Test fun aPageWithoutAnArticleDoesNotBecomeAResult() = runBlocking {
+        val url = "https://example.com/empty"
+        val importer = WebArticleImporter(WebFetcher {
+            WebFetchResult.Success(url, url, 200, "text/html", "<html><body></body></html>",
+                EncodingKind.UTF_8, false, false, 26, emptyList())
+        })
+        assertTrue(importer.fetch(url) is ArticleResult.Failed)
+    }
+
     @Test fun policyRejectsPrivateMixedAnswersAndUnsafeRedirects() {
         val policy = WebUrlPolicy()
-        for (url in listOf("https://8.8.8.8/", "https://[::1]/", "https://@example.com/", "http://example.com/")) {
+        for (url in listOf("https://8.8.8.8/", "https://2130706433/", "https:////example.com/", "https://[::1]/", "https://@example.com/", "http://example.com/")) {
             assertTrue(url, policy.parse(url) is WebUrlPolicy.Result.Rejected)
         }
         val starting = (policy.parse("https://example.com/") as WebUrlPolicy.Result.Accepted).url

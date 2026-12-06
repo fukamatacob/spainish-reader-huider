@@ -140,8 +140,7 @@ private fun ReaderHuiderContent(viewModel: AppViewModel) {
                         onAdaptSettings = { viewModel.openTextStudio(StudioMode.ADAPT) },
                         onImportSharedLink = viewModel.importDraft
                             ?.takeIf { it.sourceName == SHARED_SOURCE_NAME }
-                            ?.text?.lineSequence()?.map(String::trim)
-                            ?.filter(URL_ONLY::matches)?.take(2)?.toList()?.singleOrNull()
+                            ?.text?.let(::optionalArticleLink)
                             ?.let { link -> { viewModel.openUrlImport(link) } },
                     )
                     Screen.History -> HistoryScreen(

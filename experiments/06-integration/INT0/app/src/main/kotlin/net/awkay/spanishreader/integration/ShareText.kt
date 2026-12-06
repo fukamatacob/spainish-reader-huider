@@ -11,6 +11,11 @@ private const val SHARE_MIME = "text/plain"
 /** A single absolute http/https link and nothing else around it. */
 internal val URL_ONLY = Regex("^[A-Za-z][A-Za-z0-9+.-]*://\\S+$", RegexOption.IGNORE_CASE)
 
+/** The sender's text stays in the editor unless the user explicitly chooses this link. */
+internal fun optionalArticleLink(text: String): String? =
+    Regex("""https?://[^\s<>]+""", RegexOption.IGNORE_CASE)
+        .findAll(text).take(2).singleOrNull()?.value?.trimEnd('.', ',', ';', ')')
+
 /**
  * Result of reading one external share intent.
  *

@@ -2630,7 +2630,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun closeUrlImport() {
         if (urlInput == null) return
-        val refreshOriginal = urlJob != null && screen == Screen.Import && importPreview is ImportPreview.Checking
+        val refreshOriginal = screen == Screen.Import && importPreview is ImportPreview.Checking
         if (urlJob != null) importOwner.begin()
         urlJob = null
         urlInput = null

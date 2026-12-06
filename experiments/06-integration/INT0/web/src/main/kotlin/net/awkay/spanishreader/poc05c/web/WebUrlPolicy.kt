@@ -33,7 +33,8 @@ class WebUrlPolicy(
         if (!value.startsWith("https://", ignoreCase = true)) {
             return rejected("HTTPS_REQUIRED", "Only absolute HTTPS URLs are supported")
         }
-        if (value.any { it == '\\' || it.isWhitespace() } || '@' in value.substringAfter("://").substringBefore('/').substringBefore('?').substringBefore('#')) {
+        val authority = value.substringAfter("://").substringBefore('/').substringBefore('?').substringBefore('#')
+        if (authority.isEmpty() || '@' in authority || value.any { it == '\\' || it.isWhitespace() }) {
             return rejected("INVALID_URL", "URL contains an ambiguous authority")
         }
         val url = value.toHttpUrlOrNull()
@@ -59,6 +60,9 @@ class WebUrlPolicy(
             else -> ""
         }.substringBefore('/').substringBefore('?').substringBefore('#')
         if ('@' in authority) return rejected("URL_CREDENTIALS", "Redirect credentials are not supported")
+        if ((trimmed.startsWith("//") || "://" in trimmed) && authority.isEmpty()) {
+            return rejected("INVALID_REDIRECT", "Redirect target has an ambiguous authority")
+        }
         val resolved = base.resolve(trimmed)
             ?: return rejected("INVALID_REDIRECT", "Redirect target is not a valid URL")
         return validate(resolved)
@@ -84,6 +88,13 @@ class WebUrlPolicy(
         }
         if (looksLikeIpLiteral(host)) {
             return rejected("IP_LITERAL", "Use a public website name instead of an IP address")
+        }
+        val labels = host.split('.')
+        if (host.length > 253 || labels.size < 2 || !labels.last().any { it in 'a'..'z' } ||
+            labels.any { it.length !in 1..63 || it.startsWith('-') || it.endsWith('-') ||
+                it.any { char -> char !in 'a'..'z' && char !in '0'..'9' && char != '-' } }
+        ) {
+            return rejected("INVALID_URL", "Use an unambiguous public website name")
         }
         val forbiddenSuffixes = listOf(
             ".local",
