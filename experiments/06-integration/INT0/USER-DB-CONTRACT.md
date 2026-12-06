@@ -993,7 +993,13 @@ require a separate decision and a safe data preservation path. Context-only unit
 remain in History. Confirmed identity mapping, provisional learning and INT1
 remain outside this acceptance.
 
-## Alpha User DB v6 candidate
+## Alpha User DB v6
+
+**Status** — ACCEPTED WITH LIMITATIONS for experimental occurrence-scoped
+learning and unified Vocabulary at
+`eb0c71cf152b0a3c7357db4a28f250b5745f5992`, tree
+`e421faee340819ebf44b5e4cfb37fbf404c49199`. R01 and R02 are closed.
+[TL decision](https://github.com/fukamatacob/spainish-reader-huider/issues/56#issuecomment-7462904118).
 
 The provisional learning slice adds one status row per existing contextual
 occurrence ID. Fresh installations apply the v4 schema followed by the v5 and
@@ -1009,8 +1015,20 @@ exact source and context for inspection. A saved contextual jump checks the
 snapshot key, document revision, block hash, context slice and every source
 segment. A discontinuous unit anchors on its first segment. Source deletion
 makes the jump unavailable while preserving the original evidence and state.
+The repository count uses the same distinct saved contexts as the detail view,
+including retained contexts whose source is unavailable.
 
 Manual status belongs to one exact unit. A later successful independent focus
 can show the occurrence mark again after Known without clearing Known. Marks
 cover only the stored source segments. Provisional units have no dictionary
 mapping, learning epoch or qualified encounter. Downgrade remains unsupported.
+
+
+The accepted SHA has four focused Android passes and three matching build/install
+hashes. The v5-to-v6 rollback test, Compose flow and offline word/MWE smoke are
+evidence from the parent checkpoint. TL reviewed the source and logs without
+independent execution or APK inspection. API 26, physical-device behavior,
+production quality and licences remain unverified. Full INT1 acceptance and
+cross-occurrence semantic identity require separate decisions. Installation
+over the owner's data requires separate approval and a safe preservation and
+restore procedure. [P1 evidence](https://github.com/fukamatacob/spainish-reader-huider/issues/56#issuecomment-7462856353) · [Parent evidence](https://github.com/fukamatacob/spainish-reader-huider/issues/56#issuecomment-7462553173).
