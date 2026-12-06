@@ -129,10 +129,94 @@ class UserRepositoryTest {
             repository.confirmImportDuplicate(revised, resetPosition = false)
         }
         val conflict = assertThrows(UserRepository.DeletedDocumentConflict::class.java) {
-            repository.admitImport(doc, DocumentSourceKind.PASTE)
+            repository.importDocument(doc, DocumentSourceKind.PASTE)
         }
         assertEquals(id, conflict.documentId)
+        assertThrows(UserRepository.DeletedSourceIncompatible::class.java) {
+            repository.admitImport(doc, DocumentSourceKind.PASTE)
+        }
         assertTrue(repository.listLibrary(includeArchived = true).isEmpty())
+    }
+
+    @Test
+    fun competingLiveMatchWinsAndTheDeletedDecisionCannotReassign() {
+        val document = (TxtImporter.importText("Hay un único origen.") as ImportResult.Success).document
+        val id = (repository.admitImport(document, DocumentSourceKind.PASTE) as ImportAdmission.Committed).documentId
+        val hash = repository.loadDocument(id)!!.first.contentHash
+        repository.deleteDocument(id, 20)
+        val deleted = repository.admitImport(document, DocumentSourceKind.PASTE) as ImportAdmission.Duplicate
+
+        val other = (TxtImporter.importText("Texto distinto.") as ImportResult.Success).document
+        val live = (repository.admitImport(other, DocumentSourceKind.PASTE) as ImportAdmission.Committed).documentId
+        assertTrue(live != id)
+        val db = repository.databaseForTests()
+        db.execSQL("UPDATE documents SET content_hash = ? WHERE id = ?", arrayOf(hash, live))
+        val match = repository.admitImport(document, DocumentSourceKind.PASTE) as ImportAdmission.Duplicate
+        assertEquals(live, match.documentId)
+        assertEquals(null, match.deletedAt)
+        assertThrows(UserRepository.ImportDuplicateChanged::class.java) {
+            repository.confirmImportDuplicate(deleted, resetPosition = false, restorationDocument = document)
+        }
+        assertEquals(null, repository.loadDocument(id))
+        assertEquals(live, repository.listLibrary().single().document.id)
+    }
+
+    @Test
+    fun ambiguousTombstonesAndUnscrubbedLegacyRowsAreRefused() {
+        val document = (TxtImporter.importText("Un original para varias lápidas.") as ImportResult.Success).document
+        val id = (repository.admitImport(document, DocumentSourceKind.PASTE) as ImportAdmission.Committed).documentId
+        val hash = repository.loadDocument(id)!!.first.contentHash
+        repository.deleteDocument(id, 20)
+        val deleted = repository.admitImport(document, DocumentSourceKind.PASTE) as ImportAdmission.Duplicate
+        val other = importText("Otro original.", "another.txt")
+        repository.deleteDocument(other, 21)
+        val db = repository.databaseForTests()
+        db.execSQL("UPDATE documents SET content_hash = ? WHERE id = ?", arrayOf(hash, other))
+        assertThrows(UserRepository.DeletedSourceIncompatible::class.java) {
+            repository.admitImport(document, DocumentSourceKind.TXT)
+        }
+        assertThrows(UserRepository.DeletedSourceIncompatible::class.java) {
+            repository.confirmImportDuplicate(deleted, resetPosition = false, restorationDocument = document)
+        }
+
+        db.execSQL("UPDATE documents SET content_hash = 'different' WHERE id = ?", arrayOf(other))
+        db.execSQL("UPDATE documents SET source_text = 'legacy payload' WHERE id = ?", arrayOf(id))
+        assertThrows(UserRepository.DeletedSourceIncompatible::class.java) {
+            repository.confirmImportDuplicate(deleted, resetPosition = false, restorationDocument = document)
+        }
+        db.execSQL("UPDATE documents SET deleted_at = 31 WHERE id = ?", arrayOf(id))
+        assertThrows(UserRepository.ImportDuplicateChanged::class.java) {
+            repository.confirmImportDuplicate(deleted, resetPosition = false, restorationDocument = document)
+        }
+        assertTrue(repository.listLibrary(includeArchived = true).isEmpty())
+    }
+
+    @Test
+    fun malformedUtf16CannotSupplyAnExactDeletedSource() {
+        val original = (TxtImporter.importText("Un signo ? aquí.") as ImportResult.Success).document
+        val id = (repository.admitImport(original, DocumentSourceKind.PASTE) as ImportAdmission.Committed).documentId
+        repository.deleteDocument(id, 20)
+        val match = repository.admitImport(original, DocumentSourceKind.PASTE) as ImportAdmission.Duplicate
+        val malformed = (TxtImporter.importText("Un signo \ud800 aquí.") as ImportResult.Success).document
+        assertThrows(UserRepository.DeletedSourceIncompatible::class.java) {
+            repository.confirmImportDuplicate(match, resetPosition = false, restorationDocument = malformed)
+        }
+        assertEquals(null, repository.loadDocument(id))
+        assertEquals(id, repository.confirmImportDuplicate(match, resetPosition = false, restorationDocument = original))
+    }
+
+    @Test
+    fun largeDeletedSourceRestoresInPlaceAcrossMetadataPagesAndCursorWindows() {
+        val text = (0 until 505).joinToString("\n\n") { ordinal -> "$ordinal " + "ñ".repeat(2200) }
+        assertTrue(text.toByteArray().size > 2 * 1024 * 1024)
+        val document = (TxtImporter.importText(text) as ImportResult.Success).document
+        val id = (repository.admitImport(document, DocumentSourceKind.TXT) as ImportAdmission.Committed).documentId
+        val before = repository.loadDocument(id)!!
+        repository.deleteDocument(id, 20)
+        val match = repository.admitImport(document, DocumentSourceKind.PASTE) as ImportAdmission.Duplicate
+        assertEquals(id, repository.confirmImportDuplicate(match, resetPosition = false, restorationDocument = document))
+        assertEquals(before, repository.loadDocument(id))
+        assertEquals(id, repository.listLibrary().single().document.id)
     }
 
     @Test

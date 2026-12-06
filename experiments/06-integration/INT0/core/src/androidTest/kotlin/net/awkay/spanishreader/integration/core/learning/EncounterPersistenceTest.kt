@@ -17,6 +17,8 @@ import net.awkay.spanishreader.integration.core.userdb.LookupTrigger
 import net.awkay.spanishreader.integration.core.userdb.SavedWordStatus
 import net.awkay.spanishreader.integration.core.userdb.UserDatabase
 import net.awkay.spanishreader.integration.core.userdb.UserRepository
+import net.awkay.spanishreader.integration.core.userdb.VocabularyContextLookup
+import net.awkay.spanishreader.integration.core.userdb.VocabularyContextRequest
 import net.awkay.spanishreader.poc05a.document.ImportResult
 import net.awkay.spanishreader.poc05a.document.TxtImporter
 import org.junit.After
@@ -25,6 +27,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assert.assertThrows
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -230,6 +233,147 @@ class EncounterPersistenceTest {
             active - "reading_progress",
             archiveRelevantRows(db, documentColumns = null) - "reading_progress",
         )
+    }
+
+    @Test
+    fun deletedSourceRestoresExactContextAndLearningThenCanResetOnASecondCycle() {
+        val fixture = importAndResolve()
+        val ambiguous = importAndResolveAmbiguous(promote = false)
+        val id = fixture.documentId
+        val source = repository.loadDocument(id)!!
+        val later = source.second.last()
+        repository.touchDocument(id, 29)
+        val oldLifetime = repository.beginReaderLifetime(id)
+        repository.saveProgress(id, later.blockId, 3, oldLifetime, 2, 30)
+        assertTrue(repository.recordEncounter(fixture.key(0), fixture.eventFor(0), fixture.epoch, 31) is EncounterWrite.Inserted)
+        repository.setWordPinned(fixture.unitId, true, 32)
+        val beforeDetail = requireNotNull(repository.vocabularyDetail(fixture.unitId))
+        val group = beforeDetail.distinctContexts.first()
+        val request = VocabularyContextRequest(fixture.unitId, group.representative.eventId, requireNotNull(group.identity))
+        val originalContext = repository.lookupVocabularyContext(request)
+        assertTrue(originalContext is VocabularyContextLookup.Found)
+        val resetKeys = repository.resetSentences(fixture.unitId)
+        val encounterKeys = repository.committedEncounterKeys(listOf(fixture.unitId))
+        assertTrue(encounterKeys.isNotEmpty())
+        val history = repository.history()
+        val db = repository.databaseForTests()
+        val supplied = importText(requireNotNull(source.first.sourceText), "Incoming title")
+        val ambiguousDoc = repository.loadDocument(ambiguous.documentId)!!
+        val ambiguousInput = importText(requireNotNull(ambiguousDoc.first.sourceText), "Other title")
+
+        repository.deleteDocument(ambiguous.documentId, 39)
+        val original = archiveRelevantRows(db, documentColumns = null)
+        repository.deleteDocument(id, 40)
+        val tombstone = archiveRelevantRows(db, documentColumns = null)
+        assertEquals(9, count(db, "SELECT COUNT(*) FROM deleted_context_positions"))
+        val duplicate = repository.admitImport(supplied, DocumentSourceKind.TXT) as ImportAdmission.Duplicate
+        assertEquals(id, duplicate.documentId)
+        assertEquals(source.first.title, duplicate.title)
+        assertEquals(40L, duplicate.deletedAt)
+        assertEquals(tombstone, archiveRelevantRows(db, documentColumns = null))
+        assertFalse(repository.vocabularyDetail(fixture.unitId)!!.distinctContexts.first().representative.sourceAvailable)
+        assertTrue(repository.lookupVocabularyContext(request) is VocabularyContextLookup.Unavailable)
+        assertEquals(id, repository.confirmImportDuplicate(duplicate, resetPosition = false, restorationDocument = supplied))
+        assertEquals(original, archiveRelevantRows(db, documentColumns = null))
+        assertEquals(3, count(db, "SELECT COUNT(*) FROM deleted_context_positions"))
+        assertEquals(originalContext, repository.lookupVocabularyContext(request))
+        assertEquals(beforeDetail, repository.vocabularyDetail(fixture.unitId))
+        assertEquals(resetKeys, repository.resetSentences(fixture.unitId))
+        assertEquals(encounterKeys, repository.committedEncounterKeys(listOf(fixture.unitId)))
+        assertEquals(history, repository.history())
+
+        repository.deleteDocument(id, 50)
+        val second = repository.admitImport(supplied, DocumentSourceKind.TXT) as ImportAdmission.Duplicate
+        assertEquals(id, repository.confirmImportDuplicate(second, resetPosition = true, restorationDocument = supplied))
+        val reset = requireNotNull(repository.loadProgress(id))
+        assertEquals(source.second.first().blockId, reset.anchorBlockId)
+        assertEquals(0, reset.anchorOffsetUtf16)
+        assertEquals(0, reset.progressPermille)
+        assertTrue(reset.readerLifetimeOrdinal > oldLifetime)
+        repository.saveProgress(id, later.blockId, 4, oldLifetime, 999)
+        assertEquals(reset, repository.loadProgress(id))
+        assertEquals(original - "reading_progress", archiveRelevantRows(db, documentColumns = null) - "reading_progress")
+        assertEquals(resetKeys, repository.resetSentences(fixture.unitId))
+        assertEquals(encounterKeys, repository.committedEncounterKeys(listOf(fixture.unitId)))
+
+        val ambiguousMatch = repository.admitImport(ambiguousInput, DocumentSourceKind.PASTE) as ImportAdmission.Duplicate
+        assertEquals(ambiguous.documentId, repository.confirmImportDuplicate(
+            ambiguousMatch, resetPosition = false, restorationDocument = ambiguousInput,
+        ))
+        assertEquals(ambiguousDoc, repository.loadDocument(ambiguous.documentId))
+        assertEquals(0, count(db, "SELECT COUNT(*) FROM deleted_context_positions"))
+        assertEquals(history, repository.history())
+    }
+
+    @Test
+    fun restorationRollsBackReattachedPayloadAndPositionsWhenResetFails() {
+        val fixture = importAndResolve()
+        val id = fixture.documentId
+        val original = repository.loadDocument(id)!!
+        repository.saveProgress(id, original.second.last().blockId, 3, repository.beginReaderLifetime(id), 1)
+        val supplied = importText(requireNotNull(original.first.sourceText), "Replacement")
+        repository.deleteDocument(id, 20)
+        val db = repository.databaseForTests()
+        val before = archiveRelevantRows(db, documentColumns = null)
+        val match = repository.admitImport(supplied, DocumentSourceKind.PASTE) as ImportAdmission.Duplicate
+        db.execSQL(
+            """CREATE TEMP TRIGGER fail_restore_reset BEFORE UPDATE ON reading_progress
+               BEGIN SELECT RAISE(ABORT, 'injected restore reset failure'); END""",
+        )
+        try {
+            assertThrows(android.database.sqlite.SQLiteConstraintException::class.java) {
+                repository.confirmImportDuplicate(match, resetPosition = true, restorationDocument = supplied)
+            }
+            assertEquals(before, archiveRelevantRows(db, documentColumns = null))
+            assertEquals(6, count(db, "SELECT COUNT(*) FROM deleted_context_positions"))
+            assertNull(repository.loadDocument(id))
+        } finally {
+            db.execSQL("DROP TRIGGER fail_restore_reset")
+        }
+        assertEquals(id, repository.confirmImportDuplicate(match, resetPosition = true, restorationDocument = supplied))
+        assertEquals(0, count(db, "SELECT COUNT(*) FROM deleted_context_positions"))
+    }
+
+    @Test
+    fun restorationRefusesMismatchedSourceBlocksProgressAndHistoricalIdentities() {
+        val fixture = importAndResolve()
+        val id = fixture.documentId
+        val original = repository.loadDocument(id)!!
+        repository.saveProgress(id, original.second.last().blockId, 3, repository.beginReaderLifetime(id), 1)
+        assertTrue(repository.recordEncounter(fixture.key(0), fixture.eventFor(0), fixture.epoch, 31) is EncounterWrite.Inserted)
+        val supplied = importText(requireNotNull(original.first.sourceText), "Matching")
+        repository.deleteDocument(id, 40)
+        val match = repository.admitImport(supplied, DocumentSourceKind.PASTE) as ImportAdmission.Duplicate
+        val db = repository.databaseForTests()
+
+        fun refuse(text: net.awkay.spanishreader.poc05a.document.Document = supplied) {
+            val before = archiveRelevantRows(db, documentColumns = null)
+            val positions = count(db, "SELECT COUNT(*) FROM deleted_context_positions")
+            assertThrows(UserRepository.DeletedSourceIncompatible::class.java) {
+                repository.confirmImportDuplicate(match, resetPosition = true, restorationDocument = text)
+            }
+            assertEquals(before, archiveRelevantRows(db, documentColumns = null))
+            assertEquals(positions, count(db, "SELECT COUNT(*) FROM deleted_context_positions"))
+            assertNull(repository.loadDocument(id))
+        }
+        refuse(importText("El texto es distinto.", "Different"))
+        db.execSQL("UPDATE document_blocks SET source_end_utf16 = source_end_utf16 + 1")
+        refuse()
+        db.execSQL("UPDATE document_blocks SET source_end_utf16 = source_end_utf16 - 1")
+        db.execSQL("UPDATE reading_progress SET anchor_offset_utf16 = 4294967299")
+        refuse()
+        db.execSQL("UPDATE reading_progress SET anchor_offset_utf16 = 3")
+        db.execSQL("UPDATE deleted_context_positions SET sentence_end_utf16 = sentence_end_utf16 + 1")
+        refuse()
+        db.execSQL("UPDATE deleted_context_positions SET sentence_end_utf16 = sentence_end_utf16 - 1")
+        db.execSQL("UPDATE learning_epochs SET reset_sentence_end_utf16 = reset_sentence_end_utf16 + 1")
+        refuse()
+        db.execSQL("UPDATE learning_epochs SET reset_sentence_end_utf16 = reset_sentence_end_utf16 - 1")
+        db.execSQL("UPDATE learning_encounters SET sentence_key = 'wrong-key'")
+        refuse()
+        db.execSQL("UPDATE learning_encounters SET sentence_key = ?", arrayOf(fixture.key(0).digest))
+        db.execSQL("DELETE FROM deleted_context_positions")
+        refuse()
     }
 
     @Test

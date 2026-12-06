@@ -405,7 +405,12 @@ private fun ImportDuplicateDialog(
     onCancel: () -> Unit,
 ) {
     val duplicate = pending.duplicate
-    val archived = duplicate.archivedAt != null
+    val sourceStatus = when {
+        duplicate.deletedAt != null -> "Deleted"
+        duplicate.archivedAt != null -> "Archived"
+        else -> "Active"
+    }
+    val needsRestore = duplicate.archivedAt != null || duplicate.deletedAt != null
     val finished = duplicate.progressPermille == LibraryProjection.FINISHED_PERMILLE
     val status = when {
         finished -> "Finished"
@@ -421,14 +426,14 @@ private fun ImportDuplicateDialog(
     AlertDialog(
         onDismissRequest = onCancel,
         title = { Text(duplicate.title) },
-        text = { Text(if (archived) "Archived · $status" else "Active · $status") },
+        text = { Text("$sourceStatus · $status") },
         confirmButton = {
             Column(horizontalAlignment = Alignment.End) {
                 TextButton(onClick = { onConfirm(false) }, modifier = Modifier.testTag("import-duplicate-keep")) {
-                    Text(if (archived) "Restore and ${keep.replaceFirstChar { it.lowercase() }}" else keep)
+                    Text(if (needsRestore) "Restore and ${keep.replaceFirstChar { it.lowercase() }}" else keep)
                 }
                 TextButton(onClick = { onConfirm(true) }, modifier = Modifier.testTag("import-duplicate-reset")) {
-                    Text(if (archived) "Restore and ${reset.replaceFirstChar { it.lowercase() }}" else reset)
+                    Text(if (needsRestore) "Restore and ${reset.replaceFirstChar { it.lowercase() }}" else reset)
                 }
             }
         },

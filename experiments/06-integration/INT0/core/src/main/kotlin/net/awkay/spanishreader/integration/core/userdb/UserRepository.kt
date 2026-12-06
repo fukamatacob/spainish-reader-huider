@@ -79,7 +79,7 @@ class UserRepository(
         progressLocks.getOrPut(documentId) { ReentrantLock() }.withLock(block)
 
     fun importDocument(document: Document, sourceKind: DocumentSourceKind, now: Long = System.currentTimeMillis()): String =
-        when (val admission = admitImportInternal(document, sourceKind, now, legacyConstraintRecovery = true)) {
+        when (val admission = admitImportInternal(document, sourceKind, now, legacyImport = true)) {
             is ImportAdmission.Committed -> admission.documentId
             is ImportAdmission.Duplicate -> {
                 if (admission.archivedAt != null) throw ArchivedDocumentConflict(admission.documentId)
@@ -91,13 +91,13 @@ class UserRepository(
         document: Document,
         sourceKind: DocumentSourceKind,
         now: Long = System.currentTimeMillis(),
-    ): ImportAdmission = admitImportInternal(document, sourceKind, now, legacyConstraintRecovery = false)
+    ): ImportAdmission = admitImportInternal(document, sourceKind, now, legacyImport = false)
 
     private fun admitImportInternal(
         document: Document,
         sourceKind: DocumentSourceKind,
         now: Long,
-        legacyConstraintRecovery: Boolean,
+        legacyImport: Boolean,
     ): ImportAdmission {
         require(!document.sourceText.contains('\u0000')) { "NUL is not supported in text documents" }
         require(document.chapters.flatMap { it.blocks }.none { it.text.contains('\u0000') }) {
@@ -117,10 +117,10 @@ class UserRepository(
                 db.setTransactionSuccessful()
                 return it
             }
-            db.rawQuery(
-                "SELECT id FROM documents WHERE content_hash = ? AND deleted_at IS NOT NULL ORDER BY id LIMIT 1",
-                arrayOf(contentHash),
-            ).use { if (it.moveToFirst()) throw DeletedDocumentConflict(it.getString(0)) }
+            findDeletedImportDuplicate(contentHash, legacyImport)?.let {
+                db.setTransactionSuccessful()
+                return it
+            }
             db.insertOrThrow("documents", null, ContentValues().apply {
                 put("id", id)
                 put("title", document.title)
@@ -159,7 +159,7 @@ class UserRepository(
         } catch (error: SQLiteConstraintException) {
             // The old API retains its unique-index recovery at the document insert boundary.
             // Admission itself must never offer a match from a transaction about to roll back.
-            if (legacyConstraintRecovery && !insertedDocument) {
+            if (legacyImport && !insertedDocument) {
                 findImportDuplicate(contentHash)?.let { return it }
             }
             throw error
@@ -175,6 +175,7 @@ class UserRepository(
         duplicate: ImportAdmission.Duplicate,
         resetPosition: Boolean,
         now: Long = System.currentTimeMillis(),
+        restorationDocument: Document? = null,
     ): String = synchronized(lifetimeLock) {
         // Same lock order as beginReaderLifetime and saveProgress. A late save from
         // any already-issued lifetime must lose to the reset's persisted ordinal.
@@ -182,14 +183,16 @@ class UserRepository(
             db.beginTransaction()
             try {
                 val current = loadDocumentMetadata(duplicate.documentId)
-                if (current == null || current.deletedAt != null ||
+                if (current == null || current.deletedAt != duplicate.deletedAt ||
                     current.contentHash != duplicate.contentHash ||
                     current.documentModelVersion != duplicate.documentModelVersion ||
                     current.blocksRevision != duplicate.blocksRevision ||
                     current.archivedAt != duplicate.archivedAt || current.title != duplicate.title
                 ) throw ImportDuplicateChanged()
 
-                if (current.archivedAt != null) {
+                if (current.deletedAt != null) {
+                    restoreDeletedSource(current, restorationDocument)
+                } else if (current.archivedAt != null) {
                     check(setDocumentArchived(current.id, archived = false) == ArchiveResult.Changed)
                 }
                 if (resetPosition) resetImportPosition(current, now)
@@ -197,6 +200,204 @@ class UserRepository(
                 current.id
             } finally {
                 db.endTransaction()
+            }
+        }
+    }
+
+    private fun restoreDeletedSource(document: StoredDocument, supplied: Document?) {
+        val hash = document.contentHash
+        val match = findDeletedImportDuplicate(hash, legacyImport = false)
+        if (match?.documentId != document.id || findImportDuplicate(hash) != null) {
+            throw ImportDuplicateChanged()
+        }
+        if (supplied == null || supplied.sourceText.isBlank() || supplied.sourceText.contains('\u0000') ||
+            !SpanishNormalizer.isWellFormedUtf16(supplied.sourceText) ||
+            CanonicalHash.document(DOCUMENT_MODEL_VERSION, DOCUMENT_BLOCKS_REVISION, supplied.sourceText) != hash
+        ) throw DeletedSourceIncompatible("provide the exact original text again")
+
+        val blocks = validateRestoredBlocks(document.id, supplied)
+        validateRestoredProgress(document, blocks)
+        validateRestoredLookups(document.id, blocks)
+        validateRestoredLearning(document)
+
+        blocks.forEach { (id, block) ->
+            check(db.update("document_blocks", ContentValues().apply { put("text", block.text) },
+                "document_id = ? AND block_id = ?", arrayOf(document.id, id)) == 1)
+        }
+        check(db.update("documents", ContentValues().apply {
+            put("source_text", supplied.sourceText)
+            putNull("deleted_at")
+            putNull("archived_at")
+        }, "id = ? AND deleted_at IS NOT NULL", arrayOf(document.id)) == 1)
+        db.delete(
+            "deleted_context_positions",
+            "event_id IN (SELECT id FROM lookup_events WHERE document_id = ?)",
+            arrayOf(document.id),
+        )
+    }
+
+    private fun validateRestoredBlocks(documentId: String, supplied: Document): Map<String, BlockSource> {
+        val prepared = supplied.chapters.flatMap { chapter -> chapter.blocks.map { chapter.index to it } }
+        if (prepared.isEmpty()) throw DeletedSourceIncompatible("the supplied text has no readable blocks")
+        val preparedById = prepared.associateBy { (_, block) -> block.id }
+        if (preparedById.size != prepared.size) throw DeletedSourceIncompatible("the supplied blocks have duplicate identities")
+        val scrubbed = db.rawQuery(
+            """SELECT 1 FROM documents d WHERE d.id = ? AND d.source_text = '' AND NOT EXISTS (
+                   SELECT 1 FROM document_blocks b WHERE b.document_id = d.id AND b.text <> ''
+               )""",
+            arrayOf(documentId),
+        ).use { it.moveToFirst() }
+        if (!scrubbed) throw DeletedSourceIncompatible("the saved document is not a consistent deleted source")
+
+        val blocks = LinkedHashMap<String, BlockSource>()
+        var afterOrdinal = -1
+        while (true) {
+            val page = loadBlockMetadataPage(documentId, afterOrdinal, BLOCK_METADATA_PAGE, validateIdentity = true)
+            if (page.isEmpty()) break
+            for (stored in page) {
+                val (chapter, block) = preparedById[stored.blockId]
+                    ?: throw DeletedSourceIncompatible("the saved block identities do not match the supplied text")
+                val hash = CanonicalHash.block(block.text)
+                if (stored.ordinal != block.index || stored.chapterIndex != chapter ||
+                    stored.blockType != block.type.name || stored.blockTextHash != hash ||
+                    stored.sourceStartUtf16 != block.sourceStartUtf16 || stored.sourceEndUtf16 != block.sourceEndUtf16 ||
+                    stored.documentStartUtf16 != block.documentStartUtf16 || stored.documentEndUtf16 != block.documentEndUtf16 ||
+                    block.text.isBlank() || block.text.contains('\u0000') ||
+                    !SpanishNormalizer.isWellFormedUtf16(block.text) || stored.blockId in blocks
+                ) throw DeletedSourceIncompatible("the saved block metadata does not match the supplied text")
+                blocks[stored.blockId] = BlockSource(stored.ordinal, hash, block.text)
+            }
+            afterOrdinal = page.last().ordinal
+        }
+        if (blocks.size != prepared.size) throw DeletedSourceIncompatible("one or more saved blocks are missing")
+        return blocks
+    }
+
+    private fun validateRestoredProgress(document: StoredDocument, blocks: Map<String, BlockSource>) {
+        db.rawQuery(
+            """SELECT anchor_block_id, anchor_offset_utf16, content_hash, document_model_version,
+                      blocks_revision, reader_lifetime_ordinal
+               FROM reading_progress WHERE document_id = ?""",
+            arrayOf(document.id),
+        ).use { row ->
+            if (!row.moveToFirst()) return
+            val block = blocks[row.getString(0)]
+            val offset = row.getInt(1)
+            if (block == null || !row.matchesStoredInt(1, offset) || !validOffset(block.text, offset) ||
+                row.getString(2) != document.contentHash || row.getString(3) != document.documentModelVersion ||
+                !row.matchesStoredInt(4, document.blocksRevision) ||
+                row.getType(5) != Cursor.FIELD_TYPE_INTEGER || row.getLong(5) !in 0L until Int.MAX_VALUE - 1L
+            ) throw DeletedSourceIncompatible("the saved reading position cannot be verified")
+        }
+    }
+
+    private fun Cursor.matchesStoredInt(column: Int, expected: Int): Boolean =
+        getType(column) == Cursor.FIELD_TYPE_INTEGER && getLong(column) == expected.toLong()
+
+    private fun validateRestoredLookups(documentId: String, blocks: Map<String, BlockSource>) {
+        // A corrupt legacy payload must not exceed the cursor window. A surface
+        // fits within a Reader block, and a clipped context is at most 4,000 UTF-16 units.
+        db.rawQuery(
+            """SELECT e.block_id, e.block_text_hash, e.token_start_utf16, e.token_end_utf16,
+                      CASE WHEN length(CAST(e.surface_form AS BLOB)) <= 200000 THEN e.surface_form END,
+                      CASE WHEN length(CAST(e.normalized_form AS BLOB)) <= 200000 THEN e.normalized_form END,
+                      CASE WHEN length(CAST(e.context_sentence AS BLOB)) <= 16000 THEN e.context_sentence END,
+                      e.occurrence_key, e.display_committed, p.sentence_start_utf16, p.sentence_end_utf16
+               FROM lookup_events e LEFT JOIN deleted_context_positions p ON p.event_id = e.id
+               WHERE e.document_id = ? ORDER BY e.block_id, e.token_start_utf16, e.token_end_utf16""",
+            arrayOf(documentId),
+        ).use { events ->
+            var lastBlockId: String? = null
+            val bounds = mutableMapOf<Pair<Int, Int>, SentenceBounds?>()
+            while (events.moveToNext()) {
+                val blockId = events.getString(0)
+                val block = blocks[blockId]
+                    ?: throw DeletedSourceIncompatible("a lookup references a missing block")
+                if (blockId != lastBlockId) {
+                    bounds.clear()
+                    lastBlockId = blockId
+                }
+                val start = events.getInt(2)
+                val end = events.getInt(3)
+                val sentence = verifiedSentence(block, events.getString(1), start, end, bounds)
+                if (!events.matchesStoredInt(8, 1) || sentence == null ||
+                    !events.matchesStoredInt(9, sentence.startUtf16) || !events.matchesStoredInt(10, sentence.endUtf16)
+                ) throw DeletedSourceIncompatible("a saved lookup has no verified sentence position")
+
+                val surface = block.text.substring(start, end)
+                val normalized = SpanishNormalizer.normalize(surface)
+                val context = ContextClipper.clip(
+                    sentence.text, start - sentence.startUtf16, end - sentence.startUtf16,
+                )
+                val occurrence = CanonicalHash.occurrence(documentId, blockId, start, end, normalized, block.blockTextHash)
+                if (!events.matchesStoredInt(2, start) || !events.matchesStoredInt(3, end) ||
+                    surface != events.getString(4) || normalized != events.getString(5) ||
+                    context == null || context != events.getString(6) || occurrence != events.getString(7)
+                ) throw DeletedSourceIncompatible("a saved lookup does not match the supplied text")
+            }
+        }
+    }
+
+    private fun validateRestoredLearning(document: StoredDocument) {
+        // A stored reset must still name a resolved event at its verified position.
+        // Epoch zero without an explicit reset uses the checked lookup positions.
+        val invalidReset = db.rawQuery(
+            """SELECT 1 FROM learning_epochs l
+               LEFT JOIN lookup_events e ON e.id = l.reset_event_id
+               LEFT JOIN deleted_context_positions p ON p.event_id = e.id
+               WHERE (e.document_id = ? AND (
+                   l.lexical_unit_id IS NOT e.lexical_unit_id OR e.resolution IS NOT 'RESOLVED'
+                   OR p.event_id IS NULL OR l.reset_block_id IS NOT e.block_id
+                   OR l.reset_sentence_start_utf16 IS NOT p.sentence_start_utf16
+                   OR l.reset_sentence_end_utf16 IS NOT p.sentence_end_utf16
+               )) OR (e.id IS NULL AND l.reset_block_id IN (
+                   SELECT block_id FROM document_blocks WHERE document_id = ?
+               )) LIMIT 1""",
+            arrayOf(document.id, document.id),
+        ).use { it.moveToFirst() }
+        if (invalidReset) throw DeletedSourceIncompatible("a learning reset does not match its saved lookup")
+
+        // The evidence row and exact sentence are checked above. Here compare the
+        // persisted encounter's full identity, then verify its canonical digest.
+        db.rawQuery(
+            """SELECT c.lexical_unit_id, c.sentence_key, c.block_id, c.block_ordinal, c.block_text_hash,
+                      c.sentence_start_utf16, c.sentence_end_utf16,
+                      CASE WHEN c.document_id = ? AND e.document_id = c.document_id
+                        AND e.block_id = c.block_id AND e.lexical_unit_id = c.lexical_unit_id
+                        AND e.resolution = 'RESOLVED' AND lu.unit_kind = ?
+                        AND e.block_text_hash = c.block_text_hash
+                        AND b.ordinal = c.block_ordinal
+                        AND p.sentence_start_utf16 = c.sentence_start_utf16
+                        AND p.sentence_end_utf16 = c.sentence_end_utf16
+                        AND c.content_hash = d.content_hash
+                        AND c.document_model_version = d.document_model_version
+                        AND c.blocks_revision = d.blocks_revision THEN 1 ELSE 0 END
+               FROM learning_encounters c
+               JOIN documents d ON d.id = c.document_id
+               LEFT JOIN lookup_events e ON e.id = c.evidence_lookup_event_id
+               LEFT JOIN deleted_context_positions p ON p.event_id = e.id
+               LEFT JOIN document_blocks b ON b.document_id = c.document_id AND b.block_id = c.block_id
+               LEFT JOIN lexical_units lu ON lu.id = c.lexical_unit_id
+               WHERE c.document_id = ? OR e.document_id = ?""",
+            arrayOf(document.id, EncounterIdentity.CONFIRMED_UNIT_KIND, document.id, document.id),
+        ).use { rows ->
+            while (rows.moveToNext()) {
+                if (rows.getInt(7) != 1) throw DeletedSourceIncompatible("a learning encounter has incompatible evidence")
+                val key = SentenceKey(
+                    lexicalUnitId = rows.getString(0),
+                    documentId = document.id,
+                    blockId = rows.getString(2),
+                    contentHash = document.contentHash,
+                    documentModelVersion = document.documentModelVersion,
+                    blocksRevision = document.blocksRevision,
+                    blockOrdinal = rows.getInt(3),
+                    blockTextHash = rows.getString(4),
+                    sentenceStartUtf16 = rows.getInt(5),
+                    sentenceEndUtf16 = rows.getInt(6),
+                )
+                if (key.digest != rows.getString(1)) {
+                    throw DeletedSourceIncompatible("a learning encounter has an incompatible sentence identity")
+                }
             }
         }
     }
@@ -228,7 +429,10 @@ class UserRepository(
         IllegalStateException("This text is archived. Restore it from Archive, then try importing again.")
 
     class DeletedDocumentConflict(val documentId: String) :
-        IllegalStateException("This text was previously deleted. Restoration is not available yet.")
+        IllegalStateException("This text was previously deleted. Use the import editor to review restoration.")
+
+    class DeletedSourceIncompatible internal constructor(reason: String) :
+        IllegalStateException("Cannot restore this deleted document: $reason. Your draft is still available.")
 
     enum class DeleteResult { Deleted, AlreadyDeleted, NotFound }
 
@@ -1633,16 +1837,41 @@ class UserRepository(
             arrayOf(hash),
         ).use { cursor ->
             if (!cursor.moveToFirst()) return@use null
-            ImportAdmission.Duplicate(
-                documentId = cursor.getString(0),
-                title = cursor.getString(1),
-                contentHash = cursor.getString(2),
-                documentModelVersion = cursor.getString(3),
-                blocksRevision = cursor.getInt(4),
-                archivedAt = if (cursor.isNull(5)) null else cursor.getLong(5),
-                progressPermille = if (cursor.isNull(6)) null else cursor.getInt(6),
-                lastOpenedAt = if (cursor.isNull(7)) null else cursor.getLong(7),
-            )
+            cursor.toImportDuplicate()
+        }
+
+    private fun Cursor.toImportDuplicate(deletedAt: Long? = null): ImportAdmission.Duplicate =
+        ImportAdmission.Duplicate(
+            documentId = getString(0),
+            title = getString(1),
+            contentHash = getString(2),
+            documentModelVersion = getString(3),
+            blocksRevision = getInt(4),
+            archivedAt = if (isNull(5)) null else getLong(5),
+            progressPermille = if (isNull(6)) null else getInt(6),
+            lastOpenedAt = if (isNull(7)) null else getLong(7),
+            deletedAt = deletedAt,
+        )
+
+    private fun findDeletedImportDuplicate(hash: String, legacyImport: Boolean): ImportAdmission.Duplicate? =
+        db.rawQuery(
+            """SELECT d.id, d.title, d.content_hash, d.document_model_version, d.blocks_revision,
+                      d.archived_at, p.progress_permille, d.last_opened_at, d.deleted_at
+               FROM documents d LEFT JOIN reading_progress p ON p.document_id = d.id
+               WHERE d.content_hash = ? AND d.deleted_at IS NOT NULL
+               ORDER BY d.id LIMIT 2""",
+            arrayOf(hash),
+        ).use { cursor ->
+            if (!cursor.moveToFirst()) return@use null
+            val match = cursor.toImportDuplicate(deletedAt = cursor.getLong(8))
+            val currentRevision = cursor.matchesStoredInt(4, DOCUMENT_BLOCKS_REVISION) &&
+                cursor.getType(8) == Cursor.FIELD_TYPE_INTEGER
+            if (legacyImport) throw DeletedDocumentConflict(match.documentId)
+            if (cursor.moveToNext()) throw DeletedSourceIncompatible("more than one deleted document matches this text")
+            if (match.documentModelVersion != DOCUMENT_MODEL_VERSION || !currentRevision ||
+                match.archivedAt != null
+            ) throw DeletedSourceIncompatible("its stored revision or deletion state is incompatible")
+            match
         }
 
     private fun requireLiveDocument(documentId: String) {
@@ -1671,6 +1900,7 @@ class UserRepository(
         documentId: String,
         afterOrdinal: Int,
         limit: Int,
+        validateIdentity: Boolean = false,
     ): List<BlockMetadata> {
         val blocks = mutableListOf<BlockMetadata>()
         db.rawQuery(
@@ -1681,24 +1911,34 @@ class UserRepository(
                 "ORDER BY ordinal LIMIT ?",
             arrayOf(documentId, afterOrdinal.toString(), limit.toString()),
         ).use { cursor ->
-            while (cursor.moveToNext()) blocks += cursor.toBlockMetadata()
+            while (cursor.moveToNext()) blocks += cursor.toBlockMetadata(validateIdentity)
         }
         return blocks
     }
 
-    private fun Cursor.toBlockMetadata(): BlockMetadata = BlockMetadata(
-        documentId = getString(getColumnIndexOrThrow("document_id")),
-        blockId = getString(getColumnIndexOrThrow("block_id")),
-        ordinal = getInt(getColumnIndexOrThrow("ordinal")),
-        chapterIndex = getInt(getColumnIndexOrThrow("chapter_index")),
-        blockType = getString(getColumnIndexOrThrow("block_type")),
-        blockTextHash = getString(getColumnIndexOrThrow("block_text_hash")),
-        sourceStartUtf16 = getInt(getColumnIndexOrThrow("source_start_utf16")),
-        sourceEndUtf16 = getInt(getColumnIndexOrThrow("source_end_utf16")),
-        documentStartUtf16 = getInt(getColumnIndexOrThrow("document_start_utf16")),
-        documentEndUtf16 = getInt(getColumnIndexOrThrow("document_end_utf16")),
-        textLength = getInt(getColumnIndexOrThrow("text_length")),
-    )
+    private fun Cursor.toBlockMetadata(validateIdentity: Boolean = false): BlockMetadata {
+        fun coordinate(name: String): Int {
+            val column = getColumnIndexOrThrow(name)
+            val value = getInt(column)
+            if (validateIdentity && !matchesStoredInt(column, value)) {
+                throw DeletedSourceIncompatible("a block has invalid saved coordinates")
+            }
+            return value
+        }
+        return BlockMetadata(
+            documentId = getString(getColumnIndexOrThrow("document_id")),
+            blockId = getString(getColumnIndexOrThrow("block_id")),
+            ordinal = coordinate("ordinal"),
+            chapterIndex = coordinate("chapter_index"),
+            blockType = getString(getColumnIndexOrThrow("block_type")),
+            blockTextHash = getString(getColumnIndexOrThrow("block_text_hash")),
+            sourceStartUtf16 = coordinate("source_start_utf16"),
+            sourceEndUtf16 = coordinate("source_end_utf16"),
+            documentStartUtf16 = coordinate("document_start_utf16"),
+            documentEndUtf16 = coordinate("document_end_utf16"),
+            textLength = getInt(getColumnIndexOrThrow("text_length")),
+        )
+    }
 
     private fun loadBlocks(documentId: String): List<StoredBlock> {
         val blocks = mutableListOf<StoredBlock>()

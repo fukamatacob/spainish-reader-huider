@@ -1490,6 +1490,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         val openAfterCommit: Boolean,
         internal val owner: Int,
         internal val draft: ImportDraft,
+        internal val prepared: Document,
     )
 
     var pendingImportDuplicate: PendingImportDuplicate? by mutableStateOf(null)
@@ -2024,13 +2025,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             return
         }
         pendingImportDuplicate = null
-        commitImport(pending.openAfterCommit, pending.duplicate, resetPosition)
+        commitImport(pending.openAfterCommit, pending, resetPosition)
     }
 
     /** One admitted operation owns the write and the post-commit snapshot cleanup. */
     private fun commitImport(
         openAfterCommit: Boolean,
-        duplicate: ImportAdmission.Duplicate? = null,
+        pending: PendingImportDuplicate? = null,
         resetPosition: Boolean = false,
     ) {
         if (importBusy || screen != Screen.Import) return
@@ -2042,30 +2043,31 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         publishPreview(ImportPreview.Checking)
         val started = viewModelScope.launch {
             try {
-                val admission = if (duplicate == null) {
-                    val document = when (val prepared = prepareHeavy(draft)) {
-                        is HeavyPreparation.Invalid -> throw InvalidImportText(prepared.message)
-                        is HeavyPreparation.Ready -> {
-                            readyPreview = readyPreview ?: ImportPreview.Ready(prepared.document, prepared.wordCount)
-                            prepared.document
-                        }
+                val document = pending?.prepared ?: when (val prepared = prepareHeavy(draft)) {
+                    is HeavyPreparation.Invalid -> throw InvalidImportText(prepared.message)
+                    is HeavyPreparation.Ready -> {
+                        readyPreview = readyPreview ?: ImportPreview.Ready(prepared.document, prepared.wordCount)
+                        prepared.document
                     }
-                    if (!importOwner.owns(token)) return@launch
-                    withContext(Dispatchers.IO) {
-                        importTestSeams.beforeWrite?.invoke()
+                }
+                if (!importOwner.owns(token)) return@launch
+                val admission = withContext(Dispatchers.IO) {
+                    importTestSeams.beforeWrite?.invoke()
+                    if (pending == null) {
                         container.userRepository.admitImport(document, draft.sourceKind)
+                    } else {
+                        val id = container.userRepository.confirmImportDuplicate(
+                            pending.duplicate,
+                            resetPosition,
+                            restorationDocument = document,
+                        )
+                        ImportAdmission.Committed(id)
                     }
-                } else {
-                    val id = withContext(Dispatchers.IO) {
-                        importTestSeams.beforeWrite?.invoke()
-                        container.userRepository.confirmImportDuplicate(duplicate, resetPosition)
-                    }
-                    ImportAdmission.Committed(id)
                 }
                 if (!importOwner.owns(token)) return@launch
                 val id = when (admission) {
                     is ImportAdmission.Duplicate -> {
-                        pendingImportDuplicate = PendingImportDuplicate(admission, openAfterCommit, token, draft)
+                        pendingImportDuplicate = PendingImportDuplicate(admission, openAfterCommit, token, draft, document)
                         publishPreview(checkNotNull(readyPreview))
                         return@launch
                     }

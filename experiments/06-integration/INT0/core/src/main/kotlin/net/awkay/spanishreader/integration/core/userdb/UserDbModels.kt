@@ -51,6 +51,7 @@ sealed interface ImportAdmission {
         val archivedAt: Long?,
         val progressPermille: Int?,
         val lastOpenedAt: Long?,
+        val deletedAt: Long? = null,
     ) : ImportAdmission
 }
 
