@@ -39,7 +39,7 @@ class TextStudioFlowTest {
             compose.waitUntil(20_000) { vm.importPreview is ImportPreview.Ready }
             val source = vm.importDraft!!
             cloud.gate = CompletableDeferred()
-            compose.onNodeWithTag("studio-adapt").performScrollTo().performClick()
+            compose.onNodeWithTag("studio-adapt").performClick()
             compose.waitUntil(20_000) { cloud.calls.get() == 1 }
             scenario.recreate()
             assertEquals(1, cloud.calls.get())
@@ -110,7 +110,7 @@ class TextStudioFlowTest {
                 assertEquals(DocumentSourceKind.TXT, source.sourceKind)
                 assertTrue(source.original!!.hadBom)
                 cloud.online = false
-                compose.onNodeWithTag("studio-adapt").performScrollTo().performClick()
+                compose.onNodeWithTag("studio-adapt").performClick()
                 compose.waitUntil(20_000) { vm.studioError?.contains("No internet") == true }
                 assertEquals(0, cloud.calls.get())
                 runBlocking { cloud.coordinator.deleteKey() }
@@ -127,7 +127,7 @@ class TextStudioFlowTest {
                 compose.onNodeWithTag("import-save-later").performClick()
                 compose.waitUntil(20_000) { vm.pendingImportDuplicate != null }
                 compose.onNodeWithTag("import-duplicate-cancel").performClick()
-                compose.onNodeWithText("Use original draft").performScrollTo().performClick()
+                compose.onNodeWithText("Use original draft").performClick()
                 compose.onNodeWithText("Discard result").performClick()
                 compose.waitUntil(20_000) { vm.importPreview is ImportPreview.Ready }
                 assertEquals(source.toSnapshot(), vm.importDraft!!.toSnapshot())

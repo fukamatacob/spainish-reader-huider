@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import org.junit.Assert.assertEquals
@@ -69,8 +70,7 @@ class IntegrationFlowTest {
     @Test
     fun pasteSampleOpenReaderLookupAndCard() {
         compose.onNodeWithText("Paste text").performClick()
-        compose.onNodeWithContentDescription("More options").performClick()
-        compose.onNodeWithText("Use sample text").performClick()
+        compose.onNodeWithTag("import-text").performTextReplacement(sampleImportText())
         waitForImportPreview()
         compose.onNodeWithText("Start reading").performClick()
 
@@ -186,8 +186,7 @@ class IntegrationFlowTest {
         repeat(4) {
             if (compose.onAllNodesWithText("Paste text").fetchSemanticsNodes().isNotEmpty()) {
                 compose.onNodeWithText("Paste text").performClick()
-        compose.onNodeWithContentDescription("More options").performClick()
-                compose.onNodeWithText("Use sample text").performClick()
+                compose.onNodeWithTag("import-text").performTextReplacement(sampleImportText())
                 waitForImportPreview()
                 compose.onNodeWithText("Start reading").performClick()
                 compose.waitUntil(10_000) {

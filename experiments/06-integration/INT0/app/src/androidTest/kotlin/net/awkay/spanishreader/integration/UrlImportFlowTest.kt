@@ -135,11 +135,11 @@ class UrlImportFlowTest {
                 assertTrue(vm.importDraft!!.text.contains("café"))
                 assertTrue(store.userRepository.listLibrary().isEmpty())
                 assertEquals(0, cloud.calls.get())
-                compose.onNodeWithTag("studio-adapt").performScrollTo().performClick()
+                compose.onNodeWithTag("studio-adapt").performClick()
                 compose.waitUntil(20_000) { vm.studioResultEditing }
                 assertEquals(1, cloud.calls.get())
                 assertEquals("AI adaptation", vm.importDraft!!.sourceName)
-                compose.onNodeWithText("Use original draft").performScrollTo().performClick()
+                compose.onNodeWithText("Use original draft").performClick()
                 compose.onNodeWithText("Discard result").performClick()
                 compose.waitUntil(20_000) { vm.importPreview is ImportPreview.Ready }
                 assertEquals("Web · example.com", vm.importDraft!!.sourceName)

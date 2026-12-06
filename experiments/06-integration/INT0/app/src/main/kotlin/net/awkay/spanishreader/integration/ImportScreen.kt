@@ -26,6 +26,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import net.awkay.spanishreader.integration.core.userdb.DocumentSourceKind
@@ -94,7 +95,7 @@ fun ImportScreen(
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
             }
             Text(if (aiResult) "Review AI result" else "Prepare text",
-                Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall.copy(fontFamily = ReaderFonts.ui))
+                Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall.copy(fontFamily = ReaderFonts.ui, fontWeight = FontWeight.Bold))
             Box {
                 IconButton(onClick = { overflow = true }, enabled = !frozen && !preparing) {
                     Icon(Icons.Outlined.MoreVert, contentDescription = "More options")
@@ -242,7 +243,7 @@ fun ImportScreen(
                         Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
                     when (preview) {
                         is ImportPreview.Ready -> Text("${preview.wordCount} words",
-                            Modifier.testTag("import-word-count"), color = ReaderColors.inkMuted)
+                            Modifier.testTag("import-word-count"), style = MaterialTheme.typography.labelLarge, color = ReaderColors.inkMuted)
                         ImportPreview.Checking -> Text("Checking…", color = ReaderColors.inkMuted)
                         else -> Unit
                     }
@@ -276,7 +277,7 @@ fun ImportScreen(
                 border = if (canSave) PrepareOutline else BorderStroke(1.dp, ReaderColors.outline),
                 modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("import-save-later"),
                 contentPadding = PaddingValues(horizontal = 9.dp, vertical = 6.dp)) {
-                Text("Save for later")
+                Text("Save for later", color = if (canSave) ReaderColors.burntOrange else ReaderColors.inkMuted)
             }
             Button(onClick = onStartReading, enabled = canSave, shape = PrepareShape,
                 modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("import-start-reading"),
@@ -285,7 +286,8 @@ fun ImportScreen(
                     Icon(Icons.Outlined.MenuBook, null, Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                 }
-                Text(if (saving) "Saving…" else "Start reading")
+                Text(if (saving) "Saving…" else "Start reading",
+                    color = if (canSave) MaterialTheme.colorScheme.onPrimary else ReaderColors.inkMuted)
             }
         }
     }
@@ -317,13 +319,13 @@ private fun PrepareAdaptationCard(
                     .testTag(if (adapting) "studio-request" else "studio-adapt"),
                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
             ) {
-                Icon(Icons.Outlined.AutoAwesome, null, Modifier.size(19.dp))
+                Icon(Icons.Outlined.AutoAwesome, null, Modifier.size(19.dp), tint = ReaderColors.burntOrange)
                 Spacer(Modifier.width(6.dp))
                 Text(when {
                     vm.studioRunning && adapting -> "Adapting…"
                     adapting -> "Retry"
                     else -> "Adapt to ${settings.level.name} Spanish"
-                })
+                }, color = if (canSave || adapting) ReaderColors.burntOrange else ReaderColors.inkMuted)
             }
             OutlinedIconButton(onClick = toggleExpanded, enabled = editable, shape = PrepareShape,
                 border = PrepareOutline, modifier = Modifier.size(48.dp)) {
@@ -348,14 +350,15 @@ private fun PrepareAdaptationCard(
                     onClick = { vm.editStudioSettings(settings.copy(variant = variant)) }),
                     verticalAlignment = Alignment.CenterVertically) {
                     RadioButton(variant == settings.variant, onClick = null, enabled = editable, modifier = Modifier.size(36.dp))
-                    Text(if (variant == StudioVariant.LATIN_AMERICAN) "Latin American" else "European")
+                    Text(if (variant == StudioVariant.LATIN_AMERICAN) "Latin American" else "European",
+                        style = MaterialTheme.typography.bodyMedium)
                 }
             }
             Row(Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
                 Checkbox(settings.adaptPinned, { vm.editStudioSettings(settings.copy(adaptPinned = it)) }, enabled = editable,
                     modifier = Modifier.testTag("prepare-pinned"))
                 Column {
-                    Text("Include pinned words")
+                    Text("Include pinned words", style = MaterialTheme.typography.bodyMedium)
                     Text("Up to 20 words from your vocabulary", style = MaterialTheme.typography.labelMedium,
                         color = ReaderColors.inkMuted)
                 }
@@ -377,7 +380,11 @@ private fun PrepareAdaptationCard(
         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Shorten text", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
             Switch(checked = vm.shortenAdaptation, onCheckedChange = { vm.shortenAdaptation = it },
-                enabled = editable, modifier = Modifier.testTag("prepare-shorten").semantics { contentDescription = "Shorten text" })
+                enabled = editable, colors = SwitchDefaults.colors(
+                    uncheckedTrackColor = ReaderColors.outline,
+                    uncheckedThumbColor = ReaderColors.floating,
+                    uncheckedBorderColor = ReaderColors.outline,
+                ), modifier = Modifier.testTag("prepare-shorten").semantics { contentDescription = "Shorten text" })
         }
         HorizontalDivider(color = ReaderColors.outline)
         TextButton(onClick = toggleInfo, contentPadding = PaddingValues(horizontal = 2.dp),

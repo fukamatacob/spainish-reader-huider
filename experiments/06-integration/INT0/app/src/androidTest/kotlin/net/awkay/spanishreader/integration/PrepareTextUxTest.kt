@@ -91,7 +91,7 @@ class PrepareTextUxTest {
                 assertTrue(cloud.lastRequestBody!!.contains("roughly half"))
                 assertTrue(cloud.lastRequestBody!!.contains("European Spanish"))
                 assertEquals(original.toSnapshot(), vm.importDraft!!.toSnapshot())
-                compose.onNodeWithText("Cancel").performScrollTo().performClick()
+                compose.onNodeWithText("Cancel").performClick()
                 compose.waitUntil(20_000) { cloud.cancelled.get() == 1 && vm.importPreview is ImportPreview.Ready }
                 assertEquals(original.toSnapshot(), vm.importDraft!!.toSnapshot())
                 assertTrue(vm.shortenAdaptation)
@@ -111,6 +111,9 @@ class PrepareTextUxTest {
                 assertNull(vm.reader)
                 compose.onNodeWithText("Paste text").performClick()
                 assertFalse(vm.shortenAdaptation)
+                compose.onNodeWithContentDescription("More options").performClick()
+                compose.onNodeWithText("Use sample text").performClick()
+                compose.waitUntil(20_000) { vm.importPreview is ImportPreview.Ready }
             }
         } finally {
             cloud.gate?.complete(Unit)
@@ -118,6 +121,52 @@ class PrepareTextUxTest {
             app.restoreProductionContainer()
             app.deleteDatabase(dbName)
             File(app.noBackupFilesDir, draftName).delete()
+        }
+    }
+
+    @Test fun enlargedFontEditorAndFooterRemainReachableWithIme() {
+        val app = ApplicationProvider.getApplicationContext<IntegrationApplication>()
+        val store = AppContainer(app, "prepare-ime-synthetic.db", "prepare-ime-synthetic.json")
+        app.installTestContainer(store)
+        try {
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                lateinit var vm: AppViewModel
+                scenario.onActivity { vm = ViewModelProvider(it)[AppViewModel::class.java] }
+                compose.waitUntil(20_000) { vm.importDraftRestored }
+                compose.onNodeWithText("Paste text").performClick()
+                compose.runOnIdle { vm.setImportText("Un artículo sintético para verificar el teclado.") }
+                compose.waitUntil(20_000) { vm.importPreview is ImportPreview.Ready }
+                compose.onNodeWithContentDescription("Adaptation settings").performClick()
+                compose.onNodeWithTag("import-text").performScrollTo().performClick()
+                scenario.onActivity { activity ->
+                    androidx.core.view.WindowCompat.getInsetsController(activity.window, activity.window.decorView)
+                        .show(WindowInsetsCompat.Type.ime())
+                }
+                var imeTop = 0f
+                val deadline = android.os.SystemClock.uptimeMillis() + 8_000
+                while (imeTop == 0f && android.os.SystemClock.uptimeMillis() < deadline) {
+                    scenario.onActivity { activity ->
+                        val view = activity.window.decorView
+                        val insets = ViewCompat.getRootWindowInsets(view)
+                        if (insets?.isVisible(WindowInsetsCompat.Type.ime()) == true) {
+                            imeTop = (view.height - insets.getInsets(WindowInsetsCompat.Type.ime()).bottom).toFloat()
+                        }
+                    }
+                    if (imeTop == 0f) Thread.sleep(100)
+                }
+                assertTrue("IME must be visible", imeTop > 0)
+                for (tag in listOf("import-save-later", "import-start-reading")) {
+                    val bounds = compose.onNodeWithTag(tag).assertIsEnabled().fetchSemanticsNode().boundsInRoot
+                    assertTrue("$tag overlaps the IME: $bounds, IME top $imeTop",
+                        bounds.height > 0 && bounds.bottom <= imeTop + 1)
+                }
+                compose.onNodeWithTag("import-text").performTextReplacement("Texto editable con el teclado abierto.")
+                compose.waitUntil(20_000) { vm.importDraft?.text == "Texto editable con el teclado abierto." }
+            }
+        } finally {
+            app.restoreProductionContainer()
+            app.deleteDatabase("prepare-ime-synthetic.db")
+            File(app.noBackupFilesDir, "prepare-ime-synthetic.json").delete()
         }
     }
 
