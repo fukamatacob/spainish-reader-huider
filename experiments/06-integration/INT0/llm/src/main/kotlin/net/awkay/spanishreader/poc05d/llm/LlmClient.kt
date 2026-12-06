@@ -35,6 +35,7 @@ class LlmClient internal constructor(
     private val transport: LlmTransport = OkHttpLlmTransport(),
     private val sleep: suspend (Long) -> Unit = { delay(it) },
     private val clock: () -> Long = System::currentTimeMillis,
+    private val beforeTransport: () -> LlmError? = { null },
 ) {
     /**
      * One immutable snapshot of connection + credential for a single logical request.
@@ -161,6 +162,8 @@ class LlmClient internal constructor(
         val started = clock()
         var attempt = 0
         while (true) {
+            currentCoroutineContext().ensureActive()
+            beforeTransport()?.let { return failure(it, attempt, connection, started) }
             attempt += 1
             val response = try {
                 transport.execute(httpRequest)
@@ -305,8 +308,19 @@ class LlmClient internal constructor(
 
     companion object {
         /** Production factory: the secure transport is fixed and cannot be replaced by the caller. */
-        fun create(connections: Map<String, LlmConnection>, credentials: LlmCredentialProvider): LlmClient =
-            LlmClient(connections, credentials, OkHttpLlmTransport())
+        fun create(
+            connections: Map<String, LlmConnection>,
+            credentials: LlmCredentialProvider,
+            beforeTransport: () -> LlmError? = { null },
+        ): LlmClient = LlmClient(connections, credentials, beforeTransport = beforeTransport)
+
+        /** Uses the same request and parsing path with a controlled transport. */
+        fun createForTesting(
+            connections: Map<String, LlmConnection>,
+            credentials: LlmCredentialProvider,
+            transport: LlmTransport,
+            beforeTransport: () -> LlmError? = { null },
+        ): LlmClient = LlmClient(connections, credentials, transport, beforeTransport = beforeTransport)
 
         private const val MAX_REQUEST_BYTES = 64 * 1024
         private const val MAX_RETRY_AFTER_MILLIS = 30_000L

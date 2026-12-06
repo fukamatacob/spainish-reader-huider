@@ -654,8 +654,8 @@ class ReaderControllerTest {
     }
 
     @Test
-    fun offlineClarifyDoesNotEnterLoadingOrCreateHistory() = runBlocking {
-        val offlineLlm = LlmCoordinator(context) { false }
+    fun offlineClarifyReturnsAnErrorWithoutCreatingHistory() = runBlocking {
+        val offlineLlm = MockReaderCloud(initialOnline = false).coordinator
         offlineLlm.saveKey("sk-test-offline-only")
         val id = importSample()
         val controller = ReaderController(id, repository, offlineLlm, scope, fixtureBinding())
@@ -666,7 +666,6 @@ class ReaderControllerTest {
             waitFor { controller.lookup is LookupUi.Success }
             controller.openCard()
             controller.clarify()
-            assertTrue("offline preflight must not enter Loading", controller.ai !is AiUi.Loading)
             waitFor { controller.ai is AiUi.Error }
             val error = controller.ai as AiUi.Error
             assertTrue(error.message.contains("internet", ignoreCase = true))
@@ -1561,7 +1560,7 @@ class ReaderControllerTest {
 
     @Test
     fun offlineTranslateSentenceKeepsItsSeparateAction() = runBlocking {
-        val offlineLlm = LlmCoordinator(context) { false }
+        val offlineLlm = MockReaderCloud(initialOnline = false).coordinator
         offlineLlm.saveKey("sk-test-offline-only")
         val id = importSample()
         val controller = ReaderController(id, repository, offlineLlm, scope, fixtureBinding())
@@ -1572,7 +1571,6 @@ class ReaderControllerTest {
             waitFor { controller.lookup is LookupUi.Success }
             controller.openCard()
             controller.translateSentence()
-            assertTrue(controller.ai !is AiUi.Loading)
             waitFor { controller.ai is AiUi.Error }
             val error = controller.ai as AiUi.Error
             assertEquals(AiAction.TRANSLATE, error.action)

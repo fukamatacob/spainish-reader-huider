@@ -128,10 +128,10 @@ class RealPackReaderPathTest {
     }
 
     @Test
-    fun offlineClarifyFailsBeforeLoadingAndWithoutARequest() = runBlocking {
+    fun offlineClarifyFailsWithoutARequest() = runBlocking {
         val binding = requireBinding()
         val id = importText("La ventana está abierta.")
-        val offlineLlm = LlmCoordinator(context) { false }
+        val offlineLlm = MockReaderCloud(initialOnline = false).coordinator
         offlineLlm.saveKey("sk-test-offline-only")
         val controller = ReaderController(id, repository, offlineLlm, scope, binding)
         try {
@@ -141,7 +141,6 @@ class RealPackReaderPathTest {
             waitFor { controller.lookup is LookupUi.Success }
             controller.openCard()
             controller.clarify()
-            assertTrue("offline preflight must not enter Loading", controller.ai !is AiUi.Loading)
             waitFor { controller.ai is AiUi.Error }
             val error = controller.ai as AiUi.Error
             assertTrue(

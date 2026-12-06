@@ -28,7 +28,7 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
 /** Request passed to the mockable transport. [toString] never prints header values or the body. */
-internal data class LlmHttpRequest(
+data class LlmHttpRequest(
     val url: String,
     val headers: Map<String, String>,
     val body: String,
@@ -39,7 +39,7 @@ internal data class LlmHttpRequest(
         "LlmHttpRequest(url=$url, headerNames=${headers.keys.sorted()}, bodyChars=${body.length})"
 }
 
-internal data class LlmHttpResponse(
+data class LlmHttpResponse(
     val status: Int,
     val body: String,
     val contentType: String?,
@@ -50,9 +50,9 @@ internal data class LlmHttpResponse(
         "LlmHttpResponse(status=$status, bodyChars=${body.length})"
 }
 
-internal class LlmTransportException(val error: LlmError) : Exception(error.message)
+class LlmTransportException(val error: LlmError) : Exception(error.message)
 
-internal interface LlmTransport {
+interface LlmTransport {
     suspend fun execute(request: LlmHttpRequest): LlmHttpResponse
 }
 

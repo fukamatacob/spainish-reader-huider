@@ -1684,7 +1684,7 @@ private fun AiSection(controller: ReaderController, onClose: () -> Unit) {
                     color = ReaderColors.burntOrange,
                 )
                 Spacer(Modifier.width(10.dp))
-                Text("Talking to DeepSeek…", style = LibraryType.ui)
+                Text("Checking translation…", style = LibraryType.ui)
             }
             is AiUi.Error -> Column(Modifier.testTag("full-card-ai-error")) {
                 Text(ai.message, style = LibraryType.ui, color = ReaderColors.error)

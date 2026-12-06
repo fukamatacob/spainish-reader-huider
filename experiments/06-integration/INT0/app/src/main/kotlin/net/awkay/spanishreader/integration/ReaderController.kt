@@ -259,6 +259,7 @@ class ReaderController(
     private var lastTapAt = 0L
     private var aiJob: Job? = null
     private var aiGeneration = 0
+    private var activeAiAction: AiAction? = null
     private var lookupJob: Job? = null
     private var activeSession: LookupSession? = null
     private val lookupWriteMutex = Mutex()
@@ -767,6 +768,7 @@ class ReaderController(
     }
 
     fun clarify() {
+        if (departing || !cardVisible) return
         val session = activeSession ?: return
         val text = session.selection.text
         val sentence = contextForSelection(session.selection) ?: run {
@@ -780,7 +782,7 @@ class ReaderController(
             )
             return
         }
-        startAi(session, AiAction.CLARIFY, preflight = { llm.preflightError() }) {
+        startAi(session, AiAction.CLARIFY) {
             when (val result = llm.clarify(text, sentence)) {
                 is LlmResult.Success -> AiUi.Success(result.value.meaning, result.value.alternatives)
                 is LlmResult.Failure -> AiUi.Error(describe(result.error), AiAction.CLARIFY)
@@ -789,6 +791,7 @@ class ReaderController(
     }
 
     fun translateSentence() {
+        if (departing || !cardVisible) return
         val session = activeSession ?: return
         val sentence = contextForSelection(session.selection) ?: run {
             ai = AiUi.Error("No valid sentence context is available for this selection.", AiAction.TRANSLATE)
@@ -801,7 +804,7 @@ class ReaderController(
             )
             return
         }
-        startAi(session, AiAction.TRANSLATE, preflight = { llm.preflightError() }) {
+        startAi(session, AiAction.TRANSLATE) {
             when (val result = llm.translate(sentence)) {
                 is LlmResult.Success -> AiUi.Success(result.value.translation, emptyList())
                 is LlmResult.Failure -> AiUi.Error(describe(result.error), AiAction.TRANSLATE)
@@ -812,31 +815,30 @@ class ReaderController(
     private fun startAi(
         session: LookupSession,
         action: AiAction,
-        preflight: suspend () -> LlmError? = { null },
         block: suspend () -> AiUi,
     ) {
-        aiJob?.cancel()
+        if (activeAiAction == action && aiJob?.isActive == true) return
         val actionGeneration = ++aiGeneration
-        ai = AiUi.Idle
+        val credentialGeneration = llm.credentialGeneration()
+        aiJob?.cancel()
+        activeAiAction = action
+        ai = AiUi.Loading
         aiJob = scope.launch {
             fun stillCurrent(): Boolean =
-                isCurrent(session) && cardVisible && aiGeneration == actionGeneration
+                !departing && isCurrent(session) && cardVisible && aiGeneration == actionGeneration
             try {
-                // Do not show "Talking to DeepSeek..." while the pure offline
-                // preflight is still deciding; no network request happens here.
-                val preflightError = preflight()
-                if (preflightError != null) {
-                    if (stillCurrent()) ai = AiUi.Error(describe(preflightError), action)
-                    return@launch
-                }
-                if (stillCurrent()) ai = AiUi.Loading
                 val next = block()
-                if (stillCurrent()) ai = next
-            } catch (error: CancellationException) {
-                throw error
-            } catch (error: Exception) {
                 if (stillCurrent()) {
-                    ai = AiUi.Error("DeepSeek request failed: ${error.message}", action)
+                    ai = if (llm.isCurrentCredentialGeneration(credentialGeneration)) next else AiUi.Idle
+                }
+            } catch (error: CancellationException) {
+                if (stillCurrent()) ai = AiUi.Idle
+                throw error
+            } catch (_: Exception) {
+                if (stillCurrent()) {
+                    ai = if (llm.isCurrentCredentialGeneration(credentialGeneration)) {
+                        AiUi.Error("DeepSeek request failed. Retry.", action)
+                    } else AiUi.Idle
                 }
             }
         }

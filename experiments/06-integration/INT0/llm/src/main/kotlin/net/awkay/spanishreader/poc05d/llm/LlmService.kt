@@ -101,6 +101,10 @@ class LlmService(
                 attempts = 0,
             )
         }
+        val problems = request.problems()
+        if (problems.isNotEmpty()) {
+            return LlmResult.Failure(LlmError.InvalidRequest(problems.joinToString("; ")), attempts = 0)
+        }
         val prepared = when (val snapshot = client.prepare(connectionId)) {
             is LlmPreparedResult.Failed -> return LlmResult.Failure(snapshot.error, attempts = 0)
             is LlmPreparedResult.Ready -> snapshot.value

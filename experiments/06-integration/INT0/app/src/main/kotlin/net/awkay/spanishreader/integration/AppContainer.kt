@@ -25,6 +25,7 @@ class AppContainer(
      * so instrumentation can never read or overwrite a real user draft.
      */
     draftFileName: String = ImportDraftStore.FILE_NAME,
+    llmFactory: (Context) -> LlmCoordinator = { LlmCoordinator(it) },
 ) : Closeable {
     private val appContext = context.applicationContext
     val userRepository: UserRepository by lazy {
@@ -34,7 +35,7 @@ class AppContainer(
             UserRepository(appContext, net.awkay.spanishreader.integration.core.userdb.UserDatabase(appContext, databaseName))
         }
     }
-    val llm: LlmCoordinator by lazy { LlmCoordinator(appContext) }
+    val llm: LlmCoordinator by lazy { llmFactory(appContext) }
 
     /**
      * The saved import draft. It is outside the User DB on purpose: a draft is not a

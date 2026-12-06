@@ -157,6 +157,10 @@ class SecureLlmSession(
 
     fun currentGeneration(): Long = synchronized(lock) { generation }
 
+    fun isCurrentGeneration(expected: Long): Boolean = synchronized(lock) {
+        expected == generation && !closed && !transitioning && faulted == null && pendingRevocations.isEmpty()
+    }
+
     fun connections(): Map<String, LlmConnection> = synchronized(lock) { connections.toMap() }
 
     suspend fun setSecret(connectionId: String, secret: String) {
