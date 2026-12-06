@@ -1,6 +1,9 @@
 package net.awkay.spanishreader.integration
 
+import androidx.compose.ui.test.assertIsNotEnabled
+import net.awkay.spanishreader.integration.core.userdb.SavedWordStatus
 import net.awkay.spanishreader.integration.core.userdb.HistoryDisplayPart
+import net.awkay.spanishreader.integration.core.userdb.LearningUnitRef
 import android.content.Context
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -115,7 +118,7 @@ class AnchoredReaderPresentationTest {
         val record = repository.history().single()
         assertEquals(HistoryDisplayPart.CONTEXTUAL, record.displays.single().part)
         assertEquals("bus", record.displays.single().gloss)
-        assertTrue(repository.vocabularyEntries().isEmpty())
+        assertTrue(repository.vocabularyEntries().single().unit is LearningUnitRef.Provisional)
         composeRule.onNodeWithTag("bubble-more").performClick()
         composeRule.onNodeWithTag("full-card-context-translation").assertExists()
         composeRule.runOnIdle { controller.freezeForExit() }
@@ -400,7 +403,8 @@ class AnchoredReaderPresentationTest {
         val successful = repository.history().single().displays.single()
         assertTrue(successful.part != failed)
         val dictionaryCommitted = successful.part == HistoryDisplayPart.DICTIONARY
-        assertEquals(if (dictionaryCommitted) 1 else 0, repository.vocabularyEntries().size)
+        val learnedUnit = repository.vocabularyEntries().single().unit
+        assertEquals(dictionaryCommitted, learnedUnit is LearningUnitRef.Dictionary)
         val provisional = database.readableDatabase.rawQuery("SELECT COUNT(*) FROM contextual_provisional_units", null)
             .use { assertTrue(it.moveToFirst()); it.getInt(0) }
         assertEquals(if (dictionaryCommitted) 0 else 1, provisional)
@@ -416,9 +420,53 @@ class AnchoredReaderPresentationTest {
         if (!dictionaryCommitted) assertNull(controller.statusActionUnitId)
     }
 
+    @Test
+    fun delayedContextualPinDoesNotRetargetAnIndependentFocus() = runBlocking {
+        val started = CompletableDeferred<String>()
+        val release = CompletableDeferred<Unit>()
+        val gate = object : StatusGate by StatusGate.None {
+            override suspend fun beforeWrite(lexicalUnitId: String, status: SavedWordStatus) {
+                started.complete(lexicalUnitId)
+                release.await()
+            }
+        }
+        val runtime = install(ControlledRuntime())
+        val controller = controller("La guagua llegó tarde. La guagua llegó tarde.", gate).also { it.load() }
+        val tokens = controller.readerDocument!!.tokens.filter { it.text == "guagua" }
+        composeRule.setContent { ReaderScreen(controller, onBack = {}, onSettings = {}) }
+        try {
+            composeRule.runOnIdle { controller.onTokenTap(tokens.first(), 1000, 500) }
+            runtime.awaitStarted()
+            runtime.complete()
+            composeRule.waitUntil(TIMEOUT) { controller.contextualStatusTarget != null }
+            val first = requireNotNull(controller.contextualStatusTarget)
+            composeRule.onNodeWithTag("bubble-more").performClick()
+            composeRule.onNodeWithTag("full-card-context-pin").performClick()
+            assertEquals(first.id, kotlinx.coroutines.withTimeout(TIMEOUT) { started.await() })
+            composeRule.runOnIdle {
+                controller.close()
+                controller.onTokenTap(tokens.last(), 2000, 500)
+            }
+            composeRule.waitUntil(TIMEOUT) { controller.contextualStatusTarget?.let { it != first } == true }
+            val second = requireNotNull(controller.contextualStatusTarget)
+            composeRule.onNodeWithTag("bubble-more").performClick()
+            composeRule.onNodeWithTag("full-card-context-pin").assertIsNotEnabled()
+            release.complete(Unit)
+            composeRule.waitUntil(TIMEOUT) { !controller.wordStatusBusy }
+            assertEquals(SavedWordStatus.PINNED, repository.learningStatus(first))
+            assertEquals(SavedWordStatus.AUTO_TRACKED, repository.learningStatus(second))
+            assertEquals(second, controller.contextualStatusTarget)
+            assertEquals(SavedWordStatus.AUTO_TRACKED, controller.contextualStatus)
+            composeRule.runOnIdle { controller.freezeForExit() }
+            controller.awaitAcceptedWrites()
+        } finally {
+            release.complete(Unit)
+        }
+    }
+
     // ---------------------------------------------------------------- helpers
 
-    private fun controller(text: String): ReaderController {
+    private fun controller(text: String, statusGate: StatusGate = StatusGate.None): ReaderController {
         val document = (TxtImporter.importText(text, "presentation.txt") as ImportResult.Success)
             .document
         val id = repository.importDocument(document, DocumentSourceKind.PASTE, now = 1_000)
@@ -428,12 +476,13 @@ class AnchoredReaderPresentationTest {
             llm,
             scope,
             fixtureBinding(),
+            statusGate = statusGate,
             autoContextTranslation = true,
         )
     }
 
     /** A controlled runtime with explicit start and finish gates; never sleeps. */
-    private class ControlledRuntime(
+    internal class ControlledRuntime(
         private val analyzeFailure: String? = null,
         private val abstain: Boolean = false,
         private val multiword: String? = null,

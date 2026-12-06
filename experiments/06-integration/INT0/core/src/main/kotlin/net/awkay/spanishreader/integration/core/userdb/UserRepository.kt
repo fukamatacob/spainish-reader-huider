@@ -827,7 +827,7 @@ class UserRepository(
         display: HistoryDisplay,
         admittedAt: Long,
         dictionary: LookupAcknowledgement? = null,
-    ) {
+    ): LearningUnitRef.Provisional? {
         require(focusId.isNotBlank())
         require(request.invalidReason() == null && request.contextText.length <= 4_000)
         require(display.slot >= 0 && display.gloss.isNotBlank() && display.gloss.length <= 12_000)
@@ -882,8 +882,9 @@ class UserRepository(
                 "Stored block no longer matches the admitted display"
             }
             ensureLookupRoot(focusId, request.documentId, request.blockId, admittedAt, binding)
+            var committedProvisional: String? = null
             val exists = db.rawQuery(
-                """SELECT part, candidate_role, disposition, gloss, evidence, admitted_at
+                """SELECT part, candidate_role, disposition, gloss, evidence, admitted_at, provisional_unit_id
                    FROM lookup_display_snapshots WHERE root_id = ? AND snapshot_key = ?""",
                 arrayOf(focusId, display.key),
             ).use { cursor ->
@@ -893,6 +894,7 @@ class UserRepository(
                         cursor.getString(4) == evidence && cursor.getLong(5) == admittedAt) {
                         "Conflicting lookup display replay"
                     }
+                    committedProvisional = cursor.getNullableString(6)
                     true
                 }
             }
@@ -924,8 +926,19 @@ class UserRepository(
                     put("evidence", evidence)
                     put("provisional_unit_id", provisional)
                 })
+                if (provisional != null) {
+                    val created = db.insertWithOnConflict("provisional_learning_status", null, ContentValues().apply {
+                        put("provisional_unit_id", provisional)
+                        put("status", SavedWordStatus.AUTO_TRACKED.name)
+                        put("created_at", admittedAt)
+                        put("updated_at", admittedAt)
+                    }, SQLiteDatabase.CONFLICT_IGNORE)
+                    check(created != -1L || learningStatus(LearningUnitRef.Provisional(provisional)) != null)
+                    committedProvisional = provisional
+                }
             }
             db.setTransactionSuccessful()
+            return committedProvisional?.let { LearningUnitRef.Provisional(it) }
         } finally {
             db.endTransaction()
         }
@@ -1258,6 +1271,24 @@ class UserRepository(
      * not proof of a later event: suppression needs a strictly later confirmation.
      */
     fun highlights(documentId: String): List<HighlightOccurrence> {
+        val legacy = dictionaryHighlights(documentId)
+        val snapshots = provisionalVocabulary.markable(documentId)
+        if (snapshots.isEmpty()) return legacy
+        val document = loadDocumentMetadata(documentId)
+        val blocks = mutableMapOf<String, BlockSource?>()
+        val provisional = snapshots.flatMap { snapshot ->
+            val id = snapshot.identity.blockId
+            if (id !in blocks) blocks[id] = readBlockSource(documentId, id)
+            if (!verifyProvisionalSource(snapshot, document, blocks[id])) emptyList() else {
+                snapshot.source.segments.map { span ->
+                    HighlightOccurrence(id, span.startUtf16, span.endUtf16, null, LearningIntensity.HIGH)
+                }
+            }
+        }
+        return legacy + provisional
+    }
+
+    private fun dictionaryHighlights(documentId: String): List<HighlightOccurrence> {
         val store = EncounterStore(db)
         val rows = mutableListOf<RawHighlight>()
         // One row per exact span with its *final* resolution, so a promoted occurrence
@@ -1475,7 +1506,19 @@ class UserRepository(
      * A single grouped statement supplies the list rows, so there is no N+1 query
      * per entry.
      */
+    private val provisionalVocabulary get() = ProvisionalVocabulary(db)
+
     fun vocabularyEntries(): List<VocabularyEntry> {
+        val dictionary = dictionaryVocabularyEntries()
+        val provisional = provisionalVocabulary.entries()
+        if (provisional.isEmpty()) return dictionary
+        return (dictionary + provisional).sortedWith(
+            compareByDescending<VocabularyEntry> { it.lastEncounterAt ?: 0L }
+                .thenBy { SpanishNormalizer.normalize(it.heading) }.thenBy { it.lexicalUnitId },
+        )
+    }
+
+    private fun dictionaryVocabularyEntries(): List<VocabularyEntry> {
         val result = mutableListOf<VocabularyEntry>()
         db.rawQuery(
             """SELECT l.id, l.lemma, l.gloss_snapshot, l.display_form, l.pos, l.upos,
@@ -1543,6 +1586,8 @@ class UserRepository(
     fun vocabularyDetail(lexicalUnitId: String): VocabularyDetail? {
         val entries = vocabularyEntries()
         val entry = entries.firstOrNull { it.lexicalUnitId == lexicalUnitId } ?: return null
+        val unit = entry.unit
+        if (unit is LearningUnitRef.Provisional) return provisionalDetail(entry, unit)
         val read = readVocabularyContexts(lexicalUnitId)
         return VocabularyDetail(
             entry = entry,
@@ -1552,6 +1597,39 @@ class UserRepository(
             unverifiedLookupEventCount = read.unverifiedEventCount,
             unavailableSnapshots = read.unavailableSnapshots,
         )
+    }
+
+    private fun provisionalDetail(entry: VocabularyEntry, unit: LearningUnitRef.Provisional): VocabularyDetail {
+        val snapshots = provisionalVocabulary.snapshots(unit)
+        val document = snapshots.firstOrNull()?.let { loadDocumentMetadata(it.identity.documentId) }
+        val blocks = mutableMapOf<String, BlockSource?>()
+        val byContext = snapshots.groupBy { it.identity }
+        val groups = byContext.values.take(VOCABULARY_CONTEXT_LIMIT).map { matches ->
+            val snapshot = matches.first()
+            val block = if (document?.deletedAt == null && document != null) {
+                val key = snapshot.identity.blockId
+                if (key !in blocks) blocks[key] = readBlockSource(document.id, key)
+                blocks[key]
+            } else null
+            VocabularyContextGroup(snapshot.identity, snapshot.context(verifyProvisionalSource(snapshot, document, block)),
+                matches.map { it.evidence.eventId }.distinct().size)
+        }
+        return VocabularyDetail(entry, groups.map { it.representative }, byContext.size, groups,
+            contextualEvidence = snapshots.map { it.evidence })
+    }
+
+    private fun verifyProvisionalSource(
+        snapshot: ProvisionalSnapshot,
+        document: StoredDocument?,
+        block: BlockSource?,
+    ): Boolean {
+        val source = snapshot.source
+        return document != null && document.deletedAt == null && snapshot.identity.documentId == document.id &&
+            document.contentHash == source.contentHash && document.documentModelVersion == source.documentModelVersion &&
+            document.blocksRevision == source.blocksRevision && block != null &&
+            block.blockTextHash == snapshot.identity.blockTextHash &&
+            listOf(source.context).matchesSegments(block.text) && source.segments.matchesSegments(block.text) &&
+            source.segments.all { it.startUtf16 >= source.context.startUtf16 && it.endUtf16 <= source.context.endUtf16 }
     }
 
     /**
@@ -1721,8 +1799,25 @@ class UserRepository(
      * ambiguous or retargeted event is refused instead of being guessed. Nothing is
      * written: the lookup cannot alter history, progress or recency.
      */
-    fun lookupVocabularyContext(request: VocabularyContextRequest): VocabularyContextLookup =
-        db.rawQuery(
+    fun lookupVocabularyContext(request: VocabularyContextRequest): VocabularyContextLookup {
+        if (request.unit.id != request.lexicalUnitId) return unavailableProvisionalContext()
+        val unit = request.unit
+        if (unit is LearningUnitRef.Provisional) {
+            val key = request.snapshotKey ?: return unavailableProvisionalContext()
+            val snapshot = provisionalVocabulary.snapshot(unit, request.eventId, key) ?: return unavailableProvisionalContext()
+            if (snapshot.identity != request.identity) return unavailableProvisionalContext()
+            val document = loadDocumentMetadata(snapshot.identity.documentId)
+            val block = if (document?.deletedAt == null && document != null) {
+                readBlockSource(document.id, snapshot.identity.blockId)
+            } else null
+            if (!verifyProvisionalSource(snapshot, document, block)) return unavailableProvisionalContext()
+            val first = snapshot.source.segments.first()
+            return VocabularyContextLookup.Found(CommittedVocabularyContext(
+                snapshot.identity.documentId, snapshot.identity.blockId, snapshot.identity.blockTextHash,
+                first.startUtf16, first.endUtf16, first.surface, snapshot.source,
+            ))
+        }
+        return db.rawQuery(
             """SELECT e.document_id, e.block_id, e.block_text_hash, b.block_text_hash,
                       e.token_start_utf16, e.token_end_utf16, e.surface_form
                FROM lookup_events e
@@ -1778,6 +1873,11 @@ class UserRepository(
             )
         }
 
+    }
+
+    private fun unavailableProvisionalContext() =
+        VocabularyContextLookup.Unavailable("This saved context no longer matches an available source.")
+
     /**
      * Total *distinct* committed resolved contexts of one unit, independent of the
      * display cap.
@@ -1800,9 +1900,13 @@ class UserRepository(
      * both answer null, so a caller can never act on a guessed identity.
      */
     fun savedWordStatus(lexicalUnitId: String): SavedWordStatus? =
-        db.rawQuery(
-            "SELECT status FROM saved_words WHERE lexical_unit_id = ?",
-            arrayOf(lexicalUnitId),
+        learningStatus(LearningUnitRef.Dictionary(lexicalUnitId))
+
+    fun learningStatus(unit: LearningUnitRef): SavedWordStatus? {
+        val (table, key) = statusLocation(unit)
+        return db.rawQuery(
+            "SELECT status FROM $table WHERE $key = ?",
+            arrayOf(unit.id),
         ).use { cursor ->
             if (!cursor.moveToFirst()) {
                 null
@@ -1810,6 +1914,13 @@ class UserRepository(
                 runCatching { SavedWordStatus.valueOf(cursor.getString(0)) }.getOrNull()
             }
         }
+
+    }
+
+    private fun statusLocation(unit: LearningUnitRef) = when (unit) {
+        is LearningUnitRef.Dictionary -> "saved_words" to "lexical_unit_id"
+        is LearningUnitRef.Provisional -> "provisional_learning_status" to "provisional_unit_id"
+    }
 
     /**
      * Toggle the explicit "+" pin of one saved unit.
@@ -1825,16 +1936,19 @@ class UserRepository(
      *
      * Returns the status that is actually stored after the call.
      */
-    fun setWordPinned(lexicalUnitId: String, pinned: Boolean, now: Long = System.currentTimeMillis()): SavedWordStatus {
+    fun setWordPinned(lexicalUnitId: String, pinned: Boolean, now: Long = System.currentTimeMillis()): SavedWordStatus =
+        setUnitPinned(LearningUnitRef.Dictionary(lexicalUnitId), pinned, now)
+
+    fun setUnitPinned(unit: LearningUnitRef, pinned: Boolean, now: Long = System.currentTimeMillis()): SavedWordStatus {
         db.beginTransaction()
         try {
-            val current = requireSavedStatus(lexicalUnitId)
+            val current = requireSavedStatus(unit)
             val next = when {
                 pinned -> SavedWordStatus.PINNED
                 current == SavedWordStatus.KNOWN -> SavedWordStatus.KNOWN
                 else -> SavedWordStatus.AUTO_TRACKED
             }
-            if (next != current) applyStatus(lexicalUnitId, next, now)
+            if (next != current) applyStatus(unit, next, now)
             db.setTransactionSuccessful()
             return next
         } finally {
@@ -1856,12 +1970,15 @@ class UserRepository(
      *
      * Returns the status that is actually stored after the call.
      */
-    fun setWordKnown(lexicalUnitId: String, known: Boolean, now: Long = System.currentTimeMillis()): SavedWordStatus {
+    fun setWordKnown(lexicalUnitId: String, known: Boolean, now: Long = System.currentTimeMillis()): SavedWordStatus =
+        setUnitKnown(LearningUnitRef.Dictionary(lexicalUnitId), known, now)
+
+    fun setUnitKnown(unit: LearningUnitRef, known: Boolean, now: Long = System.currentTimeMillis()): SavedWordStatus {
         val target = if (known) SavedWordStatus.KNOWN else SavedWordStatus.AUTO_TRACKED
         db.beginTransaction()
         try {
-            val current = requireSavedStatus(lexicalUnitId)
-            if (current != target) applyStatus(lexicalUnitId, target, now)
+            val current = requireSavedStatus(unit)
+            if (current != target) applyStatus(unit, target, now)
             db.setTransactionSuccessful()
             return target
         } finally {
@@ -1869,23 +1986,24 @@ class UserRepository(
         }
     }
 
-    private fun requireSavedStatus(lexicalUnitId: String): SavedWordStatus =
-        savedWordStatus(lexicalUnitId)
+    private fun requireSavedStatus(unit: LearningUnitRef): SavedWordStatus =
+        learningStatus(unit)
             ?: throw IllegalArgumentException("unknown saved lexical unit")
 
     /**
      * A status is metadata on an existing saved row. It never inserts, deletes or
      * touches lookup_events, so no history, context or progress is created by it.
      */
-    private fun applyStatus(lexicalUnitId: String, status: SavedWordStatus, now: Long) {
+    private fun applyStatus(unit: LearningUnitRef, status: SavedWordStatus, now: Long) {
+        val (table, key) = statusLocation(unit)
         val updated = db.update(
-            "saved_words",
+            table,
             ContentValues().apply {
                 put("status", status.name)
                 put("updated_at", now)
             },
-            "lexical_unit_id = ?",
-            arrayOf(lexicalUnitId),
+            "$key = ?",
+            arrayOf(unit.id),
         )
         require(updated == 1) { "saved word status update lost its row" }
     }

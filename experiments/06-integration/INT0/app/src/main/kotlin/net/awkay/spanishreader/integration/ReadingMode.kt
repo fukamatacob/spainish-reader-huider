@@ -1,6 +1,7 @@
 package net.awkay.spanishreader.integration
 
 import net.awkay.spanishreader.integration.core.learning.LearningIntensity
+import net.awkay.spanishreader.integration.core.userdb.HighlightOccurrence
 
 /**
  * Reader display mode. It affects only how the amber marking is drawn.
@@ -75,3 +76,50 @@ val MarkingIntensity.label: String
         MarkingIntensity.SUBTLE -> "Subtle"
         MarkingIntensity.OFF -> "Off"
     }
+
+internal data class VisibleLearningMark(val start: Int, val end: Int, val level: LearningIntensity)
+
+/** Draw each interval once at its strongest level, excluding just the active focus interval. */
+internal fun visibleLearningMarks(
+    marks: List<HighlightOccurrence>,
+    focus: Pair<Int, Int>?,
+    preferences: ReadingPreferences,
+): List<VisibleLearningMark> {
+    if (preferences.mode == ReadingMode.READING || preferences.intensity == MarkingIntensity.OFF) return emptyList()
+    data class Edge(val level: LearningIntensity, val delta: Int)
+    val edges = sortedMapOf<Int, MutableList<Edge>>()
+    fun add(start: Int, end: Int, level: LearningIntensity) {
+        if (start >= end) return
+        edges.getOrPut(start) { mutableListOf() } += Edge(level, 1)
+        edges.getOrPut(end) { mutableListOf() } += Edge(level, -1)
+    }
+    marks.forEach { mark ->
+        val level = effectiveMarkingIntensity(preferences.mode, preferences.intensity, mark.intensity)
+        if (level != LearningIntensity.NONE) {
+            if (focus == null) add(mark.tokenStartUtf16, mark.tokenEndUtf16, level)
+            else {
+                add(mark.tokenStartUtf16, minOf(mark.tokenEndUtf16, focus.first), level)
+                add(maxOf(mark.tokenStartUtf16, focus.second), mark.tokenEndUtf16, level)
+            }
+        }
+    }
+    val levels = listOf(LearningIntensity.HIGH, LearningIntensity.MID, LearningIntensity.LOW)
+    val active = IntArray(LearningIntensity.entries.size)
+    val result = mutableListOf<VisibleLearningMark>()
+    var previous = edges.keys.firstOrNull()
+    for ((position, changes) in edges) {
+        val start = previous ?: position
+        val level = levels.firstOrNull { active[it.ordinal] > 0 }
+        if (start < position && level != null) {
+            val last = result.lastOrNull()
+            if (last != null && last.end == start && last.level == level) {
+                result[result.lastIndex] = last.copy(end = position)
+            } else {
+                result += VisibleLearningMark(start, position, level)
+            }
+        }
+        changes.forEach { active[it.level.ordinal] += it.delta }
+        previous = position
+    }
+    return result
+}

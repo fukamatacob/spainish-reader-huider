@@ -865,19 +865,8 @@ private fun ReaderParagraphText(
                 val focusRange = contextualSourceSpan ?: tappedRange
                 // Learning markings are flat amber fills. The active focus replaces
                 // the marking on the same range instead of blending over it.
-                highlights.forEach { range ->
-                    val coveredByFocus = focusRange != null &&
-                        range.tokenStartUtf16 < focusRange.second &&
-                        range.tokenEndUtf16 > focusRange.first
-                    if (coveredByFocus) return@forEach
-                    // Display-only attenuation: the stored level is never rewritten,
-                    // and no new colour is introduced — the result is one of the
-                    // approved tokens or no paint at all.
-                    val effective = effectiveMarkingIntensity(
-                        mode = readingPreferences.mode,
-                        intensity = readingPreferences.intensity,
-                        level = range.intensity,
-                    )
+                visibleLearningMarks(highlights, focusRange, readingPreferences).forEach { range ->
+                    val effective = range.level
                     val color = when (effective) {
                         LearningIntensity.HIGH -> ReaderColors.learningHigh
                         LearningIntensity.MID -> ReaderColors.learningMid
@@ -886,8 +875,8 @@ private fun ReaderParagraphText(
                     }
                     runCatching {
                         result.getPathForRange(
-                            range.tokenStartUtf16.coerceIn(0, result.layoutInput.text.length),
-                            range.tokenEndUtf16.coerceIn(0, result.layoutInput.text.length),
+                            range.start.coerceIn(0, result.layoutInput.text.length),
+                            range.end.coerceIn(0, result.layoutInput.text.length),
                         )
                     }.getOrNull()?.let { drawPath(it, color) }
                 }
@@ -995,6 +984,27 @@ private fun ContextualTranslationBlock(
                         style = LibraryType.ui,
                         color = ReaderColors.inkMuted,
                         modifier = Modifier.testTag("full-card-context-source"),
+                    )
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("This occurrence", style = LibraryType.meta, color = ReaderColors.inkMuted)
+                    val status = controller.contextualStatus
+                    val enabled = controller.contextualStatusTarget != null && !controller.wordStatusBusy
+                    StatusAction(
+                        active = status == SavedWordStatus.PINNED,
+                        enabled = enabled,
+                        icon = if (status == SavedWordStatus.PINNED) Icons.Filled.Add else Icons.Outlined.Add,
+                        label = if (status == SavedWordStatus.PINNED) "Unpin this occurrence" else "Pin this occurrence",
+                        tag = "full-card-context-pin",
+                        onClick = { controller.setCurrentContextPinned(status != SavedWordStatus.PINNED) },
+                    )
+                    StatusAction(
+                        active = status == SavedWordStatus.KNOWN,
+                        enabled = enabled,
+                        icon = Icons.Default.Check,
+                        label = if (status == SavedWordStatus.KNOWN) "Unmark this occurrence" else "Mark this occurrence as known",
+                        tag = "full-card-context-known",
+                        onClick = { controller.setCurrentContextKnown(status != SavedWordStatus.KNOWN) },
                     )
                 }
             }

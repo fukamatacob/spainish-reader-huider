@@ -1,5 +1,6 @@
 package net.awkay.spanishreader.integration
 
+import net.awkay.spanishreader.integration.core.userdb.LearningUnitRef
 import net.awkay.spanishreader.integration.core.language.contract.LexicalLookupRequest
 import net.awkay.spanishreader.integration.core.userdb.HistoryDisplay
 import android.util.Log
@@ -225,7 +226,13 @@ class ReaderController(
     var wordStatus: SavedWordStatus? by mutableStateOf(null)
         private set
 
-    /** Set while a status write is in flight, so the buttons cannot double-fire. */
+    var contextualStatus: SavedWordStatus? by mutableStateOf(null)
+        private set
+    var contextualStatusTarget: LearningUnitRef.Provisional? by mutableStateOf(null)
+        private set
+    private var contextualStatusReadGeneration = 0
+
+    /** Both targets share one in-flight status write. */
     var wordStatusBusy: Boolean by mutableStateOf(false)
         private set
 
@@ -325,6 +332,8 @@ class ReaderController(
         var contextRequested = false
         var acknowledgement: LookupAcknowledgement? = null
         var historyRequest: LexicalLookupRequest? = null
+        var contextUnit: LearningUnitRef.Provisional? = null
+        var committedContextDisplay: HistoryDisplay? = null
         var dictionaryDisplays: Map<String, HistoryDisplay> = emptyMap()
         val acceptedDisplays = mutableSetOf<String>()
         var historyWriteOrder: CompletableDeferred<Unit>? = null
@@ -403,6 +412,14 @@ class ReaderController(
                     error = lookup.message
                     return false
                 }
+            }
+            val provisional = occurrence.provisionalSource
+            if (provisional != null && (provisional.contentHash != stored.contentHash ||
+                provisional.documentModelVersion != stored.documentModelVersion ||
+                provisional.blocksRevision != stored.blocksRevision)
+            ) {
+                error = "This saved context no longer matches the stored revision."
+                return false
             }
             validateContextAnchor(reader, occurrence, contextRequest.identity) ?: run {
                 error = "This saved context no longer matches the stored text."
@@ -510,6 +527,19 @@ class ReaderController(
         if (!isCodePointBoundary(paragraph.text, start)) return null
         if (!isCodePointBoundary(paragraph.text, end)) return null
         if (paragraph.text.substring(start, end) != occurrence.surfaceForm) return null
+        occurrence.provisionalSource?.let { source ->
+            if (requested.sentenceStartUtf16 != source.context.startUtf16 ||
+                requested.sentenceEndUtf16 != source.context.endUtf16
+            ) return null
+            val spans = listOf(source.context) + source.segments
+            if (spans.any { span ->
+                span.startUtf16 < 0 || span.endUtf16 <= span.startUtf16 || span.endUtf16 > paragraph.text.length ||
+                    !isCodePointBoundary(paragraph.text, span.startUtf16) ||
+                    !isCodePointBoundary(paragraph.text, span.endUtf16) ||
+                    paragraph.text.substring(span.startUtf16, span.endUtf16) != span.surface
+            }) return null
+            return ReadingAnchor(paragraphIndex, paragraph.blockId, start)
+        }
         val sentence = SentenceSegmenter.boundsAt(paragraph.text, start, end)
         if (sentence.startUtf16 != requested.sentenceStartUtf16) return null
         if (sentence.endUtf16 != requested.sentenceEndUtf16) return null
@@ -705,7 +735,7 @@ class ReaderController(
         session.historyWriteOrder = finished
         val dictionaryWrite = session.write.takeIf { dictionary != null }
         trackWrite(scope.launch {
-            try {
+            val provisional = try {
                 before?.await()
                 lookupWriteMutex.withLock {
                     withContext(Dispatchers.IO) {
@@ -727,6 +757,12 @@ class ReaderController(
             } finally {
                 // This gate orders storage attempts; a terminal failure is not inherited by successors.
                 finished.complete(Unit)
+            }
+            if (provisional != null) {
+                session.contextUnit = provisional
+                session.committedContextDisplay = display
+                refreshHighlights()
+                refreshContextualStatus(session)
             }
             if (dictionaryWrite != null && dictionary != null) {
                 session.eventId = session.id
@@ -950,6 +986,9 @@ class ReaderController(
     private fun invalidateContextual() {
         val session = activeSession
         contextualTranslation = null
+        contextualStatusReadGeneration += 1
+        contextualStatus = null
+        contextualStatusTarget = null
         if (session != null) {
             ContextualTranslationSeam.provider?.invalidate(session.id)
         }
@@ -1439,24 +1478,66 @@ class ReaderController(
      * card opened after the originating session was closed. A card showing a
      * different unit is never touched; only the document marking is refreshed for it.
      */
+    private fun actionableContextUnit(session: LookupSession): LearningUnitRef.Provisional? =
+        session.contextUnit.takeIf { contextualTranslation?.history?.row === session.committedContextDisplay }
+
+    private fun refreshContextualStatus(session: LookupSession) {
+        if (!isCurrent(session)) return
+        val unit = actionableContextUnit(session) ?: return
+        val generation = ++contextualStatusReadGeneration
+        contextualStatus = null
+        contextualStatusTarget = null
+        scope.launch {
+            val stored = try {
+                withContext(Dispatchers.IO) {
+                    statusGate.beforeRead(unit.id)
+                    val read = repository.learningStatus(unit)
+                    statusGate.afterRead(unit.id, read)
+                    read
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                if (contextualStatusReadGeneration == generation && isCurrent(session)) {
+                    error = "Contextual status could not be read."
+                }
+                return@launch
+            }
+            if (contextualStatusReadGeneration == generation && isCurrent(session) &&
+                actionableContextUnit(session) == unit
+            ) {
+                contextualStatus = stored
+                contextualStatusTarget = unit.takeIf { stored != null }
+            }
+        }
+    }
+
+    fun setCurrentContextPinned(pinned: Boolean) = applyWordStatus(pinned, null, contextual = true)
+
+    fun setCurrentContextKnown(known: Boolean) = applyWordStatus(null, known, contextual = true)
+
     fun setCurrentWordPinned(pinned: Boolean) = applyWordStatus(pinned = pinned, known = null)
 
     fun setCurrentWordKnown(known: Boolean) = applyWordStatus(pinned = null, known = known)
 
-    private fun applyWordStatus(pinned: Boolean?, known: Boolean?) {
+    private fun applyWordStatus(pinned: Boolean?, known: Boolean?, contextual: Boolean = false) {
         if (departing) return
         val session = activeSession ?: return
         // Actions stay inert until the authoritative status has been read back: the
         // published unit is set only together with a successful read, so this single
         // guard covers both "no committed unit" and "status not known yet".
-        val unitId = actionableUnitId(session) ?: return
-        if (statusActionUnitId != unitId) return
+        val unit = if (contextual) {
+            actionableContextUnit(session)?.takeIf { it == contextualStatusTarget && cardVisible }
+        } else {
+            actionableUnitId(session)?.takeIf { it == statusActionUnitId }?.let { LearningUnitRef.Dictionary(it) }
+        } ?: return
+        val unitId = unit.id
         // One status write at a time, whichever card started it. The slot is held until
         // the write really finishes, so a focus change cannot open a second write and a
         // confirmed result can never be superseded by a later one.
         if (wordStatusBusy) return
         // Reads that started before this write are stale from here on.
-        statusReadGeneration += 1
+        if (contextual) contextualStatusReadGeneration += 1 else statusReadGeneration += 1
         wordStatusBusy = true
         trackWrite(scope.launch {
             val result = try {
@@ -1468,8 +1549,8 @@ class ReaderController(
                     }
                     statusGate.beforeWrite(unitId, target)
                     when {
-                        pinned != null -> repository.setWordPinned(unitId, pinned)
-                        known != null -> repository.setWordKnown(unitId, known)
+                        pinned != null -> repository.setUnitPinned(unit, pinned)
+                        known != null -> repository.setUnitKnown(unit, known)
                         else -> error("no status action")
                     }
                 }
@@ -1488,9 +1569,13 @@ class ReaderController(
             // published status and the visible marking are consistent at the moment the
             // card shows the confirmed result.
             refreshHighlights().join()
-            refreshEncounterCandidates()
+            if (unit is LearningUnitRef.Dictionary) refreshEncounterCandidates()
             val current = activeSession
-            if (current != null && actionableUnitId(current) == unitId) {
+            if (unit is LearningUnitRef.Provisional && current != null && actionableContextUnit(current) == unit) {
+                contextualStatusReadGeneration += 1
+                contextualStatus = result
+                contextualStatusTarget = unit
+            } else if (unit is LearningUnitRef.Dictionary && current != null && actionableUnitId(current) == unitId) {
                 // Invalidate reads that raced this commit, then publish the stored truth.
                 statusReadGeneration += 1
                 wordStatus = result

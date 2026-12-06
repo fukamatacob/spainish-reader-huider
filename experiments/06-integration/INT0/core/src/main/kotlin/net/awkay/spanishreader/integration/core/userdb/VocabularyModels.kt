@@ -1,5 +1,14 @@
 package net.awkay.spanishreader.integration.core.userdb
 
+import net.awkay.spanishreader.integration.core.language.contract.LexicalSpan
+
+sealed interface LearningUnitRef {
+    val id: String
+
+    data class Dictionary(override val id: String) : LearningUnitRef
+    data class Provisional(override val id: String) : LearningUnitRef
+}
+
 /**
  * Read-only Vocabulary read models over the existing User DB v1 tables.
  *
@@ -10,7 +19,7 @@ package net.awkay.spanishreader.integration.core.userdb
  */
 data class VocabularyEntry(
     val lexicalUnitId: String,
-    val lemma: String,
+    val lemma: String?,
     val gloss: String?,
     val displayForm: String,
     val pos: String?,
@@ -21,7 +30,10 @@ data class VocabularyEntry(
     val lastEncounterAt: Long?,
     /** Surface forms actually encountered for this unit, most frequent first. */
     val forms: List<String>,
-)
+    val unit: LearningUnitRef = LearningUnitRef.Dictionary(lexicalUnitId),
+) {
+    val heading: String get() = lemma ?: displayForm
+}
 
 data class VocabularyContext(
     val eventId: String,
@@ -31,6 +43,7 @@ data class VocabularyContext(
     val documentTitle: String,
     val occurredAt: Long,
     val sourceAvailable: Boolean = true,
+    val snapshotKey: String? = null,
 )
 
 /**
@@ -84,6 +97,8 @@ data class VocabularyContextRequest(
     val lexicalUnitId: String,
     val eventId: String,
     val identity: SentenceIdentity,
+    val unit: LearningUnitRef = LearningUnitRef.Dictionary(lexicalUnitId),
+    val snapshotKey: String? = null,
 )
 
 /**
@@ -99,7 +114,27 @@ data class CommittedVocabularyContext(
     val tokenStartUtf16: Int,
     val tokenEndUtf16: Int,
     val surfaceForm: String,
+    val provisionalSource: ProvisionalContextSource? = null,
 )
+
+data class ProvisionalContextSource(
+    val contentHash: String,
+    val documentModelVersion: String,
+    val blocksRevision: Int,
+    val context: LexicalSpan,
+    val segments: List<LexicalSpan>,
+)
+
+data class VocabularyDisplayEvidence(
+    val eventId: String,
+    val snapshotKey: String,
+    val sourceSegments: List<LexicalSpan>,
+    val context: String,
+    val gloss: String,
+    val admittedAt: Long,
+) {
+    val sourceForm: String get() = historySourceForm(sourceSegments)
+}
 
 /** Result of resolving a [VocabularyContextRequest] against committed history. */
 sealed interface VocabularyContextLookup {
@@ -131,4 +166,5 @@ data class VocabularyDetail(
      */
     val unverifiedLookupEventCount: Int = 0,
     val unavailableSnapshots: List<VocabularyContext> = emptyList(),
+    val contextualEvidence: List<VocabularyDisplayEvidence> = emptyList(),
 )

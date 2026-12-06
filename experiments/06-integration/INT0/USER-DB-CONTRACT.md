@@ -992,3 +992,25 @@ Downgrade remains unsupported. Installation over the owner's data and rollback
 require a separate decision and a safe data preservation path. Context-only units
 remain in History. Confirmed identity mapping, provisional learning and INT1
 remain outside this acceptance.
+
+## Alpha User DB v6 candidate
+
+The provisional learning slice adds one status row per existing contextual
+occurrence ID. Fresh installations apply the v4 schema followed by the v5 and
+v6 additions. Upgrades from v5 backfill `AUTO_TRACKED` from the earliest
+committed display that references each provisional unit. Status, snapshot and
+unit creation share the existing write transaction. Replay leaves status and
+timestamps intact.
+
+Vocabulary combines legacy dictionary and provisional entries in the same
+collection. A provisional entry counts distinct History roots. Its latest
+display supplies the current gloss, while its immutable displays retain the
+exact source and context for inspection. A saved contextual jump checks the
+snapshot key, document revision, block hash, context slice and every source
+segment. A discontinuous unit anchors on its first segment. Source deletion
+makes the jump unavailable while preserving the original evidence and state.
+
+Manual status belongs to one exact unit. A later successful independent focus
+can show the occurrence mark again after Known without clearing Known. Marks
+cover only the stored source segments. Provisional units have no dictionary
+mapping, learning epoch or qualified encounter. Downgrade remains unsupported.

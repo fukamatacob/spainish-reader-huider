@@ -2420,6 +2420,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun setVocabularyStatus(pinned: Boolean? = null, known: Boolean? = null) {
         val current = screen as? Screen.VocabularyDetail ?: return
         val unitId = current.lexicalUnitId
+        val unit = vocabularyDetail?.entry?.unit?.takeIf { it.id == unitId } ?: return
         // The card may be stale while a departing Reader drains, or its own previous
         // status write may still be settling. Neither may accept a new mutation.
         if (!vocabularyStatusReady || vocabularyStatusBusy) return
@@ -2431,8 +2432,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             try {
                 withContext(Dispatchers.IO) {
                     when {
-                        pinned != null -> container.userRepository.setWordPinned(unitId, pinned)
-                        known != null -> container.userRepository.setWordKnown(unitId, known)
+                        pinned != null -> container.userRepository.setUnitPinned(unit, pinned)
+                        known != null -> container.userRepository.setUnitKnown(unit, known)
                         else -> error("no status action")
                     }
                 }

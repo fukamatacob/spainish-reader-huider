@@ -1162,7 +1162,7 @@ class UserRepositoryTest {
         }
         val original = repository.history()
         val freshSchema = historySchema(database.readableDatabase)
-        val tables = listOf("lookup_display_snapshots", "contextual_provisional_units", "logical_lookup_roots")
+        val tables = listOf("provisional_learning_status", "lookup_display_snapshots", "contextual_provisional_units", "logical_lookup_roots")
         tables.forEach { database.writableDatabase.execSQL("DROP TABLE $it") }
         database.writableDatabase.execSQL("CREATE TABLE lookup_display_snapshots (fixture INTEGER)")
         database.writableDatabase.version = 4
@@ -1183,7 +1183,7 @@ class UserRepositoryTest {
         }
         database = UserDatabase(context, DB)
         repository = UserRepository(context, database)
-        assertEquals(5, database.writableDatabase.version)
+        assertEquals(6, database.writableDatabase.version)
         assertEquals(freshSchema, historySchema(database.readableDatabase))
         assertEquals(original, repository.history())
         assertEquals(1, count("SELECT COUNT(*) FROM logical_lookup_roots WHERE request_binding IS NULL"))

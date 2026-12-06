@@ -1,5 +1,6 @@
 package net.awkay.spanishreader.integration
 
+import net.awkay.spanishreader.integration.core.userdb.LearningUnitRef
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -372,10 +373,13 @@ private fun VocabularyListRow(entry: VocabularyEntry, onClick: () -> Unit) {
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    entry.lemma,
+                    entry.heading,
                     style = WordCardType.rowLemma,
                     modifier = Modifier.weight(1f, fill = false),
                 )
+                if (entry.unit is LearningUnitRef.Provisional) {
+                    Text("In context", style = LibraryType.meta, color = ReaderColors.inkMuted)
+                }
                 if (entry.status != SavedWordStatus.AUTO_TRACKED) {
                     Spacer(Modifier.width(8.dp))
                     StatusBadge(entry.status)

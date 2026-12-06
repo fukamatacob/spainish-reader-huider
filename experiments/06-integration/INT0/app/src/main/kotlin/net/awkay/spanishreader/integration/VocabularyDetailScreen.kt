@@ -1,5 +1,6 @@
 package net.awkay.spanishreader.integration
 
+import net.awkay.spanishreader.integration.core.userdb.LearningUnitRef
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -143,10 +144,13 @@ private fun VocabularyDetailBody(
     ) {
         item {
             Text(
-                entry.lemma,
+                entry.heading,
                 style = WordCardType.wordHeadline,
                 modifier = Modifier.testTag("vocabulary-detail-lemma"),
             )
+            if (entry.unit is LearningUnitRef.Provisional) {
+                Text("In context · This occurrence", style = LibraryType.meta)
+            }
             val gloss = entry.gloss
             if (!gloss.isNullOrBlank()) {
                 Spacer(Modifier.height(6.dp))
@@ -258,12 +262,23 @@ private fun VocabularyDetailBody(
                                 lexicalUnitId = entry.lexicalUnitId,
                                 eventId = context.eventId,
                                 identity = it,
+                                unit = entry.unit,
+                                snapshotKey = context.snapshotKey,
                             ),
                         )
                     }
                 },
             )
             HorizontalDivider(color = ReaderColors.outline)
+        }
+        if (detail.contextualEvidence.isNotEmpty()) {
+            item { SectionLabel("Displayed translations") }
+            items(detail.contextualEvidence, key = { "display-${it.eventId}-${it.snapshotKey}" }) { evidence ->
+                Column(Modifier.fillMaxWidth().padding(vertical = 10.dp)) {
+                    Text("${evidence.sourceForm} · ${evidence.gloss}", style = LibraryType.ui)
+                    Text(evidence.context, style = LibraryType.meta, color = ReaderColors.inkMuted)
+                }
+            }
         }
         if (detail.unavailableSnapshots.isNotEmpty()) {
             item { SectionLabel("Saved lookup excerpts without verified positions") }

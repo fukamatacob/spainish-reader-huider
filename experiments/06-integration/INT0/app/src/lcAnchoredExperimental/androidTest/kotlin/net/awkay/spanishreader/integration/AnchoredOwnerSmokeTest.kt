@@ -1,5 +1,7 @@
 package net.awkay.spanishreader.integration
 
+import net.awkay.spanishreader.integration.core.userdb.LearningUnitRef
+import net.awkay.spanishreader.integration.core.userdb.SavedWordStatus
 import net.awkay.spanishreader.integration.core.userdb.HistoryDisplayPart
 import android.content.Context
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -7,6 +9,7 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.io.File
@@ -194,6 +197,42 @@ class AnchoredOwnerSmokeTest {
             assertEquals(accepted, reopened.history())
         }
 
+    }
+
+    @Test
+    fun realWordAndMwePersistContextLearning() = runBlocking<Unit> {
+        val binding = requireNotNull((context as IntegrationApplication).container.lexicalLookupBinding)
+        val reader = controller(binding).also { it.load() }
+        composeRule.setContent { ReaderScreen(reader, onBack = {}, onSettings = {}) }
+        val tokens = requireNotNull(reader.readerDocument).tokens
+        val pinned = mutableListOf<LearningUnitRef.Provisional>()
+        for ((word, source) in listOf("comió" to "comió", "acababa" to "acababa de")) {
+            val token = tokens.first { it.text == word }
+            val latency = tapAndAwait(reader, token)
+            val view = requireNotNull(reader.contextualTranslation)
+            assertEquals("OK", view.state)
+            assertEquals(source, view.detectedForm)
+            composeRule.waitUntil(TIMEOUT) { reader.contextualStatusTarget != null }
+            val target = requireNotNull(reader.contextualStatusTarget)
+            composeRule.onNodeWithTag("bubble-more").performClick()
+            composeRule.onNodeWithTag("full-card-context-pin").performScrollTo().performClick()
+            composeRule.waitUntil(TIMEOUT) { reader.contextualStatus == SavedWordStatus.PINNED && !reader.wordStatusBusy }
+            assertEquals(SavedWordStatus.PINNED, repository.learningStatus(target))
+            pinned += target
+            record("LEARNING", "form=$source state=PINNED tap_to_terminal_ms=$latency")
+            composeRule.onNodeWithContentDescription("Close card").performClick()
+            composeRule.waitUntil(TIMEOUT) { !reader.cardVisible }
+        }
+        composeRule.runOnIdle { reader.freezeForExit() }
+        reader.awaitAcceptedWrites()
+        UserRepository(context, UserDatabase(context, DB)).use { reopened ->
+            val rows = reopened.vocabularyEntries()
+            assertEquals(2, reopened.history().size)
+            assertEquals(setOf("comió", "acababa de"), rows.filter { it.unit in pinned }.map { it.heading }.toSet())
+            assertTrue(pinned.all { reopened.learningStatus(it) == SavedWordStatus.PINNED })
+            assertTrue(rows.filter { it.unit is LearningUnitRef.Dictionary }.all { it.status == SavedWordStatus.AUTO_TRACKED })
+            assertTrue(rows.any { it.heading == "comer" && it.unit is LearningUnitRef.Dictionary })
+        }
     }
 
     // ---------------------------------------------------------------- helpers

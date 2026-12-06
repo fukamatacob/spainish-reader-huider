@@ -56,7 +56,7 @@ object VocabularyProjection {
     fun matchedForm(entry: VocabularyEntry, search: String): String? {
         val needle = normalizeQuery(search)
         if (needle.isEmpty()) return ""
-        if (normalizeQuery(entry.lemma).contains(needle)) return ""
+        if (normalizeQuery(entry.heading).contains(needle)) return ""
         if (entry.gloss?.let { normalizeQuery(it).contains(needle) } == true) return ""
         return entry.forms.firstOrNull { normalizeQuery(it).contains(needle) }
     }
@@ -73,17 +73,17 @@ object VocabularyProjection {
         val rows = when (query.sort) {
             VocabularySort.RECENT -> searched.sortedWith(
                 compareByDescending<VocabularyRow> { it.entry.lastEncounterAt ?: 0L }
-                    .thenBy { it.entry.lemma.lowercase(Locale.ROOT) }
+                    .thenBy { it.entry.heading.lowercase(Locale.ROOT) }
                     .thenBy { it.entry.lexicalUnitId },
             )
             VocabularySort.ENCOUNTERS -> searched.sortedWith(
                 compareByDescending<VocabularyRow> { it.entry.encounterCount }
                     .thenByDescending { it.entry.lastEncounterAt ?: 0L }
-                    .thenBy { it.entry.lemma.lowercase(Locale.ROOT) }
+                    .thenBy { it.entry.heading.lowercase(Locale.ROOT) }
                     .thenBy { it.entry.lexicalUnitId },
             )
             VocabularySort.ALPHABETICAL -> searched.sortedWith(
-                compareBy<VocabularyRow> { it.entry.lemma.lowercase(Locale.ROOT) }
+                compareBy<VocabularyRow> { it.entry.heading.lowercase(Locale.ROOT) }
                     .thenBy { it.entry.lexicalUnitId },
             )
         }
