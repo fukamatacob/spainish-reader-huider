@@ -1,7 +1,7 @@
 # INT0 User DB Contract — Checkpoint A
 
-**Status:** PROPOSED, pending independent Codex review. No persistent User DB has
-been implemented yet.
+**Historical status:** PROPOSED at Checkpoint A. See [Alpha User DB v5](#alpha-user-db-v5)
+for the accepted History slice.
 **Scope:** the minimum real user database required by Integration 0; full encounter
 decay/vocabulary is explicitly out of scope.
 **Store:** app-private SQLite via `SQLiteOpenHelper`, versioned separately from the
@@ -955,7 +955,11 @@ Contract tests (JVM where possible, Android/Robolectric for SQLite):
 - No automatic migration of old dictionary identities across dictionary versions;
   old events remain readable and are not silently reattributed.
 
-## Alpha User DB v5 candidate
+## Alpha User DB v5
+
+**Status** — ACCEPTED WITH LIMITATIONS for the visible-lookup History slice at
+`2c87782381779b5d485a2d0b4206643ea1e937a4`. R01–R03 are closed.
+[TL decision](https://github.com/fukamatacob/spainish-reader-huider/issues/56#issuecomment-7461964136).
 
 The D4 History slice adds `logical_lookup_roots`, `lookup_display_snapshots`
 and `contextual_provisional_units` to the existing User DB. The packaged v4
@@ -978,4 +982,13 @@ projection commit together. Contextual evidence has no foreign key to any
 legacy lexical unit. A contextual-only root cannot affect saved words, epochs
 or persistent highlighting. Archive and delete retain the historical slices.
 Restore verifies the saved source bindings against the supplied text.
-Downgrade remains unsupported.
+The first persisted snapshot determines the heading. Each gloss keeps its own
+source segments. A terminal write failure leaves the remaining admitted writes
+eligible and preserves the error for the failed command. Dictionary replay
+compares the projection presence and payload, including the legacy snapshot,
+before accepting an existing entry.
+
+Downgrade remains unsupported. Installation over the owner's data and rollback
+require a separate decision and a safe data preservation path. Context-only units
+remain in History. Confirmed identity mapping, provisional learning and INT1
+remain outside this acceptance.
