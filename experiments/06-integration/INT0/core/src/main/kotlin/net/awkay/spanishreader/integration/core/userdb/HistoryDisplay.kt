@@ -23,7 +23,17 @@ data class HistoryDisplayRecord(
     val role: HistoryCandidateRole,
     val disposition: String,
     val gloss: String,
-)
+    val sourceSegments: List<LexicalSpan>,
+) {
+    val sourceForm: String get() = historySourceForm(sourceSegments)
+}
+
+internal fun historySourceForm(segments: List<LexicalSpan>): String = buildString {
+    segments.forEachIndexed { index, segment ->
+        if (index > 0 && segments[index - 1].endUtf16 < segment.startUtf16) append(" … ")
+        append(segment.surface)
+    }
+}
 
 /** One actually visible result row, with its original slot and verified source binding. */
 data class HistoryDisplay(

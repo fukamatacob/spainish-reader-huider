@@ -187,4 +187,5 @@ data class LookupEventRecord(
     val displays: List<HistoryDisplayRecord> = emptyList(),
     val selectedCandidateGloss: String? = null,
     val originalDictionaryResolution: LookupResolution? = null,
+    val headingSourceSegments: List<net.awkay.spanishreader.integration.core.language.contract.LexicalSpan> = emptyList(),
 )

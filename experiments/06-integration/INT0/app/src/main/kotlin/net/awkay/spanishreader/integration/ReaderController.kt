@@ -327,7 +327,7 @@ class ReaderController(
         var historyRequest: LexicalLookupRequest? = null
         var dictionaryDisplays: Map<String, HistoryDisplay> = emptyMap()
         val acceptedDisplays = mutableSetOf<String>()
-        var lastHistoryWrite: CompletableDeferred<Unit>? = null
+        var historyWriteOrder: CompletableDeferred<Unit>? = null
         var admitted: Boolean = false
         var closed: Boolean = false
         var write: CompletableDeferred<String>? = null
@@ -700,9 +700,9 @@ class ReaderController(
     ) {
         if (!session.acceptedDisplays.add(display.key)) return
         val admittedAt = System.currentTimeMillis()
-        val before = session.lastHistoryWrite
-        val committed = CompletableDeferred<Unit>()
-        session.lastHistoryWrite = committed
+        val before = session.historyWriteOrder
+        val finished = CompletableDeferred<Unit>()
+        session.historyWriteOrder = finished
         val dictionaryWrite = session.write.takeIf { dictionary != null }
         trackWrite(scope.launch {
             try {
@@ -717,28 +717,28 @@ class ReaderController(
                         }
                     }
                 }
-                committed.complete(Unit)
-                if (error?.startsWith("History write failed") == true) error = null
-                if (dictionaryWrite != null && dictionary != null) {
-                    session.eventId = session.id
-                    if (dictionary.displayResolution == LookupResolution.RESOLVED) {
-                        session.committedUnitId = dictionary.candidates.singleOrNull()?.lexicalUnitId
-                    }
-                    dictionaryWrite.complete(session.id)
-                    statusGate.afterCommit(session.id)
-                    refreshHighlights()
-                    refreshEncounterCandidates()
-                    refreshWordStatus(session)?.join()
-                    statusGate.afterStatusPass(session.id)
-                }
             } catch (cancelled: CancellationException) {
-                committed.cancel(cancelled)
                 dictionaryWrite?.cancel(cancelled)
                 throw cancelled
-            } catch (error: Exception) {
-                committed.completeExceptionally(error)
-                dictionaryWrite?.completeExceptionally(error)
-                if (isCurrent(session)) this@ReaderController.error = "History write failed"
+            } catch (_: Exception) {
+                dictionaryWrite?.completeExceptionally(IllegalStateException("Dictionary display was not saved"))
+                if (isCurrent(session)) error = "History write failed. A displayed result was not saved."
+                return@launch
+            } finally {
+                // This gate orders storage attempts; a terminal failure is not inherited by successors.
+                finished.complete(Unit)
+            }
+            if (dictionaryWrite != null && dictionary != null) {
+                session.eventId = session.id
+                if (dictionary.displayResolution == LookupResolution.RESOLVED) {
+                    session.committedUnitId = dictionary.candidates.singleOrNull()?.lexicalUnitId
+                }
+                dictionaryWrite.complete(session.id)
+                statusGate.afterCommit(session.id)
+                refreshHighlights()
+                refreshEncounterCandidates()
+                refreshWordStatus(session)?.join()
+                statusGate.afterStatusPass(session.id)
             }
         })
     }

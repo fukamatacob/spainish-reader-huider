@@ -329,6 +329,93 @@ class AnchoredReaderPresentationTest {
         controller.close()
     }
 
+    @Test fun historyLabelsTheConstituentAfterContextFirst() = historyLabelsBothSources(contextFirst = true)
+
+    @Test fun historyLabelsTheExpressionAfterDictionaryFirst() = historyLabelsBothSources(contextFirst = false)
+
+    private fun historyLabelsBothSources(contextFirst: Boolean) = runBlocking<Unit> {
+        val control = install(ControlledRuntime(multiword = " pan"))
+        val controller = controller("El niño comió pan.").also { it.load() }
+        val token = controller.readerDocument!!.tokens.first { it.text == "comió" }
+        composeRule.runOnIdle { controller.onTokenTap(token, 1_000L, 500L) }
+        control.awaitStarted()
+        control.complete()
+        composeRule.waitUntil(TIMEOUT) {
+            controller.contextualTranslation?.state == "OK" && controller.lookup is LookupUi.Success
+        }
+        val local = controller.lookup as LookupUi.Success
+        val contextual = requireNotNull(controller.contextualTranslation)
+        val heading = if (contextFirst) "comió pan" else "comió"
+        fun admitDictionary() = controller.acknowledgeDisplayed(local.sessionId, local.displayVersion)
+        fun admitContext() = controller.acknowledgeContextDisplayed(contextual)
+        composeRule.runOnIdle { if (contextFirst) admitContext() else admitDictionary() }
+        composeRule.waitUntil(TIMEOUT) { repository.history().singleOrNull()?.surfaceForm == heading }
+        composeRule.runOnIdle {
+            if (contextFirst) admitDictionary() else admitContext()
+            controller.freezeForExit()
+        }
+        controller.awaitAcceptedWrites()
+        UserRepository(context, UserDatabase(context, DB)).use { reopened ->
+            val items = reopened.history()
+            assertEquals(heading, items.single().surfaceForm)
+            assertEquals(2, items.single().displays.size)
+            composeRule.setContent { HistoryScreen(items, onBack = {}) }
+            composeRule.onNodeWithText(heading).assertExists()
+            val dictionary = if (contextFirst) "Dictionary · comió" else "Dictionary"
+            val contextualSource = if (contextFirst) "In context" else "In context · comió pan"
+            composeRule.onNodeWithText("$dictionary · ate (preterite of comer)").assertExists()
+            composeRule.onNodeWithText("$contextualSource · was just").assertExists()
+        }
+    }
+
+    @Test fun terminalContextFailureDoesNotPoisonDictionaryAdmission() = terminalFailure(HistoryDisplayPart.CONTEXTUAL)
+
+    @Test fun terminalDictionaryFailureDoesNotPoisonContextAdmission() = terminalFailure(HistoryDisplayPart.DICTIONARY)
+
+    private fun terminalFailure(failed: HistoryDisplayPart) = runBlocking<Unit> {
+        val control = install(ControlledRuntime())
+        val controller = controller("El niño comió pan.").also { it.load() }
+        val token = controller.readerDocument!!.tokens.first { it.text == "comió" }
+        database.writableDatabase.execSQL("""
+            CREATE TRIGGER reject_test_snapshot BEFORE INSERT ON lookup_display_snapshots
+            WHEN NEW.part = '${failed.name}'
+            BEGIN SELECT RAISE(ABORT, 'fixture terminal write failure'); END
+        """.trimIndent())
+        composeRule.runOnIdle { controller.onTokenTap(token, 1_000L, 500L) }
+        control.awaitStarted()
+        control.complete()
+        composeRule.waitUntil(TIMEOUT) {
+            controller.lookup is LookupUi.Success && controller.contextualTranslation?.state == "OK"
+        }
+        val local = controller.lookup as LookupUi.Success
+        val contextual = requireNotNull(controller.contextualTranslation)
+        fun dictionary() = controller.acknowledgeDisplayed(local.sessionId, local.displayVersion)
+        fun context() = controller.acknowledgeContextDisplayed(contextual)
+        composeRule.runOnIdle {
+            if (failed == HistoryDisplayPart.CONTEXTUAL) { context(); dictionary() }
+            else { dictionary(); context() }
+        }
+        composeRule.waitUntil(TIMEOUT) { repository.history().size == 1 }
+        assertEquals("History write failed. A displayed result was not saved.", controller.error)
+        val successful = repository.history().single().displays.single()
+        assertTrue(successful.part != failed)
+        val dictionaryCommitted = successful.part == HistoryDisplayPart.DICTIONARY
+        assertEquals(if (dictionaryCommitted) 1 else 0, repository.vocabularyEntries().size)
+        val provisional = database.readableDatabase.rawQuery("SELECT COUNT(*) FROM contextual_provisional_units", null)
+            .use { assertTrue(it.moveToFirst()); it.getInt(0) }
+        assertEquals(if (dictionaryCommitted) 0 else 1, provisional)
+        database.writableDatabase.execSQL("DROP TRIGGER reject_test_snapshot")
+        composeRule.runOnIdle {
+            // Neither replay after terminal loss nor stale geometry after departure opens a new write.
+            dictionary(); context()
+            controller.freezeForExit()
+            dictionary(); context()
+        }
+        kotlinx.coroutines.withTimeout(10_000) { controller.awaitAcceptedWrites() }
+        assertEquals(listOf(successful), repository.history().single().displays)
+        if (!dictionaryCommitted) assertNull(controller.statusActionUnitId)
+    }
+
     // ---------------------------------------------------------------- helpers
 
     private fun controller(text: String): ReaderController {

@@ -3,6 +3,10 @@ package net.awkay.spanishreader.integration.core
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import net.awkay.spanishreader.integration.core.language.contract.DictionarySenseRef
+import net.awkay.spanishreader.integration.core.language.contract.LexicalEngineInfo
+import net.awkay.spanishreader.integration.core.language.contract.LexicalResource
+import net.awkay.spanishreader.integration.core.language.contract.SenseReferenceKind
 import net.awkay.spanishreader.integration.core.language.contract.DetectedUnitKind
 import net.awkay.spanishreader.integration.core.language.contract.LexicalDisposition
 import net.awkay.spanishreader.integration.core.language.contract.LexicalLookupRequest
@@ -1028,33 +1032,123 @@ class UserRepositoryTest {
         val request = LexicalLookupRequest(id, document.contentHash, document.documentModelVersion,
             document.blocksRevision, block.blockId, block.blockTextHash, block.text, block.text, 0,
             "es", "en", LexicalRequestKind.LEXICAL_TAP, start, hint)
+        val expression = LexicalSpan(start, start + "comió una manzana".length, "comió una manzana")
         val dictionary = DictionaryInstaller.open(context).use { it.lookup("comió") }
         val contextProvenance = LexicalProvenance(LexicalRole.CONTEXTUAL_TRANSLATION, "fixture", "1")
         val contextual = HistoryDisplay(HistoryDisplayPart.CONTEXTUAL, 0, HistoryCandidateRole.PRIMARY,
-            HistoryPartSelection.PRIMARY_DESIGNATED, LexicalDisposition.Selected, listOf(hint),
-            "ate in context", contextProvenance, contextProvenance, null, DetectedUnitKind.WORD, hint.surface)
-        val dictionaryProvenance = LexicalProvenance(LexicalRole.DICTIONARY, "fixture", "1")
-        val lexical = HistoryDisplay(HistoryDisplayPart.DICTIONARY, 0, HistoryCandidateRole.PRIMARY,
-            HistoryPartSelection.PRIMARY_DESIGNATED, LexicalDisposition.Selected, listOf(hint),
-            dictionary.candidates.single().gloss, dictionaryProvenance, dictionaryProvenance, null)
+            HistoryPartSelection.PRIMARY_DESIGNATED, LexicalDisposition.Selected, listOf(expression),
+            "ate an apple", contextProvenance, contextProvenance, null, DetectedUnitKind.MULTIWORD, expression.surface)
+        val lexical = dictionaryHistoryRow(hint, dictionary.candidates.single(), LookupResolution.RESOLVED)
         val ack = acknowledgement(id, block.blockId, block.text, start, start + 5, "comió", "comió",
             dictionary, sessionId = "context-first")
         repository.recordHistoryDisplay("context-first", request, contextual, 1)
+        assertEquals(expression.surface, repository.history().single().surfaceForm)
         repository.recordHistoryDisplay("context-first", request, lexical, 2, ack)
         val other = ack.copy(sessionId = "dictionary-first")
         repository.recordHistoryDisplay("dictionary-first", request, lexical, 3, other)
         repository.recordHistoryDisplay("dictionary-first", request, contextual, 4)
         assertEquals(2, repository.history().size)
+        repository.close()
+        database = UserDatabase(context, DB)
+        repository = UserRepository(context, database)
         val byId = repository.history().associateBy { it.id }
         assertEquals(listOf(HistoryDisplayPart.CONTEXTUAL, HistoryDisplayPart.DICTIONARY),
             byId.getValue("context-first").displays.map { it.part })
         assertEquals(listOf(HistoryDisplayPart.DICTIONARY, HistoryDisplayPart.CONTEXTUAL),
             byId.getValue("dictionary-first").displays.map { it.part })
+        assertEquals(expression.surface, byId.getValue("context-first").surfaceForm)
+        assertEquals(hint.surface, byId.getValue("dictionary-first").surfaceForm)
+        assertEquals(listOf(listOf(expression), listOf(hint)),
+            byId.getValue("context-first").displays.map { it.sourceSegments })
+        assertEquals(listOf(lexical.gloss, contextual.gloss), byId.getValue("dictionary-first").displays.map { it.gloss })
         assertEquals(1L, byId.getValue("context-first").occurredAt)
         assertEquals(3L, byId.getValue("dictionary-first").occurredAt)
         assertEquals(2, count("SELECT COUNT(*) FROM lookup_events"))
         assertEquals(1, count("SELECT COUNT(*) FROM saved_words"))
         assertEquals(1, count("SELECT COUNT(*) FROM contextual_provisional_units"))
+    }
+
+    @Test
+    fun dictionaryProjectionReplayChecksVisibleAndHiddenPayloadAndPresence() {
+        val id = importSample()
+        val (document, blocks) = requireNotNull(repository.loadDocument(id))
+        val block = blocks.first()
+        fun request(form: String): Pair<LexicalLookupRequest, LexicalSpan> {
+            val start = block.text.indexOf(form)
+            val hint = LexicalSpan(start, start + form.length, form)
+            return LexicalLookupRequest(id, document.contentHash, document.documentModelVersion,
+                document.blocksRevision, block.blockId, block.blockTextHash, block.text, block.text, 0,
+                "es", "en", LexicalRequestKind.LEXICAL_TAP, start, hint) to hint
+        }
+        DictionaryInstaller.open(context).use { fixture ->
+            val (tap, hint) = request("vino")
+            val local = fixture.lookup("vino")
+            val ack = acknowledgement(id, block.blockId, block.text, hint.startUtf16, hint.endUtf16,
+                hint.surface, hint.surface, local, sessionId = "ambiguous")
+            val visible = dictionaryHistoryRow(hint, local.candidates.first(), LookupResolution.AMBIGUOUS)
+            assertThrows(IllegalArgumentException::class.java) {
+                repository.recordHistoryDisplay("ambiguous", tap,
+                    visible.copy(dictionaryRef = visible.dictionaryRef!!.copy(opaqueId = "another-sense")), 1, ack)
+            }
+            assertThrows(IllegalArgumentException::class.java) {
+                repository.recordHistoryDisplay("ambiguous", tap, visible.copy(gloss = "wrong displayed gloss"), 1, ack)
+            }
+            assertThrows(IllegalArgumentException::class.java) {
+                repository.recordHistoryDisplay("ambiguous", tap,
+                    visible.copy(engine = visible.engine!!.copy(legacyVersion = "another-version")), 1, ack)
+            }
+            assertTrue(repository.history().isEmpty())
+            repository.recordHistoryDisplay("ambiguous", tap, visible, 1, ack)
+            repository.recordHistoryDisplay("ambiguous", tap, visible, 1, ack)
+            val hidden = ack.candidates.last()
+            val changed = ack.copy(candidates = listOf(ack.candidates.first(),
+                hidden.copy(candidate = hidden.candidate.copy(gloss = "changed hidden gloss"))))
+            assertThrows(IllegalArgumentException::class.java) {
+                repository.recordHistoryDisplay("ambiguous", tap, visible, 1, changed)
+            }
+            assertThrows(IllegalArgumentException::class.java) {
+                repository.recordHistoryDisplay("ambiguous", tap, visible, 1)
+            }
+            val absent = ack.copy(sessionId = "alternative-only")
+            repository.recordHistoryDisplay("alternative-only", tap, visible, 2)
+            assertThrows(IllegalArgumentException::class.java) {
+                repository.recordHistoryDisplay("alternative-only", tap, visible, 2, absent)
+            }
+            assertEquals(1, count("SELECT COUNT(*) FROM lookup_events"))
+            assertEquals(2, count("SELECT COUNT(*) FROM lookup_candidates"))
+            assertEquals(0, count("SELECT COUNT(*) FROM saved_words"))
+
+            val (wordTap, word) = request("comió")
+            val wordResult = fixture.lookup("comió")
+            val direct = acknowledgement(id, block.blockId, block.text, word.startUtf16, word.endUtf16,
+                word.surface, word.surface, wordResult, sessionId = "direct")
+            val row = dictionaryHistoryRow(word, wordResult.candidates.single(), LookupResolution.RESOLVED)
+            repository.recordHistoryDisplay("direct", wordTap, row, 3, direct)
+            val epoch = count("SELECT epoch FROM learning_epochs")
+            repository.recordHistoryDisplay("direct", wordTap, row, 3, direct)
+            assertEquals(epoch, count("SELECT epoch FROM learning_epochs"))
+            assertEquals(2, count("SELECT COUNT(*) FROM lookup_events"))
+            assertEquals(3, count("SELECT COUNT(*) FROM lookup_display_snapshots"))
+            assertEquals(3, repository.history().size)
+        }
+    }
+
+    private fun dictionaryHistoryRow(
+        hint: LexicalSpan,
+        candidate: net.awkay.spanishreader.integration.core.dictionary.LocalDictionaryCandidate,
+        resolution: LookupResolution,
+    ): HistoryDisplay {
+        val resource = LexicalResource("sqlite-fixture", candidate.dictionaryVersion)
+        val provenance = LexicalProvenance(LexicalRole.DICTIONARY, "fixture", "1", resource)
+        val direct = resolution == LookupResolution.RESOLVED
+        return HistoryDisplay(HistoryDisplayPart.DICTIONARY, candidate.rank,
+            if (direct) HistoryCandidateRole.PRIMARY else HistoryCandidateRole.ALTERNATIVE,
+            if (direct) HistoryPartSelection.PRIMARY_DESIGNATED else HistoryPartSelection.AMBIGUOUS,
+            if (direct) LexicalDisposition.Selected else LexicalDisposition.Ambiguous(), listOf(hint),
+            candidate.gloss, provenance, provenance,
+            LexicalEngineInfo("fixture", "1", setOf(LexicalRequestKind.LEXICAL_TAP), null, candidate.dictionaryVersion),
+            dictionaryRef = DictionarySenseRef(resource.id, candidate.senseUid, resource.version,
+                SenseReferenceKind.LEGACY_MEANING_ID))
     }
 
     @Test

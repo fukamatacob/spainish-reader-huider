@@ -11,6 +11,7 @@ import net.awkay.spanishreader.integration.core.language.contract.LexicalLookupR
 import net.awkay.spanishreader.integration.core.language.contract.invalidReason
 import net.awkay.spanishreader.integration.core.language.contract.matchesSegments
 import net.awkay.spanishreader.integration.core.language.contract.LexicalPart
+import net.awkay.spanishreader.integration.core.language.contract.SenseReferenceKind
 import net.awkay.spanishreader.integration.core.learning.EncounterEvidence
 import net.awkay.spanishreader.integration.core.learning.EncounterIdentity
 import net.awkay.spanishreader.integration.core.learning.EncounterState
@@ -849,6 +850,16 @@ class UserRepository(
                 require(gesture.startUtf16 == dictionary.tokenStartUtf16 && gesture.endUtf16 == dictionary.tokenEndUtf16)
                 require(dictionary.displayResolution == LookupResolution.AMBIGUOUS ||
                     display.role == HistoryCandidateRole.PRIMARY) { "A hidden primary cannot confirm a unit" }
+                val ref = requireNotNull(display.dictionaryRef) { "Dictionary projection has no displayed reference" }
+                val resource = display.provenance.resource
+                val candidate = dictionary.candidates.singleOrNull { it.candidate.senseUid == ref.opaqueId }?.candidate
+                require(ref.kind == SenseReferenceKind.LEGACY_MEANING_ID &&
+                    (resource == null || ref.namespace == resource.id && ref.resourceVersion == resource.version) &&
+                    display.engine?.legacyVersion == dictionary.dictionaryVersion &&
+                    candidate != null && candidate.gloss == display.gloss &&
+                    candidate.dictionaryVersion == dictionary.dictionaryVersion) {
+                    "Dictionary projection differs from the displayed candidate"
+                }
             }
         } else {
             require(dictionary == null && display.dictionaryRef == null && display.detectedKind != null)
@@ -856,7 +867,8 @@ class UserRepository(
             require(HistoryDisplayCodec.disposition(display.disposition) in setOf("SELECTED", "AMBIGUOUS"))
         }
         val binding = HistoryDisplayCodec.binding(request)
-        val evidence = HistoryDisplayCodec.evidence(display)
+        val frozenProjection = dictionary?.let { it.copy(candidates = it.candidates.sortedBy { row -> row.candidate.rank }) }
+        val evidence = HistoryDisplayCodec.evidence(display, frozenProjection)
         require(evidence.length <= 64_000) { "Lookup display evidence is too large" }
         val disposition = HistoryDisplayCodec.disposition(display.disposition)
         db.beginTransaction()
@@ -884,9 +896,14 @@ class UserRepository(
                     true
                 }
             }
+            if (exists && frozenProjection != null) {
+                require(readEventSnapshot(focusId) == frozenProjection.toStoredSnapshot(frozenProjection.displayPayloadHash())) {
+                    "Conflicting dictionary projection replay"
+                }
+            }
             if (!exists) {
                 // Nested SQLite transaction participates in the enclosing root/snapshot transaction.
-                if (dictionary != null) recordDisplayedLookup(dictionary)
+                if (frozenProjection != null) recordDisplayedLookup(frozenProjection)
                 val provisional = if (display.part == HistoryDisplayPart.CONTEXTUAL) {
                     ensureProvisionalUnit(HistoryDisplayCodec.occurrenceKey(request, display))
                 } else null
@@ -1418,11 +1435,13 @@ class UserRepository(
                 val id = cursor.getString(0)
                 val part = cursor.getNullableString(10)?.let(HistoryDisplayPart::valueOf)
                 val gloss = cursor.getNullableString(13)
-                if (part != null && gloss != null) {
-                    displays.getOrPut(id) { mutableListOf() } += HistoryDisplayRecord(
+                val display = if (part != null && gloss != null) {
+                    HistoryDisplayRecord(
                         part, HistoryCandidateRole.valueOf(cursor.getString(11)), cursor.getString(12), gloss,
+                        HistoryDisplayCodec.sourceSegments(cursor.getString(14)),
                     )
-                }
+                } else null
+                if (display != null) displays.getOrPut(id) { mutableListOf() } += display
                 if (id !in rows) {
                     val resolution = cursor.getNullableString(4)?.let(LookupResolution::valueOf)
                         ?: if (cursor.getNullableString(12) == "AMBIGUOUS") LookupResolution.AMBIGUOUS
@@ -1431,14 +1450,14 @@ class UserRepository(
                         id = id,
                         documentId = cursor.getString(1),
                         documentTitle = cursor.getString(2),
-                        surfaceForm = cursor.getNullableString(3)
-                            ?: HistoryDisplayCodec.sourceSegments(cursor.getString(14)).joinToString(" ") { it.surface },
+                        surfaceForm = display?.sourceForm ?: cursor.getString(3),
                         lemma = cursor.getNullableString(6),
                         gloss = cursor.getNullableString(8) ?: gloss,
                         resolution = resolution,
                         occurredAt = cursor.getLong(5),
                         selectedCandidateGloss = cursor.getNullableString(9),
                         originalDictionaryResolution = cursor.getNullableString(7)?.let(LookupResolution::valueOf),
+                        headingSourceSegments = display?.sourceSegments.orEmpty(),
                     )
                 }
             }

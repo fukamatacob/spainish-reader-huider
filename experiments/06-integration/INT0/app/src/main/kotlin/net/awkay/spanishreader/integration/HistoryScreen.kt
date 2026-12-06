@@ -68,7 +68,10 @@ fun HistoryScreen(items: List<LookupEventRecord>, onBack: () -> Unit) {
                                     HistoryDisplayPart.CONTEXTUAL -> "In context"
                                     HistoryDisplayPart.DICTIONARY -> "Dictionary"
                                 }
-                                Text("$label · ${display.gloss}", style = MaterialTheme.typography.bodyMedium)
+                                val source = if (display.sourceSegments != item.headingSourceSegments) {
+                                    " · ${display.sourceForm}"
+                                } else ""
+                                Text("$label$source · ${display.gloss}", style = MaterialTheme.typography.bodyMedium)
                             }
                         }
                         item.selectedCandidateGloss?.let {

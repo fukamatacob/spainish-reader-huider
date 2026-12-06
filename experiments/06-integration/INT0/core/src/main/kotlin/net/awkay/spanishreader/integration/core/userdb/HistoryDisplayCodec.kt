@@ -7,6 +7,7 @@ import net.awkay.spanishreader.integration.core.language.contract.LexicalLookupR
 import net.awkay.spanishreader.integration.core.language.contract.LexicalPart
 import net.awkay.spanishreader.integration.core.language.contract.LexicalProvenance
 import net.awkay.spanishreader.integration.core.language.contract.LexicalSpan
+import net.awkay.spanishreader.integration.core.model.CanonicalHash
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -39,7 +40,15 @@ internal object HistoryDisplayCodec {
         put("targetLanguage", request.targetLanguageTag)
     }
 
-    fun evidence(display: HistoryDisplay): String = JSONObject().apply {
+    fun evidence(display: HistoryDisplay, legacyProjection: LookupAcknowledgement?): String = JSONObject().apply {
+        if (display.part == HistoryDisplayPart.DICTIONARY) {
+            put("legacyProjection", legacyProjection?.let { ack ->
+                JSONObject().put("id", ack.sessionId).put("payload", CanonicalHash.displayPayload(
+                    listOf(ack.displayPayloadHash(), ack.contextSentence, ack.resultSource.name,
+                        ack.trigger.name, ack.occurredAt.toString()) + ack.candidates.map { it.candidate.normalizedLemma },
+                ))
+            } ?: JSONObject.NULL)
+        }
         put("segments", display.sourceSegments.json())
         put("partSelection", display.partSelection.name)
         put("slot", display.slot)
