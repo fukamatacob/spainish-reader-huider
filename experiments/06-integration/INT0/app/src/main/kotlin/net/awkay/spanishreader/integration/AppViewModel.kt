@@ -2556,9 +2556,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     init {
-        // The first Library result can open Reader immediately when a text can resume.
-        // Start after the Reader and Library mutation state has been initialized.
-        refreshLibrary()
+        // Dispatch past construction and MainActivity's synchronous launch Share delivery.
+        // Even a synchronous Library result must not resume Reader ahead of that intent.
+        viewModelScope.launch(Dispatchers.Main) { refreshLibrary() }
     }
 
 }
