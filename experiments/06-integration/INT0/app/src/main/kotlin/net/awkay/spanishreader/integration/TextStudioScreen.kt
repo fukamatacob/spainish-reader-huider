@@ -143,14 +143,19 @@ internal fun TextStudioScreen(vm: AppViewModel) {
                 }
             }) { vm.editStudioSettings(settings.copy(length = it)) }
         }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Switch(checked = vm.studioUsePinned, onCheckedChange = vm::useStudioPinned)
-            Text("Include pinned words")
+        if (mode != StudioMode.PRACTICE) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Switch(checked = vm.studioUsePinned, onCheckedChange = vm::useStudioPinned)
+                Text("Include pinned words")
+            }
         }
         if (vm.studioUsePinned) {
             when {
                 pinned == null -> Text("Waiting for pinned words.")
-                pinned.words.isEmpty() -> Text("Pin words in Vocabulary or turn off pinned words.")
+                pinned.words.isEmpty() -> Text(
+                    if (mode == StudioMode.PRACTICE) "Pin words in Vocabulary to start practicing."
+                    else "Pin words in Vocabulary or turn off pinned words.",
+                )
                 else -> Text(pinned.words.joinToString("\n"), modifier = Modifier.testTag("studio-selected-words"))
             }
             if (pinned != null) Text("${pinned.words.size} selected · ${pinned.excluded} excluded")

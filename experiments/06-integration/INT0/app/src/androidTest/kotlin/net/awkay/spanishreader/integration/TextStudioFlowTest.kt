@@ -90,6 +90,81 @@ class TextStudioFlowTest {
         }
     }
 
+    @Test fun txtAdaptOfflineAndMissingKeyRetainProvenanceAndDuplicateUsesExistingFlow() = withStudio { app, store, cloud ->
+        val file = java.io.File(app.filesDir, "studio-synthetic.txt")
+        file.writeText("\uFEFFLa estación abrió a las ocho.\n\nAna compró una entrada.")
+        try {
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                val vm = viewModel(scenario)
+                compose.waitUntil(20_000) { vm.importDraftRestored }
+                compose.runOnIdle { vm.importTxt(android.net.Uri.fromFile(file)) }
+                compose.waitUntil(20_000) { vm.importPreview is ImportPreview.Ready }
+                val source = vm.importDraft!!
+                assertEquals(DocumentSourceKind.TXT, source.sourceKind)
+                assertTrue(source.original!!.hadBom)
+                cloud.online = false
+                compose.onNodeWithTag("studio-adapt").performScrollTo().performClick()
+                compose.waitUntil(20_000) { vm.studioError?.contains("No internet") == true }
+                assertEquals(0, cloud.calls.get())
+                runBlocking { cloud.coordinator.deleteKey() }
+                cloud.online = true
+                compose.onNodeWithTag("studio-request").performScrollTo().performClick()
+                compose.waitUntil(20_000) { vm.studioError?.contains("key") == true && !vm.studioRunning }
+                assertEquals(0, cloud.calls.get())
+                assertEquals(source.toSnapshot(), (store.importDraftStore.load() as ImportDraftStore.LoadResult.Loaded).snapshot)
+                runBlocking { cloud.coordinator.saveKey("synthetic-studio-replacement") }
+                compose.onNodeWithTag("studio-request").performScrollTo().performClick()
+                compose.waitUntil(20_000) { vm.studioResultEditing }
+                val generated = vm.importPreview as ImportPreview.Ready
+                val id = store.userRepository.importDocument(generated.document, DocumentSourceKind.PASTE)
+                compose.onNodeWithTag("import-save-later").performClick()
+                compose.waitUntil(20_000) { vm.pendingImportDuplicate != null }
+                compose.onNodeWithTag("import-duplicate-cancel").performClick()
+                compose.onNodeWithText("Use original draft").performScrollTo().performClick()
+                compose.onNodeWithText("Discard result").performClick()
+                compose.waitUntil(20_000) { vm.importPreview is ImportPreview.Ready }
+                assertEquals(source.toSnapshot(), vm.importDraft!!.toSnapshot())
+                assertEquals(id, store.userRepository.listLibrary().single().document.id)
+                assertTrue(store.userRepository.history().isEmpty())
+            }
+        } finally {
+            file.delete()
+        }
+    }
+
+    @Test fun practiceSendsSelectedPinnedWordAndCanOpenReviewedResult() = withStudio { _, store, cloud ->
+        val db = store.userRepository.databaseForTests()
+        assertEquals(6, db.version)
+        for ((term, status) in listOf("puesto" to "PINNED", "parque" to "KNOWN")) {
+            db.execSQL(
+                """INSERT INTO lexical_units(id,identity_key,unit_kind,lemma,normalized_lemma,dictionary_version,
+                    gloss_snapshot,display_form,created_at,updated_at) VALUES (?,?, 'FORM_ONLY',?,?,'test',?,?,1,1)""",
+                arrayOf("id-$term", "key-$term", term, term, "meaning", term),
+            )
+            db.execSQL("INSERT INTO saved_words VALUES (?,?,1,1)", arrayOf("id-$term", status))
+        }
+        val originalWords = store.userRepository.vocabularyEntries()
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            val vm = viewModel(scenario)
+            compose.waitUntil(20_000) { vm.importDraftRestored }
+            compose.onNodeWithText("Vocabulary").performClick()
+            compose.onNodeWithText("Practice vocabulary").performClick()
+            compose.waitUntil(20_000) { vm.studioPinned?.words == listOf("puesto — meaning") }
+            compose.onNodeWithTag("studio-request").performScrollTo().performClick()
+            compose.waitUntil(20_000) { vm.studioResultEditing }
+            assertEquals(1, cloud.calls.get())
+            assertTrue(cloud.lastRequestBody!!.contains("puesto"))
+            assertFalse(cloud.lastRequestBody!!.contains("parque"))
+            assertFalse(cloud.lastRequestBody!!.contains("id-puesto"))
+            assertTrue(store.userRepository.listLibrary().isEmpty())
+            compose.onNodeWithTag("import-start-reading").performClick()
+            compose.waitUntil(20_000) { vm.reader?.readerDocument != null }
+            assertEquals("AI generated text", store.userRepository.listLibrary().single().document.sourceName)
+            assertEquals(originalWords, store.userRepository.vocabularyEntries())
+            assertTrue(store.userRepository.history().isEmpty())
+        }
+    }
+
     private fun viewModel(scenario: ActivityScenario<MainActivity>): AppViewModel {
         lateinit var vm: AppViewModel
         scenario.onActivity { vm = ViewModelProvider(it)[AppViewModel::class.java] }

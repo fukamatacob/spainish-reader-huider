@@ -2653,6 +2653,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun useStudioPinned(value: Boolean) {
+        if (studioMode == StudioMode.PRACTICE) return
         invalidateStudioRequest()
         studioUsePinned = value
         if (studioMode == StudioMode.ADAPT) {

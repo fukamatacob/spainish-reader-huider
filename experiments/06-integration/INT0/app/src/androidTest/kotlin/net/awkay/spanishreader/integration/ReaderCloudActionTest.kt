@@ -30,6 +30,8 @@ internal class MockReaderCloud(
     private val studioResponse: String? = null,
 ) {
     val calls = AtomicInteger()
+    @Volatile var lastRequestBody: String? = null
+        private set
     @Volatile var online = initialOnline
     @Volatile var clock = 0L
     @Volatile var gate: CompletableDeferred<Unit>? = null
@@ -54,6 +56,7 @@ internal class MockReaderCloud(
     val coordinator = LlmCoordinator(store, { online }, { connections, credentials, admit ->
         LlmClient.createForTesting(connections, credentials, object : LlmTransport {
             override suspend fun execute(request: net.awkay.spanishreader.poc05d.llm.LlmHttpRequest): LlmHttpResponse {
+                if (studioResponse != null) lastRequestBody = request.body
                 calls.incrementAndGet()
                 val pending = gate
                 val returnAfterCancellation = deliverLateResponse
