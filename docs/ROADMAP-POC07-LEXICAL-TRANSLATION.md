@@ -208,6 +208,14 @@ Gates не отменяются: production quality gate
 открытыми, как и остальные release gates Roadmap. Функциональный Android gate,
 device performance, UX и лицензии проверяются в своих scope.
 
+## 7.2. Release Readiness: R8 / Keep Rules / JNI (обязательный gate VII)
+
+Решение владельца от 7 декабря 2026 г. — [AUD-RELEASE-BUILD #41](https://github.com/fukamatacob/spainish-reader-huider/issues/41). До допуска распространения выполнить отдельную приёмку оптимизированной Android Release-сборки с принятым Language Core. Проверить эффективные default/consumer/project rules R8, ONNX Runtime, Bergamot JNI, reflection/serialization и динамически используемые ресурсы; настроить минимально достаточные keep rules, обосновать исключения. Не отключать R8 или оптимизацию без диагностированной необходимости и решения TL.
+
+На checkpoint `47dc9cf2591cfffef8ccd889258eee170b2060ad` собственные правила в `app/proguard-rules.pro` отсутствуют, достаточность правил зависимостей не проверена; experimental release намеренно заблокирован AGP. Это незакрытая release-проверка, а не установленный дефект Debug. Снять ограничение только после допуска production candidate и ресурсов отдельным TASK/GO; текущие Debug-задачи не блокировать.
+
+**Gate:** воспроизводимая закрытая Release-сборка с реальным LC, R8 и shrinking; проверка native/ABI, упаковки и офлайн-загрузки моделей/словарей; целевая функциональная parity с Debug того же SHA, cold/warm startup, согласованные memory/latency/size checks, сохранность данных при обновлении, физический ARM64 и согласованная SDK/ABI-матрица. Приватно сохранить mapping.txt и диагностические артефакты соответствующей сборки; независимая TL-приёмка. Подробные критерии — в #41. Существующие production Android и licence gates сохраняются. Публичный выпуск и использование production signing credentials требуют отдельного решения владельца. NOT GO; не менять порядок текущих задач.
+
 ## 8. Переход через gates
 
 Перед переходом к зависимому этапу TL проверяет применимые критерии
