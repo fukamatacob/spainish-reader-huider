@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sparkle Loader — варианты анимации</title>
+<link href="https://fonts.googleapis.com/css2?family=Literata:wght@400;700&family=Manrope:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#F5F0E8;--cd:#FFFDF9;--ink:#352D25;--mut:#6B6055;--ln:#E3D9CB;--tc:#A34B28;--sel:rgba(163,75,40,.6);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#1D1814;--cd:#27201B;--ink:#F3ECE2;--mut:#B9AB9C;--ln:#3A312A;--tc:#E58A62;--sel:rgba(229,138,98,.75)}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#1D1814;--cd:#27201B;--ink:#F3ECE2;--mut:#B9AB9C;--ln:#3A312A;--tc:#E58A62;--sel:rgba(229,138,98,.75)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Manrope','DM Sans',system-ui,sans-serif}
+.w{max-width:460px;margin:0 auto;padding:22px 16px 44px}
+h1{font:700 27px/1.15 'Literata',Georgia,serif;margin:0 0 6px}
+.sub{color:var(--mut);font-size:14px;line-height:1.5;margin:0 0 18px}
+.stage{background:var(--cd);border-radius:26px;padding:18px;box-shadow:0 1px 2px rgba(0,0,0,.06),0 10px 26px rgba(0,0,0,.07)}
+.lbl{font-size:12px;font-weight:600;color:var(--mut)}
+.sent{font:400 19px/1.5 'Literata',Georgia,serif;margin:6px 0 14px}
+.ld{display:flex;align-items:center;gap:14px;padding:14px;border-radius:20px;background:var(--bg)}
+.ld small{display:block;color:var(--mut);font-size:12.5px;margin-top:3px}
+.lw0{width:84px;height:84px;flex:none}
+.shim{font-weight:600;font-size:16px;background:linear-gradient(90deg,var(--mut) 40%,var(--tc) 50%,var(--mut) 60%) 0 0/200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shim 2.2s linear infinite}
+.btn{margin-top:12px;height:48px;border-radius:24px;background:color-mix(in srgb,var(--tc) 14%,var(--cd));display:flex;align-items:center;justify-content:center;gap:10px}
+.mini{width:28px;height:28px;flex:none}
+.ctl{display:flex;align-items:center;justify-content:space-between;margin:18px 0 12px;font-size:13px;color:var(--mut)}
+.seg{display:flex;background:var(--ln);border-radius:12px;padding:3px}
+.seg button{border:0;background:none;color:var(--mut);font:600 13px 'Manrope',sans-serif;padding:7px 12px;border-radius:9px;cursor:pointer}
+.seg button.on{background:var(--cd);color:var(--ink)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cdv{all:unset;box-sizing:border-box;cursor:pointer;background:var(--cd);border-radius:22px;padding:14px 12px;border:2px solid transparent;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
+.cdv:focus-visible{outline:2px solid var(--tc);outline-offset:2px}
+.cdv.on{border-color:var(--sel)}
+.cdv .lw{width:92px;height:92px}
+.cdv b{font-size:15px;font-weight:700}
+.cdv span{font-size:12.5px;line-height:1.4;color:var(--mut)}
+svg.lo{display:block;width:100%;height:100%;overflow:visible}
+.tb{transform-box:fill-box;transform-origin:center}
+.c50{transform-origin:50px 50px}
+@keyframes bl{0%{transform:scale(.78) rotate(0)}50%{transform:scale(1.1) rotate(45deg)}100%{transform:scale(.78) rotate(90deg)}}
+@keyframes gl{0%,100%{transform:scale(.8);opacity:.5}50%{transform:scale(1.15);opacity:1}}
+@keyframes tw{0%,100%{transform:scale(0) rotate(0);opacity:0}50%{transform:scale(1) rotate(90deg);opacity:1}}
+@keyframes sp360{to{transform:rotate(360deg)}}
+@keyframes spr{to{transform:rotate(-360deg)}}
+@keyframes br{0%,100%{transform:scale(.88)}50%{transform:scale(1.12)}}
+@keyframes mrot{to{transform:rotate(90deg)}}
+@keyframes msh{0%,100%{transform:scaleX(.8);opacity:.6}33%{transform:scaleX(1.1);opacity:1}66%{transform:scaleX(.95);opacity:.8}}
+@keyframes pop{0%{transform:scale(1)}8%{transform:scale(.78)}22%{transform:scale(1.07)}36%,100%{transform:scale(1)}}
+@keyframes hop{0%{transform:translate(31px,31px) scale(0)}5%{transform:translate(31px,31px) scale(1.15)}20%{transform:translate(31px,31px) scale(1)}24%{transform:translate(31px,31px) scale(0)}25%{transform:translate(69px,31px) scale(0)}30%{transform:translate(69px,31px) scale(1.15)}45%{transform:translate(69px,31px) scale(1)}49%{transform:translate(69px,31px) scale(0)}50%{transform:translate(69px,69px) scale(0)}55%{transform:translate(69px,69px) scale(1.15)}70%{transform:translate(69px,69px) scale(1)}74%{transform:translate(69px,69px) scale(0)}75%{transform:translate(31px,69px) scale(0)}80%{transform:translate(31px,69px) scale(1.15)}95%{transform:translate(31px,69px) scale(1)}99%,100%{transform:translate(31px,69px) scale(0)}}
+@keyframes fl1{0%,4%{transform:scaleX(0)}32%{transform:scaleX(1)}90%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}
+@keyframes fl2{0%,40%{transform:scaleX(0)}62%{transform:scaleX(1)}90%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}
+@keyframes fl3{0%,70%{transform:scaleX(0)}84%{transform:scaleX(1)}90%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}
+@keyframes wr{0%{transform:translate(14px,33.5px) scale(.5);opacity:0}4%{transform:translate(14px,33.5px) scale(1);opacity:1}32%{transform:translate(86px,33.5px) scale(1);opacity:1}35%{transform:translate(86px,33.5px) scale(.4);opacity:0}36%{transform:translate(14px,49.5px) scale(.4);opacity:0}40%{transform:translate(14px,49.5px) scale(1);opacity:1}62%{transform:translate(72px,49.5px) scale(1);opacity:1}65%{transform:translate(72px,49.5px) scale(.4);opacity:0}66%{transform:translate(14px,65.5px) scale(.4);opacity:0}70%{transform:translate(14px,65.5px) scale(1);opacity:1}84%{transform:translate(54px,65.5px) scale(1);opacity:1}90%,100%{transform:translate(54px,65.5px) scale(1.5);opacity:0}}
+@keyframes swp{0%{transform:rotate(0)}40%,50%{transform:rotate(180deg)}90%,100%{transform:rotate(360deg)}}
+@keyframes swc{0%{transform:rotate(0)}40%,50%{transform:rotate(-180deg)}90%,100%{transform:rotate(-360deg)}}
+@keyframes burst{0%,14%{transform:scale(0) rotate(0)}20%{transform:scale(1.3) rotate(45deg)}28%,64%{transform:scale(0) rotate(90deg)}70%{transform:scale(1.3) rotate(135deg)}78%,100%{transform:scale(0) rotate(180deg)}}
+@keyframes shim{from{background-position:100% 0}to{background-position:-100% 0}}
+</style></head><body><div class="w" id="app"></div>
+<script>
+const C0={tc:'#A34B28',oc:'#C98414',sg:'#5E6B3C',sb:'#3F6B79',pp:'#FFF8F1',sf:'#F2B63D',tr:'rgba(53,45,37,.1)',gl:'rgba(163,75,40,.13)'};
+const C1={tc:'#E58A62',oc:'#E3A62D',sg:'#9DB07A',sb:'#7FB0C0',pp:'#FFF8F1',sf:'#F2B63D',tr:'rgba(255,255,255,.13)',gl:'rgba(229,138,98,.17)'};
+let K=1,sel=0,C=C0;
+const t=s=>(s*K).toFixed(2)+'s';
+const sh=(R,a,b,c)=>`M0,${-R}C${a},${-b} ${b},${-c} ${R},0C${b},${c} ${a},${b} 0,${R}C${-a},${b} ${-b},${c} ${-R},0C${-b},${-c} ${-a},${-b} 0,${-R}Z`;
+const sp=R=>sh(R,.13*R,.46*R,.13*R);
+const svg=x=>`<svg class="lo" viewBox="0 0 100 100" aria-hidden="true">${x}</svg>`;
+const L=[
+()=>svg(`<g transform="translate(50,50)"><circle r="34" fill="${C.gl}" class="tb" style="animation:gl ${t(2.4)} ease-in-out infinite"/><g class="tb" style="animation:bl ${t(2.4)} ease-in-out infinite"><path d="${sp(30)}" fill="${C.tc}"/></g></g><g transform="translate(77,23)"><g class="tb" style="animation:tw ${t(2.4)} ease-in-out infinite"><path d="${sp(10)}" fill="${C.oc}"/></g></g><g transform="translate(23,77)"><g class="tb" style="animation:tw ${t(2.4)} ease-in-out -${t(1.2)} infinite"><path d="${sp(8)}" fill="${C.sg}"/></g></g><circle cx="83" cy="68" r="2.4" fill="${C.sb}" class="tb" style="animation:tw ${t(2.4)} ease-in-out -${t(.6)} infinite"/><circle cx="19" cy="31" r="2.4" fill="${C.oc}" class="tb" style="animation:tw ${t(2.4)} ease-in-out -${t(1.8)} infinite"/>`),
+()=>svg(`<circle cx="50" cy="50" r="40" fill="none" stroke="${C.tr}" stroke-width="1.6"/><circle cx="50" cy="50" r="26" fill="none" stroke="${C.tr}" stroke-width="1.6"/><g class="c50" style="animation:sp360 ${t(2.6)} linear infinite"><circle cx="50" cy="10" r="5.5" fill="${C.oc}"/><circle cx="50" cy="90" r="4" fill="${C.sb}"/></g><g class="c50" style="animation:spr ${t(1.7)} linear infinite"><circle cx="50" cy="24" r="4.5" fill="${C.sg}"/></g><g transform="translate(50,50)"><g class="tb" style="animation:br ${t(1.8)} ease-in-out infinite"><path d="${sp(15)}" fill="${C.tc}"/></g></g>`),
+()=>{const S=sh(28,3.64,12.88,3.64),O=sh(21,11.6,21,11.6),F=sh(25,8.75,19.5,8.75),D=t(3.6),e='.55 0 .3 1';return svg(`<ellipse cx="50" cy="88" rx="16" ry="3" fill="${C.tr}" class="tb" style="animation:msh ${D} ease-in-out infinite"/><g transform="translate(50,46)"><g class="tb" style="animation:mrot ${D} ease-in-out infinite"><path fill="${C.tc}" d="${S}"><animate attributeName="d" dur="${D}" repeatCount="indefinite" calcMode="spline" keyTimes="0;.33;.66;1" keySplines="${e};${e};${e}" values="${S};${O};${F};${S}"/><animate attributeName="fill" dur="${D}" repeatCount="indefinite" keyTimes="0;.33;.66;1" values="${C.tc};${C.oc};${C.sg};${C.tc}"/></path></g></g>`)},
+()=>{const P=[[14,14,C.tc],[52,14,C.oc],[52,52,C.sb],[14,52,C.sg]];return svg(P.map((p,n)=>`<rect x="${p[0]}" y="${p[1]}" width="34" height="34" rx="10" fill="${p[2]}" class="tb" style="animation:pop ${t(2.4)} cubic-bezier(.3,.7,.3,1) -${t(2.4-n*.6)} infinite"/>`).join('')+`<g style="animation:hop ${t(2.4)} linear infinite"><path d="${sp(11)}" fill="${C.pp}"/></g>`)},
+()=>{const D=t(3.2),b=(y,w,f,n)=>`<rect x="14" y="${y}" width="${w}" height="8" rx="4" fill="${C.tr}"/><rect x="14" y="${y}" width="${w}" height="8" rx="4" fill="${f}" fill-opacity=".6" class="tb" style="transform-origin:0 50%;animation:fl${n} ${D} linear infinite"/>`;return svg(b(29.5,72,C.tc,1)+b(45.5,58,C.oc,2)+b(61.5,40,C.sg,3)+`<g style="animation:wr ${D} linear infinite"><path d="${sp(10)}" fill="${C.tc}"/></g>`)},
+()=>{const e=`cubic-bezier(.6,0,.3,1)`,T=(x,f,txt,c)=>`<g transform="translate(${x},50)"><g class="tb" style="animation:swc ${t(2.4)} ${e} infinite"><rect x="-15" y="-15" width="30" height="30" rx="10" fill="${f}"/><text y="4.5" text-anchor="middle" font-size="12.5" font-weight="700" fill="${c}" font-family="Manrope,DM Sans,sans-serif">${txt}</text></g></g>`;return svg(`<g class="c50" style="animation:swp ${t(2.4)} ${e} infinite">${T(32,C.tc,'ES',C.pp)}${T(68,C.oc,'EN','#2B241E')}</g><g transform="translate(50,50)"><g style="animation:burst ${t(2.4)} ease-out infinite"><path d="${sp(13)}" fill="${C.sf}"/></g></g>`)}
+];
+const V=[['Sparkle Bloom','Искра дышит и медленно поворачивается, рядом по очереди мерцают две маленькие. Самый узнаваемый и тихий.'],['Little Orbit','Искра в центре, вокруг неё кружат точки палитры на двух орбитах. Живой и компактный.'],['Soft Morph','Искра перетекает в круг и пухлую звезду, а цвет плывёт от терракоты к охре и шалфею.'],['Bento Pop','Четыре плитки по очереди вспыхивают под искрой. Прямая отсылка к Terra Bento.'],['Writing Sparkle','Искра пишет перевод по строкам и закрашивает их цветами палитры. Ближе всего к смыслу задачи.'],['Swap ES⇄EN','Плитки ES и EN меняются местами, в момент обмена вспыхивает искра. Самый переводческий.']];
+const isDark=()=>{const m=document.documentElement.dataset.theme;return m==='dark'||(m!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches)};
+function render(){
+C=isDark()?C1:C0;
+document.getElementById('app').innerHTML=`<h1>Sparkle Loader</h1><p class="sub">Шесть вариантов анимации для момента, когда уходит запрос к нейросети на перевод предложения. Нажмите на карточку, чтобы увидеть вариант в контексте.</p>
+<div class="stage"><div class="lbl">Sentence</div><p class="sent">Los equipos acordaron aumentar la potencia de los motores de Fórmula 1.</p><div class="ld" role="status"><div class="lw0">${L[sel]()}</div><div><div class="shim">Translating sentence…</div><small>AI request in progress</small></div></div><div class="btn"><div class="mini">${L[sel]()}</div><span class="shim" style="font-size:15px">Translating…</span></div></div>
+<div class="ctl"><span>Скорость анимации</span><div class="seg">${[[2,'0.5×'],[1,'1×'],[.5,'2×']].map(s=>`<button class="${K==s[0]?'on':''}" onclick="spd(${s[0]})">${s[1]}</button>`).join('')}</div></div>
+<div class="grid">${V.map((v,n)=>`<button class="cdv${n==sel?' on':''}" onclick="pick(${n})"><div class="lw">${L[n]()}</div><b>${v[0]}</b><span>${v[1]}</span></button>`).join('')}</div>`;
+}
+function pick(n){sel=n;render()}
+function spd(k){K=k;render()}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',render);
+new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+render();
+</script></body></html>
