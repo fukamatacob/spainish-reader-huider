@@ -185,11 +185,13 @@ sealed interface LookupUi {
     data class Failure(val message: String) : LookupUi
 }
 
-enum class AiAction { CLARIFY, TRANSLATE }
+enum class AiAction { CLARIFY, TRANSLATE, GRAMMAR }
 
 sealed interface AiUi {
     data object Idle : AiUi
     data object Loading : AiUi
     data class Success(val clarification: String, val alternatives: List<String>) : AiUi
+    data object GrammarLoading : AiUi
+    data class Grammar(val analysis: net.awkay.spanishreader.poc05d.llm.TeachingGrammarResponse) : AiUi
     data class Error(val message: String, val action: AiAction) : AiUi
 }

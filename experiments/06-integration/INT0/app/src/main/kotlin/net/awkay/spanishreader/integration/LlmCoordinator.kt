@@ -3,6 +3,8 @@ package net.awkay.spanishreader.integration
 import android.content.Context
 import kotlinx.coroutines.CancellationException
 import net.awkay.spanishreader.poc05e.secure.AndroidKeystoreSecretStore
+import net.awkay.spanishreader.poc05d.llm.TeachingGrammarRequest
+import net.awkay.spanishreader.poc05d.llm.TeachingGrammarResponse
 import net.awkay.spanishreader.poc05d.llm.AdaptTextRequest
 import net.awkay.spanishreader.poc05d.llm.GenerateTextRequest
 import net.awkay.spanishreader.poc05d.llm.GeneratedLearningText
@@ -107,6 +109,9 @@ class LlmCoordinator internal constructor(
                 LlmInvocationOrigin.USER_EXPLICIT,
             ),
         )
+
+    suspend fun grammar(request: TeachingGrammarRequest): LlmResult<TeachingGrammarResponse> =
+        normalizeNetworkFailure(session.teachingGrammar(connection.id, request))
 
     suspend fun generate(request: GenerateTextRequest): LlmResult<GeneratedLearningText> =
         normalizeNetworkFailure(session.generateText(connection.id, request))

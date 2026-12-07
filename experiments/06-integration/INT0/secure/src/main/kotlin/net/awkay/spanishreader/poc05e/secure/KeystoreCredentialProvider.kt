@@ -11,6 +11,8 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import net.awkay.spanishreader.poc05d.llm.TeachingGrammarRequest
+import net.awkay.spanishreader.poc05d.llm.TeachingGrammarResponse
 import net.awkay.spanishreader.poc05d.llm.ClarifyWordRequest
 import net.awkay.spanishreader.poc05d.llm.ClarifyWordResponse
 import net.awkay.spanishreader.poc05d.llm.ExplainWordRequest
@@ -285,6 +287,11 @@ class SecureLlmSession(
         origin: LlmInvocationOrigin = LlmInvocationOrigin.USER_EXPLICIT,
     ): LlmResult<TranslateSentenceResponse> =
         withCurrentService { it.translateSentence(connectionId, request, origin) }
+
+    suspend fun teachingGrammar(
+        connectionId: String, request: TeachingGrammarRequest,
+    ): LlmResult<TeachingGrammarResponse> =
+        withCurrentService { it.teachingGrammar(connectionId, request) }
 
     suspend fun visualGrammar(
         connectionId: String,

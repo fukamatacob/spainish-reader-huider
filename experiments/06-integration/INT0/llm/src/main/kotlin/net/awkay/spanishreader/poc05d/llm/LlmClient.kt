@@ -103,6 +103,12 @@ class LlmClient internal constructor(
     ): LlmResult<TranslateSentenceResponse> =
         execute(prepared, request) { LlmResponseParser.translation(it.content) }
 
+    internal suspend fun teachingGrammar(
+        prepared: LlmPreparedConnection,
+        request: TeachingGrammarRequest,
+    ): LlmResult<TeachingGrammarResponse> =
+        execute(prepared, request) { TeachingGrammarContract.parse(it.content, request) }
+
     suspend fun visualGrammar(
         connectionId: String,
         request: VisualGrammarRequest,

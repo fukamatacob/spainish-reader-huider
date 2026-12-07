@@ -70,6 +70,14 @@ class LlmService(
         client.translateSentence(prepared, request)
     }
 
+    suspend fun teachingGrammar(
+        connectionId: String,
+        request: TeachingGrammarRequest,
+        origin: LlmInvocationOrigin = LlmInvocationOrigin.USER_EXPLICIT,
+    ): LlmResult<TeachingGrammarResponse> = cached(connectionId, request, origin) { prepared ->
+        client.teachingGrammar(prepared, request)
+    }
+
     suspend fun visualGrammar(
         connectionId: String,
         request: VisualGrammarRequest,

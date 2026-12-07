@@ -227,6 +227,7 @@ fun ReaderScreen(
     }
 
     BackHandler {
+        if (controller.dismissGrammar()) return@BackHandler
         if (controller.selection != null) {
             controller.dismissSelection()
         } else {
@@ -1456,54 +1457,73 @@ private fun FullCard(
             shadowElevation = 8.dp,
         ) {
             Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
-                FullCardHeader(
-                    selection = selection,
-                    lemma = differingLemma(controller),
-                    status = controller.wordStatus,
-                    statusEnabled = controller.statusActionUnitId != null,
-                    statusBusy = controller.wordStatusBusy,
-                    onPin = { controller.setCurrentWordPinned(controller.wordStatus != SavedWordStatus.PINNED) },
-                    onKnown = { controller.setCurrentWordKnown(controller.wordStatus != SavedWordStatus.KNOWN) },
-                    onClose = onClose,
-                )
+                val grammar = controller.ai as? AiUi.Grammar
+                if (grammar != null) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text("Selected", style = LibraryType.meta)
+                            Text(grammar.analysis.focus, style = WordCardType.compactHeadline)
+                        }
+                        IconButton(onClick = onClose, modifier = Modifier.size(48.dp)) {
+                            Icon(Icons.Default.Close, contentDescription = "Close word card")
+                        }
+                    }
+                } else {
+                    FullCardHeader(
+                        selection = selection,
+                        lemma = differingLemma(controller),
+                        status = controller.wordStatus,
+                        statusEnabled = controller.statusActionUnitId != null,
+                        statusBusy = controller.wordStatusBusy,
+                        onPin = { controller.setCurrentWordPinned(controller.wordStatus != SavedWordStatus.PINNED) },
+                        onKnown = { controller.setCurrentWordKnown(controller.wordStatus != SavedWordStatus.KNOWN) },
+                        onClose = onClose,
+                    )
+                }
                 Spacer(Modifier.height(8.dp))
                 // The body is the only scrollable region. It has no weight() so it
                 // never stretches the card; when content exceeds the ceiling it
                 // becomes the part that scrolls.
+                val wordScroll = rememberScrollState()
+                val grammarScroll = rememberScrollState()
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .weight(1f, fill = false)
-                        .verticalScroll(rememberScrollState())
+                        .verticalScroll(if (controller.ai is AiUi.Grammar) grammarScroll else wordScroll)
                         .testTag("full-card-body"),
                 ) {
-                    // The experimental section sits above the legacy body so it
-                    // stays visible when the legacy lookup produced nothing. The
-                    // dictionary keeps its own separately labelled block, but only
-                    // when it actually has a resolved result to show.
-                    val legacyResolved = controller.lookup is LookupUi.Success ||
-                        controller.lookup is LookupUi.Multiple
-                    if (controller.contextualUiEnabled) {
-                        ContextualTranslationBlock(controller, viewportOnScreen, cardOnScreen, windowOrigin)
-                        if (legacyResolved) {
-                            HorizontalDivider(
-                                modifier = Modifier.padding(vertical = 8.dp),
-                                color = ReaderColors.outline,
-                            )
-                            Text(
-                                "Dictionary",
-                                style = WordCardType.sectionLabel,
-                                modifier = Modifier
-                                    .padding(bottom = 6.dp)
-                                    .testTag("full-card-dictionary-label"),
-                            )
-                        }
-                    }
-                    CardBody(controller, viewportOnScreen, cardOnScreen, windowOrigin)
                     val ai = controller.ai
-                    if (ai is AiUi.Success) {
-                        Spacer(Modifier.height(8.dp))
-                        AiSuccessContent(ai)
+                    if (ai is AiUi.Grammar) {
+                        TeachingGrammarContent(ai.analysis)
+                    } else {
+                        // The experimental section sits above the legacy body so it
+                        // stays visible when the legacy lookup produced nothing. The
+                        // dictionary keeps its own separately labelled block, but only
+                        // when it actually has a resolved result to show.
+                        val legacyResolved = controller.lookup is LookupUi.Success ||
+                            controller.lookup is LookupUi.Multiple
+                        if (controller.contextualUiEnabled) {
+                            ContextualTranslationBlock(controller, viewportOnScreen, cardOnScreen, windowOrigin)
+                            if (legacyResolved) {
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(vertical = 8.dp),
+                                    color = ReaderColors.outline,
+                                )
+                                Text(
+                                    "Dictionary",
+                                    style = WordCardType.sectionLabel,
+                                    modifier = Modifier
+                                        .padding(bottom = 6.dp)
+                                        .testTag("full-card-dictionary-label"),
+                                )
+                            }
+                        }
+                        CardBody(controller, viewportOnScreen, cardOnScreen, windowOrigin)
+                        if (ai is AiUi.Success) {
+                            Spacer(Modifier.height(8.dp))
+                            AiSuccessContent(ai)
+                        }
                     }
                 }
                 Spacer(Modifier.height(8.dp))
@@ -1658,44 +1678,49 @@ private fun AiSection(controller: ReaderController, onClose: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         when (val ai = controller.ai) {
-            AiUi.Idle -> BoxWithConstraints(Modifier.fillMaxWidth()) {
+            AiUi.Idle -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                BoxWithConstraints(Modifier.fillMaxWidth()) {
                 // Below ~300 dp of usable width two side-by-side labels stop
                 // fitting; the same buttons then stack instead of truncating.
-                if (maxWidth < 300.dp) {
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        AiButton(
-                            label = "Clarify",
-                            icon = Icons.Outlined.AutoAwesome,
-                            tint = ReaderColors.orangeTint,
-                            tag = "full-card-ai-clarify",
-                            modifier = Modifier.fillMaxWidth(),
-                        ) { controller.clarify() }
-                        AiButton(
-                            label = "Translate sentence",
-                            icon = Icons.Outlined.Translate,
-                            tint = ReaderColors.clay,
-                            tag = "full-card-ai-translate",
-                            modifier = Modifier.fillMaxWidth(),
-                        ) { controller.translateSentence() }
-                    }
-                } else {
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        AiButton(
-                            label = "Clarify",
-                            icon = Icons.Outlined.AutoAwesome,
-                            tint = ReaderColors.orangeTint,
-                            tag = "full-card-ai-clarify",
-                            modifier = Modifier.weight(0.62f),
-                        ) { controller.clarify() }
-                        AiButton(
-                            label = "Translate sentence",
-                            icon = Icons.Outlined.Translate,
-                            tint = ReaderColors.clay,
-                            tag = "full-card-ai-translate",
-                            modifier = Modifier.weight(1f),
-                        ) { controller.translateSentence() }
+                    if (maxWidth < 300.dp) {
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            AiButton(
+                                label = "Clarify",
+                                icon = Icons.Outlined.AutoAwesome,
+                                tint = ReaderColors.orangeTint,
+                                tag = "full-card-ai-clarify",
+                                modifier = Modifier.fillMaxWidth(),
+                            ) { controller.clarify() }
+                            AiButton(
+                                label = "Translate sentence",
+                                icon = Icons.Outlined.Translate,
+                                tint = ReaderColors.clay,
+                                tag = "full-card-ai-translate",
+                                modifier = Modifier.fillMaxWidth(),
+                            ) { controller.translateSentence() }
+                        }
+                    } else {
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            AiButton(
+                                label = "Clarify",
+                                icon = Icons.Outlined.AutoAwesome,
+                                tint = ReaderColors.orangeTint,
+                                tag = "full-card-ai-clarify",
+                                modifier = Modifier.weight(0.62f),
+                            ) { controller.clarify() }
+                            AiButton(
+                                label = "Translate sentence",
+                                icon = Icons.Outlined.Translate,
+                                tint = ReaderColors.clay,
+                                tag = "full-card-ai-translate",
+                                modifier = Modifier.weight(1f),
+                            ) { controller.translateSentence() }
+                        }
                     }
                 }
+                Text("Grammar uses DeepSeek cloud. Charges may apply.", style = LibraryType.meta)
+                AiButton("Grammar breakdown", Icons.Outlined.AutoAwesome, ReaderColors.clay,
+                    "full-card-ai-grammar", Modifier.fillMaxWidth()) { controller.grammar() }
             }
             AiUi.Loading -> Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -1713,21 +1738,44 @@ private fun AiSection(controller: ReaderController, onClose: () -> Unit) {
                 Text(ai.message, style = LibraryType.ui, color = ReaderColors.error)
                 TextButton(
                     onClick = {
-                        if (ai.action == AiAction.CLARIFY) controller.clarify()
-                        else controller.translateSentence()
+                        when (ai.action) {
+                            AiAction.CLARIFY -> controller.clarify()
+                            AiAction.TRANSLATE -> controller.translateSentence()
+                            AiAction.GRAMMAR -> controller.grammar()
+                        }
                     },
                     modifier = Modifier.heightIn(min = 48.dp).testTag("full-card-ai-retry"),
                 ) {
                     Text(
-                        if (ai.action == AiAction.CLARIFY) "Retry clarify" else "Retry translation",
+                        when (ai.action) {
+                            AiAction.CLARIFY -> "Retry clarify"
+                            AiAction.TRANSLATE -> "Retry translation"
+                            AiAction.GRAMMAR -> "Retry grammar"
+                        },
                         style = LibraryType.ui.copy(fontWeight = FontWeight.Medium),
                         color = ReaderColors.burntOrange,
                     )
                 }
+                if (ai.action == AiAction.GRAMMAR) {
+                    TextButton(onClick = { controller.dismissGrammar() }, modifier = Modifier.heightIn(min = 48.dp)) {
+                        Text("Back to word card")
+                    }
+                }
             }
+            AiUi.GrammarLoading -> {
+                Text("Analyzing grammar…", Modifier.testTag("grammar-loading"), style = LibraryType.ui)
+                TextButton(onClick = { controller.dismissGrammar() }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text("Cancel grammar")
+                }
+            }
+            is AiUi.Grammar -> TextButton(
+                onClick = { controller.dismissGrammar() }, modifier = Modifier.heightIn(min = 48.dp),
+            ) { Text("Back to word card") }
             // A successful answer is rendered in the scrollable body above, where
             // long text can be read without squeezing this row.
-            is AiUi.Success -> Unit
+            is AiUi.Success -> TextButton(
+                onClick = { controller.grammar() }, modifier = Modifier.heightIn(min = 48.dp),
+            ) { Text("Grammar breakdown · DeepSeek cloud · Charges may apply") }
         }
     }
 }

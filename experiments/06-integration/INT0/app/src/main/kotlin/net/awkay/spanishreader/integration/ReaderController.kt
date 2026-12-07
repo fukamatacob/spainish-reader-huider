@@ -42,6 +42,7 @@ import net.awkay.spanishreader.integration.core.userdb.UserRepository
 import net.awkay.spanishreader.integration.core.userdb.VocabularyContextLookup
 import net.awkay.spanishreader.integration.core.userdb.VocabularyContextRequest
 import net.awkay.spanishreader.poc05a.document.Document
+import net.awkay.spanishreader.poc05d.llm.TeachingGrammarRequest
 import net.awkay.spanishreader.poc05d.llm.LlmError
 import net.awkay.spanishreader.poc05d.llm.LlmResult
 import java.util.UUID
@@ -887,6 +888,47 @@ class ReaderController(
         }
     }
 
+    fun grammar() {
+        if (departing || !cardVisible) return
+        val session = activeSession ?: return
+        val selection = session.selection
+        val document = readerDocument ?: return
+        val paragraph = document.paragraphs.getOrNull(selection.paragraphIndex) ?: return
+        val first = document.tokens.getOrNull(selection.firstToken) ?: return
+        val last = document.tokens.getOrNull(selection.lastToken) ?: return
+        val (start, end) = contextualSourceSpan ?: (first.startUtf16 to last.endUtf16)
+        val bounds = SentenceSegmenter.boundsAt(paragraph.text, first.startUtf16, first.endUtf16)
+        if (first.blockIndex != selection.paragraphIndex || last.blockIndex != selection.paragraphIndex ||
+            start < bounds.startUtf16 || end > bounds.endUtf16 || start >= end
+        ) {
+            ai = AiUi.Error("Select a word or phrase within one sentence.", AiAction.GRAMMAR)
+            return
+        }
+        val request = TeachingGrammarRequest(bounds.text, start - bounds.startUtf16, end - bounds.startUtf16)
+        val problem = request.problems().firstOrNull()
+        if (problem != null) {
+            ai = AiUi.Error(problem, AiAction.GRAMMAR)
+            return
+        }
+        startAi(session, AiAction.GRAMMAR) {
+            when (val result = llm.grammar(request)) {
+                is LlmResult.Success -> AiUi.Grammar(result.value)
+                is LlmResult.Failure -> AiUi.Error(describe(result.error), AiAction.GRAMMAR)
+            }
+        }
+    }
+
+    fun dismissGrammar(): Boolean {
+        val grammar = ai is AiUi.Grammar || ai == AiUi.GrammarLoading ||
+            (ai as? AiUi.Error)?.action == AiAction.GRAMMAR
+        if (!grammar) return false
+        aiGeneration += 1
+        aiJob?.cancel()
+        aiJob = null
+        ai = AiUi.Idle
+        return true
+    }
+
     private fun startAi(
         session: LookupSession,
         action: AiAction,
@@ -897,7 +939,7 @@ class ReaderController(
         val credentialGeneration = llm.credentialGeneration()
         aiJob?.cancel()
         activeAiAction = action
-        ai = AiUi.Loading
+        ai = if (action == AiAction.GRAMMAR) AiUi.GrammarLoading else AiUi.Loading
         aiJob = scope.launch {
             fun stillCurrent(): Boolean =
                 !departing && isCurrent(session) && cardVisible && aiGeneration == actionGeneration

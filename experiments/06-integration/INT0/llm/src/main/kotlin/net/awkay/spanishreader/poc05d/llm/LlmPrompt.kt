@@ -59,6 +59,8 @@ internal object LlmPromptBuilder {
             expectsJson = false,
         )
 
+        is TeachingGrammarRequest -> TeachingGrammarContract.prompt(request)
+
         is VisualGrammarRequest -> LlmPrompt(
             system = "You analyze Spanish grammar for a visual grammar card. " +
                 "Return JSON only. Every component must be a contiguous UTF-16 span of the exact sentence. " +

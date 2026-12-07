@@ -28,7 +28,9 @@ import org.junit.runner.RunWith
 internal class MockReaderCloud(
     initialOnline: Boolean = true,
     private val studioResponse: String? = null,
+    grammarResponse: String? = null,
 ) {
+    @Volatile var grammarResponse = grammarResponse
     val calls = AtomicInteger()
     @Volatile var lastRequestBody: String? = null
         private set
@@ -56,7 +58,7 @@ internal class MockReaderCloud(
     val coordinator = LlmCoordinator(store, { online }, { connections, credentials, admit ->
         LlmClient.createForTesting(connections, credentials, object : LlmTransport {
             override suspend fun execute(request: net.awkay.spanishreader.poc05d.llm.LlmHttpRequest): LlmHttpResponse {
-                if (studioResponse != null) lastRequestBody = request.body
+                if (studioResponse != null || this@MockReaderCloud.grammarResponse != null) lastRequestBody = request.body
                 calls.incrementAndGet()
                 val pending = gate
                 val returnAfterCancellation = deliverLateResponse
@@ -67,6 +69,13 @@ internal class MockReaderCloud(
                     if (!returnAfterCancellation) throw error
                     withContext(NonCancellable) { pending?.await() }
                     lateResponses.incrementAndGet()
+                }
+                val grammar = this@MockReaderCloud.grammarResponse
+                if (grammar != null && request.body.contains("WORD_FORMATION")) {
+                    val quoted = org.json.JSONObject.quote(grammar)
+                    return LlmHttpResponse(200,
+                        """{"choices":[{"finish_reason":"stop","message":{"content":$quoted}}]}""",
+                        "application/json", null, null)
                 }
                 val content = if (studioResponse != null) {
                     studioResponse
