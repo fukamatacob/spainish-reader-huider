@@ -47,7 +47,10 @@ class LibrarySearchUiTest {
         // The Activity composes before @Before, so an auto-resume may have opened the
         // seeded candidate. Return home; search itself is what this test exercises.
         compose.runOnUiThread { viewModel().showLibrary() }
-        compose.waitUntil(20_000) { !viewModel().libraryLoading }
+        compose.waitUntil(20_000) {
+            val vm = viewModel()
+            vm.screen is Screen.Library && vm.reader == null && !vm.libraryLoading && vm.importDraftRestored
+        }
         compose.waitForIdle()
     }
 
@@ -127,7 +130,7 @@ class LibrarySearchUiTest {
         assertTrue(!viewModel().librarySearchOpen)
         assertEquals("", viewModel().librarySearchQuery)
         compose.waitUntil(20_000) {
-            compose.onAllNodesWithText("Add something to read").fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodesWithText("Add a text").fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithText(FINISHED_TITLE).assertExists()
         compose.onNodeWithText(UNREAD_TITLE).assertExists()
@@ -182,14 +185,14 @@ class LibrarySearchUiTest {
         // The field stays visible and the home sections are rendered underneath it.
         compose.onNodeWithTag("library-search-field").assertExists()
         compose.waitUntil(20_000) {
-            compose.onAllNodesWithText("Add something to read").fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodesWithText("Add a text").fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithText(STARTED_TITLE).assertExists()
         compose.onNodeWithText(UNREAD_TITLE).assertExists()
         compose.onNodeWithText(FINISHED_TITLE).assertExists()
         compose.onNodeWithText(UNRELATED_TITLE).assertExists()
         compose.onNodeWithText("Paste text").assertExists()
-        compose.onNodeWithText("Load TXT").assertExists()
+        compose.onNodeWithText("Import file").assertExists()
         compose.onNodeWithTag("library-search-hint").assertDoesNotExist()
         compose.onNodeWithTag("library-search-empty").assertDoesNotExist()
 
@@ -197,12 +200,12 @@ class LibrarySearchUiTest {
         searchFor("sol")
         compose.onNodeWithText(UNREAD_TITLE).assertExists()
         compose.onNodeWithText(STARTED_TITLE).assertDoesNotExist()
-        compose.onNodeWithText("Add something to read").assertDoesNotExist()
+        compose.onNodeWithText("Add a text").assertDoesNotExist()
 
         // ...and erasing it, including whitespace only, brings the sections back.
         searchFor("")
         compose.waitUntil(20_000) {
-            compose.onAllNodesWithText("Add something to read").fetchSemanticsNodes().isNotEmpty()
+            compose.onAllNodesWithText("Add a text").fetchSemanticsNodes().isNotEmpty()
         }
         compose.onNodeWithText(STARTED_TITLE).assertExists()
         compose.onNodeWithTag("library-search-field").assertExists()
@@ -210,7 +213,7 @@ class LibrarySearchUiTest {
         searchFor("   ")
         compose.waitForIdle()
         compose.onNodeWithText(STARTED_TITLE).assertExists()
-        compose.onNodeWithText("Add something to read").assertExists()
+        compose.onNodeWithText("Add a text").assertExists()
         compose.onNodeWithTag("library-search-field").assertExists()
         assertTrue("the field must remain open", viewModel().librarySearchOpen)
     }
@@ -268,6 +271,7 @@ class LibrarySearchUiTest {
         }
 
         compose.onNodeWithTag("library-overflow-continue").performClick()
+        compose.waitForIdle()
         compose.onNodeWithTag("library-archive-item").performClick()
         awaitArchive(true)
         assertTrue(repository.listLibrary().none { it.document.id == original.document.id })
@@ -299,6 +303,7 @@ class LibrarySearchUiTest {
         val toggle = compose.onNodeWithTag("library-archive-toggle").performScrollTo()
         if (compose.onAllNodesWithText(STARTED_TITLE).fetchSemanticsNodes().isEmpty()) toggle.performClick()
         compose.onNodeWithTag("library-overflow-" + original.document.id).performScrollTo().performClick()
+        compose.waitForIdle()
         compose.onNodeWithTag("library-restore-item").performClick()
         awaitArchive(false)
         assertTrue(viewModel().screen is Screen.Library)
@@ -310,6 +315,7 @@ class LibrarySearchUiTest {
         val original = repository.listLibrary().first { it.document.title == STARTED_TITLE }
         fun openConfirm() {
             compose.onNodeWithTag("library-overflow-continue").performClick()
+            compose.waitForIdle()
             compose.onNodeWithTag("library-delete-item").performClick()
             compose.onNodeWithText("Delete “$STARTED_TITLE”?").assertExists()
         }

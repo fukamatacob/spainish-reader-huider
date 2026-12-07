@@ -3,8 +3,10 @@ package net.awkay.spanishreader.integration
 import android.content.Context
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
-import androidx.compose.ui.test.filterToOne
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.onChildren
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
@@ -61,11 +63,14 @@ class LibrarySectionsTest {
         db.execSQL("DELETE FROM documents")
     }
 
-    private fun import(title: String, text: String, permille: Int, lastOpenedAt: Long?) {
+    private fun import(
+        title: String, text: String, permille: Int, lastOpenedAt: Long?,
+        sourceName: String = "$title.txt", kind: DocumentSourceKind = DocumentSourceKind.PASTE,
+    ) {
         val document = runBlocking {
-            val imported = TxtImporter.importText(text, "$title.txt", title)
+            val imported = TxtImporter.importText(text, sourceName, title)
             val doc = (imported as ImportResult.Success).document
-            repository.importDocument(doc, DocumentSourceKind.PASTE, now = 1000)
+            repository.importDocument(doc, kind, now = 1000)
         }
         val db = repository.databaseForTests()
         db.execSQL("UPDATE documents SET last_opened_at = ? WHERE id = ?", arrayOf<Any?>(lastOpenedAt, document))
@@ -117,21 +122,13 @@ class LibrarySectionsTest {
         // present somewhere on the screen. Assert the card exists and that the title
         // is a descendant of the node carrying the continue-card tag.
         compose.onNodeWithTag("continue-card").assertExists()
-        val cardTree = compose.onAllNodesWithTag("continue-card", useUnmergedTree = true)
-        cardTree.onFirst()
-            .onChildren()
-            .filterToOne(hasText("En curso", substring = true))
-            .assertExists()
-
-        // ...and no finished document may appear in the card.
-        cardTree.onFirst()
-            .onChildren()
-            .filterToOne(hasText("Terminado", substring = true))
-            .assertDoesNotExist()
+        val insideCard = hasAnyAncestor(hasTestTag("continue-card"))
+        compose.onNode(insideCard and hasText("En curso"), useUnmergedTree = true).assertExists()
+        compose.onNode(insideCard and hasText("Terminado"), useUnmergedTree = true).assertDoesNotExist()
 
         // The finished document is reachable and actually opens: clicking it must
         // navigate to the Reader, which is the behaviour that makes it "available".
-        compose.onAllNodesWithText("Terminado").onFirst().performClick()
+        compose.onAllNodesWithText("Terminado").onFirst().performScrollTo().performClick()
         compose.waitUntil(15_000) {
             viewModel().screen is Screen.Reader
         }
@@ -140,6 +137,37 @@ class LibrarySectionsTest {
             "clicking a finished document must open the Reader",
             viewModel().screen is Screen.Reader,
         )
+    }
+
+    @Test
+    fun editorialLibraryUsesActualSourcesAndKeepsQueueReachable() {
+        import("Un fin de semana en Madrid", "Viajamos en tren por primera vez.", 420, 6000)
+        import("La Fórmula 1 en 2027", "Los equipos esperan cambios en las reglas.", 650, 4000, "Web · example.org")
+        import("El principito", "El viajero visitó otro planeta.", 280, 3000, "principito.txt", DocumentSourceKind.TXT)
+        import("El café de la esquina", "Pide una taza de café con leche.", 120, 2000, "AI generated text")
+        import("La historia del fútbol", "Los primeros equipos jugaban en el parque.", 0, null)
+        import("Cómo funciona un motor de Fórmula 1", "Cada motor tiene muchas piezas.", 0, null)
+        import("Una opción más", "Quedamos mañana por la tarde.", 0, null)
+        refreshLibrary()
+
+        compose.onNodeWithTag("continue-card").assertExists()
+        for (label in listOf("Web article ·", "Text file ·", "AI text ·")) {
+            compose.onAllNodesWithText(label, substring = true, useUnmergedTree = true).onFirst().assertExists()
+        }
+        compose.onNodeWithTag("bento-practice").assertExists()
+        val instrumentation = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation()
+        if (androidx.test.platform.app.InstrumentationRegistry.getArguments().getString("libraryScreenshot") == "true") {
+            val screenshot = requireNotNull(instrumentation.uiAutomation.takeScreenshot())
+            context.openFileOutput("library-review.png", Context.MODE_PRIVATE).use {
+                check(screenshot.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it))
+            }
+            screenshot.recycle()
+        }
+
+        compose.onNodeWithTag("queue-show-more").performScrollTo().performClick()
+        compose.onAllNodesWithText("Una opción más").onFirst().assertExists()
+        compose.onNodeWithTag("queue-show-more").performScrollTo().performClick()
+        assertTrue(compose.onAllNodesWithText("Una opción más").fetchSemanticsNodes().isEmpty())
     }
 
     @Test

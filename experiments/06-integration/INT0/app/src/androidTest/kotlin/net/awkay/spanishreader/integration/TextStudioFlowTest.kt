@@ -77,7 +77,7 @@ class TextStudioFlowTest {
             assertTrue(vm.studioPinned!!.words.isEmpty())
             assertEquals(0, cloud.calls.get())
             compose.onNodeWithText("Back").performClick()
-            compose.onNodeWithText("Library").performClick()
+            compose.onNodeWithTag("tab-library").performClick()
             compose.onNodeWithTag("bento-generate").performScrollTo().performClick()
             compose.onNodeWithTag("studio-topic").performTextReplacement("Una mañana en el mercado")
             cloud.gate = CompletableDeferred()
@@ -94,6 +94,21 @@ class TextStudioFlowTest {
             assertFalse(vm.studioResultEditing)
             assertTrue(store.userRepository.listLibrary().isEmpty())
             assertTrue(store.userRepository.history().isEmpty())
+        }
+    }
+
+    @Test fun libraryPracticeBackReturnsToLibraryWithoutCloudRequest() = withStudio { _, _, cloud ->
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            val vm = viewModel(scenario)
+            compose.waitUntil(20_000) { vm.importDraftRestored }
+            compose.onNodeWithTag("bento-practice").performScrollTo().performClick()
+            compose.waitUntil(20_000) { vm.studioPinned != null }
+            assertTrue(vm.studioPinned!!.words.isEmpty())
+            assertEquals(0, cloud.calls.get())
+            compose.onNodeWithText("Back").performClick()
+            compose.waitUntil(20_000) { vm.screen == Screen.Library }
+            compose.onNodeWithTag("bento-practice").assertExists()
+            assertEquals(0, cloud.calls.get())
         }
     }
 

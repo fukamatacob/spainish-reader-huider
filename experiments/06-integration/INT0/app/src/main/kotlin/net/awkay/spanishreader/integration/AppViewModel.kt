@@ -2756,7 +2756,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
         val origin = when (mode) {
             StudioMode.ADAPT -> Screen.Import
-            StudioMode.PRACTICE -> Screen.Vocabulary
+            StudioMode.PRACTICE -> if (screen == Screen.Library) Screen.Library else Screen.Vocabulary
             StudioMode.GENERATE -> Screen.Library
         }
         if (screen != origin) return
