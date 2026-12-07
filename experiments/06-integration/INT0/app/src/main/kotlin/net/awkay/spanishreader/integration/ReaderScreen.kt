@@ -101,6 +101,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
@@ -120,7 +121,6 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalWindowInfo
-import net.awkay.spanishreader.integration.core.learning.LearningIntensity
 import net.awkay.spanishreader.integration.core.reader.ReaderToken
 import net.awkay.spanishreader.integration.core.userdb.SavedWordStatus
 import net.awkay.spanishreader.integration.core.userdb.HighlightOccurrence
@@ -861,6 +861,15 @@ internal fun ReaderParagraphText(
         document.tokens[it.firstToken].startUtf16 to document.tokens[it.lastToken].endUtf16
     }
     val focusRange = contextualSourceSpan ?: tappedRange
+    val typeface = if (highlights.isNotEmpty()) {
+        val resolver = LocalFontFamilyResolver.current
+        resolver.resolve(
+            fontFamily = style.fontFamily,
+            fontWeight = style.fontWeight ?: androidx.compose.ui.text.font.FontWeight.Normal,
+            fontStyle = style.fontStyle ?: androidx.compose.ui.text.font.FontStyle.Normal,
+            fontSynthesis = style.fontSynthesis ?: androidx.compose.ui.text.font.FontSynthesis.All,
+        ).value as? android.graphics.Typeface
+    } else null
     DisposableEffect(paragraph.index) {
         onDispose { onForget(paragraph.index) }
     }
@@ -872,7 +881,7 @@ internal fun ReaderParagraphText(
             .onGloballyPositioned { coordinates ->
                 onPosition(paragraph.index, coordinates.localToWindow(Offset.Zero))
             }
-            .learningMarker(layout, highlights, focusRange, readingPreferences)
+            .learningMarker(layout, typeface, highlights, focusRange, readingPreferences)
             .drawBehind {
                 val result = layout ?: return@drawBehind
                 if (selected != null && controller.cardVisible && tappedRange != null) {

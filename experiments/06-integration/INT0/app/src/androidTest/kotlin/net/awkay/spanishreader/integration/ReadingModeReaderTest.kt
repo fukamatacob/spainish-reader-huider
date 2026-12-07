@@ -229,7 +229,7 @@ class ReadingModeReaderTest {
 
     @Test
     fun markerComparisonUsesRealReaderLayoutAndStableFocus() = runBlocking<Unit> {
-        val text = "Ella leyó el libro en un solo día.\n\n" +
+        val text = "Ágil, el pingüino leyó el libro en un día.\n\n" +
             "Cuidadosamente abrió la puerta.\n\n" +
             "Miró el dibujo sobre una hoja de papel durante la tarde."
         val imported = TxtImporter.importText(text, title = "Marcador") as ImportResult.Success
@@ -249,13 +249,25 @@ class ReadingModeReaderTest {
             )
         }
         val marks = listOf(
-            listOf(mark(0, "libro", LearningIntensity.HIGH), mark(0, "día", LearningIntensity.LOW)),
+            listOf(
+                mark(0, "Ágil", LearningIntensity.HIGH),
+                mark(0, "el", LearningIntensity.MID),
+                mark(0, "pingüino", LearningIntensity.HIGH),
+                mark(0, "leyó", LearningIntensity.HIGH),
+                mark(0, "libro", LearningIntensity.HIGH),
+                mark(0, "día", LearningIntensity.LOW),
+            ),
             listOf(mark(1, "Cuidadosamente", LearningIntensity.MID)),
             listOf(
                 mark(2, "una hoja de papel durante", LearningIntensity.LOW),
                 mark(2, "dibujo sobre una hoja de papel", LearningIntensity.HIGH),
                 mark(2, "durante la tarde", LearningIntensity.MID),
             ),
+        )
+        val args = androidx.test.platform.app.InstrumentationRegistry.getArguments()
+        val settings = ReaderSettings(
+            fontSizeSp = args.getString("markerSize")?.toFloatOrNull() ?: 20f,
+            serif = args.getString("markerSerif") != "false",
         )
         composeRule.setContent {
             TerraBentoTheme {
@@ -267,7 +279,7 @@ class ReadingModeReaderTest {
                 ) {
                     document.paragraphs.forEach { paragraph ->
                         ReaderParagraphText(
-                            paragraph, document, controller, readerTextStyle(ReaderSettings()),
+                            paragraph, document, controller, readerTextStyle(settings),
                             preferences, marks[paragraph.index], null,
                             onLayout = { index, layout -> layouts[index] = layout },
                             onPosition = { _, _ -> }, onForget = {},
