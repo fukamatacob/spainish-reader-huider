@@ -1257,7 +1257,7 @@ private fun FullCard(
                             CardBody(controller, viewportOnScreen, cardOnScreen, windowOrigin)
                         }
                         AirTab.SENTENCE -> {
-                            AirOriginal(english.request ?: source)
+                            AirOriginal(source?.takeIf { english.request == null || it.sentence == english.request.sentence } ?: english.request)
                             AirOperationContent(controller, AirOperation.SENTENCE_EN, "English translation")
                             AirOperationContent(controller, AirOperation.SENTENCE_RU, "Russian · AI")
                         }
@@ -1309,7 +1309,7 @@ private fun AirOriginal(source: net.awkay.spanishreader.poc05d.llm.TeachingGramm
                 append(source.sentence.substring(source.focusStart, source.focusEnd))
             }
             append(source.sentence.substring(source.focusEnd))
-        }, style = LibraryType.bookTitle.copy(fontSize = 19.sp, lineHeight = 26.sp))
+        }, modifier = Modifier.testTag("air-original-sentence"), style = LibraryType.bookTitle.copy(fontSize = 19.sp, lineHeight = 26.sp))
     }
 }
 

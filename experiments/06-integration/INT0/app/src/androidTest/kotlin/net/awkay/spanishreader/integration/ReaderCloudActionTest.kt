@@ -3,8 +3,11 @@ package net.awkay.spanishreader.integration
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import org.junit.Assert.assertNull
 import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.core.app.ActivityScenario
@@ -147,17 +150,47 @@ class ReaderCloudActionTest {
                     reader.contextualTranslation?.state in setOf("OK", "ABSTAIN")
                 }
                 val contextual = reader.contextualTranslation
-                compose.onNodeWithTag("full-card-translation").performScrollTo()
+                fun reveal(tag: String, expectClipped: Boolean = false) {
+                    compose.waitForIdle()
+                    val viewport = compose.onNodeWithTag("full-card-body")
+                    val body = viewport.fetchSemanticsNode().boundsInRoot
+                    val row = compose.onNodeWithTag(tag).fetchSemanticsNode()
+                    val top = row.positionInRoot.y
+                    val bottom = top + row.size.height
+                    val delta = when {
+                        bottom > body.bottom -> bottom - body.bottom + 96f
+                        top < body.top -> top - body.top - 96f
+                        else -> 0f
+                    }
+                    if (expectClipped) {
+                        assertTrue("Dictionary row must start partially clipped", delta != 0f)
+                        assertTrue(container.userRepository.history().none { it.originalDictionaryResolution != null })
+                    }
+                    if (delta != 0f) viewport.performSemanticsAction(SemanticsActions.ScrollBy) { scroll ->
+                        assertTrue(scroll(0f, delta))
+                    }
+                }
+                val narrowLarge = app.resources.configuration.fontScale in 1.49f..1.51f &&
+                    app.resources.configuration.screenWidthDp < 360 && reader.contextualUiEnabled
+                reveal("full-card-translation", expectClipped = narrowLarge && contextual?.state == "OK")
                 compose.waitUntil(20_000) {
                     container.userRepository.history().singleOrNull()?.originalDictionaryResolution != null
                 }
-                if (contextual?.state == "OK") {
-                    compose.onNodeWithTag("full-card-context-translation").performScrollTo()
-                    compose.waitUntil(20_000) {
-                        container.userRepository.history().singleOrNull()?.displays
-                            ?.any { it.part == HistoryDisplayPart.CONTEXTUAL } == true
-                    }
+                if (contextual?.state == "OK") reveal("full-card-context-translation")
+                if (contextual?.state == "OK") compose.waitUntil(20_000) {
+                    container.userRepository.history().singleOrNull()?.displays
+                        ?.any { it.part == HistoryDisplayPart.CONTEXTUAL } == true
                 }
+                // Reopening Translation later can expose more alternatives. Admit
+                // the fixture's rows now so the cloud-only comparison is like for like.
+                val entry = (reader.lookup as LookupUi.Success).entry
+                for (index in 0 until entry.candidates.size - 1) {
+                    reveal("full-card-alternative-$index")
+                    compose.waitForIdle()
+                }
+                if (contextual?.state == "OK") reveal("full-card-context-translation")
+                else reveal("full-card-translation")
+                compose.waitForIdle()
                 // Compare against the completed local lookup, including its visible snapshots.
                 reader.awaitAcceptedWrites()
                 val history = container.userRepository.history()

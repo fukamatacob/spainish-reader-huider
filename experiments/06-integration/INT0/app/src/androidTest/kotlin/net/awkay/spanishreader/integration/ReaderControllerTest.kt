@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
@@ -880,14 +881,21 @@ class ReaderControllerTest {
             composeRule.waitUntil(5_000) { controller.wordStatusBusy == false }
             // No committed unit yet: there is nothing to pin.
             assertNull(controller.wordStatus)
+            assertNull(controller.airStatusTarget())
             assertEquals(0, repository.vocabularyEntries().size)
 
-            // Promote one candidate through the existing mechanism.
-            val multiple = controller.lookup as LookupUi.Multiple
-            val candidate = multiple.entry.candidates.first()
-            composeRule.runOnIdle {
-                controller.selectCandidate(multiple.sessionId, multiple.displayVersion, candidate.candidateKey)
+            val instrumentation = androidx.test.platform.app.InstrumentationRegistry.getInstrumentation()
+            if (androidx.test.platform.app.InstrumentationRegistry.getArguments().getString("grammarScreenshots") == "true") {
+                instrumentation.uiAutomation.waitForIdle(500, 5000)
+                val image = requireNotNull(instrumentation.uiAutomation.takeScreenshot())
+                context.openFileOutput("air-ambiguity.png", android.content.Context.MODE_PRIVATE).use {
+                    check(image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it))
+                }
+                image.recycle()
             }
+
+            // Reveal and choose the first candidate through the production card.
+            composeRule.onNodeWithTag("full-card-candidate-0").performScrollTo().performClick()
             composeRule.waitUntil(5_000) { controller.lookup is LookupUi.Success && controller.wordStatus != null }
             assertEquals(SavedWordStatus.AUTO_TRACKED, controller.wordStatus)
 
@@ -895,6 +903,15 @@ class ReaderControllerTest {
             composeRule.waitUntil(5_000) { controller.wordStatus == SavedWordStatus.PINNED }
             val saved = repository.vocabularyEntries().single()
             assertEquals(SavedWordStatus.PINNED, saved.status)
+            assertEquals(SavedWordStatus.PINNED, repository.savedWordStatus(saved.lexicalUnitId))
+            val pinnedTarget = requireNotNull(controller.airStatusTarget())
+            assertEquals(saved.lexicalUnitId, pinnedTarget.id)
+            assertTrue(pinnedTarget.dictionary)
+            composeRule.runOnIdle {
+                controller.dismissSelection()
+                controller.applyAirStatus(pinnedTarget, learned = true)
+            }
+            controller.awaitAcceptedWrites()
             assertEquals(SavedWordStatus.PINNED, repository.savedWordStatus(saved.lexicalUnitId))
         } finally {
             controller.close()

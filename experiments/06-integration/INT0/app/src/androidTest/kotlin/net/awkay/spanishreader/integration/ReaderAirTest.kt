@@ -163,6 +163,7 @@ class ReaderAirTest {
                 assertEquals(8, cloud.calls.get())
                 val oldProvider = ContextualTranslationSeam.provider
                 var publishPhrase: (() -> Unit)? = null
+                var phraseGloss = "ate an apple"
                 ContextualTranslationSeam.install(object : ContextualTranslationSeam.Provider {
                     override val actionLabel = "Synthetic delayed phrase"
                     override fun isAvailable(tokenText: String) = tokenText == "comió"
@@ -177,7 +178,7 @@ class ReaderAirTest {
                         publishPhrase = {
                             val phrase = "comió una manzana"
                             publish(ContextualTranslationSeam.View(
-                                state = "OK", text = "ate an apple", detectedForm = phrase, multiword = true,
+                                state = "OK", text = phraseGloss, detectedForm = phrase, multiword = true,
                                 sourceStartUtf16 = tokenStartUtf16, sourceEndUtf16 = tokenStartUtf16 + phrase.length,
                                 displayVersion = displayVersion,
                             ))
@@ -196,6 +197,9 @@ class ReaderAirTest {
                     result(AirOperation.CLARIFY)
                     compose.runOnIdle { reader.runAir(AirOperation.SENTENCE_EN) }
                     result(AirOperation.SENTENCE_EN)
+                    compose.runOnIdle { reader.runAir(AirOperation.SENTENCE_RU) }
+                    result(AirOperation.SENTENCE_RU)
+
                     cloud.gate = kotlinx.coroutines.CompletableDeferred()
                     cloud.deliverLateResponse = true
                     val calls = cloud.calls.get()
@@ -208,7 +212,31 @@ class ReaderAirTest {
                     assertNull(reader.airSlot(AirOperation.CLARIFY).answer)
                     assertNull(reader.airSlot(AirOperation.WORD_RU).answer)
                     assertNotNull(reader.airSlot(AirOperation.SENTENCE_EN).answer)
+                    assertNotNull(reader.airSlot(AirOperation.SENTENCE_RU).answer)
+                    tab("sentence")
+                    val rendered = compose.onNodeWithTag("air-original-sentence").fetchSemanticsNode()
+                        .config[androidx.compose.ui.semantics.SemanticsProperties.Text].single()
+                    val highlight = rendered.spanStyles.single()
+                    assertEquals("comió una manzana", rendered.text.substring(highlight.start, highlight.end))
+                    screenshot("sentence-mwe")
+                    assertEquals(calls + 1, cloud.calls.get())
+
                     compose.runOnIdle { reader.runAir(AirOperation.WORD_RU, retry = true) }
+                    assertEquals(calls + 1, cloud.calls.get())
+                    compose.runOnIdle {
+                        phraseGloss = "ate an apple as part of the meal, finishing the whole piece of fruit"
+                        publishPhrase = null
+                        reader.dismissSelection()
+                        reader.onTokenTap(token, 11000, 500)
+                        reader.requestContextualTranslation()
+                        requireNotNull(publishPhrase).invoke()
+                    }
+                    val bubble = compose.onNodeWithTag("quick-popover")
+                    bubble.assertExists()
+                    assertEquals(before, paragraph.fetchSemanticsNode().boundsInRoot)
+                    screenshot("bubble-long-mwe")
+                    compose.onNodeWithTag("bubble-more").performClick()
+                    compose.onNodeWithTag("air-tab-translation").assertExists()
                     assertEquals(calls + 1, cloud.calls.get())
                 } finally {
                     ContextualTranslationSeam.install(oldProvider)
