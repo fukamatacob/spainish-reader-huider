@@ -4,6 +4,7 @@ import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.core.app.ActivityScenario
@@ -138,7 +139,7 @@ class ReaderCloudActionTest {
                     reader.onTokenTap(tokens.first { it.text == word }, time, 500L)
                     reader.openCard()
                 }
-                fun state(): AiUi = compose.runOnIdle { reader.ai }
+                fun state(op: AirOperation = AirOperation.CLARIFY): AirSlot = compose.runOnIdle { reader.airSlot(op) }
                 compose.runOnIdle { reader.onGenuineUserScroll() }
                 open("comió", 1000)
                 compose.waitUntil(20_000) { reader.lookup is LookupUi.Success }
@@ -146,10 +147,16 @@ class ReaderCloudActionTest {
                     reader.contextualTranslation?.state in setOf("OK", "ABSTAIN")
                 }
                 val contextual = reader.contextualTranslation
+                compose.onNodeWithTag("full-card-translation").performScrollTo()
                 compose.waitUntil(20_000) {
-                    val event = container.userRepository.history().singleOrNull() ?: return@waitUntil false
-                    event.originalDictionaryResolution != null &&
-                        (contextual?.state != "OK" || event.displays.any { it.part == HistoryDisplayPart.CONTEXTUAL })
+                    container.userRepository.history().singleOrNull()?.originalDictionaryResolution != null
+                }
+                if (contextual?.state == "OK") {
+                    compose.onNodeWithTag("full-card-context-translation").performScrollTo()
+                    compose.waitUntil(20_000) {
+                        container.userRepository.history().singleOrNull()?.displays
+                            ?.any { it.part == HistoryDisplayPart.CONTEXTUAL } == true
+                    }
                 }
                 // Compare against the completed local lookup, including its visible snapshots.
                 reader.awaitAcceptedWrites()
@@ -160,87 +167,87 @@ class ReaderCloudActionTest {
                 cloud.gate = CompletableDeferred()
                 compose.onNodeWithTag("full-card-ai-clarify").performClick()
                 compose.waitUntil(20_000) { cloud.calls.get() == 1 }
-                compose.runOnIdle { repeat(5) { reader.clarify() } }
+                compose.runOnIdle { repeat(5) { reader.runAir(AirOperation.CLARIFY) } }
                 assertEquals(1, cloud.calls.get())
                 cloud.gate!!.complete(Unit)
-                compose.waitUntil(20_000) { reader.ai is AiUi.Success }
+                compose.waitUntil(20_000) { reader.airSlot(AirOperation.CLARIFY).answer != null }
                 val answer = state()
 
                 cloud.online = false
-                compose.runOnIdle { reader.translateSentence() }
-                compose.waitUntil(20_000) { reader.ai is AiUi.Error }
-                assertTrue((state() as AiUi.Error).message.contains("No internet"))
+                compose.runOnIdle { reader.runAir(AirOperation.SENTENCE_EN) }
+                compose.waitUntil(20_000) { reader.airSlot(AirOperation.SENTENCE_EN).error != null }
+                assertTrue(state(AirOperation.SENTENCE_EN).error!!.contains("No internet"))
                 assertEquals(1, cloud.calls.get())
                 assertTrue(reader.lookup is LookupUi.Success)
                 assertEquals(contextual, reader.contextualTranslation)
 
                 cloud.online = true
-                compose.runOnIdle { reader.closeCard(); reader.openCard(); reader.clarify() }
-                compose.waitUntil(20_000) { reader.ai is AiUi.Success }
+                compose.runOnIdle { reader.closeCard(); reader.openCard(); reader.runAir(AirOperation.CLARIFY) }
+                compose.waitUntil(20_000) { reader.airSlot(AirOperation.CLARIFY).answer != null }
                 assertEquals(answer, state())
                 assertEquals(1, cloud.calls.get())
 
                 cloud.online = false
-                compose.runOnIdle { reader.closeCard(); reader.openCard(); reader.clarify() }
-                compose.waitUntil(20_000) { reader.ai is AiUi.Success }
+                compose.runOnIdle { reader.closeCard(); reader.openCard(); reader.runAir(AirOperation.CLARIFY) }
+                compose.waitUntil(20_000) { reader.airSlot(AirOperation.CLARIFY).answer != null }
                 assertEquals(answer, state())
                 assertEquals(1, cloud.calls.get())
 
                 cloud.online = true
-                compose.runOnIdle { reader.translateSentence() }
-                compose.waitUntil(20_000) { reader.ai is AiUi.Success }
-                assertEquals("The child ate an apple.", (state() as AiUi.Success).clarification)
+                compose.runOnIdle { reader.runAir(AirOperation.SENTENCE_EN) }
+                compose.waitUntil(20_000) { reader.airSlot(AirOperation.SENTENCE_EN).answer != null }
+                assertEquals("The child ate an apple.", (state(AirOperation.SENTENCE_EN).answer as AirAnswer.Text).text)
                 assertEquals(2, cloud.calls.get())
                 assertEquals(history, container.userRepository.history())
                 assertEquals(saved, container.userRepository.vocabularyEntries())
 
                 cloud.clock = 300_001L
                 cloud.online = false
-                compose.runOnIdle { reader.clarify() }
-                compose.waitUntil(20_000) { reader.ai is AiUi.Error }
+                compose.runOnIdle { reader.runAir(AirOperation.CLARIFY) }
+                compose.waitUntil(20_000) { reader.airSlot(AirOperation.CLARIFY).error != null }
                 assertEquals(2, cloud.calls.get())
                 cloud.online = true
                 cloud.gate = CompletableDeferred()
                 cloud.deliverLateResponse = true
-                compose.runOnIdle { reader.clarify() }
+                compose.runOnIdle { reader.runAir(AirOperation.CLARIFY) }
                 compose.waitUntil(20_000) { cloud.calls.get() == 3 }
                 open("leyó", 3000)
                 compose.waitUntil(20_000) { cloud.cancelled.get() == 1 }
                 cloud.gate!!.complete(Unit)
                 compose.waitUntil(20_000) { cloud.lateResponses.get() == 1 }
-                assertEquals(AiUi.Idle, state())
+                assertEquals(AirSlot(), state())
                 cloud.gate = CompletableDeferred()
                 cloud.deliverLateResponse = false
 
-                compose.runOnIdle { reader.translateSentence() }
+                compose.runOnIdle { reader.runAir(AirOperation.SENTENCE_EN) }
                 compose.waitUntil(20_000) { cloud.calls.get() == 4 }
                 compose.runOnIdle { reader.closeCard() }
                 compose.waitUntil(20_000) { cloud.cancelled.get() == 2 }
-                assertEquals(AiUi.Idle, state())
+                assertEquals(AirSlot(), state())
 
-                compose.runOnIdle { reader.openCard(); reader.translateSentence() }
+                compose.runOnIdle { reader.openCard(); reader.runAir(AirOperation.SENTENCE_EN) }
                 compose.waitUntil(20_000) { cloud.calls.get() == 5 }
                 cloud.coordinator.saveKey("synthetic-profile-two")
-                compose.waitUntil(20_000) { cloud.cancelled.get() == 3 && reader.ai == AiUi.Idle }
+                compose.waitUntil(20_000) { cloud.cancelled.get() == 3 && !reader.airBusy }
                 cloud.online = false
                 open("comió", 5000)
-                compose.runOnIdle { reader.clarify() }
-                compose.waitUntil(20_000) { reader.ai is AiUi.Error }
-                assertTrue((state() as AiUi.Error).message.contains("No internet"))
+                compose.runOnIdle { reader.runAir(AirOperation.CLARIFY) }
+                compose.waitUntil(20_000) { reader.airSlot(AirOperation.CLARIFY).error != null }
+                assertTrue(state().error!!.contains("No internet"))
                 cloud.coordinator.deleteKey()
-                compose.runOnIdle { reader.clarify() }
+                compose.runOnIdle { reader.runAir(AirOperation.CLARIFY) }
                 compose.waitUntil(20_000) {
-                    (reader.ai as? AiUi.Error)?.message?.contains("key is not configured") == true
+                    reader.airSlot(AirOperation.CLARIFY).error?.contains("key is not configured") == true
                 }
                 assertEquals(5, cloud.calls.get())
 
                 cloud.coordinator.saveKey("synthetic-profile-three")
                 cloud.online = true
-                compose.runOnIdle { reader.clarify() }
+                compose.runOnIdle { reader.runAir(AirOperation.CLARIFY) }
                 compose.waitUntil(20_000) { cloud.calls.get() == 6 }
                 compose.runOnIdle { vm.leaveReader() }
                 compose.waitUntil(20_000) { cloud.cancelled.get() == 4 && vm.reader == null }
-                assertEquals(AiUi.Idle, state())
+                assertEquals(AirSlot(), state())
             }
         } finally {
             app.restoreProductionContainer()

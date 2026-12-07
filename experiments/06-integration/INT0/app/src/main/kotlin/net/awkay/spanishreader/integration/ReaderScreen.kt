@@ -8,6 +8,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material.icons.outlined.MenuBook
+import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -192,7 +193,7 @@ fun ReaderScreen(
         readerViewport.translate(windowOrigin)
     }
     val lifecycleOwner = LocalLifecycleOwner.current
-    val anchorRect = selection?.let { selectionAnchor(document, layouts, origins, it) }
+    val anchorRect = selection?.let { selectionAnchor(document, layouts, origins, it, controller.contextualSourceSpan, readerViewport) }
 
     fun currentAnchor(): ReadingAnchor? {
         val visible = listState.layoutInfo.visibleItemsInfo
@@ -624,6 +625,10 @@ fun ReaderScreen(
                         // normalised to screen coordinates so it matches the popup's
                         // own coordinate system even when the window is offset.
                         viewport = windowOnScreen,
+                        verticalBudget = with(density) {
+                            max(anchorRect.top - readerViewport.top, readerViewport.bottom - anchorRect.bottom)
+                                .minus(5.dp.toPx()).toDp().coerceAtLeast(48.dp)
+                        },
                         onDetails = { controller.openCard() },
                     )
                 }
@@ -1040,6 +1045,7 @@ private fun QuickPopover(
     controller: ReaderController,
     lookup: LookupUi,
     viewport: Rect,
+    verticalBudget: androidx.compose.ui.unit.Dp,
     onDetails: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -1057,10 +1063,11 @@ private fun QuickPopover(
         is LookupUi.Multiple -> lookup.entry.candidates
         else -> emptyList()
     }
+    val visibleCandidate = candidates.firstOrNull { it.gloss.isNotBlank() }
     val glosses = candidates.map { it.gloss }.ifEmpty {
         resolved?.entry?.let { listOf(it.primary) + it.alternatives }.orEmpty()
     }.filter(String::isNotBlank)
-    val gloss = airGlosses(contextGloss, glosses, contextual?.multiword != true)
+    val gloss = airGlosses(contextGloss, glosses, controller.airSameDictionaryScope())
     val dictionary = gloss.dictionaryOnly
     val primary = gloss.primary ?: when (lookup) {
         is LookupUi.Loading -> "Looking up…"
@@ -1074,15 +1081,15 @@ private fun QuickPopover(
             candidateVisibilityModifier(viewport, popupScreenBounds, contextual, popupOrigin) {
                 controller.acknowledgeContextDisplayed(contextual)
             }
-        dictionary && resolved != null && identity != null && candidates.isNotEmpty() ->
+        dictionary && resolved != null && identity != null && visibleCandidate != null ->
             candidateVisibilityModifier(viewport, popupScreenBounds, identity, popupOrigin) {
-                controller.acknowledgeDisplayed(identity.first, identity.second, candidates.first().candidateKey)
+                controller.acknowledgeDisplayed(identity.first, identity.second, visibleCandidate.candidateKey)
             }
         else -> Modifier
     }
     val maxWidth = with(LocalDensity.current) { (viewport.width * .78f).toDp() }.coerceIn(48.dp, 264.dp)
     Surface(
-        modifier = modifier.widthIn(max = maxWidth).testTag("quick-popover").onGloballyPositioned {
+        modifier = modifier.widthIn(max = maxWidth).heightIn(max = verticalBudget).testTag("quick-popover").onGloballyPositioned {
             popupBounds = it.boundsInWindow()
             val screen = IntArray(2)
             val window = IntArray(2)
@@ -1099,7 +1106,7 @@ private fun QuickPopover(
         ) {
             if (dictionary) Icon(Icons.Outlined.MenuBook, "Dictionary translation",
                 Modifier.size(16.dp), tint = ReaderColors.burntOrange)
-            Column(Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(primary, modifier = visible.testTag("bubble-translation"),
                     style = LibraryType.ui.copy(fontSize = 17.sp, lineHeight = 22.sp))
                 if (secondary.isNotEmpty()) Text(secondary.joinToString("; "),
@@ -1164,7 +1171,7 @@ private fun FullCard(
                 val translationScroll = rememberScrollState()
                 val sentenceScroll = rememberScrollState()
                 val grammarScroll = rememberScrollState()
-                Box(Modifier.fillMaxWidth().height(40.dp)) {
+                Box(Modifier.fillMaxWidth().height(48.dp)) {
                     Box(Modifier.align(Alignment.TopCenter).padding(top = 4.dp)
                         .size(width = 32.dp, height = 4.dp)
                         .background(ReaderColors.outline, RoundedCornerShape(4.dp)))
@@ -1265,8 +1272,16 @@ private fun FullCard(
                     AirTab.TRANSLATION -> listOf(AirOperation.CLARIFY, AirOperation.WORD_RU)
                     AirTab.SENTENCE -> listOf(if (english.answer == null) AirOperation.SENTENCE_EN else AirOperation.SENTENCE_RU)
                     AirTab.GRAMMAR -> if (grammarAnswer == null) listOf(AirOperation.GRAMMAR) else emptyList()
-                }.filter { controller.airSlot(it).let { state -> !state.loading && state.error == null } }
-                if (actions.isNotEmpty()) {
+                }
+                val loading = controller.airLoadingOperation
+                if (loading != null) {
+                    HorizontalDivider(color = ReaderColors.outline)
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text("${loading.title}…", Modifier.weight(1f), style = LibraryType.meta)
+                        TextButton(onClick = controller::cancelAir, modifier = Modifier.heightIn(min = 48.dp)
+                            .testTag("air-cancel")) { Text("Cancel") }
+                    }
+                } else if (actions.isNotEmpty()) {
                     HorizontalDivider(color = ReaderColors.outline)
                     Text("DeepSeek cloud · Charges may apply", style = LibraryType.meta,
                         modifier = Modifier.padding(top = 4.dp))
@@ -1313,7 +1328,9 @@ private fun AirLearning(controller: ReaderController) {
                     active -> "Saved"
                     else -> "Save"
                 }
-                Box(Modifier.background(if (active) {
+                if (learned) Box(Modifier.width(1.dp).height(32.dp)
+                    .align(Alignment.CenterVertically).background(ReaderColors.outline))
+                Row(Modifier.background(if (active) {
                     if (learned) ReaderColors.clay else ReaderColors.orangeTint
                 } else ReaderColors.floating).semantics { selected = active }
                     .clickable(enabled = enabled) {
@@ -1323,13 +1340,17 @@ private fun AirLearning(controller: ReaderController) {
                     } else {
                         if (learned) "full-card-context-known" else "full-card-context-pin"
                     }).heightIn(min = 48.dp).padding(horizontal = 12.dp),
-                    contentAlignment = Alignment.Center) {
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Icon(if (learned) Icons.Default.Check else Icons.Outlined.BookmarkBorder, null,
+                        Modifier.size(16.dp), tint = if (enabled) ReaderColors.burntOrange else ReaderColors.inkMuted)
                     Text(label, style = LibraryType.ui, color = if (enabled) ReaderColors.ink else ReaderColors.inkMuted)
                 }
             }
         }
         val scope = when {
             dictionary && controller.lookup is LookupUi.Multiple -> "Choose a meaning"
+            dictionary && controller.airExplicitMeaning -> "Selected meaning"
             dictionary -> "This meaning"
             else -> "This occurrence"
         }
@@ -1341,7 +1362,10 @@ private fun AirLearning(controller: ReaderController) {
 private fun AirCommand(controller: ReaderController, operation: AirOperation, modifier: Modifier) {
     val tonal = operation in setOf(AirOperation.CLARIFY, AirOperation.SENTENCE_EN, AirOperation.GRAMMAR)
     val shape = RoundedCornerShape(9.dp)
-    TextButton(onClick = { controller.runAir(operation) }, enabled = !controller.airBusy, shape = shape,
+    val slot = controller.airSlot(operation)
+    val retry = slot.error != null && slot.request != null
+    TextButton(onClick = { controller.runAir(operation, retry) },
+        enabled = !controller.airBusy && (slot.error == null || retry), shape = shape,
         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
         modifier = modifier.clip(shape).then(if (tonal) Modifier.background(ReaderColors.orangeTint)
             else Modifier.border(1.dp, ReaderColors.outline, shape)).heightIn(min = 48.dp).testTag(when (operation) {
@@ -1353,7 +1377,7 @@ private fun AirCommand(controller: ReaderController, operation: AirOperation, mo
         Icon(if (operation.language == "ru") Icons.Outlined.Translate else Icons.Outlined.AutoAwesome,
             null, Modifier.size(16.dp), tint = ReaderColors.burntOrange)
         Spacer(Modifier.width(6.dp))
-        Text(operation.title, style = LibraryType.ui, textAlign = TextAlign.Center)
+        Text(if (retry) "Retry · ${operation.title}" else operation.title, style = LibraryType.ui, textAlign = TextAlign.Center)
     }
 }
 
@@ -1374,22 +1398,19 @@ private fun AirOperationContent(controller: ReaderController, operation: AirOper
                     val values = (listOf(response.meaning) + response.alternatives)
                         .distinctBy(::exactAirGloss).filter { exactAirGloss(it) != local?.let(::exactAirGloss) }
                     if (values.isEmpty()) Text("AI returned the same translation.", style = LibraryType.meta)
-                    else values.forEach { Text(it, style = LibraryType.ui) }
+                    else {
+                        val primary = response.meaning.takeIf { it in values }
+                        primary?.let { Text(it, style = LibraryType.ui) }
+                        val alternatives = values.filterNot { it == primary }
+                        if (alternatives.isNotEmpty()) Text(alternatives.joinToString(" · "), style = LibraryType.meta)
+                    }
                     if (response.uncertainty.name != "CONFIDENT") Text("AI is uncertain", style = LibraryType.meta)
                 }
                 is AirAnswer.Grammar -> Unit
             }
         }
     }
-    if (slot.loading) {
-        Text("Working…", style = LibraryType.meta)
-        TextButton(onClick = controller::cancelAir, modifier = Modifier.heightIn(min = 48.dp)) { Text("Cancel") }
-    }
-    slot.error?.let {
-        Text(it, style = LibraryType.ui, color = ReaderColors.error)
-        if (slot.request != null) TextButton(onClick = { controller.runAir(operation, retry = true) },
-            modifier = Modifier.heightIn(min = 48.dp).testTag("full-card-ai-retry")) { Text("Retry") }
-    }
+    slot.error?.let { Text(it, style = LibraryType.ui, color = ReaderColors.error) }
 }
 
 @Composable
@@ -1691,7 +1712,7 @@ private class WordPopupPositionProvider(
         val minX = margin
         val maxX = (windowSize.width - popupContentSize.width - margin).coerceAtLeast(minX)
         // Prefer left alignment with the word, then clamp to the screen edges.
-        val x = anchor.left.toInt().coerceIn(minX, maxX)
+        val x = (anchor.center.x - popupContentSize.width / 2f).toInt().coerceIn(minX, maxX)
 
         val topLimit = safeTopPx.toInt() + margin
         val bottomLimit = (windowSize.height - safeBottomPx.toInt() - margin)
@@ -1719,20 +1740,18 @@ private fun selectionAnchor(
     layouts: Map<Int, TextLayoutResult>,
     origins: Map<Int, Offset>,
     selection: Selection,
+    contextualRange: Pair<Int, Int>?,
+    viewport: Rect,
 ): Rect? {
     val layout = layouts[selection.paragraphIndex] ?: return null
     val origin = origins[selection.paragraphIndex] ?: return null
     val first = document.tokens[selection.firstToken]
     val last = document.tokens[selection.lastToken]
     return runCatching {
-        val firstBox = layout.getBoundingBox(first.startUtf16)
-        val lastBox = layout.getBoundingBox(last.endUtf16 - 1)
-        Rect(
-            left = origin.x + firstBox.left,
-            top = origin.y + min(firstBox.top, lastBox.top),
-            right = origin.x + max(firstBox.right, lastBox.right),
-            bottom = origin.y + max(firstBox.bottom, lastBox.bottom),
-        )
+        val (start, end) = contextualRange ?: (first.startUtf16 to last.endUtf16)
+        val boxes = (start until end).map { layout.getBoundingBox(it).translate(origin) }
+            .filter { it.width > 0 && (viewport.isEmpty || it.overlaps(viewport)) }
+        if (boxes.isEmpty()) return null
+        Rect(boxes.minOf { it.left }, boxes.minOf { it.top }, boxes.maxOf { it.right }, boxes.maxOf { it.bottom })
     }.getOrNull()
 }
-

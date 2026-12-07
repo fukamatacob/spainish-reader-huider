@@ -921,10 +921,44 @@ class ReaderController(
     val airBusy: Boolean
         get() = airPending != null && airCredential?.let(llm::isCurrentCredentialGeneration) == true
 
-    fun airSlot(operation: AirOperation): AirSlot =
-        if (airCredential?.let(llm::isCurrentCredentialGeneration) == true) {
-            airSlots[operation] ?: AirSlot()
-        } else AirSlot()
+    val airLoadingOperation: AirOperation?
+        get() = airPending.takeIf { airBusy }
+
+    val airExplicitMeaning: Boolean
+        get() = activeSession?.promotedUnitId != null
+
+    fun airSameDictionaryScope(): Boolean {
+        val session = activeSession ?: return false
+        val token = session.token ?: return false
+        val view = contextualTranslation ?: return false
+        val source = view.history?.row?.sourceSegments
+        if (!source.isNullOrEmpty()) {
+            return source.singleOrNull()?.let { it.startUtf16 == token.startUtf16 && it.endUtf16 == token.endUtf16 } == true
+        }
+        val span = contextualSourceSpan
+        return if (span != null) span == (token.startUtf16 to token.endUtf16)
+        else !view.multiword && view.detectedForm == token.text
+    }
+
+    private fun airRequestMatches(operation: AirOperation, request: TeachingGrammarRequest): Boolean {
+        val current = airSource() ?: return false
+        return if (operation.isWord) request == current else request.sentence == current.sentence
+    }
+
+    fun airSlot(operation: AirOperation): AirSlot {
+        if (airCredential?.let(llm::isCurrentCredentialGeneration) != true) return AirSlot()
+        val slot = airSlots[operation] ?: return AirSlot()
+        val request = slot.request ?: return slot
+        return slot.takeIf { airRequestMatches(operation, request) } ?: AirSlot()
+    }
+
+    private fun reconcileAirFocus() {
+        val obsolete = airSlots.filter { (operation, slot) ->
+            slot.request?.let { !airRequestMatches(operation, it) } ?: operation.isWord
+        }.keys
+        if (airPending in obsolete) cancelAir()
+        airSlots = airSlots - obsolete
+    }
 
     fun runAir(operation: AirOperation, retry: Boolean = false) {
         if (departing || !cardVisible || airBusy) return
@@ -956,7 +990,7 @@ class ReaderController(
         airJob = scope.launch {
             fun current() = !departing && cardVisible && isCurrent(owner) && airEpoch == epoch
             fun publish(next: AirSlot) {
-                if (current() && llm.isCurrentCredentialGeneration(credential)) {
+                if (current() && airRequestMatches(operation, request) && llm.isCurrentCredentialGeneration(credential)) {
                     airSlots = airSlots + (operation to next)
                 }
             }
@@ -1204,6 +1238,7 @@ class ReaderController(
                     view.displayVersion != session.displayVersion
                 ) return@publish
                 contextualTranslation = view
+                reconcileAirFocus()
             },
         )
     }

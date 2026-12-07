@@ -67,6 +67,9 @@ class ReaderAirTest {
                 compose.onNodeWithTag("quick-popover").assertExists()
                 screenshot("bubble")
                 compose.onNodeWithTag("bubble-more").performClick()
+                compose.onNodeWithTag("air-tab-translation").assertExists()
+                InstrumentationRegistry.getInstrumentation().uiAutomation.waitForIdle(500, 5000)
+                screenshot("translation-idle")
                 fun tab(name: String) {
                     val node = compose.onNodeWithTag("air-tab-$name")
                     if (app.resources.configuration.fontScale >= 1.35f) node.performScrollTo()
@@ -125,14 +128,24 @@ class ReaderAirTest {
                 assertEquals(history, container.userRepository.history())
                 cloud.clock = 300_001L
                 cloud.gate = kotlinx.coroutines.CompletableDeferred()
-                cloud.deliverLateResponse = true
                 compose.runOnIdle { reader.runAir(AirOperation.SENTENCE_EN) }
                 compose.waitUntil(20_000) { cloud.calls.get() == 6 }
+                tab("grammar")
+                compose.onNodeWithTag("air-cancel").performClick()
+                compose.waitUntil(20_000) { cloud.cancelled.get() == 1 }
+                cloud.gate!!.complete(Unit)
+                assertNotNull(reader.airSlot(AirOperation.SENTENCE_EN).answer)
+                assertNotNull(reader.airSlot(AirOperation.GRAMMAR).answer)
+                cloud.clock = 300_001L
+                cloud.gate = kotlinx.coroutines.CompletableDeferred()
+                cloud.deliverLateResponse = true
+                compose.runOnIdle { reader.runAir(AirOperation.SENTENCE_EN) }
+                compose.waitUntil(20_000) { cloud.calls.get() == 7 }
                 tab("grammar")
                 assertTrue(reader.airSlot(AirOperation.SENTENCE_EN).loading)
                 assertNotNull(reader.airSlot(AirOperation.SENTENCE_EN).answer)
                 cloud.coordinator.saveKey("synthetic-air-rotated")
-                compose.waitUntil(20_000) { cloud.cancelled.get() == 1 }
+                compose.waitUntil(20_000) { cloud.cancelled.get() == 2 }
                 cloud.gate!!.complete(Unit)
                 compose.waitUntil(20_000) { cloud.lateResponses.get() == 1 && !reader.airBusy }
                 assertNull(reader.airSlot(AirOperation.SENTENCE_EN).answer)
@@ -141,13 +154,65 @@ class ReaderAirTest {
                 cloud.online = false
                 compose.runOnIdle { reader.runAir(AirOperation.SENTENCE_RU) }
                 compose.waitUntil(20_000) { reader.airSlot(AirOperation.SENTENCE_RU).error != null }
-                assertEquals(6, cloud.calls.get())
+                assertEquals(7, cloud.calls.get())
                 val frozen = reader.airSlot(AirOperation.SENTENCE_RU).request
                 cloud.online = true
                 compose.runOnIdle { reader.runAir(AirOperation.SENTENCE_RU, retry = true) }
                 result(AirOperation.SENTENCE_RU)
                 assertEquals(frozen, reader.airSlot(AirOperation.SENTENCE_RU).request)
-                assertEquals(7, cloud.calls.get())
+                assertEquals(8, cloud.calls.get())
+                val oldProvider = ContextualTranslationSeam.provider
+                var publishPhrase: (() -> Unit)? = null
+                ContextualTranslationSeam.install(object : ContextualTranslationSeam.Provider {
+                    override val actionLabel = "Synthetic delayed phrase"
+                    override fun isAvailable(tokenText: String) = tokenText == "comió"
+                    override fun invalidate(sessionToken: String) = Unit
+                    override fun request(
+                        sessionToken: String, blockIndex: Int, tokenText: String, tokenStartUtf16: Int,
+                        tokenEndUtf16: Int, tapUtf16: Int?, displayVersion: Int,
+                        factory: LexicalLookupRequestFactory, paragraphId: String, paragraphText: String,
+                        publish: (ContextualTranslationSeam.View) -> Unit,
+                    ) {
+                        if (!isAvailable(tokenText)) return
+                        publishPhrase = {
+                            val phrase = "comió una manzana"
+                            publish(ContextualTranslationSeam.View(
+                                state = "OK", text = "ate an apple", detectedForm = phrase, multiword = true,
+                                sourceStartUtf16 = tokenStartUtf16, sourceEndUtf16 = tokenStartUtf16 + phrase.length,
+                                displayVersion = displayVersion,
+                            ))
+                        }
+                    }
+                })
+                try {
+                    cloud.gate = null
+                    compose.runOnIdle {
+                        reader.dismissSelection()
+                        reader.onTokenTap(token, 10000, 500)
+                        reader.openCard()
+                        reader.requestContextualTranslation()
+                        reader.runAir(AirOperation.CLARIFY)
+                    }
+                    result(AirOperation.CLARIFY)
+                    compose.runOnIdle { reader.runAir(AirOperation.SENTENCE_EN) }
+                    result(AirOperation.SENTENCE_EN)
+                    cloud.gate = kotlinx.coroutines.CompletableDeferred()
+                    cloud.deliverLateResponse = true
+                    val calls = cloud.calls.get()
+                    compose.runOnIdle { reader.runAir(AirOperation.WORD_RU) }
+                    compose.waitUntil(20_000) { cloud.calls.get() == calls + 1 }
+                    compose.runOnIdle { requireNotNull(publishPhrase).invoke() }
+                    compose.waitUntil(20_000) { cloud.cancelled.get() == 3 }
+                    cloud.gate!!.complete(Unit)
+                    compose.waitUntil(20_000) { cloud.lateResponses.get() == 2 }
+                    assertNull(reader.airSlot(AirOperation.CLARIFY).answer)
+                    assertNull(reader.airSlot(AirOperation.WORD_RU).answer)
+                    assertNotNull(reader.airSlot(AirOperation.SENTENCE_EN).answer)
+                    compose.runOnIdle { reader.runAir(AirOperation.WORD_RU, retry = true) }
+                    assertEquals(calls + 1, cloud.calls.get())
+                } finally {
+                    ContextualTranslationSeam.install(oldProvider)
+                }
                 compose.runOnIdle { reader.closeCard() }
                 assertNull(reader.airSlot(AirOperation.SENTENCE_EN).answer)
             }
