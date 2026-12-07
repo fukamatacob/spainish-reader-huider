@@ -134,6 +134,9 @@ fun importProblem(document: Document): String? {
     if (document.sourceText.contains('\u0000') || blocks.any { it.text.contains('\u0000') }) {
         return "NUL is not supported in text documents. Remove it before saving."
     }
+    if (blocks.any { !net.awkay.spanishreader.poc05a.document.RichDocumentPayload.hasValidSpans(it) }) {
+        return "Text contains an invalid formatting range."
+    }
     return ReaderSupport.problem(document)
 }
 

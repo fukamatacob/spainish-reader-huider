@@ -31,6 +31,7 @@ import net.awkay.spanishreader.integration.core.reader.SentenceBounds
 import net.awkay.spanishreader.integration.core.reader.SentenceSegmenter
 import net.awkay.spanishreader.integration.core.userdb.DocumentSourceKind
 import net.awkay.spanishreader.integration.core.userdb.ImportAdmission
+import net.awkay.spanishreader.integration.core.userdb.ProgressRestore
 import net.awkay.spanishreader.integration.core.userdb.UserDatabase
 import net.awkay.spanishreader.integration.core.userdb.UserRepository
 import net.awkay.spanishreader.poc05a.document.Document
@@ -207,7 +208,7 @@ class RichReaderIntegrationTest {
         val file = if (format == "epub") fixtureEpub(app, true, extended = true) else
             File.createTempFile("reader-rich-fixture-", ".$format", app.cacheDir).apply {
                 writeText(when (format) {
-                    "md" -> Markdown
+                    "md" -> Markdown.replace("***comió***", "![](cover.png)[](page)***comió***")
                     "fb2" -> Fb2
                     else -> "Capítulo\n\n$Visible"
                 })
@@ -341,7 +342,144 @@ class RichReaderIntegrationTest {
         }
     }
 
-    private fun fixtureEpub(context: Context, modern: Boolean, extended: Boolean = false): File {
+    @Test fun legacyDecorativeAnchorReopensAndUserScrollCanSaveAgain() {
+        val app = ApplicationProvider.getApplicationContext<IntegrationApplication>()
+        val name = "rich-decorative-reader-p1.db"
+        val draft = "rich-decorative-reader-p1.json"
+        val store = AppContainer(app, name, draft)
+        val filler = List(60) { "Una página del texto. Continuamos leyendo." }.joinToString("\n\n")
+        val source = "---\n\n```\n```\n\nEl inicio.\n\n---\n\nCapítulo siguiente.\n\n$filler\n\n---"
+        val document = (MarkdownImporter.importText(source) as ImportResult.Success).document
+        val blocks = document.chapters.single().blocks
+        val id = store.userRepository.importDocument(document, DocumentSourceKind.TXT)
+        app.installTestContainer(store)
+        try {
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                lateinit var vm: AppViewModel
+                scenario.onActivity { vm = ViewModelProvider(it)[AppViewModel::class.java] }
+                compose.waitUntil(20_000) { vm.importDraftRestored }
+                compose.runOnIdle { vm.openDocument(id) }
+                compose.waitUntil(20_000) { vm.reader?.readerDocument != null }
+                compose.onNodeWithText("El inicio.").assertIsDisplayed()
+                val progress = requireNotNull(store.userRepository.loadProgress(id))
+                assertEquals(blocks[2].id, progress.anchorBlockId)
+                compose.onNodeWithContentDescription("Back").performClick()
+                compose.waitUntil(20_000) { vm.reader == null }
+                SQLiteDatabase.openDatabase(app.getDatabasePath(name).path, null, SQLiteDatabase.OPEN_READWRITE).use {
+                    it.execSQL("UPDATE reading_progress SET anchor_block_id=?, anchor_offset_utf16=0", arrayOf(blocks[3].id))
+                }
+                scenario.recreate()
+                scenario.onActivity { vm = ViewModelProvider(it)[AppViewModel::class.java] }
+                compose.waitUntil(20_000) { vm.importDraftRestored }
+                compose.runOnIdle { if (vm.reader == null) vm.openDocument(id) }
+                compose.waitUntil(20_000) { vm.reader?.let { it.readerDocument != null && it.pendingAnchor == null } == true }
+                compose.onNodeWithText("Capítulo siguiente.").assertIsDisplayed()
+                compose.onNodeWithTag("reader-list").performTouchInput { swipeUp(durationMillis = 350) }
+                compose.waitUntil(20_000) {
+                    store.userRepository.loadProgress(id)?.let { saved ->
+                        saved.readerLifetimeOrdinal > progress.readerLifetimeOrdinal &&
+                            blocks.any { it.id == saved.anchorBlockId && it.text.isNotBlank() }
+                    } == true
+                }
+                assertTrue(store.userRepository.history().isEmpty())
+            }
+        } finally {
+            app.restoreProductionContainer()
+            app.deleteDatabase(name)
+            File(app.noBackupFilesDir, draft).delete()
+        }
+    }
+
+    @Test fun brokenEpubKeepsPreviousDraftAndNeverAddsLibraryRow() {
+        val app = ApplicationProvider.getApplicationContext<IntegrationApplication>()
+        val name = "rich-epub-failure.db"
+        val draft = "rich-epub-failure.json"
+        val store = AppContainer(app, name, draft)
+        val good = File.createTempFile("reader-retained", ".txt", app.cacheDir).apply { writeText(Visible) }
+        val invalid = listOf(fixtureEpub(app, false, broken = "missing"), fixtureEpub(app, true, broken = "unreadable"))
+        app.installTestContainer(store)
+        try {
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                lateinit var vm: AppViewModel
+                scenario.onActivity { vm = ViewModelProvider(it)[AppViewModel::class.java] }
+                compose.waitUntil(20_000) { vm.importDraftRestored }
+                compose.runOnIdle { vm.finishPickerResult(Uri.fromFile(good)) }
+                compose.waitUntil(20_000) { vm.importPreview is ImportPreview.Ready }
+                val original = vm.importDraft
+                for (file in invalid) {
+                    val priorMessage = vm.message
+                    compose.runOnIdle {
+                        vm.finishPickerResult(Uri.fromFile(file))
+                        vm.confirmReplaceWithPendingFile()
+                    }
+                    compose.waitUntil(20_000) { vm.message != null && vm.message != priorMessage && vm.importPreview is ImportPreview.Ready }
+                    assertEquals(original, vm.importDraft)
+                    assertTrue(store.userRepository.listLibrary().isEmpty())
+                }
+            }
+        } finally {
+            app.restoreProductionContainer()
+            invalid.forEach(File::delete)
+            good.delete()
+            app.deleteDatabase(name)
+            File(app.noBackupFilesDir, draft).delete()
+        }
+    }
+
+    @Test fun structuralMarkdownRoundTripsDraftAndRestoresDeletedIdentityAndAnchors() {
+        val app = ApplicationProvider.getApplicationContext<Context>()
+        val name = "rich-structural-p1.db"
+        val draftFile = "rich-structural-p1.json"
+        val source = "---\n\n```\n```\n\nÉl ![](cover.png)[](page)***comió*** café 🧉.\n\n---\n\n```\n```\n\nSegundo.\n\n---"
+        fun parse(text: String) = (MarkdownImporter.importText(text) as ImportResult.Success).document
+        val document = parse(source)
+        val blocks = document.chapters.single().blocks
+        assertEquals(listOf("", "", Visible, "", "", "Segundo.", ""), blocks.map { it.text })
+        val snapshot = ImportDraft(DocumentSourceKind.TXT, "structural.md", document.title, source, document, false).toSnapshot()
+        val drafts = ImportDraftStore(app, draftFile)
+        try {
+            assertTrue(drafts.save(snapshot) is ImportDraftStore.SaveResult.Saved)
+            val restored = ((drafts.load() as ImportDraftStore.LoadResult.Loaded).snapshot.toDraft() as DraftRestore.Restored).draft
+            assertNull(importProblem(requireNotNull(restored.original)))
+            assertEquals(blocks, restored.original!!.chapters.single().blocks)
+            val helper = UserDatabase(app, name)
+            UserRepository(app, helper).use { repo ->
+                val id = (repo.admitImport(document, DocumentSourceKind.TXT) as ImportAdmission.Committed).documentId
+                val initial = requireNotNull(repo.loadDocument(id))
+                assertEquals(blocks, repo.toDocument(initial.first, initial.second).chapters.single().blocks)
+                val first = blocks[2]
+                val second = blocks[5]
+                val lifetime = repo.beginReaderLifetime(id)
+                repo.saveProgress(id, first.id, 3, lifetime, 1)
+                for ((decoration, expected) in listOf(blocks[0] to first, blocks[1] to first,
+                    blocks[3] to second, blocks[4] to second, blocks[6] to second)) {
+                    helper.writableDatabase.execSQL("UPDATE reading_progress SET anchor_block_id=?, anchor_offset_utf16=0",
+                        arrayOf(decoration.id))
+                    assertEquals(ProgressRestore.SafePosition(expected.id), repo.restoreProgress(id))
+                }
+                repo.saveProgress(id, second.id, 0, lifetime, 2)
+                val progress = repo.loadProgress(id)
+                assertEquals(UserRepository.DeleteResult.Deleted, repo.deleteDocument(id))
+                assertTrue(repo.admitImport(parse(source.replace("***comió***", "comió")), DocumentSourceKind.TXT) is ImportAdmission.Committed)
+                assertTrue(repo.admitImport(parse(source.replace("Segundo.", "Cambio.")), DocumentSourceKind.TXT) is ImportAdmission.Committed)
+                val duplicate = repo.admitImport(document, DocumentSourceKind.TXT) as ImportAdmission.Duplicate
+                assertEquals(id, repo.confirmImportDuplicate(duplicate, resetPosition = false, restorationDocument = document))
+                val after = requireNotNull(repo.loadDocument(id))
+                assertEquals(initial.first.contentHash, after.first.contentHash)
+                assertEquals(initial.second, after.second)
+                assertEquals(progress, repo.loadProgress(id))
+                assertEquals(blocks, repo.toDocument(after.first, after.second).chapters.single().blocks)
+                val reset = repo.admitImport(document, DocumentSourceKind.TXT) as ImportAdmission.Duplicate
+                repo.confirmImportDuplicate(reset, resetPosition = true)
+                assertEquals(first.id, repo.loadProgress(id)?.anchorBlockId)
+            }
+        } finally {
+            app.deleteDatabase(name)
+            File(app.noBackupFilesDir, draftFile).delete()
+        }
+    }
+
+    private fun fixtureEpub(context: Context, modern: Boolean, extended: Boolean = false, broken: String? = null): File {
         val file = File.createTempFile("rich-epub-", ".epub", context.cacheDir)
         val mime = "application/epub+zip".toByteArray()
         val navigation = if (modern) """<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>"""
@@ -351,10 +489,14 @@ class RichReaderIntegrationTest {
             "META-INF/container.xml" to """<container xmlns="urn:oasis:names:tc:opendocument:xmlns:container" version="1.0"><rootfiles><rootfile full-path="OPS/book.opf" media-type="application/oebps-package+xml"/></rootfiles></container>""",
             "OPS/book.opf" to """<package xmlns="http://www.idpf.org/2007/opf" version="${if (modern) "3.0" else "2.0"}" unique-identifier="id"><metadata xmlns:dc="http://purl.org/dc/elements/1.1/"><dc:title>Libro</dc:title><dc:identifier id="id">synthetic-$modern</dc:identifier><dc:language>es</dc:language><dc:creator>Ana</dc:creator></metadata><manifest>$navigation<item id="one" href="text/one.xhtml" media-type="application/xhtml+xml"/><item id="two" href="text/two.xhtml" media-type="application/xhtml+xml"/></manifest><spine toc="nav"><itemref idref="one"/><itemref idref="two"/></spine></package>""",
             "OPS/text/one.xhtml" to """<html xmlns="http://www.w3.org/1999/xhtml"><body><h1 id="one">Capítulo</h1><img src="https://invalid.example/ignored.png" alt=""/><p>Él <strong><em>comió </em></strong><u>café</u> 🧉.</p>$padding</body></html>""".replace("comió </em></strong>", "comió</em></strong> "),
-            "OPS/text/two.xhtml" to """<html xmlns="http://www.w3.org/1999/xhtml"><body><h1 id="two">Segundo</h1><p>Otra página.</p>$padding</body></html>""",
+            "OPS/text/two.xhtml" to """<html xmlns="http://www.w3.org/1999/xhtml"><body>${if (extended) "<hr id='two'/>" else ""}<h1${if (extended) "" else " id='two'"}>Segundo</h1><p>Otra página.</p>$padding</body></html>""",
         )
         if (modern) entries["OPS/nav.xhtml"] = """<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops"><body><nav epub:type="toc"><ol><li><a href="text/one.xhtml#one">Capítulo</a></li><li><a href="text/two.xhtml#two">Segundo</a></li></ol></nav></body></html>"""
         else entries["OPS/toc.ncx"] = """<ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1"><head/><docTitle><text>Libro</text></docTitle><navMap><navPoint id="one" playOrder="1"><navLabel><text>Capítulo</text></navLabel><content src="text/one.xhtml#one"/></navPoint><navPoint id="two" playOrder="2"><navLabel><text>Segundo</text></navLabel><content src="text/two.xhtml#two"/></navPoint></navMap></ncx>"""
+        when (broken) {
+            "missing" -> entries.remove("OPS/text/two.xhtml")
+            "unreadable" -> entries["OPS/text/two.xhtml"] = "\u0000"
+        }
         ZipOutputStream(file.outputStream()).use { zip ->
             zip.putNextEntry(ZipEntry("mimetype").apply {
                 method = ZipEntry.STORED

@@ -221,21 +221,15 @@ internal object EpubContainerInspector {
                 for (itemRef in itemRefs) {
                     val idref = itemRef.attr("idref").trim()
                     val href = manifest[idref]
-                    if (href == null) {
-                        warnings += ImportWarning("SPINE_ITEM_MISSING", "Spine itemref points to unknown manifest id: $idref")
-                        continue
-                    }
+                        ?: return failure("SPINE_ITEM_MISSING", "Spine references an unknown manifest item: $idref")
                     if (EpubHref.kind(href) != EpubHref.Kind.INTERNAL) {
                         return failure("EXTERNAL_RESOURCE_BLOCKED", "Spine resource is not inside the EPUB: $href")
                     }
                     val resolved = EpubHref.resolve(opfPath, href)
                         ?: return failure("PATH_TRAVERSAL", "Unsafe spine path: $href")
                     spinePaths += resolved.path
-                    if (!names.contains(resolved.path)) {
-                        warnings += ImportWarning(
-                            "SPINE_RESOURCE_MISSING",
-                            "Spine resource is missing from the container: ${resolved.path}",
-                        )
+                    if (resolved.path !in names) {
+                        return failure("SPINE_RESOURCE_MISSING", "Spine resource is missing: ${resolved.path}")
                     }
                 }
                 if (spinePaths.isEmpty()) {

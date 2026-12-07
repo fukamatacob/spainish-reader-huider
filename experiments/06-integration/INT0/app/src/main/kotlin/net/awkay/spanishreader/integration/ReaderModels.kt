@@ -20,7 +20,9 @@ data class ReaderParagraph(
     /** Stored `block_text_hash`, so an encounter cannot claim a changed block. */
     val blockTextHash: String = "",
     val rich: Block? = null,
-)
+) {
+    val isReadingAnchor: Boolean get() = text.isNotBlank() && rich?.type != net.awkay.spanishreader.poc05a.document.BlockType.THEMATIC_BREAK
+}
 
 data class ReaderDocument(
     val title: String,
@@ -40,6 +42,12 @@ data class ReaderDocument(
      */
     fun tokenAt(paragraphIndex: Int, charOffset: Int): ReaderToken? =
         tokensIn(paragraphIndex).firstOrNull { charOffset in it.startUtf16 until it.endUtf16 }
+
+    fun readableParagraph(index: Int): ReaderParagraph? =
+        (index.coerceAtLeast(0) until paragraphs.size).firstNotNullOfOrNull { paragraphs[it].takeIf(ReaderParagraph::isReadingAnchor) }
+            ?: ((index - 1).coerceAtMost(paragraphs.lastIndex) downTo 0).firstNotNullOfOrNull {
+                paragraphs[it].takeIf(ReaderParagraph::isReadingAnchor)
+            }
 
     fun paragraphForBlock(blockId: String): Int? =
         paragraphs.firstOrNull { it.blockId == blockId }?.index

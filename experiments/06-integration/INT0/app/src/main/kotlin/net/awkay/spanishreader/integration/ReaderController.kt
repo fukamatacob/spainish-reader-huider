@@ -496,7 +496,7 @@ class ReaderController(
                 // A new document has no saved anchor to overwrite. This is the one
                 // non-passive open decision allowed by the contract; existing progress is
                 // never rewritten merely because the Reader opened.
-                val first = blocks.firstOrNull()
+                val first = blocks.firstOrNull { it.isReadingAnchor }
                 if (first != null) {
                     withContext(Dispatchers.IO) {
                         repository.saveProgress(documentId, first.blockId, 0, lifetimeOrdinal, 0)

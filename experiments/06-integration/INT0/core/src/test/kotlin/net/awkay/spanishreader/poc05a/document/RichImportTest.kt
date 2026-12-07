@@ -18,6 +18,15 @@ class RichImportTest {
         assertTrue(spans.all { it.blockStartUtf16 == 3 && it.blockEndUtf16 == 8 })
     }
 
+    @Test fun emptyImageAndLinkKeepOnlyTheVisibleNestedText() {
+        val raw = "Él ![](cover.png)[](page)***comió 🧉***."
+        val block = assertIs<ImportResult.Success>(MarkdownImporter.importText(raw)).document.chapters.single().blocks.single()
+        assertEquals("Él comió 🧉.", block.text)
+        assertEquals(setOf(InlineSpanType.STRONG, InlineSpanType.EMPHASIS), block.inlineSpans.map { it.type }.toSet())
+        assertTrue(block.inlineSpans.all { it.blockStartUtf16 == 3 && it.blockEndUtf16 == 11 })
+        assertTrue(RichDocumentPayload.hasValidSpans(block))
+    }
+
     @Test fun fb2IsBoundedAndDisallowsDocumentTypeDeclarations() {
         val samples = listOf(
             "<!DOCTYPE FictionBook><FictionBook/>",

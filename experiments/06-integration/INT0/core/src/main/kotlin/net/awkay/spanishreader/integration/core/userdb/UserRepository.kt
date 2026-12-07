@@ -311,9 +311,10 @@ class UserRepository(
                 val hash = CanonicalHash.block(block.text)
                 if (stored.ordinal != ordinal || stored.chapterIndex != chapter ||
                     stored.blockType != block.type.name || stored.blockTextHash != hash ||
-                    stored.sourceStartUtf16 != block.sourceStartUtf16 || stored.sourceEndUtf16 != block.sourceEndUtf16 ||
+                    stored.sourceStartUtf16 != block.sourceStartUtf16.coerceAtLeast(0) ||
+                    stored.sourceEndUtf16 != maxOf(0, block.sourceStartUtf16, block.sourceEndUtf16) ||
                     stored.documentStartUtf16 != block.documentStartUtf16 || stored.documentEndUtf16 != block.documentEndUtf16 ||
-                    (block.text.isBlank() && block.type != BlockType.THEMATIC_BREAK) || block.text.contains('\u0000') ||
+                    block.text.contains('\u0000') ||
                     !SpanishNormalizer.isWellFormedUtf16(block.text) || stored.blockId in blocks
                 ) throw DeletedSourceIncompatible("the saved block metadata does not match the supplied text")
                 blocks[stored.blockId] = BlockSource(stored.ordinal, hash, block.text)
@@ -455,12 +456,8 @@ class UserRepository(
 
     private fun resetImportPosition(document: StoredDocument, now: Long) {
         val progress = loadProgress(document.id) ?: return
-        val firstBlock = db.rawQuery(
-            "SELECT block_id FROM document_blocks WHERE document_id = ? AND length(text) > 0 ORDER BY ordinal LIMIT 1",
-            arrayOf(document.id),
-        ).use { cursor ->
-            check(cursor.moveToFirst()) { "The saved document has no readable blocks." }
-            cursor.getString(0)
+        val firstBlock = checkNotNull(loadBlocks(document.id).firstOrNull { it.isReadingAnchor }?.blockId) {
+            "The saved document has no readable blocks."
         }
         check(db.update("reading_progress", ContentValues().apply {
             put("anchor_block_id", firstBlock)
@@ -649,8 +646,8 @@ class UserRepository(
                 decodedBlocks.zip(blocks).forEachIndexed { index, (canonical, stored) ->
                     require(stored.ordinal == index && canonical.id == stored.blockId &&
                         canonical.chapterIndex == stored.chapterIndex && canonical.type.name == stored.blockType &&
-                        canonical.sourceStartUtf16 == stored.sourceStartUtf16 &&
-                        canonical.sourceEndUtf16 == stored.sourceEndUtf16 &&
+                        canonical.sourceStartUtf16.coerceAtLeast(0) == stored.sourceStartUtf16 &&
+                        maxOf(0, canonical.sourceStartUtf16, canonical.sourceEndUtf16) == stored.sourceEndUtf16 &&
                         canonical.documentStartUtf16 == stored.documentStartUtf16 &&
                         canonical.documentEndUtf16 == stored.documentEndUtf16) {
                         "Rich document block coordinates do not match persisted rows"
@@ -767,10 +764,17 @@ class UserRepository(
             val document = loadDocumentMetadata(documentId) ?: return@withProgressLock ProgressRestore.None
             if (document.deletedAt != null) return@withProgressLock ProgressRestore.None
             val blocks = loadBlocks(documentId)
-            val block = blocks.firstOrNull { it.blockId == progress.anchorBlockId }
+            val index = blocks.indexOfFirst { it.blockId == progress.anchorBlockId }
+            val block = blocks.getOrNull(index)
                 ?: return@withProgressLock ProgressRestore.Fallback(
-                    blocks.firstOrNull()?.blockId ?: return@withProgressLock ProgressRestore.None,
+                    blocks.firstOrNull { it.isReadingAnchor }?.blockId ?: return@withProgressLock ProgressRestore.None,
                 )
+            if (!block.isReadingAnchor) {
+                val nearest = (index + 1 until blocks.size).firstOrNull { blocks[it].isReadingAnchor }
+                    ?: (index - 1 downTo 0).firstOrNull { blocks[it].isReadingAnchor }
+                    ?: return@withProgressLock ProgressRestore.None
+                return@withProgressLock ProgressRestore.SafePosition(blocks[nearest].blockId)
+            }
             val versionMatches = progress.contentHash == document.contentHash &&
                 progress.documentModelVersion == document.documentModelVersion &&
                 progress.blocksRevision == document.blocksRevision
@@ -813,6 +817,9 @@ class UserRepository(
             column = "text",
         )
         require(!blockText.contains('\u0000')) { "stored block contains unsupported NUL" }
+        require(block.blockType != BlockType.THEMATIC_BREAK.name && blockText.isNotBlank()) {
+            "Reading progress requires a readable block"
+        }
         if (!validOffset(blockText, offsetUtf16)) throw IllegalArgumentException("invalid UTF-16 anchor")
         val maxEnd = db.rawQuery(
             "SELECT COALESCE(MAX(document_end_utf16), 1) FROM document_blocks WHERE document_id = ?",

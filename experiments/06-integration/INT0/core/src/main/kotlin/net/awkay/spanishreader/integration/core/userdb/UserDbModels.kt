@@ -68,7 +68,9 @@ data class StoredBlock(
     val sourceEndUtf16: Int,
     val documentStartUtf16: Int,
     val documentEndUtf16: Int,
-)
+) {
+    val isReadingAnchor: Boolean get() = blockType != "THEMATIC_BREAK" && text.isNotBlank()
+}
 
 data class ReadingProgressRecord(
     val documentId: String,

@@ -312,7 +312,7 @@ object MarkdownImporter {
                                 range?.first,
                             )
                         }
-                        spans += InlineSpan(
+                        if (start < out.length) spans += InlineSpan(
                             type = InlineSpanType.LINK,
                             blockStartUtf16 = start,
                             blockEndUtf16 = out.length,
@@ -337,7 +337,7 @@ object MarkdownImporter {
                                 range?.first,
                             )
                         }
-                        spans += InlineSpan(
+                        if (start < out.length) spans += InlineSpan(
                             type = InlineSpanType.IMAGE,
                             blockStartUtf16 = start,
                             blockEndUtf16 = out.length,
@@ -360,7 +360,7 @@ object MarkdownImporter {
                             "Inline HTML is preserved as text and is not executed",
                             range?.first,
                         )
-                        spans += InlineSpan(
+                        if (start < out.length) spans += InlineSpan(
                             type = InlineSpanType.HTML,
                             blockStartUtf16 = start,
                             blockEndUtf16 = out.length,
@@ -387,6 +387,7 @@ object MarkdownImporter {
             source: IntRange?,
             spans: MutableList<InlineSpan>,
         ) {
+            if (start >= end) return
             spans += InlineSpan(
                 type = type,
                 blockStartUtf16 = start,

@@ -204,8 +204,9 @@ fun ReaderScreen(
             .filter { it in document.paragraphs.indices }
             .distinct()
             .map { document.paragraphs[it] }
+            .filter { it.isReadingAnchor }
         if (visible.isEmpty()) {
-            val first = document.paragraphs.firstOrNull() ?: return null
+            val first = document.readableParagraph(listState.firstVisibleItemIndex - 1) ?: return null
             return ReadingAnchor(first.index, first.blockId, 0)
         }
         val topOf = { index: Int -> origins[index]?.y?.minus(readerViewport.top) }
@@ -361,36 +362,32 @@ fun ReaderScreen(
                 if (hasReadingActivity) anchor?.let { controller.saveAnchor(it, sequence) }
             }
     }
-    LaunchedEffect(
-        layoutVersion,
-        controller.pendingAnchor,
-        listState.firstVisibleItemIndex,
-        listState.firstVisibleItemScrollOffset,
-    ) {
+    LaunchedEffect(layoutVersion, controller.pendingAnchor, readerViewport.height) {
         val anchor = controller.pendingAnchor ?: return@LaunchedEffect
         if (readerViewport.height <= 0f) return@LaunchedEffect
-        // Item 0 is the title; paragraph p is item p + 1.
-        val targetItem = anchor.paragraphIndex + 1
-        if (listState.firstVisibleItemIndex != targetItem) {
-            // Bring the paragraph into composition first; its text layout is only
-            // available after it has been laid out by the LazyColumn.
-            restoring = true
-            listState.scrollToItem(targetItem, 0)
+        val target = document.readableParagraph(anchor.paragraphIndex)
+        if (target == null) {
+            controller.consumePendingAnchor()
+            restoring = false
             return@LaunchedEffect
         }
-        val layout = layouts[anchor.paragraphIndex] ?: return@LaunchedEffect
-        val char = anchor.offsetInBlockUtf16.coerceIn(0, (layout.layoutInput.text.length - 1).coerceAtLeast(0))
-        val line = layout.getLineForOffset(char).coerceIn(0, (layout.lineCount - 1).coerceAtLeast(0))
-        val lineTop = layout.getLineTop(line).roundToInt().coerceAtLeast(0)
-        // Consume before scrolling: scrollToItem can trigger relayout and re-enter
-        // this effect while the anchor is still pending.
-        controller.consumePendingAnchor()
-        if (listState.firstVisibleItemScrollOffset != lineTop) {
+        val targetItem = target.index + 1 // Item zero is the title.
+        val layout = layouts[target.index]
+        if (layout == null) {
             restoring = true
-            listState.scrollToItem(targetItem, lineTop)
-        } else {
-            restoring = false
+            listState.scrollToItem(targetItem)
+            return@LaunchedEffect
         }
+        val char = if (target.blockId == anchor.blockId) {
+            anchor.offsetInBlockUtf16.coerceIn(0, layout.layoutInput.text.length - 1)
+        } else 0
+        val lineTop = layout.getLineTop(layout.getLineForOffset(char)).roundToInt().coerceAtLeast(0)
+        restoring = true
+        // Complete the move before consuming the anchor, so a layout update cannot
+        // leave a cancelled move marked as restored.
+        listState.scrollToItem(targetItem, lineTop)
+        controller.consumePendingAnchor()
+        restoring = false
     }
     if (contentsOpen) {
         AlertDialog(
@@ -401,12 +398,12 @@ fun ReaderScreen(
                     items(document.navigation) { entry ->
                         TextButton(onClick = {
                             contentsOpen = false
-                            document.paragraphForBlock(entry.blockId)?.let { target ->
+                            document.paragraphForBlock(entry.blockId)?.let(document::readableParagraph)?.let { target ->
                                 scrollProvenance.reset()
                                 motionScope.launch {
-                                    listState.scrollToItem(target + 1)
+                                    listState.scrollToItem(target.index + 1)
                                     hasReadingActivity = true
-                                    controller.saveAnchor(ReadingAnchor(target, entry.blockId, 0))
+                                    controller.saveAnchor(ReadingAnchor(target.index, target.blockId, 0))
                                 }
                             }
                         }, modifier = Modifier.padding(start = (entry.depth.coerceIn(0, 5) * 12).dp)) {

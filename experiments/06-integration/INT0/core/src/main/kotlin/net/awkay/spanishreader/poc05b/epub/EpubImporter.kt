@@ -2,6 +2,7 @@ package net.awkay.spanishreader.poc05b.epub
 
 import android.content.Context
 import java.io.Closeable
+import java.util.Locale
 import java.io.File
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CancellationException
@@ -138,6 +139,10 @@ class EpubImporter(@Suppress("UNUSED_PARAMETER") context: Context) {
         }
 
         val spineLinks = publication.readingOrder
+        if (spineLinks.map(::resourcePath) != preflight.spinePaths) {
+            publication.close()
+            return EpubOpenResult.Failure(ImportError("SPINE_INCOMPLETE", "EPUB reading order is incomplete"))
+        }
         val spinePathToIndex = mutableMapOf<String, Int>()
         spineLinks.forEachIndexed { index, link ->
             val path = resourcePath(link) ?: return@forEachIndexed
@@ -372,23 +377,23 @@ class EpubSession internal constructor(
                 return false
             }
             val link = spineLinks[spineIndex]
-            val mediaType = link.mediaType?.toString()
-            if (mediaType != null && !mediaType.contains("html", ignoreCase = true)) {
-                warnings += ImportWarning(
-                    "SPINE_RESOURCE_UNSUPPORTED",
-                    "Spine resource is not XHTML and was skipped: ${resourcePath(link) ?: link.url()} ($mediaType)",
-                )
-                nextSpineIndex = spineIndex + 1
-                continue
+            val mediaType = link.mediaType?.toString()?.substringBefore(';')?.lowercase(Locale.ROOT)
+            if (mediaType != "application/xhtml+xml" && mediaType != "text/html") {
+                if (mediaType?.substringBefore('/') in setOf("image", "audio", "video")) {
+                    warnings += ImportWarning(
+                        "SPINE_RESOURCE_UNSUPPORTED",
+                        "Nontext spine resource was skipped: ${resourcePath(link) ?: link.url()} ($mediaType)",
+                    )
+                    nextSpineIndex = spineIndex + 1
+                    continue
+                }
+                failure = ImportError("SPINE_MEDIA_UNSUPPORTED", "Unsupported spine resource type: $mediaType")
+                return false
             }
             val resource = publication.get(link)
             if (resource == null) {
-                warnings += ImportWarning(
-                    "SPINE_RESOURCE_MISSING",
-                    "Readium cannot open spine resource ${resourcePath(link) ?: link.url()}",
-                )
-                nextSpineIndex = spineIndex + 1
-                continue
+                failure = ImportError("SPINE_RESOURCE_MISSING", "Readium cannot open ${resourcePath(link) ?: link.url()}")
+                return false
             }
             val bytes = try {
                 readResource(resource, options.limits.maxEntryUncompressedBytes)
@@ -405,12 +410,8 @@ class EpubSession internal constructor(
                     )
                     return false
                 }
-                warnings += ImportWarning(
-                    "SPINE_RESOURCE_UNREADABLE",
-                    "Spine resource cannot be read: ${error.message}",
-                )
-                nextSpineIndex = spineIndex + 1
-                continue
+                failure = ImportError("SPINE_RESOURCE_UNREADABLE", "Spine resource cannot be read: ${error.message}")
+                return false
             } finally {
                 runCatching { resource.close() }
             }

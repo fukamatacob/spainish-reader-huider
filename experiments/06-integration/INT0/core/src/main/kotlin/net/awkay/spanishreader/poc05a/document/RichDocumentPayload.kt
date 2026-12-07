@@ -142,11 +142,16 @@ object RichDocumentPayload {
         }
     }
 
+    fun hasValidSpans(block: Block): Boolean = block.inlineSpans.all { span ->
+        validSpan(block.text, span.blockStartUtf16, span.blockEndUtf16)
+    }
+
+    private fun validSpan(text: String, start: Int, end: Int): Boolean =
+        start in text.indices && end in (start + 1)..text.length &&
+            !text[start].isLowSurrogate() && (end == text.length || !text[end].isLowSurrogate())
+
     private fun validateSpan(text: String, start: Int, end: Int) {
-        require(start in text.indices && end in (start + 1)..text.length &&
-            !text[start].isLowSurrogate() && (end == text.length || !text[end].isLowSurrogate())) {
-            "Formatting span is not a valid UTF-16 range"
-        }
+        require(validSpan(text, start, end)) { "Formatting span is not a valid UTF-16 range" }
     }
 
     private fun JSONArray.objects() = List(length(), ::getJSONObject)
