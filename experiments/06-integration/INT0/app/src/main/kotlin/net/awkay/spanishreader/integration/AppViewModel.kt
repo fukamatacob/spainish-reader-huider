@@ -1,5 +1,11 @@
 package net.awkay.spanishreader.integration
 
+import net.awkay.spanishreader.poc05a.document.Fb2Importer
+import net.awkay.spanishreader.poc05a.document.MarkdownImporter
+import net.awkay.spanishreader.poc05b.epub.EpubImporter
+import net.awkay.spanishreader.poc05b.epub.EpubImportResult
+import net.awkay.spanishreader.poc05b.epub.EpubLimits
+import net.awkay.spanishreader.poc05b.epub.EpubOptions
 import android.app.Application
 import net.awkay.spanishreader.poc05d.llm.AdaptTextRequest
 import net.awkay.spanishreader.poc05d.llm.GenerateTextRequest
@@ -2069,7 +2075,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         screen = Screen.Import
         val started = viewModelScope.launch {
             try {
-                val loaded = withContext(Dispatchers.IO) { readTxtFile(uri) }
+                val loaded = withContext(Dispatchers.IO) { readDocumentFile(uri) }
                 // Ownership is checked before anything is published.
                 if (!importOwner.owns(token)) return@launch
                 shortenAdaptation = false
@@ -2087,7 +2093,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 if (retainedDraft != null) {
                     preview(retainedDraft)
                 }
-                message = error.message ?: "TXT import failed"
+                message = error.message ?: "File import failed"
             }
         }
         importOwner.attach(token, started)
@@ -2523,50 +2529,78 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      * The decoded [Document] is kept as the draft's original so an untouched file is
      * stored with exactly the contract it was decoded with. This performs no DB write.
      */
-    private suspend fun readTxtFile(uri: Uri): ImportDraft {
+    private suspend fun readDocumentFile(uri: Uri): ImportDraft {
         importTestSeams.beforeRead?.invoke()
-        val resolver = getApplication<Application>().contentResolver
-        val bytes = resolver.openInputStream(uri)?.use { input ->
-            val buffer = ByteArray(MAX_TXT_BYTES + 1)
-            var read = 0
-            while (read < buffer.size) {
-                val count = input.read(buffer, read, buffer.size - read)
-                if (count < 0) break
-                read += count
-            }
-            if (read > MAX_TXT_BYTES) throw IOException("TXT is larger than 5 MiB")
-            buffer.copyOf(read)
-        } ?: throw IOException("Could not open the selected file")
-
-        val name = resolver.query(uri, null, null, null, null)?.use { cursor ->
+        val app = getApplication<Application>()
+        val resolver = app.contentResolver
+        val name = resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
             val index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
             if (index >= 0 && cursor.moveToFirst()) cursor.getString(index) else null
-        } ?: uri.lastPathSegment?.substringAfterLast('/')?.takeIf { it.isNotBlank() }
-        ?: "import.txt"
-
-        val document = when (val strict = TxtImporter.importBytes(bytes, name, null)) {
-            is ImportResult.Success -> strict.document
-            is ImportResult.Failure -> {
-                val fallback = TxtImporter.importBytes(
-                    bytes, name, null,
-                    policy = EncodingPolicy.WINDOWS_1252_FALLBACK,
-                )
-                when (fallback) {
-                    is ImportResult.Success -> fallback.document
-                    is ImportResult.Failure -> throw IllegalArgumentException(strict.error.message)
+        } ?: uri.lastPathSegment?.substringAfterLast('/')?.takeIf { it.isNotBlank() } ?: "import.txt"
+        val extension = name.substringAfterLast('.', "").lowercase(java.util.Locale.ROOT)
+        val type = resolver.getType(uri)
+        val document = when {
+            extension == "epub" || type == "application/epub+zip" -> {
+                val limits = EpubLimits(maxContentChars = ReaderSupport.MAX_TOTAL_UTF16,
+                    maxSourceChars = ReaderSupport.MAX_TOTAL_UTF16, maxBlocks = 10_000)
+                val temporary = java.io.File.createTempFile("reader-import-", ".epub", app.cacheDir)
+                try {
+                    resolver.openInputStream(uri)?.use { input ->
+                        temporary.outputStream().use { output ->
+                            val buffer = ByteArray(32 * 1024)
+                            var total = 0L
+                            while (true) {
+                                currentCoroutineContext().ensureActive()
+                                val count = input.read(buffer)
+                                if (count < 0) break
+                                total += count
+                                if (total > limits.maxContainerBytes) throw IOException("EPUB exceeds its archive limit")
+                                output.write(buffer, 0, count)
+                            }
+                        }
+                    } ?: throw IOException("Could not open the selected EPUB")
+                    when (val result = EpubImporter(app).import(temporary, EpubOptions(limits = limits))) {
+                        is EpubImportResult.Success -> result.document.copy(source = result.document.source.copy(name = name))
+                        is EpubImportResult.Failure -> throw IOException(result.error.message)
+                    }
+                } finally {
+                    temporary.delete()
+                }
+            }
+            else -> {
+                val bytes = resolver.openInputStream(uri)?.use { input ->
+                    val buffer = ByteArray(MAX_TXT_BYTES + 1)
+                    var read = 0
+                    while (read < buffer.size) {
+                        currentCoroutineContext().ensureActive()
+                        val count = input.read(buffer, read, buffer.size - read)
+                        if (count < 0) break
+                        read += count
+                    }
+                    if (read > MAX_TXT_BYTES) throw IOException("File is larger than 5 MiB")
+                    buffer.copyOf(read)
+                } ?: throw IOException("Could not open the selected file")
+                val result = when {
+                    extension in setOf("md", "markdown") || type == "text/markdown" -> MarkdownImporter.importBytes(bytes, name)
+                    extension == "fb2" || type == "application/x-fictionbook+xml" -> Fb2Importer.importBytes(bytes, name)
+                    else -> when (val strict = TxtImporter.importBytes(bytes, name, null)) {
+                        is ImportResult.Success -> strict
+                        is ImportResult.Failure -> when (val fallback = TxtImporter.importBytes(
+                            bytes, name, null, policy = EncodingPolicy.WINDOWS_1252_FALLBACK,
+                        )) {
+                            is ImportResult.Success -> fallback
+                            is ImportResult.Failure -> strict
+                        }
+                    }
+                }
+                when (result) {
+                    is ImportResult.Success -> result.document
+                    is ImportResult.Failure -> throw IOException(result.error.message)
                 }
             }
         }
-
-        return ImportDraft(
-            sourceKind = DocumentSourceKind.TXT,
-            sourceName = name,
-            title = document.title,
-            text = document.sourceText,
-            original = document,
-            // A file's own title is the author's, not a running suggestion.
-            titleIsSuggested = false,
-        )
+        importProblem(document)?.let { throw IOException(it) }
+        return ImportDraft(DocumentSourceKind.TXT, name, document.title, document.sourceText, document, titleIsSuggested = false)
     }
 
     fun saveKey(key: String) {

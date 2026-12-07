@@ -79,7 +79,7 @@ data class DocumentSource(
 )
 
 /** Source formats known to the experimental model. */
-enum class SourceKind { TEXT, MARKDOWN, EPUB, UNKNOWN }
+enum class SourceKind { TEXT, MARKDOWN, EPUB, UNKNOWN, FB2 }
 
 enum class EncodingKind { UTF_8, UTF_16_LE, UTF_16_BE, WINDOWS_1252 }
 
@@ -91,6 +91,7 @@ data class Chapter(
     val contentStartUtf16: Int,
     val contentEndUtf16: Int,
     val languageTag: String? = null,
+    val sourceLocator: String? = null,
 )
 
 data class Block(
@@ -148,6 +149,7 @@ data class InlineSpan(
     val rawHtml: Boolean = false,
     val languageTag: String? = null,
     val sourceRangeComplete: Boolean = true,
+    val relativeSize: Float? = null,
 )
 
 enum class InlineSpanType {
@@ -160,6 +162,9 @@ enum class InlineSpanType {
 
     /** Language-only span, e.g. an XHTML span carrying lang/xml:lang. */
     LANGUAGE,
+    UNDERLINE,
+    STRIKE,
+    RELATIVE_SIZE,
 }
 
 fun Document.anchorAt(documentOffset: Int): DocumentAnchor? {

@@ -1,5 +1,9 @@
 package net.awkay.spanishreader.integration
 
+import androidx.compose.material3.AlertDialog
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.unit.sp
 import android.os.SystemClock
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
@@ -10,10 +14,8 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material.icons.outlined.MenuBook
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.sp
 import net.awkay.spanishreader.integration.core.reader.SentenceSegmenter
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -101,7 +103,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalFontFamilyResolver
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
@@ -177,6 +178,7 @@ fun ReaderScreen(
     var layoutVersion by remember { mutableIntStateOf(0) }
     var settings by remember { mutableStateOf(ReaderSettings()) }
     var settingsExpanded by remember { mutableStateOf(false) }
+    var contentsOpen by remember { mutableStateOf(false) }
     var readerViewport by remember { mutableStateOf(Rect.Zero) }
     var windowBounds by remember { mutableStateOf(Rect.Zero) }
     var hasReadingActivity by remember { mutableStateOf(false) }
@@ -390,6 +392,32 @@ fun ReaderScreen(
             restoring = false
         }
     }
+    if (contentsOpen) {
+        AlertDialog(
+            onDismissRequest = { contentsOpen = false },
+            title = { Text("Contents") },
+            text = {
+                LazyColumn(Modifier.heightIn(max = 520.dp)) {
+                    items(document.navigation) { entry ->
+                        TextButton(onClick = {
+                            contentsOpen = false
+                            document.paragraphForBlock(entry.blockId)?.let { target ->
+                                scrollProvenance.reset()
+                                motionScope.launch {
+                                    listState.scrollToItem(target + 1)
+                                    hasReadingActivity = true
+                                    controller.saveAnchor(ReadingAnchor(target, entry.blockId, 0))
+                                }
+                            }
+                        }, modifier = Modifier.padding(start = (entry.depth.coerceIn(0, 5) * 12).dp)) {
+                            Text(entry.title)
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { contentsOpen = false }) { Text("Close") } },
+        )
+    }
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
@@ -439,6 +467,10 @@ fun ReaderScreen(
                     style = MaterialTheme.typography.bodyMedium,
                     maxLines = 1,
                 )
+                if (document.navigation.isNotEmpty()) {
+                    TextButton(onClick = { controller.dismissSelection(); contentsOpen = true },
+                        modifier = Modifier.testTag("reader-contents")) { Text("Contents") }
+                }
                 Box {
                     TextButton(
                         onClick = { settingsExpanded = true },
@@ -562,22 +594,24 @@ fun ReaderScreen(
                         )
                     }
                     items(document.paragraphs, key = { it.index }) { paragraph ->
-                        ReaderParagraphText(
-                            paragraph = paragraph,
-                            document = document,
-                            controller = controller,
-                            style = readerTextStyle(settings),
-                            readingPreferences = readingPreferences,
-                            highlights = controller.highlights.filter { it.blockId == paragraph.blockId },
-                            contextualSourceSpan = controller.contextualSourceSpan
-                                ?.takeIf { selection?.paragraphIndex == paragraph.index },
-                            onLayout = { index, result -> layouts[index] = result; layoutVersion += 1 },
-                            onPosition = { index, origin -> origins[index] = origin },
-                            onForget = { index ->
-                                layouts.remove(index)
-                                origins.remove(index)
-                            },
-                        )
+                        RichReaderBlock(paragraph.rich) {
+                            ReaderParagraphText(
+                                paragraph = paragraph,
+                                document = document,
+                                controller = controller,
+                                style = richBlockStyle(paragraph.rich, readerTextStyle(settings)),
+                                readingPreferences = readingPreferences,
+                                highlights = controller.highlights.filter { it.blockId == paragraph.blockId },
+                                contextualSourceSpan = controller.contextualSourceSpan
+                                    ?.takeIf { selection?.paragraphIndex == paragraph.index },
+                                onLayout = { index, result -> layouts[index] = result; layoutVersion += 1 },
+                                onPosition = { index, origin -> origins[index] = origin },
+                                onForget = { index ->
+                                    layouts.remove(index)
+                                    origins.remove(index)
+                                },
+                            )
+                        }
                         Spacer(Modifier.height(18.dp))
                     }
                     item(key = "footer") { Spacer(Modifier.height(96.dp)) }
@@ -861,27 +895,22 @@ internal fun ReaderParagraphText(
         document.tokens[it.firstToken].startUtf16 to document.tokens[it.lastToken].endUtf16
     }
     val focusRange = contextualSourceSpan ?: tappedRange
-    val typeface = if (highlights.isNotEmpty()) {
-        val resolver = LocalFontFamilyResolver.current
-        resolver.resolve(
-            fontFamily = style.fontFamily,
-            fontWeight = style.fontWeight ?: androidx.compose.ui.text.font.FontWeight.Normal,
-            fontStyle = style.fontStyle ?: androidx.compose.ui.text.font.FontStyle.Normal,
-            fontSynthesis = style.fontSynthesis ?: androidx.compose.ui.text.font.FontSynthesis.All,
-        ).value as? android.graphics.Typeface
-    } else null
+    val annotated = remember(paragraph.rich, paragraph.text) {
+        paragraph.rich?.let(::richText) ?: AnnotatedString(paragraph.text)
+    }
+    val fonts = if (highlights.isNotEmpty()) markerFonts(annotated, style) else emptyList()
     DisposableEffect(paragraph.index) {
         onDispose { onForget(paragraph.index) }
     }
     Text(
-        text = paragraph.text,
+        text = annotated,
         modifier = Modifier
             .fillMaxWidth()
             .testTag("reader-paragraph-${paragraph.index}")
             .onGloballyPositioned { coordinates ->
                 onPosition(paragraph.index, coordinates.localToWindow(Offset.Zero))
             }
-            .learningMarker(layout, typeface, highlights, focusRange, readingPreferences)
+            .learningMarker(layout, fonts, highlights, focusRange, readingPreferences)
             .drawBehind {
                 val result = layout ?: return@drawBehind
                 if (selected != null && controller.cardVisible && tappedRange != null) {

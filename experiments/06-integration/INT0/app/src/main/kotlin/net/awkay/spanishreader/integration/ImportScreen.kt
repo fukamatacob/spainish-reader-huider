@@ -1,5 +1,8 @@
 package net.awkay.spanishreader.integration
 
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import net.awkay.spanishreader.poc05a.document.SourceKind
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -122,6 +125,9 @@ fun ImportScreen(
     val text = draft?.text.orEmpty()
     val title = draft?.title.orEmpty()
     val ready = preview as? ImportPreview.Ready
+    val sourceKind = draft?.original?.sourceKind
+    val book = sourceKind == SourceKind.EPUB || sourceKind == SourceKind.FB2
+    var showFormatted by remember(sourceKind) { mutableStateOf(false) }
     val frozen = saving || persisting || adapting
     val canSave = ready != null && !frozen && !preparing && recoveryError == null
     val settings = studio.studioSettings
@@ -262,6 +268,9 @@ fun ImportScreen(
                         aiResult && studio.adaptedLevel != null -> "AI adapted · ${studio.adaptedLevel}"
                         aiResult -> "AI generated"
                         draft?.sourceName?.startsWith("Web · ") == true -> "Web article"
+                        sourceKind == SourceKind.MARKDOWN -> "Markdown"
+                        sourceKind == SourceKind.EPUB -> "EPUB"
+                        sourceKind == SourceKind.FB2 -> "FB2"
                         draft?.sourceKind == DocumentSourceKind.TXT -> "Text file"
                         draft?.sourceName == SHARED_SOURCE_NAME -> "Shared text"
                         else -> "Pasted text"
@@ -294,7 +303,7 @@ fun ImportScreen(
                     Text("Edits to this AI result are kept for this session until saved.",
                         style = MaterialTheme.typography.labelMedium, color = ReaderColors.inkMuted)
                     if (hasOriginal) TextButton(onClick = onBack, enabled = !frozen) { Text("Use original draft") }
-                } else {
+                } else if (!book) {
                     PrepareAdaptationCard(studio, expanded, { expanded = !expanded }, info, { info = !info },
                         adapting, canSave, text.length > AdaptTextRequest.MAX_SOURCE_LENGTH)
                 }
@@ -308,15 +317,44 @@ fun ImportScreen(
                         else -> Unit
                     }
                 }
-                OutlinedTextField(
-                    value = text, onValueChange = onTextChange,
-                    readOnly = adapting, enabled = !saving && !persisting && !preparing || adapting,
-                    textStyle = PrepareType.body,
-                    shape = PrepareShape,
-                    modifier = Modifier.fillMaxWidth()
+                if (sourceKind == SourceKind.MARKDOWN && ready != null) {
+                    TextButton(onClick = { showFormatted = !showFormatted }) {
+                        Text(if (showFormatted) "Edit source" else "Formatted preview")
+                    }
+                }
+                if ((book || showFormatted) && ready != null) {
+                    val formatted = ready.document
+                    val blocks = remember(formatted) { formatted.chapters.flatMap { it.blocks } }
+                    LazyColumn(Modifier.fillMaxWidth()
                         .then(if (scrollPage) Modifier.height(180.dp) else Modifier.weight(1f))
-                        .testTag("import-text").semantics { contentDescription = "Text" },
-                )
+                        .testTag("import-formatted")) {
+                        if (book) {
+                            item {
+                                Text(formatted.metadata.authors.joinToString(", "), style = PrepareType.meta)
+                                Text("${formatted.chapters.size} chapters", style = PrepareType.meta)
+                            }
+                            items(formatted.toc, key = null) { entry ->
+                                Text(entry.title, style = PrepareType.label, modifier = Modifier.padding(vertical = 4.dp))
+                            }
+                        }
+                        items(blocks) { block ->
+                            RichReaderBlock(block) {
+                                Text(richText(block), style = richBlockStyle(block, PrepareType.body),
+                                    modifier = Modifier.padding(vertical = 5.dp))
+                            }
+                        }
+                    }
+                } else {
+                    OutlinedTextField(
+                        value = text, onValueChange = onTextChange,
+                        readOnly = adapting, enabled = !saving && !persisting && !preparing || adapting,
+                        textStyle = PrepareType.body,
+                        shape = PrepareShape,
+                        modifier = Modifier.fillMaxWidth()
+                            .then(if (scrollPage) Modifier.height(180.dp) else Modifier.weight(1f))
+                            .testTag("import-text").semantics { contentDescription = "Text" },
+                    )
+                }
                 if (preparing) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)

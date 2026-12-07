@@ -102,7 +102,8 @@ private fun ReaderHuiderContent(viewModel: AppViewModel) {
                             if (viewModel.beginPickerLaunch()) {
                                 viewModel.consumeStartupResumeForExplicitAction()
                                 try {
-                                    fileLauncher.launch(arrayOf("text/plain"))
+                                    fileLauncher.launch(arrayOf("text/plain", "text/markdown", "application/epub+zip",
+                                        "application/x-fictionbook+xml", "application/xml", "text/xml", "application/octet-stream"))
                                 } catch (error: Exception) {
                                     // A launcher that cannot start must not keep the slot:
                                     // otherwise every later Share would be refused forever.

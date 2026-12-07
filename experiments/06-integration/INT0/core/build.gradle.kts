@@ -32,6 +32,11 @@ kotlin {
 }
 
 dependencies {
+    implementation("org.commonmark:commonmark:0.33.0")
+    implementation("org.readium.kotlin-toolkit:readium-shared:3.4.0")
+    implementation("org.readium.kotlin-toolkit:readium-streamer:3.4.0")
+    implementation("org.jsoup:jsoup:1.23.2")
+
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
 
     testImplementation("junit:junit:4.13.2")

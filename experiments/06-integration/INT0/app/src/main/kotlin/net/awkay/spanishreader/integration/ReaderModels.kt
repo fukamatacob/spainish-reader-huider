@@ -5,6 +5,9 @@ import androidx.compose.ui.geometry.Rect
 import net.awkay.spanishreader.integration.core.reader.ReaderToken
 import net.awkay.spanishreader.integration.core.reader.ReaderTokenizer
 import net.awkay.spanishreader.poc05a.document.Document
+import net.awkay.spanishreader.poc05a.document.Block
+import net.awkay.spanishreader.poc05a.document.SourceKind
+import net.awkay.spanishreader.poc05a.document.TocEntry
 
 data class ReaderParagraph(
     val index: Int,
@@ -16,12 +19,14 @@ data class ReaderParagraph(
     val blockOrdinal: Int = index,
     /** Stored `block_text_hash`, so an encounter cannot claim a changed block. */
     val blockTextHash: String = "",
+    val rich: Block? = null,
 )
 
 data class ReaderDocument(
     val title: String,
     val paragraphs: List<ReaderParagraph>,
     val tokens: List<ReaderToken>,
+    val navigation: List<RichNavigationEntry> = emptyList(),
 ) {
     private val tokensByParagraph: Map<Int, List<ReaderToken>> = tokens.groupBy { it.blockIndex }
 
@@ -41,6 +46,7 @@ data class ReaderDocument(
 
     companion object {
         fun from(document: Document, blocks: List<net.awkay.spanishreader.integration.core.userdb.StoredBlock> = emptyList()): ReaderDocument {
+            val rich = document.sourceKind in setOf(SourceKind.MARKDOWN, SourceKind.EPUB, SourceKind.FB2)
             val storedById = blocks.associateBy { it.blockId }
             val paragraphs = mutableListOf<ReaderParagraph>()
             val tokens = mutableListOf<ReaderToken>()
@@ -53,12 +59,29 @@ data class ReaderDocument(
                     documentId = stored?.documentId.orEmpty(),
                     blockOrdinal = stored?.ordinal ?: block.index,
                     blockTextHash = stored?.blockTextHash.orEmpty(),
+                    rich = block.takeIf { rich },
                 )
                 ReaderTokenizer.tokenize(index, block.text).forEach { token ->
                     tokens += token.copy(index = tokens.size)
                 }
             }
-            return ReaderDocument(document.title, paragraphs, tokens)
+            val chapters = document.chapters.mapNotNull { chapter ->
+                chapter.blocks.firstOrNull { it.text.isNotBlank() }?.let { chapter.id to it.id }
+            }.toMap()
+            val navigation = if (rich) buildList {
+                fun addEntries(entries: List<TocEntry>, depth: Int) {
+                    entries.forEach { entry ->
+                        val blockId = entry.blockId ?: chapters[entry.chapterId]
+                        if (blockId != null) add(RichNavigationEntry(entry.title, blockId, depth))
+                        addEntries(entry.children, depth + 1)
+                    }
+                }
+                addEntries(document.toc, 0)
+                if (isEmpty() && document.chapters.size > 1) document.chapters.forEach { chapter ->
+                    chapters[chapter.id]?.let { add(RichNavigationEntry(chapter.title, it, 0)) }
+                }
+            } else emptyList()
+            return ReaderDocument(document.title, paragraphs, tokens, navigation)
         }
     }
 }

@@ -15,14 +15,14 @@ import net.awkay.spanishreader.integration.core.userdb.HighlightOccurrence
 
 internal fun Modifier.learningMarker(
     layout: TextLayoutResult?,
-    typeface: Typeface?,
+    fonts: List<MarkerFontRun>,
     highlights: List<HighlightOccurrence>,
     focus: Pair<Int, Int>?,
     preferences: ReadingPreferences,
 ): Modifier {
     if (layout == null || highlights.isEmpty()) return this
     return drawWithCache {
-        val metrics = MarkerMetrics(typeface ?: Typeface.DEFAULT, layout.layoutInput.style.fontSize.toPx())
+        val metrics = fonts.map { font -> font to MarkerMetrics(font.typeface, font.size.toPx()) }
         val marks = visibleLearningMarks(highlights, focus, preferences)
         val strokes = buildList {
             marks.forEachIndexed { index, mark ->
@@ -78,7 +78,11 @@ private class MarkerMetrics(typeface: Typeface, private val sizePx: Float) {
 }
 
 /** Keep separate visual runs on each line so a mark never bridges unselected glyphs. */
-private fun lineBands(layout: TextLayoutResult, mark: VisibleLearningMark, metrics: MarkerMetrics): List<Rect> = buildList {
+private fun lineBands(
+    layout: TextLayoutResult,
+    mark: VisibleLearningMark,
+    metrics: List<Pair<MarkerFontRun, MarkerMetrics>>,
+): List<Rect> = buildList {
     val length = layout.layoutInput.text.length
     val start = mark.start.coerceIn(0, length)
     val end = mark.end.coerceIn(start, length)
@@ -89,8 +93,14 @@ private fun lineBands(layout: TextLayoutResult, mark: VisibleLearningMark, metri
         if (first >= last) continue
         val boxes = (first until last).map(layout::getBoundingBox)
             .filter { it.width > 0f && it.height > 0f }.sortedBy { it.left }
-        val (top, bottom) = metrics.verticalBounds(layout.layoutInput.text.text, first, last,
-            layout.getLineBaseline(line), layout.getLineTop(line), layout.getLineBottom(line))
+        val bounds = metrics.mapNotNull { (run, metric) ->
+            val from = maxOf(first, run.start)
+            val until = minOf(last, run.end)
+            if (from >= until) null else metric.verticalBounds(layout.layoutInput.text.text, from, until,
+                layout.getLineBaseline(line), layout.getLineTop(line), layout.getLineBottom(line))
+        }
+        val top = bounds.minOfOrNull { it.first } ?: continue
+        val bottom = bounds.maxOf { it.second }
         if (bottom <= top) continue
         var band: Rect? = null
         fun emit(rect: Rect) {

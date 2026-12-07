@@ -23,6 +23,7 @@ data class ChapterDraft(
     val title: String,
     val blocks: List<BlockDraft>,
     val languageTag: String? = null,
+    val sourceLocator: String? = null,
 )
 
 /**
@@ -145,6 +146,7 @@ object DocumentAssembler {
                     contentStartUtf16 = chapterStart,
                     contentEndUtf16 = chapterEnd,
                     languageTag = draft.languageTag,
+                    sourceLocator = draft.sourceLocator,
                 )
             )
         }

@@ -33,6 +33,7 @@ import net.awkay.spanishreader.poc05a.document.Document
 import net.awkay.spanishreader.poc05a.document.DocumentSource
 import net.awkay.spanishreader.poc05a.document.EncodingKind
 import net.awkay.spanishreader.poc05a.document.SourceKind
+import net.awkay.spanishreader.poc05a.document.RichDocumentPayload
 import net.awkay.spanishreader.poc05a.document.storedWordCount
 import java.io.Closeable
 import java.util.UUID
@@ -108,11 +109,8 @@ class UserRepository(
         require(document.chapters.flatMap { it.blocks }.none { it.text.contains('\u0000') }) {
             "NUL is not supported in text documents"
         }
-        val contentHash = CanonicalHash.document(
-            DOCUMENT_MODEL_VERSION,
-            DOCUMENT_BLOCKS_REVISION,
-            document.sourceText,
-        )
+        val rich = document.richPayload()
+        val contentHash = document.importHash(rich)
         val id = UUID.randomUUID().toString()
         val wordCount = document.storedWordCount()
         db.beginTransaction()
@@ -143,18 +141,19 @@ class UserRepository(
                 put("updated_at", now)
             })
             insertedDocument = true
+            if (rich != null) storeRichMetadata(id, rich)
             document.chapters.flatMap { chapter -> chapter.blocks.map { chapter.index to it } }
-                .forEach { (chapterIndex, block) ->
+                .forEachIndexed { ordinal, (chapterIndex, block) ->
                     db.insertOrThrow("document_blocks", null, ContentValues().apply {
                         put("document_id", id)
                         put("block_id", block.id)
-                        put("ordinal", block.index)
+                        put("ordinal", if (rich == null) block.index else ordinal)
                         put("chapter_index", chapterIndex)
                         put("block_type", block.type.name)
                         put("text", block.text)
                         put("block_text_hash", CanonicalHash.block(block.text))
-                        put("source_start_utf16", block.sourceStartUtf16)
-                        put("source_end_utf16", block.sourceEndUtf16)
+                        put("source_start_utf16", block.sourceStartUtf16.coerceAtLeast(0))
+                        put("source_end_utf16", maxOf(0, block.sourceStartUtf16, block.sourceEndUtf16))
                         put("document_start_utf16", block.documentStartUtf16)
                         put("document_end_utf16", block.documentEndUtf16)
                     })
@@ -209,6 +208,22 @@ class UserRepository(
         }
     }
 
+    private fun Document.richPayload(): String? = when (sourceKind) {
+        SourceKind.MARKDOWN, SourceKind.EPUB, SourceKind.FB2 -> RichDocumentPayload.encode(this)
+        else -> null
+    }
+
+    private fun Document.importHash(rich: String? = richPayload()): String =
+        if (rich == null) CanonicalHash.document(DOCUMENT_MODEL_VERSION, DOCUMENT_BLOCKS_REVISION, sourceText)
+        else CanonicalHash.hash("int0-rich-doc-v1", listOf(DOCUMENT_MODEL_VERSION, sourceText, rich))
+
+    private fun storeRichMetadata(id: String, payload: String) {
+        db.insertOrThrow("document_rich_metadata", null, ContentValues().apply {
+            put("document_id", id)
+            put("payload", payload)
+        })
+    }
+
     private fun restoreDeletedSource(document: StoredDocument, supplied: Document?) {
         val hash = document.contentHash
         val match = findDeletedImportDuplicate(hash, legacyImport = false)
@@ -217,9 +232,10 @@ class UserRepository(
         }
         if (supplied == null || supplied.sourceText.isBlank() || supplied.sourceText.contains('\u0000') ||
             !SpanishNormalizer.isWellFormedUtf16(supplied.sourceText) ||
-            CanonicalHash.document(DOCUMENT_MODEL_VERSION, DOCUMENT_BLOCKS_REVISION, supplied.sourceText) != hash
+            supplied.importHash() != hash
         ) throw DeletedSourceIncompatible("provide the exact original text again")
 
+        supplied.richPayload()?.let { storeRichMetadata(document.id, it) }
         val blocks = validateRestoredBlocks(document.id, supplied)
         validateRestoredProgress(document, blocks)
         validateRestoredLookups(document.id, blocks)
@@ -273,7 +289,7 @@ class UserRepository(
     private fun validateRestoredBlocks(documentId: String, supplied: Document): Map<String, BlockSource> {
         val prepared = supplied.chapters.flatMap { chapter -> chapter.blocks.map { chapter.index to it } }
         if (prepared.isEmpty()) throw DeletedSourceIncompatible("the supplied text has no readable blocks")
-        val preparedById = prepared.associateBy { (_, block) -> block.id }
+        val preparedById = prepared.withIndex().associateBy { (_, entry) -> entry.second.id }
         if (preparedById.size != prepared.size) throw DeletedSourceIncompatible("the supplied blocks have duplicate identities")
         val scrubbed = db.rawQuery(
             """SELECT 1 FROM documents d WHERE d.id = ? AND d.source_text = '' AND NOT EXISTS (
@@ -289,14 +305,15 @@ class UserRepository(
             val page = loadBlockMetadataPage(documentId, afterOrdinal, BLOCK_METADATA_PAGE, validateIdentity = true)
             if (page.isEmpty()) break
             for (stored in page) {
-                val (chapter, block) = preparedById[stored.blockId]
+                val (ordinal, entry) = preparedById[stored.blockId]
                     ?: throw DeletedSourceIncompatible("the saved block identities do not match the supplied text")
+                val (chapter, block) = entry
                 val hash = CanonicalHash.block(block.text)
-                if (stored.ordinal != block.index || stored.chapterIndex != chapter ||
+                if (stored.ordinal != ordinal || stored.chapterIndex != chapter ||
                     stored.blockType != block.type.name || stored.blockTextHash != hash ||
                     stored.sourceStartUtf16 != block.sourceStartUtf16 || stored.sourceEndUtf16 != block.sourceEndUtf16 ||
                     stored.documentStartUtf16 != block.documentStartUtf16 || stored.documentEndUtf16 != block.documentEndUtf16 ||
-                    block.text.isBlank() || block.text.contains('\u0000') ||
+                    (block.text.isBlank() && block.type != BlockType.THEMATIC_BREAK) || block.text.contains('\u0000') ||
                     !SpanishNormalizer.isWellFormedUtf16(block.text) || stored.blockId in blocks
                 ) throw DeletedSourceIncompatible("the saved block metadata does not match the supplied text")
                 blocks[stored.blockId] = BlockSource(stored.ordinal, hash, block.text)
@@ -477,6 +494,7 @@ class UserRepository(
             if (document.deletedAt != null) return DeleteResult.AlreadyDeleted
 
             saveDeletedContextPositions(documentId)
+            db.delete("document_rich_metadata", "document_id = ?", arrayOf(documentId))
             db.update("document_blocks", ContentValues().apply { put("text", "") },
                 "document_id = ?", arrayOf(documentId))
             check(db.update("documents", ContentValues().apply {
@@ -575,7 +593,9 @@ class UserRepository(
                 args = arrayOf(documentId),
                 column = "source_text",
             )
-            return metadata.copy(sourceText = sourceText) to loadBlocks(documentId)
+            val rich = readTextChunked("document_rich_metadata", "document_id = ?", arrayOf(documentId), "payload")
+                .takeIf(String::isNotEmpty)
+            return metadata.copy(sourceText = sourceText, richMetadata = rich) to loadBlocks(documentId)
         } finally {
             db.endTransaction()
         }
@@ -604,11 +624,11 @@ class UserRepository(
             contentStartUtf16 = 0,
             contentEndUtf16 = content.length,
         )
-        return Document(
+        val plain = Document(
             title = document.title,
             source = DocumentSource(
                 name = document.sourceName ?: document.title,
-                kind = if (document.sourceKind == DocumentSourceKind.TXT) SourceKind.TEXT else SourceKind.TEXT,
+                kind = SourceKind.TEXT,
                 mimeType = "text/plain",
             ),
             // Metadata-only rows have no source text. The Reader only consumes blocks,
@@ -622,6 +642,22 @@ class UserRepository(
             ambiguousEncoding = document.ambiguousEncoding,
             warnings = emptyList(),
         )
+        return document.richMetadata?.let { payload ->
+            RichDocumentPayload.decode(payload, plain, blocks.associate { it.blockId to it.text }).also { decoded ->
+                val decodedBlocks = decoded.chapters.flatMap { it.blocks }
+                require(decodedBlocks.size == blocks.size)
+                decodedBlocks.zip(blocks).forEachIndexed { index, (canonical, stored) ->
+                    require(stored.ordinal == index && canonical.id == stored.blockId &&
+                        canonical.chapterIndex == stored.chapterIndex && canonical.type.name == stored.blockType &&
+                        canonical.sourceStartUtf16 == stored.sourceStartUtf16 &&
+                        canonical.sourceEndUtf16 == stored.sourceEndUtf16 &&
+                        canonical.documentStartUtf16 == stored.documentStartUtf16 &&
+                        canonical.documentEndUtf16 == stored.documentEndUtf16) {
+                        "Rich document block coordinates do not match persisted rows"
+                    }
+                }
+            }
+        } ?: plain
     }
 
     /**

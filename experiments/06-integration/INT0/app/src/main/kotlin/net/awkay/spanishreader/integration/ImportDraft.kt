@@ -1,5 +1,7 @@
 package net.awkay.spanishreader.integration
 
+import net.awkay.spanishreader.poc05a.document.MarkdownImporter
+import net.awkay.spanishreader.poc05a.document.SourceKind
 import net.awkay.spanishreader.integration.core.userdb.DocumentSourceKind
 import net.awkay.spanishreader.poc05a.document.Document
 import net.awkay.spanishreader.poc05a.document.ImportResult
@@ -91,7 +93,12 @@ fun prepareImport(draft: ImportDraft): ImportPreparation {
     val document = if (original != null && draft.text == original.sourceText) {
         original.copy(title = effectiveTitle ?: original.title)
     } else {
-        when (val parsed = TxtImporter.importText(draft.text, draft.sourceName, effectiveTitle)) {
+        val parsed = when (original?.sourceKind) {
+            SourceKind.MARKDOWN -> MarkdownImporter.importText(draft.text, draft.sourceName, effectiveTitle)
+            SourceKind.EPUB, SourceKind.FB2 -> return ImportPreparation.Invalid("Book text cannot be edited in Prepare text.")
+            else -> TxtImporter.importText(draft.text, draft.sourceName, effectiveTitle)
+        }
+        when (parsed) {
             is ImportResult.Failure -> return ImportPreparation.Invalid(parsed.error.message)
             is ImportResult.Success ->
                 if (original == null) parsed.document else parsed.document.withSourceProvenanceOf(original)
@@ -123,7 +130,7 @@ private fun Document.withSourceProvenanceOf(original: Document): Document = copy
  */
 fun importProblem(document: Document): String? {
     val blocks = document.chapters.flatMap { it.blocks }
-    if (blocks.isEmpty()) return "Text contains no readable paragraph. Add some text before saving."
+    if (blocks.none { it.text.isNotBlank() }) return "Text contains no readable paragraph. Add some text before saving."
     if (document.sourceText.contains('\u0000') || blocks.any { it.text.contains('\u0000') }) {
         return "NUL is not supported in text documents. Remove it before saving."
     }

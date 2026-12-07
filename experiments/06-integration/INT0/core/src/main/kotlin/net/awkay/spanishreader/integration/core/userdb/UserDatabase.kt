@@ -38,6 +38,7 @@ class UserDatabase(
         statements(schema).forEach { db.execSQL(it) }
         applyHistoryMigration(db)
         applyProvisionalLearningMigration(db)
+        applyMigration(db, MIGRATION_6_7)
     }
 
     /**
@@ -45,7 +46,7 @@ class UserDatabase(
      * destructive path that could silently drop user data.
      */
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        if (oldVersion !in 1..5 || newVersion != 6) {
+        if (oldVersion !in 1..6 || newVersion != 7) {
             throw IllegalStateException("Unsupported user DB migration: $oldVersion -> $newVersion")
         }
         if (oldVersion == 1) {
@@ -55,7 +56,8 @@ class UserDatabase(
         if (oldVersion < 3) applyMigration(db, MIGRATION_2_3)
         if (oldVersion < 4) applyMigration(db, MIGRATION_3_4)
         if (oldVersion < 5) applyHistoryMigration(db)
-        applyProvisionalLearningMigration(db)
+        if (oldVersion < 6) applyProvisionalLearningMigration(db)
+        applyMigration(db, MIGRATION_6_7)
     }
 
     private fun applyHistoryMigration(db: SQLiteDatabase) {
@@ -101,6 +103,7 @@ class UserDatabase(
     }
 
     companion object {
+        const val MIGRATION_6_7 = "schemas/migration-6-7.sql"
         const val MIGRATION_5_6 = "schemas/migration-5-6.sql"
         const val MIGRATION_4_5 = "schemas/migration-4-5.sql"
         const val MIGRATION_3_4 = "schemas/migration-3-4.sql"

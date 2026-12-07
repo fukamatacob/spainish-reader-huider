@@ -1,5 +1,8 @@
 package net.awkay.spanishreader.integration
 
+import net.awkay.spanishreader.poc05a.document.MarkdownImporter
+import net.awkay.spanishreader.poc05a.document.Fb2Importer
+import net.awkay.spanishreader.poc05a.document.RichDocumentPayload
 import android.content.Context
 import android.util.AtomicFile
 import android.util.JsonReader
@@ -230,6 +233,7 @@ class ImportDraftStore(
                 writer.name("encoding").value(original.encoding.name)
                 writer.name("hadBom").value(original.hadBom)
                 writer.name("ambiguousEncoding").value(original.ambiguousEncoding)
+                original.bookPayload?.let { writer.name("bookPayload").value(it) }
                 writer.name("warnings").beginArray()
                 original.warnings.forEach { warning ->
                     writer.beginObject()
@@ -308,6 +312,7 @@ class ImportDraftStore(
         var encoding: EncodingKind = EncodingKind.UTF_8
         var hadBom = false
         var ambiguous = false
+        var bookPayload: String? = null
         val warnings = mutableListOf<ImportWarning>()
 
         while (reader.hasNext()) {
@@ -320,6 +325,7 @@ class ImportDraftStore(
                 "encoding" -> encoding = readEnum(reader.nextString(), EncodingKind.entries)
                 "hadBom" -> hadBom = reader.nextBoolean()
                 "ambiguousEncoding" -> ambiguous = reader.nextBoolean()
+                "bookPayload" -> bookPayload = reader.nextString()
                 "warnings" -> {
                     reader.beginArray()
                     while (reader.hasNext()) {
@@ -360,6 +366,7 @@ class ImportDraftStore(
             hadBom = hadBom,
             ambiguousEncoding = ambiguous,
             warnings = warnings,
+            bookPayload = bookPayload,
         )
     }
 
@@ -407,6 +414,7 @@ data class OriginalDraft(
     val hadBom: Boolean,
     val ambiguousEncoding: Boolean,
     val warnings: List<ImportWarning>,
+    val bookPayload: String? = null,
 )
 
 /** Converts the live draft to its snapshot form. */
@@ -425,6 +433,7 @@ fun ImportDraft.toSnapshot(): ImportDraftSnapshot = ImportDraftSnapshot(
             hadBom = it.hadBom,
             ambiguousEncoding = it.ambiguousEncoding,
             warnings = it.warnings,
+            bookPayload = if (it.sourceKind == SourceKind.EPUB) RichDocumentPayload.encode(it, includeText = true) else null,
         )
     },
 )
@@ -454,11 +463,21 @@ fun ImportDraftSnapshot.toDraft(): DraftRestore {
         null
     } else {
         val stored = original
-        when (val result = TxtImporter.importText(
-            stored.sourceText,
-            stored.source.name,
-            stored.title,
-        )) {
+        val rebuilt = when (stored.source.kind) {
+            SourceKind.MARKDOWN -> MarkdownImporter.importText(stored.sourceText, stored.source.name, stored.title)
+            SourceKind.FB2 -> Fb2Importer.importText(stored.sourceText, stored.source.name)
+            SourceKind.EPUB -> try {
+                val payload = requireNotNull(stored.bookPayload)
+                ImportResult.Success(RichDocumentPayload.decode(payload, Document(
+                    stored.title, stored.source, stored.sourceText, "", emptyList(),
+                    stored.encoding, stored.hadBom, stored.ambiguousEncoding, stored.warnings,
+                )))
+            } catch (_: Exception) {
+                return DraftRestore.Failed("Saved EPUB structure could not be restored.")
+            }
+            else -> TxtImporter.importText(stored.sourceText, stored.source.name, stored.title)
+        }
+        when (val result = rebuilt) {
             is ImportResult.Success -> result.document.copy(
                 source = stored.source,
                 encoding = stored.encoding,
