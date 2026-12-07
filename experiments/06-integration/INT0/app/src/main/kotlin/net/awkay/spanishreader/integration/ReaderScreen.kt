@@ -1736,25 +1736,27 @@ private fun AiSection(controller: ReaderController, onClose: () -> Unit) {
             }
             is AiUi.Error -> Column(Modifier.testTag("full-card-ai-error")) {
                 Text(ai.message, style = LibraryType.ui, color = ReaderColors.error)
-                TextButton(
-                    onClick = {
-                        when (ai.action) {
-                            AiAction.CLARIFY -> controller.clarify()
-                            AiAction.TRANSLATE -> controller.translateSentence()
-                            AiAction.GRAMMAR -> controller.grammar()
-                        }
-                    },
-                    modifier = Modifier.heightIn(min = 48.dp).testTag("full-card-ai-retry"),
-                ) {
-                    Text(
-                        when (ai.action) {
-                            AiAction.CLARIFY -> "Retry clarify"
-                            AiAction.TRANSLATE -> "Retry translation"
-                            AiAction.GRAMMAR -> "Retry grammar"
+                if (ai.action != AiAction.GRAMMAR || controller.canRetryGrammar) {
+                    TextButton(
+                        onClick = {
+                            when (ai.action) {
+                                AiAction.CLARIFY -> controller.clarify()
+                                AiAction.TRANSLATE -> controller.translateSentence()
+                                AiAction.GRAMMAR -> controller.retryGrammar()
+                            }
                         },
-                        style = LibraryType.ui.copy(fontWeight = FontWeight.Medium),
-                        color = ReaderColors.burntOrange,
-                    )
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("full-card-ai-retry"),
+                    ) {
+                        Text(
+                            when (ai.action) {
+                                AiAction.CLARIFY -> "Retry clarify"
+                                AiAction.TRANSLATE -> "Retry translation"
+                                AiAction.GRAMMAR -> "Retry grammar"
+                            },
+                            style = LibraryType.ui.copy(fontWeight = FontWeight.Medium),
+                            color = ReaderColors.burntOrange,
+                        )
+                    }
                 }
                 if (ai.action == AiAction.GRAMMAR) {
                     TextButton(onClick = { controller.dismissGrammar() }, modifier = Modifier.heightIn(min = 48.dp)) {
@@ -1774,7 +1776,8 @@ private fun AiSection(controller: ReaderController, onClose: () -> Unit) {
             // A successful answer is rendered in the scrollable body above, where
             // long text can be read without squeezing this row.
             is AiUi.Success -> TextButton(
-                onClick = { controller.grammar() }, modifier = Modifier.heightIn(min = 48.dp),
+                onClick = { controller.grammar() },
+                modifier = Modifier.heightIn(min = 48.dp).testTag("full-card-ai-grammar"),
             ) { Text("Grammar breakdown · DeepSeek cloud · Charges may apply") }
         }
     }

@@ -85,9 +85,14 @@ class ReaderTeachingGrammarTest {
                 val history = store.userRepository.history()
                 val vocabulary = store.userRepository.vocabularyEntries()
                 assertEquals(0, cloud.calls.get())
+                compose.onNodeWithTag("full-card-ai-translate").performClick()
+                compose.waitUntil(20_000) { reader.ai is AiUi.Success }
+                val translation = reader.ai
                 compose.onNodeWithTag("full-card-ai-grammar").performClick()
                 compose.waitUntil(20_000) { reader.ai is AiUi.Grammar }
-                assertEquals(1, cloud.calls.get())
+                assertEquals(2, cloud.calls.get())
+                compose.onNodeWithTag("grammar-agreement-group").assertExists()
+                compose.onNodeWithTag("grammar-timeline-SIMULTANEOUS").assertExists()
                 val instrument = InstrumentationRegistry.getInstrumentation()
                 val capture = InstrumentationRegistry.getArguments().getString("grammarScreenshots") == "true"
                 GrammarKind.entries.forEach { kind ->
@@ -101,30 +106,31 @@ class ReaderTeachingGrammarTest {
                     }
                 }
                 compose.onNodeWithText("Back to word card").performClick()
-                assertEquals(AiUi.Idle, compose.runOnIdle { reader.ai })
+                assertEquals(translation, compose.runOnIdle { reader.ai })
                 assertEquals("hablábamos", reader.selection?.text)
                 compose.onNodeWithTag("full-card-ai-grammar").performClick()
                 compose.waitUntil(20_000) { reader.ai is AiUi.Grammar }
-                assertEquals(1, cloud.calls.get())
+                assertEquals(2, cloud.calls.get())
                 assertEquals(history, store.userRepository.history())
                 assertEquals(vocabulary, store.userRepository.vocabularyEntries())
 
                 cloud.clock = 300_001
                 cloud.gate = CompletableDeferred()
                 compose.runOnIdle { reader.dismissGrammar(); reader.grammar() }
-                compose.waitUntil(20_000) { cloud.calls.get() == 2 }
+                compose.waitUntil(20_000) { cloud.calls.get() == 3 }
                 compose.onNodeWithText("Cancel grammar").performClick()
                 compose.waitUntil(20_000) { cloud.cancelled.get() == 1 }
                 cloud.gate!!.complete(Unit)
-                assertEquals(AiUi.Idle, compose.runOnIdle { reader.ai })
+                assertEquals(translation, compose.runOnIdle { reader.ai })
 
                 cloud.coordinator.deleteKey()
                 compose.onNodeWithTag("full-card-ai-grammar").performClick()
                 compose.waitUntil(20_000) { (reader.ai as? AiUi.Error)?.action == AiAction.GRAMMAR }
-                assertEquals(2, cloud.calls.get())
+                assertEquals(3, cloud.calls.get())
 
                 val phrase = "me di cuenta de"
                 val phraseStart = sentence.indexOf(phrase)
+                var releasePhrase: (() -> Unit)? = null
                 val oldProvider = ContextualTranslationSeam.provider
                 ContextualTranslationSeam.install(object : ContextualTranslationSeam.Provider {
                     override val actionLabel = "Synthetic exact phrase"
@@ -137,11 +143,11 @@ class ReaderTeachingGrammarTest {
                         publish: (ContextualTranslationSeam.View) -> Unit,
                     ) {
                         if (isAvailable(tokenText)) {
-                            publish(ContextualTranslationSeam.View(
+                            releasePhrase = { publish(ContextualTranslationSeam.View(
                                 state = "OK", detectedForm = phrase, multiword = true,
                                 sourceStartUtf16 = phraseStart, sourceEndUtf16 = phraseStart + phrase.length,
                                 displayVersion = displayVersion,
-                            ))
+                            )) }
                         }
                     }
                 })
@@ -155,27 +161,40 @@ class ReaderTeachingGrammarTest {
                         reader.requestContextualTranslation()
                         reader.grammar()
                     }
-                    compose.waitUntil(20_000) { reader.ai is AiUi.Error && cloud.calls.get() == 3 }
+                    compose.waitUntil(20_000) { reader.ai is AiUi.Error && cloud.calls.get() == 4 }
                     val requestBody = JSONObject(cloud.lastRequestBody!!)
                     val message = requestBody.getJSONArray("messages").getJSONObject(1).getString("content").lineSequence().first()
-                    assertEquals(phraseStart, JSONObject(message).getInt("focusStart"))
-                    assertEquals(phraseStart + phrase.length, JSONObject(message).getInt("focusEnd"))
+                    val wordStart = sentence.indexOf("cuenta")
+                    assertEquals(wordStart, JSONObject(message).getInt("focusStart"))
+                    assertEquals(wordStart + "cuenta".length, JSONObject(message).getInt("focusEnd"))
+                    compose.runOnIdle { requireNotNull(releasePhrase).invoke() }
                     cloud.grammarResponse = """{"version":"2.0","sentence":${JSONObject.quote(sentence)},
-                        "focusStart":$phraseStart,"focusEnd":${phraseStart + phrase.length},"uncertainty":"CONFIDENT",
+                        "focusStart":$wordStart,"focusEnd":${wordStart + "cuenta".length},"uncertainty":"CONFIDENT",
                         "explanation":"The speaker realized something.","cards":[{"kind":"EXPRESSION",
                         "parts":[{"role":"EXPRESSION","segments":[{"first":6,"last":9,"text":"$phrase"}]}],
                         "meaning":"I realized","explanation":"A common Spanish expression."}]}"""
                     compose.onNodeWithTag("full-card-ai-retry").performClick()
-                    compose.waitUntil(10_000) { cloud.calls.get() == 4 }
+                    compose.waitUntil(10_000) { cloud.calls.get() == 5 }
                     compose.waitUntil(10_000) { reader.ai != AiUi.GrammarLoading }
                     val retryPayload = JSONObject(cloud.lastRequestBody!!).getJSONArray("messages")
                         .getJSONObject(1).getString("content").lineSequence().first()
-                    assertEquals(phraseStart, JSONObject(retryPayload).getInt("focusStart"))
-                    assertEquals(phraseStart + phrase.length, JSONObject(retryPayload).getInt("focusEnd"))
+                    assertEquals(message, retryPayload)
                     assertTrue("Retry result: ${reader.ai}",
                         reader.ai is AiUi.Grammar)
-                    assertEquals(phrase, (reader.ai as AiUi.Grammar).analysis.focus)
-                    assertEquals(4, cloud.calls.get())
+                    assertEquals("cuenta", (reader.ai as AiUi.Grammar).analysis.focus)
+                    assertEquals(5, cloud.calls.get())
+                    cloud.gate = CompletableDeferred()
+                    cloud.deliverLateResponse = true
+                    compose.runOnIdle { reader.dismissGrammar(); reader.grammar() }
+                    compose.waitUntil(20_000) { cloud.calls.get() == 6 }
+                    val newPayload = JSONObject(cloud.lastRequestBody!!).getJSONArray("messages")
+                        .getJSONObject(1).getString("content").lineSequence().first()
+                    assertEquals(phraseStart, JSONObject(newPayload).getInt("focusStart"))
+                    assertEquals(phraseStart + phrase.length, JSONObject(newPayload).getInt("focusEnd"))
+                    cloud.coordinator.saveKey("synthetic-grammar-three")
+                    compose.waitUntil(20_000) { cloud.cancelled.get() == 2 }
+                    cloud.gate!!.complete(Unit)
+                    compose.waitUntil(20_000) { cloud.lateResponses.get() == 1 && reader.ai == AiUi.Idle }
                 } finally {
                     ContextualTranslationSeam.install(oldProvider)
                 }

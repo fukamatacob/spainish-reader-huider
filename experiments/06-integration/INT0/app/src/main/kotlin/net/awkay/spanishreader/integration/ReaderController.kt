@@ -269,6 +269,15 @@ class ReaderController(
     private var lastTapAt = 0L
     private var aiJob: Job? = null
     private var aiGeneration = 0
+    private data class GrammarEntry(
+        val session: LookupSession,
+        val credential: Long,
+        val previous: AiUi.Success?,
+        val request: TeachingGrammarRequest?,
+    )
+
+    private var grammarEntry: GrammarEntry? = null
+    private var answerCredential: Long? = null
     private var activeAiAction: AiAction? = null
     private var lookupJob: Job? = null
     private var activeSession: LookupSession? = null
@@ -575,6 +584,8 @@ class ReaderController(
         aiGeneration += 1
         aiJob?.cancel()
         aiJob = null
+        grammarEntry = null
+        answerCredential = null
         ai = AiUi.Idle
         val selected = Selection(
             paragraphIndex = token.blockIndex,
@@ -891,6 +902,11 @@ class ReaderController(
     fun grammar() {
         if (departing || !cardVisible) return
         val session = activeSession ?: return
+        if (grammarEntry != null) return
+        val credential = llm.credentialGeneration()
+        val previous = (ai as? AiUi.Success)?.takeIf {
+            answerCredential == credential && llm.isCurrentCredentialGeneration(credential)
+        }
         val selection = session.selection
         val document = readerDocument ?: return
         val paragraph = document.paragraphs.getOrNull(selection.paragraphIndex) ?: return
@@ -898,19 +914,33 @@ class ReaderController(
         val last = document.tokens.getOrNull(selection.lastToken) ?: return
         val (start, end) = contextualSourceSpan ?: (first.startUtf16 to last.endUtf16)
         val bounds = SentenceSegmenter.boundsAt(paragraph.text, first.startUtf16, first.endUtf16)
-        if (first.blockIndex != selection.paragraphIndex || last.blockIndex != selection.paragraphIndex ||
-            start < bounds.startUtf16 || end > bounds.endUtf16 || start >= end
-        ) {
-            ai = AiUi.Error("Select a word or phrase within one sentence.", AiAction.GRAMMAR)
+        val request = if (first.blockIndex == selection.paragraphIndex && last.blockIndex == selection.paragraphIndex &&
+            start >= bounds.startUtf16 && end <= bounds.endUtf16 && start < end
+        ) TeachingGrammarRequest(bounds.text, start - bounds.startUtf16, end - bounds.startUtf16) else null
+        val problem = request?.problems()?.firstOrNull()
+        val entry = GrammarEntry(session, credential, previous, request?.takeIf { problem == null })
+        grammarEntry = entry
+        if (entry.request == null) {
+            ai = AiUi.Error(problem ?: "Select a word or phrase within one sentence.", AiAction.GRAMMAR)
             return
         }
-        val request = TeachingGrammarRequest(bounds.text, start - bounds.startUtf16, end - bounds.startUtf16)
-        val problem = request.problems().firstOrNull()
-        if (problem != null) {
-            ai = AiUi.Error(problem, AiAction.GRAMMAR)
-            return
-        }
-        startAi(session, AiAction.GRAMMAR) {
+        runGrammar(entry, entry.request)
+    }
+
+    val canRetryGrammar: Boolean
+        get() = grammarEntry?.let {
+            it.request != null && isCurrent(it.session) && cardVisible && llm.isCurrentCredentialGeneration(it.credential)
+        } == true
+
+    fun retryGrammar() {
+        val entry = grammarEntry ?: return
+        if ((ai as? AiUi.Error)?.action != AiAction.GRAMMAR) return
+        if (canRetryGrammar) entry.request?.let { runGrammar(entry, it) }
+        else if (!llm.isCurrentCredentialGeneration(entry.credential)) dismissGrammar()
+    }
+
+    private fun runGrammar(entry: GrammarEntry, request: TeachingGrammarRequest) {
+        startAi(entry.session, AiAction.GRAMMAR, entry.credential) {
             when (val result = llm.grammar(request)) {
                 is LlmResult.Success -> AiUi.Grammar(result.value)
                 is LlmResult.Failure -> AiUi.Error(describe(result.error), AiAction.GRAMMAR)
@@ -919,25 +949,32 @@ class ReaderController(
     }
 
     fun dismissGrammar(): Boolean {
-        val grammar = ai is AiUi.Grammar || ai == AiUi.GrammarLoading ||
-            (ai as? AiUi.Error)?.action == AiAction.GRAMMAR
-        if (!grammar) return false
+        val entry = grammarEntry ?: return false
         aiGeneration += 1
         aiJob?.cancel()
         aiJob = null
-        ai = AiUi.Idle
+        grammarEntry = null
+        val previous = entry.previous?.takeIf {
+            !departing && cardVisible && isCurrent(entry.session) && llm.isCurrentCredentialGeneration(entry.credential)
+        }
+        answerCredential = entry.credential.takeIf { previous != null }
+        ai = previous ?: AiUi.Idle
         return true
     }
 
     private fun startAi(
         session: LookupSession,
         action: AiAction,
+        credentialGeneration: Long = llm.credentialGeneration(),
         block: suspend () -> AiUi,
     ) {
         if (activeAiAction == action && aiJob?.isActive == true) return
         val actionGeneration = ++aiGeneration
-        val credentialGeneration = llm.credentialGeneration()
         aiJob?.cancel()
+        if (action != AiAction.GRAMMAR) {
+            grammarEntry = null
+            answerCredential = null
+        }
         activeAiAction = action
         ai = if (action == AiAction.GRAMMAR) AiUi.GrammarLoading else AiUi.Loading
         aiJob = scope.launch {
@@ -946,16 +983,31 @@ class ReaderController(
             try {
                 val next = block()
                 if (stillCurrent()) {
-                    ai = if (llm.isCurrentCredentialGeneration(credentialGeneration)) next else AiUi.Idle
+                    if (llm.isCurrentCredentialGeneration(credentialGeneration)) {
+                        if (next is AiUi.Success) answerCredential = credentialGeneration
+                        ai = next
+                    } else {
+                        grammarEntry = null
+                        answerCredential = null
+                        ai = AiUi.Idle
+                    }
                 }
             } catch (error: CancellationException) {
-                if (stillCurrent()) ai = AiUi.Idle
+                if (stillCurrent()) {
+                    grammarEntry = null
+                    answerCredential = null
+                    ai = AiUi.Idle
+                }
                 throw error
             } catch (_: Exception) {
                 if (stillCurrent()) {
                     ai = if (llm.isCurrentCredentialGeneration(credentialGeneration)) {
                         AiUi.Error("DeepSeek request failed. Retry.", action)
-                    } else AiUi.Idle
+                    } else {
+                        grammarEntry = null
+                        answerCredential = null
+                        AiUi.Idle
+                    }
                 }
             }
         }
@@ -1043,6 +1095,8 @@ class ReaderController(
         aiGeneration += 1
         aiJob?.cancel()
         aiJob = null
+        grammarEntry = null
+        answerCredential = null
         ai = AiUi.Idle
     }
 
@@ -1060,6 +1114,8 @@ class ReaderController(
         aiGeneration += 1
         aiJob?.cancel()
         aiJob = null
+        grammarEntry = null
+        answerCredential = null
         ai = AiUi.Idle
         lookupJob?.cancel()
         lookupJob = null
