@@ -1006,6 +1006,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             }
             return
         }
+        // A URL opens an overlay, which has no authority to read the network
+        // or replace the draft until the user confirms and draft entry is safe.
+        parsed.articleUrl?.let {
+            urlInput = it
+            return
+        }
         // Only the very first restore attempt is an owner that may auto-adopt cold text.
         // A recovery retry or a later failure is not the initial restore.
         val ownedInitialRestore = !importDraftRestored &&
@@ -2689,7 +2695,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun fetchUrlArticle() {
         val url = urlInput ?: return
-        if (urlLoading || importBusy) return
+        if (urlLoading || importBusy || !importDraftEntryAllowed()) return
+        if (studioRunning && studioRequest != null) {
+            urlError = "Wait for the current AI request to finish, then fetch the article."
+            return
+        }
         val original = importDraft
         urlLoading = true
         urlError = null
@@ -2709,6 +2719,17 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                             urlError = "This article could not be prepared for the editor."
                             return@launch
                         }
+                        if (reader != null || !readerTransitionSettled) {
+                            if (reader != null) showLibrary()
+                            awaitReaderExitBarrier()
+                            if (!importOwner.owns(token) || urlInput == null || importDraft !== original) return@launch
+                        }
+                        studioVisit += 1
+                        studioRequest?.cancel()
+                        studioRequest = null
+                        studioRunning = false
+                        studioEdit = null
+                        confirmDiscardStudioResult = false
                         importOwner.finish(token)
                         clearUrlEditor()
                         shortenAdaptation = false
@@ -2796,8 +2817,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         if (screen != origin) return
         if (mode == StudioMode.ADAPT) {
             if (importPreview !is ImportPreview.Ready) return
-            if (importDraft!!.text.length > AdaptTextRequest.MAX_SOURCE_LENGTH) {
-                message = "Choose a shorter passage (up to 8,000 characters)."
+            AdaptTextRequest.sourceSizeProblem(importDraft!!.text)?.let {
+                message = it
                 return
             }
         }

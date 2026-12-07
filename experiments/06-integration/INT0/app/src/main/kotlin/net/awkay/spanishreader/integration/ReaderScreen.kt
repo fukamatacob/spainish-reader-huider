@@ -146,6 +146,7 @@ fun ReaderScreen(
     readingPreferences: ReadingPreferences = ReadingPreferences(),
     onReadingModeSelected: (ReadingMode) -> Unit = {},
     onMarkingIntensitySelected: (MarkingIntensity) -> Unit = {},
+    externalOverlayVisible: Boolean = false,
 ) {
     val document = controller.readerDocument
     // Animations in this composition already scale with the system setting. An
@@ -312,7 +313,10 @@ fun ReaderScreen(
     // The quick popover and the full card are covering surfaces for as long as they are
     // shown. This is a persistent predicate: while true the policy sees a modal overlay
     // on every observation, so no timer can restart underneath it.
-    val overlayVisible = selection != null
+    LaunchedEffect(externalOverlayVisible) {
+        if (externalOverlayVisible && hasReadingActivity) currentAnchor()?.let(controller::saveAnchor)
+    }
+    val overlayVisible = selection != null || externalOverlayVisible
     LaunchedEffect(overlayVisible) {
         controller.onOverlayVisibilityChanged(overlayVisible)
     }

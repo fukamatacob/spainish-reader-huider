@@ -200,6 +200,7 @@ private fun ReaderHuiderContent(viewModel: AppViewModel) {
                             ReaderScreen(
                                 controller = controller,
                                 onBack = viewModel::leaveReader,
+                                externalOverlayVisible = viewModel.urlInput != null,
                                 onSettings = viewModel::showSettings,
                                 readingPreferences = viewModel.readingPreferences,
                                 onReadingModeSelected = viewModel::setReadingMode,
@@ -226,7 +227,7 @@ private fun ReaderHuiderContent(viewModel: AppViewModel) {
                         },
                         confirmButton = {
                             TextButton(
-                                enabled = url.isNotBlank() && !viewModel.urlLoading,
+                                enabled = url.isNotBlank() && !viewModel.urlLoading && viewModel.importDraftEntryAllowed(),
                                 onClick = viewModel::fetchUrlArticle,
                             ) {
                                 Text(when {

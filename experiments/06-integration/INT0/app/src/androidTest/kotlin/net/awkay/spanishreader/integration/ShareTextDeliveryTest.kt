@@ -202,7 +202,7 @@ class ShareTextDeliveryTest {
         assertTrue(store.save(original.toSnapshot()) is ImportDraftStore.SaveResult.Saved)
         val scenario = launchWithShare("https://article.invalid/a")
         val vm = viewModel(scenario)
-        compose.waitUntil(20_000) { vm.urlInput != null && !vm.libraryLoading }
+        compose.waitUntil(20_000) { vm.urlInput != null && vm.importDraftRestored && !vm.libraryLoading }
         assertEquals(Screen.Library, vm.screen)
         assertNull(vm.reader)
         assertFalse(vm.urlLoading)

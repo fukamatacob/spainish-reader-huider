@@ -143,7 +143,7 @@ class LlmClient internal constructor(
         prepared: LlmPreparedConnection,
         request: AdaptTextRequest,
     ): LlmResult<GeneratedLearningText> =
-        execute(prepared, request) { LlmResponseParser.generatedText(it.content, request.level) }
+        execute(prepared, request) { LlmResponseParser.generatedText(it.content, request.level, maxTextLength = 64_000) }
 
     private suspend fun <T> withPrepared(
         connectionId: String,
@@ -160,7 +160,9 @@ class LlmClient internal constructor(
     ): LlmResult<T> {
         val studio = request is GenerateTextRequest || request is AdaptTextRequest
         val connection = if (studio) {
-            prepared.connection.copy(timeoutMillis = 120_000, maxRetries = 0, maxOutputTokens = 4096)
+            val outputBudget = if (request is AdaptTextRequest &&
+                request.source.length > AdaptTextRequest.SHORT_REQUEST_LENGTH) 16_384 else 4_096
+            prepared.connection.copy(timeoutMillis = 120_000, maxRetries = 0, maxOutputTokens = outputBudget)
         } else prepared.connection
         val requestProblems = request.problems()
         if (requestProblems.isNotEmpty()) {
@@ -169,7 +171,8 @@ class LlmClient internal constructor(
         val adapter = LlmProviders.of(connection.provider)
         val prompt = LlmPromptBuilder.prompt(request)
         val body = LlmPromptBuilder.chatBody(connection, prompt)
-        if (body.toByteArray(Charsets.UTF_8).size > MAX_REQUEST_BYTES) {
+        val requestLimit = if (request is AdaptTextRequest) 256 * 1024 else MAX_REQUEST_BYTES
+        if (body.toByteArray(Charsets.UTF_8).size > requestLimit) {
             return failure(LlmError.InvalidRequest("request body is too large"), 0, connection)
         }
         val httpRequest = LlmHttpRequest(

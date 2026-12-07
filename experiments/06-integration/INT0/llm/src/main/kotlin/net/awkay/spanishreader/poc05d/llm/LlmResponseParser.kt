@@ -194,10 +194,10 @@ internal object LlmResponseParser {
         return VisualGrammarResponse(version, sentence, components, uncertainty(obj))
     }
 
-    fun generatedText(content: String, requestedLevel: CefrLevel): GeneratedLearningText {
+    fun generatedText(content: String, requestedLevel: CefrLevel, maxTextLength: Int = 20_000): GeneratedLearningText {
         val obj = objectFrom(content)
         val title = requiredString(obj, "title", 120)
-        val text = requiredString(obj, "text", 20_000)
+        val text = requiredString(obj, "text", maxTextLength)
         val levelName = requiredString(obj, "level", 10)
         val level = CefrLevel.entries.firstOrNull { it.name == levelName }
             ?: throw LlmParseException(LlmError.SchemaViolation("unsupported level"))

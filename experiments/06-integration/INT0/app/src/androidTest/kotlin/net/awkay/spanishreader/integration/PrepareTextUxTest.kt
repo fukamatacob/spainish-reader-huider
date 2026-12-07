@@ -13,6 +13,12 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextInputSelection
+import androidx.compose.ui.test.isDisplayed
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.text.TextRange
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.ViewModelProvider
@@ -140,7 +146,9 @@ class PrepareTextUxTest {
                 compose.runOnIdle { vm.setImportText("Un artículo sintético para verificar el teclado.") }
                 compose.waitUntil(20_000) { vm.importPreview is ImportPreview.Ready }
                 compose.onNodeWithContentDescription("Adaptation settings").performClick()
-                compose.onNodeWithTag("import-text").performScrollTo().performClick()
+                val editor = compose.onNodeWithTag("import-text")
+                if (!editor.isDisplayed()) editor.performScrollTo()
+                editor.performClick()
                 scenario.onActivity { activity ->
                     androidx.core.view.WindowCompat.getInsetsController(activity.window, activity.window.decorView)
                         .show(WindowInsetsCompat.Type.ime())
@@ -165,6 +173,21 @@ class PrepareTextUxTest {
                 }
                 compose.onNodeWithTag("import-text").performTextReplacement("Texto editable con el teclado abierto.")
                 compose.waitUntil(20_000) { vm.importDraft?.text == "Texto editable con el teclado abierto." }
+                val field = compose.onNodeWithTag("import-text")
+                val longText = "Texto para cortar. " + "Una frase del artículo. ".repeat(420)
+                field.performTextReplacement(longText)
+                compose.waitUntil(20_000) { vm.importDraft?.text == longText }
+                field.performTextInputSelection(TextRange(0, 6))
+                field.performSemanticsAction(SemanticsActions.CopyText) { it() }
+                field.performTextInputSelection(TextRange(0, 6))
+                field.performSemanticsAction(SemanticsActions.CutText) { it() }
+                compose.waitUntil(20_000) { vm.importDraft?.text == longText.drop(6) }
+                field.performSemanticsAction(SemanticsActions.PasteText) { it() }
+                compose.waitUntil(20_000) { vm.importDraft?.text == longText }
+                field.performTextInputSelection(TextRange(6))
+                field.performTextInput("nuevo ")
+                compose.waitUntil(20_000) { vm.importDraft?.text == "Texto nuevo " + longText.drop(6) }
+
             }
         } finally {
             app.restoreProductionContainer()

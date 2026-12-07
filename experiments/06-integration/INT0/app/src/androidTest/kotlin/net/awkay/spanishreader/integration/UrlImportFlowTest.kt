@@ -2,6 +2,7 @@ package net.awkay.spanishreader.integration
 
 import android.content.Intent
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -16,7 +17,10 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
+import net.awkay.spanishreader.integration.core.userdb.DocumentSourceKind
 import net.awkay.spanishreader.poc05a.document.EncodingKind
+import net.awkay.spanishreader.poc05a.document.ImportResult
+import net.awkay.spanishreader.poc05a.document.TxtImporter
 import net.awkay.spanishreader.poc05c.web.WebArticleImporter
 import net.awkay.spanishreader.poc05c.web.WebFetchResult
 import net.awkay.spanishreader.poc05c.web.WebFetcher
@@ -91,6 +95,27 @@ class UrlImportFlowTest {
                         }
                     }
                 }
+                val parsed = (TxtImporter.importText("Documento en lectura.\n\nPosición guardada.") as ImportResult.Success).document
+                val id = store.userRepository.importDocument(parsed, DocumentSourceKind.TXT)
+                val blocks = requireNotNull(store.userRepository.loadDocument(id)).second
+                store.userRepository.saveProgress(id, blocks.last().blockId, 0,
+                    store.userRepository.beginReaderLifetime(id), 1)
+                compose.runOnIdle { vm.openDocument(id) }
+                compose.waitUntil(20_000) { vm.reader?.readerDocument != null }
+                val reader = requireNotNull(vm.reader)
+                val position = store.userRepository.loadProgress(id)
+                share("https://example.com/a?label=reader")
+                compose.waitUntil(20_000) { vm.urlInput != null }
+                compose.onNodeWithTag("url-input").assertExists()
+                assertSame(reader, vm.reader)
+                assertEquals(1, calls.get())
+                compose.onNodeWithText("Cancel").performClick()
+                assertSame(reader, vm.reader)
+                assertSame(original, vm.importDraft)
+                assertEquals(position, store.userRepository.loadProgress(id))
+                compose.onNodeWithContentDescription("Back").performClick()
+                compose.waitUntil(20_000) { vm.screen == Screen.Library && vm.reader == null }
+
                 val prose = "La estación\r\nhttps://example.com/a?label=synthetic"
                 share(prose)
                 compose.onNodeWithTag("share-replace-confirm").performClick()
@@ -133,7 +158,7 @@ class UrlImportFlowTest {
                 }
                 assertEquals("Web · example.com", vm.importDraft!!.sourceName)
                 assertTrue(vm.importDraft!!.text.contains("café"))
-                assertTrue(store.userRepository.listLibrary().isEmpty())
+                assertEquals(listOf(id), store.userRepository.listLibrary().map { it.document.id })
                 assertEquals(0, cloud.calls.get())
                 compose.onNodeWithTag("studio-adapt").performClick()
                 compose.waitUntil(20_000) { vm.studioResultEditing }
@@ -147,7 +172,7 @@ class UrlImportFlowTest {
                 compose.waitUntil(20_000) { vm.importPreview is ImportPreview.Ready }
                 compose.onNodeWithTag("import-save-later").performClick()
                 compose.waitUntil(20_000) { vm.screen == Screen.Library && !vm.importBusy }
-                val document = store.userRepository.listLibrary().single().document
+                val document = store.userRepository.listLibrary().single { it.document.id != id }.document
                 assertEquals("Web · example.com", document.sourceName)
                 assertEquals("La estación estaba abierta.", store.userRepository.loadDocument(document.id)!!.first.sourceText)
                 compose.runOnIdle { vm.openDocument(document.id) }

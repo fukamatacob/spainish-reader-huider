@@ -43,6 +43,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import net.awkay.spanishreader.integration.core.userdb.DocumentSourceKind
 import net.awkay.spanishreader.poc05d.llm.AdaptTextRequest
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.TextRange
 import net.awkay.spanishreader.poc05d.llm.CefrLevel
 
 private const val SAMPLE_TEXT = """El niño comió una manzana en el mercado. El vino estaba frío.
@@ -179,13 +181,16 @@ fun ImportScreen(
         }
 
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
-            val fontScale = LocalDensity.current.fontScale
-            val scrollPage = maxHeight < (if (expanded) 530 else 330).dp ||
+            val density = LocalDensity.current
+            val fontScale = density.fontScale
+            val keyboardVisible = WindowInsets.ime.getBottom(density) > 0
+            val scrollPage = keyboardVisible || maxHeight < (if (expanded) 610 else 490).dp ||
                 fontScale > 1.3f || recoveryError != null || cleanupPending ||
                 (expanded && settings.adaptPinned) || info || onImportSharedLink != null
+            val pageScroll = rememberScrollState()
             Column(
                 Modifier.fillMaxSize()
-                    .then(if (scrollPage) Modifier.verticalScroll(rememberScrollState()) else Modifier)
+                    .then(if (scrollPage) Modifier.verticalScroll(pageScroll) else Modifier)
                     .padding(horizontal = PrepareGutter, vertical = 8.dp)
                     .testTag("import-editor"),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -305,7 +310,7 @@ fun ImportScreen(
                     if (hasOriginal) TextButton(onClick = onBack, enabled = !frozen) { Text("Use original draft") }
                 } else if (!book) {
                     PrepareAdaptationCard(studio, expanded, { expanded = !expanded }, info, { info = !info },
-                        adapting, canSave, text.length > AdaptTextRequest.MAX_SOURCE_LENGTH)
+                        adapting, canSave, AdaptTextRequest.sourceSizeProblem(text))
                 }
                 Row(Modifier.fillMaxWidth().testTag("import-preview"), verticalAlignment = Alignment.CenterVertically) {
                     Text(if (aiResult) "Adapted text".takeIf { studio.adaptedLevel != null } ?: "Text" else "Text",
@@ -345,8 +350,21 @@ fun ImportScreen(
                         }
                     }
                 } else {
+                    var editorValue by remember { mutableStateOf(TextFieldValue(text)) }
+                    LaunchedEffect(text) {
+                        if (editorValue.text != text) {
+                            val selection = editorValue.selection
+                            editorValue = TextFieldValue(text, TextRange(
+                                selection.start.coerceAtMost(text.length), selection.end.coerceAtMost(text.length),
+                            ))
+                        }
+                    }
                     OutlinedTextField(
-                        value = text, onValueChange = onTextChange,
+                        value = editorValue,
+                        onValueChange = { next ->
+                            editorValue = next
+                            if (next.text != text) onTextChange(next.text)
+                        },
                         readOnly = adapting, enabled = !saving && !persisting && !preparing || adapting,
                         textStyle = PrepareType.body,
                         shape = PrepareShape,
@@ -385,13 +403,13 @@ private fun PrepareAdaptationCard(
     vm: AppViewModel,
     expanded: Boolean, toggleExpanded: () -> Unit,
     info: Boolean, toggleInfo: () -> Unit,
-    adapting: Boolean, canSave: Boolean, tooLong: Boolean,
+    adapting: Boolean, canSave: Boolean, sizeProblem: String?,
 ) {
     val settings = vm.studioSettings
     val pinned = vm.adaptPinnedPreview
     val pinsAvailable = !settings.adaptPinned || !pinned?.words.isNullOrEmpty()
     val editable = !adapting && !vm.importBusy
-    val canAdapt = if (adapting) !vm.studioRunning && !vm.importBusy else canSave && !tooLong && pinsAvailable
+    val canAdapt = if (adapting) !vm.studioRunning && !vm.importBusy else canSave && sizeProblem == null && pinsAvailable
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(ReaderColors.clay).padding(10.dp)
             .testTag("prepare-adaptation"),
@@ -502,7 +520,7 @@ private fun PrepareAdaptationCard(
         }
         if (info) Text("Adapt sends the current text and any selected words shown here to DeepSeek. Shorten asks for about half the length.",
             style = PrepareType.meta)
-        if (tooLong) Text("Choose a shorter passage (up to 8,000 characters).",
+        if (sizeProblem != null) Text(sizeProblem,
             style = PrepareType.meta, color = ReaderColors.error)
         if (adapting) {
             vm.studioError?.let { Text(it, color = ReaderColors.error, style = PrepareType.meta,

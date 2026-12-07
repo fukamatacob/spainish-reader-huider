@@ -154,7 +154,7 @@ data class AdaptTextRequest(
     override val stableKey: String = keyOf(operation, source, level, shorter, variant, *targetWords.toTypedArray())
     override fun problems(): List<String> = buildList {
         if (source.isBlank()) add("source text is required")
-        if (source.length > MAX_SOURCE_LENGTH) add("Choose a shorter passage (up to 8,000 characters).")
+        sourceSizeProblem(source)?.let { add(it) }
         if (targetWords.size > 20 || targetWords.any { it.isBlank() || it.length > 80 }) {
             add("Use up to 20 non-blank target words of at most 80 characters each.")
         }
@@ -164,7 +164,12 @@ data class AdaptTextRequest(
     override fun toString(): String = "AdaptTextRequest(sourceChars=${source.length}, level=$level)"
 
     companion object {
-        const val MAX_SOURCE_LENGTH = 8_000
+        const val MAX_SOURCE_LENGTH = 32_000
+        internal const val SHORT_REQUEST_LENGTH = 8_000
+
+        fun sourceSizeProblem(source: String): String? =
+            if (source.length <= MAX_SOURCE_LENGTH) null
+            else "Text: ${source.length} / $MAX_SOURCE_LENGTH UTF-16 units. Choose a smaller article."
     }
 }
 

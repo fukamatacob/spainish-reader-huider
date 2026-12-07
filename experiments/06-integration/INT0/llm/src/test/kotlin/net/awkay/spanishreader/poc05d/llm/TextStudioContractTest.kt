@@ -42,6 +42,24 @@ class TextStudioContractTest {
         }
     }
 
+    @Test fun longArticleIsSentInFullWithLargerOutputBudget() = runBlocking {
+        LlmTestServer().use { server ->
+            val connection = server.connection()
+            val client = LlmClient.createForTesting(
+                mapOf(connection.id to connection), LlmCredentialProvider { FAKE_KEY },
+                OkHttpLlmTransport(server.client),
+            )
+            val article = ("Artículo de prueba con acentos y párrafos.\n\n").repeat(260) + "Última frase 🧉."
+            assertTrue(article.length > 8_000)
+            server.enqueue(response, finishReason = "stop")
+            assertTrue(client.adaptText(connection.id, AdaptTextRequest(article, CefrLevel.A2)) is LlmResult.Success)
+            val payload = Json.parseToJsonElement(server.server.takeRequest().body!!.utf8()).jsonObject
+            val user = payload.getValue("messages").jsonArray[1].jsonObject.getValue("content").jsonPrimitive.content
+            assertEquals(article, Json.parseToJsonElement(user).jsonObject.getValue("source").jsonPrimitive.content)
+            assertEquals("16384", payload.getValue("max_tokens").jsonPrimitive.content)
+        }
+    }
+
     @Test fun partialInvalidAndOversizedAdaptationsCannotBecomeSuccess() = runBlocking {
         LlmTestServer().use { server ->
             val connection = server.connection()
@@ -56,7 +74,7 @@ class TextStudioContractTest {
             }
             server.enqueue("{}", finishReason = "stop")
             assertTrue(client.adaptText(connection.id, request) is LlmResult.Failure)
-            assertTrue(client.adaptText(connection.id, request.copy(source = "a".repeat(8001))) is LlmResult.Failure)
+            assertTrue(client.adaptText(connection.id, request.copy(source = "a".repeat(AdaptTextRequest.MAX_SOURCE_LENGTH + 1))) is LlmResult.Failure)
             assertEquals(4, server.server.requestCount)
         }
     }
