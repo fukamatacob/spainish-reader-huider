@@ -30,26 +30,7 @@ class ReaderTeachingGrammarTest {
         val app = ApplicationProvider.getApplicationContext<IntegrationApplication>()
         val sentence = "Dímelo: cuando hablábamos, me di cuenta de que las casas blancas estaban vacías."
         val start = sentence.indexOf("hablábamos")
-        val response = """
-            {"version":"2.0","sentence":${JSONObject.quote(sentence)},"focusStart":$start,"focusEnd":${start + 10},
-            "explanation":"The sentence combines a request with an account of a past discovery.","uncertainty":"CONFIDENT","cards":[
-            {"kind":"WORD_FORMATION","parts":[{"role":"STEM","segments":[{"first":4,"last":4,"text":"habl"}]},
-            {"role":"ENDING","segments":[{"first":4,"last":4,"text":"ábamos"}]}],"formation":"INFLECTION","explanation":"The ending marks the imperfect and first person plural."},
-            {"kind":"CLITIC_BREAKDOWN","parts":[{"role":"VERB","segments":[{"first":1,"last":1,"text":"Dí"}]},
-            {"role":"INDIRECT","segments":[{"first":1,"last":1,"text":"me"}]},{"role":"DIRECT","segments":[{"first":1,"last":1,"text":"lo"}]}],
-            "explanation":"The attached pronouns mean to me and it."},
-            {"kind":"AGREEMENT","parts":[{"role":"PARTICIPANT","segments":[{"first":11,"last":11,"text":"las"}]},
-            {"role":"PARTICIPANT","segments":[{"first":12,"last":12,"text":"casas"}]},
-            {"role":"PARTICIPANT","segments":[{"first":13,"last":13,"text":"blancas"}]}],
-            "features":["FEMININE","PLURAL"],"explanation":"All three forms agree."},
-            {"kind":"SYNTAX","parts":[{"role":"VERB","segments":[{"first":4,"last":4,"text":"hablábamos"}]}],
-            "inferredSubject":"we","explanation":"The verb ending tells you who was speaking."},
-            {"kind":"TENSE_TIMELINE","parts":[{"role":"BACKGROUND","segments":[{"first":4,"last":4,"text":"hablábamos"}]},
-            {"role":"BOUNDED","segments":[{"first":6,"last":9,"text":"me di cuenta de"}]}],
-            "relation":"SIMULTANEOUS","explanation":"The realization happened during the conversation."},
-            {"kind":"EXPRESSION","parts":[{"role":"EXPRESSION","segments":[{"first":6,"last":9,"text":"me di cuenta de"}]}],
-            "meaning":"I realized","explanation":"In this context the expression describes realizing something."}]}
-        """.trimIndent()
+        val response = sixGrammarDiagramsFixture(sentence, start)
         val cloud = MockReaderCloud(grammarResponse = response)
         val database = "reader-teaching-grammar-test.db"
         val draft = "reader-teaching-grammar-test-draft.json"
@@ -206,3 +187,25 @@ class ReaderTeachingGrammarTest {
         }
     }
 }
+
+internal fun sixGrammarDiagramsFixture(sentence: String, start: Int): String =
+    """
+            {"version":"2.0","sentence":${JSONObject.quote(sentence)},"focusStart":$start,"focusEnd":${start + 10},
+            "explanation":"The sentence combines a request with an account of a past discovery.","uncertainty":"CONFIDENT","cards":[
+            {"kind":"WORD_FORMATION","parts":[{"role":"STEM","segments":[{"first":4,"last":4,"text":"habl"}]},
+            {"role":"ENDING","segments":[{"first":4,"last":4,"text":"ábamos"}]}],"formation":"INFLECTION","explanation":"The ending marks the imperfect and first person plural."},
+            {"kind":"CLITIC_BREAKDOWN","parts":[{"role":"VERB","segments":[{"first":1,"last":1,"text":"Dí"}]},
+            {"role":"INDIRECT","segments":[{"first":1,"last":1,"text":"me"}]},{"role":"DIRECT","segments":[{"first":1,"last":1,"text":"lo"}]}],
+            "explanation":"The attached pronouns mean to me and it."},
+            {"kind":"AGREEMENT","parts":[{"role":"PARTICIPANT","segments":[{"first":11,"last":11,"text":"las"}]},
+            {"role":"PARTICIPANT","segments":[{"first":12,"last":12,"text":"casas"}]},
+            {"role":"PARTICIPANT","segments":[{"first":13,"last":13,"text":"blancas"}]}],
+            "features":["FEMININE","PLURAL"],"explanation":"All three forms agree."},
+            {"kind":"SYNTAX","parts":[{"role":"VERB","segments":[{"first":4,"last":4,"text":"hablábamos"}]}],
+            "inferredSubject":"we","explanation":"The verb ending tells you who was speaking."},
+            {"kind":"TENSE_TIMELINE","parts":[{"role":"BACKGROUND","segments":[{"first":4,"last":4,"text":"hablábamos"}]},
+            {"role":"BOUNDED","segments":[{"first":6,"last":9,"text":"me di cuenta de"}]}],
+            "relation":"SIMULTANEOUS","explanation":"The realization happened during the conversation."},
+            {"kind":"EXPRESSION","parts":[{"role":"EXPRESSION","segments":[{"first":6,"last":9,"text":"me di cuenta de"}]}],
+            "meaning":"I realized","explanation":"In this context the expression describes realizing something."}]}
+        """.trimIndent()

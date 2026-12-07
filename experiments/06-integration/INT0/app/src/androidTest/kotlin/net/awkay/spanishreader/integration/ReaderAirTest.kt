@@ -72,7 +72,8 @@ class ReaderAirTest {
                 screenshot("translation-idle")
                 fun tab(name: String) {
                     val node = compose.onNodeWithTag("air-tab-$name")
-                    if (app.resources.configuration.fontScale >= 1.35f) node.performScrollTo()
+                    if (app.resources.configuration.fontScale >= 1.25f ||
+                        app.resources.configuration.screenWidthDp < 330) node.performScrollTo()
                     node.performClick()
                 }
                 fun result(op: AirOperation) = compose.waitUntil(20_000) { reader.airSlot(op).answer != null }
@@ -95,9 +96,11 @@ class ReaderAirTest {
                 assertEquals(net.awkay.spanishreader.integration.core.userdb.SavedWordStatus.PINNED,
                     container.userRepository.learningStatus(unit))
                 val history = container.userRepository.history()
-                tab("sentence")
-                tab("grammar")
-                tab("translation")
+                val ruButton = compose.onNodeWithTag("air-action-word_ru").fetchSemanticsNode().boundsInRoot
+                val clarifyButton = compose.onNodeWithTag("full-card-ai-clarify").fetchSemanticsNode().boundsInRoot
+                if (app.resources.configuration.fontScale >= 1.25f || app.resources.configuration.screenWidthDp < 330) {
+                    assertTrue(clarifyButton.top >= ruButton.bottom)
+                } else assertTrue(clarifyButton.left >= ruButton.right)
                 assertEquals(0, cloud.calls.get())
                 compose.onNodeWithTag("full-card-ai-clarify").performClick()
                 result(AirOperation.CLARIFY)
@@ -110,15 +113,19 @@ class ReaderAirTest {
                 compose.onNodeWithText("Russian · AI").assertExists()
                 screenshot("translation")
                 tab("sentence")
-                compose.onNodeWithTag("full-card-ai-translate").performClick()
                 result(AirOperation.SENTENCE_EN)
+                assertEquals(3, cloud.calls.get())
                 compose.onNodeWithTag("air-action-sentence_ru").performClick()
                 result(AirOperation.SENTENCE_RU)
                 screenshot("sentence")
                 tab("grammar")
-                compose.onNodeWithTag("full-card-ai-grammar").performClick()
                 result(AirOperation.GRAMMAR)
                 compose.onNodeWithTag("grammar-TENSE_TIMELINE").assertExists()
+                if (app.resources.configuration.fontScale < 1.25f) {
+                    val scroll = compose.onNodeWithTag("full-card-body").fetchSemanticsNode()
+                        .config[androidx.compose.ui.semantics.SemanticsProperties.VerticalScrollAxisRange]
+                    assertEquals(0f, scroll.maxValue(), 0f)
+                }
                 screenshot("grammar")
                 tab("translation")
                 assertNotNull(reader.airSlot(AirOperation.CLARIFY).answer)
@@ -243,6 +250,31 @@ class ReaderAirTest {
                 }
                 compose.runOnIdle { reader.closeCard() }
                 assertNull(reader.airSlot(AirOperation.SENTENCE_EN).answer)
+
+                cloud.clock += 300_001L
+                cloud.deliverLateResponse = false
+                val pending = kotlinx.coroutines.CompletableDeferred<Unit>()
+                cloud.gate = pending
+                val callsBeforeSwitch = cloud.calls.get()
+                val cancellationsBeforeSwitch = cloud.cancelled.get()
+                compose.runOnIdle {
+                    reader.dismissSelection()
+                    reader.onTokenTap(token, 10000, 500)
+                    reader.openCard()
+                }
+                tab("sentence")
+                compose.waitUntil(20_000) { cloud.calls.get() == callsBeforeSwitch + 1 }
+                tab("grammar")
+                compose.waitUntil(20_000) {
+                    cloud.calls.get() == callsBeforeSwitch + 2 &&
+                        cloud.cancelled.get() == cancellationsBeforeSwitch + 1
+                }
+                tab("sentence")
+                assertNotNull(reader.airSlot(AirOperation.SENTENCE_EN).request)
+                compose.onNodeWithTag("air-cancel").performClick()
+                compose.waitUntil(20_000) { cloud.cancelled.get() == cancellationsBeforeSwitch + 2 }
+                pending.complete(Unit)
+                assertEquals(callsBeforeSwitch + 2, cloud.calls.get())
             }
         } finally {
             app.restoreProductionContainer()
@@ -250,4 +282,66 @@ class ReaderAirTest {
             java.io.File(app.noBackupFilesDir, draft).delete()
         }
     }
+
+    @Test fun grammarShowsAllSixVerifiedDiagramsInAir() = runBlocking {
+        val app = ApplicationProvider.getApplicationContext<IntegrationApplication>()
+        val sentence = "Dímelo: cuando hablábamos, me di cuenta de que las casas blancas estaban vacías."
+        val response = sixGrammarDiagramsFixture(sentence, sentence.indexOf("hablábamos"))
+        val cloud = MockReaderCloud(grammarResponse = response)
+        val db = "air-grammar-diagrams-test.db"
+        val draft = "air-grammar-diagrams-test.json"
+        app.deleteDatabase(db)
+        val container = AppContainer(app, db, draft, llmFactory = { cloud.coordinator })
+        cloud.coordinator.saveKey("synthetic-air-grammar")
+        app.installTestContainer(container)
+        try {
+            ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+                lateinit var vm: AppViewModel
+                scenario.onActivity { vm = ViewModelProvider(it)[AppViewModel::class.java] }
+                compose.waitUntil(20_000) { vm.importDraftRestored }
+                compose.onNodeWithText("Paste text").performClick()
+                val negative = "Si no quieres hacerlo, también está bien."
+                compose.onNodeWithTag("import-text").performTextReplacement("$sentence\n\n$negative")
+                compose.waitUntil(20_000) { vm.importPreview is ImportPreview.Ready }
+                compose.onNodeWithTag("import-start-reading").performClick()
+                compose.waitUntil(20_000) { vm.reader?.readerDocument != null }
+                val reader = requireNotNull(vm.reader)
+                val token = requireNotNull(reader.readerDocument).tokens.single { it.text == "hablábamos" }
+                val negativeToken = requireNotNull(reader.readerDocument).tokens.single { it.text == "quieres" }
+                compose.runOnIdle {
+                    reader.onTokenTap(negativeToken, 1000, 500)
+                    assertEquals(negative, reader.airSource()?.sentence)
+                    reader.dismissSelection()
+                }
+                compose.runOnIdle { reader.onTokenTap(token, 1000, 500); reader.openCard() }
+                val grammar = compose.onNodeWithTag("air-tab-grammar")
+                if (app.resources.configuration.fontScale >= 1.25f ||
+                    app.resources.configuration.screenWidthDp < 330) grammar.performScrollTo()
+                grammar.performClick()
+                compose.waitUntil(20_000) { reader.airSlot(AirOperation.GRAMMAR).answer != null }
+                assertEquals(1, cloud.calls.get())
+                val scroll = compose.onNodeWithTag("full-card-body").fetchSemanticsNode()
+                    .config[androidx.compose.ui.semantics.SemanticsProperties.VerticalScrollAxisRange]
+                assertTrue(scroll.maxValue() > 0f)
+                val instrument = InstrumentationRegistry.getInstrumentation()
+                val capture = InstrumentationRegistry.getArguments().getString("grammarScreenshots") == "true"
+                for (kind in net.awkay.spanishreader.poc05d.llm.GrammarKind.entries) {
+                    compose.onNodeWithTag("grammar-${kind.name}").performScrollTo().assertExists()
+                    if (capture) {
+                        compose.waitForIdle()
+                        val image = requireNotNull(instrument.uiAutomation.takeScreenshot())
+                        app.openFileOutput("air-diagram-${kind.name}.png", android.content.Context.MODE_PRIVATE).use {
+                            check(image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it))
+                        }
+                        image.recycle()
+                    }
+                }
+            }
+        } finally {
+            app.restoreProductionContainer()
+            app.deleteDatabase(db)
+            java.io.File(app.noBackupFilesDir, draft).delete()
+        }
+    }
+
 }

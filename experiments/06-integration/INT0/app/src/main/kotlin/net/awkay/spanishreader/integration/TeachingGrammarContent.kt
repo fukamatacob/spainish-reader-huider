@@ -53,8 +53,6 @@ internal fun TeachingGrammarContent(analysis: TeachingGrammarResponse, showOrigi
             Text("No reliable grammar breakdown available.", style = LibraryType.rowTitle)
         } else if (analysis.partial) {
             Text("Partial analysis · Some diagrams could not be validated.", style = LibraryType.meta)
-        } else {
-            Text(analysis.explanation, style = LibraryType.ui)
         }
         analysis.cards.forEach { card ->
             Column(
@@ -96,6 +94,9 @@ internal fun TeachingGrammarContent(analysis: TeachingGrammarResponse, showOrigi
                     }
                 }
             }
+        }
+        if (analysis.cards.isNotEmpty() && !analysis.partial) {
+            Text(analysis.explanation, style = LibraryType.ui)
         }
     }
 }

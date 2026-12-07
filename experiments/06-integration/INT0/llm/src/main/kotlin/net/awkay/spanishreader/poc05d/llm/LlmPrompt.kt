@@ -5,7 +5,7 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 
-internal const val PROMPT_VERSION = "05d.1"
+internal const val PROMPT_VERSION = "05d.2"
 
 internal data class LlmPrompt(
     val system: String,
@@ -21,7 +21,10 @@ internal object LlmPromptBuilder {
     fun prompt(request: LlmRequest): LlmPrompt = when (request) {
         is ClarifyWordRequest -> LlmPrompt(
             system = "You explain one Spanish word as used in the supplied sentence. " +
-                "Do not answer other words. Return JSON only.",
+                "Do not answer other words. Keep the lexical gloss separate from what the speaker affirms. " +
+                "When negation changes what is asserted about the focus, state that briefly in meaning; " +
+                "example: put in (the sentence says no salt was added). Never imply the opposite. " +
+                "Give meaning and alternatives in the requested language. Return JSON only.",
             user = json(
                 "form" to request.form,
                 "sentence" to request.sentence,

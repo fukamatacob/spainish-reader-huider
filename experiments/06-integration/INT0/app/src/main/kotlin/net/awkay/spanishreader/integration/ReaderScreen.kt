@@ -639,7 +639,6 @@ fun ReaderScreen(
                 FullCard(
                     controller = controller,
                     viewport = readerViewport,
-                    anchor = anchorRect,
                     windowOrigin = windowOrigin,
                     onClose = { controller.dismissSelection() },
                     modifier = Modifier.fillMaxSize().zIndex(2f),
@@ -1132,7 +1131,6 @@ private enum class AirTab(val title: String) {
 private fun FullCard(
     controller: ReaderController,
     viewport: Rect,
-    anchor: Rect?,
     windowOrigin: Offset,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
@@ -1147,17 +1145,16 @@ private fun FullCard(
         // Terra Compact: the card is exactly as tall as its content. The viewport
         // is only a ceiling, never a target, so a single short meaning gives a
         // short card and a long list scrolls inside the same shell.
-        val ceiling = maxHeight * 0.90f
-        val availableBelow = anchor?.let { with(LocalDensity.current) { (viewport.bottom - it.bottom).toDp() } - 8.dp }
-        val minimumUsable = if (LocalDensity.current.fontScale >= 1.35f) 380.dp else 300.dp
-        val maxCardHeight = availableBelow?.takeIf { it >= minimumUsable }?.coerceAtMost(ceiling) ?: ceiling
+        val maxCardHeight = maxHeight * 0.90f
+        val compactWidth = maxWidth < 380.dp
+        val veryNarrow = maxWidth < 330.dp
         Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { onClose() } })
         Surface(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
+                .heightIn(max = maxCardHeight)
                 .navigationBarsPadding()
                 .fillMaxWidth()
-                .heightIn(max = maxCardHeight)
                 .pointerInput(Unit) { detectTapGestures { } }
                 .testTag("full-card"),
             shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
@@ -1171,17 +1168,11 @@ private fun FullCard(
                 val translationScroll = rememberScrollState()
                 val sentenceScroll = rememberScrollState()
                 val grammarScroll = rememberScrollState()
-                Box(Modifier.fillMaxWidth().height(48.dp)) {
-                    Box(Modifier.align(Alignment.TopCenter).padding(top = 4.dp)
-                        .size(width = 32.dp, height = 4.dp)
-                        .background(ReaderColors.outline, RoundedCornerShape(4.dp)))
-                    IconButton(onClick = onClose, modifier = Modifier.align(Alignment.CenterEnd).size(48.dp)) {
-                        Icon(Icons.Default.Close, "Close word card", Modifier.size(18.dp))
-                    }
-                }
-                val large = LocalDensity.current.fontScale >= 1.35f
+                val large = LocalDensity.current.fontScale >= 1.25f || veryNarrow
+                Column {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Row(
-                    Modifier.fillMaxWidth().border(1.dp, ReaderColors.outline, RoundedCornerShape(10.dp))
+                    Modifier.weight(1f).border(1.dp, ReaderColors.outline, RoundedCornerShape(10.dp))
                         .background(ReaderColors.paper, RoundedCornerShape(10.dp))
                         .then(if (large) Modifier.horizontalScroll(rememberScrollState()) else Modifier)
                         .padding(2.dp),
@@ -1193,7 +1184,21 @@ private fun FullCard(
                                 .clip(RoundedCornerShape(8.dp))
                                 .then(if (active) Modifier.background(ReaderColors.orangeTint) else Modifier)
                                 .semantics { selected = active }
-                                .clickable(role = androidx.compose.ui.semantics.Role.Tab) { tab = option }
+                                .clickable(
+                                    role = androidx.compose.ui.semantics.Role.Tab,
+                                    onClickLabel = if (option == AirTab.TRANSLATION) null else "Open ${option.title}; DeepSeek charges may apply",
+                                ) {
+                                    tab = option
+                                    val operation = when (option) {
+                                        AirTab.TRANSLATION -> null
+                                        AirTab.SENTENCE -> AirOperation.SENTENCE_EN
+                                        AirTab.GRAMMAR -> AirOperation.GRAMMAR
+                                    }
+                                    if (operation != null && controller.airSlot(operation) == AirSlot()) {
+                                        if (controller.airBusy) controller.cancelAir()
+                                        controller.runAir(operation)
+                                    }
+                                }
                                 .heightIn(min = 48.dp).padding(horizontal = 8.dp, vertical = 4.dp)
                                 .testTag("air-tab-${option.name.lowercase()}"),
                             contentAlignment = Alignment.Center,
@@ -1205,11 +1210,20 @@ private fun FullCard(
                                     AirTab.SENTENCE -> Icons.Outlined.Translate
                                     AirTab.GRAMMAR -> Icons.Outlined.AutoAwesome
                                 }
-                                Icon(icon, null, Modifier.size(16.dp), tint = ReaderColors.burntOrange)
+                                if (!compactWidth) {
+                                    Icon(icon, null, Modifier.size(16.dp), tint = ReaderColors.burntOrange)
+                                }
                                 Text(option.title, style = LibraryType.meta, color = ReaderColors.ink)
                             }
                         }
                     }
+                }
+                    IconButton(onClick = onClose, modifier = Modifier.size(48.dp)) {
+                        Icon(Icons.Default.Close, "Close word card", Modifier.size(18.dp))
+                    }
+                }
+                    Text("Sentence and Grammar use DeepSeek · Charges may apply", style = LibraryType.meta,
+                        modifier = Modifier.padding(vertical = 2.dp))
                 }
                 val scroll = when (tab) {
                     AirTab.TRANSLATION -> translationScroll
@@ -1222,8 +1236,8 @@ private fun FullCard(
                 val grammarAnswer = grammar.answer as? AirAnswer.Grammar
                 Column(
                     Modifier.fillMaxWidth().weight(1f, fill = false)
-                        .onGloballyPositioned { bodyBounds = it.boundsInWindow() }.verticalScroll(scroll)
-                        .padding(vertical = 12.dp).testTag("full-card-body"),
+                        .onGloballyPositioned { bodyBounds = it.boundsInWindow() }
+                        .verticalScroll(scroll).padding(vertical = 8.dp).testTag("full-card-body"),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     when (tab) {
@@ -1269,9 +1283,15 @@ private fun FullCard(
                     }
                 }
                 val actions = when (tab) {
-                    AirTab.TRANSLATION -> listOf(AirOperation.CLARIFY, AirOperation.WORD_RU)
-                    AirTab.SENTENCE -> listOf(if (english.answer == null) AirOperation.SENTENCE_EN else AirOperation.SENTENCE_RU)
-                    AirTab.GRAMMAR -> if (grammarAnswer == null) listOf(AirOperation.GRAMMAR) else emptyList()
+                    AirTab.TRANSLATION -> listOf(AirOperation.WORD_RU, AirOperation.CLARIFY)
+                    AirTab.SENTENCE -> when {
+                        english.answer != null -> listOf(AirOperation.SENTENCE_RU)
+                        english.request != null -> listOf(AirOperation.SENTENCE_EN)
+                        else -> emptyList()
+                    }
+                    AirTab.GRAMMAR -> if (grammarAnswer == null && grammar.request != null) {
+                        listOf(AirOperation.GRAMMAR)
+                    } else emptyList()
                 }
                 val loading = controller.airLoadingOperation
                 if (loading != null) {
@@ -1360,14 +1380,15 @@ private fun AirLearning(controller: ReaderController) {
 
 @Composable
 private fun AirCommand(controller: ReaderController, operation: AirOperation, modifier: Modifier) {
+    val filled = operation == AirOperation.CLARIFY
     val tonal = operation in setOf(AirOperation.CLARIFY, AirOperation.SENTENCE_EN, AirOperation.GRAMMAR)
     val shape = RoundedCornerShape(9.dp)
     val slot = controller.airSlot(operation)
-    val retry = slot.error != null && slot.request != null
+    val retry = slot.request != null && (slot.error != null || slot.answer == null)
     TextButton(onClick = { controller.runAir(operation, retry) },
         enabled = !controller.airBusy && (slot.error == null || retry), shape = shape,
         contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
-        modifier = modifier.clip(shape).then(if (tonal) Modifier.background(ReaderColors.orangeTint)
+        modifier = modifier.clip(shape).then(if (tonal) Modifier.background(if (filled) ReaderColors.burntOrange else ReaderColors.orangeTint)
             else Modifier.border(1.dp, ReaderColors.outline, shape)).heightIn(min = 48.dp).testTag(when (operation) {
             AirOperation.CLARIFY -> "full-card-ai-clarify"
             AirOperation.SENTENCE_EN -> "full-card-ai-translate"
@@ -1375,9 +1396,9 @@ private fun AirCommand(controller: ReaderController, operation: AirOperation, mo
             else -> "air-action-${operation.name.lowercase()}"
         })) {
         Icon(if (operation.language == "ru") Icons.Outlined.Translate else Icons.Outlined.AutoAwesome,
-            null, Modifier.size(16.dp), tint = ReaderColors.burntOrange)
+            null, Modifier.size(16.dp), tint = if (filled) ReaderColors.floating else ReaderColors.burntOrange)
         Spacer(Modifier.width(6.dp))
-        Text(if (retry) "Retry · ${operation.title}" else operation.title, style = LibraryType.ui, textAlign = TextAlign.Center)
+        Text(if (retry) "Retry · ${operation.title}" else operation.title, style = LibraryType.ui, color = if (filled) ReaderColors.floating else ReaderColors.ink, textAlign = TextAlign.Center)
     }
 }
 

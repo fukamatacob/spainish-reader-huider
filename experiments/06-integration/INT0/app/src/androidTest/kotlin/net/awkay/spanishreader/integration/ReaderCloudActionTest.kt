@@ -150,7 +150,7 @@ class ReaderCloudActionTest {
                     reader.contextualTranslation?.state in setOf("OK", "ABSTAIN")
                 }
                 val contextual = reader.contextualTranslation
-                fun reveal(tag: String, expectClipped: Boolean = false) {
+                fun reveal(tag: String, verifyAdmission: Boolean = false) {
                     compose.waitForIdle()
                     val viewport = compose.onNodeWithTag("full-card-body")
                     val body = viewport.fetchSemanticsNode().boundsInRoot
@@ -162,8 +162,7 @@ class ReaderCloudActionTest {
                         top < body.top -> top - body.top - 96f
                         else -> 0f
                     }
-                    if (expectClipped) {
-                        assertTrue("Dictionary row must start partially clipped", delta != 0f)
+                    if (verifyAdmission && delta != 0f) {
                         assertTrue(container.userRepository.history().none { it.originalDictionaryResolution != null })
                     }
                     if (delta != 0f) viewport.performSemanticsAction(SemanticsActions.ScrollBy) { scroll ->
@@ -172,7 +171,7 @@ class ReaderCloudActionTest {
                 }
                 val narrowLarge = app.resources.configuration.fontScale in 1.49f..1.51f &&
                     app.resources.configuration.screenWidthDp < 360 && reader.contextualUiEnabled
-                reveal("full-card-translation", expectClipped = narrowLarge && contextual?.state == "OK")
+                reveal("full-card-translation", verifyAdmission = narrowLarge && contextual?.state == "OK")
                 compose.waitUntil(20_000) {
                     container.userRepository.history().singleOrNull()?.originalDictionaryResolution != null
                 }
