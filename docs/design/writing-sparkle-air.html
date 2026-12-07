@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Writing Sparkle Air — approved direction</title>
+<style>
+:root{color-scheme:light;--paper:#FFFDF9;--ink:#342C26;--muted:#786B61;--accent:#A94E23;--line:#D9CBBB}
+*{box-sizing:border-box}body{margin:0;padding:24px;background:#F8F3EB;color:var(--ink);font:14px/1.5 system-ui,sans-serif}main{max-width:480px;margin:auto}section{background:var(--paper);padding:16px;border:1px solid var(--line);border-radius:16px;margin:12px 0}h1{font-size:21px}h2{font-size:13px;font-weight:600}p{color:var(--muted)}.demo{display:flex;align-items:center;gap:12px}.big{width:120px;height:120px;margin:auto}.small{width:48px;height:48px;flex:none}.writing{display:block;width:100%;height:100%;overflow:hidden;color:var(--accent)}.ink{animation:fade 3.2s linear infinite}.line1{animation:l1 3.2s linear infinite}.line2{animation:l2 3.2s linear infinite}.line3{animation:l3 3.2s linear infinite}.line1,.line2,.line3{transform-origin:0 0}.star{animation:write 3.2s linear infinite}.status{color:var(--muted)}.source{font:19px/1.4 Georgia,serif}.tabs{display:flex;gap:6px;justify-content:space-between;font-size:12px;background:#F8F3EB;border-radius:8px;padding:4px}.tabs span{padding:8px 6px}.selected{background:#F2D8C1;border-radius:6px}.footer{border-top:1px solid var(--line);margin-top:12px;padding-top:12px;text-align:right;color:var(--accent)}
+@keyframes l1{0%,4%{transform:scaleX(0)}28%,100%{transform:scaleX(1)}}
+@keyframes l2{0%,35%{transform:scaleX(0)}56%,100%{transform:scaleX(1)}}
+@keyframes l3{0%,63%{transform:scaleX(0)}83%,100%{transform:scaleX(1)}}
+@keyframes fade{0%,89%{opacity:1}100%{opacity:0}}
+@keyframes write{
+0%{transform:translate(17px,23px) scale(.8);opacity:0}
+4%{transform:translate(17px,23px) scale(1);opacity:1}
+28%{transform:translate(84px,23px) scale(1);opacity:1}
+30%{transform:translate(84px,23px) scale(.8);opacity:0}
+32%{transform:translate(17px,50px) scale(.8);opacity:0}
+35%{transform:translate(17px,50px) scale(1);opacity:1}
+56%{transform:translate(68px,50px) scale(1);opacity:1}
+58%{transform:translate(68px,50px) scale(.8);opacity:0}
+60%{transform:translate(17px,77px) scale(.8);opacity:0}
+63%{transform:translate(17px,77px) scale(1);opacity:1}
+83%,89%{transform:translate(53px,77px) scale(1);opacity:1}
+100%{transform:translate(53px,77px) scale(.8);opacity:0}}
+@media(prefers-reduced-motion:reduce){.ink,.line1,.line2,.line3,.star{animation:none!important}.star{transform:translate(53px,77px)}}
+</style></head>
+<body><main><h1>Writing Sparkle Air</h1><p>Motion reference only. Three sequential strokes, enlarged four-point star, one accent color, transparent background. No text shimmer, particles or fake percentage.</p>
+<template id="loader"><svg class="writing" viewBox="0 0 100 100" aria-hidden="true">
+<g class="ink" fill="currentColor" opacity=".55">
+<g transform="translate(17 20)"><rect class="line1" width="67" height="6" rx="3"/></g>
+<g transform="translate(17 47)"><rect class="line2" width="51" height="6" rx="3"/></g>
+<g transform="translate(17 74)"><rect class="line3" width="36" height="6" rx="3"/></g>
+</g><g class="star"><path fill="currentColor" d="M0 -15 C2 -7 7 -2 15 0 C7 2 2 7 0 15 C-2 7 -7 2 -15 0 C-7 -2 -2 -7 0 -15Z"/></g></svg></template>
+<section><h2>Enlarged motion preview</h2><div class="big demo-icon"></div></section>
+<section><h2>Approximate 48dp in context</h2><div class="tabs"><span>Translation</span><span>Sentence</span><span class="selected">Grammar</span></div><p>Original · ES</p><div class="source">Puedes abrir la ventana.</div><div class="demo" role="status"><div class="small demo-icon"></div><span class="status">Analyzing grammar…</span></div><div class="footer">Cancel</div></section>
+<p>3.2s illustrative cycle. Android implementation should use existing Compose animation APIs, not a WebView. Preserve static accessible status, cancellation, and reduced-motion behavior. This is not a progress meter.</p></main>
+<script>document.querySelectorAll('.demo-icon').forEach(e=>e.append(document.getElementById('loader').content.cloneNode(true)));</script></body></html>
