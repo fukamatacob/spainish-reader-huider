@@ -26,6 +26,16 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onPause() {
+        (application as IntegrationApplication).container.pausePronunciation()
+        super.onPause()
+    }
+
+    override fun onStop() {
+        (application as IntegrationApplication).container.releasePronunciation()
+        super.onStop()
+    }
+
     /**
      * Delivered by the system for a warm `singleTask` launch from another task.
      *

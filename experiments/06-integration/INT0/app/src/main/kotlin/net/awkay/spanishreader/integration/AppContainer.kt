@@ -11,6 +11,10 @@ import net.awkay.spanishreader.integration.core.language.contract.LegacyLanguage
 import net.awkay.spanishreader.integration.core.language.contract.ReadOnlyLexicalLookup
 import net.awkay.spanishreader.integration.core.userdb.UserRepository
 import java.io.Closeable
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 
 class AppContainer(
     context: Context,
@@ -30,6 +34,24 @@ class AppContainer(
         net.awkay.spanishreader.poc05c.web.WebArticleImporter(),
 ) : Closeable {
     private val appContext = context.applicationContext
+    private val pronunciationScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    internal var speechFactoryForTest: (() -> SpeechEngine)? = null
+    internal var speechPreferencesForTest: PronunciationPreferences? = null
+    private val pronunciationDelegate = lazy {
+        PronunciationController(pronunciationScope,
+            speechPreferencesForTest ?: AndroidPronunciationPreferences(appContext)) {
+            speechFactoryForTest?.invoke() ?: AndroidSpeechEngine(appContext)
+        }
+    }
+    internal val pronunciation by pronunciationDelegate
+
+    internal fun pausePronunciation() {
+        if (pronunciationDelegate.isInitialized()) pronunciation.stop()
+    }
+
+    internal fun releasePronunciation() {
+        if (pronunciationDelegate.isInitialized()) pronunciation.release()
+    }
     val userRepository: UserRepository by lazy {
         if (databaseName == null) {
             UserRepository(appContext)
@@ -141,6 +163,8 @@ class AppContainer(
         "legacy-adapter/1|contract/${net.awkay.spanishreader.integration.core.language.contract.LexicalLookupPort.CONTRACT_VERSION}|pack/${core.version}"
 
     override fun close() {
+        if (pronunciationDelegate.isInitialized()) pronunciation.close()
+        pronunciationScope.cancel()
         runCatching { userRepository.close() }
         runCatching { llm.close() }
     }

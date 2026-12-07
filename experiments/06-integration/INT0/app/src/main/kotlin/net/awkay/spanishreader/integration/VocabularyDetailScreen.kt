@@ -143,11 +143,16 @@ private fun VocabularyDetailBody(
         contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 24.dp),
     ) {
         item {
-            Text(
-                entry.heading,
-                style = WordCardType.wordHeadline,
-                modifier = Modifier.testTag("vocabulary-detail-lemma"),
-            )
+            val target = SpeechTarget(SpeechOwner.VOCABULARY, entry.heading, entry.unit.toString())
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    entry.heading,
+                    style = WordCardType.wordHeadline,
+                    modifier = Modifier.weight(1f, fill = false).testTag("vocabulary-detail-lemma"),
+                )
+                SpeakButton(target, "Pronounce saved word")
+            }
+            PronunciationNotice(target)
             if (entry.unit is LearningUnitRef.Provisional) {
                 Text("In context · This occurrence", style = LibraryType.meta)
             }

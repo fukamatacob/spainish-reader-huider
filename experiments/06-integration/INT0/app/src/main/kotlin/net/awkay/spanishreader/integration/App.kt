@@ -38,8 +38,11 @@ import androidx.compose.ui.unit.dp
 fun ReaderHuiderApp(viewModel: AppViewModel) {
     val application = LocalContext.current.applicationContext
     val injectedRegistry = (application as? IntegrationApplication)?.filePickerRegistryForTest
-    PickerResultRegistryHost(injectedRegistry) {
-        ReaderHuiderContent(viewModel)
+    val speech = (application as? IntegrationApplication)?.container?.pronunciation
+    CompositionLocalProvider(LocalPronunciation provides speech) {
+        PickerResultRegistryHost(injectedRegistry) {
+            ReaderHuiderContent(viewModel)
+        }
     }
 }
 

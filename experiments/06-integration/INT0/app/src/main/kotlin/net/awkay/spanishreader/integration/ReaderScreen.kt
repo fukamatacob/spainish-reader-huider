@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -1019,12 +1020,15 @@ private fun ContextualTranslationBlock(
                 // the header can keep showing the word the reader tapped.
                 if (view.multiword && !view.detectedForm.isNullOrBlank()) {
                     Spacer(Modifier.height(4.dp))
-                    Text(
-                        view.detectedForm,
-                        style = AirType.body,
-                        color = ReaderColors.inkMuted,
-                        modifier = Modifier.testTag("full-card-context-source"),
-                    )
+                    val form = view.detectedForm
+                    val selection = controller.selection
+                    val target = SpeechTarget(SpeechOwner.EXPRESSION, form, selection?.key)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(form, Modifier.weight(1f, fill = false).testTag("full-card-context-source"),
+                            style = AirType.body, color = ReaderColors.inkMuted)
+                        if (form != selection?.text) SpeakButton(target, "Pronounce detected expression")
+                    }
+                    PronunciationNotice(target)
                 }
 
             }
@@ -1243,7 +1247,12 @@ private fun FullCard(
                         AirTab.TRANSLATION -> {
                             val heading: @Composable (Modifier) -> Unit = { modifier ->
                                 Column(modifier) {
-                                    Text(selection.text, style = AirType.headword)
+                                    val target = SpeechTarget(SpeechOwner.WORD, selection.text, selection.key)
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text(selection.text, Modifier.weight(1f, fill = false), style = AirType.headword)
+                                        SpeakButton(target, if (selection.isPhrase) "Pronounce selection" else "Pronounce word")
+                                    }
+                                    PronunciationNotice(target)
                                     val entry = (controller.lookup as? LookupUi.Success)?.entry
                                     val details = listOfNotNull(entry?.lemma?.takeUnless { it.equals(selection.text, true) },
                                         entry?.partOfSpeech?.takeIf(String::isNotBlank))
@@ -1253,11 +1262,12 @@ private fun FullCard(
                             if (large || selection.text.length > 14) {
                                 heading(Modifier.fillMaxWidth())
                                 AirLearning(controller)
-                            } else Row(
-                                Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                verticalAlignment = Alignment.Top,
+                            } else FlowRow(
+                                Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
                             ) {
-                                heading(Modifier.weight(1f))
+                                heading(Modifier)
                                 AirLearning(controller)
                             }
                             ContextualTranslationBlock(controller, viewportOnScreen, cardOnScreen, windowOrigin)
@@ -1270,7 +1280,10 @@ private fun FullCard(
                             CardBody(controller, viewportOnScreen, cardOnScreen, windowOrigin)
                         }
                         AirTab.SENTENCE -> {
-                            AirOriginal(source?.takeIf { english.request == null || it.sentence == english.request.sentence } ?: english.request)
+                            val original = source?.takeIf { english.request == null || it.sentence == english.request.sentence }
+                                ?: english.request
+                            AirOriginal(original, pronunciation = source?.takeIf { it.sentence == original?.sentence }
+                                ?.let { SpeechTarget(SpeechOwner.SENTENCE, it.sentence, selection.key) })
                             AirOperationContent(controller, AirOperation.SENTENCE_EN, "English translation")
                             AirOperationContent(controller, AirOperation.SENTENCE_RU, "Russian · AI")
                         }
@@ -1323,9 +1336,23 @@ private fun AirTab.owns(operation: AirOperation): Boolean = when (this) {
 }
 
 @Composable
-private fun AirOriginal(source: net.awkay.spanishreader.poc05d.llm.TeachingGrammarRequest?) {
+private fun AirOriginal(
+    source: net.awkay.spanishreader.poc05d.llm.TeachingGrammarRequest?,
+    pronunciation: SpeechTarget? = null,
+) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text("Original · ES", style = AirType.meta)
+        if (pronunciation == null) {
+            Text("Original · ES", style = AirType.meta)
+        } else {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text("Original · ES", style = AirType.meta)
+                    SpeakButton(pronunciation, "Pronounce original sentence")
+                }
+                PronunciationSpeed()
+            }
+            PronunciationNotice(pronunciation)
+        }
         if (source == null) Text("Select a word or phrase in one sentence.", style = AirType.body)
         else Text(buildAnnotatedString {
             append(source.sentence.substring(0, source.focusStart))

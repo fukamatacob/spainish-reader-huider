@@ -107,5 +107,6 @@ fun SettingsScreen(
                 "in the Reader card; no automatic paid request happens on open, tap or scroll.",
             style = MaterialTheme.typography.labelMedium,
         )
+        PronunciationSettings()
     }
 }
