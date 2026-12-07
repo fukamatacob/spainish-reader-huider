@@ -86,7 +86,7 @@ class LlmCoordinator internal constructor(
     suspend fun testConnection(): LlmResult<ClarifyWordResponse> =
         normalizeNetworkFailure(session.testConnection(connection.id))
 
-    suspend fun clarify(form: String, sentence: String, previousMeaning: String? = null): LlmResult<ClarifyWordResponse> =
+    suspend fun clarify(form: String, sentence: String, previousMeaning: String? = null, language: String = "en"): LlmResult<ClarifyWordResponse> =
         normalizeNetworkFailure(
             session.clarifyWord(
                 connection.id,
@@ -94,18 +94,18 @@ class LlmCoordinator internal constructor(
                     form = form,
                     sentence = sentence,
                     previousMeaning = previousMeaning,
-                    targetLanguage = "en",
-                    explanationLanguage = "en",
+                    targetLanguage = language,
+                    explanationLanguage = language,
                 ),
                 LlmInvocationOrigin.USER_EXPLICIT,
             ),
         )
 
-    suspend fun translate(sentence: String): LlmResult<TranslateSentenceResponse> =
+    suspend fun translate(sentence: String, language: String = "en"): LlmResult<TranslateSentenceResponse> =
         normalizeNetworkFailure(
             session.translateSentence(
                 connection.id,
-                TranslateSentenceRequest(sentence = sentence, targetLanguage = "en"),
+                TranslateSentenceRequest(sentence = sentence, targetLanguage = language),
                 LlmInvocationOrigin.USER_EXPLICIT,
             ),
         )

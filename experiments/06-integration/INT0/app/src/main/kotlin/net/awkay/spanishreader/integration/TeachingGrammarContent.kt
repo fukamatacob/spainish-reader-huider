@@ -45,10 +45,10 @@ private val GrammarOchre = Color(0xFFF0E4CC)
 private val GrammarLilac = Color(0xFFECE4EF)
 
 @Composable
-internal fun TeachingGrammarContent(analysis: TeachingGrammarResponse) {
+internal fun TeachingGrammarContent(analysis: TeachingGrammarResponse, showOriginal: Boolean = true) {
     Column(Modifier.fillMaxWidth().testTag("grammar-result"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("AI grammar explanation", style = LibraryType.sectionTitle)
-        Spanish(analysis.sentence)
+        if (showOriginal) Spanish(analysis.sentence)
         if (analysis.cards.isEmpty()) {
             Text("No reliable grammar breakdown available.", style = LibraryType.rowTitle)
         } else if (analysis.partial) {

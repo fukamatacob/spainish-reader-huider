@@ -77,6 +77,19 @@ internal class MockReaderCloud(
                         """{"choices":[{"finish_reason":"stop","message":{"content":$quoted}}]}""",
                         "application/json", null, null)
                 }
+                if (grammar != null) {
+                    val message = org.json.JSONObject(request.body).getJSONArray("messages")
+                        .getJSONObject(1).getString("content").lineSequence().first()
+                    val input = org.json.JSONObject(message)
+                    if (input.optString("target_language") == "ru") {
+                        val content = if (input.has("form")) {
+                            """{"meaning":"съел","alternatives":[],"uncertainty":"CONFIDENT"}"""
+                        } else "Ребёнок съел яблоко."
+                        return LlmHttpResponse(200,
+                            """{"choices":[{"finish_reason":"stop","message":{"content":${org.json.JSONObject.quote(content)}}}]}""",
+                            "application/json", null, null)
+                    }
+                }
                 val content = if (studioResponse != null) {
                     studioResponse
                 } else if (request.body.contains("partOfSpeech")) {

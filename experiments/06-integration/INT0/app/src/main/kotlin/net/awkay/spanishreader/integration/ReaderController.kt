@@ -899,6 +899,147 @@ class ReaderController(
         }
     }
 
+    fun airSource(): TeachingGrammarRequest? {
+        val selection = selection ?: return null
+        val document = readerDocument ?: return null
+        val paragraph = document.paragraphs.getOrNull(selection.paragraphIndex) ?: return null
+        val first = document.tokens.getOrNull(selection.firstToken) ?: return null
+        val last = document.tokens.getOrNull(selection.lastToken) ?: return null
+        val (start, end) = contextualSourceSpan ?: (first.startUtf16 to last.endUtf16)
+        val bounds = SentenceSegmenter.boundsAt(paragraph.text, first.startUtf16, first.endUtf16)
+        return if (first.blockIndex == selection.paragraphIndex && last.blockIndex == selection.paragraphIndex &&
+            start >= bounds.startUtf16 && end <= bounds.endUtf16 && start < end
+        ) TeachingGrammarRequest(bounds.text, start - bounds.startUtf16, end - bounds.startUtf16) else null
+    }
+
+    private var airCredential by mutableStateOf<Long?>(null)
+    private var airJob: Job? = null
+    private var airEpoch = 0
+    private var airPending by mutableStateOf<AirOperation?>(null)
+    private var airSlots by mutableStateOf<Map<AirOperation, AirSlot>>(emptyMap())
+
+    val airBusy: Boolean
+        get() = airPending != null && airCredential?.let(llm::isCurrentCredentialGeneration) == true
+
+    fun airSlot(operation: AirOperation): AirSlot =
+        if (airCredential?.let(llm::isCurrentCredentialGeneration) == true) {
+            airSlots[operation] ?: AirSlot()
+        } else AirSlot()
+
+    fun runAir(operation: AirOperation, retry: Boolean = false) {
+        if (departing || !cardVisible || airBusy) return
+        val owner = activeSession ?: return
+        val credential = llm.credentialGeneration()
+        if (airCredential != credential) {
+            clearAir()
+            airCredential = credential
+            if (retry) return
+        }
+        val slot = airSlot(operation)
+        val request = if (retry) slot.request ?: return else airSource()
+        val invalid = request?.problems()?.firstOrNull()
+        if (request == null || invalid != null) {
+            airSlots = airSlots + (operation to slot.copy(request = null,
+                error = invalid ?: "Select a word or phrase inside one sentence."))
+            return
+        }
+        val form = request.sentence.substring(request.focusStart, request.focusEnd)
+        if (operation.isWord && (form.length > 200 ||
+                request.sentence.indexOf(form) != request.sentence.lastIndexOf(form))) {
+            airSlots = airSlots + (operation to slot.copy(request = null,
+                error = "This word cannot be identified uniquely in the sentence. Try Sentence."))
+            return
+        }
+        airSlots = airSlots + (operation to slot.copy(request = request, error = null, loading = true))
+        airPending = operation
+        val epoch = ++airEpoch
+        airJob = scope.launch {
+            fun current() = !departing && cardVisible && isCurrent(owner) && airEpoch == epoch
+            fun publish(next: AirSlot) {
+                if (current() && llm.isCurrentCredentialGeneration(credential)) {
+                    airSlots = airSlots + (operation to next)
+                }
+            }
+            try {
+                when (operation) {
+                    AirOperation.CLARIFY, AirOperation.WORD_RU -> when (
+                        val result = llm.clarify(form, request.sentence, language = operation.language)
+                    ) {
+                        is LlmResult.Success -> publish(AirSlot(request, AirAnswer.Word(result.value)))
+                        is LlmResult.Failure -> publish(slot.copy(request = request, error = describe(result.error)))
+                    }
+                    AirOperation.SENTENCE_EN, AirOperation.SENTENCE_RU -> when (
+                        val result = llm.translate(request.sentence, operation.language)
+                    ) {
+                        is LlmResult.Success -> publish(AirSlot(request, AirAnswer.Text(result.value.translation)))
+                        is LlmResult.Failure -> publish(slot.copy(request = request, error = describe(result.error)))
+                    }
+                    AirOperation.GRAMMAR -> when (val result = llm.grammar(request)) {
+                        is LlmResult.Success -> publish(AirSlot(request, AirAnswer.Grammar(result.value)))
+                        is LlmResult.Failure -> publish(slot.copy(request = request, error = describe(result.error)))
+                    }
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                publish(slot.copy(request = request, error = "DeepSeek request failed. Retry."))
+            } finally {
+                if (current()) {
+                    if (llm.isCurrentCredentialGeneration(credential)) {
+                        airPending = null
+                        val latest = airSlot(operation)
+                        if (latest.loading) publish(latest.copy(loading = false))
+                    } else clearAir()
+                }
+            }
+        }
+    }
+
+    fun cancelAir() {
+        val operation = airPending ?: return
+        ++airEpoch
+        airJob?.cancel()
+        airJob = null
+        airPending = null
+        airSlots[operation]?.let { airSlots = airSlots + (operation to it.copy(loading = false)) }
+    }
+
+    private fun clearAir() {
+        cancelAir()
+        airSlots = emptyMap()
+        airCredential = null
+    }
+
+    val airDictionaryScope: Boolean
+        get() = contextualTranslation?.let { it.state == "OK" && !it.text.isNullOrBlank() } != true ||
+            activeSession?.promotedUnitId != null
+
+    data class AirStatusTarget internal constructor(
+        val dictionary: Boolean, val id: String, val status: SavedWordStatus,
+        val session: String, val displayVersion: Int, val statusGeneration: Int,
+    )
+
+    fun airStatusTarget(): AirStatusTarget? {
+        val session = activeSession ?: return null
+        if (!cardVisible || wordStatusBusy) return null
+        val dictionary = airDictionaryScope
+        val id = (if (dictionary) statusActionUnitId else contextualStatusTarget?.id) ?: return null
+        val status = (if (dictionary) wordStatus else contextualStatus) ?: return null
+        return AirStatusTarget(dictionary, id, status, session.id, session.displayVersion,
+            if (dictionary) statusReadGeneration else contextualStatusReadGeneration)
+    }
+
+    fun applyAirStatus(target: AirStatusTarget, learned: Boolean) {
+        if (airStatusTarget() != target) return
+        val known = target.status != SavedWordStatus.KNOWN
+        val pinned = target.status != SavedWordStatus.PINNED
+        if (target.dictionary) {
+            if (learned) setCurrentWordKnown(known) else setCurrentWordPinned(pinned)
+        } else {
+            if (learned) setCurrentContextKnown(known) else setCurrentContextPinned(pinned)
+        }
+    }
+
     fun grammar() {
         if (departing || !cardVisible) return
         val session = activeSession ?: return
@@ -907,16 +1048,7 @@ class ReaderController(
         val previous = (ai as? AiUi.Success)?.takeIf {
             answerCredential == credential && llm.isCurrentCredentialGeneration(credential)
         }
-        val selection = session.selection
-        val document = readerDocument ?: return
-        val paragraph = document.paragraphs.getOrNull(selection.paragraphIndex) ?: return
-        val first = document.tokens.getOrNull(selection.firstToken) ?: return
-        val last = document.tokens.getOrNull(selection.lastToken) ?: return
-        val (start, end) = contextualSourceSpan ?: (first.startUtf16 to last.endUtf16)
-        val bounds = SentenceSegmenter.boundsAt(paragraph.text, first.startUtf16, first.endUtf16)
-        val request = if (first.blockIndex == selection.paragraphIndex && last.blockIndex == selection.paragraphIndex &&
-            start >= bounds.startUtf16 && end <= bounds.endUtf16 && start < end
-        ) TeachingGrammarRequest(bounds.text, start - bounds.startUtf16, end - bounds.startUtf16) else null
+        val request = airSource()
         val problem = request?.problems()?.firstOrNull()
         val entry = GrammarEntry(session, credential, previous, request?.takeIf { problem == null })
         grammarEntry = entry
@@ -1089,6 +1221,7 @@ class ReaderController(
     }
 
     fun closeCard() {
+        clearAir()
         invalidateContextual()
         cardVisible = false
         encounterObserver.invalidateModal()
@@ -1687,6 +1820,7 @@ class ReaderController(
     }
 
     private fun closeActiveSession() {
+        clearAir()
         invalidateContextual()
         activeSession?.closed = true
         lookupJob?.cancel()

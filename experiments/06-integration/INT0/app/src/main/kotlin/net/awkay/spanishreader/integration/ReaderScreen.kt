@@ -5,6 +5,15 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.material.icons.outlined.MenuBook
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.sp
+import net.awkay.spanishreader.integration.core.reader.SentenceSegmenter
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -227,7 +236,6 @@ fun ReaderScreen(
     }
 
     BackHandler {
-        if (controller.dismissGrammar()) return@BackHandler
         if (controller.selection != null) {
             controller.dismissSelection()
         } else {
@@ -596,7 +604,7 @@ fun ReaderScreen(
             Popup(
                 popupPositionProvider = WordPopupPositionProvider(
                     anchor = anchorRect,
-                    gapPx = with(density) { 8.dp.toPx() },
+                    gapPx = with(density) { 5.dp.toPx() },
                     safeTopPx = with(density) { 8.dp.toPx() },
                     safeBottomPx = with(density) { 8.dp.toPx() },
                 ),
@@ -626,6 +634,7 @@ fun ReaderScreen(
                 FullCard(
                     controller = controller,
                     viewport = readerViewport,
+                    anchor = anchorRect,
                     windowOrigin = windowOrigin,
                     onClose = { controller.dismissSelection() },
                     modifier = Modifier.fillMaxSize().zIndex(2f),
@@ -881,6 +890,33 @@ private fun ReaderParagraphText(
                         )
                     }.getOrNull()?.let { drawPath(it, color) }
                 }
+                if (selected != null && controller.cardVisible && tappedRange != null) {
+                    val sentence = SentenceSegmenter.boundsAt(paragraph.text, tappedRange.first, tappedRange.second)
+                    val dash = PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 3.dp.toPx()))
+                    for (line in result.getLineForOffset(sentence.startUtf16)..result.getLineForOffset(sentence.endUtf16 - 1)) {
+                        val start = max(sentence.startUtf16, result.getLineStart(line))
+                        val end = min(sentence.endUtf16, result.getLineEnd(line, visibleEnd = true))
+                        val intervals = (start until end).map { result.getBoundingBox(it) }
+                            .filter { it.width > 0 }.sortedBy { it.left }
+                        var left = Float.NaN
+                        var right = Float.NaN
+                        fun stroke() {
+                            if (!left.isNaN()) {
+                                val y = result.getLineBottom(line) - 0.75.dp.toPx()
+                                drawLine(ReaderColors.burntOrange.copy(alpha = .55f), Offset(left, y),
+                                    Offset(right, y), .75.dp.toPx(), pathEffect = dash)
+                            }
+                        }
+                        intervals.forEach { bounds ->
+                            if (left.isNaN() || bounds.left > right + 1f) {
+                                stroke()
+                                left = bounds.left
+                                right = bounds.right
+                            } else right = max(right, bounds.right)
+                        }
+                        stroke()
+                    }
+                }
                 if (focusRange != null) {
                     val bubble = focusBubblePath(
                         layout = result,
@@ -987,27 +1023,7 @@ private fun ContextualTranslationBlock(
                         modifier = Modifier.testTag("full-card-context-source"),
                     )
                 }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("This occurrence", style = LibraryType.meta, color = ReaderColors.inkMuted)
-                    val status = controller.contextualStatus
-                    val enabled = controller.contextualStatusTarget != null && !controller.wordStatusBusy
-                    StatusAction(
-                        active = status == SavedWordStatus.PINNED,
-                        enabled = enabled,
-                        icon = if (status == SavedWordStatus.PINNED) Icons.Filled.Add else Icons.Outlined.Add,
-                        label = if (status == SavedWordStatus.PINNED) "Unpin this occurrence" else "Pin this occurrence",
-                        tag = "full-card-context-pin",
-                        onClick = { controller.setCurrentContextPinned(status != SavedWordStatus.PINNED) },
-                    )
-                    StatusAction(
-                        active = status == SavedWordStatus.KNOWN,
-                        enabled = enabled,
-                        icon = Icons.Default.Check,
-                        label = if (status == SavedWordStatus.KNOWN) "Unmark this occurrence" else "Mark this occurrence as known",
-                        tag = "full-card-context-known",
-                        onClick = { controller.setCurrentContextKnown(status != SavedWordStatus.KNOWN) },
-                    )
-                }
+
             }
             else -> Text(
                 "No contextual translation for this word.",
@@ -1033,830 +1049,349 @@ private fun QuickPopover(
     val popupScreenBounds = remember(popupBounds, popupOrigin) {
         toScreen(popupBounds, popupOrigin)
     }
-    val multiple = lookup as? LookupUi.Multiple
-    val hiddenCount = multiple?.entry?.candidates?.size?.minus(3)?.coerceAtLeast(0) ?: 0
-    val contextEnabled = controller.contextualUiEnabled
-    val contextual = if (contextEnabled) controller.contextualTranslation else null
-    val contextReady = contextEnabled && contextual?.state == "OK" && !contextual.text.isNullOrBlank()
-    val contextLoading = contextEnabled &&
-        (contextual == null || contextual.state == "LOADING")
-    val contextEmpty = contextEnabled && !contextReady && !contextLoading
-    val legacyResolved = lookup is LookupUi.Success || lookup is LookupUi.Multiple
-    val legacyLoading = lookup is LookupUi.Loading || lookup is LookupUi.Idle
-    // "Neither mechanism produced anything" means the dictionary genuinely has
-    // no local form, not that the local lookup failed. A failure keeps its own
-    // accepted message instead of being masked by a generic statement.
-    val legacyEmpty = lookup is LookupUi.Missing || lookup is LookupUi.Idle
-    val maxPopoverHeight = with(LocalDensity.current) {
-        (LocalWindowInfo.current.containerSize.height * 0.55f).toDp().coerceIn(180.dp, 360.dp)
+    val contextual = controller.contextualTranslation
+    val contextGloss = contextual?.text?.takeIf { contextual.state == "OK" && it.isNotBlank() }
+    val resolved = lookup as? LookupUi.Success
+    val candidates = when (lookup) {
+        is LookupUi.Success -> lookup.entry.candidates
+        is LookupUi.Multiple -> lookup.entry.candidates
+        else -> emptyList()
     }
+    val glosses = candidates.map { it.gloss }.ifEmpty {
+        resolved?.entry?.let { listOf(it.primary) + it.alternatives }.orEmpty()
+    }.filter(String::isNotBlank)
+    val gloss = airGlosses(contextGloss, glosses, contextual?.multiword != true)
+    val dictionary = gloss.dictionaryOnly
+    val primary = gloss.primary ?: when (lookup) {
+        is LookupUi.Loading -> "Looking up…"
+        is LookupUi.Failure -> "Translation unavailable"
+        else -> "No translation available"
+    }
+    val secondary = gloss.secondary
+    val identity = lookup.sessionIdentity()
+    val visible = when {
+        contextGloss != null && contextual != null ->
+            candidateVisibilityModifier(viewport, popupScreenBounds, contextual, popupOrigin) {
+                controller.acknowledgeContextDisplayed(contextual)
+            }
+        dictionary && resolved != null && identity != null && candidates.isNotEmpty() ->
+            candidateVisibilityModifier(viewport, popupScreenBounds, identity, popupOrigin) {
+                controller.acknowledgeDisplayed(identity.first, identity.second, candidates.first().candidateKey)
+            }
+        else -> Modifier
+    }
+    val maxWidth = with(LocalDensity.current) { (viewport.width * .78f).toDp() }.coerceIn(48.dp, 264.dp)
     Surface(
-        modifier = modifier
-            .pointerInput(Unit) { detectTapGestures { } }
-            .testTag("quick-popover")
-            .onGloballyPositioned {
-                popupBounds = it.boundsInWindow()
-                val screen = IntArray(2)
-                val inWindow = IntArray(2)
-                view.getLocationOnScreen(screen)
-                view.getLocationInWindow(inWindow)
-                popupOrigin = Offset(
-                    (screen[0] - inWindow[0]).toFloat(),
-                    (screen[1] - inWindow[1]).toFloat(),
-                )
-            },
-        shape = RoundedCornerShape(10.dp),
-        color = ReaderColors.floating,
-        // No tonal elevation: the approved floating surface must stay the exact
-        // approved colour instead of being tinted by an overlay.
-        tonalElevation = 0.dp,
-        shadowElevation = 2.dp,
-        border = androidx.compose.foundation.BorderStroke(1.dp, ReaderColors.outline),
+        modifier = modifier.widthIn(max = maxWidth).testTag("quick-popover").onGloballyPositioned {
+            popupBounds = it.boundsInWindow()
+            val screen = IntArray(2)
+            val window = IntArray(2)
+            view.getLocationOnScreen(screen)
+            view.getLocationInWindow(window)
+            popupOrigin = Offset((screen[0] - window[0]).toFloat(), (screen[1] - window[1]).toFloat())
+        },
+        shape = RoundedCornerShape(10.dp), color = ReaderColors.floating, shadowElevation = 2.dp,
     ) {
-        // One surface, never a second card stacked on this one. In the
-        // experimental build the contextual result is the first thing shown, and
-        // the dictionary keeps its own row below a divider.
-        Column(
-            modifier = if (contextEnabled) {
-                Modifier
-                    .widthIn(max = 300.dp)
-                    .heightIn(max = maxPopoverHeight)
-                    .verticalScroll(rememberScrollState())
-            } else {
-                Modifier
-            },
+        Row(
+            Modifier.clickable(onClickLabel = "Show full card", onClick = onDetails)
+                .testTag("bubble-more").heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (contextReady) {
-                ContextualPopoverRow(
-                    view = contextual,
-                    onDetails = onDetails,
-                    withExpand = !legacyResolved,
-                    visibility = candidateVisibilityModifier(viewport, popupScreenBounds, contextual, popupOrigin) {
-                        controller.acknowledgeContextDisplayed(contextual)
-                    },
-                )
-                if (legacyResolved) {
-                    HorizontalDivider(
-                        modifier = Modifier.padding(horizontal = 12.dp),
-                        color = ReaderColors.outline,
-                    )
-                    Text(
-                        "Dictionary",
-                        style = WordCardType.sectionLabel,
-                        modifier = Modifier.padding(start = 14.dp, end = 4.dp, top = 5.dp),
-                    )
+            if (dictionary) Icon(Icons.Outlined.MenuBook, "Dictionary translation",
+                Modifier.size(16.dp), tint = ReaderColors.burntOrange)
+            Column(Modifier.weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(primary, modifier = visible.testTag("bubble-translation"),
+                    style = LibraryType.ui.copy(fontSize = 17.sp, lineHeight = 22.sp))
+                if (secondary.isNotEmpty()) Text(secondary.joinToString("; "),
+                    style = LibraryType.meta.copy(fontSize = 13.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (lookup is LookupUi.Multiple && contextGloss == null) {
+                    Text("Several meanings", style = LibraryType.meta)
+                } else if (dictionary && controller.contextualUiEnabled &&
+                    (contextual == null || contextual.state == "LOADING")) {
+                    Text("Checking context…", style = LibraryType.meta)
                 }
             }
-            when {
-                legacyResolved -> when (lookup) {
-                    is LookupUi.Success -> ResolvedPopoverRow(
-                        lookup = lookup,
-                        viewport = viewport,
-                        ancestor = popupScreenBounds,
-                        coordinateOffset = popupOrigin,
-                        onVisible = { sessionId, version, candidateKey ->
-                            controller.acknowledgeDisplayed(sessionId, version, candidateKey)
-                        },
-                        onDetails = onDetails,
-                        hiddenCount = 0,
-                    )
-                    is LookupUi.Multiple -> AmbiguousPopoverBody(
-                        lookup = lookup,
-                        viewport = viewport,
-                        ancestor = popupScreenBounds,
-                        coordinateOffset = popupOrigin,
-                        onVisible = { sessionId, version, candidateKey ->
-                            controller.acknowledgeDisplayed(sessionId, version, candidateKey)
-                        },
-                        onSelect = { candidate ->
-                            lookup.sessionIdentity()?.let { identity ->
-                                controller.selectCandidate(
-                                    identity.first,
-                                    identity.second,
-                                    candidate.candidateKey,
-                                )
-                            }
-                        },
-                        onDetails = onDetails,
-                        hiddenCount = hiddenCount,
-                    )
-                    else -> Unit
-                }
-                // A ready contextual result already carries the expand action.
-                contextReady -> Unit
-                legacyLoading -> StatusPopoverRow(
-                    lookup = LookupUi.Loading(""),
-                    onDetails = onDetails,
-                    hiddenCount = 0,
-                )
-                contextLoading -> ContextualLoadingPopoverRow(
-                    onDetails = onDetails,
-                    withExpand = true,
-                )
-                contextEmpty && legacyEmpty -> NoTranslationPopoverRow(onDetails = onDetails)
-                else -> StatusPopoverRow(
-                    lookup = lookup,
-                    onDetails = onDetails,
-                    hiddenCount = 0,
-                )
-            }
-            if (contextLoading && legacyResolved) {
-                HorizontalDivider(
-                    modifier = Modifier.padding(horizontal = 12.dp),
-                    color = ReaderColors.outline,
-                )
-                ContextualLoadingPopoverRow(onDetails = onDetails, withExpand = false)
-            }
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, Modifier.size(16.dp),
+                tint = ReaderColors.burntOrange)
         }
     }
 }
 
-/** The validated contextual translation, labelled as a different origin. */
-@Composable
-private fun ContextualPopoverRow(
-    view: ContextualTranslationSeam.View,
-    onDetails: () -> Unit,
-    withExpand: Boolean,
-    visibility: Modifier,
-) {
-    Row(
-        modifier = Modifier.padding(start = 14.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.widthIn(max = 234.dp)) {
-            Text("In context", style = WordCardType.sectionLabel)
-            Spacer(Modifier.height(2.dp))
-            Text(
-                view.text.orEmpty(),
-                style = readerPopoverStyle(),
-                maxLines = 8,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.testTag("bubble-context-translation").then(visibility),
-            )
-        }
-        if (withExpand) ExpandButton(onClick = onDetails, hiddenCount = 0)
-    }
-}
-
-/** Compact loading indicator; never blocks the dictionary row. */
-@Composable
-private fun ContextualLoadingPopoverRow(onDetails: () -> Unit, withExpand: Boolean) {
-    Row(
-        modifier = Modifier
-            .padding(start = 14.dp, end = 4.dp, top = 5.dp, bottom = 5.dp)
-            .heightIn(min = 28.dp)
-            .testTag("bubble-context-loading"),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        CircularProgressIndicator(
-            modifier = Modifier.width(12.dp).height(12.dp),
-            strokeWidth = 2.dp,
-            color = ReaderColors.burntOrange,
-        )
-        Spacer(Modifier.width(8.dp))
-        Text("In context…", style = LibraryType.meta)
-        if (withExpand) {
-            Spacer(Modifier.weight(1f))
-            ExpandButton(onClick = onDetails, hiddenCount = 0)
-        }
-    }
-}
-
-/** Both mechanisms produced no translation: one clear statement, no codes. */
-@Composable
-private fun NoTranslationPopoverRow(onDetails: () -> Unit) {
-    Row(
-        modifier = Modifier.padding(start = 14.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            "No translation available for this word.",
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.widthIn(max = 234.dp).testTag("bubble-no-translation"),
-        )
-        ExpandButton(onClick = onDetails, hiddenCount = 0)
-    }
-}
-
-/**
- * Resolved result: translation and the expand affordance side by side.
- *
- * The surface is sized by its content (no fillMaxWidth), so a short gloss gives a
- * compact popover instead of one stretched to the maximum width. Only a long
- * translation wraps, and then it is capped by the viewport and scrolls.
- */
-@Composable
-private fun ResolvedPopoverRow(
-    lookup: LookupUi.Success,
-    viewport: Rect,
-    ancestor: Rect,
-    coordinateOffset: Offset,
-    onVisible: (String, Int, String) -> Unit,
-    onDetails: () -> Unit,
-    hiddenCount: Int,
-) {
-    val candidate = lookup.entry.candidates.firstOrNull()
-    val identity = lookup.sessionIdentity()
-    Row(
-        modifier = Modifier.padding(start = 14.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (candidate != null && identity != null) {
-            Text(
-                candidate.gloss,
-                style = readerPopoverStyle(),
-                maxLines = 6,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier
-                    .widthIn(max = 234.dp)
-                    .heightIn(max = 132.dp)
-                    .verticalScroll(rememberScrollState())
-                    .testTag("bubble-translation")
-                    .then(
-                        candidateVisibilityModifier(viewport, ancestor, identity, coordinateOffset) {
-                            onVisible(identity.first, identity.second, candidate.candidateKey)
-                        },
-                    ),
-            )
-        } else {
-            Text(
-                lookup.entry.primary,
-                style = readerPopoverStyle(),
-                maxLines = 6,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier
-                    .widthIn(max = 234.dp)
-                    .heightIn(max = 132.dp)
-                    .verticalScroll(rememberScrollState())
-                    .testTag("bubble-translation"),
-            )
-        }
-        ExpandButton(onClick = onDetails, hiddenCount = hiddenCount)
-    }
-}
-
-/**
- * Ambiguous result: same compact surface as the resolved popover, so the two
- * states are one component visually instead of two different-looking cards.
- *
- * Only the translations are shown, left-aligned, with no repeated lemma/POS and
- * no service heading. Each row is a real 48 dp selection target; the expand
- * action sits in the same row on the right. At most three meanings are offered
- * here and the rest stay reachable in the full card.
- *
- * No candidate is promoted: the order is the ranking order from the lookup, and
- * each displayed row has its own visibility acknowledgement.
- */
-@Composable
-private fun AmbiguousPopoverBody(
-    lookup: LookupUi.Multiple,
-    viewport: Rect,
-    ancestor: Rect,
-    coordinateOffset: Offset,
-    onVisible: (String, Int, String) -> Unit,
-    onSelect: (net.awkay.spanishreader.integration.core.dictionary.LocalDictionaryCandidate) -> Unit,
-    onDetails: () -> Unit,
-    hiddenCount: Int,
-) {
-    val identity = lookup.sessionIdentity()
-    Row(
-        modifier = Modifier.padding(start = 6.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
-        // Top alignment keeps the expand affordance level with the first meaning
-        // instead of drifting to the middle of a tall candidate list.
-        verticalAlignment = Alignment.Top,
-    ) {
-        Column(
-            modifier = Modifier
-                // Width follows the content, never the ceiling: the column wraps
-                // to its widest meaning (each row is intrinsic), and only a gloss
-                // longer than the cap wraps inside it.
-                .widthIn(max = 234.dp),
-        ) {
-            lookup.entry.candidates.take(3).forEachIndexed { index, candidate ->
-                val visibility = if (identity != null) {
-                    candidateVisibilityModifier(viewport, ancestor, identity, coordinateOffset) {
-                        onVisible(identity.first, identity.second, candidate.candidateKey)
-                    }
-                } else {
-                    Modifier
-                }
-                Row(
-                    modifier = Modifier
-                        // No fillMaxWidth: the row hugs its own translation while
-                        // still keeping a 48 dp selection target.
-                        .then(visibility)
-                        .heightIn(min = 48.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .clickable { onSelect(candidate) }
-                        .padding(horizontal = 8.dp)
-                        .testTag("bubble-candidate-$index"),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        candidate.gloss,
-                        style = readerPopoverStyle(),
-                        textAlign = TextAlign.Start,
-                        modifier = Modifier.widthIn(max = 218.dp),
-                    )
-                }
-            }
-        }
-        ExpandButton(onClick = onDetails, hiddenCount = hiddenCount)
-    }
-}
-
-/** Loading / missing / failure status with the same compact expand affordance. */
-@Composable
-private fun StatusPopoverRow(lookup: LookupUi, onDetails: () -> Unit, hiddenCount: Int) {
-    Row(
-        modifier = Modifier.padding(start = 14.dp, end = 4.dp, top = 6.dp, bottom = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        when (lookup) {
-            LookupUi.Idle, is LookupUi.Loading -> Row(verticalAlignment = Alignment.CenterVertically) {
-                CircularProgressIndicator(modifier = Modifier.width(14.dp).height(14.dp), strokeWidth = 2.dp)
-                Spacer(Modifier.width(8.dp))
-                Text("Looking up…", style = MaterialTheme.typography.bodyMedium)
-            }
-            is LookupUi.Missing -> Text(
-                "English translation not found.",
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.widthIn(max = 234.dp),
-            )
-            is LookupUi.Failure -> Text(
-                lookup.message,
-                style = MaterialTheme.typography.bodyMedium,
-                color = ReaderColors.error,
-                modifier = Modifier.widthIn(max = 234.dp),
-            )
-            else -> Unit
-        }
-        ExpandButton(onClick = onDetails, hiddenCount = hiddenCount)
-    }
-}
-
-/**
- * Compact expand action: a 20 dp glyph inside a 48 dp touch target. The
- * accessible name stays explicit and the `bubble-more` test tag is preserved.
- */
-@Composable
-private fun ExpandButton(onClick: () -> Unit, hiddenCount: Int) {
-    IconButton(
-        onClick = onClick,
-        modifier = Modifier
-            .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
-            .testTag("bubble-more"),
-    ) {
-        Icon(
-            Icons.Default.ExpandMore,
-            contentDescription = if (hiddenCount > 0) {
-                "Show full card, $hiddenCount more meanings"
-            } else {
-                "Show full card"
-            },
-            tint = ReaderColors.burntOrange,
-            modifier = Modifier.width(20.dp).height(20.dp),
-        )
-    }
+private enum class AirTab(val title: String) {
+    TRANSLATION("Translation"), SENTENCE("Sentence"), GRAMMAR("Grammar"),
 }
 
 @Composable
 private fun FullCard(
     controller: ReaderController,
     viewport: Rect,
+    anchor: Rect?,
     windowOrigin: Offset,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val selection = controller.selection ?: return
-    var cardBounds by remember { mutableStateOf(Rect.Zero) }
+    var bodyBounds by remember { mutableStateOf(Rect.Zero) }
     // The card lives in the Reader window; both its own bounds and the viewport are
     // brought into screen coordinates so the admission comparison is consistent.
     val viewportOnScreen = remember(viewport, windowOrigin) { toScreen(viewport, windowOrigin) }
-    val cardOnScreen = remember(cardBounds, windowOrigin) { toScreen(cardBounds, windowOrigin) }
+    val cardOnScreen = remember(bodyBounds, windowOrigin) { toScreen(bodyBounds, windowOrigin) }
     BoxWithConstraints(modifier = modifier) {
         // Terra Compact: the card is exactly as tall as its content. The viewport
         // is only a ceiling, never a target, so a single short meaning gives a
         // short card and a long list scrolls inside the same shell.
-        val maxCardHeight = maxHeight * 0.86f
+        val ceiling = maxHeight * 0.90f
+        val availableBelow = anchor?.let { with(LocalDensity.current) { (viewport.bottom - it.bottom).toDp() } - 8.dp }
+        val minimumUsable = if (LocalDensity.current.fontScale >= 1.35f) 380.dp else 300.dp
+        val maxCardHeight = availableBelow?.takeIf { it >= minimumUsable }?.coerceAtMost(ceiling) ?: ceiling
         Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { onClose() } })
         Surface(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .navigationBarsPadding()
-                .padding(horizontal = 12.dp, vertical = 10.dp)
                 .fillMaxWidth()
                 .heightIn(max = maxCardHeight)
                 .pointerInput(Unit) { detectTapGestures { } }
-                .testTag("full-card")
-                .onGloballyPositioned { cardBounds = it.boundsInWindow() },
-            shape = RoundedCornerShape(16.dp),
+                .testTag("full-card"),
+            shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
             color = ReaderColors.floating,
             // No tonal overlay: the approved floating surface must stay #FFFDF9.
             tonalElevation = 0.dp,
-            shadowElevation = 8.dp,
+            shadowElevation = 2.dp,
         ) {
-            Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
-                val grammar = controller.ai as? AiUi.Grammar
-                if (grammar != null) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Column(Modifier.weight(1f)) {
-                            Text("Selected", style = LibraryType.meta)
-                            Text(grammar.analysis.focus, style = WordCardType.compactHeadline)
-                        }
-                        IconButton(onClick = onClose, modifier = Modifier.size(48.dp)) {
-                            Icon(Icons.Default.Close, contentDescription = "Close word card")
-                        }
-                    }
-                } else {
-                    FullCardHeader(
-                        selection = selection,
-                        lemma = differingLemma(controller),
-                        status = controller.wordStatus,
-                        statusEnabled = controller.statusActionUnitId != null,
-                        statusBusy = controller.wordStatusBusy,
-                        onPin = { controller.setCurrentWordPinned(controller.wordStatus != SavedWordStatus.PINNED) },
-                        onKnown = { controller.setCurrentWordKnown(controller.wordStatus != SavedWordStatus.KNOWN) },
-                        onClose = onClose,
-                    )
-                }
-                Spacer(Modifier.height(8.dp))
-                // The body is the only scrollable region. It has no weight() so it
-                // never stretches the card; when content exceeds the ceiling it
-                // becomes the part that scrolls.
-                val wordScroll = rememberScrollState()
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+                var tab by remember(selection) { mutableStateOf(AirTab.TRANSLATION) }
+                val translationScroll = rememberScrollState()
+                val sentenceScroll = rememberScrollState()
                 val grammarScroll = rememberScrollState()
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f, fill = false)
-                        .verticalScroll(if (controller.ai is AiUi.Grammar) grammarScroll else wordScroll)
-                        .testTag("full-card-body"),
+                Box(Modifier.fillMaxWidth().height(40.dp)) {
+                    Box(Modifier.align(Alignment.TopCenter).padding(top = 4.dp)
+                        .size(width = 32.dp, height = 4.dp)
+                        .background(ReaderColors.outline, RoundedCornerShape(4.dp)))
+                    IconButton(onClick = onClose, modifier = Modifier.align(Alignment.CenterEnd).size(48.dp)) {
+                        Icon(Icons.Default.Close, "Close word card", Modifier.size(18.dp))
+                    }
+                }
+                val large = LocalDensity.current.fontScale >= 1.35f
+                Row(
+                    Modifier.fillMaxWidth().border(1.dp, ReaderColors.outline, RoundedCornerShape(10.dp))
+                        .background(ReaderColors.paper, RoundedCornerShape(10.dp))
+                        .then(if (large) Modifier.horizontalScroll(rememberScrollState()) else Modifier)
+                        .padding(2.dp),
                 ) {
-                    val ai = controller.ai
-                    if (ai is AiUi.Grammar) {
-                        TeachingGrammarContent(ai.analysis)
-                    } else {
-                        // The experimental section sits above the legacy body so it
-                        // stays visible when the legacy lookup produced nothing. The
-                        // dictionary keeps its own separately labelled block, but only
-                        // when it actually has a resolved result to show.
-                        val legacyResolved = controller.lookup is LookupUi.Success ||
-                            controller.lookup is LookupUi.Multiple
-                        if (controller.contextualUiEnabled) {
+                    AirTab.entries.forEach { option ->
+                        val active = option == tab
+                        Box(
+                            (if (large) Modifier else Modifier.weight(1f))
+                                .clip(RoundedCornerShape(8.dp))
+                                .then(if (active) Modifier.background(ReaderColors.orangeTint) else Modifier)
+                                .semantics { selected = active }
+                                .clickable(role = androidx.compose.ui.semantics.Role.Tab) { tab = option }
+                                .heightIn(min = 48.dp).padding(horizontal = 8.dp, vertical = 4.dp)
+                                .testTag("air-tab-${option.name.lowercase()}"),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                val icon = when (option) {
+                                    AirTab.TRANSLATION -> Icons.Outlined.MenuBook
+                                    AirTab.SENTENCE -> Icons.Outlined.Translate
+                                    AirTab.GRAMMAR -> Icons.Outlined.AutoAwesome
+                                }
+                                Icon(icon, null, Modifier.size(16.dp), tint = ReaderColors.burntOrange)
+                                Text(option.title, style = LibraryType.meta, color = ReaderColors.ink)
+                            }
+                        }
+                    }
+                }
+                val scroll = when (tab) {
+                    AirTab.TRANSLATION -> translationScroll
+                    AirTab.SENTENCE -> sentenceScroll
+                    AirTab.GRAMMAR -> grammarScroll
+                }
+                val source = controller.airSource()
+                val english = controller.airSlot(AirOperation.SENTENCE_EN)
+                val grammar = controller.airSlot(AirOperation.GRAMMAR)
+                val grammarAnswer = grammar.answer as? AirAnswer.Grammar
+                Column(
+                    Modifier.fillMaxWidth().weight(1f, fill = false)
+                        .onGloballyPositioned { bodyBounds = it.boundsInWindow() }.verticalScroll(scroll)
+                        .padding(vertical = 12.dp).testTag("full-card-body"),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    when (tab) {
+                        AirTab.TRANSLATION -> {
+                            val heading: @Composable (Modifier) -> Unit = { modifier ->
+                                Column(modifier) {
+                                    Text(selection.text, style = WordCardType.compactHeadline.copy(fontSize = 29.sp, lineHeight = 34.sp))
+                                    val entry = (controller.lookup as? LookupUi.Success)?.entry
+                                    val details = listOfNotNull(entry?.lemma?.takeUnless { it.equals(selection.text, true) },
+                                        entry?.partOfSpeech?.takeIf(String::isNotBlank))
+                                    if (details.isNotEmpty()) Text(details.joinToString(" · "), style = LibraryType.meta)
+                                }
+                            }
+                            if (large || selection.text.length > 14) {
+                                heading(Modifier.fillMaxWidth())
+                                AirLearning(controller)
+                            } else Row(
+                                Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.Top,
+                            ) {
+                                heading(Modifier.weight(1f))
+                                AirLearning(controller)
+                            }
                             ContextualTranslationBlock(controller, viewportOnScreen, cardOnScreen, windowOrigin)
-                            if (legacyResolved) {
-                                HorizontalDivider(
-                                    modifier = Modifier.padding(vertical = 8.dp),
-                                    color = ReaderColors.outline,
-                                )
-                                Text(
-                                    "Dictionary",
-                                    style = WordCardType.sectionLabel,
-                                    modifier = Modifier
-                                        .padding(bottom = 6.dp)
-                                        .testTag("full-card-dictionary-label"),
-                                )
-                            }
+                            val local = controller.contextualTranslation?.text
+                                ?: (controller.lookup as? LookupUi.Success)?.entry?.primary
+                            AirOperationContent(controller, AirOperation.CLARIFY, "AI clarification", local)
+                            AirOperationContent(controller, AirOperation.WORD_RU, "Russian · AI")
+                            HorizontalDivider(color = ReaderColors.outline)
+                            Text("Dictionary", style = WordCardType.sectionLabel, modifier = Modifier.testTag("full-card-dictionary-label"))
+                            CardBody(controller, viewportOnScreen, cardOnScreen, windowOrigin)
                         }
-                        CardBody(controller, viewportOnScreen, cardOnScreen, windowOrigin)
-                        if (ai is AiUi.Success) {
-                            Spacer(Modifier.height(8.dp))
-                            AiSuccessContent(ai)
+                        AirTab.SENTENCE -> {
+                            AirOriginal(english.request ?: source)
+                            AirOperationContent(controller, AirOperation.SENTENCE_EN, "English translation")
+                            AirOperationContent(controller, AirOperation.SENTENCE_RU, "Russian · AI")
+                        }
+                        AirTab.GRAMMAR -> {
+                            AirOriginal(grammar.request ?: source)
+                            if (grammarAnswer != null) TeachingGrammarContent(grammarAnswer.analysis, showOriginal = false)
+                            AirOperationContent(controller, AirOperation.GRAMMAR, "AI grammar explanation")
                         }
                     }
                 }
-                Spacer(Modifier.height(8.dp))
-                AiSection(controller, onClose)
-            }
-        }
-    }
-}
-
-/**
- * The lemma shown next to the surface form, only when it actually differs.
- * "comió" with lemma "comer" is useful; "vino" with lemma "vino" is noise.
- */
-private fun differingLemma(controller: ReaderController): String? {
-    val entry = (controller.lookup as? LookupUi.Success)?.entry ?: return null
-    val surface = controller.selection?.text ?: return null
-    return entry.lemma.takeIf { it.isNotBlank() && !it.equals(surface, ignoreCase = true) }
-}
-
-/**
- * One compact header row: the selected surface form in the book face and a
- * single close action. The old "Word card" eyebrow and the duplicate text Close
- * are gone; the cross is the one accessible way out.
- *
- * The lemma, when different, sits under the headline as secondary metadata. It is
- * deliberately not part of the closing control's row so it can wrap freely.
- */
-/**
- * One compact header row: the selected surface form in the book face, the two
- * manual learning actions and a single close action.
- *
- * The pin and learned buttons sit before the cross, as required. They act only on
- * the exact stored unit the open card refers to, so they are shown disabled (and
- * dimmed to inkMuted) whenever no committed unit exists yet — for an ambiguous
- * result before promotion, for a missing word, or while a write is in flight. The
- * active state is primary tint on primaryContainer, which matches the chip
- * language used elsewhere in the app.
- *
- * At a large font scale the two actions drop onto their own row instead of
- * squeezing the word, so nothing overlaps and the headline keeps its width.
- */
-@Composable
-private fun FullCardHeader(
-    selection: Selection,
-    lemma: String?,
-    status: SavedWordStatus?,
-    statusEnabled: Boolean,
-    statusBusy: Boolean,
-    onPin: () -> Unit,
-    onKnown: () -> Unit,
-    onClose: () -> Unit,
-) {
-    Row(verticalAlignment = Alignment.Top) {
-        Column(Modifier.weight(1f)) {
-            Text(
-                selection.text,
-                style = WordCardType.compactHeadline,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.testTag("full-card-word"),
-            )
-            if (lemma != null) {
-                Text(
-                    lemma,
-                    style = LibraryType.meta,
-                    color = ReaderColors.inkMuted,
-                    modifier = Modifier.testTag("full-card-lemma"),
-                )
-            }
-        }
-        Row(verticalAlignment = Alignment.Top) {
-            StatusAction(
-                active = status == SavedWordStatus.PINNED,
-                enabled = statusEnabled && !statusBusy,
-                icon = if (status == SavedWordStatus.PINNED) Icons.Filled.Add else Icons.Outlined.Add,
-                label = if (status == SavedWordStatus.PINNED) "Unpin" else "Pin",
-                tag = "full-card-pin",
-                onClick = onPin,
-            )
-            StatusAction(
-                active = status == SavedWordStatus.KNOWN,
-                enabled = statusEnabled && !statusBusy,
-                icon = Icons.Default.Check,
-                label = if (status == SavedWordStatus.KNOWN) "Unmark as known" else "Mark as known",
-                tag = "full-card-known",
-                onClick = onKnown,
-            )
-            IconButton(
-                onClick = onClose,
-                modifier = Modifier.size(48.dp),
-            ) {
-                Icon(
-                    Icons.Default.Close,
-                    contentDescription = "Close card",
-                    tint = ReaderColors.ink,
-                )
-            }
-        }
-    }
-}
-
-/**
- * 20 dp glyph in a 48 dp target. Active = primary on primaryContainer; inactive =
- * inkMuted; disabled keeps the glyph dimmed so it is visibly not actionable.
- */
-@Composable
-private fun StatusAction(
-    active: Boolean,
-    enabled: Boolean,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    label: String,
-    tag: String,
-    onClick: () -> Unit,
-) {
-    val tint = when {
-        !enabled -> ReaderColors.inkMuted.copy(alpha = 0.38f)
-        active -> ReaderColors.burntOrange
-        else -> ReaderColors.inkMuted
-    }
-    Box(
-        modifier = Modifier
-            .size(48.dp)
-            .then(if (active && enabled) Modifier.clip(RoundedCornerShape(8.dp)).background(ReaderColors.orangeTint) else Modifier)
-            .then(if (enabled) Modifier.clickable(onClick = onClick) else Modifier)
-            .semantics { if (!enabled) disabled() }
-            .testTag(tag),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            icon,
-            contentDescription = label,
-            tint = tint,
-            modifier = Modifier.size(22.dp),
-        )
-    }
-}
-
-/**
- * One compact bottom row of the two functional AI actions.
- *
- * Clarify carries the shorter label so it leads; both buttons share the same
- * height and use the existing actions unchanged. Loading, error and retry keep
- * their previous behaviour. There is no section heading and no duplicate Close:
- * the header cross is the single exit.
- *
- * The row wraps to a column at large font scale instead of clipping text.
- */
-@Composable
-private fun AiSection(controller: ReaderController, onClose: () -> Unit) {
-    Column(
-        modifier = Modifier.testTag("full-card-footer"),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        when (val ai = controller.ai) {
-            AiUi.Idle -> Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                BoxWithConstraints(Modifier.fillMaxWidth()) {
-                // Below ~300 dp of usable width two side-by-side labels stop
-                // fitting; the same buttons then stack instead of truncating.
-                    if (maxWidth < 300.dp) {
-                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            AiButton(
-                                label = "Clarify",
-                                icon = Icons.Outlined.AutoAwesome,
-                                tint = ReaderColors.orangeTint,
-                                tag = "full-card-ai-clarify",
-                                modifier = Modifier.fillMaxWidth(),
-                            ) { controller.clarify() }
-                            AiButton(
-                                label = "Translate sentence",
-                                icon = Icons.Outlined.Translate,
-                                tint = ReaderColors.clay,
-                                tag = "full-card-ai-translate",
-                                modifier = Modifier.fillMaxWidth(),
-                            ) { controller.translateSentence() }
-                        }
+                val actions = when (tab) {
+                    AirTab.TRANSLATION -> listOf(AirOperation.CLARIFY, AirOperation.WORD_RU)
+                    AirTab.SENTENCE -> listOf(if (english.answer == null) AirOperation.SENTENCE_EN else AirOperation.SENTENCE_RU)
+                    AirTab.GRAMMAR -> if (grammarAnswer == null) listOf(AirOperation.GRAMMAR) else emptyList()
+                }.filter { controller.airSlot(it).let { state -> !state.loading && state.error == null } }
+                if (actions.isNotEmpty()) {
+                    HorizontalDivider(color = ReaderColors.outline)
+                    Text("DeepSeek cloud · Charges may apply", style = LibraryType.meta,
+                        modifier = Modifier.padding(top = 4.dp))
+                    if (large) {
+                        actions.forEach { AirCommand(controller, it, Modifier.fillMaxWidth()) }
                     } else {
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            AiButton(
-                                label = "Clarify",
-                                icon = Icons.Outlined.AutoAwesome,
-                                tint = ReaderColors.orangeTint,
-                                tag = "full-card-ai-clarify",
-                                modifier = Modifier.weight(0.62f),
-                            ) { controller.clarify() }
-                            AiButton(
-                                label = "Translate sentence",
-                                icon = Icons.Outlined.Translate,
-                                tint = ReaderColors.clay,
-                                tag = "full-card-ai-translate",
-                                modifier = Modifier.weight(1f),
-                            ) { controller.translateSentence() }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            actions.forEach { AirCommand(controller, it, Modifier.weight(if (it == AirOperation.WORD_RU) 1.5f else 1f)) }
                         }
                     }
                 }
-                Text("Grammar uses DeepSeek cloud. Charges may apply.", style = LibraryType.meta)
-                AiButton("Grammar breakdown", Icons.Outlined.AutoAwesome, ReaderColors.clay,
-                    "full-card-ai-grammar", Modifier.fillMaxWidth()) { controller.grammar() }
             }
-            AiUi.Loading -> Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.heightIn(min = 48.dp).testTag("full-card-ai-loading"),
-            ) {
-                CircularProgressIndicator(
-                    modifier = Modifier.width(16.dp).height(16.dp),
-                    strokeWidth = 2.dp,
-                    color = ReaderColors.burntOrange,
-                )
-                Spacer(Modifier.width(10.dp))
-                Text("Checking translation…", style = LibraryType.ui)
-            }
-            is AiUi.Error -> Column(Modifier.testTag("full-card-ai-error")) {
-                Text(ai.message, style = LibraryType.ui, color = ReaderColors.error)
-                if (ai.action != AiAction.GRAMMAR || controller.canRetryGrammar) {
-                    TextButton(
-                        onClick = {
-                            when (ai.action) {
-                                AiAction.CLARIFY -> controller.clarify()
-                                AiAction.TRANSLATE -> controller.translateSentence()
-                                AiAction.GRAMMAR -> controller.retryGrammar()
-                            }
-                        },
-                        modifier = Modifier.heightIn(min = 48.dp).testTag("full-card-ai-retry"),
-                    ) {
-                        Text(
-                            when (ai.action) {
-                                AiAction.CLARIFY -> "Retry clarify"
-                                AiAction.TRANSLATE -> "Retry translation"
-                                AiAction.GRAMMAR -> "Retry grammar"
-                            },
-                            style = LibraryType.ui.copy(fontWeight = FontWeight.Medium),
-                            color = ReaderColors.burntOrange,
-                        )
-                    }
-                }
-                if (ai.action == AiAction.GRAMMAR) {
-                    TextButton(onClick = { controller.dismissGrammar() }, modifier = Modifier.heightIn(min = 48.dp)) {
-                        Text("Back to word card")
-                    }
-                }
-            }
-            AiUi.GrammarLoading -> {
-                Text("Analyzing grammar…", Modifier.testTag("grammar-loading"), style = LibraryType.ui)
-                TextButton(onClick = { controller.dismissGrammar() }, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text("Cancel grammar")
-                }
-            }
-            is AiUi.Grammar -> TextButton(
-                onClick = { controller.dismissGrammar() }, modifier = Modifier.heightIn(min = 48.dp),
-            ) { Text("Back to word card") }
-            // A successful answer is rendered in the scrollable body above, where
-            // long text can be read without squeezing this row.
-            is AiUi.Success -> TextButton(
-                onClick = { controller.grammar() },
-                modifier = Modifier.heightIn(min = 48.dp).testTag("full-card-ai-grammar"),
-            ) { Text("Grammar breakdown · DeepSeek cloud · Charges may apply") }
         }
     }
 }
 
-/**
- * Compact tonal AI action: tonal background, ink label, primary-tinted icon, and
- * a real 48 dp touch target with no extra outer padding.
- */
 @Composable
-private fun AiButton(
-    label: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    tint: androidx.compose.ui.graphics.Color,
-    tag: String,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit,
-) {
-    Row(
-        modifier = modifier
-            .heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(8.dp))
-            .background(tint)
-            .clickable(onClick = onClick)
-            .padding(horizontal = 12.dp)
-            .testTag(tag),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
-    ) {
-        Icon(
-            icon,
-            contentDescription = null,
-            tint = ReaderColors.burntOrange,
-            modifier = Modifier.size(18.dp),
-        )
+private fun AirOriginal(source: net.awkay.spanishreader.poc05d.llm.TeachingGrammarRequest?) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text("Original · ES", style = LibraryType.meta)
+        if (source == null) Text("Select a word or phrase in one sentence.", style = LibraryType.ui)
+        else Text(buildAnnotatedString {
+            append(source.sentence.substring(0, source.focusStart))
+            withStyle(SpanStyle(background = ReaderColors.focus)) {
+                append(source.sentence.substring(source.focusStart, source.focusEnd))
+            }
+            append(source.sentence.substring(source.focusEnd))
+        }, style = LibraryType.bookTitle.copy(fontSize = 19.sp, lineHeight = 26.sp))
+    }
+}
+
+@Composable
+private fun AirLearning(controller: ReaderController) {
+    val dictionary = controller.airDictionaryScope
+    val target = controller.airStatusTarget()
+    val status = target?.status
+    val enabled = target != null
+    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Row(Modifier.border(1.dp, ReaderColors.outline, RoundedCornerShape(9.dp)).clip(RoundedCornerShape(9.dp))) {
+            listOf(false, true).forEach { learned ->
+                val active = status == if (learned) SavedWordStatus.KNOWN else SavedWordStatus.PINNED
+                val label = when {
+                    learned -> "Learned"
+                    active -> "Saved"
+                    else -> "Save"
+                }
+                Box(Modifier.background(if (active) {
+                    if (learned) ReaderColors.clay else ReaderColors.orangeTint
+                } else ReaderColors.floating).semantics { selected = active }
+                    .clickable(enabled = enabled) {
+                        if (target != null) controller.applyAirStatus(target, learned)
+                    }.testTag(if (dictionary) {
+                        if (learned) "full-card-known" else "full-card-pin"
+                    } else {
+                        if (learned) "full-card-context-known" else "full-card-context-pin"
+                    }).heightIn(min = 48.dp).padding(horizontal = 12.dp),
+                    contentAlignment = Alignment.Center) {
+                    Text(label, style = LibraryType.ui, color = if (enabled) ReaderColors.ink else ReaderColors.inkMuted)
+                }
+            }
+        }
+        val scope = when {
+            dictionary && controller.lookup is LookupUi.Multiple -> "Choose a meaning"
+            dictionary -> "This meaning"
+            else -> "This occurrence"
+        }
+        Text(scope, style = LibraryType.meta)
+    }
+}
+
+@Composable
+private fun AirCommand(controller: ReaderController, operation: AirOperation, modifier: Modifier) {
+    val tonal = operation in setOf(AirOperation.CLARIFY, AirOperation.SENTENCE_EN, AirOperation.GRAMMAR)
+    val shape = RoundedCornerShape(9.dp)
+    TextButton(onClick = { controller.runAir(operation) }, enabled = !controller.airBusy, shape = shape,
+        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 6.dp),
+        modifier = modifier.clip(shape).then(if (tonal) Modifier.background(ReaderColors.orangeTint)
+            else Modifier.border(1.dp, ReaderColors.outline, shape)).heightIn(min = 48.dp).testTag(when (operation) {
+            AirOperation.CLARIFY -> "full-card-ai-clarify"
+            AirOperation.SENTENCE_EN -> "full-card-ai-translate"
+            AirOperation.GRAMMAR -> "full-card-ai-grammar"
+            else -> "air-action-${operation.name.lowercase()}"
+        })) {
+        Icon(if (operation.language == "ru") Icons.Outlined.Translate else Icons.Outlined.AutoAwesome,
+            null, Modifier.size(16.dp), tint = ReaderColors.burntOrange)
         Spacer(Modifier.width(6.dp))
-        Text(
-            label,
-            style = LibraryType.ui.copy(fontWeight = FontWeight.Medium),
-            color = ReaderColors.ink,
-            maxLines = 2,
-        )
+        Text(operation.title, style = LibraryType.ui, textAlign = TextAlign.Center)
     }
 }
 
 @Composable
-private fun AiSuccessContent(ai: AiUi.Success) {
-    Text(
-        ai.clarification,
-        style = MaterialTheme.typography.bodyLarge,
-        modifier = Modifier.testTag("full-card-ai-answer"),
-    )
-    if (ai.alternatives.isNotEmpty()) {
-        Spacer(Modifier.height(8.dp))
-        Text("Alternatives", style = WordCardType.sectionLabel)
-        Spacer(Modifier.height(4.dp))
-        ai.alternatives.forEachIndexed { index, alternative ->
-            Text(
-                alternative,
-                style = WordCardType.alternative,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("full-card-ai-alternative-$index"),
-            )
-            Spacer(Modifier.height(2.dp))
+private fun AirOperationContent(controller: ReaderController, operation: AirOperation, label: String, local: String? = null) {
+    val slot = controller.airSlot(operation)
+    val answer = slot.answer
+    if (answer != null && answer !is AirAnswer.Grammar) {
+        Column(Modifier.fillMaxWidth().drawBehind {
+            drawLine(ReaderColors.burntOrange, Offset(.75.dp.toPx(), 0f),
+                Offset(.75.dp.toPx(), size.height), 1.5.dp.toPx())
+        }.padding(start = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(label, style = LibraryType.meta, color = ReaderColors.burntOrange)
+            when (answer) {
+                is AirAnswer.Text -> Text(answer.text, style = LibraryType.ui.copy(fontSize = 19.sp, lineHeight = 25.sp))
+                is AirAnswer.Word -> {
+                    val response = answer.response
+                    val values = (listOf(response.meaning) + response.alternatives)
+                        .distinctBy(::exactAirGloss).filter { exactAirGloss(it) != local?.let(::exactAirGloss) }
+                    if (values.isEmpty()) Text("AI returned the same translation.", style = LibraryType.meta)
+                    else values.forEach { Text(it, style = LibraryType.ui) }
+                    if (response.uncertainty.name != "CONFIDENT") Text("AI is uncertain", style = LibraryType.meta)
+                }
+                is AirAnswer.Grammar -> Unit
+            }
         }
+    }
+    if (slot.loading) {
+        Text("Working…", style = LibraryType.meta)
+        TextButton(onClick = controller::cancelAir, modifier = Modifier.heightIn(min = 48.dp)) { Text("Cancel") }
+    }
+    slot.error?.let {
+        Text(it, style = LibraryType.ui, color = ReaderColors.error)
+        if (slot.request != null) TextButton(onClick = { controller.runAir(operation, retry = true) },
+            modifier = Modifier.heightIn(min = 48.dp).testTag("full-card-ai-retry")) { Text("Retry") }
     }
 }
 
-/**
- * Lexical body of the full card, in the Terra Compact composition.
- *
- * Meanings are grouped by part of speech into tonal blocks. Grouping is purely
- * visual: candidates keep their identity, count and ranking order, and a POS that
- * reappears later is not moved next to its earlier occurrence.
- *
- * For a resolved result the primary meaning of the first block carries the weight;
- * everything else is secondary. For an ambiguous result no meaning is promoted.
- */
 @Composable
 private fun CardBody(
     controller: ReaderController,
@@ -1890,6 +1425,7 @@ private fun CardBody(
                         // The primary row owns the translation tag, so alternative
                         // numbering starts at 0 with the first non-primary row.
                         rowTagIndexOffset = if (groupIndex == 0) -1 else indexOffsetFor(groupIndex, groups),
+                        firstSense = indexOffsetFor(groupIndex, groups) + 1,
                     )
                 }
             }
@@ -1932,6 +1468,7 @@ private fun CardBody(
                         firstRowTestTag = null,
                         rowTagPrefix = "full-card-candidate",
                         rowTagIndexOffset = rowIndex,
+                        firstSense = rowIndex + 1,
                     )
                     rowIndex += rows.size
                 }            }
@@ -2042,22 +1579,16 @@ private fun MeaningGroupBlock(
     firstRowTestTag: String?,
     rowTagPrefix: String,
     rowTagIndexOffset: Int = 0,
+    firstSense: Int,
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(8.dp))
-            .background(ReaderColors.clay)
-            .padding(horizontal = 10.dp, vertical = 2.dp),
+            .padding(vertical = 2.dp),
     ) {
-        if (group.partOfSpeech.isNotBlank()) {
-            Text(
-                group.partOfSpeech,
-                style = WordCardType.grammarLabel,
-                modifier = Modifier
-                    .widthIn(min = 44.dp)
-                    .padding(top = 10.dp, end = 8.dp),
-            )
+        Box(Modifier.width(44.dp).padding(top = 10.dp, end = 4.dp)) {
+            if (group.partOfSpeech.isNotBlank()) Text(group.partOfSpeech, style = WordCardType.grammarLabel)
         }
         Column(Modifier.weight(1f)) {
             group.rows.forEachIndexed { index, row ->
@@ -2092,9 +1623,11 @@ private fun MeaningGroupBlock(
                         ),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
+                    Text("${firstSense + index}.", style = LibraryType.meta,
+                        modifier = Modifier.widthIn(min = 19.dp).padding(end = 4.dp))
                     Text(
                         row.gloss,
-                        style = if (row.isPrimary) WordCardType.compactPrimary else WordCardType.compactMeaning,
+                        style = LibraryType.ui.copy(fontSize = 16.sp, lineHeight = 22.sp),
                         modifier = Modifier.weight(1f),
                     )
                     if (clickable) {
@@ -2120,14 +1653,13 @@ private fun candidateVisibilityModifier(
     onVisible: () -> Unit,
 ): Modifier {
     var bounds by remember(visibilityKey) { mutableStateOf(Rect.Zero) }
-    LaunchedEffect(bounds, viewport, ancestor, visibilityKey, coordinateOffset) {
-        // Every rectangle is normalised into screen coordinates before the check, so a
-        // window that does not start at the screen origin cannot shift the comparison.
-        val candidateOnScreen = toScreen(bounds, coordinateOffset)
-        if (isCandidateAdmitted(candidateOnScreen, viewport, ancestor)) onVisible()
+    var clipped by remember(visibilityKey) { mutableStateOf(Rect.Zero) }
+    LaunchedEffect(bounds, clipped, viewport, ancestor, visibilityKey, coordinateOffset) {
+        if (bounds == clipped && isAirDisplayAdmitted(toScreen(bounds, coordinateOffset), viewport, ancestor)) onVisible()
     }
     return Modifier.onGloballyPositioned {
-        bounds = it.boundsInWindow()
+        bounds = it.boundsInWindow(clipBounds = false)
+        clipped = it.boundsInWindow()
     }
 }
 
