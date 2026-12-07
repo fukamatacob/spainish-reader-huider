@@ -29,12 +29,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import net.awkay.spanishreader.poc05d.llm.GrammarCard
 import net.awkay.spanishreader.poc05d.llm.GrammarKind
 import net.awkay.spanishreader.poc05d.llm.GrammarPart
+import net.awkay.spanishreader.poc05d.llm.GrammarRole
 import net.awkay.spanishreader.poc05d.llm.GrammarRelation
 import net.awkay.spanishreader.poc05d.llm.TeachingGrammarResponse
 import java.util.Locale
@@ -47,12 +46,12 @@ private val GrammarLilac = Color(0xFFECE4EF)
 @Composable
 internal fun TeachingGrammarContent(analysis: TeachingGrammarResponse, showOriginal: Boolean = true) {
     Column(Modifier.fillMaxWidth().testTag("grammar-result"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("AI grammar explanation", style = LibraryType.sectionTitle)
+        Text("AI grammar explanation", style = AirType.label)
         if (showOriginal) Spanish(analysis.sentence)
         if (analysis.cards.isEmpty()) {
-            Text("No reliable grammar breakdown available.", style = LibraryType.rowTitle)
+            Text("No reliable grammar breakdown available.", style = AirType.title)
         } else if (analysis.partial) {
-            Text("Partial analysis · Some diagrams could not be validated.", style = LibraryType.meta)
+            Text("Partial analysis · Some diagrams could not be validated.", style = AirType.meta)
         }
         analysis.cards.forEach { card ->
             Column(
@@ -60,45 +59,87 @@ internal fun TeachingGrammarContent(analysis: TeachingGrammarResponse, showOrigi
                     .padding(12.dp).testTag("grammar-${card.kind.name}"),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text(card.kind.title, style = LibraryType.rowTitle)
+                Text(card.kind.title, style = AirType.title)
                 when (card.kind) {
                     GrammarKind.WORD_FORMATION -> {
-                        Text(requireNotNull(card.formation).name.label(), style = LibraryType.label)
-                        RoleChips(card.parts, GrammarOchre)
+                        Text(requireNotNull(card.formation).name.label(), style = AirType.label)
+                        PartSequence(card.parts, join = "+")
                     }
-                    GrammarKind.CLITIC_BREAKDOWN -> RoleChips(card.parts, GrammarLilac)
+                    GrammarKind.CLITIC_BREAKDOWN -> PartSequence(card.parts, join = "+")
                     GrammarKind.AGREEMENT -> AgreementGroup(card)
                     GrammarKind.SYNTAX -> {
-                        RoleChips(card.parts, GrammarBlue)
-                        card.inferredSubject?.let { Text("Inferred subject · $it", style = LibraryType.meta) }
+                        PartSequence(card.parts, join = null)
+                        card.inferredSubject?.let { Text("Inferred subject · $it", style = AirType.meta) }
                     }
                     GrammarKind.TENSE_TIMELINE -> Timeline(card)
                     GrammarKind.EXPRESSION -> {
                         Column(Modifier.fillMaxWidth().background(GrammarOchre, RoundedCornerShape(8.dp)).padding(8.dp)) {
                             Spanish(card.parts.first().surface)
-                            Text(requireNotNull(card.meaning), style = LibraryType.rowTitle)
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text("→", style = AirType.meaning, color = ReaderColors.burntOrange)
+                                Text(requireNotNull(card.meaning), style = AirType.meaning, modifier = Modifier.weight(1f))
+                            }
                         }
                         val internalParts = card.parts.drop(1)
                         if (internalParts.isNotEmpty()) RoleChips(internalParts, GrammarOchre)
                     }
                 }
-                Text(card.explanation, style = LibraryType.ui)
+                Text(card.explanation, style = AirType.body)
                 if (card.rule != null || card.example != null) {
                     var expanded by rememberSaveable(analysis.sentence, analysis.focus, card.kind) { mutableStateOf(false) }
                     TextButton(onClick = { expanded = !expanded }, modifier = Modifier.heightIn(min = 48.dp)) {
-                        Text(if (expanded) "Hide rule and example" else "Rule and example")
+                        Text(if (expanded) "Hide rule and example" else "Rule and example", style = AirType.body)
                     }
                     if (expanded) {
-                        card.rule?.let { Text(it, style = LibraryType.ui) }
+                        card.rule?.let { Text(it, style = AirType.body) }
                         card.example?.let { Spanish(it) }
                     }
                 }
             }
         }
         if (analysis.cards.isNotEmpty() && !analysis.partial) {
-            Text(analysis.explanation, style = LibraryType.ui)
+            Text(analysis.explanation, style = AirType.body)
         }
     }
+}
+
+/** Join only explicitly compositional spans. Syntax tiles show source-order roles. */
+@Composable
+private fun PartSequence(parts: List<GrammarPart>, join: String?) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            parts.forEachIndexed { index, part ->
+                Row(verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (index > 0 && join != null) {
+                        Text(join, style = AirType.meaning, color = ReaderColors.burntOrange)
+                    }
+                    Column(Modifier.background(roleColor(part.role), RoundedCornerShape(6.dp)).padding(8.dp)) {
+                        Text(part.role.teachingLabel(), style = AirType.label)
+                        Spanish(part.surface)
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun roleColor(role: GrammarRole): Color = when (role) {
+    GrammarRole.STEM, GrammarRole.ROOT, GrammarRole.VERB -> GrammarBlue
+    GrammarRole.INDIRECT, GrammarRole.PREFIX -> GrammarLilac
+    GrammarRole.SUBJECT, GrammarRole.REFLEXIVE -> GrammarGreen
+    else -> GrammarOchre
+}
+
+private fun GrammarRole.teachingLabel(): String = when (this) {
+    GrammarRole.DIRECT -> "Direct object"
+    GrammarRole.INDIRECT -> "Indirect object"
+    GrammarRole.BOUNDED -> "Bounded event"
+    GrammarRole.BACKGROUND -> "Ongoing background"
+    else -> name.label()
 }
 
 @Composable
@@ -111,7 +152,7 @@ private fun RoleChips(parts: List<GrammarPart>, color: Color) {
         parts.forEach { part ->
             Column(Modifier.background(color, RoundedCornerShape(6.dp)).padding(8.dp)) {
                 Spanish(part.surface)
-                Text(part.role.name.label(), style = LibraryType.label)
+                Text(part.role.teachingLabel(), style = AirType.label)
             }
         }
     }
@@ -128,11 +169,15 @@ private fun AgreementGroup(card: GrammarCard) {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            card.parts.forEach { Spanish(it.surface) }
+            card.parts.forEach { part ->
+                Column(Modifier.background(ReaderColors.floating, RoundedCornerShape(6.dp)).padding(horizontal = 8.dp, vertical = 4.dp)) {
+                    Spanish(part.surface)
+                }
+            }
         }
-        HorizontalDivider(thickness = 2.dp, color = ReaderColors.inkMuted)
+        HorizontalDivider(color = ReaderColors.inkMuted)
         Text("Shared · " + card.features.joinToString(" · ") { it.name.label() },
-            style = LibraryType.ui.copy(fontWeight = FontWeight.SemiBold))
+            style = AirType.label)
     }
 }
 
@@ -141,14 +186,14 @@ private fun Timeline(card: GrammarCard) {
     val relation = card.relation
     if (card.parts.size != 2 || relation == GrammarRelation.UNKNOWN) {
         RoleChips(card.parts, GrammarLilac)
-        if (card.parts.size == 2) Text("Order is uncertain", style = LibraryType.meta)
+        if (card.parts.size == 2) Text("Order is uncertain", style = AirType.meta)
         return
     }
 
     Column(Modifier.fillMaxWidth().testTag("grammar-timeline-${relation?.name}"),
         verticalArrangement = Arrangement.spacedBy(4.dp)) {
         if (relation == GrammarRelation.SIMULTANEOUS) {
-            Text("Events overlap", style = LibraryType.label)
+            Text("Events overlap", style = AirType.label)
             // The common guide connects both event markers without a duration scale.
             Row(
                 Modifier.fillMaxWidth().height(IntrinsicSize.Min)
@@ -161,11 +206,14 @@ private fun Timeline(card: GrammarCard) {
                     card.parts.forEach { part ->
                         Row(verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Box(Modifier.size(width = 16.dp, height = 6.dp)
-                                .background(ReaderColors.inkMuted, RoundedCornerShape(4.dp)))
+                            Box(Modifier.width(24.dp), contentAlignment = Alignment.CenterStart) {
+                                val ongoing = part.role == GrammarRole.BACKGROUND
+                                Box(Modifier.size(width = if (ongoing) 24.dp else 8.dp, height = 8.dp)
+                                    .background(ReaderColors.inkMuted, RoundedCornerShape(4.dp)))
+                            }
                             Column(Modifier.weight(1f).padding(vertical = 4.dp)) {
                                 Spanish(part.surface)
-                                Text(part.role.name.label(), style = LibraryType.label)
+                                Text(part.role.teachingLabel(), style = AirType.label)
                             }
                         }
                     }
@@ -177,14 +225,14 @@ private fun Timeline(card: GrammarCard) {
                 if (maxWidth < 270.dp || LocalDensity.current.fontScale >= 1.3f) {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         EventMarker(ordered[0], "Earlier", Modifier.fillMaxWidth())
-                        Text("↓", style = LibraryType.label)
+                        Text("↓", style = AirType.label)
                         EventMarker(ordered[1], "Later", Modifier.fillMaxWidth())
                     }
                 } else {
                     Row(verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         EventMarker(ordered[0], "Earlier", Modifier.weight(1f))
-                        Text("→", style = LibraryType.label)
+                        Text("→", style = AirType.label)
                         EventMarker(ordered[1], "Later", Modifier.weight(1f))
                     }
                 }
@@ -196,15 +244,15 @@ private fun Timeline(card: GrammarCard) {
 @Composable
 private fun EventMarker(part: GrammarPart, label: String, modifier: Modifier) {
     Column(modifier.background(GrammarLilac, RoundedCornerShape(8.dp)).padding(8.dp)) {
-        Text(label, style = LibraryType.label)
+        Text(label, style = AirType.label)
         Spanish(part.surface)
-        Text(part.role.name.label(), style = LibraryType.label)
+        Text(part.role.teachingLabel(), style = AirType.label)
     }
 }
 
 @Composable
 private fun Spanish(text: String) {
-    Text(text, style = LibraryType.bookTitle.copy(fontSize = 19.sp, lineHeight = 24.sp))
+    Text(text, style = AirType.source)
 }
 
 private fun String.label(): String = lowercase(Locale.ROOT).replace('_', ' ').replaceFirstChar { it.titlecase() }

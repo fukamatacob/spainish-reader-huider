@@ -96,6 +96,16 @@ class ReaderAirTest {
                 assertEquals(net.awkay.spanishreader.integration.core.userdb.SavedWordStatus.PINNED,
                     container.userRepository.learningStatus(unit))
                 val history = container.userRepository.history()
+                val body = compose.onNodeWithTag("full-card-body")
+                val heading = compose.onNodeWithText("comió")
+                heading.performScrollTo()
+                val bodyBounds = body.fetchSemanticsNode().boundsInRoot
+                val headingBounds = heading.fetchSemanticsNode().boundsInRoot
+                assertTrue(headingBounds.top >= bodyBounds.top && headingBounds.bottom <= bodyBounds.bottom)
+                val primaryRow = compose.onNodeWithTag("full-card-translation")
+                primaryRow.performScrollTo()
+                val rowBounds = primaryRow.fetchSemanticsNode().boundsInRoot
+                assertTrue(rowBounds.top >= bodyBounds.top && rowBounds.bottom <= bodyBounds.bottom)
                 val ruButton = compose.onNodeWithTag("air-action-word_ru").fetchSemanticsNode().boundsInRoot
                 val clarifyButton = compose.onNodeWithTag("full-card-ai-clarify").fetchSemanticsNode().boundsInRoot
                 if (app.resources.configuration.fontScale >= 1.25f || app.resources.configuration.screenWidthDp < 330) {
@@ -301,7 +311,7 @@ class ReaderAirTest {
                 compose.waitUntil(20_000) { vm.importDraftRestored }
                 compose.onNodeWithText("Paste text").performClick()
                 val negative = "Si no quieres hacerlo, también está bien."
-                compose.onNodeWithTag("import-text").performTextReplacement("$sentence\n\n$negative")
+                compose.onNodeWithTag("import-text").performTextReplacement("$sentence\n\n$negative\n\nVi un quetzalzz.")
                 compose.waitUntil(20_000) { vm.importPreview is ImportPreview.Ready }
                 compose.onNodeWithTag("import-start-reading").performClick()
                 compose.waitUntil(20_000) { vm.reader?.readerDocument != null }
@@ -313,7 +323,23 @@ class ReaderAirTest {
                     assertEquals(negative, reader.airSource()?.sentence)
                     reader.dismissSelection()
                 }
-                compose.runOnIdle { reader.onTokenTap(token, 1000, 500); reader.openCard() }
+                val short = requireNotNull(reader.readerDocument).tokens.single { it.text == "quetzalzz" }
+                compose.runOnIdle { reader.onTokenTap(short, 1000, 500); reader.openCard() }
+                compose.waitUntil(20_000) { reader.lookup is LookupUi.Missing }
+                if (reader.contextualUiEnabled) compose.waitUntil(40_000) {
+                    reader.contextualTranslation?.state in setOf("OK", "ABSTAIN")
+                }
+                val translation = compose.onNodeWithTag("full-card-body").fetchSemanticsNode()
+                val range = translation.config[androidx.compose.ui.semantics.SemanticsProperties.VerticalScrollAxisRange]
+                assertEquals(0f, range.maxValue(), 0f)
+                val noResult = compose.onNodeWithText("No local translation for this form.").fetchSemanticsNode()
+                assertTrue(noResult.boundsInRoot.top >= translation.boundsInRoot.top)
+                assertTrue(noResult.boundsInRoot.bottom <= translation.boundsInRoot.bottom)
+                compose.runOnIdle {
+                    reader.dismissSelection()
+                    reader.onTokenTap(token, 1000, 500)
+                    reader.openCard()
+                }
                 val grammar = compose.onNodeWithTag("air-tab-grammar")
                 if (app.resources.configuration.fontScale >= 1.25f ||
                     app.resources.configuration.screenWidthDp < 330) grammar.performScrollTo()

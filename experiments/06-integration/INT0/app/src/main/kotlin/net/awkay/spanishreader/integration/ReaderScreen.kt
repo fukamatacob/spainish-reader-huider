@@ -985,10 +985,9 @@ private fun ContextualTranslationBlock(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp)
             .testTag("full-card-context"),
     ) {
-        Text("In context", style = WordCardType.sectionLabel)
+        Text("In context", style = AirType.label)
         Spacer(Modifier.height(4.dp))
         when {
             view == null || view.state == "LOADING" -> Row(
@@ -1003,12 +1002,12 @@ private fun ContextualTranslationBlock(
                     color = ReaderColors.burntOrange,
                 )
                 Spacer(Modifier.width(8.dp))
-                Text("Translating in context…", style = LibraryType.ui)
+                Text("Translating in context…", style = AirType.body)
             }
             view.state == "OK" && !view.text.isNullOrBlank() -> {
                 Text(
                     view.text,
-                    style = WordCardType.translation,
+                    style = AirType.contextual,
                     modifier = Modifier.testTag("full-card-context-translation").then(
                         candidateVisibilityModifier(viewport, ancestor, view, coordinateOffset) {
                             controller.acknowledgeContextDisplayed(view)
@@ -1019,10 +1018,10 @@ private fun ContextualTranslationBlock(
                 // as-is. It is the only place the expression spelling appears, so
                 // the header can keep showing the word the reader tapped.
                 if (view.multiword && !view.detectedForm.isNullOrBlank()) {
-                    Spacer(Modifier.height(3.dp))
+                    Spacer(Modifier.height(4.dp))
                     Text(
                         view.detectedForm,
-                        style = LibraryType.ui,
+                        style = AirType.body,
                         color = ReaderColors.inkMuted,
                         modifier = Modifier.testTag("full-card-context-source"),
                     )
@@ -1031,7 +1030,7 @@ private fun ContextualTranslationBlock(
             }
             else -> Text(
                 "No contextual translation for this word.",
-                style = LibraryType.ui,
+                style = AirType.body,
                 color = ReaderColors.inkMuted,
                 modifier = Modifier.testTag("full-card-context-unavailable"),
             )
@@ -1213,7 +1212,7 @@ private fun FullCard(
                                 if (!compactWidth) {
                                     Icon(icon, null, Modifier.size(16.dp), tint = ReaderColors.burntOrange)
                                 }
-                                Text(option.title, style = LibraryType.meta, color = ReaderColors.ink)
+                                Text(option.title, style = AirType.meta, color = ReaderColors.ink)
                             }
                         }
                     }
@@ -1222,7 +1221,7 @@ private fun FullCard(
                         Icon(Icons.Default.Close, "Close word card", Modifier.size(18.dp))
                     }
                 }
-                    Text("Sentence and Grammar use DeepSeek · Charges may apply", style = LibraryType.meta,
+                    Text("Sentence and Grammar use DeepSeek · Charges may apply", style = AirType.meta,
                         modifier = Modifier.padding(vertical = 2.dp))
                 }
                 val scroll = when (tab) {
@@ -1244,11 +1243,11 @@ private fun FullCard(
                         AirTab.TRANSLATION -> {
                             val heading: @Composable (Modifier) -> Unit = { modifier ->
                                 Column(modifier) {
-                                    Text(selection.text, style = WordCardType.compactHeadline.copy(fontSize = 29.sp, lineHeight = 34.sp))
+                                    Text(selection.text, style = AirType.headword)
                                     val entry = (controller.lookup as? LookupUi.Success)?.entry
                                     val details = listOfNotNull(entry?.lemma?.takeUnless { it.equals(selection.text, true) },
                                         entry?.partOfSpeech?.takeIf(String::isNotBlank))
-                                    if (details.isNotEmpty()) Text(details.joinToString(" · "), style = LibraryType.meta)
+                                    if (details.isNotEmpty()) Text(details.joinToString(" · "), style = AirType.meta)
                                 }
                             }
                             if (large || selection.text.length > 14) {
@@ -1267,7 +1266,7 @@ private fun FullCard(
                             AirOperationContent(controller, AirOperation.CLARIFY, "AI clarification", local)
                             AirOperationContent(controller, AirOperation.WORD_RU, "Russian · AI")
                             HorizontalDivider(color = ReaderColors.outline)
-                            Text("Dictionary", style = WordCardType.sectionLabel, modifier = Modifier.testTag("full-card-dictionary-label"))
+                            Text("Dictionary", style = AirType.label, modifier = Modifier.testTag("full-card-dictionary-label"))
                             CardBody(controller, viewportOnScreen, cardOnScreen, windowOrigin)
                         }
                         AirTab.SENTENCE -> {
@@ -1297,13 +1296,13 @@ private fun FullCard(
                 if (loading != null) {
                     HorizontalDivider(color = ReaderColors.outline)
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text("${loading.title}…", Modifier.weight(1f), style = LibraryType.meta)
+                        Text("${loading.title}…", Modifier.weight(1f), style = AirType.meta)
                         TextButton(onClick = controller::cancelAir, modifier = Modifier.heightIn(min = 48.dp)
                             .testTag("air-cancel")) { Text("Cancel") }
                     }
                 } else if (actions.isNotEmpty()) {
                     HorizontalDivider(color = ReaderColors.outline)
-                    Text("DeepSeek cloud · Charges may apply", style = LibraryType.meta,
+                    Text("DeepSeek cloud · Charges may apply", style = AirType.meta,
                         modifier = Modifier.padding(top = 4.dp))
                     if (large) {
                         actions.forEach { AirCommand(controller, it, Modifier.fillMaxWidth()) }
@@ -1321,15 +1320,15 @@ private fun FullCard(
 @Composable
 private fun AirOriginal(source: net.awkay.spanishreader.poc05d.llm.TeachingGrammarRequest?) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text("Original · ES", style = LibraryType.meta)
-        if (source == null) Text("Select a word or phrase in one sentence.", style = LibraryType.ui)
+        Text("Original · ES", style = AirType.meta)
+        if (source == null) Text("Select a word or phrase in one sentence.", style = AirType.body)
         else Text(buildAnnotatedString {
             append(source.sentence.substring(0, source.focusStart))
             withStyle(SpanStyle(background = ReaderColors.focus)) {
                 append(source.sentence.substring(source.focusStart, source.focusEnd))
             }
             append(source.sentence.substring(source.focusEnd))
-        }, modifier = Modifier.testTag("air-original-sentence"), style = LibraryType.bookTitle.copy(fontSize = 19.sp, lineHeight = 26.sp))
+        }, modifier = Modifier.testTag("air-original-sentence"), style = AirType.source)
     }
 }
 
@@ -1364,7 +1363,7 @@ private fun AirLearning(controller: ReaderController) {
                     horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     Icon(if (learned) Icons.Default.Check else Icons.Outlined.BookmarkBorder, null,
                         Modifier.size(16.dp), tint = if (enabled) ReaderColors.burntOrange else ReaderColors.inkMuted)
-                    Text(label, style = LibraryType.ui, color = if (enabled) ReaderColors.ink else ReaderColors.inkMuted)
+                    Text(label, style = AirType.body, color = if (enabled) ReaderColors.ink else ReaderColors.inkMuted)
                 }
             }
         }
@@ -1374,7 +1373,7 @@ private fun AirLearning(controller: ReaderController) {
             dictionary -> "This meaning"
             else -> "This occurrence"
         }
-        Text(scope, style = LibraryType.meta)
+        Text(scope, style = AirType.meta)
     }
 }
 
@@ -1398,7 +1397,7 @@ private fun AirCommand(controller: ReaderController, operation: AirOperation, mo
         Icon(if (operation.language == "ru") Icons.Outlined.Translate else Icons.Outlined.AutoAwesome,
             null, Modifier.size(16.dp), tint = if (filled) ReaderColors.floating else ReaderColors.burntOrange)
         Spacer(Modifier.width(6.dp))
-        Text(if (retry) "Retry · ${operation.title}" else operation.title, style = LibraryType.ui, color = if (filled) ReaderColors.floating else ReaderColors.ink, textAlign = TextAlign.Center)
+        Text(if (retry) "Retry · ${operation.title}" else operation.title, style = AirType.body, color = if (filled) ReaderColors.floating else ReaderColors.ink, textAlign = TextAlign.Center)
     }
 }
 
@@ -1410,28 +1409,28 @@ private fun AirOperationContent(controller: ReaderController, operation: AirOper
         Column(Modifier.fillMaxWidth().drawBehind {
             drawLine(ReaderColors.burntOrange, Offset(.75.dp.toPx(), 0f),
                 Offset(.75.dp.toPx(), size.height), 1.5.dp.toPx())
-        }.padding(start = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(label, style = LibraryType.meta, color = ReaderColors.burntOrange)
+        }.padding(start = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(label, style = AirType.meta, color = ReaderColors.burntOrange)
             when (answer) {
-                is AirAnswer.Text -> Text(answer.text, style = LibraryType.ui.copy(fontSize = 19.sp, lineHeight = 25.sp))
+                is AirAnswer.Text -> Text(answer.text, style = AirType.sentence)
                 is AirAnswer.Word -> {
                     val response = answer.response
                     val values = (listOf(response.meaning) + response.alternatives)
                         .distinctBy(::exactAirGloss).filter { exactAirGloss(it) != local?.let(::exactAirGloss) }
-                    if (values.isEmpty()) Text("AI returned the same translation.", style = LibraryType.meta)
+                    if (values.isEmpty()) Text("AI returned the same translation.", style = AirType.meta)
                     else {
                         val primary = response.meaning.takeIf { it in values }
-                        primary?.let { Text(it, style = LibraryType.ui) }
+                        primary?.let { Text(it, style = AirType.meaning) }
                         val alternatives = values.filterNot { it == primary }
-                        if (alternatives.isNotEmpty()) Text(alternatives.joinToString(" · "), style = LibraryType.meta)
+                        if (alternatives.isNotEmpty()) Text(alternatives.joinToString(" · "), style = AirType.body, color = ReaderColors.inkMuted)
                     }
-                    if (response.uncertainty.name != "CONFIDENT") Text("AI is uncertain", style = LibraryType.meta)
+                    if (response.uncertainty.name != "CONFIDENT") Text("AI is uncertain", style = AirType.meta)
                 }
                 is AirAnswer.Grammar -> Unit
             }
         }
     }
-    slot.error?.let { Text(it, style = LibraryType.ui, color = ReaderColors.error) }
+    slot.error?.let { Text(it, style = AirType.body, color = ReaderColors.error) }
 }
 
 @Composable
@@ -1450,7 +1449,7 @@ private fun CardBody(
                 fallbackGlosses = listOf(entry.primary) + entry.alternatives,
                 markPrimary = true,
             )
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 groups.forEachIndexed { groupIndex, group ->
                     MeaningGroupBlock(
                         group = group,
@@ -1488,7 +1487,7 @@ private fun CardBody(
                         contentDescription = "Several possible meanings. Choose one."
                     }
                     .testTag("full-card-ambiguous"),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 var rowIndex = 0
                 groups.forEach { group ->
@@ -1515,18 +1514,18 @@ private fun CardBody(
                     rowIndex += rows.size
                 }            }
         }
-        is LookupUi.Loading -> Text("Looking up locally…", style = LibraryType.ui)
+        is LookupUi.Loading -> Text("Looking up locally…", style = AirType.body)
         is LookupUi.Missing -> Column {
-            Text("No local translation for this form.", style = WordCardType.compactPrimary)
+            Text("No local translation for this form.", style = AirType.meaning)
             Spacer(Modifier.height(4.dp))
             Text(
                 "This form is not in the local English pack. DeepSeek can clarify it from the sentence.",
-                style = LibraryType.ui,
+                style = AirType.body,
                 color = ReaderColors.inkMuted,
             )
         }
-        is LookupUi.Failure -> Text(lookup.message, style = LibraryType.ui, color = ReaderColors.error)
-        LookupUi.Idle -> Text("No local result.", style = LibraryType.ui)
+        is LookupUi.Failure -> Text(lookup.message, style = AirType.body, color = ReaderColors.error)
+        LookupUi.Idle -> Text("No local result.", style = AirType.body)
     }
 }
 
@@ -1629,8 +1628,8 @@ private fun MeaningGroupBlock(
             .clip(RoundedCornerShape(8.dp))
             .padding(vertical = 2.dp),
     ) {
-        Box(Modifier.width(44.dp).padding(top = 10.dp, end = 4.dp)) {
-            if (group.partOfSpeech.isNotBlank()) Text(group.partOfSpeech, style = WordCardType.grammarLabel)
+        Box(Modifier.widthIn(min = 40.dp, max = 72.dp).padding(top = 8.dp, end = 8.dp)) {
+            if (group.partOfSpeech.isNotBlank()) Text(group.partOfSpeech, style = AirType.meta, color = ReaderColors.burntOrange)
         }
         Column(Modifier.weight(1f)) {
             group.rows.forEachIndexed { index, row ->
@@ -1665,11 +1664,11 @@ private fun MeaningGroupBlock(
                         ),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("${firstSense + index}.", style = LibraryType.meta,
+                    Text("${firstSense + index}.", style = AirType.meta,
                         modifier = Modifier.widthIn(min = 19.dp).padding(end = 4.dp))
                     Text(
                         row.gloss,
-                        style = LibraryType.ui.copy(fontSize = 16.sp, lineHeight = 22.sp),
+                        style = AirType.meaning,
                         modifier = Modifier.weight(1f),
                     )
                     if (clickable) {

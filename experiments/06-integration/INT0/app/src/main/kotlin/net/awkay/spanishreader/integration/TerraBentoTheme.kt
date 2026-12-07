@@ -344,3 +344,16 @@ fun readerPopoverStyle(): TextStyle = TextStyle(
     lineHeight = 22.sp,
     color = ReaderColors.ink,
 )
+
+// Air roles are local to the Reader sheet. Library and Vocabulary retain their own scales.
+internal object AirType {
+    val headword = LibraryType.bookTitle.copy(fontSize = 29.sp, lineHeight = 34.sp)
+    val source = LibraryType.bookTitle.copy(fontSize = 19.sp, lineHeight = 26.sp)
+    val contextual = LibraryType.ui.copy(fontSize = 23.sp, lineHeight = 29.sp, color = ReaderColors.ink)
+    val sentence = contextual.copy(fontSize = 19.sp, lineHeight = 26.sp)
+    val meaning = contextual.copy(fontSize = 16.sp, lineHeight = 22.sp)
+    val body = meaning.copy(fontSize = 14.sp, lineHeight = 20.sp)
+    val title = meaning.copy(fontWeight = FontWeight.SemiBold)
+    val meta = LibraryType.meta.copy(fontSize = 11.sp, lineHeight = 15.sp)
+    val label = meta.copy(fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.SemiBold)
+}
