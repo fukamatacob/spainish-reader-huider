@@ -980,6 +980,10 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun acceptSharedText(parsed: ShareTextParse.Accepted) {
+        if (urlReaderHandoffActive) {
+            message = "The first article is opening. Share again when Prepare text is ready."
+            return
+        }
         // A Share is an explicit action, so it takes the one-shot startup decision before
         // the first Library snapshot can open a Reader over it.
         consumeStartupResume()
@@ -2651,6 +2655,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     var urlError by mutableStateOf<String?>(null)
         private set
     private var urlJob: Job? = null
+    private var urlReaderHandoffActive = false
 
     val draftHasTextForUrl: Boolean get() = importDraft.hasUnsavedDraft()
 
@@ -2748,12 +2753,14 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                             invalidateReaderSession()
                             vocabularyStatusReady = false
                             departingReader.freezeForExit()
-                            beginReaderExit(departingReader, load, readerSessionGeneration) {
+                            urlReaderHandoffActive = true
+                            val handoff = beginReaderExit(departingReader, load, readerSessionGeneration) {
                                 if (reader === departingReader) {
                                     reader = null
                                     publishArticle()
                                 }
                             }
+                            handoff.invokeOnCompletion { urlReaderHandoffActive = false }
                         }
                     }
                 }

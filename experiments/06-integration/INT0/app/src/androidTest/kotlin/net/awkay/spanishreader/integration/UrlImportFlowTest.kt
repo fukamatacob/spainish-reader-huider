@@ -44,6 +44,9 @@ class UrlImportFlowTest {
         val readerFetch = CompletableDeferred<Unit>()
         val readerFetchStarted = CompletableDeferred<Unit>()
         val readerFetchCancelled = CompletableDeferred<Unit>()
+        val heldProgress = CompletableDeferred<Unit>()
+        val releaseProgress = CompletableDeferred<Unit>()
+        var holdProgress = false
         val previewEntered = CompletableDeferred<Unit>()
         val releasePreview = CompletableDeferred<Unit>()
         val previewReleased = CompletableDeferred<Unit>()
@@ -116,7 +119,17 @@ class UrlImportFlowTest {
                 val blocks = requireNotNull(store.userRepository.loadDocument(id)).second
                 store.userRepository.saveProgress(id, blocks.first().blockId, 0,
                     store.userRepository.beginReaderLifetime(id), 1)
-                compose.runOnIdle { vm.openDocument(id) }
+                compose.runOnIdle {
+                    vm.readerTestSeams.progressGate = object : ProgressWriteGate {
+                        override suspend fun beforeWrite(documentId: String) {
+                            if (holdProgress && documentId == id) {
+                                heldProgress.complete(Unit)
+                                releaseProgress.await()
+                            }
+                        }
+                    }
+                    vm.openDocument(id)
+                }
                 compose.waitUntil(20_000) { vm.reader?.readerDocument != null && vm.reader?.pendingAnchor == null }
                 val reader = requireNotNull(vm.reader)
                 compose.onNodeWithTag("reader-list").performTouchInput { swipeUp(durationMillis = 400) }
@@ -147,8 +160,25 @@ class UrlImportFlowTest {
                 assertReaderIntact()
                 compose.onNodeWithText("Cancel").performClick()
 
+                compose.runOnIdle {
+                    holdProgress = true
+                    val index = requireNotNull(reader.readerDocument).paragraphForBlock(position.anchorBlockId)!!
+                    reader.saveAnchor(ReadingAnchor(index, position.anchorBlockId, position.anchorOffsetUtf16))
+                }
+                compose.waitUntil(20_000) { heldProgress.isCompleted }
                 share("https://example.com/a?label=reader-success")
                 compose.onNodeWithText("Fetch and replace draft").performClick()
+                compose.waitUntil(20_000) { vm.urlInput == null && vm.reader === reader && calls.get() == 2 }
+                share("https://example.com/a?label=reader-second")
+                compose.waitUntil(20_000) {
+                    vm.message == "The first article is opening. Share again when Prepare text is ready."
+                }
+                assertNull(vm.urlInput)
+                assertSame(original, vm.importDraft)
+                assertEquals(2, calls.get())
+                compose.onNodeWithText("The first article is opening. Share again when Prepare text is ready.").assertExists()
+                compose.onNodeWithText("OK").performClick()
+                releaseProgress.complete(Unit)
                 compose.waitUntil(20_000) {
                     vm.urlError != null || vm.reader == null && vm.screen == Screen.Import && vm.importPreview is ImportPreview.Ready
                 }
@@ -160,6 +190,12 @@ class UrlImportFlowTest {
                 assertEquals(position.anchorBlockId, saved.anchorBlockId)
                 assertEquals(position.anchorOffsetUtf16, saved.anchorOffsetUtf16)
                 assertTrue(vm.importDraft!!.text.length > 8_000)
+                val firstArticle = vm.importDraft
+                share("https://example.com/a?label=reader-second")
+                compose.waitUntil(20_000) { vm.urlInput?.contains("reader-second") == true }
+                compose.onNodeWithText("Cancel").performClick()
+                assertSame(firstArticle, vm.importDraft)
+                assertEquals(2, calls.get())
                 compose.onNodeWithTag("studio-adapt").performClick()
                 compose.waitUntil(20_000) { vm.studioResultEditing && vm.importPreview is ImportPreview.Ready }
                 assertEquals(adaptedText, vm.importDraft!!.text)
@@ -234,6 +270,7 @@ class UrlImportFlowTest {
         } finally {
             firstFetch.complete(Unit)
             readerFetch.complete(Unit)
+            releaseProgress.complete(Unit)
             releasePreview.complete(Unit)
             app.restoreProductionContainer()
             app.deleteDatabase(db)
