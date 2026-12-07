@@ -187,6 +187,23 @@ class PrepareTextUxTest {
                 field.performTextInputSelection(TextRange(6))
                 field.performTextInput("nuevo ")
                 compose.waitUntil(20_000) { vm.importDraft?.text == "Texto nuevo " + longText.drop(6) }
+                var expected = "Texto nuevo " + longText.drop(6)
+                repeat(2) { index ->
+                    val offset = if (index == 0) expected.length / 2 else expected.length
+                    field.performTextInputSelection(TextRange(offset))
+                    field.performTextInput("EDIT")
+                    expected = expected.substring(0, offset) + "EDIT" + expected.substring(offset)
+                    compose.waitUntil(20_000) { vm.importDraft?.text == expected }
+                }
+                field.performTextInputSelection(TextRange(expected.length - 4, expected.length))
+                scenario.onActivity { activity ->
+                    androidx.core.view.WindowCompat.getInsetsController(activity.window, activity.window.decorView)
+                        .hide(WindowInsetsCompat.Type.ime())
+                }
+                compose.waitForIdle()
+                field.performTextInput("fin")
+                compose.waitUntil(20_000) { vm.importDraft?.text == expected.dropLast(4) + "fin" }
+
 
             }
         } finally {

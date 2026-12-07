@@ -60,6 +60,33 @@ class TextStudioContractTest {
         }
     }
 
+    @Test fun adaptationCharacterBoundaryUsesTheSameCountAsTheError() = runBlocking {
+        LlmTestServer().use { server ->
+            val connection = server.connection()
+            val client = LlmClient.createForTesting(
+                mapOf(connection.id to connection), LlmCredentialProvider { FAKE_KEY },
+                OkHttpLlmTransport(server.client),
+            )
+            val article = "Párrafo de prueba. ".repeat(1_600)
+            val longResult = """{"title":"Adaptada","level":"A2","text":"$article","usedTargetWords":[],"uncertainty":"CONFIDENT"}"""
+            for (size in listOf(31_999, 32_000)) {
+                val source = "🧉" + ("Texto español. ".repeat(2_200)).take(size - 1)
+                assertEquals(size, source.codePointCount(0, source.length))
+                assertNull(AdaptTextRequest.sourceSizeProblem(source))
+                server.enqueue(longResult, finishReason = "stop")
+                val result = client.adaptText(connection.id, AdaptTextRequest(source, CefrLevel.A2))
+                assertEquals(article, (result as LlmResult.Success).value.text)
+                val payload = Json.parseToJsonElement(server.server.takeRequest().body!!.utf8()).jsonObject
+                val user = payload.getValue("messages").jsonArray[1].jsonObject.getValue("content").jsonPrimitive.content
+                assertEquals(source, Json.parseToJsonElement(user).jsonObject.getValue("source").jsonPrimitive.content)
+            }
+            val over = "🧉" + "a".repeat(32_000)
+            assertEquals("Text has 32001 characters. The limit is 32000 characters.", AdaptTextRequest.sourceSizeProblem(over))
+            assertTrue(client.adaptText(connection.id, AdaptTextRequest(over, CefrLevel.A2)) is LlmResult.Failure)
+            assertEquals(2, server.server.requestCount)
+        }
+    }
+
     @Test fun partialInvalidAndOversizedAdaptationsCannotBecomeSuccess() = runBlocking {
         LlmTestServer().use { server ->
             val connection = server.connection()

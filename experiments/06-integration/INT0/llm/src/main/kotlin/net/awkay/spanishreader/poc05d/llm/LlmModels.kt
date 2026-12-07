@@ -167,9 +167,11 @@ data class AdaptTextRequest(
         const val MAX_SOURCE_LENGTH = 32_000
         internal const val SHORT_REQUEST_LENGTH = 8_000
 
-        fun sourceSizeProblem(source: String): String? =
-            if (source.length <= MAX_SOURCE_LENGTH) null
-            else "Text: ${source.length} / $MAX_SOURCE_LENGTH UTF-16 units. Choose a smaller article."
+        fun sourceSizeProblem(source: String): String? {
+            val characters = source.codePointCount(0, source.length)
+            return if (characters <= MAX_SOURCE_LENGTH) null
+            else "Text has $characters characters. The limit is $MAX_SOURCE_LENGTH characters."
+        }
     }
 }
 

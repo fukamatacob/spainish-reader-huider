@@ -207,7 +207,8 @@ class ShareTextDeliveryTest {
         assertNull(vm.reader)
         assertFalse(vm.urlLoading)
         assertNull(vm.urlError)
-        assertEquals(original.toSnapshot(), vm.importDraft!!.toSnapshot())
+        assertNull(vm.importDraftRecoveryError)
+        assertEquals(original.toSnapshot(), vm.importDraft?.toSnapshot())
         compose.onNodeWithText("Cancel").performClick()
         assertNull(vm.urlInput)
         assertEquals(original.toSnapshot(), (store.load() as ImportDraftStore.LoadResult.Loaded).snapshot)
@@ -499,7 +500,7 @@ class ShareTextDeliveryTest {
 
     @Test
     fun aPendingShareOverAnUnreadableSnapshotKeepsRecoveryReachableAndResumesAfterDiscard() {
-        val corrupt = java.io.File(context.noBackupFilesDir, ImportDraftStore.FILE_NAME)
+        val corrupt = java.io.File(context.noBackupFilesDir, UI_DRAFT)
         corrupt.writeText("{ corrupt")
         val bytesBefore = corrupt.readBytes()
 
@@ -540,7 +541,7 @@ class ShareTextDeliveryTest {
 
     @Test
     fun aFailedRecoveryRetryPreservesTheSnapshotAndThePendingShare() {
-        val corrupt = java.io.File(context.noBackupFilesDir, ImportDraftStore.FILE_NAME)
+        val corrupt = java.io.File(context.noBackupFilesDir, UI_DRAFT)
         corrupt.writeText("{ corrupt")
         val bytesBefore = corrupt.readBytes()
         val store = (context.applicationContext as IntegrationApplication).container.importDraftStore
@@ -872,10 +873,11 @@ class ShareTextDeliveryTest {
         }
 
     private val draftFile: java.io.File
-        get() = java.io.File(context.noBackupFilesDir, ImportDraftStore.FILE_NAME)
+        get() = java.io.File(context.noBackupFilesDir, UI_DRAFT)
 
     companion object {
         private const val UI_DB = "share-text-ui.db"
+        private const val UI_DRAFT = "share-text-ui-draft.json"
 
         @JvmStatic
         @BeforeClass
@@ -883,7 +885,7 @@ class ShareTextDeliveryTest {
             val context = ApplicationProvider.getApplicationContext<Context>()
             context.deleteDatabase(UI_DB)
             val application = context.applicationContext as IntegrationApplication
-            application.installTestContainer(AppContainer(application, UI_DB))
+            application.installTestContainer(AppContainer(application, UI_DB, UI_DRAFT))
         }
 
         @JvmStatic
@@ -893,6 +895,7 @@ class ShareTextDeliveryTest {
             val application = context.applicationContext as IntegrationApplication
             application.restoreProductionContainer()
             context.deleteDatabase(UI_DB)
+            java.io.File(context.noBackupFilesDir, UI_DRAFT).delete()
         }
     }
 }

@@ -187,6 +187,9 @@ fun ImportScreen(
             val scrollPage = keyboardVisible || maxHeight < (if (expanded) 610 else 490).dp ||
                 fontScale > 1.3f || recoveryError != null || cleanupPending ||
                 (expanded && settings.adaptPinned) || info || onImportSharedLink != null
+            // Keep the text field bounded inside the scrolling page while using
+            // more of the screen when the IME leaves additional space.
+            val editorHeight = (maxHeight * 0.55f).coerceIn(96.dp, 320.dp)
             val pageScroll = rememberScrollState()
             Column(
                 Modifier.fillMaxSize()
@@ -369,7 +372,7 @@ fun ImportScreen(
                         textStyle = PrepareType.body,
                         shape = PrepareShape,
                         modifier = Modifier.fillMaxWidth()
-                            .then(if (scrollPage) Modifier.height(180.dp) else Modifier.weight(1f))
+                            .then(if (scrollPage) Modifier.height(editorHeight) else Modifier.weight(1f))
                             .testTag("import-text").semantics { contentDescription = "Text" },
                     )
                 }

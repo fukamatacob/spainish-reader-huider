@@ -2719,11 +2719,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                             urlError = "This article could not be prepared for the editor."
                             return@launch
                         }
-                        if (reader != null || !readerTransitionSettled) {
-                            if (reader != null) showLibrary()
-                            awaitReaderExitBarrier()
-                            if (!importOwner.owns(token) || urlInput == null || importDraft !== original) return@launch
-                        }
+                        awaitReaderExitBarrier()
+                        if (!importOwner.owns(token) || urlInput == null || importDraft !== original) return@launch
+                        val departingReader = reader
+                        val load = readerLoadJob
+
+                        // Preparing the article succeeded. Close its dialog before
+                        // navigating so the screen setter cannot cancel this handoff.
                         studioVisit += 1
                         studioRequest?.cancel()
                         studioRequest = null
@@ -2732,10 +2734,27 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                         confirmDiscardStudioResult = false
                         importOwner.finish(token)
                         clearUrlEditor()
-                        shortenAdaptation = false
-                        importDraft = candidate
-                        screen = Screen.Import
-                        publishPreview(ImportPreview.Ready(prepared.document, prepared.wordCount))
+
+                        fun publishArticle() {
+                            shortenAdaptation = false
+                            importDraft = candidate
+                            screen = Screen.Import
+                            publishPreview(ImportPreview.Ready(prepared.document, prepared.wordCount))
+                        }
+
+                        if (departingReader == null) {
+                            publishArticle()
+                        } else {
+                            invalidateReaderSession()
+                            vocabularyStatusReady = false
+                            departingReader.freezeForExit()
+                            beginReaderExit(departingReader, load, readerSessionGeneration) {
+                                if (reader === departingReader) {
+                                    reader = null
+                                    publishArticle()
+                                }
+                            }
+                        }
                     }
                 }
             } catch (cancelled: CancellationException) {
