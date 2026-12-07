@@ -6,6 +6,8 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
@@ -571,16 +573,18 @@ class EncounterReaderTest {
         val bitmap = composeRule.onNodeWithTag("reader-root")
             .captureToImage().asAndroidBitmap()
         val targets = mapOf(
-            "high" to 0xFFF3E7BC.toInt(),
-            "mid" to 0xFFF6EDCF.toInt(),
-            "low" to 0xFFF8F2DE.toInt(),
-        )
+            "high" to ReaderColors.learningHigh,
+            "mid" to ReaderColors.learningMid,
+            "low" to ReaderColors.learningLow,
+        ).mapValues { (_, pigment) -> pigment.copy(alpha = .70f).compositeOver(ReaderColors.paper).toArgb() }
         val counts = mutableMapOf("high" to 0, "mid" to 0, "low" to 0)
         val pixels = IntArray(bitmap.width * bitmap.height)
         bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
         pixels.forEach { pixel ->
             targets.forEach { (name, color) ->
-                if ((pixel and 0x00FFFFFF) == (color and 0x00FFFFFF)) {
+                if (listOf(0, 8, 16).all { shift ->
+                    kotlin.math.abs(((pixel shr shift) and 255) - ((color shr shift) and 255)) <= 1
+                }) {
                     counts[name] = counts.getValue(name) + 1
                 }
             }

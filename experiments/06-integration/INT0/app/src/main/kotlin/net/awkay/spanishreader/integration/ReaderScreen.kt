@@ -841,7 +841,7 @@ private fun SelectionButton(
 }
 
 @Composable
-private fun ReaderParagraphText(
+internal fun ReaderParagraphText(
     paragraph: ReaderParagraph,
     document: ReaderDocument,
     controller: ReaderController,
@@ -856,6 +856,11 @@ private fun ReaderParagraphText(
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     val viewConfiguration = LocalViewConfiguration.current
     val selection = controller.selection
+    val selected = selection?.takeIf { it.paragraphIndex == paragraph.index }
+    val tappedRange = selected?.let {
+        document.tokens[it.firstToken].startUtf16 to document.tokens[it.lastToken].endUtf16
+    }
+    val focusRange = contextualSourceSpan ?: tappedRange
     DisposableEffect(paragraph.index) {
         onDispose { onForget(paragraph.index) }
     }
@@ -867,34 +872,9 @@ private fun ReaderParagraphText(
             .onGloballyPositioned { coordinates ->
                 onPosition(paragraph.index, coordinates.localToWindow(Offset.Zero))
             }
+            .learningMarker(layout, highlights, focusRange, readingPreferences)
             .drawBehind {
                 val result = layout ?: return@drawBehind
-                val selected = selection?.takeIf { it.paragraphIndex == paragraph.index }
-                val tappedRange = selected?.let {
-                    document.tokens[it.firstToken].startUtf16 to
-                        document.tokens[it.lastToken].endUtf16
-                }
-                // A validated continuous multiword unit replaces the single tapped
-                // token with its exact block-local source span. Nothing is searched
-                // in the text again, and a word change clears it before drawing.
-                val focusRange = contextualSourceSpan ?: tappedRange
-                // Learning markings are flat amber fills. The active focus replaces
-                // the marking on the same range instead of blending over it.
-                visibleLearningMarks(highlights, focusRange, readingPreferences).forEach { range ->
-                    val effective = range.level
-                    val color = when (effective) {
-                        LearningIntensity.HIGH -> ReaderColors.learningHigh
-                        LearningIntensity.MID -> ReaderColors.learningMid
-                        LearningIntensity.LOW -> ReaderColors.learningLow
-                        LearningIntensity.NONE -> return@forEach
-                    }
-                    runCatching {
-                        result.getPathForRange(
-                            range.start.coerceIn(0, result.layoutInput.text.length),
-                            range.end.coerceIn(0, result.layoutInput.text.length),
-                        )
-                    }.getOrNull()?.let { drawPath(it, color) }
-                }
                 if (selected != null && controller.cardVisible && tappedRange != null) {
                     val sentence = SentenceSegmenter.boundsAt(paragraph.text, tappedRange.first, tappedRange.second)
                     val dash = PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 3.dp.toPx()))

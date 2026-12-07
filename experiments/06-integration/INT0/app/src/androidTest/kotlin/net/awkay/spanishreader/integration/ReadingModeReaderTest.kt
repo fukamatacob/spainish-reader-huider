@@ -1,10 +1,17 @@
 package net.awkay.spanishreader.integration
 
 import android.content.Context
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -155,16 +162,18 @@ class ReadingModeReaderTest {
     private fun amberPixels(): Map<String, Int> {
         val bitmap = composeRule.onNodeWithTag("reader-root").captureToImage().asAndroidBitmap()
         val targets = mapOf(
-            "high" to 0xFFF3E7BC.toInt(),
-            "mid" to 0xFFF6EDCF.toInt(),
-            "low" to 0xFFF8F2DE.toInt(),
-        )
+            "high" to ReaderColors.learningHigh,
+            "mid" to ReaderColors.learningMid,
+            "low" to ReaderColors.learningLow,
+        ).mapValues { (_, pigment) -> pigment.copy(alpha = .70f).compositeOver(ReaderColors.paper).toArgb() }
         val counts = mutableMapOf("high" to 0, "mid" to 0, "low" to 0)
         val pixels = IntArray(bitmap.width * bitmap.height)
         bitmap.getPixels(pixels, 0, bitmap.width, 0, 0, bitmap.width, bitmap.height)
         pixels.forEach { pixel ->
             targets.forEach { (name, color) ->
-                if ((pixel and 0x00FFFFFF) == (color and 0x00FFFFFF)) {
+                if (listOf(0, 8, 16).all { shift ->
+                    kotlin.math.abs(((pixel shr shift) and 255) - ((color shr shift) and 255)) <= 1
+                }) {
                     counts[name] = counts.getValue(name) + 1
                 }
             }
@@ -216,6 +225,79 @@ class ReadingModeReaderTest {
             state.encounterCount,
             repository.vocabularyEntries().size,
         )
+    }
+
+    @Test
+    fun markerComparisonUsesRealReaderLayoutAndStableFocus() = runBlocking<Unit> {
+        val text = "Ella leyó el libro en un solo día.\n\n" +
+            "Cuidadosamente abrió la puerta.\n\n" +
+            "Miró el dibujo sobre una hoja de papel durante la tarde."
+        val imported = TxtImporter.importText(text, title = "Marcador") as ImportResult.Success
+        val id = repository.importDocument(imported.document, DocumentSourceKind.PASTE, now = 1)
+        val controller = controllerFor(id)
+        controller.load()
+        val document = requireNotNull(controller.readerDocument)
+        val layouts = mutableMapOf<Int, androidx.compose.ui.text.TextLayoutResult>()
+        var preferences by mutableStateOf(ReadingPreferences())
+        fun mark(index: Int, phrase: String, level: LearningIntensity):
+            net.awkay.spanishreader.integration.core.userdb.HighlightOccurrence {
+            val paragraph = document.paragraphs[index]
+            val start = paragraph.text.indexOf(phrase)
+            require(start >= 0)
+            return net.awkay.spanishreader.integration.core.userdb.HighlightOccurrence(
+                paragraph.blockId, start, start + phrase.length, intensity = level,
+            )
+        }
+        val marks = listOf(
+            listOf(mark(0, "libro", LearningIntensity.HIGH), mark(0, "día", LearningIntensity.LOW)),
+            listOf(mark(1, "Cuidadosamente", LearningIntensity.MID)),
+            listOf(
+                mark(2, "una hoja de papel durante", LearningIntensity.LOW),
+                mark(2, "dibujo sobre una hoja de papel", LearningIntensity.HIGH),
+                mark(2, "durante la tarde", LearningIntensity.MID),
+            ),
+        )
+        composeRule.setContent {
+            TerraBentoTheme {
+                androidx.compose.foundation.layout.Column(
+                    androidx.compose.ui.Modifier
+                        .width(285.dp).background(ReaderColors.paper)
+                        .padding(16.dp).testTag("reader-root"),
+                    verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(14.dp),
+                ) {
+                    document.paragraphs.forEach { paragraph ->
+                        ReaderParagraphText(
+                            paragraph, document, controller, readerTextStyle(ReaderSettings()),
+                            preferences, marks[paragraph.index], null,
+                            onLayout = { index, layout -> layouts[index] = layout },
+                            onPosition = { _, _ -> }, onForget = {},
+                        )
+                    }
+                }
+            }
+        }
+        composeRule.waitForIdle()
+        composeRule.runOnIdle {
+            val wrapped = marks[2][1]
+            val layout = requireNotNull(layouts[2])
+            assertTrue(layout.getLineForOffset(wrapped.tokenStartUtf16) <
+                layout.getLineForOffset(wrapped.tokenEndUtf16 - 1))
+        }
+        val first = composeRule.onNodeWithTag("reader-root").captureToImage().asAndroidBitmap()
+        capture("marker-unfocused")
+        composeRule.runOnIdle { preferences = preferences.copy(intensity = MarkingIntensity.OFF) }
+        composeRule.waitForIdle()
+        val off = composeRule.onNodeWithTag("reader-root").captureToImage().asAndroidBitmap()
+        assertTrue("amber is visible", !first.sameAs(off))
+        composeRule.runOnIdle { preferences = ReadingPreferences() }
+        composeRule.waitForIdle()
+        assertTrue("a rebuilt marker is pixel-identical",
+            first.sameAs(composeRule.onNodeWithTag("reader-root").captureToImage().asAndroidBitmap()))
+        composeRule.runOnIdle {
+            controller.onTokenTap(document.tokens.single { it.text == "papel" }, 1L, 300L)
+        }
+        composeRule.waitForIdle()
+        capture("marker-focus")
     }
 
     @Test
