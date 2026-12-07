@@ -107,7 +107,10 @@ class LlmClient internal constructor(
         prepared: LlmPreparedConnection,
         request: TeachingGrammarRequest,
     ): LlmResult<TeachingGrammarResponse> =
-        execute(prepared, request) { TeachingGrammarContract.parse(it.content, request) }
+        execute(prepared, request) {
+            if (it.finishReason == "length") throw LlmParseException(LlmError.Truncated)
+            TeachingGrammarContract.parse(it.content, request)
+        }
 
     suspend fun visualGrammar(
         connectionId: String,

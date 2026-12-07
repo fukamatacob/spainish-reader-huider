@@ -68,6 +68,19 @@ class TeachingGrammarContractTest {
         assertTrue(TeachingGrammarRequest("a".repeat(2001), 0, 1).problems().isNotEmpty())
     }
 
+    @Test fun rejectionDiagnosticsIdentifyExactSourceAndMissingCardFields() {
+        fun reason(raw: String): String {
+            val error = assertFailsWith<LlmParseException> { TeachingGrammarContract.parse(raw, request) }
+            return assertIs<LlmError.MalformedResponse>(error.error).reason
+        }
+        assertEquals("GRAMMAR_JSON", reason("{"))
+        assertEquals("GRAMMAR_IDENTITY", reason(response().replace("2.0", "9.0")))
+        assertEquals("GRAMMAR_ALL_CARDS_REJECTED[WORD_FORMATION:GRAMMAR_ANCHOR_TEXT]",
+            reason(response(formation.replace("habl\"", "Habl\""))))
+        assertEquals("GRAMMAR_ALL_CARDS_REJECTED[WORD_FORMATION:GRAMMAR_FIELD_SHAPE]",
+            reason(response(formation.replace("A short explanation.", ""))))
+    }
+
     @Test fun invalidIndependentCardIsOmittedWithPartialNotice() {
         val invalidAgreement = card("AGREEMENT", part("PARTICIPANT", segment(3, 3, "hablábamos")),
             fields = ""","features":["FIRST","PLURAL"]""")

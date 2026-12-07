@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import net.awkay.spanishreader.poc05d.llm.LlmUncertainty
 import net.awkay.spanishreader.poc05d.llm.GrammarCard
 import net.awkay.spanishreader.poc05d.llm.GrammarKind
 import net.awkay.spanishreader.poc05d.llm.GrammarPart
@@ -48,7 +49,7 @@ internal fun TeachingGrammarContent(analysis: TeachingGrammarResponse, showOrigi
     Column(Modifier.fillMaxWidth().testTag("grammar-result"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("AI grammar explanation", style = AirType.label)
         if (showOriginal) Spanish(analysis.sentence)
-        if (analysis.cards.isEmpty()) {
+        if (analysis.cards.isEmpty() && analysis.uncertainty != LlmUncertainty.CONFIDENT) {
             Text("No reliable grammar breakdown available.", style = AirType.title)
         } else if (analysis.partial) {
             Text("Partial analysis · Some diagrams could not be validated.", style = AirType.meta)
@@ -97,7 +98,8 @@ internal fun TeachingGrammarContent(analysis: TeachingGrammarResponse, showOrigi
                 }
             }
         }
-        if (analysis.cards.isNotEmpty() && !analysis.partial) {
+        if (analysis.uncertainty == LlmUncertainty.CONFIDENT && !analysis.partial &&
+            analysis.cards.none { it.explanation.trim() == analysis.explanation.trim() }) {
             Text(analysis.explanation, style = AirType.body)
         }
     }

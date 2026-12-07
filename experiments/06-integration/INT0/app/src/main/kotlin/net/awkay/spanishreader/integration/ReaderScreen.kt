@@ -1221,7 +1221,7 @@ private fun FullCard(
                         Icon(Icons.Default.Close, "Close word card", Modifier.size(18.dp))
                     }
                 }
-                    Text("Sentence and Grammar use DeepSeek · Charges may apply", style = AirType.meta,
+                    Text("AI actions use DeepSeek · Charges may apply", style = AirType.meta,
                         modifier = Modifier.padding(vertical = 2.dp))
                 }
                 val scroll = when (tab) {
@@ -1296,14 +1296,13 @@ private fun FullCard(
                 if (loading != null) {
                     HorizontalDivider(color = ReaderColors.outline)
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Text("${loading.title}…", Modifier.weight(1f), style = AirType.meta)
+                        if (tab.owns(loading)) Spacer(Modifier.weight(1f))
+                        else Text(loading.status, Modifier.weight(1f), style = AirType.meta)
                         TextButton(onClick = controller::cancelAir, modifier = Modifier.heightIn(min = 48.dp)
                             .testTag("air-cancel")) { Text("Cancel") }
                     }
                 } else if (actions.isNotEmpty()) {
                     HorizontalDivider(color = ReaderColors.outline)
-                    Text("DeepSeek cloud · Charges may apply", style = AirType.meta,
-                        modifier = Modifier.padding(top = 4.dp))
                     if (large) {
                         actions.forEach { AirCommand(controller, it, Modifier.fillMaxWidth()) }
                     } else {
@@ -1315,6 +1314,12 @@ private fun FullCard(
             }
         }
     }
+}
+
+private fun AirTab.owns(operation: AirOperation): Boolean = when (this) {
+    AirTab.TRANSLATION -> operation.isWord
+    AirTab.SENTENCE -> operation == AirOperation.SENTENCE_EN || operation == AirOperation.SENTENCE_RU
+    AirTab.GRAMMAR -> operation == AirOperation.GRAMMAR
 }
 
 @Composable
@@ -1430,6 +1435,7 @@ private fun AirOperationContent(controller: ReaderController, operation: AirOper
             }
         }
     }
+    if (controller.airLoadingOperation == operation) AirWritingStatus(operation)
     slot.error?.let { Text(it, style = AirType.body, color = ReaderColors.error) }
 }
 

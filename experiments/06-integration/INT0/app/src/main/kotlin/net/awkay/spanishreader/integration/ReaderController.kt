@@ -1010,7 +1010,7 @@ class ReaderController(
                     }
                     AirOperation.GRAMMAR -> when (val result = llm.grammar(request)) {
                         is LlmResult.Success -> publish(AirSlot(request, AirAnswer.Grammar(result.value)))
-                        is LlmResult.Failure -> publish(slot.copy(request = request, error = describe(result.error)))
+                        is LlmResult.Failure -> publish(slot.copy(request = request, error = describeGrammar(result.error)))
                     }
                 }
             } catch (cancelled: CancellationException) {
@@ -1951,6 +1951,21 @@ class ReaderController(
         val relativeEnd = token.endUtf16 - sentence.startUtf16
         if (relativeStart < 0 || relativeEnd > sentence.text.length || relativeEnd < relativeStart) return null
         return ContextClipper.clip(sentence.text, relativeStart, relativeEnd)
+    }
+
+    private fun describeGrammar(error: LlmError): String = when (error) {
+        is LlmError.MalformedResponse, is LlmError.EmptyResponse, LlmError.Truncated,
+        LlmError.UnsupportedContentType -> {
+            if (BuildConfig.DEBUG) {
+                val reason = (error as? LlmError.MalformedResponse)?.reason
+                val code = reason?.takeIf { it.startsWith("GRAMMAR_") &&
+                    it.all { c -> c in 'A'..'Z' || c in "_[]:," } }
+                    ?: error::class.simpleName
+                Log.w("ReaderHuiderDeepSeek", "Grammar response rejected: $code")
+            }
+            "DeepSeek couldn’t provide a usable grammar explanation. Try again."
+        }
+        else -> describe(error)
     }
 
     private fun describe(error: LlmError): String {

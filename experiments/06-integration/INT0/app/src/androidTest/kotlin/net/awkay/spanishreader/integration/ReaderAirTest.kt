@@ -112,24 +112,41 @@ class ReaderAirTest {
                     assertTrue(clarifyButton.top >= ruButton.bottom)
                 } else assertTrue(clarifyButton.left >= ruButton.right)
                 assertEquals(0, cloud.calls.get())
-                compose.onNodeWithTag("full-card-ai-clarify").performClick()
-                result(AirOperation.CLARIFY)
-                compose.onNodeWithTag("air-action-word_ru").performClick()
-                result(AirOperation.WORD_RU)
+                fun loading(operation: AirOperation, trigger: () -> Unit) {
+                    val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+                    cloud.gate = gate
+                    val calls = cloud.calls.get()
+                    val captureAnimation = capture && operation == AirOperation.GRAMMAR
+                    val freezeAnimation = captureAnimation && app.resources.configuration.fontScale < 1.25f
+                    try {
+                        if (freezeAnimation) compose.mainClock.autoAdvance = false
+                        trigger()
+                        if (freezeAnimation) compose.mainClock.advanceTimeBy(2750)
+                        compose.waitUntil(20_000) { cloud.calls.get() == calls + 1 }
+                        compose.onNodeWithTag("air-writing-${operation.name.lowercase()}").assertExists()
+                        compose.onNodeWithTag("air-cancel").assertExists()
+                        if (captureAnimation) screenshot("loading-grammar")
+                    } finally {
+                        if (freezeAnimation) compose.mainClock.autoAdvance = true
+                        gate.complete(Unit)
+                        cloud.gate = null
+                    }
+                    result(operation)
+                    compose.onNodeWithTag("air-writing-${operation.name.lowercase()}").assertDoesNotExist()
+                }
+                loading(AirOperation.CLARIFY) { compose.onNodeWithTag("full-card-ai-clarify").performClick() }
+                loading(AirOperation.WORD_RU) { compose.onNodeWithTag("air-action-word_ru").performClick() }
                 val wordRequest = org.json.JSONObject(cloud.lastRequestBody!!)
                     .getJSONArray("messages").getJSONObject(1).getString("content").lineSequence().first()
                 assertEquals("ru", org.json.JSONObject(wordRequest).getString("target_language"))
                 compose.waitForIdle()
                 compose.onNodeWithText("Russian · AI").assertExists()
                 screenshot("translation")
-                tab("sentence")
-                result(AirOperation.SENTENCE_EN)
+                loading(AirOperation.SENTENCE_EN) { tab("sentence") }
                 assertEquals(3, cloud.calls.get())
-                compose.onNodeWithTag("air-action-sentence_ru").performClick()
-                result(AirOperation.SENTENCE_RU)
+                loading(AirOperation.SENTENCE_RU) { compose.onNodeWithTag("air-action-sentence_ru").performClick() }
                 screenshot("sentence")
-                tab("grammar")
-                result(AirOperation.GRAMMAR)
+                loading(AirOperation.GRAMMAR) { tab("grammar") }
                 compose.onNodeWithTag("grammar-TENSE_TIMELINE").assertExists()
                 if (app.resources.configuration.fontScale < 1.25f) {
                     val scroll = compose.onNodeWithTag("full-card-body").fetchSemanticsNode()
@@ -285,6 +302,18 @@ class ReaderAirTest {
                 compose.waitUntil(20_000) { cloud.cancelled.get() == cancellationsBeforeSwitch + 2 }
                 pending.complete(Unit)
                 assertEquals(callsBeforeSwitch + 2, cloud.calls.get())
+                cloud.gate = null
+                cloud.grammarResponse = "{"
+                tab("grammar")
+                compose.runOnIdle { reader.runAir(AirOperation.GRAMMAR, retry = true) }
+                compose.waitUntil(20_000) { reader.airSlot(AirOperation.GRAMMAR).error != null }
+                compose.onNodeWithText("DeepSeek couldn’t provide a usable grammar explanation. Try again.").assertExists()
+                screenshot("failure-grammar")
+                assertEquals(callsBeforeSwitch + 3, cloud.calls.get())
+                cloud.grammarResponse = response
+                compose.onNodeWithTag("full-card-ai-grammar").performClick()
+                result(AirOperation.GRAMMAR)
+                assertEquals(callsBeforeSwitch + 4, cloud.calls.get())
             }
         } finally {
             app.restoreProductionContainer()

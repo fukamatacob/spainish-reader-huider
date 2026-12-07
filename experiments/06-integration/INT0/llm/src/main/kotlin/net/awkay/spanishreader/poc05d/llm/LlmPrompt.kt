@@ -5,7 +5,7 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 
-internal const val PROMPT_VERSION = "05d.2"
+internal const val PROMPT_VERSION = "05d.3"
 
 internal data class LlmPrompt(
     val system: String,
