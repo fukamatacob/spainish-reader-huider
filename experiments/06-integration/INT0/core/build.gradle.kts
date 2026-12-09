@@ -25,6 +25,14 @@ android {
     }
 }
 
+val sharedAssets = rootProject.file(
+    "${rootProject.extra["readerBuildResourcesRoot"]}/core/src/main/assets"
+)
+if (sharedAssets != file("src/main/assets")) {
+    extensions.getByType<com.android.build.api.dsl.LibraryExtension>()
+        .sourceSets.getByName("main").assets.directories.add(sharedAssets.absolutePath)
+}
+
 kotlin {
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)

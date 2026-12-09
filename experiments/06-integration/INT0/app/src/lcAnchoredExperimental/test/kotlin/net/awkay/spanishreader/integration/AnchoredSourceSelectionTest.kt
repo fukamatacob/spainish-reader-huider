@@ -27,7 +27,7 @@ class AnchoredSourceSelectionTest {
     private val inventory: UInventory by lazy { loadInventory() }
 
     private fun loadInventory(): UInventory {
-        val file = File("src/lcAnchoredExperimental/assets/inventory/u_inventory.txt")
+        val file = File(System.getProperty("readerBuildResources"), "app/src/lcAnchoredExperimental/assets/inventory/u_inventory.txt")
         assertTrue("the accepted inventory must be present for this test", file.isFile)
         val loaded = UInventory()
         file.inputStream().use { loaded.load(it) }

@@ -6,6 +6,17 @@
 Общие указания — в [AGENTS](../AGENTS.md). Ниже — проверенные checkpoints
 и исторические результаты в границах соответствующей проверки.
 
+### Единственная продуктовая сборка
+
+[#56 / SINGLE-PRODUCT-BUILD-01](https://github.com/fukamatacob/spainish-reader-huider/issues/56#issuecomment-7536445000)
+переводит актуального кандидата на единственный Anchored ARM64 debug APK.
+[Команда сборки и ресурсы](DEVELOPMENT_WORKFLOW.md#сборка-reader-huider).
+Локальная приёмочная Anchored APK базы сохраняется до решения TL. Ссылки на
+ordinary в исторических результатах относятся к ранее выполненным проверкам.
+[#137](https://github.com/fukamatacob/spainish-reader-huider/issues/137) заменена
+текущим назначением. Пользовательская приёмка по #19, #23 и #135 и отдельные
+обязательства #38, #41, #57, #67, #75, #76, #78 и #79 сохраняются.
+
 ### Checkpoints и ссылки для входа
 
 | Область | Issue и checkpoint |

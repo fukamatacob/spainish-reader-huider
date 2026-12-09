@@ -16,6 +16,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import kotlinx.coroutines.runBlocking
 import java.io.File
 import java.security.MessageDigest
 import java.util.concurrent.ConcurrentLinkedQueue
@@ -28,9 +29,11 @@ import net.awkay.spanishreader.integration.core.reader.SentenceSegmenter
 import net.awkay.spanishreader.integration.core.userdb.*
 import net.awkay.spanishreader.poc05a.document.ImportResult
 import net.awkay.spanishreader.poc05a.document.TxtImporter
+import net.awkay.spanishreader.poc05e.secure.AndroidKeystoreSecretStore
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.*
+import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -40,17 +43,28 @@ import org.junit.runner.RunWith
 class RichReaderCompatibilityEvidenceTest {
     @get:Rule val compose = createEmptyComposeRule()
 
-    @Test fun populatedV6MigrationPreservesRowsAndRepositoryBehavior() {
+    @Test fun populatedV6MigrationPreservesRowsAndRepositoryBehavior() = verifyUpdate(migrate = true)
+
+    @Test fun samePackageUpdatePreservesUserStateAndCredentials() = verifyUpdate(migrate = false)
+
+    private fun verifyUpdate(migrate: Boolean) {
         val app = ApplicationProvider.getApplicationContext<Context>()
-        val marker = File(app.noBackupFilesDir, "rich-p1-v6-evidence.json")
+        val name = if (migrate) DbName else "single-product-update-evidence.db"
+        val markerName = if (migrate) "rich-p1-v6-evidence.json" else "$name.json"
+        val marker = File(app.noBackupFilesDir, markerName)
+        val startingVersion = if (migrate) 6 else 7
+        val profile = "single-product-fixture"
+        val secret = "synthetic-android-update-fixture"
+        val store = AndroidKeystoreSecretStore(app)
         val phase = InstrumentationRegistry.getArguments().getString("phase")
+        if (!migrate) assumeTrue(phase == "seed" || phase == "upgrade")
         val document = (TxtImporter.importText(Fixture) as ImportResult.Success).document
         if (phase == "seed") {
-            app.deleteDatabase(DbName)
-            val helper = UserDatabase(app, DbName)
+            app.deleteDatabase(name)
+            val helper = UserDatabase(app, name)
             UserRepository(app, helper).use { repo ->
                 val db = helper.writableDatabase
-                assertEquals(6, db.version)
+                assertEquals(startingVersion, db.version)
                 val id = repo.importDocument(document, DocumentSourceKind.TXT, now = 100)
                 val (stored, blocks) = requireNotNull(repo.loadDocument(id))
                 val units = DictionaryInstaller.open(app).use { dictionary ->
@@ -106,26 +120,32 @@ class RichReaderCompatibilityEvidenceTest {
                 assertNotNull(provisional)
                 println("rich_migration_seed v=${db.version} tables=${snapshot(db)}")
             }
+            if (!migrate) runBlocking {
+                store.put(profile, secret)
+                assertEquals(secret, store.get(profile))
+            }
             return
         }
 
         check(phase == "upgrade")
         val expected = JSONObject(marker.readText())
-        val dbFile = app.getDatabasePath(DbName)
-        fun open() = SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READWRITE)
-        open().use { db ->
-            assertEquals(6, db.version)
-            db.execSQL("CREATE TABLE document_rich_metadata (collision INTEGER)")
+        if (migrate) {
+            val dbFile = app.getDatabasePath(name)
+            fun open() = SQLiteDatabase.openDatabase(dbFile.path, null, SQLiteDatabase.OPEN_READWRITE)
+            open().use { db ->
+                assertEquals(startingVersion, db.version)
+                db.execSQL("CREATE TABLE document_rich_metadata (collision INTEGER)")
+            }
+            UserDatabase(app, name).use { helper ->
+                assertThrows(android.database.sqlite.SQLiteException::class.java) { helper.writableDatabase }
+            }
+            open().use { db ->
+                assertEquals(startingVersion, db.version)
+                assertEquals(expected.getString("snapshot"), snapshot(db))
+                db.execSQL("DROP TABLE document_rich_metadata")
+            }
         }
-        UserDatabase(app, DbName).use { helper ->
-            assertThrows(android.database.sqlite.SQLiteException::class.java) { helper.writableDatabase }
-        }
-        open().use { db ->
-            assertEquals(6, db.version)
-            assertEquals(expected.getString("snapshot"), snapshot(db))
-            db.execSQL("DROP TABLE document_rich_metadata")
-        }
-        val helper = UserDatabase(app, DbName)
+        val helper = UserDatabase(app, name)
         UserRepository(app, helper).use { repo ->
             val db = helper.writableDatabase
             assertEquals(7, db.version)
@@ -141,7 +161,11 @@ class RichReaderCompatibilityEvidenceTest {
             assertTrue(repo.history().isNotEmpty())
             assertTrue(repo.restoreProgress(id) is ProgressRestore.Valid)
             assertEquals(1, repo.committedEncounterKeys(listOf(expected.getString("known"))).size)
-            println("rich_migration_upgrade v=${db.version} rollback_v6=true tables=${snapshot(db)}")
+            println("rich_migration_upgrade v=${db.version} rollback_v6=$migrate tables=${snapshot(db)}")
+        }
+        if (!migrate) runBlocking {
+            assertEquals(secret, store.get(profile))
+            println("single_product_update keystore=PASS")
         }
     }
 

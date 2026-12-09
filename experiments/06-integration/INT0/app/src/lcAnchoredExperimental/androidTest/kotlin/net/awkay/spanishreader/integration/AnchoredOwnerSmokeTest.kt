@@ -136,7 +136,7 @@ class AnchoredOwnerSmokeTest {
                 .fetchSemanticsNodes().isNotEmpty(),
         )
         saveScreenshot("anchored-owner-word-card.png")
-        composeRule.onNodeWithContentDescription("Close card").performClick()
+        composeRule.onNodeWithContentDescription("Close word card").performClick()
         composeRule.waitUntil(TIMEOUT) { !controller.cardVisible }
 
         // 2. A real multiword expression through the accepted U-LONGEST inventory.
@@ -166,7 +166,7 @@ class AnchoredOwnerSmokeTest {
         assertEquals(multiEnd.bergamotRequests, runtime.measurements().bergamotRequests)
         assertEquals(multiEnd.onnxSessionRuns, runtime.measurements().onnxSessionRuns)
         saveScreenshot("anchored-owner-multiword-card.png")
-        composeRule.onNodeWithContentDescription("Close card").performClick()
+        composeRule.onNodeWithContentDescription("Close word card").performClick()
         composeRule.waitUntil(TIMEOUT) { !controller.cardVisible }
 
         // 3. ABSTAIN keeps the legacy mechanism working and invents nothing.
@@ -220,7 +220,7 @@ class AnchoredOwnerSmokeTest {
             assertEquals(SavedWordStatus.PINNED, repository.learningStatus(target))
             pinned += target
             record("LEARNING", "form=$source state=PINNED tap_to_terminal_ms=$latency")
-            composeRule.onNodeWithContentDescription("Close card").performClick()
+            composeRule.onNodeWithContentDescription("Close word card").performClick()
             composeRule.waitUntil(TIMEOUT) { !reader.cardVisible }
         }
         composeRule.runOnIdle { reader.freezeForExit() }

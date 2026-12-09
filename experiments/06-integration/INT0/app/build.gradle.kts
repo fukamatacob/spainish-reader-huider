@@ -3,39 +3,11 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
-/**
- * LC-READER-EXPERIMENTAL-01 opt-in.
- *
- * Default (absent/false): the ordinary Reader build. Its applicationId,
- * behaviour, dependencies, assets, JNI libraries and default source set are
- * exactly the accepted INT0 build.
- *
- * True: the experimental build. It gains a separate applicationId suffix, its
- * own source set, the accepted #131 engine, the ARM64 Bergamot JNI bridge, the
- * ONNX Runtime dependency and the local heavy assets. It is never part of a
- * release build.
- */
-val lcAnchoredExperimental = providers.gradleProperty("lcAnchoredExperimental")
-    .map { it.equals("true", ignoreCase = true) }
-    .orElse(false)
-    .get()
-
-/*
- * The experimental variant is excluded at the AGP variant level, not by matching
- * a task name. When the opt-in property is present, every release variant is
- * reported as not buildable, so no release APK/AAB of the experimental build can
- * be produced by any task spelling (assembleRelease, bundleRelease, a wildcard,
- * an IDE or a dependency on the variant). The ordinary build keeps both variants.
- */
-if (lcAnchoredExperimental) {
-    androidComponents {
-        // The application variant and its unit-test variant are both disabled,
-        // so no release artifact or release test variant of the experimental
-        // build can be produced.
-        beforeVariants(selector().withBuildType("release")) { variant ->
-            variant.enable = false
-            variant.hostTests.forEach { it.value.enable = false }
-        }
+// Keep release packaging disabled until #41.
+androidComponents {
+    beforeVariants(selector().withBuildType("release")) { variant ->
+        variant.enable = false
+        variant.hostTests.forEach { it.value.enable = false }
     }
 }
 
@@ -44,35 +16,17 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "net.awkay.spanishreader.integration"
+        applicationId = "net.awkay.spanishreader.integration.anchored"
         minSdk = 26
         targetSdk = 36
         versionCode = 5
         versionName = "0.3.1-ux1-int1"
+        versionNameSuffix = "-lc-anchored-experimental"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        // The ordinary build keeps the accepted application class; the
-        // experimental build substitutes its own subclass through this
-        // placeholder, so the product manifest has no experimental reference.
         manifestPlaceholders["applicationClass"] =
-            if (lcAnchoredExperimental) {
-                "net.awkay.spanishreader.integration.AnchoredIntegrationApplication"
-            } else {
-                "net.awkay.spanishreader.integration.IntegrationApplication"
-            }
-    }
-
-    /**
-     * The experimental variant must never collide with the ordinary Reader: a
-     * distinct applicationId gives it separate app-private data, so it cannot be
-     * installed over the accepted build.
-     */
-    if (lcAnchoredExperimental) {
-        defaultConfig {
-            applicationId = "net.awkay.spanishreader.integration.anchored"
-            versionNameSuffix = "-lc-anchored-experimental"
-            ndk {
-                abiFilters += listOf("arm64-v8a")
-            }
+            "net.awkay.spanishreader.integration.AnchoredIntegrationApplication"
+        ndk {
+            abiFilters += "arm64-v8a"
         }
     }
 
@@ -113,31 +67,27 @@ kotlin {
     }
 }
 
-/**
- * The experimental source set carries the ported #131 engine and its Reader
- * binding. Nothing here is visible to the ordinary build.
- */
-if (lcAnchoredExperimental) {
-    // Merge the experimental source set into main rather than adding a new
-    // variant, so the existing INT0 Gradle graph and product sources are intact.
-    // The Kotlin plugin reads the suffixed "kotlin" directory in addition to
-    // AGP's "java" one, so both are declared.
-    android.sourceSets.getByName("main") {
-        java.directories.add("src/lcAnchoredExperimental/kotlin")
-        kotlin.directories.add("src/lcAnchoredExperimental/kotlin")
-        assets.directories.add("src/lcAnchoredExperimental/assets")
-        jniLibs.directories.add("src/lcAnchoredExperimental/jniLibs")
-    }
-    android.sourceSets.getByName("test") {
-        java.directories.add("src/lcAnchoredExperimental/test/kotlin")
-        kotlin.directories.add("src/lcAnchoredExperimental/test/kotlin")
-    }
-    // On-device verification of the real runtime with the accepted assets.
-    android.sourceSets.getByName("androidTest") {
-        java.directories.add("src/lcAnchoredExperimental/androidTest/kotlin")
-        kotlin.directories.add("src/lcAnchoredExperimental/androidTest/kotlin")
-    }
-    android.buildFeatures.buildConfig = true
+// Keep the established on-disk resource and source layout.
+val anchoredSources = "src/lcAnchoredExperimental"
+val resourceRoot = rootProject.file(rootProject.extra["readerBuildResourcesRoot"] as String)
+val anchoredResources = resourceRoot.resolve("app/$anchoredSources")
+
+android.sourceSets.getByName("main") {
+    java.directories.add("$anchoredSources/kotlin")
+    kotlin.directories.add("$anchoredSources/kotlin")
+    assets.directories.add(anchoredResources.resolve("assets").absolutePath)
+    jniLibs.directories.add(anchoredResources.resolve("jniLibs").absolutePath)
+}
+android.sourceSets.getByName("test") {
+    java.directories.add("$anchoredSources/test/kotlin")
+    kotlin.directories.add("$anchoredSources/test/kotlin")
+}
+android.sourceSets.getByName("androidTest") {
+    java.directories.add("$anchoredSources/androidTest/kotlin")
+    kotlin.directories.add("$anchoredSources/androidTest/kotlin")
+}
+tasks.withType<Test>().configureEach {
+    systemProperty("readerBuildResources", resourceRoot.absolutePath)
 }
 
 // Android uses the JVM stdlib shipped with Klead. Some older Compose metadata
@@ -153,11 +103,7 @@ dependencies {
     implementation(project(":llm"))
     implementation(project(":secure"))
 
-    // The experimental runtime only. ONNX Runtime Android 1.22.0 is the accepted
-    // dependency from #131; the ordinary build keeps its existing dependency set.
-    if (lcAnchoredExperimental) {
-        implementation("com.microsoft.onnxruntime:onnxruntime-android:1.22.0")
-    }
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.22.0")
 
     val composeBom = platform("androidx.compose:compose-bom:2026.09.00")
     implementation(composeBom)
