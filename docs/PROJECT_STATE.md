@@ -9,13 +9,26 @@
 ### Единственная продуктовая сборка
 
 [#56 / SINGLE-PRODUCT-BUILD-01](https://github.com/fukamatacob/spainish-reader-huider/issues/56#issuecomment-7536445000)
-переводит актуального кандидата на единственный Anchored ARM64 debug APK.
-[Команда сборки и ресурсы](DEVELOPMENT_WORKFLOW.md#сборка-reader-huider).
-Локальная приёмочная Anchored APK базы сохраняется до решения TL. Ссылки на
-ordinary в исторических результатах относятся к ранее выполненным проверкам.
-[#137](https://github.com/fukamatacob/spainish-reader-huider/issues/137) заменена
-текущим назначением. Пользовательская приёмка по #19, #23 и #135 и отдельные
-обязательства #38, #41, #57, #67, #75, #76, #78 и #79 сохраняются.
+— **ACCEPTED WITH LIMITATIONS**. Принятый продуктовый checkpoint
+[`db848fd9bb558927f28e0aff1bb8372397d4b33a`](https://github.com/fukamatacob/spainish-reader-huider/commit/db848fd9bb558927f28e0aff1bb8372397d4b33a).
+Дальнейшая разработка ведётся на единственном Anchored ARM64 debug APK с
+Language Core v1. [Команда сборки и ресурсы](DEVELOPMENT_WORKFLOW.md#сборка-reader-huider).
+Поддерживаемая конфигурация использует явно заданный чистый общий комплект
+`build-resources-v1`. При использовании локального fallback проверяются
+наличие и читаемость ресурсов.
+По [отчёту исполнителя](https://github.com/fukamatacob/spainish-reader-huider/issues/56#issuecomment-7536714317)
+APK побайтно совпал с сохранённой владельческой сборкой (SHA-256
+`5148535712239c38e93228aaf377fc7a966035d7bd47a69763b0f6af50138024`).
+Прошли 412 JVM-тестов (1 пропущен), 10 Android-тестов Rich Reader и синтетическое
+обновление с сохранением базы v7 и секрета Keystore. Офлайн подтверждены слово,
+устойчивое выражение и fallback при ABSTAIN. Расширенный тест завершился
+тайм-аутом ожидания третьей записи History (строка 188).
+[TL принял исходники и отчёт](https://github.com/fukamatacob/spainish-reader-huider/issues/56#issuecomment-7536819335)
+без независимого прогона и инспекции APK.
+Ordinary выведен из эксплуатации. [#137](https://github.com/fukamatacob/spainish-reader-huider/issues/137)
+заменена этим заданием. #56 остаётся открытой, Project — Todo. Пользовательская
+приёмка по #19, #23 и #135 и отдельные обязательства #38, #41, #57, #67, #75,
+#76, #78 и #79 сохраняются.
 
 ### Checkpoints и ссылки для входа
 
