@@ -81,4 +81,13 @@ All nine claim IDs are exercised. No claim was held or escalated.
 - No `regional_scope` field was added: the packet supplies no approved regional claim.
 - The uncertainty fields state actual boundaries (interval length, antecedent date, borderline negation uses, agent attribution) rather than filler.
 - Token count and cost: UNKNOWN (the harness exposed no counter this session).
-- No merge, no push to other branches, no issue comment posted from this report yet; the SHA entry is added after the push.
+- Branch pushed source-only; no merge, no push to other branches.
+
+## Remote
+
+- Pushed commit (full SHA): `835c2f93ea8a147873dd2a321b2f02fbab245d21`.
+- Remote ref: `refs/heads/task/grammar-reference-authoring-b05`, verified with `git ls-remote`.
+- Base: `041cbf24b5760ed90f3a938eb574c71b5935ffe3`.
+- Files: `experiments/grammar-reference-authoring-b05/batch.json`, `experiments/grammar-reference-authoring-b05/REPORT.md`.
+- Structural result: PASS (4 entries, 13 cases, linked 7 / negative 6, exact fixed strings matched in order).
+- SHA posted in issue #142 for TL review.
