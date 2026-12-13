@@ -1,0 +1,306 @@
+{
+  "version": 1,
+  "batch_id": "B05",
+  "entries": [
+    {
+      "id": "aspect.recent",
+      "pattern": "acabar de + infinitive (recent anteriority)",
+      "function": "Acabar de + infinitive places an event a short interval before the reference point. The present anchors that point to now: El tren acaba de salir means the train left moments ago. The imperfect anchors it to a past moment: acababa de salir means it had just left then.",
+      "usage": "This is not the phase use of acabar de, which presents an activity as finished: acabó de reparar el reloj reports that the repair was completed. With negated acabar de, no acabo de entender normally reports incomplete understanding rather than a recent event; a recent reading can occur in suitable contexts.",
+      "example": {
+        "es": "El técnico acaba de encender la caldera.",
+        "en": "The technician has just switched the boiler on."
+      },
+      "contrast": {
+        "es": "El técnico acabó de encender la caldera a las seis.",
+        "en": "The technician finished switching the boiler on at six.",
+        "distinction": "Acaba de presents a moment shortly before now. Acabó de presents the completion of the task at six; it does not mean the technician had just switched it on."
+      },
+      "claim_ids": [
+        "recent",
+        "boundary",
+        "negation"
+      ],
+      "uncertainty": "How short the interval must be is not fixed by the construction; context decides. A recent reading of negated acabar de is possible in special contexts, so no blanket exclusion is stated."
+    },
+    {
+      "id": "aspect.repeat",
+      "pattern": "volver a + infinitive",
+      "function": "Volver a + infinitive presents an event as happening again: the earlier occurrence is normally taken for granted, and the construction adds a new one. It can also present a return to an earlier state, as when someone walks again after an injury.",
+      "usage": "Volver with a destination is ordinary movement, not this periphrasis: volvió a la oficina reports a return to the office, with no infinitive. Under negation or in hypothetical clauses the construction does not assert that the event actually recurs at the reference time.",
+      "example": {
+        "es": "La vecina volvió a regar las plantas.",
+        "en": "The neighbor watered the plants again."
+      },
+      "contrast": {
+        "es": "La vecina volvió a la terraza.",
+        "en": "The neighbor went back to the terrace.",
+        "distinction": "The first repeats an event. The second contains no infinitive: a la terraza is a destination, so volver reports movement back to a place."
+      },
+      "claim_ids": [
+        "repetition",
+        "restoration",
+        "lexical"
+      ],
+      "uncertainty": "Whether the prior occurrence is mentioned, implied or merely assumed varies with context; the construction itself does not date it."
+    },
+    {
+      "id": "aspect.stop",
+      "pattern": "dejar de + infinitive",
+      "function": "Dejar de + infinitive reports that an activity or situation that was going on comes to an end. It marks the end of the earlier state, not the completion of a goal: dejar de buscar says the search stopped, not that the object was found.",
+      "usage": "Cessation does not establish completion, success, intention or later resumption. With an ongoing activity, no dejar de often means that the activity continues. In a request with a bounded action, no dejes de avisarme means do not omit the warning, a non-omission use that is not cessation.",
+      "example": {
+        "es": "El portero dejó de fumar en marzo.",
+        "en": "The porter stopped smoking in March."
+      },
+      "contrast": {
+        "es": "Siguieron buscando al perro hasta el anochecer.",
+        "en": "They kept looking for the dog until dusk.",
+        "distinction": "Dejó de fumar ends a habit that was going on. Siguieron buscando marks its opposite: the search carried on, so the cessation construction is absent. Neither sentence reports a result."
+      },
+      "claim_ids": [
+        "cessation",
+        "endpoint",
+        "negation"
+      ],
+      "uncertainty": "The boundary between cessation and non-omission uses of no dejar de depends on the predicate and on context; this entry does not settle borderline cases."
+    },
+    {
+      "id": "modal.hay-que",
+      "pattern": "haber que + infinitive (impersonal)",
+      "function": "Hay que + infinitive states that an action is necessary or advisable. It presents the necessity itself, not the existence of something or the fact that the action happened. The verb is impersonal and singular: hay, había, hubo, habrá.",
+      "usage": "Haber que has no grammatical subject of its own; the person who must act can be clear from context but is not named by the construction, which does not mean that nobody is responsible. Personal tener que names its subject: tenemos que entregarlos says who has to hand them in. A pronoun belonging to the infinitive normally attaches to it (hay que entregarlos), though a documented minority usage attaches it to haber instead.",
+      "example": {
+        "es": "Hay que entregar las llaves antes del viernes.",
+        "en": "The keys must be handed in before Friday."
+      },
+      "contrast": {
+        "es": "Tenemos que entregar las llaves antes del viernes.",
+        "en": "We have to hand in the keys before Friday.",
+        "distinction": "Hay que states the necessity without naming who must act. Tenemos que names us as the people under the obligation."
+      },
+      "claim_ids": [
+        "necessity",
+        "impersonal",
+        "clitics"
+      ],
+      "uncertainty": "The construction does not identify the responsible person; any attribution comes from context. The status of clitic climbing is a usage boundary, not settled here for every variety."
+    }
+  ],
+  "cases": [
+    {
+      "id": "P05-C01",
+      "es": "El tren acaba de salir.",
+      "en": "The train has just left.",
+      "status": "linked",
+      "links": [
+        {
+          "start": 8,
+          "end": 22,
+          "text": "acaba de salir",
+          "topic": "aspect.recent",
+          "claim_ids": [
+            "recent"
+          ]
+        }
+      ],
+      "explanation": "Acaba de salir places the departure moments before now. The present of acabar anchors the short interval to the moment of speaking."
+    },
+    {
+      "id": "P05-C02",
+      "es": "Cuando llegamos, el tren acababa de salir.",
+      "en": "When we arrived, the train had just left.",
+      "status": "linked",
+      "links": [
+        {
+          "start": 25,
+          "end": 41,
+          "text": "acababa de salir",
+          "topic": "aspect.recent",
+          "claim_ids": [
+            "recent"
+          ]
+        }
+      ],
+      "explanation": "Acababa de salir places the departure shortly before our arrival. The imperfect anchors the interval to that past moment, not to now."
+    },
+    {
+      "id": "P05-C03",
+      "es": "Acabó de reparar el reloj antes de cenar.",
+      "en": "They finished repairing the watch before dinner.",
+      "status": "negative",
+      "links": [
+        {
+          "start": 0,
+          "end": 16,
+          "text": "Acabó de reparar"
+        }
+      ],
+      "explanation": "Here acabar de has its phase sense: the repair was completed before dinner. It does not mean the watch had just been repaired, so the recent-anteriority construction is absent."
+    },
+    {
+      "id": "P05-C04",
+      "es": "No acabo de entender tu pregunta.",
+      "en": "I don't quite understand your question.",
+      "status": "negative",
+      "links": [
+        {
+          "start": 0,
+          "end": 20,
+          "text": "No acabo de entender"
+        }
+      ],
+      "explanation": "No acabo de entender normally reports incomplete understanding, not an event that happened moments ago. A recent reading is possible in special contexts, but nothing in this sentence supports it."
+    },
+    {
+      "id": "P05-C05",
+      "es": "Volvió a sonar la alarma.",
+      "en": "The alarm went off again.",
+      "status": "linked",
+      "links": [
+        {
+          "start": 0,
+          "end": 14,
+          "text": "Volvió a sonar",
+          "topic": "aspect.repeat",
+          "claim_ids": [
+            "repetition"
+          ]
+        }
+      ],
+      "explanation": "Volvió a sonar reports that the alarm sounded again; the earlier sounding is taken for granted."
+    },
+    {
+      "id": "P05-C06",
+      "es": "Después de la lesión, volvió a caminar.",
+      "en": "After the injury, they walked again.",
+      "status": "linked",
+      "links": [
+        {
+          "start": 22,
+          "end": 38,
+          "text": "volvió a caminar",
+          "topic": "aspect.repeat",
+          "claim_ids": [
+            "restoration"
+          ]
+        }
+      ],
+      "explanation": "Volvió a caminar presents walking again after the injury: a return to an earlier ability, not a second identical event."
+    },
+    {
+      "id": "P05-C07",
+      "es": "Volvió a la oficina.",
+      "en": "They went back to the office.",
+      "status": "negative",
+      "links": [
+        {
+          "start": 0,
+          "end": 19,
+          "text": "Volvió a la oficina"
+        }
+      ],
+      "explanation": "Volvió a la oficina reports a return to a place. The element after a is a destination, not an infinitive, so the recurrence construction is absent."
+    },
+    {
+      "id": "P05-C08",
+      "es": "Dejó de buscar el documento.",
+      "en": "They stopped looking for the document.",
+      "status": "linked",
+      "links": [
+        {
+          "start": 0,
+          "end": 14,
+          "text": "Dejó de buscar",
+          "topic": "aspect.stop",
+          "claim_ids": [
+            "cessation",
+            "endpoint"
+          ]
+        }
+      ],
+      "explanation": "Dejó de buscar ends the search. The sentence does not say the document was found, that the search will not resume, or why it stopped."
+    },
+    {
+      "id": "P05-C09",
+      "es": "No dejó de llover en toda la noche.",
+      "en": "It didn't stop raining all night.",
+      "status": "negative",
+      "links": [
+        {
+          "start": 0,
+          "end": 17,
+          "text": "No dejó de llover"
+        }
+      ],
+      "explanation": "With an ongoing activity, no dejó de llover usually means the rain continued all night. The sentence reports no stop of the rain, so the affirmative cessation construction is absent."
+    },
+    {
+      "id": "P05-C10",
+      "es": "No dejes de avisarme cuando llegues.",
+      "en": "Don't fail to let me know when you arrive.",
+      "status": "negative",
+      "links": [
+        {
+          "start": 0,
+          "end": 20,
+          "text": "No dejes de avisarme"
+        }
+      ],
+      "explanation": "In this request no dejes de avisarme means do not omit the warning, a non-omission use. It is not a report that a warning stopped."
+    },
+    {
+      "id": "P05-C11",
+      "es": "Hay que entregarlos mañana.",
+      "en": "They must be handed in tomorrow.",
+      "status": "linked",
+      "links": [
+        {
+          "start": 0,
+          "end": 19,
+          "text": "Hay que entregarlos",
+          "topic": "modal.hay-que",
+          "claim_ids": [
+            "necessity",
+            "impersonal",
+            "clitics"
+          ]
+        }
+      ],
+      "explanation": "Hay que entregarlos states an impersonal necessity: the items must be handed in. The pronoun los attaches to the infinitive entregar, and no agent is named."
+    },
+    {
+      "id": "P05-C12",
+      "es": "Habrá que revisarlos.",
+      "en": "They will have to be checked.",
+      "status": "linked",
+      "links": [
+        {
+          "start": 0,
+          "end": 20,
+          "text": "Habrá que revisarlos",
+          "topic": "modal.hay-que",
+          "claim_ids": [
+            "necessity",
+            "impersonal"
+          ]
+        }
+      ],
+      "explanation": "Habrá que revisarlos is the future form of the impersonal construction: a necessity that will arise. Haber has no expressed subject."
+    },
+    {
+      "id": "P05-C13",
+      "es": "Tenemos que entregarlos mañana.",
+      "en": "We have to hand them in tomorrow.",
+      "status": "negative",
+      "links": [
+        {
+          "start": 0,
+          "end": 23,
+          "text": "Tenemos que entregarlos"
+        }
+      ],
+      "explanation": "Tenemos que names us as the people under the obligation, so this is personal tener que, not impersonal haber que."
+    }
+  ]
+}
