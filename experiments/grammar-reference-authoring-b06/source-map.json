@@ -5,7 +5,7 @@
       "url": "https://www.rae.es/dpd/pronombres%20personales%20%C3%A1tonos",
       "section": "DPD, pronombres personales átonos, §1 formas; §6.b transferencia del plural del dativo",
       "access": "direct",
-      "supports": "Weak-pronoun forms are listed by case; proclitics precede finite forms and enclitics follow infinitives, gerunds and imperatives; in the Spanish of America and the Canary Islands the plural feature of dative se is often transferred to the accusative form (se las vendemos for se la vendemos).",
+      "supports": "Weak-pronoun forms are listed by case; proclitics precede finite forms and enclitics follow infinitives, gerunds and imperatives; in the Spanish of America and the Canary Islands the plural feature of dative se is often transferred to the accusative form (se las vendemos for se la vendemos); se is invariant and does not itself show whether the recipient is singular or plural.",
       "limit": "Describes the transfer as frequent particularly in popular or colloquial registers and extended among educated speakers in some areas; it is not a statement about all varieties.",
       "access_date": "2026-12-13",
       "retrieved_url": "https://temporalweb.asale.org/dpd/pronombres%20personales%20%C3%A1tonos"
@@ -23,8 +23,8 @@
       "url": "https://www.rae.es/dpd/le%C3%ADsmo",
       "section": "DPD, leísmo, §§1–2 and §4",
       "access": "direct",
-      "supports": "le/les are dative forms used for the indirect object; leísmo is the use of le(s) for a masculine person direct object, accepted for singular masculine persons in cultivated usage; leísmo for inanimate referents and generally for feminine referents is not admitted.",
-      "limit": "The entry documents regional and social variation and some accepted feminine exceptions; the description is normative, not a full dialect survey.",
+      "supports": "le/les are dative forms used for the indirect object; §2 admits le(s) for a masculine-person direct object in cultivated usage and notes this is much more frequent in the singular; §4g admits courtesy leísmo, the use of le(s) for a usted addressee, including feminine interlocutors, though less generally. Leísmo for inanimate and generally feminine referents is rejected.",
+      "limit": "§2 states a person-and-masculine-gender scope and a frequency asymmetry, not a categorical ban on plural; §4g extends acceptance to usted addressees. The entry is normative and documents variation without a full dialect survey. It does not state that le is itself a masculine marker.",
       "access_date": "2026-12-13",
       "retrieved_url": "https://temporalweb.asale.org/dpd/le%C3%ADsmo"
     },
@@ -69,7 +69,7 @@
       "section": "DPD, lo, §3 (lo de + nombre de persona)",
       "access": "direct",
       "supports": "lo de + personal name or common noun is used in colloquial and popular speech, especially in the Río de la Plata, in expressions denoting place; it originates in reference to a person's rural property.",
-      "limit": "The entry covers only the place-denoting use with personal names; other uses of lo de + noun phrase are treated elsewhere.",
+      "limit": "The entry covers only the place-denoting use with personal names and is retained as a boundary note only; it is not used as evidence for ordinary contextual lo de in this entry.",
       "access_date": "2026-12-13",
       "retrieved_url": "https://temporalweb.asale.org/dpd/lo"
     },
@@ -135,6 +135,33 @@
       "limit": "Basic summary; it shows article + adjective examples as ellipsis when the noun is recoverable.",
       "access_date": "2026-12-13",
       "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica-b%C3%A1sica/el-adjetivo/cambios-de-categor%C3%ADa/elipsis-del-n%C3%BAcleo-nominal"
+    },
+    "change-state": {
+      "url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/alternancias-de-transitividad-ii-verbos-causativos",
+      "section": "NGLE §34.6a–b, alternancia causativa (change-state verbs)",
+      "access": "direct",
+      "supports": "Verbs that admit the causative alternation denote a change-of-state process in the intransitive variant and a causing action in the transitive variant (subir, hervir, engordar); the intransitive clause presents the state change without naming a cause.",
+      "limit": "The section describes the lexical causative alternation and does not classify se + change-of-state verbs specifically; using it to support the anticausative reading of se cerró is a bounded inference.",
+      "access_date": "2026-12-14",
+      "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/alternancias-de-transitividad-ii-verbos-causativos"
+    },
+    "ngle-15-7": {
+      "url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/elipsis-y-an%C3%A1fora-en-los-grupos-nominales-introducidos--por-determinantes",
+      "section": "NGLE §15.7a–b, d–e, g",
+      "access": "direct",
+      "supports": "A noun may be left understood when a determiner or quantifier recovers it through an anaphoric (or catafórica) relation with an antecedent; several analyses exist, including treating el as pronoun-like rather than assuming ellipsis; §15.7g states that number may diverge between antecedent and tacit nucleus (Su última actuación... las anteriores) while gender may not.",
+      "limit": "Section treats determiners generally; recoverability can also be deictic/situational, and not every article + adjective is ellipsis.",
+      "access_date": "2026-12-14",
+      "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/elipsis-y-an%C3%A1fora-en-los-grupos-nominales-introducidos--por-determinantes"
+    },
+    "ngle-num": {
+      "url": "https://temporalweb.asale.org/gram%C3%A1tica/morfolog%C3%ADa/introducci%C3%B3n-manifestaciones-gramaticales-del-n%C3%BAmero",
+      "section": "NGLE §3.1f–g",
+      "access": "direct",
+      "supports": "The article in los Ø de un teatro does not agree with the plural antecedent balcones directly but with a tacit nominal nucleus; an elided noun may change its number to match the antecedent (la hija de Ana y las de Luisa) but not its gender.",
+      "limit": "Section is about number morphology and agreement; it supports the mismatch point, not a general theory of every article + adjective sequence.",
+      "access_date": "2026-12-14",
+      "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/morfolog%C3%ADa/introducci%C3%B3n-manifestaciones-gramaticales-del-n%C3%BAmero"
     }
   },
   "topics": [
@@ -143,7 +170,7 @@
       "claims": [
         {
           "id": "roles",
-          "claim": "Third-person weak pronouns distinguish accusative forms lo/la/los/las, which mark the direct object, from dative le/les, which mark the indirect object; the distinction is functional and does not reduce to English word order or to the human/non-human status of the referent.",
+          "claim": "In the standard case-distinguishing pattern, lo/la/los/las normally mark direct objects and le/les indirect objects; the construction and context establish their role, and the forms alone are not infallible. Neuter lo also marks a direct object or a nominalized quality, and grammatical gender is not the same as the human sex of a referent.",
           "status": "supported",
           "sources": [
             "dpd-pron",
@@ -161,14 +188,14 @@
         },
         {
           "id": "variation",
-          "claim": "Leísmo is the use of le(s) for a direct object; cultivated usage accepts it for a masculine singular person, while its use for inanimate or generally feminine referents is not accepted; le alone therefore does not identify the referent's gender or the speaker's dialect.",
+          "claim": "Leísmo is the use of le(s) for a direct object. §2 accepts it for a masculine-person referent, more frequent in the singular than in the plural; §4g accepts courtesy leísmo for a usted addressee, including feminine interlocutors. Because le can therefore mark a direct object in these accepted uses, le alone does not establish the referent's gender, its role, or the speaker's dialect.",
           "status": "supported",
           "sources": [
             "dpd-leismo"
           ]
         }
       ],
-      "operational_limit": "The accepted masculine-person leísmo means some direct objects surface as le; a reader must not infer indirect-object function from le alone in those varieties."
+      "operational_limit": "Accepted masculine-person and courtesy leísmo mean a direct object can surface as le. A reader must not infer indirect-object function or referent gender from le alone; the construction and context decide."
     },
     {
       "topic": "clitic.placement",
@@ -192,7 +219,7 @@
         },
         {
           "id": "restriction",
-          "claim": "Not every adjacent verb chain licenses anteposition; haber que + infinitive is rejected by most speakers, and anteposition is attested only in some regional speech, so it is not impossible but is not the standard option.",
+          "claim": "Not every adjacent verb chain licenses anteposition: with hay que + infinitive, most speakers reject placing the infinitive's clitic before haber, and anteposition is attested only in some regional speech. This concerns the placement of that clitic, not the availability of hay que itself.",
           "status": "supported",
           "sources": [
             "ngle-place",
@@ -200,14 +227,14 @@
           ]
         }
       ],
-      "operational_limit": "Placement alternations are described for standard contemporary usage; attested minority variants are recorded as such and not treated as errors or as general possibilities."
+      "operational_limit": "Position rules are scoped to contemporary standard Spanish. Anteposition of the infinitive's clitic before haber in hay que + infinitive is rejected by most speakers and attested only in some regional speech; the note concerns placement of that clitic, not rejection of the construction."
     },
     {
       "topic": "clitic.cluster",
       "claims": [
         {
           "id": "replacement",
-          "claim": "When dative le/les precedes a third-person accusative lo/la/los/las, the dative takes the form se: se lo, se la, se los, se las.",
+          "claim": "When dative le/les precedes a third-person accusative lo/la/los/las, the dative takes the invariant form se. Se does not itself distinguish a singular recipient (le) from a plural one (les).",
           "status": "supported",
           "sources": [
             "dpd-se",
@@ -216,7 +243,7 @@
         },
         {
           "id": "roles",
-          "claim": "In the standard cluster the first clitic (se) corresponds to the recipient and the second tracks the direct object's gender and number; the plural feature of the dative se may be transferred to the second clitic in American and Canary Island usage (se las vendemos).",
+          "claim": "In these clusters the first clitic is the indirect object or recipient; the second tracks the direct object's gender and number in the standard pattern. DPD pronombres personales átonos §6b documents a regional transfer of recipient plurality to the second clitic, so the second clitic's number does not always equal the number of direct objects.",
           "status": "supported",
           "sources": [
             "dpd-pron",
@@ -232,7 +259,7 @@
           ]
         }
       ],
-      "operational_limit": "The plural transfer is documented as regional and register-sensitive; the entry does not present it as the only standard pattern."
+      "operational_limit": "The plural transfer is documented as regional and register-sensitive. The entry does not present it as universal and does not infer a dialect from one cluster."
     },
     {
       "topic": "se.passive",
@@ -247,18 +274,19 @@
         },
         {
           "id": "agent",
-          "claim": "The construction does not normally express an agent, and its absence identifies no particular agent and does not entail accident or lack of a responsible party.",
-          "status": "supported",
+          "claim": "The construction does not normally express an agent. That the sentence names no agent does not entail that no cause exists or that an accident occurred; both are inferences a reader can only draw from context.",
+          "status": "inference",
           "sources": [
             "dpd-se"
           ]
         },
         {
           "id": "boundary",
-          "claim": "Impersonal se with personal a and a singular verb has no grammatical subject and is not the same as the agreeing passive; a singular se + third person may also admit pronominal or anticausative readings, so se plus a third-person verb is not automatically passive.",
+          "claim": "Impersonal se with personal a and a singular verb is not the agreeing passive; a singular se clause may also admit an anticausative reading, in which the sentence presents a change of state without naming a causer, not necessarily without an external cause. The anticausative reading rests on the causative alternation described in NGLE §34.6.",
           "status": "supported",
           "sources": [
-            "dpd-se"
+            "dpd-se",
+            "change-state"
           ]
         }
       ],
@@ -299,7 +327,7 @@
       "claims": [
         {
           "id": "nominal",
-          "claim": "Neuter lo with adjectives, participles or prepositional groups heads definite nominal expressions that denote an abstract or contextual quality or matter without naming a masculine noun (lo importante, lo mejor de Luis, lo dicho).",
+          "claim": "Neuter lo with adjectives, participles or prepositional groups heads definite nominal expressions that denote an abstract or contextual quality or matter without naming a noun (lo importante, lo mejor de Luis, lo dicho). The entry makes no claim that every lo denotes an abstract quality.",
           "status": "supported",
           "sources": [
             "ngle-lo",
@@ -308,11 +336,10 @@
         },
         {
           "id": "contextual",
-          "claim": "lo de + noun phrase, adverb or clause refers to a contextually understood matter or event whose interpretation depends on discourse (lo de Elena, lo de ayer).",
+          "claim": "Ordinary lo de + noun phrase or adverb refers to a contextually understood matter or event (lo de ayer, lo de Elena), while lo de que + finite clause introduces a clause; the interpretation of the ordinary pattern depends on discourse and is not automatically a particular event.",
           "status": "supported",
           "sources": [
-            "ngle-lo",
-            "dpd-lo"
+            "ngle-lo"
           ]
         },
         {
@@ -326,7 +353,7 @@
           "hold_reason": null
         }
       ],
-      "operational_limit": "The contrast claim is a bounded inference from the section's separation of referential and quantificative lo plus the catalog's separate degree.lo-que topic; it does not classify every lo que sequence."
+      "operational_limit": "The regional DPD lo §3 place-denoting pattern (lo de + personal name) is boundary-only and is not used as evidence for ordinary contextual lo de. The entry does not classify every lo que sequence."
     },
     {
       "topic": "possession.su",
@@ -351,7 +378,7 @@
         },
         {
           "id": "contrast",
-          "claim": "An explicit de + possessor phrase can disambiguate the possessor, and the possessive relation itself is interpreted broadly, so possession does not entail legal ownership.",
+          "claim": "An explicit de + possessor phrase can make the possessor clear, and the possessive relation is interpreted broadly, so possession does not entail legal ownership and the explicit phrase does not universally identify ownership either.",
           "status": "supported",
           "sources": [
             "ngb-pos-sig",
@@ -359,40 +386,41 @@
           ]
         }
       ],
-      "operational_limit": "The entry explains ambiguity and does not resolve arbitrary antecedents; it makes no claim about the legal status of the relation."
+      "operational_limit": "The entry explains ambiguity and does not resolve arbitrary antecedents. Su may also address a formal usted/ustedes; it makes no claim about the legal status of the relation."
     },
     {
       "topic": "ellipsis.nominal",
       "claims": [
         {
           "id": "omission",
-          "claim": "A recoverable noun can be omitted in a nominal expression; determiners, adjectives and the preceding discourse help identify the intended referent (la azul y la blanca after camisas).",
+          "claim": "In these anaphoric examples a recoverable noun is omitted, and a determiner or adjective plus the preceding discourse identifies it; omission can also depend on the situation rather than an explicit earlier noun, but this entry stays with the anaphoric examples.",
           "status": "supported",
           "sources": [
+            "ngle-15-7",
             "gtg-elipsis",
             "ngb-elip-nucleo"
           ]
         },
         {
           "id": "agreement",
-          "claim": "Inferred from the recoverability requirement and the article + adjective examples: gender and number cues constrain which noun can be recovered, but agreement alone does not uniquely determine the lexical noun; recovering the antecedent is ordinary agreement in ellipsis rather than a separate lexical inference.",
-          "status": "inference",
+          "claim": "The agreement is between the determiner/adjective and the understood nominal, not a direct syntactic agreement with the earlier plural antecedent: an elided noun may change number to match the antecedent but not gender (NGLE §15.7g, §3.1f).",
+          "status": "supported",
           "sources": [
-            "gtg-elipsis",
-            "ngb-elip-nucleo"
+            "ngle-15-7",
+            "ngle-num"
           ]
         },
         {
           "id": "boundary",
-          "claim": "Inferred: since ellipsis requires recoverability, an article + adjective without a demonstrably recoverable antecedent is not treated as ellipsis here; substantivization and other analyses remain possible for such sequences.",
+          "claim": "Not every article + adjective is ellipsis: NGLE §15.7d records analyses that treat el as pronoun-like rather than assuming an omitted noun, and substantivization remains possible. The entry is restricted to examples with a demonstrably recoverable antecedent.",
           "status": "inference",
           "sources": [
-            "ngb-elip-nucleo",
-            "gtg-elipsis"
+            "ngle-15-7",
+            "ngb-elip-nucleo"
           ]
         }
       ],
-      "operational_limit": "The agreement and boundary claims are bounded inferences from the glossary's graded-recoverability note and the basic grammar's statement that article + adjective is ellipsis when the noun is recoverable."
+      "operational_limit": "The entry keeps to anaphoric examples with an explicit antecedent; it does not decide borderline cases and records the competing el-as-pronoun analysis without adopting it."
     }
   ]
 }

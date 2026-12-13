@@ -5,8 +5,8 @@
     {
       "id": "clitic.object",
       "pattern": "third-person weak pronoun: accusative lo/la/los/las vs dative le/les",
-      "function": "The accusative forms lo, la, los, las mark the direct object; the dative forms le and les mark the indirect object, typically a recipient or affected participant. The pronoun's form shows case, and with lo/la also gender, so the participant's role is read from the construction rather than from English word order.",
-      "usage": "Accusative forms vary in gender and number, while dative forms vary only in number. Leísmo, the use of le(s) for a direct object, is accepted in cultivated usage for a masculine singular person, but not for inanimate referents or generally for feminine ones; the accepted form is masculine because the referent is masculine, not because the direct object is masculine in general. A single le therefore does not establish the referent's gender or the speaker's dialect.",
+      "function": "In the standard case-distinguishing pattern, lo, la, los and las normally mark direct objects, and le and les mark indirect objects. Neuter lo also serves direct objects and nominalized qualities. Grammatical gender is not the same as the human sex of a referent. The construction and context establish a pronoun's role; the forms alone are not infallible.",
+      "usage": "Accusative forms vary in gender and number; dative forms vary only in number. Leísmo, the use of le(s) for a direct object, is accepted for a masculine-person referent, more often in the singular than in the plural, and courtesy leísmo is accepted for a usted addressee, including a feminine one. A single le therefore does not establish the referent's gender, its role, or the speaker's dialect.",
       "example": {
         "es": "A la arquitecta la entrevistaron ayer.",
         "en": "They interviewed the architect yesterday."
@@ -27,7 +27,7 @@
       "id": "clitic.placement",
       "pattern": "weak pronoun before the finite verb or attached to the infinitive/gerund",
       "function": "A weak pronoun precedes a finite indicative or subjunctive verb, follows an affirmative imperative, and attaches to a standalone infinitive or gerund. In eligible verb chains the pronoun may attach to the infinitive or gerund or move before the finite verb without changing the participant role.",
-      "usage": "Negative imperatives take proclisis. Anteposition across two verbs is not available in every chain: haber que + infinitive is rejected by most speakers, with anteposition attested only in some regional speech. Interposed elements such as no also block it. A few chains have no alternative: a pronominal verb that introduces a prepositional complement rejects anteposition.",
+      "usage": "Negative imperatives take proclisis. Anteposition across two verbs is not available in every chain: with haber que + infinitive, most speakers reject placing the infinitive's clitic before haber, and anteposition is attested only in some regional speech. This concerns the placement of that clitic, not the availability of the construction itself.",
       "example": {
         "es": "Debo entregarlo mañana.",
         "en": "I have to hand it in tomorrow."
@@ -47,7 +47,7 @@
     {
       "id": "clitic.cluster",
       "pattern": "se + lo/la/los/las (replacement se before an accusative clitic)",
-      "function": "When dative le or les stands before a third-person accusative clitic, it becomes se: se lo, se la, se los, se las. In this cluster the first clitic corresponds to the recipient and the second tracks the direct object's gender and number.",
+      "function": "When dative le or les stands before a third-person accusative clitic, it becomes se: se lo, se la, se los, se las. Se is invariant and does not itself show whether the recipient is singular or plural. In these clusters the first clitic is the indirect object or recipient, and the second tracks the direct object's gender and number in the standard pattern.",
       "usage": "The plural feature of dative se may be transferred to the second clitic in American and Canary Island usage, especially colloquial (se las vendemos for se la vendemos). Replacement se must be distinguished from reflexive, pronominal and passive-impersonal se: not every se before lo forms this cluster.",
       "example": {
         "es": "Se lo comenté a la directora.",
@@ -68,8 +68,8 @@
     {
       "id": "se.passive",
       "pattern": "se + transitive verb agreeing with a patient subject",
-      "function": "In the passive-reflexive construction a transitive verb takes a patient or theme as subject and agrees with it in third-person number: se venden bicicletas, se vende una bicicleta. The construction suppresses the agent.",
-      "usage": "The agent is not normally expressed: its absence identifies no particular agent and does not entail an accident or the absence of someone responsible. A singular se clause may also admit a pronominal or anticausative reading, so se with a third-person verb is not automatically passive.",
+      "function": "In the passive-reflexive construction a transitive verb takes as subject the participant affected by the event, and the verb agrees with it in third-person number: se venden bicicletas, se vende una bicicleta. The construction does not normally name an agent.",
+      "usage": "The agent is not normally expressed. That absence does not entail that no cause existed or that the event was accidental; a reader can only infer those from context. A singular se clause may instead be anticausative, presenting a change of state without naming a causer, which is not the same as asserting there is no external cause; se with a third-person verb is therefore not automatically passive.",
       "example": {
         "es": "Se pintaron las paredes del pasillo.",
         "en": "The walls of the corridor were painted."
@@ -110,8 +110,8 @@
     {
       "id": "nominal.neutral-lo",
       "pattern": "neuter lo + adjective, participle, prepositional group or clause",
-      "function": "Neuter lo combined with adjectival material heads a definite nominal expression that denotes an abstract or contextual quality or matter without naming a noun: lo importante, lo mejor de Luis, lo dicho. With a prepositional group or clause, the referent is fixed by the discourse, as in lo de ayer.",
-      "usage": "Lo is invariable and cannot combine with nouns. Referential lo heads inanimate nominal expressions; it differs from the accusative object pronoun lo and from the degree pattern lo + adjective + que, and the three are not interchangeable.",
+      "function": "Neuter lo with an adjective, participle or prepositional group heads a definite nominal expression that denotes an abstract or contextual quality or matter without naming a noun: lo importante, lo mejor de Luis, lo dicho. Ordinary lo de + noun phrase or adverb refers to a contextually understood matter, as in lo de ayer, and lo de que + finite clause introduces a clause.",
+      "usage": "Lo is invariable and cannot combine with nouns. Referential lo heads inanimate nominal expressions and does not by itself mean an abstract quality. It differs from the accusative object pronoun lo and from the degree pattern lo + adjective + que.",
       "example": {
         "es": "Lo interesante del viaje fue la gente.",
         "en": "The interesting thing about the trip was the people."
@@ -132,15 +132,15 @@
       "id": "possession.su",
       "pattern": "su / sus + noun",
       "function": "The third-person possessive agrees in number with the possessed noun: su casa, sus casas. The form carries no gender and does not show whether there is one possessor or several.",
-      "usage": "Su may refer to different third-person, usted or ustedes possessors, and the context decides which; the form does not resolve it. An explicit de + possessor phrase can make the possessor clear. The possessive relation is interpreted broadly, so possession does not entail legal ownership.",
+      "usage": "Su may refer to different third-person, usted or ustedes possessors, and the context decides which; the form does not resolve it. An explicit de + possessor phrase can make the possessor clear but does not universally identify ownership. The possessive relation is interpreted broadly, so possession does not entail legal ownership.",
       "example": {
-        "es": "Su coche sigue en el taller.",
-        "en": "Their car is still at the garage."
+        "es": "Hablo de Elena: su coche sigue en el taller.",
+        "en": "I'm talking about Elena: her car is still at the garage."
       },
       "contrast": {
-        "es": "Sus coches siguen en el taller.",
-        "en": "Their cars are still at the garage.",
-        "distinction": "The possessors are the same in both sentences. Su and sus change because the possessed noun is singular or plural, not because the possessors changed."
+        "es": "Hablo de Elena: sus coches siguen en el taller.",
+        "en": "I'm talking about Elena: her cars are still at the garage.",
+        "distinction": "The context names Elena as the possessor in both sentences. Su and sus change because the possessed noun is singular or plural, not because the possessor changed; su never shows how many possessors there are."
       },
       "claim_ids": [
         "agreement",
@@ -152,8 +152,8 @@
     {
       "id": "ellipsis.nominal",
       "pattern": "article/determiner + adjective with a recoverable noun omitted",
-      "function": "A noun can be omitted from a nominal expression when its content is recoverable from the preceding discourse. The article, the adjective and their agreement cues identify the intended noun: after dos camisas, la azul and la blanca both mean a shirt.",
-      "usage": "Gender and number cues constrain which noun can be recovered but do not uniquely determine it. Not every article + adjective is nominal ellipsis: substantivization and other analyses are possible, so the entry is restricted to examples with a demonstrably recoverable antecedent.",
+      "function": "In these anaphoric examples a noun is omitted from a nominal expression when the preceding discourse has made it recoverable. The article, the adjective and their number cues identify the intended noun: after dos camisas, la azul and la blanca each mean one shirt. Omission can also depend on the situation rather than an explicit earlier noun, but this entry stays with the anaphoric examples.",
+      "usage": "Number and gender cues constrain which noun can be recovered but do not uniquely determine it. The agreement is between the determiner or adjective and the understood noun, not with the earlier phrase in a direct way: an elided noun may change number to match the antecedent but not gender. Not every article + adjective is ellipsis; analyses that treat el as pronoun-like remain possible, so the entry is restricted to examples with a demonstrably recoverable antecedent.",
       "example": {
         "es": "Había varios abrigos; me probé el gris.",
         "en": "There were several coats; I tried on the grey one."
@@ -161,7 +161,7 @@
       "contrast": {
         "es": "Me probé el abrigo gris.",
         "en": "I tried on the grey coat.",
-        "distinction": "The first omits abrigos, which the previous clause makes recoverable. The second states the noun explicitly; neither sentence adds information about ownership or result."
+        "distinction": "The first sentence omits the plural abrigos but recovers a singular abrigo, the one that is grey; the elided noun changes number to match the singular article, which is permitted although gender may not change. The second states the noun explicitly."
       },
       "claim_ids": [
         "omission",
@@ -175,7 +175,7 @@
     {
       "id": "P06-C01",
       "es": "La vi desde la ventana.",
-      "en": "I saw her from the window.",
+      "en": "I saw her or it (or you, formal) from the window.",
       "status": "linked",
       "links": [
         {
@@ -189,7 +189,7 @@
           ]
         }
       ],
-      "explanation": "La is the feminine accusative pronoun and marks the direct object of vi. It shows that the referent is grammatically feminine but does not identify it further."
+      "explanation": "La is feminine and marks the direct object of vi. It tells us the referent is grammatically feminine, but the referent could be a woman, a feminine thing, or a formal usted; the sentence does not say which."
     },
     {
       "id": "P06-C02",
@@ -213,7 +213,7 @@
     {
       "id": "P06-C03",
       "es": "Le vi ayer.",
-      "en": "I saw him yesterday.",
+      "en": "I saw him/her/you (formal) yesterday.",
       "status": "linked",
       "links": [
         {
@@ -226,7 +226,7 @@
           ]
         }
       ],
-      "explanation": "With ver, le functions as a direct object: this is the leísmo accepted for a masculine singular person. The masculine is grammatical and comes from the referent, so the form itself does not establish the speaker's region."
+      "explanation": "Le functions as a direct object with ver in this reading. Masculine-person leísmo is one possible interpretation; courtesy leísmo with usted, or another accepted regional use, is also possible. No gender or dialect is inferred from the form."
     },
     {
       "id": "P06-C04",
@@ -318,7 +318,7 @@
           ]
         }
       ],
-      "explanation": "Se stands for the dative recipient and las is the feminine plural direct object. The plural recipients are shown again by a los vecinos."
+      "explanation": "Se stands for the dative recipient, and las is the second clitic. In the ordinary reading there were several feminine things sent. In the documented plural-transfer pattern, las may instead represent a single feminine direct object; a los vecinos shows plural recipients, not the number of items. The sentence gives no way to choose the object count."
     },
     {
       "id": "P06-C09",
@@ -387,10 +387,10 @@
           ]
         }
       ],
-      "explanation": "The singular clause allows two readings: a passive-reflexive one with an unexpressed agent and an anticausative one in which the door closed by itself. The form alone does not decide between them.",
+      "explanation": "The singular clause has two readings. On the passive-reflexive reading an agent is left unexpressed. On the anticausative reading the sentence presents a change of state without naming a causer, which does not mean the closing had no external cause. The form alone does not choose between them.",
       "readings": [
-        "Someone closed the door: passive-reflexive with a suppressed agent.",
-        "The door closed by itself: anticausative reading."
+        "Someone closed the door: passive-reflexive with an agent left unexpressed.",
+        "The door underwent a closing: anticausative reading of a change of state, with no causer named and no claim that there was none."
       ]
     },
     {
@@ -469,7 +469,7 @@
     {
       "id": "P06-C17",
       "es": "No entiendo lo de ayer.",
-      "en": "I don't understand what happened yesterday.",
+      "en": "I don't understand that business about yesterday.",
       "status": "linked",
       "links": [
         {
@@ -482,7 +482,7 @@
           ]
         }
       ],
-      "explanation": "Lo de ayer refers to a matter or event that the discourse identifies. The phrase itself does not spell out what happened; the context supplies it."
+      "explanation": "Lo de ayer refers to some matter, issue or event associated with yesterday. It need not be a single happening, and the phrase itself does not say what it was; the context supplies it."
     },
     {
       "id": "P06-C18",
@@ -520,7 +520,7 @@
           ]
         }
       ],
-      "explanation": "Su agrees with the singular possessed noun casa, but it does not say whose house it is: su could refer to María, to Ana, or to someone else. The sentence does not state ownership."
+      "explanation": "Su agrees with the singular possessed noun casa, but it does not say whose house it is: su could refer to María, to Ana, to a formal usted addressee, or to another salient person. The translation 'her house' is one possible reading, and the sentence states no ownership."
     },
     {
       "id": "P06-C20",
@@ -539,7 +539,7 @@
           ]
         }
       ],
-      "explanation": "Su modifies the singular possessed noun hermano. It does not show whether there is one possessor or several, so the English their keeps that open."
+      "explanation": "Su modifies the singular possessed noun hermano. It does not show whether there is one possessor or several, and it could also mean formal your; 'their' is one convenient rendering, not the only reading."
     },
     {
       "id": "P06-C21",
@@ -558,7 +558,7 @@
           ]
         }
       ],
-      "explanation": "Sus modifies the plural possessed noun hermanas. The plural tracks the sisters, not the number of possessors, which remains unspecified."
+      "explanation": "Sus modifies the plural possessed noun hermanas. The plural tracks the sisters, not the number of possessors, which remains unspecified; 'their' is one convenient rendering, and sus may also mean formal your."
     },
     {
       "id": "P06-C22",
@@ -577,7 +577,7 @@
           ]
         }
       ],
-      "explanation": "Camisas in the preceding clause is the noun recovered by la azul and la blanca. Each of these is feminine singular and refers to one of the two shirts; the noun is omitted because the prior clause makes it recoverable."
+      "explanation": "Camisas in the preceding clause is the noun recovered by la azul and la blanca. Each is feminine singular and refers to one of the two shirts, so the elided noun is singular camisa; the noun is omitted because the prior clause makes it recoverable."
     },
     {
       "id": "P06-C23",
@@ -596,7 +596,7 @@
           ]
         }
       ],
-      "explanation": "El más corto omits the noun libro, which the previous mention of libros makes recoverable. The masculine singular article and adjective match the one book chosen, not the plural set."
+      "explanation": "El más corto omits the noun libro, which the previous mention of libros makes recoverable. The masculine singular article and adjective match the one book chosen, not the plural set; the elided noun keeps gender but takes the singular number of the article."
     },
     {
       "id": "P06-C24",
