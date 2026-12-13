@@ -68,8 +68,8 @@
       "url": "https://www.rae.es/dpd/lo",
       "section": "DPD, lo, §3 (lo de + nombre de persona)",
       "access": "direct",
-      "supports": "lo de + personal name or common noun is used in colloquial and popular speech, especially in the Río de la Plata, in expressions denoting place; it originates in reference to a person's rural property.",
-      "limit": "The entry covers only the place-denoting use with personal names and is retained as a boundary note only; it is not used as evidence for ordinary contextual lo de in this entry.",
+      "supports": "DPD lo §1 refers article (neutro) use to el §1, §2 refers the personal pronoun to pronombres personales átonos, and §3 separately describes lo de + personal name as a colloquial place expression. The entry thus keeps the article and the pronoun apart.",
+      "limit": "The place-name use in §3 is boundary-only and is not used as evidence for ordinary contextual lo de; the article/pronoun distinction is what this record supports here.",
       "access_date": "2026-12-13",
       "retrieved_url": "https://temporalweb.asale.org/dpd/lo"
     },
@@ -138,10 +138,10 @@
     },
     "change-state": {
       "url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/alternancias-de-transitividad-ii-verbos-causativos",
-      "section": "NGLE §34.6a–b, alternancia causativa (change-state verbs)",
+      "section": "NGLE §34.6a–b, §34.6e, alternancia causativa",
       "access": "direct",
-      "supports": "Verbs that admit the causative alternation denote a change-of-state process in the intransitive variant and a causing action in the transitive variant (subir, hervir, engordar); the intransitive clause presents the state change without naming a cause.",
-      "limit": "The section describes the lexical causative alternation and does not classify se + change-of-state verbs specifically; using it to support the anticausative reading of se cerró is a bounded inference.",
+      "supports": "§34.6a–b describe verbs that denote a change of state in the intransitive variant and a causing action in the transitive variant; §34.6e describes the «V1 [transitivo] ~ V2 + se [intransitivo]» variant.",
+      "limit": "The sections describe the causative and the transitive ~ se-intransitive alternation; applying them to a specific singular se clause such as se cerró is a bounded inference, not a categorical classification of every singular se.",
       "access_date": "2026-12-14",
       "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/alternancias-de-transitividad-ii-verbos-causativos"
     },
@@ -149,8 +149,8 @@
       "url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/elipsis-y-an%C3%A1fora-en-los-grupos-nominales-introducidos--por-determinantes",
       "section": "NGLE §15.7a–b, d–e, g",
       "access": "direct",
-      "supports": "A noun may be left understood when a determiner or quantifier recovers it through an anaphoric (or catafórica) relation with an antecedent; several analyses exist, including treating el as pronoun-like rather than assuming ellipsis; §15.7g states that number may diverge between antecedent and tacit nucleus (Su última actuación... las anteriores) while gender may not.",
-      "limit": "Section treats determiners generally; recoverability can also be deictic/situational, and not every article + adjective is ellipsis.",
+      "supports": "A noun may be left understood when a determiner or quantifier recovers it through an anaphoric (or catafórica) relation with an antecedent; several analyses exist, including treating el as pronoun-like rather than assuming ellipsis. §15.7g states that number may diverge between antecedent and tacit nucleus; gender is normally retained, with occasional partitive/inclusive exceptions noted there.",
+      "limit": "§15.7g notes occasional partitive/inclusive gender exceptions, which fall outside this entry's examples. Recoverability can also be deictic/situational; not every article + adjective is ellipsis.",
       "access_date": "2026-12-14",
       "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/elipsis-y-an%C3%A1fora-en-los-grupos-nominales-introducidos--por-determinantes"
     },
@@ -158,10 +158,19 @@
       "url": "https://temporalweb.asale.org/gram%C3%A1tica/morfolog%C3%ADa/introducci%C3%B3n-manifestaciones-gramaticales-del-n%C3%BAmero",
       "section": "NGLE §3.1f–g",
       "access": "direct",
-      "supports": "The article in los Ø de un teatro does not agree with the plural antecedent balcones directly but with a tacit nominal nucleus; an elided noun may change its number to match the antecedent (la hija de Ana y las de Luisa) but not its gender.",
+      "supports": "The article in los Ø de un teatro agrees with a tacit nominal nucleus rather than directly with the plural antecedent; an understood noun may differ in number from its antecedent (la hija de Ana y las de Luisa) while retaining its gender.",
       "limit": "Section is about number morphology and agreement; it supports the mismatch point, not a general theory of every article + adjective sequence.",
       "access_date": "2026-12-14",
       "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/morfolog%C3%ADa/introducci%C3%B3n-manifestaciones-gramaticales-del-n%C3%BAmero"
+    },
+    "gtg-acusativo": {
+      "url": "https://www.rae.es/gtg/acusativo",
+      "section": "GTG, acusativo (third-person accusative forms; neuter lo)",
+      "access": "direct",
+      "supports": "The weak third-person forms lo, la, los, las typically function as direct object; neuter lo can also be a predicate complement (atributo) besides direct object (Me dijo que vendría y me lo creí).",
+      "limit": "Glossary entry; it describes the accusative case forms and notes the neuter lo predicate use, not the article lo.",
+      "access_date": "2026-12-14",
+      "retrieved_url": "https://temporalweb.asale.org/gtg/acusativo"
     }
   },
   "topics": [
@@ -170,11 +179,12 @@
       "claims": [
         {
           "id": "roles",
-          "claim": "In the standard case-distinguishing pattern, lo/la/los/las normally mark direct objects and le/les indirect objects; the construction and context establish their role, and the forms alone are not infallible. Neuter lo also marks a direct object or a nominalized quality, and grammatical gender is not the same as the human sex of a referent.",
+          "claim": "In the standard case-distinguishing pattern, lo/la/los/las normally mark direct objects and le/les indirect objects; the construction and context establish their role, and the forms alone are not infallible. Lo may be masculine singular or neuter as a direct-object pronoun, and neuter lo can refer to a previously expressed proposition; the neutral article lo in lo importante is a different use. Grammatical gender is not the same as the human sex of a referent.",
           "status": "supported",
           "sources": [
             "dpd-pron",
-            "dpd-leismo"
+            "gtg-acusativo",
+            "dpd-lo"
           ]
         },
         {
@@ -282,8 +292,8 @@
         },
         {
           "id": "boundary",
-          "claim": "Impersonal se with personal a and a singular verb is not the agreeing passive; a singular se clause may also admit an anticausative reading, in which the sentence presents a change of state without naming a causer, not necessarily without an external cause. The anticausative reading rests on the causative alternation described in NGLE §34.6.",
-          "status": "supported",
+          "claim": "Impersonal se with personal a and a singular verb is not the agreeing passive; a singular se clause may also admit an anticausative reading, presenting a change of state without naming a causer, not necessarily without an external cause. NGLE §34.6e describes transitive ~ V2 + se intransitive alternations; applying that pattern to se cerró is a bounded inference, not a categorical classification of every singular se.",
+          "status": "inference",
           "sources": [
             "dpd-se",
             "change-state"
@@ -403,7 +413,7 @@
         },
         {
           "id": "agreement",
-          "claim": "The agreement is between the determiner/adjective and the understood nominal, not a direct syntactic agreement with the earlier plural antecedent: an elided noun may change number to match the antecedent but not gender (NGLE §15.7g, §3.1f).",
+          "claim": "The agreement is between the determiner/adjective and the understood nominal, not a direct syntactic agreement with the earlier plural antecedent: the understood noun may differ in number from its antecedent, and in these anaphoric examples it retains the antecedent's grammatical gender (NGLE §15.7g, §3.1f).",
           "status": "supported",
           "sources": [
             "ngle-15-7",

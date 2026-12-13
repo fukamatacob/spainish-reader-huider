@@ -1,73 +1,52 @@
 # GRAMMAR-REFERENCE-AUTHORING-B06 — REPORT
 
-Status: READY FOR TL REVIEW (after FIX-01)
+Status: READY FOR TL REVIEW (after FIX-02)
 
 ## Assignment
 
-- Issue: #142; GO comment 7678945535, review comment 7680333806 (FIX-01).
-- Base SHA for the original batch: `617da00f48fc58fc7b9791725214cfcd6722219a`.
-- Base SHA for FIX-01: `0425c21487ab128a71964437bbf31e97b05ced35`.
+- Issue: #142; GO 7678945535, B06/FIX-01 review 7680333806, B06/FIX-02 GO 7680606302.
+- Base for this revision: `9516847d3e487bef6fa72ef78218820152955226`.
 - Branch: `task/grammar-reference-authoring-b06`; same worktree.
-- Output: `experiments/grammar-reference-authoring-b06/source-map.json`, `batch.json`, this report. No frozen file modified.
+- Output: `source-map.json`, `batch.json`, this report. No frozen file modified.
 
 ## Model route
 
-Owner-configured route: DeepSeek via Claude Code. The session alias reports Claude Sonnet 5; per the B05 TL note this label is a compatibility alias, not backend evidence. No credentials inspected. No Codex calls.
+Owner-configured route: DeepSeek via Claude Code. The session alias reports Claude Sonnet 5; the alias is not backend evidence. No credentials inspected. No Codex calls.
 
 ## Source access
 
-Live `www.rae.es` returns 403; all sources were opened on the official ASALE mirror `temporalweb.asale.org`. Every source record carries `access: direct`, the section anchor, the canonical `url`, the `retrieved_url` (mirror) and `access_date`.
+Live `www.rae.es` returns 403; sources were read on the official ASALE mirror `temporalweb.asale.org`. Records carry `access` (`direct` only where I actually opened the passage), `section`, canonical `url`, `retrieved_url` and `access_date`.
 
-Sources read for the original batch (access date 2026-12-13): DPD *pronombres personales átonos* (§1, §6b), *se* (§1a, §2.1–2.3), *leísmo* (§1–2, §4g), *el* §1, *lo* §3; NGLE §16.7a–c, §16.12a–m, §14.9a–m, §18.2, §18.5a–b; NGB §11.2.2, §11.2.3.2, §11.2.6, §7.6.4; GTG *elipsis*.
+Read for this revision (access date 2026-12-14): GTG `acusativo`; NGLE §15.7g and §3.1f–g; NGLE §34.6a–b and §34.6e; DPD `leísmo` §2, §4g; DPD `lo` entries. Previous verification (2026-12-13) is unchanged.
 
-Sources read for FIX-01 (access date 2026-12-14):
+`source-map.json` now has 19 source records. Counts read from the JSON: **20 supported, 4 inference, 0 unverified**.
 
-- NGLE §15.7 (elipsis y anáfora), §15.7a–b, d–e, g.
-- NGLE §3.1f–g (número, concordancia, number of tacit nucleus).
-- NGLE §34.6a–b (alternancia causativa), via the design source-map pointer.
-- DPD *leísmo* §2 and §4g re-read for the exact boundaries.
+## Changes applied under FIX-02
 
-`source-map.json` has 18 source records. One of them, `dpd-lo`, is retained only as a boundary note for the regional *lo de* + personal-name place use; it is not cited as evidence for ordinary contextual `lo de`, and no claim references it.
+1. `clitic.object` function: replaced "Neuter lo also serves direct objects and nominalized qualities" with the TL wording — `lo` may be masculine singular or neuter as a direct-object pronoun, neuter `lo` can refer to a previously expressed proposition, and the neutral article `lo` in `lo importante` is a different use. Usage scoped: masculine/feminine accusatives vary in gender and number; neuter `lo` does not. `roles` claim given the equivalent wording and now cites `gtg-acusativo` (new record, actually opened: neuter `lo` is direct object or predicate complement) plus `dpd-lo`, whose record now separates the article/pronoun distinction from the place-name boundary.
+2. C18 explanation replaced exactly as instructed; C08 "several feminine things" → "several grammatically feminine referents".
+3. `clitic.placement` function now opens "In contemporary standard Spanish,".
+4. `ellipsis.nominal` usage: "an elided noun may change number to match the antecedent but not gender" → "the understood noun may differ in number from its antecedent; in these anaphoric examples it retains the antecedent's grammatical gender". Same correction in the `agreement` claim and in `ngle-num.supports`. Contrast distinction replaced with the TL wording (singular `abrigo` implied by plural `abrigos`; singular article/adjective point to one coat). `ngle-15-7` supports/limit scoped: gender normally retained, §15.7g partitive/inclusive exceptions noted as outside this entry's examples. C22 now says the earlier mention of `camisas` makes `camisa` recoverable.
+5. `se.passive/boundary` status changed to **inference**, citing `change-state` with §34.6e added; support/limit text says the transitive ~ `se`-intransitive alternation supports the reading but does not categorize every singular `se`. `agent` claim unchanged.
+6. Report asserts recomputed counts and the targeted checks below.
 
-## Evidence map
-
-Eight topics, three prescribed claim IDs each. Counts read from the JSON after FIX-01:
-
-| Status | Count |
-|---|---|
-| supported | 21 |
-| inference | 3 |
-| unverified | 0 |
-
-Changes in the map under FIX-01:
-
-- `clitic.object` roles/variation rewritten: standard case-distinguishing pattern, neuter lo included, grammatical gender separated from human sex; leísmo described as masculine-person (more often singular) plus courtesy leísmo with usted, not a categorical plural ban.
-- `clitic.cluster` replacement/roles rewritten: se does not distinguish le from les; first clitic described as indirect object/recipient; §6b plural transfer recorded.
-- `se.passive` agent claim reclassified to **inference** (absence of an overt agent does not entail absence of a cause or an accident). Boundary claim now cites NGLE §34.6 for the anticausative reading.
-- `ellipsis.nominal` agreement and boundary claims raised to **supported** on the direct NGLE §15.7g and §3.1f–g passages (elided noun may change number but not gender; competing pronoun-like analysis of `el`).
-- `nominal.neutral-lo` contextual claim relies on NGLE §14.9 only; `dpd-lo` removed from its evidence.
+`ellipsis.nominal/boundary` remains **inference** (its full scope is not directly stated in one passage); `agreement` and `omission` are supported.
 
 ## Structural check
 
-Ran the exact B06 overlay block from the GO, plus the exact fixed-sentence, ordering and uniqueness assertions.
+Ran the exact B06 overlay block, the exact fixed-sentence/order assertions, and the cross-batch uniqueness check.
 
-Result: `B06 structural PASS 8 24`; exact 24 sentences and IDs PASS; example uniqueness against pilot and B05 PASS. Statuses: linked 21, negative 2, ambiguous 1. Claim statuses: 21 supported, 3 inference. A structural PASS does not verify authorship, grammatical support or translation.
+- `B06 structural PASS 8 24`
+- Exact 24 sentences and IDs PASS; uniqueness vs pilot/B05 PASS.
+- Case statuses: linked 21, negative 2, ambiguous 1.
+- Claim statuses: supported 20, inference 4.
+- Targeted assertions PASS: no "match the antecedent" in `ellipsis.nominal`; no "nominalized qualities" in `clitic.object`; C18 starts "Lo is a direct-object pronoun here."; `clitic.placement` opens "In contemporary standard Spanish,"; `se.passive/boundary` is inference.
 
-## Substantive self-corrections (FIX-01)
-
-- C03: English now "I saw him/her/you (formal) yesterday"; explanation presents masculine-person leísmo as one reading, courtesy leísmo and other accepted uses as possible, and infers no gender or dialect.
-- C01/C18: English keeps an ordinary translation, and the explanations flag the alternative referents (feminine thing, formal usted for C01; C18 states "it" is a natural reading, not a rule that lo denotes a thing).
-- C08: no longer claims `las` proves several direct objects; ordinary reading stated, plural-transfer alternative given, and the object count left open.
-- C12: removed "by itself"; both readings restated as (i) suppressed agent and (ii) change of state with no causer named and no claim that none existed.
-- `possession.su` example/contrast: both now say "Hablo de Elena…" so the possessor is explicitly the same; distinction states su/sus mark the number of cars, not of possessors.
-- C19–C21: acknowledge María, Ana, a formal addressee or another salient person; "their"/"her" flagged as one rendering, and formal *your* noted for C20–C21.
-- `ellipsis.nominal`: function scoped to anaphoric examples with a note that situational omission exists; distinction corrected to plural `abrigos` → singular `abrigo` (number may change, gender may not); C22 uses singular `camisa`.
-- `clitic.placement`: usage scoped to contemporary standard and to placement of the infinitive's clitic before `haber`, not the availability of the construction; the unnecessary claims about interposed `no` and pronominal prepositional complements were removed from the entry text.
-- `nominal.neutral-lo`: pattern narrowed; ordinary `lo de` + NP/adverb distinguished from `lo de que` + finite clause; C17 changed to "that business about yesterday".
+A structural PASS does not verify authorship, grammatical support or translation.
 
 ## Limitations
 
-- No `regional_scope`: no approved regional claim; documented variation stays in `usage`.
-- Three inference claims remain; each names the verified passage and the added step.
+- Four inference claims remain (neutral-lo contrast, ellipsis agreement basis, ellipsis boundary, se.passive boundary); each names the verified passage and the added step.
+- No `regional_scope`; documented variation stays in `usage`.
 - Token count and cost: UNKNOWN.
-- No merge, no next batch, no Codex.
+- No merge, no next batch.

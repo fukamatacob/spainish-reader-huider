@@ -5,8 +5,8 @@
     {
       "id": "clitic.object",
       "pattern": "third-person weak pronoun: accusative lo/la/los/las vs dative le/les",
-      "function": "In the standard case-distinguishing pattern, lo, la, los and las normally mark direct objects, and le and les mark indirect objects. Neuter lo also serves direct objects and nominalized qualities. Grammatical gender is not the same as the human sex of a referent. The construction and context establish a pronoun's role; the forms alone are not infallible.",
-      "usage": "Accusative forms vary in gender and number; dative forms vary only in number. Leísmo, the use of le(s) for a direct object, is accepted for a masculine-person referent, more often in the singular than in the plural, and courtesy leísmo is accepted for a usted addressee, including a feminine one. A single le therefore does not establish the referent's gender, its role, or the speaker's dialect.",
+      "function": "In the standard case-distinguishing pattern, lo, la, los and las normally mark direct objects, and le and les mark indirect objects. The form lo may be masculine singular or neuter when used as a direct-object pronoun; neuter lo can refer to a previously expressed proposition. The neutral article lo in lo importante is a different use. Grammatical gender is not the same as the human sex of a referent. The construction and context establish a pronoun's role; the forms alone are not infallible.",
+      "usage": "Masculine and feminine accusative forms vary in gender and number, while neuter lo does not vary; dative forms vary only in number. Leísmo, the use of le(s) for a direct object, is accepted for a masculine-person referent, more often in the singular than in the plural, and courtesy leísmo is accepted for a usted addressee, including a feminine one. A single le therefore does not establish the referent's gender, its role, or the speaker's dialect.",
       "example": {
         "es": "A la arquitecta la entrevistaron ayer.",
         "en": "They interviewed the architect yesterday."
@@ -26,7 +26,7 @@
     {
       "id": "clitic.placement",
       "pattern": "weak pronoun before the finite verb or attached to the infinitive/gerund",
-      "function": "A weak pronoun precedes a finite indicative or subjunctive verb, follows an affirmative imperative, and attaches to a standalone infinitive or gerund. In eligible verb chains the pronoun may attach to the infinitive or gerund or move before the finite verb without changing the participant role.",
+      "function": "In contemporary standard Spanish, a weak pronoun precedes a finite indicative or subjunctive verb, follows an affirmative imperative, and attaches to a standalone infinitive or gerund. In eligible verb chains the pronoun may attach to the infinitive or gerund or move before the finite verb without changing the participant role.",
       "usage": "Negative imperatives take proclisis. Anteposition across two verbs is not available in every chain: with haber que + infinitive, most speakers reject placing the infinitive's clitic before haber, and anteposition is attested only in some regional speech. This concerns the placement of that clitic, not the availability of the construction itself.",
       "example": {
         "es": "Debo entregarlo mañana.",
@@ -153,7 +153,7 @@
       "id": "ellipsis.nominal",
       "pattern": "article/determiner + adjective with a recoverable noun omitted",
       "function": "In these anaphoric examples a noun is omitted from a nominal expression when the preceding discourse has made it recoverable. The article, the adjective and their number cues identify the intended noun: after dos camisas, la azul and la blanca each mean one shirt. Omission can also depend on the situation rather than an explicit earlier noun, but this entry stays with the anaphoric examples.",
-      "usage": "Number and gender cues constrain which noun can be recovered but do not uniquely determine it. The agreement is between the determiner or adjective and the understood noun, not with the earlier phrase in a direct way: an elided noun may change number to match the antecedent but not gender. Not every article + adjective is ellipsis; analyses that treat el as pronoun-like remain possible, so the entry is restricted to examples with a demonstrably recoverable antecedent.",
+      "usage": "Number and gender cues constrain which noun can be recovered but do not uniquely determine it. The agreement is between the determiner or adjective and the understood noun, not with the earlier phrase in a direct way: the understood noun may differ in number from its antecedent; in these anaphoric examples it retains the antecedent's grammatical gender. Not every article + adjective is ellipsis; analyses that treat el as pronoun-like remain possible, so the entry is restricted to examples with a demonstrably recoverable antecedent.",
       "example": {
         "es": "Había varios abrigos; me probé el gris.",
         "en": "There were several coats; I tried on the grey one."
@@ -161,7 +161,7 @@
       "contrast": {
         "es": "Me probé el abrigo gris.",
         "en": "I tried on the grey coat.",
-        "distinction": "The first sentence omits the plural abrigos but recovers a singular abrigo, the one that is grey; the elided noun changes number to match the singular article, which is permitted although gender may not change. The second states the noun explicitly."
+        "distinction": "The first sentence leaves singular abrigo unspoken; the earlier plural abrigos makes the noun recoverable. The singular article and adjective refer to one coat, not the whole set. The second sentence states abrigo explicitly."
       },
       "claim_ids": [
         "omission",
@@ -318,7 +318,7 @@
           ]
         }
       ],
-      "explanation": "Se stands for the dative recipient, and las is the second clitic. In the ordinary reading there were several feminine things sent. In the documented plural-transfer pattern, las may instead represent a single feminine direct object; a los vecinos shows plural recipients, not the number of items. The sentence gives no way to choose the object count."
+      "explanation": "Se stands for the dative recipient, and las is the second clitic. In the ordinary reading there were several grammatically feminine referents sent. In the documented plural-transfer pattern, las may instead represent a single feminine direct object; a los vecinos shows plural recipients, not the number of items. The sentence gives no way to choose the object count."
     },
     {
       "id": "P06-C09",
@@ -501,7 +501,7 @@
           ]
         }
       ],
-      "explanation": "Lo is the accusative object pronoun for the thing put away. It is not the neuter nominal lo of lo importante."
+      "explanation": "Lo is a direct-object pronoun here. 'It' is a natural reading in this context, but the form alone does not establish whether the referent is an object, a person, or other contextually understood content. This is not the neutral article lo in lo importante."
     },
     {
       "id": "P06-C19",
@@ -577,7 +577,7 @@
           ]
         }
       ],
-      "explanation": "Camisas in the preceding clause is the noun recovered by la azul and la blanca. Each is feminine singular and refers to one of the two shirts, so the elided noun is singular camisa; the noun is omitted because the prior clause makes it recoverable."
+      "explanation": "The earlier mention of camisas makes the noun camisa recoverable. La azul and la blanca each refer to one of the two shirts, so the recovered noun is singular."
     },
     {
       "id": "P06-C23",
