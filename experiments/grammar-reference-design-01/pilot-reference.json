@@ -1,0 +1,250 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "id": "aspect.habit",
+      "pattern": "soler + infinitive",
+      "function": "Soler says what a person or thing usually does. It presents a practice rather than locating one occurrence in time.",
+      "usage": "The present and imperfect are the ordinary forms, in both indicative and subjunctive. Present perfect is documented but uncommon; do not generate or teach the full paradigm from this pattern.",
+      "example": {
+        "es": "Rosa suele regar el patio al amanecer.",
+        "en": "Rosa usually waters the patio at dawn."
+      },
+      "contrast": {
+        "es": "Rosa regó el patio al amanecer.",
+        "en": "Rosa watered the patio at dawn.",
+        "distinction": "The first describes a routine. The second reports a past occurrence."
+      },
+      "claim_ids": [
+        "meaning",
+        "forms"
+      ],
+      "uncertainty": "Auxiliary classification is outside this topic."
+    },
+    {
+      "id": "aspect.continue",
+      "pattern": "seguir + gerund; seguir sin + infinitive",
+      "function": "The gerund describes a situation that held before and still holds at the reference time. With sin, what persists is the absence of the action.",
+      "usage": "The continuation can concern an ongoing episode or a recurring activity. It says nothing about whether there were pauses between occasions.",
+      "example": {
+        "es": "Julia sigue dando clases de noche.",
+        "en": "Julia still teaches evening classes."
+      },
+      "contrast": {
+        "es": "Julia sigue sin dar clases de noche.",
+        "en": "Julia still does not teach evening classes.",
+        "distinction": "The first takes the teaching as continuing; the second presents its absence as continuing."
+      },
+      "claim_ids": [
+        "meaning",
+        "interruption",
+        "absence"
+      ],
+      "uncertainty": "Do not infer the starting date or uninterrupted teaching."
+    },
+    {
+      "id": "aspect.elapsed",
+      "pattern": "llevar + temporal duration + gerund or sin + infinitive",
+      "function": "Llevar measures how long the situation or absence has extended up to the reference point.",
+      "usage": "The reference point may be past. For repeated events the period need not be uninterrupted. The duration does not say whether a task reached its goal.",
+      "example": {
+        "es": "Llevaba seis meses buscando piso cuando conoció a Vera.",
+        "en": "They had been looking for an apartment for six months when they met Vera."
+      },
+      "contrast": {
+        "es": "Buscó piso durante seis meses.",
+        "en": "They looked for an apartment for six months.",
+        "distinction": "Llevaba measures the duration up to that meeting. Buscó presents a bounded search. Neither example by itself states that an apartment was found."
+      },
+      "claim_ids": [
+        "duration",
+        "absence",
+        "endpoint"
+      ],
+      "uncertainty": "Other uses of llevar, such as a participle agreeing with an object, need separate treatment."
+    },
+    {
+      "id": "concession.aunque",
+      "pattern": "aunque + indicative or subjunctive",
+      "function": "Aunque sets up a possible obstacle and says what holds or is planned despite it. Mood helps the speaker present the obstacle as information, background, or a possibility.",
+      "usage": "Factual concessions allow either mood. Context can establish the fact independently of the subjunctive. Do not select even if from mood alone.",
+      "example": {
+        "es": "Aunque la puerta esté cerrada, el guardia está dentro; acabamos de comprobar ambas cosas.",
+        "en": "Even though the door is shut, the guard is inside; we just checked both things."
+      },
+      "contrast": {
+        "es": "Aunque la puerta esté cerrada cuando lleguemos, podremos esperar afuera.",
+        "en": "Even if the door is shut when we arrive, we can wait outside.",
+        "distinction": "Esté is unchanged. The check establishes the first fact; the time of arrival leaves the second situation open."
+      },
+      "claim_ids": [
+        "function",
+        "background",
+        "resolution"
+      ],
+      "uncertainty": "Without discourse, some occurrences retain factual and hypothetical readings."
+    },
+    {
+      "id": "degree.lo-que",
+      "pattern": "lo + gradable adjective or adverb + que-clause",
+      "function": "This pattern makes the strength of a property salient, allowing an English how-clause. It need not assign a numeric measurement.",
+      "usage": "Lo is unchanged. In adjectival uses the adjective can agree with the subject of the predication; an adverb does not inflect. Referential lo and the sequence lo que have other functions.",
+      "example": {
+        "es": "Me asombró lo tranquilas que estaban las pacientes.",
+        "en": "I was surprised by how calm the patients were."
+      },
+      "contrast": {
+        "es": "Me asombró que las pacientes estuvieran tranquilas.",
+        "en": "I was surprised that the patients were calm.",
+        "distinction": "The first makes the degree of calm the focus; the second makes the fact of their being calm the focus."
+      },
+      "claim_ids": [
+        "degree",
+        "agreement"
+      ],
+      "uncertainty": "No assumption about the unique syntactic label of que."
+    },
+    {
+      "id": "se.affected",
+      "pattern": "pronominal change-of-state verb + affected dative, as in se me cayó",
+      "function": "The item undergoing change is the subject; the weak dative adds whose situation the event affected. Se belongs to the pronominal verb construal.",
+      "usage": "Restrict this entry to the demonstrated change-of-state use. The dative alone does not establish ownership, an accident, a cause or responsibility.",
+      "example": {
+        "es": "Se nos rompió el proyector del aula.",
+        "en": "The classroom projector broke down on us."
+      },
+      "contrast": {
+        "es": "Se rompió el proyector del aula.",
+        "en": "The classroom projector broke down.",
+        "distinction": "Nos adds the affected group. Neither version tells us who owned the projector or why it stopped working."
+      },
+      "claim_ids": [
+        "dative",
+        "se-role",
+        "entailment"
+      ],
+      "uncertainty": "Degree of involvement or responsibility is unresolved without context."
+    },
+    {
+      "id": "tense.perfective-view",
+      "pattern": "simple preterite versus imperfect in narrative",
+      "function": "The preterite presents a past situation as a whole. The imperfect can make it the background being viewed from inside.",
+      "usage": "Bounding an activity is different from asserting it achieved its goal. Lexical meaning and surrounding phrases can establish a result.",
+      "example": {
+        "es": "Busqué la credencial toda la tarde, pero no la encontré.",
+        "en": "I looked for the badge all afternoon, but didn't find it."
+      },
+      "contrast": {
+        "es": "Buscaba la credencial cuando sonó el timbre.",
+        "en": "I was looking for the badge when the buzzer sounded.",
+        "distinction": "Busqué frames a past search as a whole; buscaba places the buzzer during the search. Neither verb form entails finding."
+      },
+      "claim_ids": [
+        "viewpoint",
+        "achievement"
+      ],
+      "uncertainty": "Do not apply the noncompletion warning to deny results explicitly expressed by the predicate."
+    },
+    {
+      "id": "relative.nonidentified",
+      "pattern": "noun + restrictive que-clause in subjunctive or indicative",
+      "function": "A relative can specify the properties a candidate needs rather than tell us about an already identified candidate.",
+      "usage": "For this contrast, an indefinite nominal in a search context supports a requirement reading. Other relative clauses have other mood triggers.",
+      "example": {
+        "es": "Busco un técnico que repare instrumentos antiguos.",
+        "en": "I'm looking for a technician who can repair antique instruments."
+      },
+      "contrast": {
+        "es": "Ya encontré a un técnico que repara instrumentos antiguos.",
+        "en": "I've already found a technician who repairs antique instruments.",
+        "distinction": "The first describes the required kind of technician; the second describes someone the speaker says they found."
+      },
+      "claim_ids": [
+        "mood",
+        "limit"
+      ],
+      "uncertainty": "Do not infer nonexistence of a suitable technician."
+    },
+    {
+      "id": "lex.realize",
+      "pattern": "darse cuenta de + noun phrase or que-clause",
+      "function": "The fixed expression presents noticing or coming to understand. The phrase after de names the content of awareness.",
+      "usage": "Person in the pronominal expression tracks the experiencer. Keep de before a finite que clause in this construction.",
+      "example": {
+        "es": "Nos dimos cuenta de que el pasillo quedaba a oscuras.",
+        "en": "We realized that the corridor was left dark."
+      },
+      "contrast": {
+        "es": "Tuvimos en cuenta que el pasillo quedaba a oscuras.",
+        "en": "We took into account that the corridor was left dark.",
+        "distinction": "The first reports awareness; the second factors information into a decision and selects no de."
+      },
+      "claim_ids": [
+        "sense",
+        "complement"
+      ],
+      "uncertainty": "Do not map other uses of dar or cuenta by surface resemblance."
+    },
+    {
+      "id": "condition.de-inf",
+      "pattern": "de + infinitive; de haber + participle",
+      "function": "The nonfinite part can state what would have to hold for the main situation. The compound infinitive puts that condition earlier.",
+      "usage": "The relation with the following clause establishes the condition. De alone does not mean if, and a simple infinitive need not describe an unreal past.",
+      "example": {
+        "es": "De haber visto el cartel, habría cerrado la ventana.",
+        "en": "If I had seen the sign, I would have closed the window."
+      },
+      "contrast": {
+        "es": "De ver el cartel al llegar, avisaré al portero.",
+        "en": "If I see the sign when I arrive, I'll tell the caretaker.",
+        "distinction": "Compound and simple infinitives differ in temporal anchoring; the main clause helps distinguish an alternative past from an open future."
+      },
+      "claim_ids": [
+        "conditional",
+        "time"
+      ],
+      "uncertainty": "No need to classify de as conjunction or preposition in the reader entry."
+    },
+    {
+      "id": "scope.not-all",
+      "pattern": "no todos/todas + predicate",
+      "function": "The sentence denies that the predicate holds for the whole group.",
+      "usage": "It usually suggests a contrast within the group. It leaves open exactly how many meet the condition and can be followed by an explicit denial for all.",
+      "example": {
+        "es": "No todas las luces del patio funcionan.",
+        "en": "Not all the courtyard lights work."
+      },
+      "contrast": {
+        "es": "No funciona ninguna luz del patio.",
+        "en": "None of the courtyard lights work.",
+        "distinction": "The first rejects the all-working claim. The second says zero work."
+      },
+      "claim_ids": [
+        "scope",
+        "implication"
+      ],
+      "uncertainty": "Discontinuous todos ... no can need its own interpretation."
+    },
+    {
+      "id": "address.voseo",
+      "pattern": "vos with locally used singular verb forms",
+      "function": "Vos addresses one person familiarly; English you normally leaves the regional choice unmarked.",
+      "usage": "Pronoun and inflection patterns may mix, and appropriateness depends on place and relationship. Vos does not mean plural here.",
+      "example": {
+        "es": "¿Vos tenés la entrada del museo?",
+        "en": "Do you have the museum ticket?"
+      },
+      "contrast": {
+        "es": "¿Tú tienes la entrada del museo?",
+        "en": "Do you have the museum ticket?",
+        "distinction": "Both refer to one addressee; the first uses a voseo pairing exemplified in Rioplatense Spanish, the second tuteo."
+      },
+      "claim_ids": [
+        "address",
+        "regional"
+      ],
+      "uncertainty": "Do not infer the speaker's nationality from one verb.",
+      "regional_scope": "Rioplatense example; other voseo systems differ."
+    }
+  ]
+}

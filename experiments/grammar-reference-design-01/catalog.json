@@ -1,0 +1,1564 @@
+{
+  "version": 1,
+  "topics": [
+    {
+      "id": "nominal.lexical-number",
+      "label": "Lexical plural and count readings",
+      "family": "nominal",
+      "scope": "Number marking can select a lexical sense or recategorize material as countable.",
+      "stage": "deferred",
+      "difficulty": "medium",
+      "priority_reason": "Useful only where it changes interpretation.",
+      "observed_frequency": null,
+      "cefr": null,
+      "pcic_sections": [
+        1
+      ],
+      "source_status": "section-only",
+      "source_ids": [],
+      "relations": [
+        {
+          "type": "related",
+          "target": "agreement.nominal"
+        }
+      ],
+      "boundary_or_gap": "Keep ordinary plural formation in dictionary."
+    },
+    {
+      "id": "nominal.proper-article",
+      "label": "Articles with names",
+      "family": "nominal",
+      "scope": "Article with a name can be lexical, familiar, geographical or contrastive.",
+      "stage": "deferred",
+      "difficulty": "medium",
+      "priority_reason": "Region-specific comparison needed.",
+      "observed_frequency": null,
+      "cefr": null,
+      "pcic_sections": [
+        1,
+        3
+      ],
+      "source_status": "section-only",
+      "source_ids": [],
+      "relations": [
+        {
+          "type": "related",
+          "target": "determiner.identifiability"
+        }
+      ],
+      "boundary_or_gap": "No blanket rule for place or personal names."
+    },
+    {
+      "id": "agreement.nominal",
+      "label": "Agreement and referent cues",
+      "family": "nominal",
+      "scope": "Agreement and adjective position help identify a noun or reading.",
+      "stage": "deferred",
+      "difficulty": "low",
+      "priority_reason": "Explain where agreement resolves an ambiguity.",
+      "observed_frequency": null,
+      "cefr": null,
+      "pcic_sections": [
+        1,
+        2,
+        10
+      ],
+      "source_status": "section-only",
+      "source_ids": [],
+      "relations": [
+        {
+          "type": "contrast",
+          "target": "ellipsis.nominal"
+        }
+      ],
+      "boundary_or_gap": "Split constituent agreement from lexical gender."
+    },
+    {
+      "id": "adjective.position",
+      "label": "Adjective position and interpretation",
+      "family": "nominal",
+      "scope": "Prenominal versus postnominal position can affect construal.",
+      "stage": "deferred",
+      "difficulty": "medium",
+      "priority_reason": "Important where a translation changes.",
+      "observed_frequency": null,
+      "cefr": null,
+      "pcic_sections": [
+        2,
+        10
+      ],
+      "source_status": "section-only",
+      "source_ids": [],
+      "relations": [
+        {
+          "type": "related",
+          "target": "agreement.nominal"
+        }
+      ],
+      "boundary_or_gap": "Require lexical contrasts before drafting."
+    },
+    {
+      "id": "degree.comparison",
+      "label": "Comparisons of property or quantity",
+      "family": "degree",
+      "scope": "Comparison than-phrase and equative set a standard.",
+      "stage": "deferred",
+      "difficulty": "medium",
+      "priority_reason": "Useful when form-to-meaning is indirect.",
+      "observed_frequency": null,
+      "cefr": null,
+      "pcic_sections": [
+        2,
+        6,
+        8,
+        15
+      ],
+      "source_status": "section-only",
+      "source_ids": [],
+      "relations": [
+        {
+          "type": "contrast",
+          "target": "degree.lo-que"
+        }
+      ],
+      "boundary_or_gap": "Separate intensification from comparison."
+    },
+    {
+      "id": "degree.lo-que",
+      "label": "How strong a property is",
+      "family": "degree",
+      "scope": "Invariable lo plus gradable material and que highlights a degree; adjective can agree with the predication subject.",
+      "stage": "first",
+      "difficulty": "high",
+      "priority_reason": "High risk of misreading feminine and plural forms.",
+      "observed_frequency": null,
+      "cefr": null,
+      "pcic_sections": [
+        2,
+        3,
+        8,
+        15
+      ],
+      "source_status": "claim-mapped",
+      "source_ids": [
+        "degree",
+        "lo-neutral"
+      ],
+      "relations": [
+        {
+          "type": "contrast",
+          "target": "nominal.neutral-lo"
+        }
+      ],
+      "boundary_or_gap": "Keep full syntactic classification open."
+    },
+    {
+      "id": "nominal.neutral-lo",
+      "label": "Abstract or contextual lo",
+      "family": "nominal",
+      "scope": "Neuter lo can package an aspect or matter without naming a noun.",
+      "stage": "deferred",
+      "difficulty": "medium",
+      "priority_reason": "Supports contrast with degree lo.",
+      "observed_frequency": null,
+      "cefr": null,
+      "pcic_sections": [
+        3,
+        7,
+        10
+      ],
+      "source_status": "section-only",
+      "source_ids": [],
+      "relations": [
+        {
+          "type": "contrast",
+          "target": "clitic.object"
+        }
+      ],
+      "boundary_or_gap": "Split abstract qualities and lo de if user explanation changes."
+    },
+    {
+      "id": "determiner.identifiability",
+      "label": "Tracking identifiable referents",
+      "family": "reference",
+      "scope": "Definite, indefinite and demonstrative choices track discourse, genericity and pointing.",
+      "stage": "deferred",
+      "difficulty": "low",
+      "priority_reason": "Useful for ambiguity in reading.",
+      "observed_frequency": null,
+      "cefr": null,
+      "pcic_sections": [
+        3,
+        4,
+        10
+      ],
+      "source_status": "section-only",
+      "source_ids": [],
+      "relations": [
+        {
+          "type": "related",
+          "target": "discourse.demonstrative"
+        }
+      ],
+      "boundary_or_gap": "Do not collapse definiteness into prior mention."
+    },
+    {
+      "id": "discourse.demonstrative",
+      "label": "Pointing back to discourse",
+      "family": "discourse",
+      "scope": "Demonstratives can resume a previously stated fact or phrase.",
+      "stage": "deferred",
+      "difficulty": "medium",
+      "priority_reason": "Resolve what this/that refers to.",
+      "observed_frequency": null,
+      "cefr": null,
+      "pcic_sections": [
+        4
+      ],
+      "source_status": "section-only",
+      "source_ids": [],
+      "relations": [
+        {
+          "type": "narrower-than",
+          "target": "determiner.identifiability"
+        }
+      ],
+      "boundary_or_gap": "Include demonstrative discrimination across register."
+    },
+    {
+      "id": "possession.su",
+      "label": "Possessor ambiguity with su",
+      "family": "reference",
+      "scope": "Su agrees with the possessed noun; the possessor may remain unclear.",
+      "stage": "deferred",
+      "difficulty": "low",
+      "priority_reason": "Prevents unfounded ownership assignments.",
+      "observed_frequency": null,
+      "cefr": null,
+      "pcic_sections": [
+        5,
+        10
+      ],
+      "source_status": "section-only",
+      "source_ids": [],
+      "relations": [
+        {
+          "type": "contrast",
+          "target": "se.affected"
+        }
+      ],
+      "boundary_or_gap": "Personal and institutional readings require context."
+    },
+    {
+      "id": "possession.tonic",
+      "label": "Tonic possessive after the noun",
+      "family": "reference",
+      "scope": "A postnominal tonic possessive can coexist with a determiner.",
+      "stage": "deferred",
+      "difficulty": "medium",
+      "priority_reason": "Relevant when possession adds contrast.",
+      "observed_frequency": null,
+      "cefr": null,
+      "pcic_sections": [
+        5
+      ],
+      "source_status": "section-only",
+      "source_ids": [],
+      "relations": [
+        {
+          "type": "related",
+          "target": "possession.su"
+        }
+      ],
+      "boundary_or_gap": "Separate predicative use if context warrants."
+    },
+    {
+      "id": "scope.not-all",
+      "label": "Negating a universal",
+      "family": "scope",
+      "scope": "No todos denies universality, unlike ninguno.",
+      "stage": "first",
+      "difficulty": "medium",
+      "priority_reason": "A literal mistranslation reverses quantifier scope.",
+      "observed_frequency": null,
+      "cefr": null,
+      "pcic_sections": [
+        6,
+        13,
+        14
+      ],
+      "source_status": "claim-mapped",
+      "source_ids": [
+        "scope"
+      ],
+      "relations": [
+        {
+          "type": "contrast",
+          "target": "scope.negative-concord"
+        }
+      ],
+      "boundary_or_gap": "PCIC dedicated anchor unconfirmed; NGLE directly supports scope."
+    },
+    {
+      "id": "scope.negative-concord",
+      "label": "One negation with negative words",
+      "family": "scope",
+      "scope": "Preverbal and postverbal negative expressions interact with no.",
+      "stage": "deferred",
+      "difficulty": "medium",
+      "priority_reason": "Avoid English double-negative calques.",
+      "observed_frequency": null,
+      "cefr": null,
+      "pcic_sections": [
+        6,
+        8,
+        14
+      ],
+      "source_status": "section-only",
+      "source_ids": [],
+      "relations": [
+        {
+          "type": "related",
+          "target": "scope.not-all"
+        }
+      ],
+      "boundary_or_gap": "Split scalar and polarity patterns from basic concord."
+    },
+    {
+      "id": "scope.only-even",
+      "label": "Focus and alternatives",
+      "family": "scope",
+      "scope": "Focus particles change which alternatives are included or excluded.",
+      "stage": "deferred",
+      "difficulty": "high",
+      "priority_reason": "Important for translation of incluso and solo.",
+      "observed_frequency": null,
+      "cefr": null,
+      "pcic_sections": [
+        6,
+        8
+      ],
+      "source_status": "section-only",
+      "source_ids": [],
+      "relations": [
+        {
+          "type": "related",
+          "target": "scope.not-all"
+        }
+      ],
+      "boundary_or_gap": "Prosody and scope need evidence."
+    },
+    {
+      "id": "clitic.object",
+      "label": "Weak object pronoun roles",
+      "family": "argument",
+      "scope": "Accusative/dative contrasts identify participants.",
+      "stage": "deferred",
+      "difficulty": "medium",
+      "priority_reason": "Lexically conditioned interpretation matters.",
+      "observed_frequency": null,
+      "cefr": null,
+      "pcic_sections": [
+        7,
+        12
+      ],
+      "source_status": "section-only",
+      "source_ids": [],
+      "relations": [
+        {
+          "type": "related",
+          "target": "clitic.placement"
+        }
+      ],
+      "boundary_or_gap": "Regional leísmo/lóismo/laísmo reserved for separate evidence."
+    },
+    {
+      "id": "clitic.placement",
+      "label": "Clitic climbing and attachment",
+      "family": "argument",
+      "scope": "Eligible auxiliaries allow alternative placement, whereas hay que restricts it.",
+      "stage": "deferred",
+      "difficulty": "medium",
+      "priority_reason": "Robust occurrence contrasts matter.",
+      "observed_frequency": null,
+      "cefr": null,
+      "pcic_sections": [
+        7,
+        9,
+        12
+      ],
+      "source_status": "section-only",
+      "source_ids": [],
+      "relations": [
+        {
+          "type": "contrast",
+          "target": "modal.hay-que"
+        }
+      ],
+      "boundary_or_gap": "Do not infer eligibility from any two adjacent verbs."
+    },
+    {
+      "id": "clitic.cluster",
+      "label": "Replacement se in object clusters",
+      "family": "argument",
+      "scope": "Third-person recipient se before lo/la can express different roles from lexical se.",
+      "stage": "deferred",
+      "difficulty": "high",
+      "priority_reason": "Disambiguation affects translation.",
+      "observed_frequency": null,
+      "cefr": null,
+      "pcic_sections": [
+        7,
+        12
+      ],
+      "source_status": "section-only",
+      "source_ids": [],
+      "relations": [
+        {
+          "type": "contrast",
+          "target": "se.affected"
+        }
+      ],
+      "boundary_or_gap": "Current batch addresses affected dative, not full ordering."
+    },
+    {
+      "id": "se.affected",
+      "label": "An affected participant with se",
+      "family": "argument",
+      "scope": "In a narrow change-of-state pattern, se is part of the verb construal and dative marks an affected participant.",
+      "stage": "first",
+      "difficulty": "high",
+      "priority_reason": "Ownership and accident are easy to invent.",
+      "observed_frequency": null,
+      "cefr": null,
+      "pcic_sections": [
+        7,
+        12,
+        13
+      ],
+      "source_status": "claim-mapped",
+      "source_ids": [
+        "dative",
+        "change-state"
+      ],
+      "relations": [
+        {
+          "type": "contrast",
+          "target": "se.impersonal"
+        },
+        {
+          "type": "contrast",
+          "target": "clitic.cluster"
+        }
+      ],
+      "boundary_or_gap": "Do not infer how the event happened."
+    },
+    {
+      "id": "se.passive",
+      "label": "Agreeing passive with se",
+      "family": "argument",
+      "scope": "Patient agreement and suppressed agent support a passive reading.",
+      "stage": "deferred",
+      "difficulty": "high",
+      "priority_reason": "Helps identify the subject and English translation.",
+      "observed_frequency": null,
+      "cefr": null,
+      "pcic_sections": [
+        7,
+        13
+      ],
+      "source_status": "section-only",
+      "source_ids": [],
+      "relations": [
+        {
+          "type": "contrast",
+          "target": "se.impersonal"
+        }
+      ],
+      "boundary_or_gap": "Singular surface form can remain ambiguous."
+    },
+    {
+      "id": "se.impersonal",
+      "label": "Unspecified human agent with se",
+      "family": "argument",
+      "scope": "Third-person singular plus absence of subject; personal a can distinguish an object.",
+      "stage": "deferred",
+      "difficulty": "high",
+      "priority_reason": "Explains agent omission.",
+      "observed_frequency": null,
+      "cefr": null,
+      "pcic_sections": [
+        7,
+        13
+      ],
+      "source_status": "section-only",
+      "source_ids": [],
+      "relations": [
+        {
+          "type": "contrast",
+          "target": "se.passive"
+        }
+      ],
+      "boundary_or_gap": "Pronominal and middle readings need contextual review."
+    },
+    {
+      "id": "address.voseo",
+      "label": "Familiar singular vos",
+      "family": "reference",
+      "scope": "Vos and verbal inflection encode a regional singular address system.",
+      "stage": "first",
+      "difficulty": "medium",
+      "priority_reason": "Latin American variants need explicit coverage.",
+      "observed_frequency": null,
+      "cefr": null,
+      "pcic_sections": [
+        7,
+        9
+      ],
+      "source_status": "claim-mapped",
+      "source_ids": [
+        "voseo"
+      ],
+      "relations": [
+        {
+          "type": "contrast",
+          "target": "address.systems"
+        }
+      ],
+      "boundary_or_gap": "Do not generalize Rioplatense endings."
+    },
+    {
+      "id": "address.systems",
+      "label": "Tú, usted and plural address",
+      "family": "reference",
+      "scope": "Pronoun and agreement systems mark audience and register.",
+      "stage": "deferred",
+      "difficulty": "medium",
+      "priority_reason": "English you hides distinctions.",
+      "observed_frequency": null,
+      "cefr": null,
+      "pcic_sections": [
+        7,
+        9
+      ],
+      "source_status": "section-only",
+      "source_ids": [],
+      "relations": [
+        {
+          "type": "related",
+          "target": "address.voseo"
+        }
+      ],
+      "boundary_or_gap": "Region and social convention need review."
+    },
+    {
+      "id": "adverb.endpoint",
+      "label": "Still, already and no longer",
+      "family": "discourse",
+      "scope": "Phase adverbs locate a change relative to expectations.",
+      "stage": "deferred",
+      "difficulty": "medium",
+      "priority_reason": "Distinguish temporal change from literal time.",
+      "observed_frequency": null,
+      "cefr": null,
+      "pcic_sections": [
+        8
+      ],
+      "source_status": "section-only",
+      "source_ids": [],
+      "relations": [
+        {
+          "type": "related",
+          "target": "aspect.continue"
+        }
+      ],
+      "boundary_or_gap": "Separate aún from aun when relevant."
+    },
+    {
+      "id": "tense.perfective-view",
+      "label": "Bounded past viewpoint",
+      "family": "verbal",
+      "scope": "Simple preterite presents a past situation as a whole; lexical culmination is separate.",
+      "stage": "first",
+      "difficulty": "medium",
+      "priority_reason": "Guard against adding success or completion.",
+      "observed_frequency": null,
+      "cefr": null,
+      "pcic_sections": [
+        9
+      ],
+      "source_status": "claim-mapped",
+      "source_ids": [
+        "past"
+      ],
+      "relations": [
+        {
+          "type": "contrast",
+          "target": "tense.imperfect-view"
+        }
+      ],
+      "boundary_or_gap": "Scope limited to ordinary narrative viewpoint."
+    },
+    {
+      "id": "tense.imperfect-view",
+      "label": "Past background and habit",
+      "family": "verbal",
+      "scope": "Imperfect can present an internal view or repeated background.",
+      "stage": "deferred",
+      "difficulty": "medium",
+      "priority_reason": "Explains English was doing and used to.",
+      "observed_frequency": null,
+      "cefr": null,
+      "pcic_sections": [
+        9
+      ],
+      "source_status": "section-only",
+      "source_ids": [],
+      "relations": [
+        {
+          "type": "contrast",
+          "target": "tense.perfective-view"
+        }
+      ],
+      "boundary_or_gap": "Separate courtesy and modal imperfect."
+    },
+    {
+      "id": "tense.perfect-current",
+      "label": "Past linked to a current interval",
+      "family": "verbal",
+      "scope": "Compound perfect has temporal and relevance uses with substantial regional variation.",
+      "stage": "deferred",
+      "difficulty": "high",
+      "priority_reason": "Prevents universal Spain-centered past rules.",
+      "observed_frequency": null,
+      "cefr": null,
+      "pcic_sections": [
+        9
+      ],
+      "source_status": "section-only",
+      "source_ids": [],
+      "relations": [
+        {
+          "type": "related",
+          "target": "tense.perfective-view"
+        }
+      ],
+      "boundary_or_gap": "Needs region-specific evidence."
+    },
+    {
+      "id": "mood.stance",
+      "label": "Subjunctive in complement clauses",
+      "family": "verbal",
+      "scope": "Context and governing predicate determine stance, including factual background.",
+      "stage": "deferred",
+      "difficulty": "high",
+      "priority_reason": "Avoid factuality as a binary shortcut.",
+      "observed_frequency": null,
+      "cefr": null,
+      "pcic_sections": [
+        9,
+        15
+      ],
+      "source_status": "section-only",
+      "source_ids": [],
+      "relations": [
+        {
+          "type": "related",
+          "target": "concession.aunque"
+        }
+      ],
+      "boundary_or_gap": "Split desire, evaluation and assertion after review."
+    },
+    {
+      "id": "mood.directives",
+      "label": "Directives and negative commands",
+      "family": "verbal",
+      "scope": "Imperative and subjunctive can express commands; focus distinguishes identical forms.",
+      "stage": "deferred",
+      "difficulty": "medium",
+      "priority_reason": "Helps with ambiguous address and clitics.",
+      "observed_frequency": null,
+      "cefr": null,
+      "pcic_sections": [
+        9,
+        13
+      ],
+      "source_status": "section-only",
+      "source_ids": [],
+      "relations": [
+        {
+          "type": "related",
+          "target": "address.voseo"
+        }
+      ],
+      "boundary_or_gap": "Full conjugation stays in dictionary."
+    },
+    {
+      "id": "aspect.habit",
+      "label": "Usual events with soler",
+      "family": "verbal",
+      "scope": "Soler adds habitual construal to an infinitive, with restricted tense distribution.",
+      "stage": "first",
+      "difficulty": "low",
+      "priority_reason": "Recognize habit without making it absolute.",
+      "observed_frequency": null,
+      "cefr": null,
+      "pcic_sections": [
+        9,
+        12
+      ],
+      "source_status": "claim-mapped",
+      "source_ids": [
+        "soler"
+      ],
+      "relations": [
+        {
+          "type": "contrast",
+          "target": "aspect.continue"
+        }
+      ],
+      "boundary_or_gap": "Leave auxiliary classification open."
+    },
+    {
+      "id": "aspect.continue",
+      "label": "Persistence with seguir",
+      "family": "verbal",
+      "scope": "Gerund persists at reference point; sin + infinitive retains absence as separate pattern.",
+      "stage": "first",
+      "difficulty": "medium",
+      "priority_reason": "Avoid invented uninterrupted activity.",
+      "observed_frequency": null,
+      "cefr": null,
+      "pcic_sections": [
+        9,
+        12
+      ],
+      "source_status": "claim-mapped",
+      "source_ids": [
+        "gerund",
+        "gerund-alt"
+      ],
+      "relations": [
+        {
+          "type": "contrast",
+          "target": "aspect.elapsed"
+        }
+      ],
+      "boundary_or_gap": "No claim that prior event never paused."
+    },
+    {
+      "id": "aspect.elapsed",
+      "label": "Elapsed duration with llevar",
+      "family": "verbal",
+      "scope": "Measures stretch of activity or non-occurrence to reference time.",
+      "stage": "first",
+      "difficulty": "medium",
+      "priority_reason": "Separate progress, duration and completion.",
+      "observed_frequency": null,
+      "cefr": null,
+      "pcic_sections": [
+        9,
+        12
+      ],
+      "source_status": "claim-mapped",
+      "source_ids": [
+        "gerund",
+        "llevar"
+      ],
+      "relations": [
+        {
+          "type": "contrast",
+          "target": "aspect.continue"
+        }
+      ],
+      "boundary_or_gap": "Other models with tener need precise regional handling."
+    },
+    {
+      "id": "aspect.recent",
+      "label": "Recent event with acabar de",
+      "family": "verbal",
+      "scope": "Recent anteriority contrasts with simple finishing of the activity.",
+      "stage": "deferred",
+      "difficulty": "medium",
+      "priority_reason": "Resolves common false equivalence with lexical acabar.",
+      "observed_frequency": null,
+      "cefr": null,
+      "pcic_sections": [
+        9,
+        12
+      ],
+      "source_status": "section-only",
+      "source_ids": [],
+      "relations": [
+        {
+          "type": "contrast",
+          "target": "tense.perfective-view"
+        }
+      ],
+      "boundary_or_gap": "Separate negative idiomatic reading."
+    },
+    {
+      "id": "aspect.repeat",
+      "label": "Recurrence with volver a",
+      "family": "verbal",
+      "scope": "Infinitive construction adds recurrence or restoration.",
+      "stage": "deferred",
+      "difficulty": "low",
+      "priority_reason": "Contrast with actual return movement.",
+      "observed_frequency": null,
+      "cefr": null,
+      "pcic_sections": [
+        12
+      ],
+      "source_status": "section-only",
+      "source_ids": [],
+      "relations": [
+        {
+          "type": "related",
+          "target": "aspect.recent"
+        }
+      ],
+      "boundary_or_gap": "Separate intention from repeat."
+    },
+    {
+      "id": "aspect.stop",
+      "label": "Cessation with dejar de",
+      "family": "verbal",
+      "scope": "Auxiliary marks cessation; scope changes under negation.",
+      "stage": "deferred",
+      "difficulty": "medium",
+      "priority_reason": "Explain reversible implications.",
+      "observed_frequency": null,
+      "cefr": null,
+      "pcic_sections": [
+        12
+      ],
+      "source_status": "section-only",
+      "source_ids": [],
+      "relations": [
+        {
+          "type": "related",
+          "target": "aspect.continue"
+        }
+      ],
+      "boundary_or_gap": "Negated advice may need distinct use."
+    },
+    {
+      "id": "modal.hay-que",
+      "label": "Impersonal necessity",
+      "family": "argument",
+      "scope": "Necessity without overt grammatical subject; infinitive hosts its clitics.",
+      "stage": "deferred",
+      "difficulty": "medium",
+      "priority_reason": "Weigh actor inference against grammar.",
+      "observed_frequency": null,
+      "cefr": null,
+      "pcic_sections": [
+        9,
+        12,
+        13
+      ],
+      "source_status": "section-only",
+      "source_ids": [],
+      "relations": [
+        {
+          "type": "contrast",
+          "target": "clitic.placement"
+        }
+      ],
+      "boundary_or_gap": "Distinguish hay que from modal tener que."
+    },
+    {
+      "id": "argument.governed-prep",
+      "label": "Governed prepositions",
+      "family": "argument",
+      "scope": "Verb or adjective selects relation and preposition for its complement.",
+      "stage": "deferred",
+      "difficulty": "medium",
+      "priority_reason": "Catalog grammatical slot; leave lexical lists to dictionary.",
+      "observed_frequency": null,
+      "cefr": null,
+      "pcic_sections": [
+        11,
+        12
+      ],
+      "source_status": "section-only",
+      "source_ids": [],
+      "relations": [
+        {
+          "type": "related",
+          "target": "lex.realize"
+        }
+      ],
+      "boundary_or_gap": "Alternate valencies require separate source review."
+    },
+    {
+      "id": "lex.realize",
+      "label": "Coming to realize something",
+      "family": "lexical",
+      "scope": "Darse cuenta de is lexicalized; its complement expresses content of awareness.",
+      "stage": "first",
+      "difficulty": "medium",
+      "priority_reason": "Links lexical entry without duplicate gloss lists.",
+      "observed_frequency": null,
+      "cefr": null,
+      "pcic_sections": [
+        11,
+        12,
+        15
+      ],
+      "source_status": "claim-mapped",
+      "source_ids": [
+        "realize",
+        "realize-de"
+      ],
+      "relations": [
+        {
+          "type": "related",
+          "target": "argument.governed-prep"
+        }
+      ],
+      "boundary_or_gap": "No automatic tag from dar alone."
+    },
+    {
+      "id": "preposition.por-para",
+      "label": "Cause, route or purpose",
+      "family": "argument",
+      "scope": "Por/para can distinguish cause or route from goal or intended recipient.",
+      "stage": "deferred",
+      "difficulty": "medium",
+      "priority_reason": "High translation impact.",
+      "observed_frequency": null,
+      "cefr": null,
+      "pcic_sections": [
+        8,
+        11,
+        12,
+        15
+      ],
+      "source_status": "section-only",
+      "source_ids": [],
+      "relations": [
+        {
+          "type": "related",
+          "target": "argument.governed-prep"
+        }
+      ],
+      "boundary_or_gap": "Split uses by semantics and avoid English one-to-one mappings."
+    },
+    {
+      "id": "ellipsis.nominal",
+      "label": "Recovering an omitted noun",
+      "family": "reference",
+      "scope": "Recoverable noun omitted; determiner and agreement carry cues.",
+      "stage": "deferred",
+      "difficulty": "medium",
+      "priority_reason": "Useful for referential links.",
+      "observed_frequency": null,
+      "cefr": null,
+      "pcic_sections": [
+        3,
+        7,
+        10
+      ],
+      "source_status": "section-only",
+      "source_ids": [],
+      "relations": [
+        {
+          "type": "contrast",
+          "target": "nominal.neutral-lo"
+        }
+      ],
+      "boundary_or_gap": "Actual antecedent may be unresolved."
+    },
+    {
+      "id": "agreement.quantified-head",
+      "label": "Agreement with quantified groups",
+      "family": "argument",
+      "scope": "Choice of agreement with group head or quantified members can differ.",
+      "stage": "deferred",
+      "difficulty": "high",
+      "priority_reason": "Useful to see what the verb describes.",
+      "observed_frequency": null,
+      "cefr": null,
+      "pcic_sections": [
+        6,
+        10,
+        13
+      ],
+      "source_status": "section-only",
+      "source_ids": [],
+      "relations": [
+        {
+          "type": "related",
+          "target": "scope.not-all"
+        }
+      ],
+      "boundary_or_gap": "Do not endorse all mismatches."
+    },
+    {
+      "id": "sequence.order",
+      "label": "Order and information focus",
+      "family": "discourse",
+      "scope": "Word order signals focus/topic in context with an already licensed syntax.",
+      "stage": "deferred",
+      "difficulty": "high",
+      "priority_reason": "Important advanced reading contrast.",
+      "observed_frequency": null,
+      "cefr": null,
+      "pcic_sections": [
+        10,
+        12,
+        13
+      ],
+      "source_status": "section-only",
+      "source_ids": [],
+      "relations": [
+        {
+          "type": "related",
+          "target": "discourse.demonstrative"
+        }
+      ],
+      "boundary_or_gap": "Need contextual/punctuation evidence."
+    },
+    {
+      "id": "coordination.ni",
+      "label": "Coordinating under negation",
+      "family": "discourse",
+      "scope": "Ni joins negative alternatives; order affects overt no.",
+      "stage": "deferred",
+      "difficulty": "medium",
+      "priority_reason": "Contrast with affirmative coordination.",
+      "observed_frequency": null,
+      "cefr": null,
+      "pcic_sections": [
+        14
+      ],
+      "source_status": "section-only",
+      "source_ids": [],
+      "relations": [
+        {
+          "type": "related",
+          "target": "scope.negative-concord"
+        }
+      ],
+      "boundary_or_gap": "Review mixed subject agreement separately."
+    },
+    {
+      "id": "coordination.contrast",
+      "label": "Correction and contrast",
+      "family": "discourse",
+      "scope": "Pero qualifies; sino after negation can replace denied alternative.",
+      "stage": "deferred",
+      "difficulty": "medium",
+      "priority_reason": "Different semantic role in translation.",
+      "observed_frequency": null,
+      "cefr": null,
+      "pcic_sections": [
+        14
+      ],
+      "source_status": "section-only",
+      "source_ids": [],
+      "relations": [
+        {
+          "type": "related",
+          "target": "concession.aunque"
+        }
+      ],
+      "boundary_or_gap": "Split reformulation and focus patterns."
+    },
+    {
+      "id": "time.until",
+      "label": "Endpoint and modality with hasta que",
+      "family": "clause",
+      "scope": "Temporal dependency sets endpoint; factuality and anticipation can affect mood.",
+      "stage": "deferred",
+      "difficulty": "high",
+      "priority_reason": "Preserve separate negative variants.",
+      "observed_frequency": null,
+      "cefr": null,
+      "pcic_sections": [
+        9,
+        15
+      ],
+      "source_status": "section-only",
+      "source_ids": [],
+      "relations": [
+        {
+          "type": "related",
+          "target": "mood.stance"
+        }
+      ],
+      "boundary_or_gap": "Subtype hasta que no needs review."
+    },
+    {
+      "id": "condition.de-inf",
+      "label": "Condition with de + infinitive",
+      "family": "clause",
+      "scope": "Nonfinite clause can provide condition; perfect infinitive marks anteriority.",
+      "stage": "first",
+      "difficulty": "high",
+      "priority_reason": "Advanced alternative to si clauses.",
+      "observed_frequency": null,
+      "cefr": null,
+      "pcic_sections": [
+        15
+      ],
+      "source_status": "claim-mapped",
+      "source_ids": [
+        "conditional",
+        "conditional-alt"
+      ],
+      "relations": [
+        {
+          "type": "contrast",
+          "target": "condition.si"
+        }
+      ],
+      "boundary_or_gap": "Hypothetical and counterfactual readings require context."
+    },
+    {
+      "id": "condition.si",
+      "label": "Overt conditions with si",
+      "family": "clause",
+      "scope": "Tense/mood contrast changes conditional stance.",
+      "stage": "deferred",
+      "difficulty": "medium",
+      "priority_reason": "Needed as comparison anchor.",
+      "observed_frequency": null,
+      "cefr": null,
+      "pcic_sections": [
+        15
+      ],
+      "source_status": "section-only",
+      "source_ids": [],
+      "relations": [
+        {
+          "type": "related",
+          "target": "condition.de-inf"
+        }
+      ],
+      "boundary_or_gap": "Separate si interrogative from conditions."
+    },
+    {
+      "id": "concession.aunque",
+      "label": "Concession and speaker stance",
+      "family": "clause",
+      "scope": "Even though / even if hinges on factual framing and discourse stance, not mood alone.",
+      "stage": "first",
+      "difficulty": "high",
+      "priority_reason": "Corrects misleading automatic translation.",
+      "observed_frequency": null,
+      "cefr": null,
+      "pcic_sections": [
+        9,
+        14,
+        15
+      ],
+      "source_status": "claim-mapped",
+      "source_ids": [
+        "aunque",
+        "aunque-info"
+      ],
+      "relations": [
+        {
+          "type": "contrast",
+          "target": "coordination.contrast"
+        }
+      ],
+      "boundary_or_gap": "Split nonclausal adversative use if needed."
+    },
+    {
+      "id": "relative.nonidentified",
+      "label": "Relative clause as a requirement",
+      "family": "clause",
+      "scope": "Subjunctive relative can describe a suitable referent without asserting an identified match.",
+      "stage": "first",
+      "difficulty": "high",
+      "priority_reason": "Meaning difference survives when English verb form does not.",
+      "observed_frequency": null,
+      "cefr": null,
+      "pcic_sections": [
+        7,
+        9,
+        15
+      ],
+      "source_status": "claim-mapped",
+      "source_ids": [
+        "relative",
+        "relative-alt"
+      ],
+      "relations": [
+        {
+          "type": "related",
+          "target": "mood.stance"
+        }
+      ],
+      "boundary_or_gap": "Mood not sole diagnostic for all relatives."
+    },
+    {
+      "id": "clause.report",
+      "label": "Reported content and viewpoint",
+      "family": "clause",
+      "scope": "Reported clauses shift person/time relative to speaker viewpoint.",
+      "stage": "deferred",
+      "difficulty": "high",
+      "priority_reason": "Potentially affects scope of negation and tense.",
+      "observed_frequency": null,
+      "cefr": null,
+      "pcic_sections": [
+        9,
+        15
+      ],
+      "source_status": "section-only",
+      "source_ids": [],
+      "relations": [
+        {
+          "type": "related",
+          "target": "mood.stance"
+        }
+      ],
+      "boundary_or_gap": "Regional sequence-of-tense patterns need evidence."
+    },
+    {
+      "id": "clause.cause-purpose",
+      "label": "Reason versus intended result",
+      "family": "clause",
+      "scope": "Causal and final relations explain different roles between events.",
+      "stage": "deferred",
+      "difficulty": "medium",
+      "priority_reason": "Avoid inferring realization from intended outcome.",
+      "observed_frequency": null,
+      "cefr": null,
+      "pcic_sections": [
+        11,
+        15
+      ],
+      "source_status": "section-only",
+      "source_ids": [],
+      "relations": [
+        {
+          "type": "related",
+          "target": "preposition.por-para"
+        }
+      ],
+      "boundary_or_gap": "Require explicit modal contrast for purpose."
+    }
+  ],
+  "pcic_major_sections": [
+    {
+      "section": 1,
+      "label": "Nouns",
+      "status": "partial",
+      "topics": [
+        "nominal.lexical-number",
+        "nominal.proper-article",
+        "agreement.nominal"
+      ],
+      "limit": "Morpheme inventory stays in dictionary. Lexical number and name articles are candidates.",
+      "urls": [
+        "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p1",
+        "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p1",
+        "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p1"
+      ]
+    },
+    {
+      "section": 2,
+      "label": "Adjectives",
+      "status": "partial",
+      "topics": [
+        "agreement.nominal",
+        "adjective.position",
+        "degree.comparison",
+        "degree.lo-que"
+      ],
+      "limit": "Comparison and agreement mapped. Productive affix detail deferred.",
+      "urls": [
+        "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p2",
+        "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p2",
+        "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p2"
+      ]
+    },
+    {
+      "section": 3,
+      "label": "Articles",
+      "status": "partial",
+      "topics": [
+        "nominal.proper-article",
+        "degree.lo-que",
+        "nominal.neutral-lo",
+        "determiner.identifiability",
+        "ellipsis.nominal"
+      ],
+      "limit": "Determiner roles mapped. Detailed article omission remains deferred.",
+      "urls": [
+        "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p3",
+        "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p3",
+        "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p3"
+      ]
+    },
+    {
+      "section": 4,
+      "label": "Demonstratives",
+      "status": "partial",
+      "topics": [
+        "determiner.identifiability",
+        "discourse.demonstrative"
+      ],
+      "limit": "Discourse and pointing mapped. Fine regional use remains deferred.",
+      "urls": [
+        "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p4",
+        "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p4",
+        "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p4"
+      ]
+    },
+    {
+      "section": 5,
+      "label": "Possessives",
+      "status": "partial",
+      "topics": [
+        "possession.su",
+        "possession.tonic"
+      ],
+      "limit": "Su and tonic positions mapped. Fine syntactic distribution remains deferred.",
+      "urls": [
+        "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p5",
+        "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p5",
+        "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p5"
+      ]
+    },
+    {
+      "section": 6,
+      "label": "Quantifiers",
+      "status": "partial",
+      "topics": [
+        "degree.comparison",
+        "scope.not-all",
+        "scope.negative-concord",
+        "scope.only-even",
+        "agreement.quantified-head"
+      ],
+      "limit": "Universal scope and focus mapped. Numeric formation stays lexical.",
+      "urls": [
+        "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p6",
+        "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p6",
+        "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p6"
+      ]
+    },
+    {
+      "section": 7,
+      "label": "Pronouns",
+      "status": "partial",
+      "topics": [
+        "nominal.neutral-lo",
+        "clitic.object",
+        "clitic.placement",
+        "clitic.cluster",
+        "se.affected",
+        "se.passive",
+        "se.impersonal",
+        "address.voseo",
+        "address.systems",
+        "ellipsis.nominal",
+        "relative.nonidentified"
+      ],
+      "limit": "Object, reflexive/impersonal and address candidates mapped. Full cluster inventory deferred.",
+      "urls": [
+        "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p7",
+        "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p7",
+        "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p7"
+      ]
+    },
+    {
+      "section": 8,
+      "label": "Adverbs",
+      "status": "partial",
+      "topics": [
+        "degree.comparison",
+        "degree.lo-que",
+        "scope.negative-concord",
+        "scope.only-even",
+        "adverb.endpoint",
+        "preposition.por-para"
+      ],
+      "limit": "Endpoint and focus mapped. Lexical adverb classes need no standalone launch topic.",
+      "urls": [
+        "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p8",
+        "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p8",
+        "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p8"
+      ]
+    },
+    {
+      "section": 9,
+      "label": "Verb and verbal forms",
+      "status": "partial",
+      "topics": [
+        "clitic.placement",
+        "address.voseo",
+        "address.systems",
+        "tense.perfective-view",
+        "tense.imperfect-view",
+        "tense.perfect-current",
+        "mood.stance",
+        "mood.directives",
+        "aspect.habit",
+        "aspect.continue",
+        "aspect.elapsed",
+        "aspect.recent",
+        "modal.hay-que",
+        "time.until",
+        "concession.aunque",
+        "relative.nonidentified",
+        "clause.report"
+      ],
+      "limit": "Tense, mood and phase mapped. Conjugation tables elsewhere.",
+      "urls": [
+        "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p9",
+        "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p9",
+        "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p9"
+      ]
+    },
+    {
+      "section": 10,
+      "label": "Noun phrase",
+      "status": "partial",
+      "topics": [
+        "agreement.nominal",
+        "adjective.position",
+        "nominal.neutral-lo",
+        "determiner.identifiability",
+        "possession.su",
+        "ellipsis.nominal",
+        "agreement.quantified-head",
+        "sequence.order"
+      ],
+      "limit": "Agreement, ellipsis and reference mapped. Rare noun modifiers remain deferred.",
+      "urls": [
+        "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p10",
+        "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p10",
+        "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p10"
+      ]
+    },
+    {
+      "section": 11,
+      "label": "Adjective phrase",
+      "status": "partial",
+      "topics": [
+        "argument.governed-prep",
+        "lex.realize",
+        "preposition.por-para",
+        "clause.cause-purpose"
+      ],
+      "limit": "Governed complements mapped under argument structure. Productivity and fine adjective slots deferred.",
+      "urls": [
+        "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p11",
+        "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p11",
+        "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p11"
+      ]
+    },
+    {
+      "section": 12,
+      "label": "Verb phrase",
+      "status": "partial",
+      "topics": [
+        "clitic.object",
+        "clitic.placement",
+        "clitic.cluster",
+        "se.affected",
+        "aspect.habit",
+        "aspect.continue",
+        "aspect.elapsed",
+        "aspect.recent",
+        "aspect.repeat",
+        "aspect.stop",
+        "modal.hay-que",
+        "argument.governed-prep",
+        "lex.realize",
+        "preposition.por-para",
+        "sequence.order"
+      ],
+      "limit": "Aspect and argument structure mapped. Full lexical valency is dictionary work.",
+      "urls": [
+        "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p12",
+        "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p12",
+        "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p12"
+      ]
+    },
+    {
+      "section": 13,
+      "label": "Simple clauses",
+      "status": "partial",
+      "topics": [
+        "scope.not-all",
+        "se.affected",
+        "se.passive",
+        "se.impersonal",
+        "mood.directives",
+        "modal.hay-que",
+        "agreement.quantified-head",
+        "sequence.order"
+      ],
+      "limit": "Agreement, se and demands mapped. No full syntactic parse.",
+      "urls": [
+        "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p13",
+        "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p13",
+        "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p13"
+      ]
+    },
+    {
+      "section": 14,
+      "label": "Coordination",
+      "status": "partial",
+      "topics": [
+        "scope.not-all",
+        "scope.negative-concord",
+        "coordination.ni",
+        "coordination.contrast",
+        "concession.aunque"
+      ],
+      "limit": "Additive, adversative and negative contrasts partially covered. Other coordination patterns deferred.",
+      "urls": [
+        "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p14",
+        "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p14",
+        "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p14"
+      ]
+    },
+    {
+      "section": 15,
+      "label": "Subordination",
+      "status": "partial",
+      "topics": [
+        "degree.comparison",
+        "degree.lo-que",
+        "mood.stance",
+        "lex.realize",
+        "preposition.por-para",
+        "time.until",
+        "condition.de-inf",
+        "condition.si",
+        "concession.aunque",
+        "relative.nonidentified",
+        "clause.report",
+        "clause.cause-purpose"
+      ],
+      "limit": "Temporal, relative, conditional, concessive, reported and causal/final roles mapped. Other advanced clause types remain deferred.",
+      "urls": [
+        "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p15",
+        "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p15",
+        "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p15"
+      ]
+    }
+  ],
+  "coverage_gaps": [
+    {
+      "scope": "Exact PCIC anchor for contiguous no todos",
+      "status": "gap",
+      "reason": "Prior bounded search found no direct match; NGLE §48.5 supplies affirmative evidence."
+    },
+    {
+      "scope": "GBE and Gramática de uso full text",
+      "status": "inaccessible",
+      "reason": "Existing studies did not establish access to a readable local edition; no textbook claims included."
+    }
+  ]
+}

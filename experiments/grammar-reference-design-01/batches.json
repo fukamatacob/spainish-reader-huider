@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "status": "proposed-awaiting-tl",
+  "batches": [
+    {
+      "id": "B01",
+      "topics": [
+        "aspect.habit",
+        "aspect.continue",
+        "aspect.elapsed",
+        "tense.perfective-view"
+      ],
+      "focus": "Separate habit, persistence, elapsed duration and bounded viewpoint. Never infer successful culmination.",
+      "source_refs": {
+        "aspect.habit": [
+          "soler"
+        ],
+        "aspect.continue": [
+          "gerund",
+          "gerund-alt"
+        ],
+        "aspect.elapsed": [
+          "gerund",
+          "llevar"
+        ],
+        "tense.perfective-view": [
+          "past"
+        ]
+      },
+      "entry_count": 4,
+      "context_count_min": 4,
+      "context_count_max": 7
+    },
+    {
+      "id": "B02",
+      "topics": [
+        "concession.aunque",
+        "relative.nonidentified",
+        "condition.de-inf"
+      ],
+      "focus": "Give a controlled contrast for each clause relation; keep factuality, reference and time separate.",
+      "source_refs": {
+        "concession.aunque": [
+          "aunque",
+          "aunque-info"
+        ],
+        "relative.nonidentified": [
+          "relative",
+          "relative-alt"
+        ],
+        "condition.de-inf": [
+          "conditional",
+          "conditional-alt"
+        ]
+      },
+      "entry_count": 3,
+      "context_count_min": 3,
+      "context_count_max": 6
+    },
+    {
+      "id": "B03",
+      "topics": [
+        "degree.lo-que",
+        "scope.not-all"
+      ],
+      "focus": "State which material is quantified. Keep agreeing adjective and implications separate.",
+      "source_refs": {
+        "degree.lo-que": [
+          "degree",
+          "lo-neutral"
+        ],
+        "scope.not-all": [
+          "scope"
+        ]
+      },
+      "entry_count": 2,
+      "context_count_min": 2,
+      "context_count_max": 5
+    },
+    {
+      "id": "B04",
+      "topics": [
+        "se.affected",
+        "lex.realize",
+        "address.voseo"
+      ],
+      "focus": "Use participant, lexicalized frame and region-specific address contrasts. Avoid ownership and regional extrapolation.",
+      "source_refs": {
+        "se.affected": [
+          "dative",
+          "change-state"
+        ],
+        "lex.realize": [
+          "realize",
+          "realize-de"
+        ],
+        "address.voseo": [
+          "voseo"
+        ]
+      },
+      "entry_count": 3,
+      "context_count_min": 3,
+      "context_count_max": 6
+    }
+  ]
+}

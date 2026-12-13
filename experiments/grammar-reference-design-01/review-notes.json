@@ -1,0 +1,244 @@
+{
+  "version": 1,
+  "independent_review": "pending",
+  "rubric": [
+    "accept unchanged",
+    "minor editorial correction",
+    "substantive correction",
+    "reject/unresolved"
+  ],
+  "items": [
+    {
+      "id": "aspect.habit",
+      "kind": "reference",
+      "self_review": "accept unchanged",
+      "scope": "provisional author assessment only",
+      "revision_note": "substantive source constraint amended",
+      "note": "Forms include subjunctive and uncommon perfect; classification held."
+    },
+    {
+      "id": "aspect.continue",
+      "kind": "reference",
+      "self_review": "accept unchanged",
+      "scope": "provisional author assessment only",
+      "revision_note": "minor prior concept revised",
+      "note": "Continuity at reference time allows gaps in recurring behavior; absence reading retained."
+    },
+    {
+      "id": "aspect.elapsed",
+      "kind": "reference",
+      "self_review": "accept unchanged",
+      "scope": "provisional author assessment only",
+      "revision_note": "minor prior concept revised",
+      "note": "Duration does not determine completion, coverage of every instant or reason for cessation."
+    },
+    {
+      "id": "concession.aunque",
+      "kind": "reference",
+      "self_review": "accept unchanged",
+      "scope": "provisional author assessment only",
+      "revision_note": "substantive prior concept revised",
+      "note": "Controlled same-mood examples use context to disambiguate factuality."
+    },
+    {
+      "id": "degree.lo-que",
+      "kind": "reference",
+      "self_review": "accept unchanged",
+      "scope": "provisional author assessment only",
+      "revision_note": "substantive prior concept revised",
+      "note": "Degree and external agreement replace literal measurement; contrast fact versus degree."
+    },
+    {
+      "id": "se.affected",
+      "kind": "reference",
+      "self_review": "accept unchanged",
+      "scope": "provisional author assessment only",
+      "revision_note": "substantive prior concept revised",
+      "note": "Word roles separated; no assignment of ownership, accident or agency."
+    },
+    {
+      "id": "tense.perfective-view",
+      "kind": "reference",
+      "self_review": "accept unchanged",
+      "scope": "provisional author assessment only",
+      "revision_note": "new draft",
+      "note": "Bounded search contrasted with inside view; failure explicit, not generalized."
+    },
+    {
+      "id": "relative.nonidentified",
+      "kind": "reference",
+      "self_review": "accept unchanged",
+      "scope": "provisional author assessment only",
+      "revision_note": "new draft",
+      "note": "Restricted to specific versus nonspecific reference in this reading."
+    },
+    {
+      "id": "lex.realize",
+      "kind": "reference",
+      "self_review": "accept unchanged",
+      "scope": "provisional author assessment only",
+      "revision_note": "new draft",
+      "note": "De before a content clause contrasted with tener en cuenta; no morphology lesson."
+    },
+    {
+      "id": "condition.de-inf",
+      "kind": "reference",
+      "self_review": "accept unchanged",
+      "scope": "provisional author assessment only",
+      "revision_note": "new draft",
+      "note": "Compound past alternative and simple open condition separated."
+    },
+    {
+      "id": "scope.not-all",
+      "kind": "reference",
+      "self_review": "accept unchanged",
+      "scope": "provisional author assessment only",
+      "revision_note": "new draft",
+      "note": "No universal contrast with none; exact count and positive implication withheld."
+    },
+    {
+      "id": "address.voseo",
+      "kind": "reference",
+      "self_review": "accept unchanged",
+      "scope": "provisional author assessment only",
+      "revision_note": "new draft",
+      "note": "Singular address and regional exemplar separated."
+    },
+    {
+      "id": "C01",
+      "kind": "context",
+      "self_review": "accept unchanged",
+      "scope": "provisional author assessment only",
+      "revision_note": "new context",
+      "note": "Habit preserved under the subjunctive."
+    },
+    {
+      "id": "C02",
+      "kind": "context",
+      "self_review": "accept unchanged",
+      "scope": "provisional author assessment only",
+      "revision_note": "new context",
+      "note": "Earlier interruption not inferred and continuity applies to the routine."
+    },
+    {
+      "id": "C03",
+      "kind": "context",
+      "self_review": "accept unchanged",
+      "scope": "provisional author assessment only",
+      "revision_note": "new context",
+      "note": "Keeping absence distinct from just the moment of speech."
+    },
+    {
+      "id": "C04",
+      "kind": "context",
+      "self_review": "accept unchanged",
+      "scope": "provisional author assessment only",
+      "revision_note": "corrected risk from old S06",
+      "note": "The inspector's arrival is a reference point, not an asserted interruption."
+    },
+    {
+      "id": "C05",
+      "kind": "context",
+      "self_review": "accept unchanged",
+      "scope": "provisional author assessment only",
+      "revision_note": "corrected risk from old S07/S08",
+      "note": "The observation supplies evidence for the factual reading; two compatible topics."
+    },
+    {
+      "id": "C06",
+      "kind": "context",
+      "self_review": "reject/unresolved",
+      "scope": "meaning intentionally unresolved; retain as development ambiguity",
+      "revision_note": "corrected risk from old S08",
+      "note": "Both readings are deliberately unresolved; English signals feminine agreement."
+    },
+    {
+      "id": "C07",
+      "kind": "context",
+      "self_review": "accept unchanged",
+      "scope": "provisional author assessment only",
+      "revision_note": "corrected risk from old S09/S10",
+      "note": "English does not add inability; notes agreement and degree."
+    },
+    {
+      "id": "C08",
+      "kind": "context",
+      "self_review": "accept unchanged",
+      "scope": "provisional author assessment only",
+      "revision_note": "corrected risk from old S11/S12",
+      "note": "English involvement does not imply ownership; retains first-person plural."
+    },
+    {
+      "id": "C09",
+      "kind": "context",
+      "self_review": "accept unchanged",
+      "scope": "provisional author assessment only",
+      "revision_note": "corrected risk from old S10",
+      "note": "Bounded practice does not assert mastery."
+    },
+    {
+      "id": "C10",
+      "kind": "context",
+      "self_review": "accept unchanged",
+      "scope": "provisional author assessment only",
+      "revision_note": "new context",
+      "note": "Clear request context, no existing suitable room asserted."
+    },
+    {
+      "id": "C11",
+      "kind": "context",
+      "self_review": "accept unchanged",
+      "scope": "provisional author assessment only",
+      "revision_note": "new context",
+      "note": "Fixed expression conveys awareness; content clause preserved."
+    },
+    {
+      "id": "C12",
+      "kind": "context",
+      "self_review": "accept unchanged",
+      "scope": "provisional author assessment only",
+      "revision_note": "new context",
+      "note": "Earlier condition and consequence form an imagined past."
+    },
+    {
+      "id": "C13",
+      "kind": "context",
+      "self_review": "accept unchanged",
+      "scope": "provisional author assessment only",
+      "revision_note": "new context",
+      "note": "Universal denied without assigning an exact number."
+    },
+    {
+      "id": "C14",
+      "kind": "context",
+      "self_review": "accept unchanged",
+      "scope": "provisional author assessment only",
+      "revision_note": "new context",
+      "note": "Familiar singular without inferring nationality."
+    },
+    {
+      "id": "C15",
+      "kind": "context",
+      "self_review": "accept unchanged",
+      "scope": "provisional author assessment only",
+      "revision_note": "corrected risk from old S13",
+      "note": "Imperative and present are both possible; no target sense of seguir."
+    },
+    {
+      "id": "C16",
+      "kind": "context",
+      "self_review": "accept unchanged",
+      "scope": "provisional author assessment only",
+      "revision_note": "new context",
+      "note": "Negative for degree lo only; object clitic explicitly acknowledged."
+    },
+    {
+      "id": "C17",
+      "kind": "context",
+      "self_review": "accept unchanged",
+      "scope": "provisional author assessment only",
+      "revision_note": "new context",
+      "note": "Indicative counterpart linked as a contrast rather than an occurrence of subjunctive."
+    }
+  ]
+}

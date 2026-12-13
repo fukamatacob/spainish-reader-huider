@@ -1,0 +1,22 @@
+Python 3.9.6
+Structural PASS: 50 topics, 12 entries, 17 cases, 4 batch specs
+statuses={'ambiguous': 1, 'linked': 13, 'multiple': 1, 'negative': 2}
+elapsed_ms=1.90
+validate.py exit=0
+test_ambiguity_requires_alternatives (test_validate.ContractTest) ... ok
+test_bad_span (test_validate.ContractTest) ... ok
+test_dangling_relation (test_validate.ContractTest) ... ok
+test_duplicate_normalized_spanish_example (test_validate.ContractTest) ... ok
+test_duplicate_topic (test_validate.ContractTest) ... ok
+test_incomplete_claim_coverage (test_validate.ContractTest) ... ok
+test_index_does_not_support_claim (test_validate.ContractTest) ... ok
+test_negative_cannot_have_topic (test_validate.ContractTest) ... ok
+test_pilot (test_validate.ContractTest) ... ok
+test_real_batch_envelope_from_pilot (test_validate.ContractTest) ... ok
+test_unverified_claim_cannot_be_occurrence_evidence (test_validate.ContractTest) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.085s
+
+OK
+unittest exit=0
