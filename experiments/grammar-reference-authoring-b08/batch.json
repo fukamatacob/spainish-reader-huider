@@ -1,0 +1,428 @@
+{
+ "version": 1,
+ "batch_id": "B08",
+ "entries": [
+  {
+   "id": "scope.negative-concord",
+   "pattern": "negative indefinite or adverb with or without a preceding no (nadie ~ no ... nadie)",
+   "function": "Spanish negative words such as nadie, nada, ninguno, nunca and jamás can stand after the verb only when a negative word before the verb licenses them, and no is the usual licensor. When the same word stands before the verb, it carries the negation itself and a second preverbal no does not appear in general present-day Spanish.",
+   "usage": "No vino nadie and Nadie vino report the same thing: nobody came. The postverbal pattern can host several negative words at once, as in No le dijo nunca nada a nadie, and the whole sentence still expresses one negation. A preverbal negative word is incompatible with no in general contemporary Spanish, though contact-influenced varieties in Paraguay and the Andean area, and some speech in Catalonia and the Basque Country, keep a preverbal no, more often with tampoco. Plain no alone, sin, and interrogative contexts are different patterns and are not described here.",
+   "example": {
+    "es": "No contestó nadie a la pregunta.",
+    "en": "Nobody answered the question."
+   },
+   "contrast": {
+    "es": "Nadie contestó a la pregunta.",
+    "en": "Nobody answered the question.",
+    "distinction": "The two sentences report the same thing. In the first, nadie is postverbal and no licenses it; in the second, nadie is preverbal and supplies the negation, so no does not appear. The English rendering is the same because English marks the negation once. Contestó does not show whether the subject is first, third or formal second person; here it is the indefinite nadie."
+   },
+   "claim_ids": [
+    "postverbal",
+    "preverbal",
+    "meaning"
+   ],
+   "uncertainty": "Some varieties under contact influence keep a preverbal no after a negative word. That is a documented exception, not a general rule, and the entry does not use it to weaken the main pattern."
+  },
+  {
+   "id": "coordination.ni",
+   "pattern": "ni joining negated alternatives (no V A ni B; ni A ni B V)",
+   "function": "ni joins two or more alternatives under the scope of a negation. In the ordinary patterns no V A ni B and ni A ni B V both alternatives fall under the negation, so the sentence denies each one; it does not mean that both were affirmed.",
+   "usage": "After the verb, a ni group needs a negative word before the verb: no, nunca, jamás, or a negative indefinite. Before the verb, ni can be repeated on each alternative and then supplies the negation itself, with no additional no. A postverbal ni group admits two readings: 'neither one nor the other' and 'not one or the other', the second allowing the alternatives to be treated as one open choice. §31.9r notes that the preverbal ni...ni pattern does not admit that inclusive reading. The scalar expression ni siquiera is a different construction: it marks one alternative as a minimum and belongs to the focus pattern, not to ordinary ni coordination. Mixed subject agreement is outside this description.",
+   "example": {
+    "es": "No compró ni leche ni pan.",
+    "en": "She bought neither milk nor bread."
+   },
+   "contrast": {
+    "es": "Ni compró leche ni compró pan.",
+    "en": "She neither bought milk nor bought bread.",
+    "distinction": "Both sentences negate the buying of milk and of bread. In the first, ni joins two noun phrases after the verb and no licenses the group. In the second, ni is repeated before each verb and carries the negation itself, so no does not appear; that preverbal pattern commits to negating each alternative separately."
+   },
+   "claim_ids": [
+    "alternatives",
+    "position",
+    "boundary"
+   ],
+   "uncertainty": "Subject-verb agreement when coordinated subjects differ in person is a separate question and is not settled here."
+  },
+  {
+   "id": "coordination.contrast",
+   "pattern": "pero for contrast, sino for correction of a denied alternative",
+   "function": "pero presents a second proposition that qualifies or contrasts with the first, or with an expectation the first suggests; both parts are presented as holding, and the contrast is with an inference the first invites rather than with its literal content. sino corrects a denied alternative and puts another one in its place, so the negation bears on the replaced element, not on everything the first part says.",
+   "usage": "With pero, the contrast is often with an inference rather than with the literal content: Estoy muy ocupado, pero lo atenderé denies the expected inference that the speaker will not attend. sino requires a negative element before it and replaces the focus of that negation, as in No me llamó el lunes, sino el martes. Contemporary general Spanish normally requires sino que before a clause with a finite verb; omitting it is recorded in some American areas and in older Spanish, and the normative source recommends against it today. pero sí introduces an alternative without replacing the denied focus, as in No estuve en su casa, pero sí en su oficina. Unaccented si no is the conditional particle plus negation, and additive no solo ... sino también is a different construction.",
+   "example": {
+    "es": "La casa es pequeña, pero cómoda.",
+    "en": "The house is small but comfortable."
+   },
+   "contrast": {
+    "es": "La casa no es pequeña, sino acogedora.",
+    "en": "The house is not small; it is cosy.",
+    "distinction": "The first sentence presents smallness and comfort as both true of the house, with pero marking comfort as contrary to what smallness suggests. The second denies that the house is small and puts acogedora in place of that denied description; the negation targets the denied description, not the whole sentence."
+   },
+   "claim_ids": [
+    "pero",
+    "sino",
+    "finite"
+   ],
+   "uncertainty": "What exactly the negation targets can depend on scope, and in a written sentence without context more than one continuation may be possible."
+  },
+  {
+   "id": "scope.only-even",
+   "pattern": "focus adverbs solo, incluso, ni siquiera",
+   "function": "These adverbs single out one expression as their focus and say something about the alternatives to it. solo excludes the relevant alternatives, incluso includes its focus as a noteworthy or unexpected alternative, and ni siquiera negates even that minimum.",
+   "usage": "The alternatives are supplied by the context, not by the adverb alone: Solo Clara revisó el contrato excludes other people, and Clara revisó solo el contrato excludes other things. Position and context decide the focus, and one written position can allow more than one reading, so a preverbal solo is not automatically attached to the nearest word. incluso places its focus at one end of an implicit scale and presents it as the unlikely or noteworthy case; the other items on that scale may stay unmentioned. ni siquiera negates even that minimum and does not say whether the other alternatives happened. The adjective solo 'alone' is a different word.",
+   "example": {
+    "es": "Solo Marta firmó el documento.",
+    "en": "Only Marta signed the document."
+   },
+   "contrast": {
+    "es": "Marta firmó solo el documento.",
+    "en": "Marta signed only the document.",
+    "distinction": "The first sentence excludes other people from signing; the second excludes other things from being signed. The adverb is the same, and the surrounding words plus context decide which alternatives are being set aside."
+   },
+   "claim_ids": [
+    "exclusion",
+    "inclusion",
+    "even-negation"
+   ],
+   "uncertainty": "A written sentence with solo before the verb can support more than one focus. The entry does not assign a single reading where the context does not decide one."
+  }
+ ],
+ "cases": [
+  {
+   "id": "P08-C01",
+   "es": "Nadie respondió al mensaje.",
+   "en": "Nobody answered the message.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 5,
+     "text": "Nadie",
+     "topic": "scope.negative-concord",
+     "claim_ids": [
+      "preverbal"
+     ]
+    }
+   ],
+   "explanation": "Nadie stands before the verb and supplies the negation, so no does not appear. The sentence says that no person answered; it does not add a second negation."
+  },
+  {
+   "id": "P08-C02",
+   "es": "No respondió nadie al mensaje.",
+   "en": "Nobody answered the message.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 18,
+     "text": "No respondió nadie",
+     "topic": "scope.negative-concord",
+     "claim_ids": [
+      "postverbal"
+     ]
+    }
+   ],
+   "explanation": "Here nadie is postverbal and the preverbal no licenses it. P08-C01 and P08-C02 report the same proposition through the two members of the negative alternation."
+  },
+  {
+   "id": "P08-C03",
+   "es": "Nunca dijo nada sobre el viaje.",
+   "en": "They never said anything about the trip.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 15,
+     "text": "Nunca dijo nada",
+     "topic": "scope.negative-concord",
+     "claim_ids": [
+      "preverbal",
+      "meaning"
+     ]
+    }
+   ],
+   "explanation": "Nunca stands before the verb and supplies the negation, and it also licenses nada after the verb. One negative meaning is expressed, not two; no extra literal no is needed. The verb has no expressed subject, so English they or he/she would both fit; the sentence does not settle it."
+  },
+  {
+   "id": "P08-C04",
+   "es": "No encontré nada en el cajón.",
+   "en": "I found nothing in the drawer.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 16,
+     "text": "No encontré nada",
+     "topic": "scope.negative-concord",
+     "claim_ids": [
+      "postverbal"
+     ]
+    }
+   ],
+   "explanation": "Nada follows the verb and no licenses it. The sentence says that nothing was found in the drawer."
+  },
+  {
+   "id": "P08-C05",
+   "es": "No pidió té ni café.",
+   "en": "They did not ask for tea or coffee.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 19,
+     "text": "No pidió té ni café",
+     "topic": "coordination.ni",
+     "claim_ids": [
+      "alternatives",
+      "position"
+     ]
+    }
+   ],
+   "explanation": "The repeated ni joins two noun phrases after the verb, and no licenses the group. Both tea and coffee fall under the negation, so neither was requested. The sentence is not the scalar ni siquiera.",
+   "claim_ids": null
+  },
+  {
+   "id": "P08-C06",
+   "es": "Ni llamó ni escribió.",
+   "en": "They neither called nor wrote.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 20,
+     "text": "Ni llamó ni escribió",
+     "topic": "coordination.ni",
+     "claim_ids": [
+      "alternatives",
+      "position"
+     ]
+    }
+   ],
+   "explanation": "ni is repeated before each verb and stands before both, so it supplies the negation and no does not appear. Both calling and writing are negated."
+  },
+  {
+   "id": "P08-C07",
+   "es": "No trajeron ni pan ni fruta.",
+   "en": "They brought neither bread nor fruit.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 27,
+     "text": "No trajeron ni pan ni fruta",
+     "topic": "coordination.ni",
+     "claim_ids": [
+      "alternatives",
+      "position"
+     ]
+    }
+   ],
+   "explanation": "The repeated ni joins two noun phrases after the verb, and the preverbal no licenses the group. Both bread and fruit fall under the negation, so neither was brought."
+  },
+  {
+   "id": "P08-C08",
+   "es": "Nunca compra carne ni pescado.",
+   "en": "They never buy meat or fish.",
+   "status": "multiple",
+   "links": [
+    {
+     "start": 0,
+     "end": 5,
+     "text": "Nunca",
+     "topic": "scope.negative-concord",
+     "claim_ids": [
+      "preverbal"
+     ]
+    },
+    {
+     "start": 6,
+     "end": 29,
+     "text": "compra carne ni pescado",
+     "topic": "coordination.ni",
+     "claim_ids": [
+      "alternatives",
+      "position"
+     ]
+    }
+   ],
+   "explanation": "Nunca supplies the negation before the verb, and that same nunca licenses the postverbal ni group. Both topics apply: the negative alternation in nunca, and ni coordination of the two noun phrases. The sentence denies both purchases."
+  },
+  {
+   "id": "P08-C09",
+   "es": "Solo Clara revisó el contrato.",
+   "en": "Only Clara reviewed the contract.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 10,
+     "text": "Solo Clara",
+     "topic": "scope.only-even",
+     "claim_ids": [
+      "exclusion"
+     ]
+    }
+   ],
+   "explanation": "Solo before the subject excludes other people from reviewing the contract. It does not say that nobody else was present, and it does not claim anything about other documents."
+  },
+  {
+   "id": "P08-C10",
+   "es": "Clara revisó solo el contrato.",
+   "en": "Clara reviewed only the contract.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 13,
+     "end": 29,
+     "text": "solo el contrato",
+     "topic": "scope.only-even",
+     "claim_ids": [
+      "exclusion"
+     ]
+    }
+   ],
+   "explanation": "Solo before the object excludes other things from being reviewed by Clara. Together with P08-C09 this shows how position selects the alternatives. The sentence does not say which alternatives the listener should have in mind."
+  },
+  {
+   "id": "P08-C11",
+   "es": "Incluso Clara revisó el contrato.",
+   "en": "Even Clara reviewed the contract.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 13,
+     "text": "Incluso Clara",
+     "topic": "scope.only-even",
+     "claim_ids": [
+      "inclusion"
+     ]
+    }
+   ],
+   "explanation": "Incluso places Clara at the unlikely end of an implicit scale of people who might review the contract. The sentence does not say that Clara was surprised, and it does not say that anyone else did or did not review it. The other members of the scale stay unmentioned."
+  },
+  {
+   "id": "P08-C12",
+   "es": "Clara solo revisó el contrato.",
+   "en": "Clara only reviewed the contract.",
+   "status": "ambiguous",
+   "links": [
+    {
+     "start": 6,
+     "end": 10,
+     "text": "solo",
+     "topic": "scope.only-even",
+     "claim_ids": [
+      "exclusion"
+     ]
+    }
+   ],
+   "explanation": "With solo between subject and verb, the written sentence supports more than one focus. It can exclude other things Clara did (she reviewed the contract and nothing else), or exclude other things she reviewed (the contract and nothing else). Context would decide which set of alternatives is relevant, and the sentence alone does not.",
+   "readings": [
+    "excluding other actions of Clara",
+    "excluding other objects reviewed by Clara"
+   ]
+  },
+  {
+   "id": "P08-C13",
+   "es": "Es barato, pero resistente.",
+   "en": "It is cheap but durable.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 11,
+     "end": 26,
+     "text": "pero resistente",
+     "topic": "coordination.contrast",
+     "claim_ids": [
+      "pero"
+     ]
+    }
+   ],
+   "explanation": "pero sets the second quality against what cheapness might suggest. Both are asserted: the item is cheap and it is durable. The sentence does not claim that cheap things are usually fragile."
+  },
+  {
+   "id": "P08-C14",
+   "es": "No compró una mesa, sino una silla.",
+   "en": "They did not buy a table; they bought a chair.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 34,
+     "text": "No compró una mesa, sino una silla",
+     "topic": "coordination.contrast",
+     "claim_ids": [
+      "sino"
+     ]
+    }
+   ],
+   "explanation": "sino replaces the denied item: what was not bought is the table, and what was bought is the chair. The negation bears on una mesa, not on the whole sentence, and no finite verb follows sino."
+  },
+  {
+   "id": "P08-C15",
+   "es": "No se fue, sino que se quedó a ayudar.",
+   "en": "They did not leave; they stayed to help.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 37,
+     "text": "No se fue, sino que se quedó a ayudar",
+     "topic": "coordination.contrast",
+     "claim_ids": [
+      "sino",
+      "finite"
+     ]
+    }
+   ],
+   "explanation": "The replaced alternative is that they left, and the correction is that they stayed. Because the second part is a clause with a finite verb, contemporary general Spanish uses sino que rather than bare sino."
+  },
+  {
+   "id": "P08-C16",
+   "es": "Si no llueve, salimos.",
+   "en": "If it does not rain, we are going out.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 5,
+     "text": "Si no"
+    }
+   ],
+   "explanation": "Here si is the conditional particle and no is the ordinary negation, so si no is not the corrective conjunction sino. No B08 topic applies: this is a conditional, not adversative coordination."
+  },
+  {
+   "id": "P08-C17",
+   "es": "Ni siquiera abrió el sobre.",
+   "en": "They did not even open the envelope.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 26,
+     "text": "Ni siquiera abrió el sobre",
+     "topic": "scope.only-even",
+     "claim_ids": [
+      "even-negation"
+     ]
+    }
+   ],
+   "explanation": "ni siquiera presents opening the envelope as the minimum case and negates even that. It says nothing about other actions beyond this one; what else they did or did not do comes only from context. The construction is scalar focus, not ordinary ni coordination."
+  },
+  {
+   "id": "P08-C18",
+   "es": "Clara revisó el contrato.",
+   "en": "Clara reviewed the contract.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 6,
+     "end": 24,
+     "text": "revisó el contrato"
+    }
+   ],
+   "explanation": "The sentence is a plain affirmative statement with no negative word, no coordinators and no focus adverb. It is the unmarked counterpart of several B08 cases, but no B08 topic applies to it."
+  }
+ ]
+}
