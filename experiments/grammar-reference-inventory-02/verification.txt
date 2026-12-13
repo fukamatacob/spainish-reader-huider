@@ -1,0 +1,24 @@
++zsh:10> python3 --version
+Python 3.9.6
++zsh:11> PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s experiments/grammar-reference-inventory-02 -v
+test_absent_disposition (test_inventory.InventoryTest) ... ok
+test_classification_crossref_and_content_conflict (test_inventory.InventoryTest) ... ok
+test_corrupt_aggregation (test_inventory.InventoryTest) ... ok
+test_dangling_relation (test_inventory.InventoryTest) ... ok
+test_dangling_topic (test_inventory.InventoryTest) ... ok
+test_difficult_decisions_are_linkable (test_inventory.InventoryTest) ... ok
+test_duplicate_disposition (test_inventory.InventoryTest) ... ok
+test_orphaned_legacy_id (test_inventory.InventoryTest) ... ok
+test_raw_tree_reconciliation_detects_unowned_content (test_inventory.InventoryTest) ... ok
+test_variant_and_levels_not_double_counted (test_inventory.InventoryTest) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.003s
+
+OK
++zsh:12> python3 experiments/grammar-reference-inventory-02/inventory.py --prior <pinned prior research> --out <run A>/local --public <run A>/public
+PASS: 3052 record dispositions; 137 articles / 334 variants; 50 legacy IDs
++zsh:13> python3 experiments/grammar-reference-inventory-02/inventory.py --prior <pinned prior research> --out <run B>/local --public <run B>/public
+PASS: 3052 record dispositions; 137 articles / 334 variants; 50 legacy IDs
++zsh:14> diff -qr <run A>/public <run B>/public
++zsh:15> cmp <run A>/local/source-dispositions.local.json <run B>/local/source-dispositions.local.json

@@ -1,0 +1,166 @@
+tables	fragment	topic
+p11t,p12t,p13t	contable|no contable|reclasif	nominal.mass-count
+p11t,p104t,p131t	colectiv	nominal.collective
+p11t,p31t	antropónim|topónim|nombres propios|gentilici	nominal.proper-article
+p12t	homónim|cambio de significado|heterónim	nominal.gender-sense
+p13t	pluralia|duales|significado del plural	nominal.lexical-number
+p11t,p21t,p89t	diminutiv|apreciativ	regional.diminutive-pragmatics
+p21t,p72t,p152t	\bcuyo\b|\bcuyas?\b	relative.pied-piping
+p21t,p24t	relacional	adjective.relational
+p25t,p87t	superlativ|elativ	degree.superlative
+p25t,p63t,p87t,p153t	suficien|demasiado|exceso	degree.excess
+p25t,p153t	correlativ|cuanto más|cuanto menos	degree.correlative
+p25t,p153t	comparativ|equativ|igualdad|inferioridad|superioridad	degree.comparison
+p26t,p31t	lo neutro|neutro lo|\blo de\b|\blo abstracto\b	nominal.neutral-lo
+p25t,p26t,p31t,p87t,p153t	lo enfático|intensiv.*\blo\b|lo mal que|lo bien que	degree.lo-que
+p26t,p31t,p101t,p102t,p103t	elipsis|elíptic	ellipsis.nominal
+p31t	genérico|unicidad|único	determiner.definite-generic
+p32t	ponderativ|enfátic|intensific	determiner.indefinite-emphasis
+p32t,p61t	inespecífic|\balgun|\bcualquiera\b	scope.indefinite-specific
+p4t	anafóric|catafóric|discursiv	discourse.demonstrative
+p4t	neutro|\besto\b|\beso\b|\baquello\b	reference.neuter-demonstrative
+p4t	distancia|cercanía|deixis|espacial|temporal	reference.deictic-distance
+p5t	\bsu\b|\bsus\b|áton	possession.su
+p5t	tónic|pospuest|posnominal|mío|mía	possession.tonic
+p61t,p141t	negación|\bnadie\b|\bningun|\bnada\b|\bnunca\b	scope.negative-concord
+p61t,p63t	\bcada\b|\bambos\b|\bsendos\b|distributiv	scope.distribution
+p61t,p63t	partitiv|pseudopartitiv	scope.partitive
+p61t,p63t,p86t	aproxim|exactamente|\bal menos\b|\bcomo mucho\b	scope.approximation
+p61t,p84t,p141t	polaridad|\bsin que\b	scope.polarity
+p62t,p86t,p87t	solo|siquiera|incluso|exclu|focal|particular	scope.only-even
+p71t	\bvos\b|voseo	address.voseo
+p71t,p91t	ustedes|vosotros	regional.second-plural
+p71t	usted|tratamiento|tuteo	address.systems
+p71t,p132t	expreso|omitid|omisión.*sujeto|pronombre sujeto	subject.omission
+p71t,p122t	leísmo|laísmo|loísmo	clitic.regional
+p71t,p94t,p121t	anteposición|posposición|enclíti|proclíti|posición del pronombre	clitic.placement
+p71t	ordenación|\bse lo\b|\bse la\b|combinación	clitic.cluster
+p71t,p122t	duplicación|redundancia|doblado	clitic.doubling
+p71t,p122t,p133t	pasiva refleja|pasivas reflejas|pasiva con se	se.passive
+p71t,p133t	impersonal.*\bse\b|impersonales y pasivas|impersonales reflejas	se.impersonal
+p71t,p122t	dativo.*(interés|afect|poses)|\bse me (cay|romp)	se.affected
+p71t,p133t	recíproc|reflexiv	se.reciprocal-reflexive
+p71t,p121t	pronominal	se.lexical
+p71t,p122t,p133t	anticausativ|incoativ.*\bse\b|cambio de estado	se.change-state
+p71t	aspectual|dativo concordado	se.aspectual
+p71t	\bconsigo\b|\bconmigo\b|\bcontigo\b|tónicos complementos	reference.prepositional-pronoun
+p72t,p152t	especificativ|explicativ|restrictiv	relative.restrictive
+p72t,p88t,p152t	sin antecedente|relativa libre|\bquienquiera\b|\blo que\b	relative.free
+p72t,p152t	con preposición|preposicional	relative.pied-piping
+p152t	inespecífic|indefinid.*subjuntiv|búsqueda	relative.nonidentified
+p73t,p88t,p151t	interrogativa[s]? indirecta[s]?	clause.indirect-question
+p81t,p82t	resultativ|manera|\bmodo\b	adverb.manner
+p81t,p83t,p84t	evidencial|modalidad|certeza|enunciación|metalingüístic|probabilidad	adverb.stance
+p82t,p88t,p89t	\blugar\b|\btiempo\b|locativ|temporal	adverb.local-time
+p82t,p89t	\baún\b|\btodavía\b|\bya no\b|\bya\b	adverb.endpoint
+p84t,p92t	\bposibilidad\b|\bduda\b|\bquizá|\btal vez\b	mood.possibility
+p89t	locución|locuciones	lex.fixed-frames
+p91t	conjetura|probabilidad|epistémic	tense.epistemic
+p91t	posterioridad respecto|futuro en el pasado	tense.future-in-past
+p91t	futuro imperfecto|futuro simple	tense.future-time
+p91t	pluscuamperfecto|futuro perfecto|condicional compuesto	tense.anterior
+p91t,p92t	pretérito anterior|futuro.*subjuntivo	tense.marked-forms
+p92t,p151t	deseo|influencia|voluntad|mandato	mood.desire
+p92t,p151t	opinión|creencia|afirmación|aserción	mood.assertion
+p92t,p151t	valoración|sentimiento|factivo|emoción	mood.fact-evaluation
+p94t,p121t	\bhay que\b|\bhaber que\b	modal.hay-que
+p94t,p121t	\bsoler\b	aspect.habit
+p94t,p121t	\bseguir\b.*(gerundio|sin)|\bcontinuar\b.*gerundio	aspect.continue
+p94t,p121t	\bllevar\b.*(gerundio|duración)	aspect.elapsed
+p121t	\bacabar de\b	aspect.recent
+p121t	\bvolver a\b|reiterativ	aspect.repeat
+p121t	\bdejar de\b|cese|interrupción	aspect.stop
+p121t	\bterminar de\b|terminativ	aspect.completion
+p121t	\bempezar a\b|\bponerse a\b|incoativ|inminencia	aspect.phase-start
+p121t	\bestar\b.*gerundio|\bir\b.*gerundio|progresiv	aspect.progressive
+p121t	\bir a\b|prospectiv	aspect.prospective
+p121t	\btener que\b|\bdeber\b|obligativ	modal.necessity
+p121t	\bpoder\b|permiso|capacidad	modal.possibility
+p102t	aposición	nominal.apposition
+p102t	complemento|modificador	nominal.complement
+p112t,p122t	rige|regid|régimen|en infinitivo|complementos preposicionales	argument.governed-prep
+p122t,p133t	\bser\b.*\bestar\b|copulativ|atributiv	argument.copula
+p122t,p133t	\bhay\b|\bhaber\b.*(existencial|impersonal)|existencial	clause.existential
+p122t,p131t	\bgustar\b|\bfaltar\b|experimentante	argument.experiencer
+p122t	complemento predicativo|predicativo	argument.secondary-predicate
+p122t	semicopulativ|ponerse|resultar	argument.change-copula
+p122t	\bdarse cuenta de\b	lex.realize
+p122t	\bpor\b.*\bpara\b|causa|finalidad	preposition.por-para
+p82t,p122t	espaci|trayecto|procedencia|dirección	preposition.location-path
+p82t,p122t	duración|plazo|frecuencia	preposition.time-bound
+p122t	destinatario|beneficiario	preposition.dative-like
+p122t	persona.*\ba\b|animado.*\ba\b|objeto directo de persona	argument.human-object
+p132t,p133t	copulativa enfática|relieve|escindida	focus.cleft
+p132t	orden|tematiz|foco	sequence.order
+p94t,p133t	pasiva perifrástica|pasiva de acción|pasiva de estado	clause.passive
+p133t	meteorológic|impersonal	clause.impersonal
+p133t	interrogativ|pregunta	clause.questions
+p133t	exclamativ	clause.exclamative
+p133t	exhortativ|imperativ	mood.directives
+p141t	\bni\b	coordination.ni
+p141t,p143t	no solo|sino también	discourse.additive-focus
+p151t	estilo indirecto|discurso indirecto|reproducción|concordancia.*tiempo	clause.report
+p153t	\bhasta que\b	time.until
+p153t	antes de que|después de que|en cuanto|\bmientras\b|al \+ infinitivo	clause.time-order
+p153t	\bde \+ infinitivo\b|\bde haber\b	condition.de-inf
+p153t	a condición|a menos que|con tal|\bpor si\b	condition.alternatives
+p153t	\baunque\b	concession.aunque
+p153t	aun cuando|por más que|a pesar de|sea cual|\bsi bien\b	concession.alternatives
+p31t	anafóric|asociativ|segunda mención|endofóric|primera mención|situación comunicativa	determiner.identifiability
+p31t,p32t	tipo de sustantivo.*(propio|contable)|\bnombre propio\b	nominal.proper-article
+p31t,p32t	genéric	determiner.definite-generic
+p31t,p32t	sustantivador|forma elíptica	ellipsis.nominal
+p32t	indefinitud|indefinición|referentes nuevos|primera mención|referencia disjunta	determiner.identifiability
+p32t	reclasif|no contable	nominal.mass-count
+p4t	presencia.*sustantivo|posición.*nombre|adjetiv.*demostrativ	reference.deictic-distance
+p5t	forma invariable|antepuest|prenomin|coincidencia formal	possession.su
+p5t	atributo|predicativo|posposi|compatibilidad con.*determinante	possession.tonic
+p61t	cuantificador relativo|\bcuanto\b.*relativ	relative.free
+p61t	cuantific.*universal|\btodo\b|\btodos\b	scope.distribution
+p61t	\bno todos\b|\bno todas\b	scope.not-all
+p61t	\bvarios\b|\botro\b|\balgún\b|\bcualquier\b	scope.indefinite-specific
+p61t,p62t,p63t	afirmativos? poco|\bmucho\b|\bbastante\b|\bdemasiado\b	degree.excess
+p71t,p133t	haber.*(sujeto|gente)|verbo haber	clause.existential
+p71t	presencia con valor de contraste|presencia para resolver|ausencia con referente|sujeto de proposiciones|distintos sujetos	subject.omission
+p71t	\bello\b|referente.*no humano	reference.neuter-demonstrative
+p71t	presencia en oraciones|objeto directo|objeto indirecto|\bod\b|\boi\b	clitic.object
+p71t,p121t,p151t	\bgustar\b|\bfaltar\b|psicológicos.*(afec|emoci)|intransitivos de afección	argument.experiencer
+p121t	verbos copulativos|ser sin adjetivo|estar sin adjetivo|identificativo|pertenencia a una clase	argument.copula
+p121t	pasiva de resultado|pasiva de acción|pasivización	clause.passive
+p121t	aspectuales de gerundio seguir|persistencia|sin \+ infinitivo	aspect.continue
+p121t	gerundio llevar|\blleva\b.*(años|días|meses)|\bllevaba\b.*(años|días|meses)	aspect.elapsed
+p121t	terminación|finalización|fin de una acción	aspect.completion
+p121t	haber.*existencia|locativo.*estar	clause.existential
+p91t	acciones futuras|posterior al momento del habla	tense.future-time
+p91t	mandato|orden|valor de objeción|valor de rechazo	mood.directives
+p91t	\bobjeción\b|\bconjetur|estimación|probable	tense.epistemic
+p91t,p151t	discurso referido|estilo directo|discurso indirecto|introducción de.*discurso	clause.report
+p112t	grado|multiplicativo|ponderación	degree.comparison
+p112t	\belativ|superlativ	degree.superlative
+p112t	cuantificador|\bun montón de\b|\bla mar de\b	scope.partitive
+p112t	complementos.*introducidos por preposición|régimen|preposición.*infinitivo	argument.governed-prep
+p112t	interrogativas indirectas	clause.indirect-question
+p112t	\blo más\b.*adjetivo|lo más bien	degree.lo-que
+p151t	función de sujeto|función de od|función de oi|función de complemento	clause.argument-content
+p151t	\bcreer\b|\bpensar\b|verbo de lengua|verbo de entendimiento	mood.assertion
+p151t	\bgustar\b|\bencantar\b|\bes una pena\b	mood.fact-evaluation
+p151t	animar|invitar|ruego|petición	mood.desire
+p152t	con antecedente expreso|antecedente sustantivo|pronombres relativos	relative.restrictive
+p152t	antecedente elíptico|relativo cuantificador|\bcuanto\b.*relativ	relative.free
+p152t	\bel cual\b|\bla cual\b|\blos cuales\b|\blas cuales\b	relative.pied-piping
+p132t	presente.*foco|disloc|temat|orden.*constituyent	sequence.order
+p141t	\by\b|\be\b|adición	coordination.addition
+p143t	\bsino también\b|no solo|no sólo	discourse.additive-focus
+p144t	distributiv|\bahora.*ahora\b	coordination.distribution
+p82t,p122t	destino|trayecto|\bdesde.*hasta\b|\bdirección\b	preposition.location-path
+p82t,p122t	temporal|\bdurante\b|fecha límite	preposition.time-bound
+p21t	función de atributo	argument.copula
+p122t	\bod\b.*(proposición|oración) subordinada	clause.argument-content
+p4t	referente es una oración|enunciado dicho antes	discourse.demonstrative
+p13t	nombres de otras letras	nominal.lexical-number
+p121t	a punto de|estar para \+	aspect.phase-start
+p153t	expresiones lexicalizadas	lex.fixed-frames
+p32t	dislocación|posición de tópico	sequence.order
+p153t	futuro simple y futuro perfecto de subjuntivo	tense.marked-forms
+p93t	satisfacción por mal ajeno|interjección	clause.exclamative
+p5t	enfático|\bpropio\b	possession.tonic

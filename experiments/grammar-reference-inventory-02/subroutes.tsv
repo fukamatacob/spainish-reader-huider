@@ -1,0 +1,47 @@
+table	heading	topics
+p11t	1.1.1	nominal.proper-article
+p11t	1.1.2	nominal.mass-count nominal.collective
+p21t	2.1.1	agreement.nominal
+p21t	2.1.2	adjective.relational
+p21t	2.1.3	relative.pied-piping
+p71t	7.1.1	subject.omission address.systems
+p71t	7.1.2	clitic.object clitic.placement
+p71t	7.1.3	clitic.object clitic.doubling argument.experiencer
+p71t	7.1.4	se.lexical se.passive se.impersonal se.reciprocal-reflexive se.change-state
+p71t	7.1.5	clitic.cluster clitic.placement
+p71t	7.1.6	reference.prepositional-pronoun
+p91t	9.1.1	tense.present-frames
+p91t	9.1.2	tense.imperfect-view
+p91t	9.1.3	tense.perfective-view
+p91t	9.1.4	tense.future-time tense.epistemic
+p91t	9.1.5	tense.future-in-past tense.epistemic
+p91t	9.1.6	tense.perfect-current
+p91t	9.1.7	tense.marked-forms
+p91t	9.1.8	tense.anterior
+p91t	9.1.9	tense.anterior tense.epistemic
+p91t	9.1.10	tense.anterior condition.si
+p92t	9.2.1	mood.stance
+p92t	9.2.2	mood.stance
+p92t	9.2.3	mood.temporal-anterior
+p92t	9.2.4	mood.temporal-anterior
+p92t	9.2.5	tense.marked-forms
+p94t	9.4.1	nonfinite.infinitive
+p94t	9.4.2	nonfinite.gerund
+p94t	9.4.3	nonfinite.participle
+p122t	12.2.1	argument.copula
+p122t	12.2.2	argument.human-object clitic.object
+p122t	12.2.3	clitic.object clitic.doubling preposition.dative-like
+p122t	12.2.4	preposition.location-path preposition.time-bound
+p122t	12.2.5	argument.governed-prep
+p122t	12.2.6	argument.secondary-predicate
+p151t	15.1.1	nonfinite.infinitive clause.argument-content
+p151t	15.1.2	clause.argument-content mood.stance
+p153t	15.3.1	clause.time-order
+p153t	15.3.2	clause.place-manner
+p153t	15.3.3	clause.place-manner
+p153t	15.3.4	clause.cause
+p153t	15.3.5	clause.purpose
+p153t	15.3.6	condition.si
+p153t	15.3.7	clause.consequence
+p153t	15.3.8	degree.comparison
+p153t	15.3.9	concession.aunque concession.alternatives

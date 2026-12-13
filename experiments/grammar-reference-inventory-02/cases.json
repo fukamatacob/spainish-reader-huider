@@ -1,0 +1,13 @@
+[
+  {"id":"aspectual","pointer":"a1-a2#p121t:2714","path":"split","topics":["aspect.recent","aspect.repeat"],"why":"Recent timing and recurrence differ even when the original distributes them in one block; match their own lexical cues separately."},
+  {"id":"repeat","pointer":"b1-b2#p121t:3544","path":"merge","topics":["aspect.repeat"],"why":"Repetition is the same construction at multiple inventory locations; no new article for a higher level."},
+  {"id":"lo","pointer":"b1-b2#p31t and c1-c2#p31t","path":"split","topics":["nominal.neutral-lo","degree.lo-que"],"why":"Referential packaging and foregrounding degree need different tests. Do not treat either as object clitic."},
+  {"id":"se","pointer":"b1-b2#p71t:1335","path":"split","topics":["se.passive","se.impersonal"],"why":"Patient-subject agreement versus designation of an unspecified actor. Keep lexical se and an affected dative separately."},
+  {"id":"condition","pointer":"c1-c2#p153t:5024","path":"split","topics":["condition.de-inf","condition.si"],"why":"Same broad conditional relation, distinct forms and nonfinite temporal anchoring; retain a contrast link."},
+  {"id":"voicing","pointer":"b1-b2#p133t and c1-c2#p133t","path":"split","topics":["clause.passive","se.passive","se.impersonal"],"why":"Periphrastic event versus result, agreeing se, and subjectless se change participant interpretation; agent suppression alone does not merge them."},
+  {"id":"time","pointer":"b1-b2#p153t and c1-c2#p153t","path":"merge","topics":["time.until"],"why":"Factual and anticipated endpoints stay as variants of one endpoint article across levels; main negation remains a contrasting variant."},
+  {"id":"haber","pointer":"NGLE §15.6 and §37.8","path":"split","topics":["argument.copula","clause.existential"],"why":"An entity introduced differs from the location of an already identified entity. Separate event location under the reference contrast."},
+  {"id":"cognition","pointer":"b1-b2#p122t:3777","path":"split","topics":["lex.realize","argument.governed-prep"],"why":"Realizing is a lexicalized sense and a content relation, not merely a list of verbs selecting prepositions."},
+  {"id":"stance","pointer":"NGLE §23.14h and §23.15","path":"split","topics":["tense.future-time","tense.epistemic","tense.future-in-past"],"why":"Temporal location and epistemic attitude can share morphology. Distinguish posteriority in narrative from conjecture and attributed information."},
+  {"id":"source-conflict","pointer":"b1-b2#p26t:472,481","path":"hold","topics":["nominal.neutral-lo","ellipsis.nominal"],"why":"Visible A1/A2 headers disagree with B1/B2 header IDs. Keep records discoverable but withhold them from level counts."}
+]

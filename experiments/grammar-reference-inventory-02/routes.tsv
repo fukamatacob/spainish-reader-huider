@@ -1,0 +1,54 @@
+table	mode	topics	reason
+p11t	context	nominal.proper-article nominal.mass-count nominal.collective regional.diminutive-pragmatics	Names, common nouns and semantic class need local separation.
+p12t	context	nominal.gender-sense agreement.nominal	Separate lexical gender from agreement and contrastive interpretation.
+p13t	boundary	nominal.lexical-number	Only retain number distinctions that affect the interpretation, not suffix tables.
+p21t	context	adjective.relational relative.pied-piping agreement.nominal	Qualitative, classificatory and possessive-relative functions coexist.
+p22t	boundary	agreement.nominal	Adjectival gender is retained when it identifies a referent or predication.
+p23t	boundary	agreement.nominal	Adjectival number alone is outside a standalone article; agreement can affect reference.
+p24t	map	adjective.position	Position of the adjective and interpretation.
+p25t	context	degree.comparison degree.superlative degree.excess degree.correlative	Locate comparison, extreme degree and threshold separately.
+p26t	context	nominal.neutral-lo degree.lo-que ellipsis.nominal	Substantivization with or without a recoverable noun.
+p31t	context	determiner.identifiability determiner.definite-generic nominal.neutral-lo degree.lo-que nominal.proper-article	Definite and neuter forms encode different operations.
+p32t	context	determiner.identifiability determiner.indefinite-emphasis scope.indefinite-specific	Indefinite, evaluation and specificity.
+p33t	map	determiner.bare	Interpretation of unmarked nominal reference.
+p4t	context	reference.deictic-distance reference.neuter-demonstrative discourse.demonstrative	Keep discourse, distance and neuter forms distinct.
+p5t	context	possession.su possession.tonic	No inference from lexical form to identity of possessor.
+p61t	context	scope.distribution scope.indefinite-specific scope.negative-concord scope.partitive scope.not-all scope.approximation	Separate totals, restricted quantification and polarity.
+p62t	context	scope.only-even scope.distribution scope.approximation	Identify included/excluded alternative, not a frequency score.
+p63t	context	scope.partitive scope.approximation degree.excess agreement.quantified-head	Container, proportion and measure need distinct construal.
+p71t	context	subject.omission clitic.object clitic.placement clitic.cluster clitic.doubling se.affected se.passive se.impersonal se.lexical se.change-state se.reciprocal-reflexive se.aspectual address.systems address.voseo regional.second-plural reference.prepositional-pronoun	POS labels cannot distinguish roles and readings.
+p72t	context	relative.restrictive relative.free relative.pied-piping	Relative inventory serves reference and subordinate-clause entries.
+p73t	map	interrogative.scope	Open participant or circumstance in questions and embedded questions.
+p74t	map	exclamation.force	Exclamative scope and force.
+p81t	context	adverb.manner adverb.stance	Retain scope of modification; lexeme and suffix lists are not explanatory topics.
+p82t	context	adverb.manner adverb.local-time adverb.endpoint preposition.location-path preposition.time-bound	Select temporal, locative, result or manner interpretation.
+p83t	map	adverb.stance	Sentence-level stance and source of information.
+p84t	context	adverb.stance mood.possibility scope.negative-concord	Modal framing and speaker attitude require their own contrast.
+p85t	map	discourse.connectors	Contextual connective relation.
+p86t	map	scope.only-even	Focus changes interpretation of relevant alternatives.
+p87t	context	degree.comparison degree.excess degree.superlative	Scalar use rather than enumerating intensifier words.
+p88t	context	relative.free interrogative.scope	Contrast location/time/manner roles in relative and question readings.
+p89t	context	lex.fixed-frames adverb.local-time adverb.manner regional.diminutive-pragmatics	Depending on form-function role; a list of lexical adverbials remains lexical.
+p91t	context	tense.present-frames tense.perfective-view tense.imperfect-view tense.perfect-current tense.future-time tense.epistemic tense.future-in-past tense.anterior tense.marked-forms	Viewpoint, location in time and stance need not coincide.
+p92t	context	mood.stance mood.desire mood.assertion mood.fact-evaluation mood.possibility mood.temporal-anterior tense.marked-forms	Tense headings do not determine the reason for mood selection.
+p93t	map	mood.directives	Identify directive meaning and variants beyond simple forms.
+p94t	context	nonfinite.infinitive nonfinite.gerund nonfinite.participle modal.hay-que clause.passive	Uses of nonfinite forms separated from paradigm formation.
+p101t	context	nominal.mass-count nominal.apposition ellipsis.nominal	Find genuine construction content; cross-references counted separately.
+p102t	context	nominal.complement nominal.apposition ellipsis.nominal	Identify head, governed argument, restrictive modifier or supplement.
+p103t	map	agreement.nominal	Agreement as referent and predication evidence.
+p104t	map	agreement.quantified-head	Subject-group and predicate agreement relationships.
+p105t	map	address.vocative	Addressee as separate constituent.
+p111t	context	adjective.relational degree.comparison ellipsis.nominal	Keep head distinctions without re-authoring adjective inventory.
+p112t	context	argument.governed-prep degree.comparison nonfinite.participle	Separate governed phrase from degree and adjectival modifier.
+p121t	context	aspect.habit aspect.continue aspect.elapsed aspect.recent aspect.repeat aspect.stop aspect.phase-start aspect.progressive aspect.completion aspect.prospective modal.hay-que modal.necessity modal.possibility lex.fixed-frames	Precisely classify auxiliary and fixed frames; composite rows may need several links.
+p122t	context	argument.copula argument.change-copula argument.human-object argument.experiencer argument.governed-prep argument.secondary-predicate clause.existential clitic.object clitic.doubling se.affected lex.realize preposition.por-para preposition.location-path preposition.time-bound preposition.dative-like	Complements and secondary predicates are not interchangeable.
+p131t	context	agreement.quantified-head argument.experiencer se.passive	Identify controller of agreement.
+p132t	context	subject.omission sequence.order focus.cleft	Constituent structure as evidence for information role.
+p133t	context	clause.existential clause.passive clause.impersonal se.impersonal se.passive se.reciprocal-reflexive clause.questions clause.exclamative argument.copula mood.directives focus.cleft	Distinguish types by roles and meaning.
+p141t	context	coordination.addition coordination.ni scope.negative-concord discourse.additive-focus	Several conjunctions and negative polarity roles.
+p142t	map	coordination.alternatives	Read disjunction as offering alternatives without assuming exclusivity.
+p143t	map	coordination.contrast	Adversative and corrective relations; refine additive variant separately.
+p144t	map	coordination.distribution	Alternation and distribution rather than undifferentiated disjunction.
+p151t	context	clause.report clause.argument-content clause.indirect-question mood.stance mood.desire mood.assertion mood.fact-evaluation nonfinite.infinitive	Content clauses, frame and mood need separation.
+p152t	context	relative.restrictive relative.nonidentified relative.free relative.pied-piping	Relative structure, functions and mood define different concepts.
+p153t	context	clause.time-order time.until clause.place-manner clause.cause clause.purpose condition.si condition.de-inf condition.alternatives clause.consequence degree.comparison degree.correlative concession.aunque concession.alternatives	Every named clause family is routed separately before interpreting modifiers.

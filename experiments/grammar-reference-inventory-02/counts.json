@@ -1,0 +1,336 @@
+{
+  "all_units": 3052,
+  "article_variant_slots": 335,
+  "body_dispositions": {
+    "excluded": 554,
+    "held": 551,
+    "mapped": 1717,
+    "other-capability": 11
+  },
+  "body_level_unassigned": 8,
+  "body_reasons": {
+    "cross-reference-only": 309,
+    "explicit-construction-cue": 640,
+    "form-function-boundary": 29,
+    "isolated-form-catalogue": 18,
+    "lemma-gloss-lookup-when-present": 11,
+    "mixed-subheading": 130,
+    "mixed-table-needs-reading": 390,
+    "narrow-table-scope": 231,
+    "organizational-label-only": 227,
+    "same-parent-candidate": 119,
+    "scoped-subheading": 698,
+    "source-level-conflict": 2,
+    "subheading-and-parent": 29
+  },
+  "body_units": 2833,
+  "headings": 219,
+  "inputs": {
+    "cells": 298,
+    "navigation": 6,
+    "pages": 3,
+    "sha256": {
+      "a1-a2": "69c16cef0de65af23dacbce19063b21d38c817191b2be966603a4ba0d103e3c1",
+      "b1-b2": "82e7ccc51002c79a9880337c3b50e134ed5ee89763d68bb1774b28ecabee9819",
+      "c1-c2": "e6a1e693908145ef243dc2f866dbf80fee01e92546eafbd21310dfc8a52b95e8"
+    },
+    "tables": 155
+  },
+  "levels": {
+    "A1": {
+      "articles": 48,
+      "body_units": 279,
+      "cumulative_articles": 48,
+      "unit_dispositions": {
+        "excluded": 63,
+        "held": 74,
+        "mapped": 138,
+        "other-capability": 4
+      },
+      "variants_planned_for_cumulative_articles": 121
+    },
+    "A2": {
+      "articles": 70,
+      "body_units": 405,
+      "cumulative_articles": 87,
+      "unit_dispositions": {
+        "excluded": 88,
+        "held": 88,
+        "mapped": 229
+      },
+      "variants_planned_for_cumulative_articles": 218
+    },
+    "B1": {
+      "articles": 78,
+      "body_units": 460,
+      "cumulative_articles": 104,
+      "unit_dispositions": {
+        "excluded": 106,
+        "held": 73,
+        "mapped": 279,
+        "other-capability": 2
+      },
+      "variants_planned_for_cumulative_articles": 261
+    },
+    "B2": {
+      "articles": 80,
+      "body_units": 603,
+      "cumulative_articles": 117,
+      "unit_dispositions": {
+        "excluded": 104,
+        "held": 104,
+        "mapped": 395
+      },
+      "variants_planned_for_cumulative_articles": 291
+    },
+    "C1": {
+      "articles": 84,
+      "body_units": 582,
+      "cumulative_articles": 120,
+      "unit_dispositions": {
+        "excluded": 92,
+        "held": 101,
+        "mapped": 388,
+        "other-capability": 1
+      },
+      "variants_planned_for_cumulative_articles": 298
+    },
+    "C2": {
+      "articles": 64,
+      "body_units": 496,
+      "cumulative_articles": 123,
+      "unit_dispositions": {
+        "excluded": 95,
+        "held": 109,
+        "mapped": 288,
+        "other-capability": 4
+      },
+      "variants_planned_for_cumulative_articles": 303
+    }
+  },
+  "record_structure": {
+    "heading": 219,
+    "leaf": 1767,
+    "parent": 1066
+  },
+  "sections": {
+    "p1": {
+      "body_units": 106,
+      "dispositions": {
+        "excluded": 11,
+        "held": 46,
+        "mapped": 42,
+        "other-capability": 7
+      },
+      "review_backlog_by_table": {
+        "p11t": 3,
+        "p12t": 25,
+        "p13t": 18
+      }
+    },
+    "p10": {
+      "body_units": 58,
+      "dispositions": {
+        "excluded": 8,
+        "held": 4,
+        "mapped": 46
+      },
+      "review_backlog_by_table": {
+        "p101t": 1,
+        "p102t": 3
+      }
+    },
+    "p11": {
+      "body_units": 33,
+      "dispositions": {
+        "excluded": 8,
+        "held": 11,
+        "mapped": 14
+      },
+      "review_backlog_by_table": {
+        "p112t": 11
+      }
+    },
+    "p12": {
+      "body_units": 179,
+      "dispositions": {
+        "excluded": 19,
+        "held": 47,
+        "mapped": 113
+      },
+      "review_backlog_by_table": {
+        "p121t": 33,
+        "p122t": 14
+      }
+    },
+    "p13": {
+      "body_units": 61,
+      "dispositions": {
+        "excluded": 3,
+        "held": 33,
+        "mapped": 25
+      },
+      "review_backlog_by_table": {
+        "p131t": 14,
+        "p132t": 3,
+        "p133t": 16
+      }
+    },
+    "p14": {
+      "body_units": 15,
+      "dispositions": {
+        "excluded": 1,
+        "mapped": 14
+      },
+      "review_backlog_by_table": {}
+    },
+    "p15": {
+      "body_units": 733,
+      "dispositions": {
+        "excluded": 56,
+        "held": 60,
+        "mapped": 617
+      },
+      "review_backlog_by_table": {
+        "p151t": 1,
+        "p152t": 42,
+        "p153t": 17
+      }
+    },
+    "p2": {
+      "body_units": 95,
+      "dispositions": {
+        "excluded": 11,
+        "held": 16,
+        "mapped": 65,
+        "other-capability": 3
+      },
+      "review_backlog_by_table": {
+        "p22t": 8,
+        "p23t": 3,
+        "p25t": 1,
+        "p26t": 4
+      }
+    },
+    "p3": {
+      "body_units": 176,
+      "dispositions": {
+        "excluded": 49,
+        "held": 56,
+        "mapped": 70,
+        "other-capability": 1
+      },
+      "review_backlog_by_table": {
+        "p31t": 37,
+        "p32t": 19
+      }
+    },
+    "p4": {
+      "body_units": 47,
+      "dispositions": {
+        "excluded": 22,
+        "held": 12,
+        "mapped": 13
+      },
+      "review_backlog_by_table": {
+        "p4t": 12
+      }
+    },
+    "p5": {
+      "body_units": 61,
+      "dispositions": {
+        "excluded": 17,
+        "held": 14,
+        "mapped": 30
+      },
+      "review_backlog_by_table": {
+        "p5t": 14
+      }
+    },
+    "p6": {
+      "body_units": 148,
+      "dispositions": {
+        "excluded": 17,
+        "held": 58,
+        "mapped": 73
+      },
+      "review_backlog_by_table": {
+        "p61t": 52,
+        "p62t": 5,
+        "p63t": 1
+      }
+    },
+    "p7": {
+      "body_units": 405,
+      "dispositions": {
+        "excluded": 100,
+        "held": 100,
+        "mapped": 205
+      },
+      "review_backlog_by_table": {
+        "p71t": 66,
+        "p72t": 34
+      }
+    },
+    "p8": {
+      "body_units": 203,
+      "dispositions": {
+        "excluded": 21,
+        "held": 65,
+        "mapped": 117
+      },
+      "review_backlog_by_table": {
+        "p81t": 8,
+        "p82t": 30,
+        "p84t": 5,
+        "p87t": 3,
+        "p88t": 14,
+        "p89t": 5
+      }
+    },
+    "p9": {
+      "body_units": 513,
+      "dispositions": {
+        "excluded": 211,
+        "held": 29,
+        "mapped": 273
+      },
+      "review_backlog_by_table": {
+        "p91t": 29
+      }
+    }
+  },
+  "topic_stages": {
+    "core": 67,
+    "extension": 19,
+    "launch": 51
+  },
+  "topic_states": {
+    "accepted-research": 16,
+    "draft-pilot": 12,
+    "in-flight": 4,
+    "legacy-unassigned": 18,
+    "new": 87
+  },
+  "topics": 137,
+  "tree_accounting": {
+    "a1-a2": {
+      "independent_tree_records": 739,
+      "unowned_nonblank_fragments": 0
+    },
+    "b1-b2": {
+      "independent_tree_records": 1147,
+      "unowned_nonblank_fragments": 0
+    },
+    "c1-c2": {
+      "independent_tree_records": 1166,
+      "unowned_nonblank_fragments": 0
+    }
+  },
+  "variants": 334,
+  "variants_by_stage": {
+    "core": 173,
+    "extension": 45,
+    "launch": 117
+  }
+}

@@ -1,0 +1,355 @@
+{
+  "rows": [
+    {
+      "decision": "defer",
+      "prior_id": "nominal.lexical-number",
+      "reason": "Preserve ID and scope; author after launch contrasts, with additional sources.",
+      "state": "legacy-unassigned",
+      "target": "nominal.lexical-number"
+    },
+    {
+      "decision": "defer",
+      "prior_id": "nominal.proper-article",
+      "reason": "Preserve ID and scope; author after launch contrasts, with additional sources.",
+      "state": "legacy-unassigned",
+      "target": "nominal.proper-article"
+    },
+    {
+      "decision": "keep",
+      "prior_id": "agreement.nominal",
+      "reason": "Preserve the frozen scope and ID. Separate contrast topics have their own IDs.",
+      "state": "legacy-unassigned",
+      "target": "agreement.nominal"
+    },
+    {
+      "decision": "defer",
+      "prior_id": "adjective.position",
+      "reason": "Preserve ID and scope; author after launch contrasts, with additional sources.",
+      "state": "legacy-unassigned",
+      "target": "adjective.position"
+    },
+    {
+      "decision": "defer",
+      "prior_id": "degree.comparison",
+      "reason": "Preserve ID and scope; author after launch contrasts, with additional sources.",
+      "state": "legacy-unassigned",
+      "target": "degree.comparison"
+    },
+    {
+      "decision": "keep",
+      "prior_id": "degree.lo-que",
+      "reason": "Preserve the frozen scope and ID. Separate contrast topics have their own IDs.",
+      "state": "draft-pilot",
+      "target": "degree.lo-que"
+    },
+    {
+      "decision": "keep",
+      "prior_id": "nominal.neutral-lo",
+      "reason": "Preserve the frozen scope and ID. Separate contrast topics have their own IDs.",
+      "state": "accepted-research",
+      "target": "nominal.neutral-lo"
+    },
+    {
+      "decision": "keep",
+      "prior_id": "determiner.identifiability",
+      "reason": "Preserve the frozen scope and ID. Separate contrast topics have their own IDs.",
+      "state": "legacy-unassigned",
+      "target": "determiner.identifiability"
+    },
+    {
+      "decision": "defer",
+      "prior_id": "discourse.demonstrative",
+      "reason": "Preserve ID and scope; author after launch contrasts, with additional sources.",
+      "state": "legacy-unassigned",
+      "target": "discourse.demonstrative"
+    },
+    {
+      "decision": "keep",
+      "prior_id": "possession.su",
+      "reason": "Preserve the frozen scope and ID. Separate contrast topics have their own IDs.",
+      "state": "accepted-research",
+      "target": "possession.su"
+    },
+    {
+      "decision": "defer",
+      "prior_id": "possession.tonic",
+      "reason": "Preserve ID and scope; author after launch contrasts, with additional sources.",
+      "state": "legacy-unassigned",
+      "target": "possession.tonic"
+    },
+    {
+      "decision": "keep",
+      "prior_id": "scope.not-all",
+      "reason": "Preserve the frozen scope and ID. Separate contrast topics have their own IDs.",
+      "state": "draft-pilot",
+      "target": "scope.not-all"
+    },
+    {
+      "decision": "keep",
+      "prior_id": "scope.negative-concord",
+      "reason": "Preserve the frozen scope and ID. Separate contrast topics have their own IDs.",
+      "state": "in-flight",
+      "target": "scope.negative-concord"
+    },
+    {
+      "decision": "keep",
+      "prior_id": "scope.only-even",
+      "reason": "Preserve the frozen scope and ID. Separate contrast topics have their own IDs.",
+      "state": "in-flight",
+      "target": "scope.only-even"
+    },
+    {
+      "decision": "keep",
+      "prior_id": "clitic.object",
+      "reason": "Preserve the frozen scope and ID. Separate contrast topics have their own IDs.",
+      "state": "accepted-research",
+      "target": "clitic.object"
+    },
+    {
+      "decision": "keep",
+      "prior_id": "clitic.placement",
+      "reason": "Preserve the frozen scope and ID. Separate contrast topics have their own IDs.",
+      "state": "accepted-research",
+      "target": "clitic.placement"
+    },
+    {
+      "decision": "keep",
+      "prior_id": "clitic.cluster",
+      "reason": "Preserve the frozen scope and ID. Separate contrast topics have their own IDs.",
+      "state": "accepted-research",
+      "target": "clitic.cluster"
+    },
+    {
+      "decision": "keep",
+      "prior_id": "se.affected",
+      "reason": "Preserve the frozen scope and ID. Separate contrast topics have their own IDs.",
+      "state": "draft-pilot",
+      "target": "se.affected"
+    },
+    {
+      "decision": "keep",
+      "prior_id": "se.passive",
+      "reason": "Preserve the frozen scope and ID. Separate contrast topics have their own IDs.",
+      "state": "accepted-research",
+      "target": "se.passive"
+    },
+    {
+      "decision": "keep",
+      "prior_id": "se.impersonal",
+      "reason": "Preserve the frozen scope and ID. Separate contrast topics have their own IDs.",
+      "state": "accepted-research",
+      "target": "se.impersonal"
+    },
+    {
+      "decision": "keep",
+      "prior_id": "address.voseo",
+      "reason": "Preserve the frozen scope and ID. Separate contrast topics have their own IDs.",
+      "state": "draft-pilot",
+      "target": "address.voseo"
+    },
+    {
+      "decision": "keep",
+      "prior_id": "address.systems",
+      "reason": "Preserve the frozen scope and ID. Separate contrast topics have their own IDs.",
+      "state": "legacy-unassigned",
+      "target": "address.systems"
+    },
+    {
+      "decision": "keep",
+      "prior_id": "adverb.endpoint",
+      "reason": "Preserve the frozen scope and ID. Separate contrast topics have their own IDs.",
+      "state": "accepted-research",
+      "target": "adverb.endpoint"
+    },
+    {
+      "decision": "keep",
+      "prior_id": "tense.perfective-view",
+      "reason": "Preserve the frozen scope and ID. Separate contrast topics have their own IDs.",
+      "state": "draft-pilot",
+      "target": "tense.perfective-view"
+    },
+    {
+      "decision": "keep",
+      "prior_id": "tense.imperfect-view",
+      "reason": "Preserve the frozen scope and ID. Separate contrast topics have their own IDs.",
+      "state": "accepted-research",
+      "target": "tense.imperfect-view"
+    },
+    {
+      "decision": "keep",
+      "prior_id": "tense.perfect-current",
+      "reason": "Preserve the frozen scope and ID. Separate contrast topics have their own IDs.",
+      "state": "accepted-research",
+      "target": "tense.perfect-current"
+    },
+    {
+      "decision": "defer",
+      "prior_id": "mood.stance",
+      "reason": "Preserve ID and scope; author after launch contrasts, with additional sources.",
+      "state": "legacy-unassigned",
+      "target": "mood.stance"
+    },
+    {
+      "decision": "keep",
+      "prior_id": "mood.directives",
+      "reason": "Preserve the frozen scope and ID. Separate contrast topics have their own IDs.",
+      "state": "legacy-unassigned",
+      "target": "mood.directives"
+    },
+    {
+      "decision": "keep",
+      "prior_id": "aspect.habit",
+      "reason": "Preserve the frozen scope and ID. Separate contrast topics have their own IDs.",
+      "state": "draft-pilot",
+      "target": "aspect.habit"
+    },
+    {
+      "decision": "keep",
+      "prior_id": "aspect.continue",
+      "reason": "Preserve the frozen scope and ID. Separate contrast topics have their own IDs.",
+      "state": "draft-pilot",
+      "target": "aspect.continue"
+    },
+    {
+      "decision": "keep",
+      "prior_id": "aspect.elapsed",
+      "reason": "Preserve the frozen scope and ID. Separate contrast topics have their own IDs.",
+      "state": "draft-pilot",
+      "target": "aspect.elapsed"
+    },
+    {
+      "decision": "keep",
+      "prior_id": "aspect.recent",
+      "reason": "Preserve the frozen scope and ID. Separate contrast topics have their own IDs.",
+      "state": "accepted-research",
+      "target": "aspect.recent"
+    },
+    {
+      "decision": "keep",
+      "prior_id": "aspect.repeat",
+      "reason": "Preserve the frozen scope and ID. Separate contrast topics have their own IDs.",
+      "state": "accepted-research",
+      "target": "aspect.repeat"
+    },
+    {
+      "decision": "keep",
+      "prior_id": "aspect.stop",
+      "reason": "Preserve the frozen scope and ID. Separate contrast topics have their own IDs.",
+      "state": "accepted-research",
+      "target": "aspect.stop"
+    },
+    {
+      "decision": "keep",
+      "prior_id": "modal.hay-que",
+      "reason": "Preserve the frozen scope and ID. Separate contrast topics have their own IDs.",
+      "state": "accepted-research",
+      "target": "modal.hay-que"
+    },
+    {
+      "decision": "keep",
+      "prior_id": "argument.governed-prep",
+      "reason": "Preserve the frozen scope and ID. Separate contrast topics have their own IDs.",
+      "state": "legacy-unassigned",
+      "target": "argument.governed-prep"
+    },
+    {
+      "decision": "keep",
+      "prior_id": "lex.realize",
+      "reason": "Preserve the frozen scope and ID. Separate contrast topics have their own IDs.",
+      "state": "draft-pilot",
+      "target": "lex.realize"
+    },
+    {
+      "decision": "keep",
+      "prior_id": "preposition.por-para",
+      "reason": "Preserve the frozen scope and ID. Separate contrast topics have their own IDs.",
+      "state": "legacy-unassigned",
+      "target": "preposition.por-para"
+    },
+    {
+      "decision": "keep",
+      "prior_id": "ellipsis.nominal",
+      "reason": "Preserve the frozen scope and ID. Separate contrast topics have their own IDs.",
+      "state": "accepted-research",
+      "target": "ellipsis.nominal"
+    },
+    {
+      "decision": "defer",
+      "prior_id": "agreement.quantified-head",
+      "reason": "Preserve ID and scope; author after launch contrasts, with additional sources.",
+      "state": "legacy-unassigned",
+      "target": "agreement.quantified-head"
+    },
+    {
+      "decision": "defer",
+      "prior_id": "sequence.order",
+      "reason": "Preserve ID and scope; author after launch contrasts, with additional sources.",
+      "state": "legacy-unassigned",
+      "target": "sequence.order"
+    },
+    {
+      "decision": "keep",
+      "prior_id": "coordination.ni",
+      "reason": "Preserve the frozen scope and ID. Separate contrast topics have their own IDs.",
+      "state": "in-flight",
+      "target": "coordination.ni"
+    },
+    {
+      "decision": "keep",
+      "prior_id": "coordination.contrast",
+      "reason": "Preserve the frozen scope and ID. Separate contrast topics have their own IDs.",
+      "state": "in-flight",
+      "target": "coordination.contrast"
+    },
+    {
+      "decision": "keep",
+      "prior_id": "time.until",
+      "reason": "Preserve the frozen scope and ID. Separate contrast topics have their own IDs.",
+      "state": "accepted-research",
+      "target": "time.until"
+    },
+    {
+      "decision": "keep",
+      "prior_id": "condition.de-inf",
+      "reason": "Preserve the frozen scope and ID. Separate contrast topics have their own IDs.",
+      "state": "draft-pilot",
+      "target": "condition.de-inf"
+    },
+    {
+      "decision": "defer",
+      "prior_id": "condition.si",
+      "reason": "Preserve ID and scope; author after launch contrasts, with additional sources.",
+      "state": "legacy-unassigned",
+      "target": "condition.si"
+    },
+    {
+      "decision": "keep",
+      "prior_id": "concession.aunque",
+      "reason": "Preserve the frozen scope and ID. Separate contrast topics have their own IDs.",
+      "state": "draft-pilot",
+      "target": "concession.aunque"
+    },
+    {
+      "decision": "keep",
+      "prior_id": "relative.nonidentified",
+      "reason": "Preserve the frozen scope and ID. Separate contrast topics have their own IDs.",
+      "state": "draft-pilot",
+      "target": "relative.nonidentified"
+    },
+    {
+      "decision": "defer",
+      "prior_id": "clause.report",
+      "reason": "Preserve ID and scope; author after launch contrasts, with additional sources.",
+      "state": "legacy-unassigned",
+      "target": "clause.report"
+    },
+    {
+      "decision": "defer",
+      "prior_id": "clause.cause-purpose",
+      "reason": "Preserve ID and scope; author after launch contrasts, with additional sources.",
+      "state": "legacy-unassigned",
+      "target": "clause.cause-purpose"
+    }
+  ],
+  "version": 1
+}

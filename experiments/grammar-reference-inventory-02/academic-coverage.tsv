@@ -1,0 +1,10 @@
+area	chapter_scope	status	boundary
+nominal	NGLE 2–13, 19, 27, 33–34	partial	Orthography and exhaustive morphology do not set article scope. Lexical number, degree and reference retained when meaningful.
+reference	NGLE 14–18, 22	partial	Articles, demonstratives, possessives, object and relative reference. No assumption that every variation is known or supported.
+scope	NGLE 20–21, 40, 48	partial	Quantification, focus and negation are independent semantic operations.
+verbal	NGLE 4, 23–28	partial	Tense, mode and aspect cross form groups. Conjugation is not an article count; substantive inflection interpretation is.
+argument	NGLE 29, 33–39, 41	partial	Prepositions, role contrasts, impersonal and agreeing structure. No complete lexical valency.
+clause	NGLE 31, 42–47	partial	Clause types map to readings; syntax and contents of other PCIC inventories stay distinct.
+discourse	NGLE 30–32, 40, 42	partial	Adverbials, focus and utterance force; reading-relevant constructions only, not a full pragmatics reference.
+lexical	NGLE 12, 28–30, 36	partial	Keep fixed frames with explanatory content; covered lexical lookup is not synonymous with a grammar explanation.
+sound-and-writing	NGLE phonetics and PCIC pronunciation/orthography	excluded	Outside the three grammar pages and standalone reference scope; cross-references remain provenance.
