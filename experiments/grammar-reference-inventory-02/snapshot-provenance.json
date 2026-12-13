@@ -1,0 +1,29 @@
+{
+  "source": [
+    {
+      "file": "a1-a2.html",
+      "encoding": "UTF-8 strict",
+      "bytes": 233346,
+      "sha256": "69c16cef0de65af23dacbce19063b21d38c817191b2be966603a4ba0d103e3c1",
+      "url": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm"
+    },
+    {
+      "file": "b1-b2.html",
+      "encoding": "UTF-8 strict",
+      "bytes": 356316,
+      "sha256": "82e7ccc51002c79a9880337c3b50e134ed5ee89763d68bb1774b28ecabee9819",
+      "url": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm"
+    },
+    {
+      "file": "c1-c2.html",
+      "encoding": "UTF-8 strict",
+      "bytes": 365033,
+      "sha256": "e6a1e693908145ef243dc2f866dbf80fee01e92546eafbd21310dfc8a52b95e8",
+      "url": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm"
+    }
+  ],
+  "extractor": {
+    "origin": "daec7feb601eee4bc6cef6b9fea94db1f5a9dd6e",
+    "sha256": "34b15c9024dba8a40d6143fcfdfb9ca4a1df0dda26a616d934905f6c8bb0eaad"
+  }
+}

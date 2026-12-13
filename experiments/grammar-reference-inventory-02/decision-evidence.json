@@ -1,0 +1,3715 @@
+{
+  "groups": [
+    {
+      "count": 1,
+      "decision": "excluded",
+      "first_locator": "pcic:a1-a2:p101t:None:efe8bfa3c239b2f8f193",
+      "last_locator": "pcic:a1-a2:p101t:None:efe8bfa3c239b2f8f193",
+      "locator_sha256": "953c625010bcbbb5f59da3386964a45f39f33f8a9245564e116d4b3f33132b5d",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p101t"
+    },
+    {
+      "count": 2,
+      "decision": "excluded",
+      "first_locator": "pcic:a1-a2:p102t:A1:93be000673d0bd348a46",
+      "last_locator": "pcic:a1-a2:p102t:A1:abd442337e54ef0126d8",
+      "locator_sha256": "c08dfcf73a690489df21d9db7630ce7f213c1a016159b99b1487911ac6ad02c9",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p102t"
+    },
+    {
+      "count": 1,
+      "decision": "excluded",
+      "first_locator": "pcic:a1-a2:p111t:None:d055a1578bbe8aff5112",
+      "last_locator": "pcic:a1-a2:p111t:None:d055a1578bbe8aff5112",
+      "locator_sha256": "a4de2fdd4525a02226a391a70cc820bcdf518dd65e6c230baaff020cfc974801",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p111t"
+    },
+    {
+      "count": 1,
+      "decision": "excluded",
+      "first_locator": "pcic:a1-a2:p112t:A2:7e769f608ffbaa970bbd",
+      "last_locator": "pcic:a1-a2:p112t:A2:7e769f608ffbaa970bbd",
+      "locator_sha256": "f0ca349ae0fd94a7cb3cbd2e693675231070deccc6a86ece68e29d22f0acac76",
+      "reason": "The complete direct text is a scope label; descendants keep their own judgments.",
+      "review_status": "adjudicated-group",
+      "rule": "exact-organizational-label",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p112t"
+    },
+    {
+      "count": 2,
+      "decision": "excluded",
+      "first_locator": "pcic:a1-a2:p11t:A1:b086655300d225b2bd9b",
+      "last_locator": "pcic:a1-a2:p11t:A2:bea322b2534bdd3973ee",
+      "locator_sha256": "79e9abf700b9dfa4cc0d6c813e5ffb6fd16f40ca17c24128656623c9ec03730a",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p11t"
+    },
+    {
+      "count": 7,
+      "decision": "excluded",
+      "first_locator": "pcic:a1-a2:p121t:A1:9820bd88e964fc3d0212",
+      "last_locator": "pcic:a1-a2:p121t:A2:f8e7b7c52fe01dc350d9",
+      "locator_sha256": "3cdeff6d17a30d7abe90e5a6b533546380e96014f608559b578b8e4a5342a10f",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p121t"
+    },
+    {
+      "count": 4,
+      "decision": "excluded",
+      "first_locator": "pcic:a1-a2:p122t:A2:1076131862ad0b2123e2",
+      "last_locator": "pcic:a1-a2:p122t:A2:af1701b1e33dd9ede25d",
+      "locator_sha256": "84409a07c17167bf90d1f3e806cf12e462b89d17e7287163c5245dee2ea4fdfd",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p122t"
+    },
+    {
+      "count": 2,
+      "decision": "excluded",
+      "first_locator": "pcic:a1-a2:p151t:A1:12aafc6744c24ff29d96",
+      "last_locator": "pcic:a1-a2:p151t:A1:5d6f56a66af6a4a2f7a7",
+      "locator_sha256": "8b5e7039cde91811eddd7438e5035acb2b89f5a6c497f321262a79087ee31f8d",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p151t"
+    },
+    {
+      "count": 2,
+      "decision": "excluded",
+      "first_locator": "pcic:a1-a2:p152t:A1:ff3fb4149e93d542d1e6",
+      "last_locator": "pcic:a1-a2:p152t:A2:73908b411d2b82912a5b",
+      "locator_sha256": "b0f79379e61852fddb67dc9fd6d986ba124478f51d3a6f4fd112664a98994498",
+      "reason": "The complete direct text is a scope label; descendants keep their own judgments.",
+      "review_status": "adjudicated-group",
+      "rule": "exact-organizational-label",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p152t"
+    },
+    {
+      "count": 1,
+      "decision": "excluded",
+      "first_locator": "pcic:a1-a2:p152t:A1:9b78b1c86a210641a6a1",
+      "last_locator": "pcic:a1-a2:p152t:A1:9b78b1c86a210641a6a1",
+      "locator_sha256": "29e17bbbf3e051c5d9866a1ac81865e1b34420f0c5519a57285d9fa91aba58a8",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p152t"
+    },
+    {
+      "count": 5,
+      "decision": "excluded",
+      "first_locator": "pcic:a1-a2:p153t:A1:69ec5c29617d2b178aa8",
+      "last_locator": "pcic:a1-a2:p153t:A2:c26bac37f7e7bca4555e",
+      "locator_sha256": "9c28c386c703c2f33aa3de835959fdf05216546875127c5224f15c6ea5e2d99b",
+      "reason": "The complete direct text is a scope label; descendants keep their own judgments.",
+      "review_status": "adjudicated-group",
+      "rule": "exact-organizational-label",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p153t"
+    },
+    {
+      "count": 5,
+      "decision": "excluded",
+      "first_locator": "pcic:a1-a2:p153t:A2:0407e1799f08dae90c25",
+      "last_locator": "pcic:a1-a2:p153t:A2:50c132762f712a7bda35:2",
+      "locator_sha256": "3d747627f0cc26c6f8c7c079f2d4780225259f6b231dd8881b8e0394492356af",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p153t"
+    },
+    {
+      "count": 4,
+      "decision": "excluded",
+      "first_locator": "pcic:a1-a2:p31t:A1:4799facc7e873e95df7d",
+      "last_locator": "pcic:a1-a2:p31t:A2:61ee414c99c77d4f9275",
+      "locator_sha256": "7dad7c38c230a360fb33b3a99f01b8a066d9b6690abca8e04fa8e69c62d932f6",
+      "reason": "The complete direct text is a scope label; descendants keep their own judgments.",
+      "review_status": "adjudicated-group",
+      "rule": "exact-organizational-label",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p31t"
+    },
+    {
+      "count": 4,
+      "decision": "excluded",
+      "first_locator": "pcic:a1-a2:p31t:A1:bb295a74b8c1a708f1ca",
+      "last_locator": "pcic:a1-a2:p31t:A2:f7d7ea68630f6e1a8c8c",
+      "locator_sha256": "0bfe30d3828ede00e3281199b43cbbad0855aa3fd2ac539e7316acf37004bc1b",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p31t"
+    },
+    {
+      "count": 6,
+      "decision": "excluded",
+      "first_locator": "pcic:a1-a2:p32t:A1:3b33bc180fe5c724ebe1",
+      "last_locator": "pcic:a1-a2:p32t:A2:e198600f270d8053ea34",
+      "locator_sha256": "5bfdab7528f802731a5c07bf88b8e8eddbda89e855af75c8ef890c75985b2a54",
+      "reason": "The complete direct text is a scope label; descendants keep their own judgments.",
+      "review_status": "adjudicated-group",
+      "rule": "exact-organizational-label",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p32t"
+    },
+    {
+      "count": 2,
+      "decision": "excluded",
+      "first_locator": "pcic:a1-a2:p32t:A1:8fa2d8a6757288b69327",
+      "last_locator": "pcic:a1-a2:p32t:A2:73494e122b8398cf5138",
+      "locator_sha256": "785eb97e0ffcae94f48a4ee5b48b06c47bc07fe9675d711c2e2cf0fbf0b16fa8",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p32t"
+    },
+    {
+      "count": 4,
+      "decision": "excluded",
+      "first_locator": "pcic:a1-a2:p4t:A1:1f9e102be472e94ffc99",
+      "last_locator": "pcic:a1-a2:p4t:A2:6f66c0171940c900c029",
+      "locator_sha256": "7412975ab08de59254fda0724c836ed3493c863a5034546e40dfdfc12a302dd3",
+      "reason": "The complete direct text is a scope label; descendants keep their own judgments.",
+      "review_status": "adjudicated-group",
+      "rule": "exact-organizational-label",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p4t"
+    },
+    {
+      "count": 5,
+      "decision": "excluded",
+      "first_locator": "pcic:a1-a2:p4t:A1:385eadbe7790cc210c63",
+      "last_locator": "pcic:a1-a2:p4t:A2:adb2958b39a3d085f4db",
+      "locator_sha256": "6c59c13b585249a3a24abd7e0ddc7ab6f39e8b94d1c509ad9b88dcb98d5c4be8",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p4t"
+    },
+    {
+      "count": 4,
+      "decision": "excluded",
+      "first_locator": "pcic:a1-a2:p61t:A1:a91b7047f3613974ba8b",
+      "last_locator": "pcic:a1-a2:p61t:A2:e1ca9a7fae001780b42c",
+      "locator_sha256": "16ebd10cf912bc74aef45ad39e55bda46b4742a511c7472985c07e0d3c4cd81c",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p61t"
+    },
+    {
+      "count": 1,
+      "decision": "excluded",
+      "first_locator": "pcic:a1-a2:p62t:A1:592f4cd1cbeb045f7dbe",
+      "last_locator": "pcic:a1-a2:p62t:A1:592f4cd1cbeb045f7dbe",
+      "locator_sha256": "80e2e69607e0cc0b09fe5ed929c643259a81422da3dfdcfe7454b98ad7ee956e",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p62t"
+    },
+    {
+      "count": 15,
+      "decision": "excluded",
+      "first_locator": "pcic:a1-a2:p71t:A1:30bf6dd644f5f9e96731",
+      "last_locator": "pcic:a1-a2:p71t:A2:cb4edbeb57cf67334e9f",
+      "locator_sha256": "45fb9ab40620368247aadf4d35f89e1b2291c4d1c163c3b85f845907a7f38722",
+      "reason": "The complete direct text is a scope label; descendants keep their own judgments.",
+      "review_status": "adjudicated-group",
+      "rule": "exact-organizational-label",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p71t"
+    },
+    {
+      "count": 7,
+      "decision": "excluded",
+      "first_locator": "pcic:a1-a2:p71t:A1:0fb1b61e2c10b894a196",
+      "last_locator": "pcic:a1-a2:p71t:A2:d52f1761186d2a83f25e",
+      "locator_sha256": "50e8b4ec9f9e14c249270a0650f4f3e709adec6858be371241c8d69fd1ab529a",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p71t"
+    },
+    {
+      "count": 1,
+      "decision": "excluded",
+      "first_locator": "pcic:a1-a2:p72t:A1:76e9a794bf4e8e4ba8a9",
+      "last_locator": "pcic:a1-a2:p72t:A1:76e9a794bf4e8e4ba8a9",
+      "locator_sha256": "c85098fb6e92798929b93900d599c76aa9f01530b719cb582a791df834a01748",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p72t"
+    },
+    {
+      "count": 8,
+      "decision": "excluded",
+      "first_locator": "pcic:a1-a2:p73t:A1:2913a979ae9b3fe5c5c7",
+      "last_locator": "pcic:a1-a2:p73t:A2:dd15f95cbf5d4d2dbb8d",
+      "locator_sha256": "ec1f7333db89eaa05549c6d00b2676acf27c4a78d1a05224a5a79a421a0f66c9",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p73t"
+    },
+    {
+      "count": 3,
+      "decision": "excluded",
+      "first_locator": "pcic:a1-a2:p82t:A1:05241632ac1a304e35e8",
+      "last_locator": "pcic:a1-a2:p82t:A1:edb9ad61e625318fc8fe",
+      "locator_sha256": "543c643eb314ec49e37bf4e07a90e6b650db3ba2a0c7ae46ceacffa5390670b6",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p82t"
+    },
+    {
+      "count": 1,
+      "decision": "excluded",
+      "first_locator": "pcic:a1-a2:p85t:A1:6237fb067156e5fc9e2c",
+      "last_locator": "pcic:a1-a2:p85t:A1:6237fb067156e5fc9e2c",
+      "locator_sha256": "74d80df237beff546b66eccf8fd14fd141e8a3d1a92704ea538dc9444cf8391f",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p85t"
+    },
+    {
+      "count": 10,
+      "decision": "excluded",
+      "first_locator": "pcic:a1-a2:p91t:A1:0ccc10e7943457f11598",
+      "last_locator": "pcic:a1-a2:p91t:A2:f1686a1d68e03f56649d",
+      "locator_sha256": "9a128c15dacc4bc4902f334fe69023700b26b1f305149a714237b9342aba49f4",
+      "reason": "The complete direct text is a scope label; descendants keep their own judgments.",
+      "review_status": "adjudicated-group",
+      "rule": "exact-organizational-label",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p91t"
+    },
+    {
+      "count": 3,
+      "decision": "excluded",
+      "first_locator": "pcic:a1-a2:p91t:A2:2af3f5c0f175c891a18c",
+      "last_locator": "pcic:a1-a2:p91t:A2:b0d62bf802495779e782",
+      "locator_sha256": "914810ab45f21329ccf7a80eb1ef31e175babe2e76e05956c50bd3e830cf336a",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p91t"
+    },
+    {
+      "count": 2,
+      "decision": "excluded",
+      "first_locator": "pcic:a1-a2:p93t:A2:08eb45670477d30180be",
+      "last_locator": "pcic:a1-a2:p93t:A2:1040280eda95c9ce1cf4",
+      "locator_sha256": "f9d1380bb36a3dac1619126a4fb7ded282c096c4b4f29818eda7ad9b4f12977a",
+      "reason": "The complete direct text is a scope label; descendants keep their own judgments.",
+      "review_status": "adjudicated-group",
+      "rule": "exact-organizational-label",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p93t"
+    },
+    {
+      "count": 4,
+      "decision": "excluded",
+      "first_locator": "pcic:a1-a2:p93t:A2:1b50c254fd02ba955230",
+      "last_locator": "pcic:a1-a2:p93t:A2:8718fa18133c78603855",
+      "locator_sha256": "04456f21972adbbf41cf5ea7c2cc0182bd95783e1c707041c64ab6dd81c8eafd",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p93t"
+    },
+    {
+      "count": 10,
+      "decision": "excluded",
+      "first_locator": "pcic:a1-a2:p94t:A1:2fa00bbbfc4bd4569a9b",
+      "last_locator": "pcic:a1-a2:p94t:A2:9dc219472f0e69843521",
+      "locator_sha256": "d735218c4256eaae59190371f4bef47745846c3d434925858e86f508dbb2e2e9",
+      "reason": "The complete direct text is a scope label; descendants keep their own judgments.",
+      "review_status": "adjudicated-group",
+      "rule": "exact-organizational-label",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p94t"
+    },
+    {
+      "count": 8,
+      "decision": "excluded",
+      "first_locator": "pcic:a1-a2:p94t:A1:a67a48a44dd342e19353",
+      "last_locator": "pcic:a1-a2:p94t:A2:e4716eeb4b092e5ca209",
+      "locator_sha256": "d6cdb36ab032a39a0e07e963b32f22952a648e7edba7a149e69cbc3ebaf07ae7",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p94t"
+    },
+    {
+      "count": 2,
+      "decision": "excluded",
+      "first_locator": "pcic:b1-b2:p102t:B2:1863abdd208e04c68047",
+      "last_locator": "pcic:b1-b2:p102t:B2:9a155c93dee5d9e8908b",
+      "locator_sha256": "3419c90d81e8ad492523f09fe4578c501e3954469c164d6c588e1d08869bd5c1",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p102t"
+    },
+    {
+      "count": 1,
+      "decision": "excluded",
+      "first_locator": "pcic:b1-b2:p111t:None:97932c3e7b9dae760990",
+      "last_locator": "pcic:b1-b2:p111t:None:97932c3e7b9dae760990",
+      "locator_sha256": "f866a9c64283d57818781acb4c71acb66724c6d4372bafba64eb3a3d2362024b",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p111t"
+    },
+    {
+      "count": 1,
+      "decision": "excluded",
+      "first_locator": "pcic:b1-b2:p112t:B1:63be88c81e781117a9c3",
+      "last_locator": "pcic:b1-b2:p112t:B1:63be88c81e781117a9c3",
+      "locator_sha256": "39b550fbd9e731125dfa13730c39d930a128eff39453b143900b710e18a66110",
+      "reason": "The complete direct text is a scope label; descendants keep their own judgments.",
+      "review_status": "adjudicated-group",
+      "rule": "exact-organizational-label",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p112t"
+    },
+    {
+      "count": 1,
+      "decision": "excluded",
+      "first_locator": "pcic:b1-b2:p112t:B1:909eafc778fd6f209dcb",
+      "last_locator": "pcic:b1-b2:p112t:B1:909eafc778fd6f209dcb",
+      "locator_sha256": "eee70ae179325bf3de523fd4ec20893ef321925b5fb6820a6b1047f29581a6c9",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p112t"
+    },
+    {
+      "count": 3,
+      "decision": "excluded",
+      "first_locator": "pcic:b1-b2:p11t:B1:b2a09cb0d78ba5958d11",
+      "last_locator": "pcic:b1-b2:p11t:B2:7494d0bd91e0edcc53ba",
+      "locator_sha256": "afe855eb41b03a5173572bb0a6f45cc7bd596d1836057d7fe839759c0944f952",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p11t"
+    },
+    {
+      "count": 2,
+      "decision": "excluded",
+      "first_locator": "pcic:b1-b2:p122t:B2:63418775ff3cb626fcec",
+      "last_locator": "pcic:b1-b2:p122t:B2:cca7f4a18b0926c77169",
+      "locator_sha256": "e9d7361fbb251860cc58314c458113d6c82cefc0ea7cbdc3665f7ed2f120d3a7",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p122t"
+    },
+    {
+      "count": 1,
+      "decision": "excluded",
+      "first_locator": "pcic:b1-b2:p132t:B1:d467d7a061e5e3ed0a95",
+      "last_locator": "pcic:b1-b2:p132t:B1:d467d7a061e5e3ed0a95",
+      "locator_sha256": "6a6122654e6afb12838d1eb580f4ac9bd1c0a63218e122d5ef9d62971991f54f",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p132t"
+    },
+    {
+      "count": 1,
+      "decision": "excluded",
+      "first_locator": "pcic:b1-b2:p13t:B1:cd3a230e3a5bb456d90b",
+      "last_locator": "pcic:b1-b2:p13t:B1:cd3a230e3a5bb456d90b",
+      "locator_sha256": "d4a4906a2627bb810b7a82b09409faf4bbdd0de2543eb2ff1a953fd6ae86168a",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p13t"
+    },
+    {
+      "count": 1,
+      "decision": "excluded",
+      "first_locator": "pcic:b1-b2:p151t:B1:4aa446ad2436b348c265",
+      "last_locator": "pcic:b1-b2:p151t:B1:4aa446ad2436b348c265",
+      "locator_sha256": "d958b18505cb4ee8953f95fd0baa447b6011168221d3288352b3aeddb368f1e3",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p151t"
+    },
+    {
+      "count": 4,
+      "decision": "excluded",
+      "first_locator": "pcic:b1-b2:p152t:B1:7d1e44dfe8533409cbd9",
+      "last_locator": "pcic:b1-b2:p152t:B2:9512d8898ffcd3858bc6",
+      "locator_sha256": "fa42b16e9c87ae0117a0c93c6c725c56652500da9d180b35977349c143e998fa",
+      "reason": "The complete direct text is a scope label; descendants keep their own judgments.",
+      "review_status": "adjudicated-group",
+      "rule": "exact-organizational-label",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p152t"
+    },
+    {
+      "count": 5,
+      "decision": "excluded",
+      "first_locator": "pcic:b1-b2:p152t:B1:19621b1938b8611e7819",
+      "last_locator": "pcic:b1-b2:p152t:B2:8ba9ea5af96466e8d319",
+      "locator_sha256": "c2ff1135eae28600d6104324b13bd08e02a0ef28da73c625ced6189244df73e7",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p152t"
+    },
+    {
+      "count": 7,
+      "decision": "excluded",
+      "first_locator": "pcic:b1-b2:p153t:B1:01f070bb3d5794731718",
+      "last_locator": "pcic:b1-b2:p153t:B2:a353b3a9e164bf39c2b0",
+      "locator_sha256": "78de9f0844a59a6466554ea002a84d6d8ed2e7647a088a653d8bba96e04ff390",
+      "reason": "The complete direct text is a scope label; descendants keep their own judgments.",
+      "review_status": "adjudicated-group",
+      "rule": "exact-organizational-label",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p153t"
+    },
+    {
+      "count": 5,
+      "decision": "excluded",
+      "first_locator": "pcic:b1-b2:p153t:B2:2d8a3547bca8202d1e02",
+      "last_locator": "pcic:b1-b2:p153t:B2:fa8d155971faaf1b010e:1",
+      "locator_sha256": "76703631978bf7cffc4999dd6cd2f365cb699f4feb2074fe8cc389b83c650935",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p153t"
+    },
+    {
+      "count": 1,
+      "decision": "excluded",
+      "first_locator": "pcic:b1-b2:p24t:B2:84f4f0e44e2bd2b42f1d",
+      "last_locator": "pcic:b1-b2:p24t:B2:84f4f0e44e2bd2b42f1d",
+      "locator_sha256": "d9d740f5da5c119333c529eb14efcbd373a0d07f5adec79a2fcfce36d2240030",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p24t"
+    },
+    {
+      "count": 4,
+      "decision": "excluded",
+      "first_locator": "pcic:b1-b2:p25t:B1:06b08bcb8d09bdca2408",
+      "last_locator": "pcic:b1-b2:p25t:B2:1ce9637c228cf675ddd8",
+      "locator_sha256": "40ac62c1427c8efa60d0ae531318bc146a4c9c6d6bf5c7d943e630d733c6d744",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p25t"
+    },
+    {
+      "count": 2,
+      "decision": "excluded",
+      "first_locator": "pcic:b1-b2:p26t:A1:f33bcec41acdd5acb629",
+      "last_locator": "pcic:b1-b2:p26t:A2:277e0f6af30e18ce47ab",
+      "locator_sha256": "a7852874389018011c48e22e445b07657c764d02a714b051952e70bbb7ab6dba",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p26t"
+    },
+    {
+      "count": 4,
+      "decision": "excluded",
+      "first_locator": "pcic:b1-b2:p31t:B1:2434cfce03bc83fb1df9",
+      "last_locator": "pcic:b1-b2:p31t:B2:6f7286f1d8b25b91585a",
+      "locator_sha256": "638c8563fbb26cbca3e1c2e2ccf5606a56349e7d2b02fa04170653b6b88a0eb5",
+      "reason": "The complete direct text is a scope label; descendants keep their own judgments.",
+      "review_status": "adjudicated-group",
+      "rule": "exact-organizational-label",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p31t"
+    },
+    {
+      "count": 4,
+      "decision": "excluded",
+      "first_locator": "pcic:b1-b2:p31t:B1:86622bff1484bc1e9205",
+      "last_locator": "pcic:b1-b2:p31t:B2:d7c9feb67e0a00543e4a",
+      "locator_sha256": "664ebfab90a30e361e6303c1d4da9651df29e4a6e3a4c230e2892b3efc569848",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p31t"
+    },
+    {
+      "count": 4,
+      "decision": "excluded",
+      "first_locator": "pcic:b1-b2:p32t:B1:365c7ec263e560488324",
+      "last_locator": "pcic:b1-b2:p32t:B2:e6e8c529fd145b326eb3",
+      "locator_sha256": "877cba849dbd47e852845be2a05bc3f497a452aee5b7f680e32308d1065f7116",
+      "reason": "The complete direct text is a scope label; descendants keep their own judgments.",
+      "review_status": "adjudicated-group",
+      "rule": "exact-organizational-label",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p32t"
+    },
+    {
+      "count": 2,
+      "decision": "excluded",
+      "first_locator": "pcic:b1-b2:p32t:B2:205b9e4105b86344bb5c",
+      "last_locator": "pcic:b1-b2:p32t:B2:331c78cf189d766c0632",
+      "locator_sha256": "eebccc57b2b70c413e53cb556e6b9a175f7e0e7a44931c0f4d5779eca0d2f935",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p32t"
+    },
+    {
+      "count": 1,
+      "decision": "excluded",
+      "first_locator": "pcic:b1-b2:p33t:B2:fafc93b91985074013f5",
+      "last_locator": "pcic:b1-b2:p33t:B2:fafc93b91985074013f5",
+      "locator_sha256": "b4731148d89dbf3dc34972264b850c79bdcba175f742a18094c0c8c017b04e81",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p33t"
+    },
+    {
+      "count": 4,
+      "decision": "excluded",
+      "first_locator": "pcic:b1-b2:p4t:B1:1546c56a1b3a85e98e32",
+      "last_locator": "pcic:b1-b2:p4t:B2:d3a945cf86ee5e080bf1",
+      "locator_sha256": "4774c948a9f9e01469b8009939eabc696c044f3e79380924cfea94ee26c1bb04",
+      "reason": "The complete direct text is a scope label; descendants keep their own judgments.",
+      "review_status": "adjudicated-group",
+      "rule": "exact-organizational-label",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p4t"
+    },
+    {
+      "count": 1,
+      "decision": "excluded",
+      "first_locator": "pcic:b1-b2:p4t:B1:429914fff87b93328c7e",
+      "last_locator": "pcic:b1-b2:p4t:B1:429914fff87b93328c7e",
+      "locator_sha256": "fa1b347440c65574c4d20d2bbddcae07238d80f2bd72d3bde2f770c27b537928",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p4t"
+    },
+    {
+      "count": 3,
+      "decision": "excluded",
+      "first_locator": "pcic:b1-b2:p61t:B1:332194f957ff4ea6612b",
+      "last_locator": "pcic:b1-b2:p61t:B2:f7a2e41255e4a826b645",
+      "locator_sha256": "e0d21d8a86bdeb71629f9964ba28822798e9f86c9b0ae85df5051b7d9eb1adf4",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p61t"
+    },
+    {
+      "count": 2,
+      "decision": "excluded",
+      "first_locator": "pcic:b1-b2:p62t:B1:646c2758afd184538aef",
+      "last_locator": "pcic:b1-b2:p62t:B2:580444a9d68b509ca627",
+      "locator_sha256": "bad03722faf9c479073b221e079c196e6d94d9f2561e7cd87ecd4e73f610430f",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p62t"
+    },
+    {
+      "count": 11,
+      "decision": "excluded",
+      "first_locator": "pcic:b1-b2:p71t:B1:28823d5cd77e4772f081",
+      "last_locator": "pcic:b1-b2:p71t:B2:e5e324cf1d4bf1458a8e",
+      "locator_sha256": "2b3057f84eb3b0141d7aa2d657faf79a2043589e4929bba4099603d857b5c18c",
+      "reason": "The complete direct text is a scope label; descendants keep their own judgments.",
+      "review_status": "adjudicated-group",
+      "rule": "exact-organizational-label",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p71t"
+    },
+    {
+      "count": 8,
+      "decision": "excluded",
+      "first_locator": "pcic:b1-b2:p71t:B1:511fd7904976c089301e",
+      "last_locator": "pcic:b1-b2:p71t:B2:e3107d18194a3e880a7b",
+      "locator_sha256": "6489eb023f7f88afbb20adb761ad336a1babcf446469e6454c54b9e3020d9b2f",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p71t"
+    },
+    {
+      "count": 6,
+      "decision": "excluded",
+      "first_locator": "pcic:b1-b2:p72t:B1:c46e41c724d018156539",
+      "last_locator": "pcic:b1-b2:p72t:B2:a3f911f17dabab48a06b",
+      "locator_sha256": "8d53cc9c013a06c97a909908687319f0e36d5daa4322dc762d1b5fd6753ebb2a",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p72t"
+    },
+    {
+      "count": 2,
+      "decision": "excluded",
+      "first_locator": "pcic:b1-b2:p73t:B1:ffa663051069adc0da9c",
+      "last_locator": "pcic:b1-b2:p73t:B2:ac7dcd9bec9edd5d6bf4",
+      "locator_sha256": "4a827c0e7155fb669392d7d035243a4d4dd981271ab798e8c8770b2d6b74eb81",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p73t"
+    },
+    {
+      "count": 2,
+      "decision": "excluded",
+      "first_locator": "pcic:b1-b2:p74t:B1:f0e727f4d0bcda8e73b1",
+      "last_locator": "pcic:b1-b2:p74t:B2:146dbc8c693c8292cb0f",
+      "locator_sha256": "e6f73030f4be275bf12f3b4d181bbac060c9db9e5d120edf3b05a8715b0997ab",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p74t"
+    },
+    {
+      "count": 3,
+      "decision": "excluded",
+      "first_locator": "pcic:b1-b2:p82t:B1:df0e6615034e4a014398",
+      "last_locator": "pcic:b1-b2:p82t:B2:3906534497bb976dea5c",
+      "locator_sha256": "ab46a624bab1485ba91041a5a1c4e02ff9dfe92671394a50fbb3f3ddf1aaec3b",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p82t"
+    },
+    {
+      "count": 1,
+      "decision": "excluded",
+      "first_locator": "pcic:b1-b2:p83t:B2:46d4624d51418fb2602c",
+      "last_locator": "pcic:b1-b2:p83t:B2:46d4624d51418fb2602c",
+      "locator_sha256": "65fbbe2795d69c80a0c511c94ac621e7651c871fe33eea6e4ed9c94996b52e2e",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p83t"
+    },
+    {
+      "count": 1,
+      "decision": "excluded",
+      "first_locator": "pcic:b1-b2:p85t:B2:d6e4c7a4d744e6ef20df",
+      "last_locator": "pcic:b1-b2:p85t:B2:d6e4c7a4d744e6ef20df",
+      "locator_sha256": "e3fabfe2c6a22981e50c5addca2bf8db918f96c7f5cfa2f12739e1d2828e5079",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p85t"
+    },
+    {
+      "count": 3,
+      "decision": "excluded",
+      "first_locator": "pcic:b1-b2:p86t:B1:54dfc517462fab490595",
+      "last_locator": "pcic:b1-b2:p86t:B2:c5c7ce0e9755d08e9b9c",
+      "locator_sha256": "515028db3b0e5a2ee4b3ea89cb9929d84b78bf092c2d16bbadaa70f389c1e34a",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p86t"
+    },
+    {
+      "count": 4,
+      "decision": "excluded",
+      "first_locator": "pcic:b1-b2:p88t:B1:226a0b57d76a7dc2490f",
+      "last_locator": "pcic:b1-b2:p88t:B2:901828857838408ceafc",
+      "locator_sha256": "901e5a8062b064d781c644b208080dc0cb35269ea0a8ca9f88a00ed32eacb016",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p88t"
+    },
+    {
+      "count": 24,
+      "decision": "excluded",
+      "first_locator": "pcic:b1-b2:p91t:B1:07d859b63fa1e773ff1b",
+      "last_locator": "pcic:b1-b2:p91t:B2:f2149096617045775515",
+      "locator_sha256": "807760ded2f0f2e717f233653a3b76530c82e21a20785272556c620688c1a83a",
+      "reason": "The complete direct text is a scope label; descendants keep their own judgments.",
+      "review_status": "adjudicated-group",
+      "rule": "exact-organizational-label",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p91t"
+    },
+    {
+      "count": 22,
+      "decision": "excluded",
+      "first_locator": "pcic:b1-b2:p91t:B1:0377f37df27af97d00b6",
+      "last_locator": "pcic:b1-b2:p91t:B2:f570844bda705c20b9ca",
+      "locator_sha256": "1a69c3c2ef5ff1ba9c53997b3653e7c84030b1964735f1753ebe366cafc3bb89",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p91t"
+    },
+    {
+      "count": 8,
+      "decision": "excluded",
+      "first_locator": "pcic:b1-b2:p92t:B1:0f6964ed8050aeb9675b",
+      "last_locator": "pcic:b1-b2:p92t:B2:a1a23673d5975df9f59e",
+      "locator_sha256": "f557de95a547f804e87518bee813a49f3ffc6aa53d074e2cded5fff63e4a7eb8",
+      "reason": "The complete direct text is a scope label; descendants keep their own judgments.",
+      "review_status": "adjudicated-group",
+      "rule": "exact-organizational-label",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p92t"
+    },
+    {
+      "count": 15,
+      "decision": "excluded",
+      "first_locator": "pcic:b1-b2:p92t:B1:0e3ee5cc9f985d643e84",
+      "last_locator": "pcic:b1-b2:p92t:B2:f9144493f29cc27a499f",
+      "locator_sha256": "f0d56ab64f6e191cc5f8feaa6cc7b76ad56a7b34eedcdcec93b7382399f674a7",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p92t"
+    },
+    {
+      "count": 3,
+      "decision": "excluded",
+      "first_locator": "pcic:b1-b2:p93t:B1:56a2eceb1d1e7646be40",
+      "last_locator": "pcic:b1-b2:p93t:B2:71541991fba34491c491",
+      "locator_sha256": "9664abd5ae2693bcbb3596324ad61e46128bb543036a6991d53d1ee5a50db1fb",
+      "reason": "The complete direct text is a scope label; descendants keep their own judgments.",
+      "review_status": "adjudicated-group",
+      "rule": "exact-organizational-label",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p93t"
+    },
+    {
+      "count": 5,
+      "decision": "excluded",
+      "first_locator": "pcic:b1-b2:p93t:B1:4e096bd24c2274651181",
+      "last_locator": "pcic:b1-b2:p93t:B2:7e55ca624454b6d8b7f9",
+      "locator_sha256": "c8eceb0049ee4f5d46c758ed28fc80e54c83be62ca83f76c59a9ee7cad221bc4",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p93t"
+    },
+    {
+      "count": 9,
+      "decision": "excluded",
+      "first_locator": "pcic:b1-b2:p94t:B1:5c639aeea88e1eb01828",
+      "last_locator": "pcic:b1-b2:p94t:B2:e922884514215badeaf1",
+      "locator_sha256": "b962e09add2dc51013375aa66eaf22ace610a2b9187141cfae2a9e046d7b9ee5",
+      "reason": "The complete direct text is a scope label; descendants keep their own judgments.",
+      "review_status": "adjudicated-group",
+      "rule": "exact-organizational-label",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p94t"
+    },
+    {
+      "count": 6,
+      "decision": "excluded",
+      "first_locator": "pcic:b1-b2:p94t:B1:66683b5b2fe42f1fe90a",
+      "last_locator": "pcic:b1-b2:p94t:B2:9d7768bf9c519338e364",
+      "locator_sha256": "4a647c601cf047350621517ccd9e3a829658561525c72ce53218d1d6ed56ef89",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p94t"
+    },
+    {
+      "count": 1,
+      "decision": "excluded",
+      "first_locator": "pcic:c1-c2:p101t:C1:e71e3ede7f183ba3669a",
+      "last_locator": "pcic:c1-c2:p101t:C1:e71e3ede7f183ba3669a",
+      "locator_sha256": "3216f036ce9b677f4c5093e627663c13ee354b481877d5226143d96c735d335a",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p101t"
+    },
+    {
+      "count": 2,
+      "decision": "excluded",
+      "first_locator": "pcic:c1-c2:p104t:C2:9d5345e7c589951d2651",
+      "last_locator": "pcic:c1-c2:p104t:C2:e3994f4dd17becf2a057",
+      "locator_sha256": "4a64bb2e7d72395793efb682d596442540bd8b1ae34e862a65845468e071fc77",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p104t"
+    },
+    {
+      "count": 1,
+      "decision": "excluded",
+      "first_locator": "pcic:c1-c2:p111t:None:619f90d7c9df6372c744",
+      "last_locator": "pcic:c1-c2:p111t:None:619f90d7c9df6372c744",
+      "locator_sha256": "b9a106ef1196cba9b2c600362074ba52d4bad32370210171e872046ed17ce052",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p111t"
+    },
+    {
+      "count": 1,
+      "decision": "excluded",
+      "first_locator": "pcic:c1-c2:p112t:C1:38c3ac8ff7d5556454be",
+      "last_locator": "pcic:c1-c2:p112t:C1:38c3ac8ff7d5556454be",
+      "locator_sha256": "7f321b547371a312f1fca3a2bdb88b0ad5294a1b41243ec2a6a819189ad7da9d",
+      "reason": "The complete direct text is a scope label; descendants keep their own judgments.",
+      "review_status": "adjudicated-group",
+      "rule": "exact-organizational-label",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p112t"
+    },
+    {
+      "count": 1,
+      "decision": "excluded",
+      "first_locator": "pcic:c1-c2:p112t:C1:52da752c5ffd16702412",
+      "last_locator": "pcic:c1-c2:p112t:C1:52da752c5ffd16702412",
+      "locator_sha256": "f35b001c2b36c15709236adcf627d751edf066ea44a9da8b1aabb8c611aba643",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p112t"
+    },
+    {
+      "count": 4,
+      "decision": "excluded",
+      "first_locator": "pcic:c1-c2:p11t:C1:94716c6e9439fa4d0176",
+      "last_locator": "pcic:c1-c2:p11t:C2:e4fcf398d15ff4ba5943",
+      "locator_sha256": "ec0dcc202e23b93a118b28ef9c38cde4a0a7186ca8777f41f760a50507f206a1",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p11t"
+    },
+    {
+      "count": 5,
+      "decision": "excluded",
+      "first_locator": "pcic:c1-c2:p121t:C1:e79ba2a43fc93c02d0c6",
+      "last_locator": "pcic:c1-c2:p121t:C2:8a755645fd1974a88ce6",
+      "locator_sha256": "417d2a2f0b1ceb40a2dbb3765c3255b4ef5078bea62b09d3da4f2fd32b2fee47",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p121t"
+    },
+    {
+      "count": 1,
+      "decision": "excluded",
+      "first_locator": "pcic:c1-c2:p122t:C2:8889048c4a8574ef45aa",
+      "last_locator": "pcic:c1-c2:p122t:C2:8889048c4a8574ef45aa",
+      "locator_sha256": "eb5d42d66cf9fb892e08da903231e5c455f6b0668ef4bbbd4c6bd006e3015f33",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p122t"
+    },
+    {
+      "count": 2,
+      "decision": "excluded",
+      "first_locator": "pcic:c1-c2:p132t:C1:cc319f5c4e5bdd37ebbb",
+      "last_locator": "pcic:c1-c2:p132t:C2:d99550679b37107d4fe7",
+      "locator_sha256": "5279aef8fedadcf08c71cc29567ca1cdd8b29521d19800bd193370608f763f1a",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p132t"
+    },
+    {
+      "count": 1,
+      "decision": "excluded",
+      "first_locator": "pcic:c1-c2:p13t:C1:cdaf06e0f42050aa0ef4",
+      "last_locator": "pcic:c1-c2:p13t:C1:cdaf06e0f42050aa0ef4",
+      "locator_sha256": "d42f44b7413135d5c40e5cbf14a6e1474fdb700cf41c7e670f0163d72271e81e",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p13t"
+    },
+    {
+      "count": 2,
+      "decision": "excluded",
+      "first_locator": "pcic:c1-c2:p152t:C1:052116bd0dff0a01e892",
+      "last_locator": "pcic:c1-c2:p152t:C2:fc8e8e2eff24cf4382b7",
+      "locator_sha256": "7297c43cad90c60efef95c91cae838dbb0f6cee035f801be32409709461a12b6",
+      "reason": "The complete direct text is a scope label; descendants keep their own judgments.",
+      "review_status": "adjudicated-group",
+      "rule": "exact-organizational-label",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p152t"
+    },
+    {
+      "count": 3,
+      "decision": "excluded",
+      "first_locator": "pcic:c1-c2:p152t:C1:05dd9f15ab92f1a79de9",
+      "last_locator": "pcic:c1-c2:p152t:C1:7029c4d7a33c23a90f55",
+      "locator_sha256": "cdff5ae0cfbb621385a6bef1f8d3e5dc16fbb11304d363e403f1cf9084b84671",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p152t"
+    },
+    {
+      "count": 4,
+      "decision": "excluded",
+      "first_locator": "pcic:c1-c2:p153t:C1:5510753f844f0075697a",
+      "last_locator": "pcic:c1-c2:p153t:C2:710ce00879a1d0b2eb46",
+      "locator_sha256": "674c25323577511ea8d43864a7139cc156f5207bd69aa7e9a906056e6dcd2ab7",
+      "reason": "The complete direct text is a scope label; descendants keep their own judgments.",
+      "review_status": "adjudicated-group",
+      "rule": "exact-organizational-label",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p153t"
+    },
+    {
+      "count": 10,
+      "decision": "excluded",
+      "first_locator": "pcic:c1-c2:p153t:C1:3701a9c77f3372c71e44",
+      "last_locator": "pcic:c1-c2:p153t:C2:f85f2d3b60eb38e3e305",
+      "locator_sha256": "b728635866d00db56e57b3cd43a201071bf35e4d4163e4103faf945ec79140e8",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p153t"
+    },
+    {
+      "count": 3,
+      "decision": "excluded",
+      "first_locator": "pcic:c1-c2:p24t:C1:de8d0db55699509d0264",
+      "last_locator": "pcic:c1-c2:p24t:C2:fc95052bbd6b3773b102",
+      "locator_sha256": "ce5da7e59e63ace2b05a9b995c61d6a4dc89d546b2d50b4954ae6aa11dfcda2b",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p24t"
+    },
+    {
+      "count": 4,
+      "decision": "excluded",
+      "first_locator": "pcic:c1-c2:p31t:C1:5ccfc775025ea57404dc",
+      "last_locator": "pcic:c1-c2:p31t:C2:c9b14b8696b810508395",
+      "locator_sha256": "f7fd6878a967de5197449f41978e73b4ece80da76f62482de82f40c695774a5e",
+      "reason": "The complete direct text is a scope label; descendants keep their own judgments.",
+      "review_status": "adjudicated-group",
+      "rule": "exact-organizational-label",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p31t"
+    },
+    {
+      "count": 3,
+      "decision": "excluded",
+      "first_locator": "pcic:c1-c2:p31t:C1:736a35750dc6f4d43def",
+      "last_locator": "pcic:c1-c2:p31t:C2:f8ef5959730d15d1cfdf",
+      "locator_sha256": "1257a3a083ed522c78b5775052d830c1aa312668b1660c205fca02b5f02e9572",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p31t"
+    },
+    {
+      "count": 4,
+      "decision": "excluded",
+      "first_locator": "pcic:c1-c2:p32t:C1:1e5c8c25a5f1cf2a2338",
+      "last_locator": "pcic:c1-c2:p32t:C2:e9da54fd205fdc837b3a",
+      "locator_sha256": "35ce1206f6ae2b09686860a6be1a3e0dac48d00ae428ef09a2f63ddacf1478e8",
+      "reason": "The complete direct text is a scope label; descendants keep their own judgments.",
+      "review_status": "adjudicated-group",
+      "rule": "exact-organizational-label",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p32t"
+    },
+    {
+      "count": 3,
+      "decision": "excluded",
+      "first_locator": "pcic:c1-c2:p32t:C1:4106683fb7813586074d",
+      "last_locator": "pcic:c1-c2:p32t:C2:d4064c15ae3b346491ed",
+      "locator_sha256": "991e7548500c25cc2839b5c2f8f71d2784075b8ac81df50cb65750480d3aa1f9",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p32t"
+    },
+    {
+      "count": 4,
+      "decision": "excluded",
+      "first_locator": "pcic:c1-c2:p4t:C1:8413ff6b0caffce8f7da",
+      "last_locator": "pcic:c1-c2:p4t:C2:c8160d3c106ba816a8e3",
+      "locator_sha256": "aedb4c755dff2849a6ce333c20d141b3e5a98fa976b491ad6c9190ac41041880",
+      "reason": "The complete direct text is a scope label; descendants keep their own judgments.",
+      "review_status": "adjudicated-group",
+      "rule": "exact-organizational-label",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p4t"
+    },
+    {
+      "count": 3,
+      "decision": "excluded",
+      "first_locator": "pcic:c1-c2:p4t:C1:1f5014170d0ddbdbde3f",
+      "last_locator": "pcic:c1-c2:p4t:C1:f38c432108f47709903f",
+      "locator_sha256": "a97c8d0eb19f235772756967b22c58a74117d47b283730eb08f1feec7ba135cb",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p4t"
+    },
+    {
+      "count": 3,
+      "decision": "excluded",
+      "first_locator": "pcic:c1-c2:p61t:C1:4ae1c8fe0be681d16ced",
+      "last_locator": "pcic:c1-c2:p61t:C2:32a9e3bf7ad7637fb529",
+      "locator_sha256": "f4a3f5eeeb463451df060726ba69ab79ad399f0791533f43be9815488ee0793d",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p61t"
+    },
+    {
+      "count": 4,
+      "decision": "excluded",
+      "first_locator": "pcic:c1-c2:p62t:C1:022e338298850e7d57db",
+      "last_locator": "pcic:c1-c2:p62t:C2:d5df29b023d1ba6b3e2b",
+      "locator_sha256": "76a4eafa44fd9ab5ba3a9a8ed834bbce1c9f8817fec0608fd7634ac0cf6ec3f1",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p62t"
+    },
+    {
+      "count": 16,
+      "decision": "excluded",
+      "first_locator": "pcic:c1-c2:p71t:C1:03efb545f6fc96488daa",
+      "last_locator": "pcic:c1-c2:p71t:C2:f2330bdc3146b8b30379",
+      "locator_sha256": "af352e2fc3e7fc74e241234bab4a61413e7a9be02206ef0721b375c0874ab644",
+      "reason": "The complete direct text is a scope label; descendants keep their own judgments.",
+      "review_status": "adjudicated-group",
+      "rule": "exact-organizational-label",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p71t"
+    },
+    {
+      "count": 7,
+      "decision": "excluded",
+      "first_locator": "pcic:c1-c2:p71t:C1:386dd4e4bef4b3734d81",
+      "last_locator": "pcic:c1-c2:p71t:C2:80ef830d79af12f2d5e9",
+      "locator_sha256": "5931a4961cac528c7dc369acfa7e4afe840912a99daad4a0407a750480a0f37a",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p71t"
+    },
+    {
+      "count": 7,
+      "decision": "excluded",
+      "first_locator": "pcic:c1-c2:p72t:C1:17788b53f567b58af533",
+      "last_locator": "pcic:c1-c2:p72t:C2:b4bee88f0f0dd2b90db1",
+      "locator_sha256": "7f3f8c8dc06a610bb66d2aebf89a81935b3bec33c3916a63e23acd85a2ceab39",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p72t"
+    },
+    {
+      "count": 3,
+      "decision": "excluded",
+      "first_locator": "pcic:c1-c2:p73t:C1:187c656601555711821c",
+      "last_locator": "pcic:c1-c2:p73t:C2:df39136c412f649e9102",
+      "locator_sha256": "5ea9f0b7ecdfad2f29b1f50760678bc48a8b14e5067af85b942bac732fcd13e0",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p73t"
+    },
+    {
+      "count": 5,
+      "decision": "excluded",
+      "first_locator": "pcic:c1-c2:p74t:C2:3661d2f4d45adaa21f99",
+      "last_locator": "pcic:c1-c2:p74t:C2:ba2ffde70e93763a632f",
+      "locator_sha256": "b1adc31fab84b69058872ac3e7502cadf06c027ea4b6e1c5669f40d74b33a0dc",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p74t"
+    },
+    {
+      "count": 1,
+      "decision": "excluded",
+      "first_locator": "pcic:c1-c2:p82t:C1:8adde3a7de3145903bb4",
+      "last_locator": "pcic:c1-c2:p82t:C1:8adde3a7de3145903bb4",
+      "locator_sha256": "5ea45e025376a2014f8a2ab1efdaa3bd7f0da15c095408ca11f4ebc34e51cf8e",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p82t"
+    },
+    {
+      "count": 1,
+      "decision": "excluded",
+      "first_locator": "pcic:c1-c2:p84t:C1:509ad466027597ee2616",
+      "last_locator": "pcic:c1-c2:p84t:C1:509ad466027597ee2616",
+      "locator_sha256": "c65d59a24f5ccbbc6a21e35f20ecd6870c625dbd560037c221fc7c984bb56eb8",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p84t"
+    },
+    {
+      "count": 2,
+      "decision": "excluded",
+      "first_locator": "pcic:c1-c2:p86t:C2:3c897f07c97a4475fa7e",
+      "last_locator": "pcic:c1-c2:p86t:C2:585e42e87db891f9faa3",
+      "locator_sha256": "a460784be6efb120f90ed626b8e732704abfd255b63ac7ecb8f086d6ff97e097",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p86t"
+    },
+    {
+      "count": 1,
+      "decision": "excluded",
+      "first_locator": "pcic:c1-c2:p88t:C2:d8c3f193f96a42ead272",
+      "last_locator": "pcic:c1-c2:p88t:C2:d8c3f193f96a42ead272",
+      "locator_sha256": "d049fffcab1ea86a5196a3766c70a1081323931bba781a5796e06e1d5bcae017",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p88t"
+    },
+    {
+      "count": 17,
+      "decision": "excluded",
+      "first_locator": "pcic:c1-c2:p91t:C1:753e5859069f4b61d61e",
+      "last_locator": "pcic:c1-c2:p91t:C2:fd0e95db21c948584cbd",
+      "locator_sha256": "d12247f100180fa5cf4a4c8c9bf702757d7d08460e9dd1fba4dcca515a91d9d1",
+      "reason": "The complete direct text is a scope label; descendants keep their own judgments.",
+      "review_status": "adjudicated-group",
+      "rule": "exact-organizational-label",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p91t"
+    },
+    {
+      "count": 18,
+      "decision": "excluded",
+      "first_locator": "pcic:c1-c2:p91t:C1:06530f7c554867ec32c3",
+      "last_locator": "pcic:c1-c2:p91t:C2:d387ecbdd44512fc20ca",
+      "locator_sha256": "5da33e37e5d2293cc2ef548b8692344c87c9865ac16eb7b67e873844e35cccdf",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p91t"
+    },
+    {
+      "count": 11,
+      "decision": "excluded",
+      "first_locator": "pcic:c1-c2:p92t:C1:08bb58b4cc88569d06c9",
+      "last_locator": "pcic:c1-c2:p92t:C2:ea6c2186368d4b697fd9",
+      "locator_sha256": "1995d15dff6dc726973ec1a41b94a43196234da25a4a99745d8aaebf7f0b122d",
+      "reason": "The complete direct text is a scope label; descendants keep their own judgments.",
+      "review_status": "adjudicated-group",
+      "rule": "exact-organizational-label",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p92t"
+    },
+    {
+      "count": 7,
+      "decision": "excluded",
+      "first_locator": "pcic:c1-c2:p92t:C1:81b8e4e29c1a2831e4df",
+      "last_locator": "pcic:c1-c2:p92t:C2:ae899088889f0a728a42",
+      "locator_sha256": "e91e1abc698a38d14f7fded05cbfc3b26af958d79ce254f2e5d3395fb512abed",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p92t"
+    },
+    {
+      "count": 3,
+      "decision": "excluded",
+      "first_locator": "pcic:c1-c2:p93t:C1:3baca337354126748922",
+      "last_locator": "pcic:c1-c2:p93t:C2:f6d9cee5bd687f03baaa",
+      "locator_sha256": "4794f4ef5e39af08abca97fab1e70dd7efea321906d62400c89bc7a34d10106a",
+      "reason": "The complete direct text is a scope label; descendants keep their own judgments.",
+      "review_status": "adjudicated-group",
+      "rule": "exact-organizational-label",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p93t"
+    },
+    {
+      "count": 3,
+      "decision": "excluded",
+      "first_locator": "pcic:c1-c2:p93t:C1:33cac73af683e6eb097a",
+      "last_locator": "pcic:c1-c2:p93t:C2:e1c2077f8939f3844462",
+      "locator_sha256": "7341601996eb8bb49a184dec5c3c55ed321bf13d34ccf0ea8838b94d03ff6bf0",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p93t"
+    },
+    {
+      "count": 8,
+      "decision": "excluded",
+      "first_locator": "pcic:c1-c2:p94t:C1:4f5e18ef498bbe8f8099",
+      "last_locator": "pcic:c1-c2:p94t:C2:b5728a52bcd2847ea697",
+      "locator_sha256": "fa8582ef23bbf886043617ad30acba1bec0c0abe7c10f3ce7c68c6e30667d49a",
+      "reason": "The complete direct text is a scope label; descendants keep their own judgments.",
+      "review_status": "adjudicated-group",
+      "rule": "exact-organizational-label",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p94t"
+    },
+    {
+      "count": 3,
+      "decision": "excluded",
+      "first_locator": "pcic:c1-c2:p94t:C1:8601879db4c41ed8ea0b",
+      "last_locator": "pcic:c1-c2:p94t:C1:8947055624b423aaffa5",
+      "locator_sha256": "acb0f2ad2595b0a5b9ca653ac879376a980bedbea8fe1f5037c1327f5dfd7a45",
+      "reason": "The entire block points elsewhere and contains no example or additional assertion.",
+      "review_status": "adjudicated-group",
+      "rule": "whole-block-cross-reference",
+      "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p94t"
+    }
+  ],
+  "rows": [
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A2",
+      "line": 552,
+      "locator": "pcic:a1-a2:p31t:A2:6795afe0e7c8303852a7",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p31t",
+      "prior_disposition": "held",
+      "reason": "Feminine singular alternation is an article-form condition and does not change referent identifiability or noun gender.",
+      "review_status": "adjudicated",
+      "variants": [
+        "determiner.identifiability.stressed-a-article"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B2",
+      "line": 158,
+      "locator": "pcic:b1-b2:p12t:B2:3f3a19edca43e42e6af1",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p12t",
+      "prior_disposition": "held",
+      "reason": "Forms outside the affected slot retain feminine agreement; same alternation, with distinct agreement diagnostic.",
+      "review_status": "adjudicated",
+      "variants": [
+        "determiner.identifiability.stressed-a-article"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A2",
+      "line": 564,
+      "locator": "pcic:a1-a2:p31t:A2:aeb95734568915c5a517",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p31t",
+      "prior_disposition": "held",
+      "reason": "Identifiability comes from the situation shared by interlocutors.",
+      "review_status": "adjudicated",
+      "variants": [
+        "determiner.identifiability.definite-identifiable"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A2",
+      "line": 567,
+      "locator": "pcic:a1-a2:p31t:A2:5b4c0697b22488143c00",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p31t",
+      "prior_disposition": "held",
+      "reason": "Body-part ownership is recoverable from the construction even without possessive determiner.",
+      "review_status": "adjudicated",
+      "variants": [
+        "determiner.identifiability.inalienable-definite"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A2",
+      "line": 573,
+      "locator": "pcic:a1-a2:p31t:A2:077069905005e68383b9",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p31t",
+      "prior_disposition": "mapped",
+      "reason": "The habitual context refers to a type rather than selecting a particular token.",
+      "review_status": "adjudicated",
+      "variants": [
+        "determiner.definite-generic.class-generic"
+      ]
+    },
+    {
+      "column": 48,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A2",
+      "line": 562,
+      "locator": "pcic:a1-a2:p31t:A2:8e7cd3b76ca9297a5dd0",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p31t",
+      "prior_disposition": "excluded",
+      "reason": "Bare navigation pointer; preceding anaphoric contrast is accounted for separately.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A2",
+      "line": 550,
+      "locator": "pcic:a1-a2:p31t:A2:6c05a0c5b4153b10af85",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p31t",
+      "prior_disposition": "excluded",
+      "reason": "Organizational label introduces article forms, without a claim itself.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A2",
+      "line": 559,
+      "locator": "pcic:a1-a2:p31t:A2:594c26884b6705cd158f",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p31t",
+      "prior_disposition": "mapped",
+      "reason": "Anaphoric recoverability from earlier discourse motivates the form.",
+      "review_status": "adjudicated",
+      "variants": [
+        "determiner.identifiability.definite-identifiable"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "held",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A2",
+      "line": 2139,
+      "locator": "pcic:a1-a2:p91t:A2:eee817794e7ecdbba747",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p91t",
+      "prior_disposition": "mapped",
+      "reason": "The passage establishes present relevance but does not by itself distinguish result-state, continued relevance and actual continuation of the situation.",
+      "review_status": "adjudicated-hold",
+      "variants": [
+        "tense.perfect-current.present-result",
+        "tense.perfect-current.regional-continuative"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "illustrative-phase-mention",
+      "level": "A2",
+      "line": 2141,
+      "locator": "pcic:a1-a2:p91t:A2:39275814b380e36612b3",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p91t",
+      "prior_disposition": "mapped",
+      "reason": "Explicit current-time and phase markers occur in the perfect illustration; phase items are attestations only, not a dedicated PCIC semantic explanation.",
+      "review_status": "adjudicated",
+      "variants": [
+        "tense.perfect-current.current-interval",
+        "adverb.endpoint.change-realized",
+        "adverb.endpoint.change-pending"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A2",
+      "line": 2144,
+      "locator": "pcic:a1-a2:p91t:A2:b5f062f228e5de02b212",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p91t",
+      "prior_disposition": "mapped",
+      "reason": "Context supplies the interval even without an overt modifier.",
+      "review_status": "adjudicated",
+      "variants": [
+        "tense.perfect-current.current-interval"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A2",
+      "line": 2147,
+      "locator": "pcic:a1-a2:p91t:A2:9cc541711320f890a912",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p91t",
+      "prior_disposition": "mapped",
+      "reason": "The broader time frame includes the present.",
+      "review_status": "adjudicated",
+      "variants": [
+        "tense.perfect-current.current-interval"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A2",
+      "line": 2129,
+      "locator": "pcic:a1-a2:p91t:A2:032f8e340e666e2c9220",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p91t",
+      "prior_disposition": "mapped",
+      "reason": "This subitem enumerates the auxiliary conjugation rather than a second perfect reading.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 44,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A2",
+      "line": 2132,
+      "locator": "pcic:a1-a2:p91t:A2:174036f8ebe3085d4b10",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p91t",
+      "prior_disposition": "mapped",
+      "reason": "The subitem lists irregular forms with no additional semantic contrast; the construction still needs a recognition note.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 44,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A2",
+      "line": 2130,
+      "locator": "pcic:a1-a2:p91t:A2:6e588c583b89fc6d464f",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p91t",
+      "prior_disposition": "excluded",
+      "reason": "The regular paradigm is form scaffolding inside a separately mapped construction.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "held",
+      "evidence_role": "direct-passage-judgment",
+      "level": null,
+      "line": 474,
+      "locator": "pcic:b1-b2:p26t:A1:2ca5f3d046ced1959ddc",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p26t",
+      "prior_disposition": "held",
+      "reason": "Agreeing article with omitted head contrasts with neuter nominalization; the displayed A1 conflicts with the B1–B2 container. The linked topic is an affected comparison only.",
+      "review_status": "adjudicated-hold",
+      "variants": [
+        "nominal.neutral-lo.abstract-property"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "held",
+      "evidence_role": "direct-passage-judgment",
+      "level": null,
+      "line": 483,
+      "locator": "pcic:b1-b2:p26t:A2:d5256dda6585491f19f0",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p26t",
+      "prior_disposition": "held",
+      "reason": "The reading is classifiable but the displayed A2 label and B1–B2 container conflict; no level claim.",
+      "review_status": "adjudicated-hold",
+      "variants": [
+        "nominal.neutral-lo.abstract-property"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A2",
+      "line": 1446,
+      "locator": "pcic:a1-a2:p71t:A2:004b3ce1e36a0cf02a54",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p71t",
+      "prior_disposition": "held",
+      "reason": "The clitic identifies a semantic experiencer while another constituent can govern agreement.",
+      "review_status": "adjudicated",
+      "variants": [
+        "argument.experiencer.stimulus-vs-experiencer"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B1",
+      "line": 2491,
+      "locator": "pcic:b1-b2:p91t:B1:a47d7d441397b65763c9",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p91t",
+      "prior_disposition": "held",
+      "reason": "Alternative ways to express futurity are the point; no epistemic reading is established here.",
+      "review_status": "adjudicated",
+      "variants": [
+        "aspect.prospective.prospective",
+        "tense.future-time.futurate-present"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B1",
+      "line": 2094,
+      "locator": "pcic:b1-b2:p84t:B1:db1b9cdabe6f5e215463",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p84t",
+      "prior_disposition": "held",
+      "reason": "An independent response hedges commitment; it is not an embedded mood trigger here.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.stance.epistemic"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "C1",
+      "line": 3475,
+      "locator": "pcic:c1-c2:p121t:C1:3453198e2234344331d6",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p121t",
+      "prior_disposition": "held",
+      "reason": "Episodic attribution with an adjective motivates estar; do not map as verbal periphrasis.",
+      "review_status": "adjudicated",
+      "variants": [
+        "argument.copula.individual-vs-stage"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A1",
+      "line": 2819,
+      "locator": "pcic:a1-a2:p122t:A1:f3277108701839fc8650",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p122t",
+      "prior_disposition": "held",
+      "reason": "The nominal object is inanimate and lexical; the example does not contain a clitic.",
+      "review_status": "adjudicated",
+      "variants": [
+        "argument.human-object.unmarked-inanimate"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B1",
+      "line": 69,
+      "locator": "pcic:b1-b2:p11t:B1:290e1d0cac360af239ff",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p11t",
+      "prior_disposition": "other-capability",
+      "reason": "Names denote families under plural article, beyond individual-name lookup.",
+      "review_status": "adjudicated",
+      "variants": [
+        "nominal.proper-article.family-name"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "C2",
+      "line": 84,
+      "locator": "pcic:c1-c2:p11t:C2:020170c062d9ee9aece8",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p11t",
+      "prior_disposition": "other-capability",
+      "reason": "Article use identifies social or restrictive contrast in context; dictionary cannot account for it.",
+      "review_status": "adjudicated",
+      "variants": [
+        "nominal.proper-article.discourse-marked-name"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "C1",
+      "line": 184,
+      "locator": "pcic:c1-c2:p13t:C1:2479adbbfc9ebf962af4",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p13t",
+      "prior_disposition": "other-capability",
+      "reason": "Name plurality refers to a lineage, not merely multiple token bearers in an arbitrary noun paradigm.",
+      "review_status": "adjudicated",
+      "variants": [
+        "nominal.lexical-number.dynastic-plural"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "C2",
+      "line": 597,
+      "locator": "pcic:c1-c2:p31t:C2:4a2913884f24fede47da",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p31t",
+      "prior_disposition": "other-capability",
+      "reason": "Article use with names is an explicit construction, even when the lexical entry is independently available.",
+      "review_status": "adjudicated",
+      "variants": [
+        "nominal.proper-article.discourse-marked-name"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "other-capability",
+      "evidence_role": "direct-passage-judgment",
+      "level": "C2",
+      "line": 279,
+      "locator": "pcic:c1-c2:p21t:C2:f3d58aa0fdb42476e7c1",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p21t",
+      "prior_disposition": "other-capability",
+      "reason": "Only a list of demonym forms; lemma lookup when available, with no grammatical claim.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "other-capability",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A1",
+      "line": 359,
+      "locator": "pcic:a1-a2:p22t:A1:14a348236e8c219bc3e7",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p22t",
+      "prior_disposition": "other-capability",
+      "reason": "Only demonym forms listed here, without a productive interpretation contrast.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A1",
+      "line": 72,
+      "locator": "pcic:a1-a2:p11t:A1:61a10a191e3b47fcdffb",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p11t",
+      "prior_disposition": "other-capability",
+      "reason": "Absence of the article is the stated property of ordinary names; glossary alone does not explain it.",
+      "review_status": "adjudicated",
+      "variants": [
+        "nominal.proper-article.bare-name"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A1",
+      "line": 875,
+      "locator": "pcic:a1-a2:p5t:A1:3ab8e3c05ddb63d0430d",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p5t",
+      "prior_disposition": "excluded",
+      "reason": "Isolated organizational heading; its dependent examples have separate source locators.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A1",
+      "line": 898,
+      "locator": "pcic:a1-a2:p5t:A1:c8542dd7c3071a037b00",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p5t",
+      "prior_disposition": "excluded",
+      "reason": "Isolated organizational heading; its dependent examples have separate source locators.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A2",
+      "line": 924,
+      "locator": "pcic:a1-a2:p5t:A2:38b63054fb433bee957b",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p5t",
+      "prior_disposition": "excluded",
+      "reason": "Isolated organizational heading; its dependent examples have separate source locators.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A2",
+      "line": 939,
+      "locator": "pcic:a1-a2:p5t:A2:89d0238134010f234d16",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p5t",
+      "prior_disposition": "excluded",
+      "reason": "Isolated organizational heading; its dependent examples have separate source locators.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A2",
+      "line": 960,
+      "locator": "pcic:a1-a2:p5t:A2:91b8fee678982a2275cc",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p5t",
+      "prior_disposition": "excluded",
+      "reason": "Isolated organizational heading; its dependent examples have separate source locators.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 44,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A2",
+      "line": 962,
+      "locator": "pcic:a1-a2:p5t:A2:63cd374b62501319d089",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p5t",
+      "prior_disposition": "held",
+      "reason": "Isolated organizational heading; its dependent examples have separate source locators.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B1",
+      "line": 827,
+      "locator": "pcic:b1-b2:p5t:B1:a8f57bbbca7340625dca",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p5t",
+      "prior_disposition": "excluded",
+      "reason": "Isolated organizational heading; its dependent examples have separate source locators.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B1",
+      "line": 838,
+      "locator": "pcic:b1-b2:p5t:B1:f78d77ca95096b5ee771",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p5t",
+      "prior_disposition": "excluded",
+      "reason": "Isolated organizational heading; its dependent examples have separate source locators.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B1",
+      "line": 861,
+      "locator": "pcic:b1-b2:p5t:B1:019117bd55f267c4e344",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p5t",
+      "prior_disposition": "excluded",
+      "reason": "Isolated organizational heading; its dependent examples have separate source locators.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 44,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B1",
+      "line": 864,
+      "locator": "pcic:b1-b2:p5t:B1:f979fe5853e6d7410e28",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p5t",
+      "prior_disposition": "held",
+      "reason": "Isolated organizational heading; its dependent examples have separate source locators.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B2",
+      "line": 884,
+      "locator": "pcic:b1-b2:p5t:B2:f50235e54c34dcd4b4e4",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p5t",
+      "prior_disposition": "excluded",
+      "reason": "Isolated organizational heading; its dependent examples have separate source locators.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B2",
+      "line": 892,
+      "locator": "pcic:b1-b2:p5t:B2:05b0c0a4ec1953779b60",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p5t",
+      "prior_disposition": "excluded",
+      "reason": "Isolated organizational heading; its dependent examples have separate source locators.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B2",
+      "line": 903,
+      "locator": "pcic:b1-b2:p5t:B2:e8bd03ee0d95ab04c704",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p5t",
+      "prior_disposition": "excluded",
+      "reason": "Isolated organizational heading; its dependent examples have separate source locators.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "C1",
+      "line": 882,
+      "locator": "pcic:c1-c2:p5t:C1:2857d2e26077c84c3de0",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p5t",
+      "prior_disposition": "excluded",
+      "reason": "Isolated organizational heading; its dependent examples have separate source locators.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 44,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "C1",
+      "line": 887,
+      "locator": "pcic:c1-c2:p5t:C1:865dcd70929719082f62",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p5t",
+      "prior_disposition": "held",
+      "reason": "Isolated organizational heading; its dependent examples have separate source locators.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "C2",
+      "line": 906,
+      "locator": "pcic:c1-c2:p5t:C2:4189cb7841a76ed447ab",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p5t",
+      "prior_disposition": "excluded",
+      "reason": "Isolated organizational heading; its dependent examples have separate source locators.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "C2",
+      "line": 913,
+      "locator": "pcic:c1-c2:p5t:C2:bd68a13f0a4dd1a672e7",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p5t",
+      "prior_disposition": "excluded",
+      "reason": "Isolated organizational heading; its dependent examples have separate source locators.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 44,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "C2",
+      "line": 915,
+      "locator": "pcic:c1-c2:p5t:C2:bb22858a19c153e72113",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p5t",
+      "prior_disposition": "mapped",
+      "reason": "Isolated organizational heading; its dependent examples have separate source locators.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 48,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A2",
+      "line": 945,
+      "locator": "pcic:a1-a2:p5t:A2:129878b2dc3c596f0c03",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p5t",
+      "prior_disposition": "excluded",
+      "reason": "Bare cross-reference with no additional local reading.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 40,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A1",
+      "line": 3117,
+      "locator": "pcic:a1-a2:p142t:A1:b2c2d12ed921bd0d265a",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p142t",
+      "prior_disposition": "excluded",
+      "reason": "Bare cross-reference with no additional local reading.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 48,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "C2",
+      "line": 928,
+      "locator": "pcic:c1-c2:p5t:C2:1efa920c65609ae51b4e",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p5t",
+      "prior_disposition": "excluded",
+      "reason": "Bare cross-reference with no additional local reading.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 48,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "C2",
+      "line": 935,
+      "locator": "pcic:c1-c2:p5t:C2:8c4437cc96035cdf9a1e",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p5t",
+      "prior_disposition": "excluded",
+      "reason": "Bare cross-reference with no additional local reading.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 44,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A1",
+      "line": 877,
+      "locator": "pcic:a1-a2:p5t:A1:4dd87547f94f38d31dfa",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p5t",
+      "prior_disposition": "mapped",
+      "reason": "Possessive forms and their agreement paradigm alone; retain form tables as recognition support without a separate reading.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 44,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A1",
+      "line": 882,
+      "locator": "pcic:a1-a2:p5t:A1:336711c75a841ad84e6d",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p5t",
+      "prior_disposition": "mapped",
+      "reason": "Possessive forms and their agreement paradigm alone; retain form tables as recognition support without a separate reading.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 52,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A1",
+      "line": 886,
+      "locator": "pcic:a1-a2:p5t:A1:7cc8801285bdc9a4e9a0",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p5t",
+      "prior_disposition": "mapped",
+      "reason": "Possessive forms and their agreement paradigm alone; retain form tables as recognition support without a separate reading.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 44,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A2",
+      "line": 926,
+      "locator": "pcic:a1-a2:p5t:A2:b81effa09db6e8498db4",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p5t",
+      "prior_disposition": "mapped",
+      "reason": "Possessive forms and their agreement paradigm alone; retain form tables as recognition support without a separate reading.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 44,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A2",
+      "line": 929,
+      "locator": "pcic:a1-a2:p5t:A2:80697b735a461571ba70",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p5t",
+      "prior_disposition": "mapped",
+      "reason": "Possessive forms and their agreement paradigm alone; retain form tables as recognition support without a separate reading.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A1",
+      "line": 900,
+      "locator": "pcic:a1-a2:p5t:A1:a3f2e505105595155907",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p5t",
+      "prior_disposition": "mapped",
+      "reason": "Weak possessive occupies a determiner position or requires a noun; compare the independent strong forms.",
+      "review_status": "adjudicated",
+      "variants": [
+        "possession.tonic.weak-vs-strong"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A1",
+      "line": 905,
+      "locator": "pcic:a1-a2:p5t:A1:d007479e6be21096bd55",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p5t",
+      "prior_disposition": "mapped",
+      "reason": "Weak possessive occupies a determiner position or requires a noun; compare the independent strong forms.",
+      "review_status": "adjudicated",
+      "variants": [
+        "possession.tonic.weak-vs-strong"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A1",
+      "line": 910,
+      "locator": "pcic:a1-a2:p5t:A1:2be71fc2b63eeefbbb95",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p5t",
+      "prior_disposition": "mapped",
+      "reason": "Weak possessive occupies a determiner position or requires a noun; compare the independent strong forms.",
+      "review_status": "adjudicated",
+      "variants": [
+        "possession.tonic.weak-vs-strong"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A1",
+      "line": 915,
+      "locator": "pcic:a1-a2:p5t:A1:fd78ad3db89830dc885d",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p5t",
+      "prior_disposition": "held",
+      "reason": "Presence or position of the possessive affects whether the NP can function as the existential pivot. Infer the restriction from the two constructions, not from ownership itself.",
+      "review_status": "adjudicated",
+      "variants": [
+        "clause.existential.definiteness-restriction"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B1",
+      "line": 873,
+      "locator": "pcic:b1-b2:p5t:B1:f950d3f7086c6c99598f",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p5t",
+      "prior_disposition": "held",
+      "reason": "Presence or position of the possessive affects whether the NP can function as the existential pivot. Infer the restriction from the two constructions, not from ownership itself.",
+      "review_status": "adjudicated",
+      "variants": [
+        "clause.existential.definiteness-restriction"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A1",
+      "line": 890,
+      "locator": "pcic:a1-a2:p5t:A1:9fe92878e4a012899181",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p5t",
+      "prior_disposition": "mapped",
+      "reason": "Third-person possessive form does not settle possessor person, gender or number.",
+      "review_status": "adjudicated",
+      "variants": [
+        "possession.su.possessor-underspecified"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A2",
+      "line": 932,
+      "locator": "pcic:a1-a2:p5t:A2:3294c216e80ceefac513",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p5t",
+      "prior_disposition": "mapped",
+      "reason": "The examples establish use within or after the noun phrase in contrast with a weak prenominal determiner; some also document a regional or modifier boundary.",
+      "review_status": "adjudicated",
+      "variants": [
+        "possession.tonic.postnominal"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B1",
+      "line": 833,
+      "locator": "pcic:b1-b2:p5t:B1:1f3abee3e673be70e221",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p5t",
+      "prior_disposition": "mapped",
+      "reason": "The examples establish use within or after the noun phrase in contrast with a weak prenominal determiner; some also document a regional or modifier boundary.",
+      "review_status": "adjudicated",
+      "variants": [
+        "possession.tonic.postnominal"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B1",
+      "line": 867,
+      "locator": "pcic:b1-b2:p5t:B1:79d22ab62e0028cc7785",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p5t",
+      "prior_disposition": "held",
+      "reason": "The examples establish use within or after the noun phrase in contrast with a weak prenominal determiner; some also document a regional or modifier boundary.",
+      "review_status": "adjudicated",
+      "variants": [
+        "possession.tonic.postnominal"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B1",
+      "line": 870,
+      "locator": "pcic:b1-b2:p5t:B1:816275bbeda7fce65b39",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p5t",
+      "prior_disposition": "mapped",
+      "reason": "The examples establish use within or after the noun phrase in contrast with a weak prenominal determiner; some also document a regional or modifier boundary.",
+      "review_status": "adjudicated",
+      "variants": [
+        "possession.tonic.postnominal"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B2",
+      "line": 887,
+      "locator": "pcic:b1-b2:p5t:B2:45295cc69cc7c181b70e",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p5t",
+      "prior_disposition": "mapped",
+      "reason": "The examples establish use within or after the noun phrase in contrast with a weak prenominal determiner; some also document a regional or modifier boundary.",
+      "review_status": "adjudicated",
+      "variants": [
+        "possession.tonic.postnominal"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B2",
+      "line": 906,
+      "locator": "pcic:b1-b2:p5t:B2:f92b0e48c33cc95e06f4",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p5t",
+      "prior_disposition": "held",
+      "reason": "The examples establish use within or after the noun phrase in contrast with a weak prenominal determiner; some also document a regional or modifier boundary.",
+      "review_status": "adjudicated",
+      "variants": [
+        "possession.tonic.postnominal"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A2",
+      "line": 941,
+      "locator": "pcic:a1-a2:p5t:A2:49b13004e8df2880adbe",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p5t",
+      "prior_disposition": "held",
+      "reason": "A participant can recover ownership from the event or dative and use an article. The nonbody extensions also describe affected possession.",
+      "review_status": "adjudicated",
+      "variants": [
+        "determiner.identifiability.inalienable-definite"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B1",
+      "line": 841,
+      "locator": "pcic:b1-b2:p5t:B1:e79225f09f1085a8d5c3",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p5t",
+      "prior_disposition": "mapped",
+      "reason": "A participant can recover ownership from the event or dative and use an article. The nonbody extensions also describe affected possession.",
+      "review_status": "adjudicated",
+      "variants": [
+        "determiner.identifiability.inalienable-definite"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B1",
+      "line": 844,
+      "locator": "pcic:b1-b2:p5t:B1:a2b0561a61cda688081e",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p5t",
+      "prior_disposition": "held",
+      "reason": "A participant can recover ownership from the event or dative and use an article. The nonbody extensions also describe affected possession.",
+      "review_status": "adjudicated",
+      "variants": [
+        "determiner.identifiability.inalienable-definite"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A2",
+      "line": 947,
+      "locator": "pcic:a1-a2:p5t:A2:d9aba29ab9ef447c6e6b",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p5t",
+      "prior_disposition": "mapped",
+      "reason": "The article plus strong possessive selects a referent from alternatives, with an omitted lexical head.",
+      "review_status": "adjudicated",
+      "variants": [
+        "possession.tonic.nominal-contrast"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A2",
+      "line": 964,
+      "locator": "pcic:a1-a2:p5t:A2:eff9c63a7b723e9bb762",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p5t",
+      "prior_disposition": "mapped",
+      "reason": "The article plus strong possessive selects a referent from alternatives, with an omitted lexical head.",
+      "review_status": "adjudicated",
+      "variants": [
+        "possession.tonic.nominal-contrast"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A2",
+      "line": 951,
+      "locator": "pcic:a1-a2:p5t:A2:fb3d4dd3cb16374ec22b",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p5t",
+      "prior_disposition": "mapped",
+      "reason": "Strong form may stand independently as predicative response.",
+      "review_status": "adjudicated",
+      "variants": [
+        "possession.tonic.predicative"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B1",
+      "line": 830,
+      "locator": "pcic:b1-b2:p5t:B1:4faa1b2fb2e841c62684",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p5t",
+      "prior_disposition": "mapped",
+      "reason": "Distinguish property attribution from selecting one recoverable object.",
+      "review_status": "adjudicated",
+      "variants": [
+        "possession.tonic.predicative",
+        "possession.tonic.nominal-contrast"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A2",
+      "line": 967,
+      "locator": "pcic:a1-a2:p5t:A2:ae07ace1e054e25a9848",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p5t",
+      "prior_disposition": "held",
+      "reason": "Order and co-occurrence with quantifiers identify the NP structure; no new truth-conditional reading established.",
+      "review_status": "adjudicated",
+      "variants": [
+        "possession.tonic.weak-vs-strong"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B2",
+      "line": 910,
+      "locator": "pcic:b1-b2:p5t:B2:86b9d373ef019e9e01b6",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p5t",
+      "prior_disposition": "mapped",
+      "reason": "Order and co-occurrence with quantifiers identify the NP structure; no new truth-conditional reading established.",
+      "review_status": "adjudicated",
+      "variants": [
+        "possession.tonic.weak-vs-strong"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B1",
+      "line": 849,
+      "locator": "pcic:b1-b2:p5t:B1:c6de44f9bca1ff283295",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p5t",
+      "prior_disposition": "held",
+      "reason": "A noun can interpret the possessive as owner, agent or theme rather than simple ownership.",
+      "review_status": "adjudicated",
+      "variants": [
+        "possession.tonic.possessor-role"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B1",
+      "line": 856,
+      "locator": "pcic:b1-b2:p5t:B1:47cfbacaf5d7d551b73d",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p5t",
+      "prior_disposition": "held",
+      "reason": "Possessor contrast can distinguish two candidate entities.",
+      "review_status": "adjudicated",
+      "variants": [
+        "possession.tonic.nominal-contrast"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "held",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B2",
+      "line": 895,
+      "locator": "pcic:b1-b2:p5t:B2:5cb3a5baddd56ee94f2a",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p5t",
+      "prior_disposition": "mapped",
+      "reason": "Fixed or socially indexed frames need a decision on productive inference versus lexical/gloss coverage; no standalone article counted here.",
+      "review_status": "adjudicated-hold",
+      "variants": [
+        "possession.tonic.postnominal"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "held",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B2",
+      "line": 898,
+      "locator": "pcic:b1-b2:p5t:B2:4d3145e43f634fb51ad7",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p5t",
+      "prior_disposition": "mapped",
+      "reason": "Fixed or socially indexed frames need a decision on productive inference versus lexical/gloss coverage; no standalone article counted here.",
+      "review_status": "adjudicated-hold",
+      "variants": [
+        "possession.tonic.postnominal"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "held",
+      "evidence_role": "direct-passage-judgment",
+      "level": "C1",
+      "line": 892,
+      "locator": "pcic:c1-c2:p5t:C1:79d3a775ba46b2976e9a",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p5t",
+      "prior_disposition": "mapped",
+      "reason": "Fixed or socially indexed frames need a decision on productive inference versus lexical/gloss coverage; no standalone article counted here.",
+      "review_status": "adjudicated-hold",
+      "variants": [
+        "possession.tonic.postnominal"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "held",
+      "evidence_role": "direct-passage-judgment",
+      "level": "C1",
+      "line": 897,
+      "locator": "pcic:c1-c2:p5t:C1:1164282c73c378870f43",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p5t",
+      "prior_disposition": "mapped",
+      "reason": "Fixed or socially indexed frames need a decision on productive inference versus lexical/gloss coverage; no standalone article counted here.",
+      "review_status": "adjudicated-hold",
+      "variants": [
+        "possession.tonic.postnominal"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "held",
+      "evidence_role": "direct-passage-judgment",
+      "level": "C2",
+      "line": 930,
+      "locator": "pcic:c1-c2:p5t:C2:6b20496c0fc28a4684ad",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p5t",
+      "prior_disposition": "mapped",
+      "reason": "Fixed or socially indexed frames need a decision on productive inference versus lexical/gloss coverage; no standalone article counted here.",
+      "review_status": "adjudicated-hold",
+      "variants": [
+        "possession.tonic.postnominal"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "held",
+      "evidence_role": "direct-passage-judgment",
+      "level": "C2",
+      "line": 937,
+      "locator": "pcic:c1-c2:p5t:C2:48d39d2daf68db4e7b4c",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p5t",
+      "prior_disposition": "mapped",
+      "reason": "Fixed or socially indexed frames need a decision on productive inference versus lexical/gloss coverage; no standalone article counted here.",
+      "review_status": "adjudicated-hold",
+      "variants": [
+        "possession.tonic.postnominal"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "held",
+      "evidence_role": "direct-passage-judgment",
+      "level": "C1",
+      "line": 884,
+      "locator": "pcic:c1-c2:p5t:C1:4db7a7344b07d9411418",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p5t",
+      "prior_disposition": "mapped",
+      "reason": "Degree or irony may contribute a distinct reading; separate productive pattern from example pragmatics before assigning variants.",
+      "review_status": "adjudicated-hold",
+      "variants": [
+        "possession.tonic.weak-vs-strong"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "held",
+      "evidence_role": "direct-passage-judgment",
+      "level": "C2",
+      "line": 908,
+      "locator": "pcic:c1-c2:p5t:C2:89cb396e4a8b3a407918",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p5t",
+      "prior_disposition": "mapped",
+      "reason": "Degree or irony may contribute a distinct reading; separate productive pattern from example pragmatics before assigning variants.",
+      "review_status": "adjudicated-hold",
+      "variants": [
+        "possession.tonic.weak-vs-strong"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "held",
+      "evidence_role": "direct-passage-judgment",
+      "level": "C2",
+      "line": 925,
+      "locator": "pcic:c1-c2:p5t:C2:d579f6d6c2fbd5bb68bb",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p5t",
+      "prior_disposition": "held",
+      "reason": "Degree or irony may contribute a distinct reading; separate productive pattern from example pragmatics before assigning variants.",
+      "review_status": "adjudicated-hold",
+      "variants": [
+        "possession.tonic.weak-vs-strong"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "C1",
+      "line": 889,
+      "locator": "pcic:c1-c2:p5t:C1:4e63d92ee218832b5253",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p5t",
+      "prior_disposition": "held",
+      "reason": "The neuter construction leaves the associated material contextually recoverable or unnamed.",
+      "review_status": "adjudicated",
+      "variants": [
+        "nominal.neutral-lo.contextual-lo-de"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "C2",
+      "line": 917,
+      "locator": "pcic:c1-c2:p5t:C2:8fa42b11d58e22fd067e",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p5t",
+      "prior_disposition": "mapped",
+      "reason": "The linking relation can be entity to customary parts rather than literal possession.",
+      "review_status": "adjudicated",
+      "variants": [
+        "possession.tonic.possessor-role"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "C2",
+      "line": 920,
+      "locator": "pcic:c1-c2:p5t:C2:9b63e4bbc0919c6fb547",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p5t",
+      "prior_disposition": "mapped",
+      "reason": "The possessive helps identify the evaluated referent inside an exclamative noun phrase.",
+      "review_status": "adjudicated",
+      "variants": [
+        "exclamation.force.nominal-evaluation"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A1",
+      "line": 3080,
+      "locator": "pcic:a1-a2:p141t:A1:a03dbc41e37c5e402f05",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p141t",
+      "prior_disposition": "mapped",
+      "reason": "Adds two predications without a scalar alternative.",
+      "review_status": "adjudicated",
+      "variants": [
+        "coordination.addition.additive"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A1",
+      "line": 3083,
+      "locator": "pcic:a1-a2:p141t:A1:eee083f5e099e6a0b1b9",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p141t",
+      "prior_disposition": "mapped",
+      "reason": "Negative coordination appears within a clause already carrying preverbal negation.",
+      "review_status": "adjudicated",
+      "variants": [
+        "coordination.ni.postverbal"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A2",
+      "line": 3090,
+      "locator": "pcic:a1-a2:p141t:A2:68a7eaaffef4f4078c77",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p141t",
+      "prior_disposition": "mapped",
+      "reason": "Phonologically conditioned alternation of coordinator form here; no distinct relation or interpretation.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A2",
+      "line": 3123,
+      "locator": "pcic:a1-a2:p142t:A2:0dd1a5c3fecb16a6b0b6",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p142t",
+      "prior_disposition": "mapped",
+      "reason": "Phonologically conditioned alternation of coordinator form here; no distinct relation or interpretation.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A1",
+      "line": 3114,
+      "locator": "pcic:a1-a2:p142t:A1:cd9f03493d623847c081",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p142t",
+      "prior_disposition": "mapped",
+      "reason": "A direct choice question offers alternatives without an independent exclusivity claim.",
+      "review_status": "adjudicated",
+      "variants": [
+        "coordination.alternatives.open-alternative"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A1",
+      "line": 3147,
+      "locator": "pcic:a1-a2:p143t:A1:974850d5939437ba0f8e",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p143t",
+      "prior_disposition": "mapped",
+      "reason": "The second predication counters an expectation without replacing a rejected constituent.",
+      "review_status": "adjudicated",
+      "variants": [
+        "coordination.contrast.adversative"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B1",
+      "line": 4000,
+      "locator": "pcic:b1-b2:p143t:B1:e45eeb4f7cae48c10c1b",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p143t",
+      "prior_disposition": "mapped",
+      "reason": "The second predication counters an expectation without replacing a rejected constituent.",
+      "review_status": "adjudicated",
+      "variants": [
+        "coordination.contrast.adversative"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B1",
+      "line": 4003,
+      "locator": "pcic:b1-b2:p143t:B1:b10c5da98f5b00a6821d",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p143t",
+      "prior_disposition": "mapped",
+      "reason": "The second predication counters an expectation without replacing a rejected constituent.",
+      "review_status": "adjudicated",
+      "variants": [
+        "coordination.contrast.adversative"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "C2",
+      "line": 3928,
+      "locator": "pcic:c1-c2:p143t:C2:00e24c79f51ea5dd6810",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p143t",
+      "prior_disposition": "mapped",
+      "reason": "The second predication counters an expectation without replacing a rejected constituent.",
+      "review_status": "adjudicated",
+      "variants": [
+        "coordination.contrast.adversative"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B2",
+      "line": 3961,
+      "locator": "pcic:b1-b2:p141t:B2:ccf2ec18f2666e210baf",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p141t",
+      "prior_disposition": "mapped",
+      "reason": "Initial correlative coordination supplies its own negative frame.",
+      "review_status": "adjudicated",
+      "variants": [
+        "coordination.ni.preverbal"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B2",
+      "line": 4011,
+      "locator": "pcic:b1-b2:p143t:B2:17920b30ede6bf753ce9",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p143t",
+      "prior_disposition": "mapped",
+      "reason": "The block contains separate replacement and adversative connections; both need independent links.",
+      "review_status": "adjudicated",
+      "variants": [
+        "coordination.contrast.corrective",
+        "coordination.contrast.adversative"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "held",
+      "evidence_role": "direct-passage-judgment",
+      "level": "C1",
+      "line": 3880,
+      "locator": "pcic:c1-c2:p141t:C1:4f7f7e873759dc5545c5",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p141t",
+      "prior_disposition": "mapped",
+      "reason": "Contains repetition/omission and an agreement fact; distinguish productive readings and identify the correct coordination agreement variant.",
+      "review_status": "adjudicated-hold",
+      "variants": [
+        "coordination.addition.emphatic-additive",
+        "agreement.nominal.noun-adjective-agreement"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A2",
+      "line": 2613,
+      "locator": "pcic:a1-a2:p112t:A2:bfca3095403c540f3ce8",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p112t",
+      "prior_disposition": "held",
+      "reason": "The wh form intensifies rather than asks for an unknown value.",
+      "review_status": "adjudicated",
+      "variants": [
+        "exclamation.force.wh-exclamative"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B2",
+      "line": 3499,
+      "locator": "pcic:b1-b2:p112t:B2:1b6ef1b5a4d136e65a96",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p112t",
+      "prior_disposition": "mapped",
+      "reason": "The adjectival predicate selects a governed infinitive with a recoverable shared participant.",
+      "review_status": "adjudicated",
+      "variants": [
+        "nonfinite.infinitive.shared-subject"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B2",
+      "line": 3502,
+      "locator": "pcic:b1-b2:p112t:B2:0710aa715c8b2ab6c408",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p112t",
+      "prior_disposition": "mapped",
+      "reason": "The adjectival predicate frames a different participant’s prospective action as an interest, rather than asserting it.",
+      "review_status": "adjudicated",
+      "variants": [
+        "mood.desire.desire"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "held",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A1",
+      "line": 1234,
+      "locator": "pcic:a1-a2:p71t:A1:e0219f8ad09036c2819e",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p71t",
+      "prior_disposition": "held",
+      "reason": "Inclusive versus exclusive first person affects whether the addressee participates. The existing address topic is a comparison; decide whether this needs a new person-reference variant.",
+      "review_status": "adjudicated-hold",
+      "variants": [
+        "address.systems.familiar-address"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B2",
+      "line": 1982,
+      "locator": "pcic:b1-b2:p82t:B2:375c43e6a0bf27989b3b",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p82t",
+      "prior_disposition": "held",
+      "reason": "A preverbal negative quantity form supplies negation already; the example is not just neutral amount.",
+      "review_status": "adjudicated",
+      "variants": [
+        "scope.negative-concord.preverbal-licensor"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B2",
+      "line": 1459,
+      "locator": "pcic:b1-b2:p71t:B2:f1eaa52c0d6a4a0b8e13",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p71t",
+      "prior_disposition": "held",
+      "reason": "Accusative pronoun resumes a prior discourse topic; no co-occurring double argument is asserted.",
+      "review_status": "adjudicated",
+      "variants": [
+        "clitic.object.direct-object"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "held",
+      "evidence_role": "direct-passage-judgment",
+      "level": "C2",
+      "line": 1977,
+      "locator": "pcic:c1-c2:p82t:C2:4bf018555e3acb830409",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p82t",
+      "prior_disposition": "held",
+      "reason": "Negation of an adjunct versus the entire assertion needs a separate scope decision; the linked polarity topic is only a comparison.",
+      "review_status": "adjudicated-hold",
+      "variants": [
+        "scope.polarity.other-nonassertive"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "held",
+      "evidence_role": "direct-passage-judgment",
+      "level": "C1",
+      "line": 4148,
+      "locator": "pcic:c1-c2:p152t:C1:d2082d04e93d0f759000",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p152t",
+      "prior_disposition": "held",
+      "reason": "The relative gap depends on a predicate inside an intervening clause. Decide whether this is part of the existing restrictive relative explanation or a recognition variant.",
+      "review_status": "adjudicated-hold",
+      "variants": [
+        "relative.restrictive.restrictive"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "C2",
+      "line": 4216,
+      "locator": "pcic:c1-c2:p152t:C2:af0d4a3e52626a4c8b19",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p152t",
+      "prior_disposition": "held",
+      "reason": "The absolute participial phrase sets the background sequence and uses a discourse-anaphoric referent.",
+      "review_status": "adjudicated",
+      "variants": [
+        "nonfinite.participle.absolute-background"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "held",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B2",
+      "line": 2672,
+      "locator": "pcic:b1-b2:p91t:B2:14f4fe721cc61f3e7a11",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p91t",
+      "prior_disposition": "held",
+      "reason": "Conditional mitigates a wish or advice without explicit protasis. Neither temporal succession nor conjecture should be inferred; possible new variant.",
+      "review_status": "adjudicated-hold",
+      "variants": [
+        "tense.future-in-past.relative-posteriority"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "held",
+      "evidence_role": "direct-passage-judgment",
+      "level": "C1",
+      "line": 1288,
+      "locator": "pcic:c1-c2:p71t:C1:57368f97899883063091",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p71t",
+      "prior_disposition": "held",
+      "reason": "Clitic existential alternation needs a separate recognition check against indefinite nominal reference, beyond impersonal agreement.",
+      "review_status": "adjudicated-hold",
+      "variants": [
+        "clause.existential.impersonal-haber"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "held",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B2",
+      "line": 2895,
+      "locator": "pcic:b1-b2:p92t:B2:070e0bd2fa446aeb368c",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p92t",
+      "prior_disposition": "excluded",
+      "reason": "Regional/register preference between forms is not a new factuality contrast; determine the best shared subjunctive recognition location. The visible use in factive predicates is a comparison only.",
+      "review_status": "adjudicated-hold",
+      "variants": [
+        "mood.fact-evaluation.valuation-of-event"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A1",
+      "line": 249,
+      "locator": "pcic:a1-a2:p13t:A1:fccb5f1f0cc98c0fbad1",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p13t",
+      "prior_disposition": "held",
+      "reason": "Inflectional recognition and ending patterns only in these units; no independent lexical or discourse contrast is stated.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A1",
+      "line": 252,
+      "locator": "pcic:a1-a2:p13t:A1:ec4c23407852482aaf87",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p13t",
+      "prior_disposition": "held",
+      "reason": "Inflectional recognition and ending patterns only in these units; no independent lexical or discourse contrast is stated.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A1",
+      "line": 256,
+      "locator": "pcic:a1-a2:p13t:A1:24eb4a5d05fb2144f9cd",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p13t",
+      "prior_disposition": "held",
+      "reason": "Inflectional recognition and ending patterns only in these units; no independent lexical or discourse contrast is stated.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A2",
+      "line": 270,
+      "locator": "pcic:a1-a2:p13t:A2:edb2edc65eeee7f27eeb",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p13t",
+      "prior_disposition": "held",
+      "reason": "Inflectional recognition and ending patterns only in these units; no independent lexical or discourse contrast is stated.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B1",
+      "line": 195,
+      "locator": "pcic:b1-b2:p13t:B1:6dd9ccdb95e817164e71",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p13t",
+      "prior_disposition": "held",
+      "reason": "Inflectional recognition and ending patterns only in these units; no independent lexical or discourse contrast is stated.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B1",
+      "line": 189,
+      "locator": "pcic:b1-b2:p13t:B1:1b27e732652f4867c52c",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p13t",
+      "prior_disposition": "held",
+      "reason": "Lexical restrictions on available number forms contrast with normal productive number.",
+      "review_status": "adjudicated",
+      "variants": [
+        "nominal.lexical-number.singular-only"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A1",
+      "line": 999,
+      "locator": "pcic:a1-a2:p61t:A1:a6bc2067ea5daba3168f",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p61t",
+      "prior_disposition": "held",
+      "reason": "Taxonomy label only in this direct text; dependent illustrations and conditions are counted separately.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A1",
+      "line": 1022,
+      "locator": "pcic:a1-a2:p61t:A1:a0c5b561071adfa802e9",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p61t",
+      "prior_disposition": "held",
+      "reason": "Taxonomy label only in this direct text; dependent illustrations and conditions are counted separately.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A2",
+      "line": 1042,
+      "locator": "pcic:a1-a2:p61t:A2:672df4aaa06e257fa226",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p61t",
+      "prior_disposition": "held",
+      "reason": "Taxonomy label only in this direct text; dependent illustrations and conditions are counted separately.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A2",
+      "line": 1052,
+      "locator": "pcic:a1-a2:p61t:A2:89464ae5b829803b778a",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p61t",
+      "prior_disposition": "held",
+      "reason": "Taxonomy label only in this direct text; dependent illustrations and conditions are counted separately.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A2",
+      "line": 1079,
+      "locator": "pcic:a1-a2:p61t:A2:76f9cc3cc9cd5fe2d8e0",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p61t",
+      "prior_disposition": "held",
+      "reason": "Taxonomy label only in this direct text; dependent illustrations and conditions are counted separately.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A2",
+      "line": 1103,
+      "locator": "pcic:a1-a2:p61t:A2:9dc37e1a3e3180591e79",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p61t",
+      "prior_disposition": "held",
+      "reason": "Taxonomy label only in this direct text; dependent illustrations and conditions are counted separately.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A1",
+      "line": 2987,
+      "locator": "pcic:a1-a2:p133t:A1:e36073a480bce78cbaab",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p133t",
+      "prior_disposition": "held",
+      "reason": "Taxonomy label only in this direct text; dependent illustrations and conditions are counted separately.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A1",
+      "line": 3004,
+      "locator": "pcic:a1-a2:p133t:A1:6215e173b84929dd8198",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p133t",
+      "prior_disposition": "held",
+      "reason": "Taxonomy label only in this direct text; dependent illustrations and conditions are counted separately.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A2",
+      "line": 3028,
+      "locator": "pcic:a1-a2:p133t:A2:80374c2edff9a0a66e95",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p133t",
+      "prior_disposition": "held",
+      "reason": "Taxonomy label only in this direct text; dependent illustrations and conditions are counted separately.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A2",
+      "line": 3041,
+      "locator": "pcic:a1-a2:p133t:A2:29bbb45542eba62672fe",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p133t",
+      "prior_disposition": "held",
+      "reason": "Taxonomy label only in this direct text; dependent illustrations and conditions are counted separately.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B1",
+      "line": 937,
+      "locator": "pcic:b1-b2:p61t:B1:c417be97b9fa7a98f604",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p61t",
+      "prior_disposition": "held",
+      "reason": "Taxonomy label only in this direct text; dependent illustrations and conditions are counted separately.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B1",
+      "line": 944,
+      "locator": "pcic:b1-b2:p61t:B1:c5ca3fa1e9bcbc53d9bc",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p61t",
+      "prior_disposition": "held",
+      "reason": "Taxonomy label only in this direct text; dependent illustrations and conditions are counted separately.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B1",
+      "line": 959,
+      "locator": "pcic:b1-b2:p61t:B1:daaa5c6fa2b175742045",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p61t",
+      "prior_disposition": "held",
+      "reason": "Taxonomy label only in this direct text; dependent illustrations and conditions are counted separately.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 44,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B1",
+      "line": 961,
+      "locator": "pcic:b1-b2:p61t:B1:f296143203efc1aaf863",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p61t",
+      "prior_disposition": "held",
+      "reason": "Taxonomy label only in this direct text; dependent illustrations and conditions are counted separately.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 44,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B1",
+      "line": 984,
+      "locator": "pcic:b1-b2:p61t:B1:abcc3592bcc312ad6c9a",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p61t",
+      "prior_disposition": "held",
+      "reason": "Taxonomy label only in this direct text; dependent illustrations and conditions are counted separately.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B1",
+      "line": 1020,
+      "locator": "pcic:b1-b2:p61t:B1:12cc58e184be6dc98c7c",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p61t",
+      "prior_disposition": "held",
+      "reason": "Taxonomy label only in this direct text; dependent illustrations and conditions are counted separately.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B1",
+      "line": 3891,
+      "locator": "pcic:b1-b2:p133t:B1:721e26ab0b81c26b1d93",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p133t",
+      "prior_disposition": "held",
+      "reason": "Taxonomy label only in this direct text; dependent illustrations and conditions are counted separately.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B1",
+      "line": 3898,
+      "locator": "pcic:b1-b2:p133t:B1:240db8e572ca0a5228c5",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p133t",
+      "prior_disposition": "held",
+      "reason": "Taxonomy label only in this direct text; dependent illustrations and conditions are counted separately.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B1",
+      "line": 4644,
+      "locator": "pcic:b1-b2:p153t:B1:b41542f3c3c93be00e10",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p153t",
+      "prior_disposition": "held",
+      "reason": "Taxonomy label only in this direct text; dependent illustrations and conditions are counted separately.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B1",
+      "line": 4652,
+      "locator": "pcic:b1-b2:p153t:B1:75ddec0ed5457dc77b32",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p153t",
+      "prior_disposition": "held",
+      "reason": "Taxonomy label only in this direct text; dependent illustrations and conditions are counted separately.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B2",
+      "line": 5191,
+      "locator": "pcic:b1-b2:p153t:B2:b93feca1c3600e83b600",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p153t",
+      "prior_disposition": "held",
+      "reason": "Taxonomy label only in this direct text; dependent illustrations and conditions are counted separately.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B2",
+      "line": 5205,
+      "locator": "pcic:b1-b2:p153t:B2:4a13a4b57a549543f7f8",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p153t",
+      "prior_disposition": "held",
+      "reason": "Taxonomy label only in this direct text; dependent illustrations and conditions are counted separately.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "C1",
+      "line": 4813,
+      "locator": "pcic:c1-c2:p153t:C1:296de837a614e15e6897",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p153t",
+      "prior_disposition": "held",
+      "reason": "Taxonomy label only in this direct text; dependent illustrations and conditions are counted separately.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 44,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "C1",
+      "line": 4815,
+      "locator": "pcic:c1-c2:p153t:C1:680fa75da0812b903e76",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p153t",
+      "prior_disposition": "held",
+      "reason": "Taxonomy label only in this direct text; dependent illustrations and conditions are counted separately.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "C1",
+      "line": 4829,
+      "locator": "pcic:c1-c2:p153t:C1:5c5d043c5d0669e5036d",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p153t",
+      "prior_disposition": "held",
+      "reason": "Taxonomy label only in this direct text; dependent illustrations and conditions are counted separately.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "C2",
+      "line": 5289,
+      "locator": "pcic:c1-c2:p153t:C2:b6e7ee9ea693c9d3fdd4",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p153t",
+      "prior_disposition": "held",
+      "reason": "Taxonomy label only in this direct text; dependent illustrations and conditions are counted separately.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 44,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A1",
+      "line": 1001,
+      "locator": "pcic:a1-a2:p61t:A1:ce3011c3b82289b91a96",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p61t",
+      "prior_disposition": "held",
+      "reason": "Cardinal or ordinal examples/range and shape recognition in this subitem; retain these as forms, without another article.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 44,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A1",
+      "line": 1013,
+      "locator": "pcic:a1-a2:p61t:A1:a2353e04f14c5a0798b5",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p61t",
+      "prior_disposition": "held",
+      "reason": "Cardinal or ordinal examples/range and shape recognition in this subitem; retain these as forms, without another article.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 52,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A1",
+      "line": 1015,
+      "locator": "pcic:a1-a2:p61t:A1:b04d2ccad4c0e8aece36",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p61t",
+      "prior_disposition": "held",
+      "reason": "Cardinal or ordinal examples/range and shape recognition in this subitem; retain these as forms, without another article.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 44,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B1",
+      "line": 940,
+      "locator": "pcic:b1-b2:p61t:B1:08f4acacdb8cbe5d57dd",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p61t",
+      "prior_disposition": "held",
+      "reason": "Cardinal or ordinal examples/range and shape recognition in this subitem; retain these as forms, without another article.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A1",
+      "line": 1005,
+      "locator": "pcic:a1-a2:p61t:A1:40c9a0e49d8e97c6efea",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p61t",
+      "prior_disposition": "held",
+      "reason": "The numeral shows nominal gender agreement, despite invariable neighboring numerals.",
+      "review_status": "adjudicated",
+      "variants": [
+        "agreement.nominal.noun-adjective-agreement"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A2",
+      "line": 1044,
+      "locator": "pcic:a1-a2:p61t:A2:162931e2d52a9de68a16",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p61t",
+      "prior_disposition": "held",
+      "reason": "Shortened form of the same ordinal in determiner position; useful recognition detail, without a new reading.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A2",
+      "line": 1105,
+      "locator": "pcic:a1-a2:p61t:A2:1ef1b114bb3c30079cf6",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p61t",
+      "prior_disposition": "held",
+      "reason": "The same degree comparison can be expressed in different syntactic slots.",
+      "review_status": "adjudicated",
+      "variants": [
+        "degree.comparison.comparative-standard"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A2",
+      "line": 1113,
+      "locator": "pcic:a1-a2:p61t:A2:e9865538ad87ec2b78aa",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p61t",
+      "prior_disposition": "held",
+      "reason": "The second term supplies the comparison standard.",
+      "review_status": "adjudicated",
+      "variants": [
+        "degree.comparison.comparative-standard"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A2",
+      "line": 1118,
+      "locator": "pcic:a1-a2:p61t:A2:09f03c5f675ef4d6dcbf",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p61t",
+      "prior_disposition": "held",
+      "reason": "Degree or amount is compared for equality; selection depends on the modified phrase.",
+      "review_status": "adjudicated",
+      "variants": [
+        "degree.comparison.equative-standard"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B1",
+      "line": 1023,
+      "locator": "pcic:b1-b2:p61t:B1:83ef5c8c1763159bdeb2",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p61t",
+      "prior_disposition": "held",
+      "reason": "A numerical bound, including its scope under negation, differs from an ordinary comparison between referents.",
+      "review_status": "adjudicated",
+      "variants": [
+        "scope.approximation.upper-bound",
+        "scope.approximation.lower-bound"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "excluded",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B1",
+      "line": 1029,
+      "locator": "pcic:b1-b2:p61t:B1:fe45e257ead94bda3a48",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p61t",
+      "prior_disposition": "held",
+      "reason": "This direct fragment names a category; its child bears the contrast.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 52,
+      "disposition": "held",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B1",
+      "line": 1032,
+      "locator": "pcic:b1-b2:p61t:B1:0cf4fe8e403e99fa3ca6",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p61t",
+      "prior_disposition": "held",
+      "reason": "Polarity of scalar evaluation differs for two low-quantity expressions; decide whether this needs its own scalar-quantity variant under an existing topic.",
+      "review_status": "adjudicated-hold",
+      "variants": [
+        "scope.approximation.approximate"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "held",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A1",
+      "line": 2989,
+      "locator": "pcic:a1-a2:p133t:A1:cc97284f0581a7b4ef08",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p133t",
+      "prior_disposition": "held",
+      "reason": "The example shows canonical clausal negation alone. It does not show concord; decide whether the baseline needs a separate scope entry after B08 reconciliation.",
+      "review_status": "adjudicated-hold",
+      "variants": [
+        "scope.negative-concord.preverbal-licensor"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "held",
+      "evidence_role": "direct-passage-judgment",
+      "level": "A1",
+      "line": 3019,
+      "locator": "pcic:a1-a2:p133t:A1:281b0c1c1a5068e9ffbc",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p133t",
+      "prior_disposition": "held",
+      "reason": "The opposition of transitive and intransitive predicates is relevant to object recognition but no clitic occurs. Determine whether an argument-frame parent is needed.",
+      "review_status": "adjudicated-hold",
+      "variants": [
+        "clitic.object.direct-object"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B1",
+      "line": 3893,
+      "locator": "pcic:b1-b2:p133t:B1:c5c7b8811138afec63b5",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p133t",
+      "prior_disposition": "held",
+      "reason": "A possibility operator combines here with indicative without asserting truth.",
+      "review_status": "adjudicated",
+      "variants": [
+        "mood.possibility.possibility"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B1",
+      "line": 3913,
+      "locator": "pcic:b1-b2:p133t:B1:af4bf9618cb55beee1ec",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p133t",
+      "prior_disposition": "held",
+      "reason": "The optative operator expresses a wish rather than a question, fact or scalar assessment.",
+      "review_status": "adjudicated",
+      "variants": [
+        "clause.exclamative.expressive-wish"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B2",
+      "line": 5237,
+      "locator": "pcic:b1-b2:p153t:B2:1064f076647138baf999",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p153t",
+      "prior_disposition": "held",
+      "reason": "Paired or generalized alternatives leave the main conclusion invariant.",
+      "review_status": "adjudicated",
+      "variants": [
+        "concession.alternatives.indifference"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "C1",
+      "line": 4817,
+      "locator": "pcic:c1-c2:p153t:C1:f40006cf92f742588ca4",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p153t",
+      "prior_disposition": "held",
+      "reason": "Paired or generalized alternatives leave the main conclusion invariant.",
+      "review_status": "adjudicated",
+      "variants": [
+        "concession.alternatives.indifference"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "B2",
+      "line": 5252,
+      "locator": "pcic:b1-b2:p153t:B2:4ce70a8e5c8d5bb3a0de",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p153t",
+      "prior_disposition": "held",
+      "reason": "The premise is granted as factual and would favor a contrary expectation without reversing the conclusion.",
+      "review_status": "adjudicated",
+      "variants": [
+        "concession.alternatives.factual"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "C1",
+      "line": 4822,
+      "locator": "pcic:c1-c2:p153t:C1:3c11eb1197b8fdd9f24b",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p153t",
+      "prior_disposition": "held",
+      "reason": "The premise is granted as factual and would favor a contrary expectation without reversing the conclusion.",
+      "review_status": "adjudicated",
+      "variants": [
+        "concession.alternatives.factual"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "C1",
+      "line": 4836,
+      "locator": "pcic:c1-c2:p153t:C1:676f9255201911e242ed",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p153t",
+      "prior_disposition": "held",
+      "reason": "The premise is granted as factual and would favor a contrary expectation without reversing the conclusion.",
+      "review_status": "adjudicated",
+      "variants": [
+        "concession.alternatives.factual"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "C2",
+      "line": 5299,
+      "locator": "pcic:c1-c2:p153t:C2:7655fe4dbf9140330f51",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p153t",
+      "prior_disposition": "held",
+      "reason": "The premise is granted as factual and would favor a contrary expectation without reversing the conclusion.",
+      "review_status": "adjudicated",
+      "variants": [
+        "concession.alternatives.factual"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "C1",
+      "line": 4850,
+      "locator": "pcic:c1-c2:p153t:C1:2226ac4fffb4de594ada",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p153t",
+      "prior_disposition": "held",
+      "reason": "Even a high-barrier or extreme hypothetical alternative does not reverse the conclusion.",
+      "review_status": "adjudicated",
+      "variants": [
+        "concession.alternatives.scalar"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "direct-passage-judgment",
+      "level": "C2",
+      "line": 5291,
+      "locator": "pcic:c1-c2:p153t:C2:c1559a03dc0e1f8e78e7",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p153t",
+      "prior_disposition": "held",
+      "reason": "Even a high-barrier or extreme hypothetical alternative does not reverse the conclusion.",
+      "review_status": "adjudicated",
+      "variants": [
+        "concession.alternatives.scalar"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "held",
+      "evidence_role": "direct-passage-judgment",
+      "level": "C2",
+      "line": 5295,
+      "locator": "pcic:c1-c2:p153t:C2:c6669c85946d844eec74",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p153t",
+      "prior_disposition": "held",
+      "reason": "The construction denies that a proposed reason suffices. Decide whether to retain a concessive scalar subtype or index under negated reason.",
+      "review_status": "adjudicated-hold",
+      "variants": [
+        "concession.alternatives.scalar",
+        "clause.cause.event-cause"
+      ]
+    }
+  ],
+  "version": 1
+}

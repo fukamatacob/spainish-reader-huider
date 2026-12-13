@@ -1,49 +1,30 @@
-# PCIC grammar inventory and scope estimate
+# SEMANTIC-FINAL-01 — partial review handoff
 
-**PARTIAL — READY FOR TL REVIEW.** All source units are indexed and classified by disposition. The remaining review debt is semantic, including 551 held blocks and candidate links or exclusions still awaiting individual judgment.
+The revised planning catalog contains **134 article candidates and 340 distinct candidate variants** in 343 article–variant associations. Three additional IDs are navigation-only handles. These totals follow the boundary decisions below and can still change after semantic review. Of the 134 candidates, 59 are launch, 60 core, and 15 extension. The priorities explicitly changed in this revision are in [priorities.tsv](priorities.tsv); the others inherit the provisional baseline. There is no measured reading-coverage figure.
 
-Three [PCIC grammar inventories](https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/indice.htm) were processed across all 15 chapters. The pinned inputs contain 155 tables, 298 cells and 3,052 indexed units. An independent ordered-tree walk reconciled all three pages with zero unowned nonblank text fragments in the cells. Six page-navigation entries were outside the grammatical inventory. The source's organization was interpreted using the [PCIC grammar introduction](https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_introduccion.htm).
+## What was reviewed
 
-Of the indexed units, 219 are headings and 2,833 are body units. Body units include 1,767 leaves and 1,066 parents with their own text. The counts measure source structure. A body can contain several readings or examples, and several bodies can support the same construction. Table counts and unit counts therefore cannot estimate article counts directly.
+The three unchanged raw snapshots were reprocessed using the pinned original extractor and the generated JSON matched the earlier stored indexes in full. The 3,052 structural records still include 219 headings and 2,833 body units. A body with descendants counts once for its direct text; descendants are separate units. Structural equality and unit tests address reproducibility only.
 
-| PCIC level | Body units | Candidate routes | Held | Excluded or other | Articles linked at that level | Cumulative linked articles |
-|---|---:|---:|---:|---:|---:|---:|
-| A1 | 279 | 138 | 74 | 67 | 48 | 48 |
-| A2 | 405 | 229 | 88 | 88 | 70 | 87 |
-| B1 | 460 | 279 | 73 | 108 | 78 | 104 |
-| B2 | 603 | 395 | 104 | 104 | 80 | 117 |
-| C1 | 582 | 388 | 101 | 93 | 84 | 120 |
-| C2 | 496 | 288 | 109 | 99 | 64 | 123 |
+| Semantic status | Mapped | Held | Excluded | Conditional dictionary | Total |
+|---|---:|---:|---:|---:|---:|
+| Individually reviewed | 76 | 23 | 71 | 2 | 172 |
+| Reviewed closed groups | 0 | 0 | 516 | 0 | 516 |
+| Earlier disposition carried forward | 1,665 | 460 | 16 | 4 | 2,145 |
 
-The eight remaining bodies have no assigned level. Two cells in B1–B2 adjectival position have visible labels inconsistent with the source header IDs. The other six are unlabelled organizational or reference entries. The totals are 1,717 routed, 551 held, 554 excluded and 11 assigned conditionally to dictionary lookup. A routed block can support more than one topic. Cumulative figures count first observed links in the snapshots and do not measure text comprehension or prescribe a study order.
+The two closed groups are literal scope labels and entire blocks consisting only of a bracketed cross-reference. The grouping predicate matches the complete direct text and never classifies descendants. Separately, individual review revisited 91 previously held units, 52 previously routed units, 22 exclusions and seven conditional dictionary suggestions. Some groups within the individual review share reasons where the same contrast was verified across their concrete locators. The review was targeted, not an independent accuracy sample.
 
-## Article estimate
+The [decision evidence](decision-evidence.json) records work at locator level, including wrong dictionary routing for family-name article use and a property construal incorrectly under verbal periphrasis. The 23 explicitly held records identify a competing topic or a missing boundary and why no count or level claim follows from that decision. Two have inconsistent PCIC level headers and stay unassigned. The remaining 460 carried-forward holds still need individual or narrower group review, as do the 1,665 legacy candidate routes, 16 exclusions and four dictionary suggestions. Per-level and per-section residuals are in [counts](counts.json). This is a substantial remaining semantic gap and blocks a final freeze.
 
-| Stage | Article candidates | Article–variant associations |
-|---|---:|---:|
-| Launch | 51 | 117 |
-| Core | 67 | 173 |
-| Extension | 19 | 45 |
-| Total | 137 | 335 |
+Reviewed variants with any linked PCIC evidence cumulate to 24 for A1–A2, 42 for A1–B2 and 49 for A1–C2. Where a variant is mentioned only in an illustrative frame, the evidence record says so. These figures are distinct from the earlier article-level candidate links and do not assign levels to unreviewed siblings.
 
-There are **334 distinct proposed variants**. The future perfect temporal/anterior reading has a shared ID where it is accessed through both articles. These counts describe the current scope after consolidation. Held material can add distinctions, and source review can collapse or remove candidate distinctions. No supported extrapolation can yet turn 137 into a final article count. Of 137 candidates, 123 have a PCIC locator at table granularity. For the other 14, the catalog distinguishes academic leads from candidate scope without a located match. Neither group makes a claim about a construction's absence from PCIC.
+## Boundaries and provenance
 
-All 50 prior stable topic IDs have a one-to-one crosswalk. The inventory adds 87 new candidates. Within the original 50, 16 are accepted research entries, 12 are drafts, four remain reserved for B08 at this snapshot and 18 were unassigned. The prior files remain untouched.
+- `mood.stance` and `clause.cause-purpose` are indexes preserving the original handles. Follow the articles for distinct mechanisms such as assertion, factual evaluation and possibility, or cause versus intended outcome. `discourse.additive-focus` redirects to emphatic coordination and scalar focus. Preserve the separation from corrective replacement.
+- Share the planned prospective, future anterior and subjectless-obligation variants across their applicable articles. The agreeing and invariable participle contrast remains a recognition diagnostic. Weather, generic actors and optative utterances retain a separate reading. [Contrasts and decisions](boundaries.tsv)
+- Lexical plurality and productive mass-to-count recategorization remain separate. The entity-denoting free relative, neuter nominal property and exclamative degree readings likewise remain distinct.
+- A2 article and B2 gender locators document the article alternation before stressed initial a. Treat it as a targeted recognition extension to an existing article and keep feminine agreement explicit. [NGLE §11.1c](https://www.rae.es/sites/default/files/sala_prensa_dosier_gramatica_2009.pdf#page=13)
+- A2 §9.1.6 illustrates phase markers inside a perfect-tense example. The phase semantics come from the B07 source map, which separates cessation from pending change. The same source map substantiates current-period, regional continuative and closed-period perfect readings. A text about present relevance alone cannot establish that the situation continues. [B07 source map](../grammar-reference-authoring-b07/source-map.json)
+- PCIC routes, reviewed locators, and academic claims are tracked separately. The academic crosswalk remains partial. It reuses the already inspected NGLE sections, GTG/DPD references and accepted evidence from B06/B07; any additional gaps still require adjudication rather than counting a chapter pointer as proof of a reading. The prior sixteen accepted articles remain accepted at the frozen snapshot, independently of whether a proposed variant has accepted coverage.
 
-## Classification decisions
-
-Implicit subject and topic dislocation retain distinct purposes. Relative mood, complement mood and concessive mood retain separate decision rules. Shared labels such as `se` and `haber` are insufficient to establish identity. The catalog separates argument structure, passive and impersonal readings, and distinguishes existential `haber` from its auxiliary use. Surface inflection paradigms without an explanatory contrast do not count as separate articles. Inflection with a distinct reading stays in scope. [Cases](cases.json) include actionable decisions and unresolved boundaries.
-
-For each body, the most specific applicable routing cue is used. Table or subsection routing indicates a candidate even where the paragraph itself lacks a decisive cue. Organizational labels and bare cross-references have separate exclusion reasons. Ambiguous forms and mixed headings remain held when a decision requires contextual interpretation. The largest held groups are pronouns (100), verbs (65), complex clauses (60), quantifiers (58), and articles (56). The [counts](counts.json) give the backlog by exact table for a second pass.
-
-A stratified manual calibration sampled 30 source blocks, four routed and one held per level from the initial run. It informed rules for attributive structures, complement clauses as objects, neuter demonstratives, impersonal and periphrastic readings, dislocation, rare subjunctive tenses and imperative-shaped exclamation. A lexicalized `para` frame was excluded from inference of purposive meaning. Standalone organizational labels were also separated. This calibration guided rule changes and is not an independent accuracy sample.
-
-## Academic and product boundaries
-
-The [NGLE chapter index](https://temporalweb.asale.org/sites/default/files/Indice_contenidos_gramatica.pdf) supports navigation across morphology, nominal syntax, reference, predication, modality, clause linkage, focus and negation. [Academic coverage](academic-coverage.tsv) gives the systematic chapter crosswalk. [Evidence](academic.tsv) distinguishes direct passages from prior research and preserves exact section anchors where available. Verifying a claim for a particular reading remains separate from finding its chapter. This is a partial institutional crosswalk and does not claim that every NGLE construction was inventoried.
-
-Read-only comparison with product checkpoint `db848fd9bb558927f28e0aff1bb8372397d4b33a` limits the 11 lookup dispositions to lemma/gloss cases when the lexical entry is actually present. `DictionaryLookup.kt` returns lexical details but does not establish a complete inflection inventory. Morphology is optional in `LexicalLookup.kt` and absent on the Anchored adapter paths inspected. The adapter's phrase/span information likewise gives no proof of grammar-reference coverage. Meaningful contrasts, gaps in lexical coverage and grammatical uses of fixed frames remain reviewable. The existing AI grammar presentation is not scored as a curated reference entry.
-
-Before freezing the catalog, adjudicate held and broad table routes, then review the academic-only or unresolved topics and the exclusion sample. No percentage of coverage of real reading is established here.
-
-Launch emphasizes contrasts that can change who did what, whether it happened, and how the sentence links to its context. This includes reference and clitics, everyday predication, core tense and mood, negation, and basic clause relations. Core adds alternate frames, productive argument patterns and discourse contrasts that build on those distinctions. Extension retains advanced, restricted or regional distinctions where they matter to recognition or interpretation. A source level does not place an item in a stage by itself. Reading frequencies remain unknown.
+The queue contains 102 proposed new article assignments. The frozen base also contains 16 accepted, 12 draft and four B08-reserved article IDs. Preserve accepted material and use the explicit consolidation notes for any later work. No new batch is authorized by this handoff. [Production plan](PRODUCTION.md)

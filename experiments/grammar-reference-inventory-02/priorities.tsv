@@ -1,0 +1,15 @@
+id	stage	reason
+condition.si	launch	Separates an open possibility from a counterfactual and prevents reading consequences as asserted events.
+tense.future-time	launch	Establish literal futurity early so the learner can distinguish it from conjecture with the same morphology.
+modal.necessity	launch	Obligation and inference can invert who commits to an event or command.
+modal.possibility	launch	Distinguish ability and permission from uncertainty about events.
+mood.assertion	launch	Negating a report or belief changes who is committed to embedded content.
+mood.fact-evaluation	launch	An evaluated fact can be presupposed even with subjunctive morphology.
+se.reciprocal-reflexive	launch	Recover whether actor and affected participant coincide or are reciprocal.
+clause.cause	launch	Determines whether the dependent content explains the event or the inference.
+clause.purpose	launch	Stops an intended outcome from being read as an accomplished event.
+adverb.endpoint	launch	Phase particles and negation determine whether a state persists, starts or ceases.
+nominal.lexical-number	core	Lexicalized number changes noun sense after basic agreement is established.
+degree.lo-que	core	Requires distinguishing a relative-shaped degree reading from an entity-denoting free relative.
+agreement.quantified-head	core	Once ordinary agreement is recognized, use disambiguating heads and agreement options to recover the quantified referent.
+sequence.order	core	Use information order to locate contrast and topic after basic reference and clause roles are established.

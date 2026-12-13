@@ -1,6 +1,6 @@
-+zsh:10> python3 --version
++zsh:16> python3 --version
 Python 3.9.6
-+zsh:11> PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s experiments/grammar-reference-inventory-02 -v
++zsh:17> PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s experiments/grammar-reference-inventory-02 -v
 test_absent_disposition (test_inventory.InventoryTest) ... ok
 test_classification_crossref_and_content_conflict (test_inventory.InventoryTest) ... ok
 test_corrupt_aggregation (test_inventory.InventoryTest) ... ok
@@ -11,14 +11,35 @@ test_duplicate_disposition (test_inventory.InventoryTest) ... ok
 test_orphaned_legacy_id (test_inventory.InventoryTest) ... ok
 test_raw_tree_reconciliation_detects_unowned_content (test_inventory.InventoryTest) ... ok
 test_variant_and_levels_not_double_counted (test_inventory.InventoryTest) ... ok
+test_decision_is_locatable (test_semantic.SemanticValidationTest) ... ok
+test_duplicate_semantic_decision_rejected (test_semantic.SemanticValidationTest) ... ok
+test_exclusion_cannot_claim_variant (test_semantic.SemanticValidationTest) ... ok
+test_frozen_legacy_set_uses_ids_not_only_length (test_semantic.SemanticValidationTest) ... ok
+test_only_complete_reference_and_label_are_excluded (test_semantic.SemanticValidationTest) ... ok
+test_preserve_existing_scope (test_semantic.SemanticValidationTest) ... ok
+test_unrecognized_variant_rejected (test_semantic.SemanticValidationTest) ... ok
 
 ----------------------------------------------------------------------
-Ran 10 tests in 0.003s
+Ran 17 tests in 0.003s
 
 OK
-+zsh:12> python3 experiments/grammar-reference-inventory-02/inventory.py --prior <pinned prior research> --out <run A>/local --public <run A>/public
++zsh:18> PYTHONDONTWRITEBYTECODE=1 python3 experiments/grammar-reference-inventory-02/semantic.py --prior <pinned prior research> --public <run A>/public --out <run A>/local
+PASS: three fresh raw-to-index outputs equal pinned earlier indexes
 PASS: 3052 record dispositions; 137 articles / 334 variants; 50 legacy IDs
-+zsh:13> python3 experiments/grammar-reference-inventory-02/inventory.py --prior <pinned prior research> --out <run B>/local --public <run B>/public
+PASS: semantic revision 134 candidate articles, 340 candidate variants, 172 individual reviews and 516 grouped dispositions
++zsh:19> PYTHONDONTWRITEBYTECODE=1 python3 experiments/grammar-reference-inventory-02/semantic.py --prior <pinned prior research> --public <run B>/public --out <run B>/local
+PASS: three fresh raw-to-index outputs equal pinned earlier indexes
 PASS: 3052 record dispositions; 137 articles / 334 variants; 50 legacy IDs
-+zsh:14> diff -qr <run A>/public <run B>/public
-+zsh:15> cmp <run A>/local/source-dispositions.local.json <run B>/local/source-dispositions.local.json
+PASS: semantic revision 134 candidate articles, 340 candidate variants, 172 individual reviews and 516 grouped dispositions
++zsh:20> diff -qr <run A>/public <run B>/public
++zsh:21> cmp <run A>/local/semantic-ledger.local.json <run B>/local/semantic-ledger.local.json
++zsh:22> f=catalog.json
++zsh:23> cmp <run A>/public/catalog.json experiments/grammar-reference-inventory-02/catalog.json
++zsh:22> f=counts.json
++zsh:23> cmp <run A>/public/counts.json experiments/grammar-reference-inventory-02/counts.json
++zsh:22> f=decision-evidence.json
++zsh:23> cmp <run A>/public/decision-evidence.json experiments/grammar-reference-inventory-02/decision-evidence.json
++zsh:22> f=queue.json
++zsh:23> cmp <run A>/public/queue.json experiments/grammar-reference-inventory-02/queue.json
++zsh:22> f=legacy-crosswalk.json
++zsh:23> cmp <run A>/public/legacy-crosswalk.json experiments/grammar-reference-inventory-02/legacy-crosswalk.json

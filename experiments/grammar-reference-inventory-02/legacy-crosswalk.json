@@ -1,9 +1,12 @@
 {
   "rows": [
     {
-      "decision": "defer",
+      "decision": "keep",
       "prior_id": "nominal.lexical-number",
-      "reason": "Preserve ID and scope; author after launch contrasts, with additional sources.",
+      "reason": "Keep lexicalized noun readings separate from productive coercion by number and quantity.",
+      "resolved_targets": [
+        "nominal.mass-count"
+      ],
       "state": "legacy-unassigned",
       "target": "nominal.lexical-number"
     },
@@ -155,9 +158,12 @@
       "target": "address.systems"
     },
     {
-      "decision": "keep",
+      "decision": "extend",
       "prior_id": "adverb.endpoint",
-      "reason": "Preserve the frozen scope and ID. Separate contrast topics have their own IDs.",
+      "reason": "Prior accepted evidence distinguishes cessation from pending change; add the missing inventory variant.",
+      "resolved_targets": [
+        "adverb.endpoint"
+      ],
       "state": "accepted-research",
       "target": "adverb.endpoint"
     },
@@ -176,16 +182,26 @@
       "target": "tense.imperfect-view"
     },
     {
-      "decision": "keep",
+      "decision": "extend",
       "prior_id": "tense.perfect-current",
-      "reason": "Preserve the frozen scope and ID. Separate contrast topics have their own IDs.",
+      "reason": "Retain the accepted content and enumerate separately the regional continuative and closed-period aoristic readings it already documents.",
+      "resolved_targets": [
+        "tense.perfect-current"
+      ],
       "state": "accepted-research",
       "target": "tense.perfect-current"
     },
     {
-      "decision": "defer",
+      "decision": "comparison-index",
       "prior_id": "mood.stance",
-      "reason": "Preserve ID and scope; author after launch contrasts, with additional sources.",
+      "reason": "Use the legacy handle as a comparison index. Each trigger needs its own reading rule.",
+      "resolved_targets": [
+        "mood.assertion",
+        "mood.fact-evaluation",
+        "mood.possibility",
+        "mood.desire",
+        "concession.aunque"
+      ],
       "state": "legacy-unassigned",
       "target": "mood.stance"
     },
@@ -344,12 +360,16 @@
       "target": "clause.report"
     },
     {
-      "decision": "defer",
+      "decision": "comparison-index",
       "prior_id": "clause.cause-purpose",
-      "reason": "Preserve ID and scope; author after launch contrasts, with additional sources.",
+      "reason": "Keep the comparison handle and its scope. Count the two directional readings in their own articles.",
+      "resolved_targets": [
+        "clause.cause",
+        "clause.purpose"
+      ],
       "state": "legacy-unassigned",
       "target": "clause.cause-purpose"
     }
   ],
-  "version": 1
+  "version": 2
 }

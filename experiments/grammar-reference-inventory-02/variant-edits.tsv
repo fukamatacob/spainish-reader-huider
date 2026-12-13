@@ -1,0 +1,12 @@
+id	add	remove	article_note
+determiner.identifiability	stressed-a-article inalienable-definite		Targeted extension: article allomorphy before stressed a and recoverable ownership are separate from the basic definite/indefinite contrast.
+nominal.proper-article	bare-name family-name		Retain the ordinary bare baseline and the group reading with family names.
+nominal.lexical-number	dynastic-plural singular-only		A name can refer to an entire lineage under lexicalized plural use.
+tense.future-time	futurate-present		Retain synthetic future and present with prospective context; canonicalize ir a under aspect.
+adverb.endpoint	cessation		The accepted source map already substantiates cessation; resume from that text.
+tense.perfect-current	regional-continuative regional-closed-period		The accepted B07 coverage includes these reads explicitly; neither is universal.
+nonfinite.participle		perfect-invariance	Move this form diagnostic out of the variant count and retain it in the explanation.
+argument.human-object	unmarked-inanimate		Use the unmarked inanimate case as a concrete contrast for object identification.
+possession.tonic	weak-vs-strong nominal-contrast possessor-role		Proposed targeted coverage of structural contrast, referent selection and the relation supplied by the noun; preserve the prior tonic forms.
+clause.existential	definiteness-restriction		The distribution of definite and indefinite pivots affects the reading of existence versus identified location.
+clause.exclamative		exclamative-force	Use exclamation.force for wh and evaluative exclamations. Retain the distinct optative reading.

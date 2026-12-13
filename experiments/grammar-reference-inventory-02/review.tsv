@@ -1,0 +1,173 @@
+locator	disposition	variants	reason
+pcic:a1-a2:p31t:A2:6795afe0e7c8303852a7	mapped	determiner.identifiability.stressed-a-article	Feminine singular alternation is an article-form condition and does not change referent identifiability or noun gender.
+pcic:b1-b2:p12t:B2:3f3a19edca43e42e6af1	mapped	determiner.identifiability.stressed-a-article	Forms outside the affected slot retain feminine agreement; same alternation, with distinct agreement diagnostic.
+pcic:a1-a2:p31t:A2:aeb95734568915c5a517	mapped	determiner.identifiability.definite-identifiable	Identifiability comes from the situation shared by interlocutors.
+pcic:a1-a2:p31t:A2:5b4c0697b22488143c00	mapped	determiner.identifiability.inalienable-definite	Body-part ownership is recoverable from the construction even without possessive determiner.
+pcic:a1-a2:p31t:A2:077069905005e68383b9	mapped	determiner.definite-generic.class-generic	The habitual context refers to a type rather than selecting a particular token.
+pcic:a1-a2:p31t:A2:8e7cd3b76ca9297a5dd0	excluded		Bare navigation pointer; preceding anaphoric contrast is accounted for separately.
+pcic:a1-a2:p31t:A2:6c05a0c5b4153b10af85	excluded		Organizational label introduces article forms, without a claim itself.
+pcic:a1-a2:p31t:A2:594c26884b6705cd158f	mapped	determiner.identifiability.definite-identifiable	Anaphoric recoverability from earlier discourse motivates the form.
+pcic:a1-a2:p91t:A2:eee817794e7ecdbba747	held	tense.perfect-current.present-result tense.perfect-current.regional-continuative	The passage establishes present relevance but does not by itself distinguish result-state, continued relevance and actual continuation of the situation.
+pcic:a1-a2:p91t:A2:39275814b380e36612b3	mapped	tense.perfect-current.current-interval adverb.endpoint.change-realized adverb.endpoint.change-pending	Explicit current-time and phase markers occur in the perfect illustration; phase items are attestations only, not a dedicated PCIC semantic explanation.
+pcic:a1-a2:p91t:A2:b5f062f228e5de02b212	mapped	tense.perfect-current.current-interval	Context supplies the interval even without an overt modifier.
+pcic:a1-a2:p91t:A2:9cc541711320f890a912	mapped	tense.perfect-current.current-interval	The broader time frame includes the present.
+pcic:a1-a2:p91t:A2:032f8e340e666e2c9220	excluded		This subitem enumerates the auxiliary conjugation rather than a second perfect reading.
+pcic:a1-a2:p91t:A2:174036f8ebe3085d4b10	excluded		The subitem lists irregular forms with no additional semantic contrast; the construction still needs a recognition note.
+pcic:a1-a2:p91t:A2:6e588c583b89fc6d464f	excluded		The regular paradigm is form scaffolding inside a separately mapped construction.
+pcic:b1-b2:p26t:A1:2ca5f3d046ced1959ddc	held	nominal.neutral-lo.abstract-property	Agreeing article with omitted head contrasts with neuter nominalization; the displayed A1 conflicts with the B1–B2 container. The linked topic is an affected comparison only.
+pcic:b1-b2:p26t:A2:d5256dda6585491f19f0	held	nominal.neutral-lo.abstract-property	The reading is classifiable but the displayed A2 label and B1–B2 container conflict; no level claim.
+pcic:a1-a2:p71t:A2:004b3ce1e36a0cf02a54	mapped	argument.experiencer.stimulus-vs-experiencer	The clitic identifies a semantic experiencer while another constituent can govern agreement.
+pcic:b1-b2:p91t:B1:a47d7d441397b65763c9	mapped	aspect.prospective.prospective tense.future-time.futurate-present	Alternative ways to express futurity are the point; no epistemic reading is established here.
+pcic:b1-b2:p84t:B1:db1b9cdabe6f5e215463	mapped	adverb.stance.epistemic	An independent response hedges commitment; it is not an embedded mood trigger here.
+pcic:c1-c2:p121t:C1:3453198e2234344331d6	mapped	argument.copula.individual-vs-stage	Episodic attribution with an adjective motivates estar; do not map as verbal periphrasis.
+pcic:a1-a2:p122t:A1:f3277108701839fc8650	mapped	argument.human-object.unmarked-inanimate	The nominal object is inanimate and lexical; the example does not contain a clitic.
+pcic:b1-b2:p11t:B1:290e1d0cac360af239ff	mapped	nominal.proper-article.family-name	Names denote families under plural article, beyond individual-name lookup.
+pcic:c1-c2:p11t:C2:020170c062d9ee9aece8	mapped	nominal.proper-article.discourse-marked-name	Article use identifies social or restrictive contrast in context; dictionary cannot account for it.
+pcic:c1-c2:p13t:C1:2479adbbfc9ebf962af4	mapped	nominal.lexical-number.dynastic-plural	Name plurality refers to a lineage, not merely multiple token bearers in an arbitrary noun paradigm.
+pcic:c1-c2:p31t:C2:4a2913884f24fede47da	mapped	nominal.proper-article.discourse-marked-name	Article use with names is an explicit construction, even when the lexical entry is independently available.
+pcic:c1-c2:p21t:C2:f3d58aa0fdb42476e7c1	other-capability		Only a list of demonym forms; lemma lookup when available, with no grammatical claim.
+pcic:a1-a2:p22t:A1:14a348236e8c219bc3e7	other-capability		Only demonym forms listed here, without a productive interpretation contrast.
+pcic:a1-a2:p11t:A1:61a10a191e3b47fcdffb	mapped	nominal.proper-article.bare-name	Absence of the article is the stated property of ordinary names; glossary alone does not explain it.
+pcic:a1-a2:p5t:A1:3ab8e3c05ddb63d0430d	excluded		Isolated organizational heading; its dependent examples have separate source locators.
+pcic:a1-a2:p5t:A1:c8542dd7c3071a037b00	excluded		Isolated organizational heading; its dependent examples have separate source locators.
+pcic:a1-a2:p5t:A2:38b63054fb433bee957b	excluded		Isolated organizational heading; its dependent examples have separate source locators.
+pcic:a1-a2:p5t:A2:89d0238134010f234d16	excluded		Isolated organizational heading; its dependent examples have separate source locators.
+pcic:a1-a2:p5t:A2:91b8fee678982a2275cc	excluded		Isolated organizational heading; its dependent examples have separate source locators.
+pcic:a1-a2:p5t:A2:63cd374b62501319d089	excluded		Isolated organizational heading; its dependent examples have separate source locators.
+pcic:b1-b2:p5t:B1:a8f57bbbca7340625dca	excluded		Isolated organizational heading; its dependent examples have separate source locators.
+pcic:b1-b2:p5t:B1:f78d77ca95096b5ee771	excluded		Isolated organizational heading; its dependent examples have separate source locators.
+pcic:b1-b2:p5t:B1:019117bd55f267c4e344	excluded		Isolated organizational heading; its dependent examples have separate source locators.
+pcic:b1-b2:p5t:B1:f979fe5853e6d7410e28	excluded		Isolated organizational heading; its dependent examples have separate source locators.
+pcic:b1-b2:p5t:B2:f50235e54c34dcd4b4e4	excluded		Isolated organizational heading; its dependent examples have separate source locators.
+pcic:b1-b2:p5t:B2:05b0c0a4ec1953779b60	excluded		Isolated organizational heading; its dependent examples have separate source locators.
+pcic:b1-b2:p5t:B2:e8bd03ee0d95ab04c704	excluded		Isolated organizational heading; its dependent examples have separate source locators.
+pcic:c1-c2:p5t:C1:2857d2e26077c84c3de0	excluded		Isolated organizational heading; its dependent examples have separate source locators.
+pcic:c1-c2:p5t:C1:865dcd70929719082f62	excluded		Isolated organizational heading; its dependent examples have separate source locators.
+pcic:c1-c2:p5t:C2:4189cb7841a76ed447ab	excluded		Isolated organizational heading; its dependent examples have separate source locators.
+pcic:c1-c2:p5t:C2:bd68a13f0a4dd1a672e7	excluded		Isolated organizational heading; its dependent examples have separate source locators.
+pcic:c1-c2:p5t:C2:bb22858a19c153e72113	excluded		Isolated organizational heading; its dependent examples have separate source locators.
+pcic:a1-a2:p5t:A2:129878b2dc3c596f0c03	excluded		Bare cross-reference with no additional local reading.
+pcic:a1-a2:p142t:A1:b2c2d12ed921bd0d265a	excluded		Bare cross-reference with no additional local reading.
+pcic:c1-c2:p5t:C2:1efa920c65609ae51b4e	excluded		Bare cross-reference with no additional local reading.
+pcic:c1-c2:p5t:C2:8c4437cc96035cdf9a1e	excluded		Bare cross-reference with no additional local reading.
+pcic:a1-a2:p5t:A1:4dd87547f94f38d31dfa	excluded		Possessive forms and their agreement paradigm alone; retain form tables as recognition support without a separate reading.
+pcic:a1-a2:p5t:A1:336711c75a841ad84e6d	excluded		Possessive forms and their agreement paradigm alone; retain form tables as recognition support without a separate reading.
+pcic:a1-a2:p5t:A1:7cc8801285bdc9a4e9a0	excluded		Possessive forms and their agreement paradigm alone; retain form tables as recognition support without a separate reading.
+pcic:a1-a2:p5t:A2:b81effa09db6e8498db4	excluded		Possessive forms and their agreement paradigm alone; retain form tables as recognition support without a separate reading.
+pcic:a1-a2:p5t:A2:80697b735a461571ba70	excluded		Possessive forms and their agreement paradigm alone; retain form tables as recognition support without a separate reading.
+pcic:a1-a2:p5t:A1:a3f2e505105595155907	mapped	possession.tonic.weak-vs-strong	Weak possessive occupies a determiner position or requires a noun; compare the independent strong forms.
+pcic:a1-a2:p5t:A1:d007479e6be21096bd55	mapped	possession.tonic.weak-vs-strong	Weak possessive occupies a determiner position or requires a noun; compare the independent strong forms.
+pcic:a1-a2:p5t:A1:2be71fc2b63eeefbbb95	mapped	possession.tonic.weak-vs-strong	Weak possessive occupies a determiner position or requires a noun; compare the independent strong forms.
+pcic:a1-a2:p5t:A1:fd78ad3db89830dc885d	mapped	clause.existential.definiteness-restriction	Presence or position of the possessive affects whether the NP can function as the existential pivot. Infer the restriction from the two constructions, not from ownership itself.
+pcic:b1-b2:p5t:B1:f950d3f7086c6c99598f	mapped	clause.existential.definiteness-restriction	Presence or position of the possessive affects whether the NP can function as the existential pivot. Infer the restriction from the two constructions, not from ownership itself.
+pcic:a1-a2:p5t:A1:9fe92878e4a012899181	mapped	possession.su.possessor-underspecified	Third-person possessive form does not settle possessor person, gender or number.
+pcic:a1-a2:p5t:A2:3294c216e80ceefac513	mapped	possession.tonic.postnominal	The examples establish use within or after the noun phrase in contrast with a weak prenominal determiner; some also document a regional or modifier boundary.
+pcic:b1-b2:p5t:B1:1f3abee3e673be70e221	mapped	possession.tonic.postnominal	The examples establish use within or after the noun phrase in contrast with a weak prenominal determiner; some also document a regional or modifier boundary.
+pcic:b1-b2:p5t:B1:79d22ab62e0028cc7785	mapped	possession.tonic.postnominal	The examples establish use within or after the noun phrase in contrast with a weak prenominal determiner; some also document a regional or modifier boundary.
+pcic:b1-b2:p5t:B1:816275bbeda7fce65b39	mapped	possession.tonic.postnominal	The examples establish use within or after the noun phrase in contrast with a weak prenominal determiner; some also document a regional or modifier boundary.
+pcic:b1-b2:p5t:B2:45295cc69cc7c181b70e	mapped	possession.tonic.postnominal	The examples establish use within or after the noun phrase in contrast with a weak prenominal determiner; some also document a regional or modifier boundary.
+pcic:b1-b2:p5t:B2:f92b0e48c33cc95e06f4	mapped	possession.tonic.postnominal	The examples establish use within or after the noun phrase in contrast with a weak prenominal determiner; some also document a regional or modifier boundary.
+pcic:a1-a2:p5t:A2:49b13004e8df2880adbe	mapped	determiner.identifiability.inalienable-definite	A participant can recover ownership from the event or dative and use an article. The nonbody extensions also describe affected possession.
+pcic:b1-b2:p5t:B1:e79225f09f1085a8d5c3	mapped	determiner.identifiability.inalienable-definite	A participant can recover ownership from the event or dative and use an article. The nonbody extensions also describe affected possession.
+pcic:b1-b2:p5t:B1:a2b0561a61cda688081e	mapped	determiner.identifiability.inalienable-definite	A participant can recover ownership from the event or dative and use an article. The nonbody extensions also describe affected possession.
+pcic:a1-a2:p5t:A2:d9aba29ab9ef447c6e6b	mapped	possession.tonic.nominal-contrast	The article plus strong possessive selects a referent from alternatives, with an omitted lexical head.
+pcic:a1-a2:p5t:A2:eff9c63a7b723e9bb762	mapped	possession.tonic.nominal-contrast	The article plus strong possessive selects a referent from alternatives, with an omitted lexical head.
+pcic:a1-a2:p5t:A2:fb3d4dd3cb16374ec22b	mapped	possession.tonic.predicative	Strong form may stand independently as predicative response.
+pcic:b1-b2:p5t:B1:4faa1b2fb2e841c62684	mapped	possession.tonic.predicative possession.tonic.nominal-contrast	Distinguish property attribution from selecting one recoverable object.
+pcic:a1-a2:p5t:A2:ae07ace1e054e25a9848	mapped	possession.tonic.weak-vs-strong	Order and co-occurrence with quantifiers identify the NP structure; no new truth-conditional reading established.
+pcic:b1-b2:p5t:B2:86b9d373ef019e9e01b6	mapped	possession.tonic.weak-vs-strong	Order and co-occurrence with quantifiers identify the NP structure; no new truth-conditional reading established.
+pcic:b1-b2:p5t:B1:c6de44f9bca1ff283295	mapped	possession.tonic.possessor-role	A noun can interpret the possessive as owner, agent or theme rather than simple ownership.
+pcic:b1-b2:p5t:B1:47cfbacaf5d7d551b73d	mapped	possession.tonic.nominal-contrast	Possessor contrast can distinguish two candidate entities.
+pcic:b1-b2:p5t:B2:5cb3a5baddd56ee94f2a	held	possession.tonic.postnominal	Fixed or socially indexed frames need a decision on productive inference versus lexical/gloss coverage; no standalone article counted here.
+pcic:b1-b2:p5t:B2:4d3145e43f634fb51ad7	held	possession.tonic.postnominal	Fixed or socially indexed frames need a decision on productive inference versus lexical/gloss coverage; no standalone article counted here.
+pcic:c1-c2:p5t:C1:79d3a775ba46b2976e9a	held	possession.tonic.postnominal	Fixed or socially indexed frames need a decision on productive inference versus lexical/gloss coverage; no standalone article counted here.
+pcic:c1-c2:p5t:C1:1164282c73c378870f43	held	possession.tonic.postnominal	Fixed or socially indexed frames need a decision on productive inference versus lexical/gloss coverage; no standalone article counted here.
+pcic:c1-c2:p5t:C2:6b20496c0fc28a4684ad	held	possession.tonic.postnominal	Fixed or socially indexed frames need a decision on productive inference versus lexical/gloss coverage; no standalone article counted here.
+pcic:c1-c2:p5t:C2:48d39d2daf68db4e7b4c	held	possession.tonic.postnominal	Fixed or socially indexed frames need a decision on productive inference versus lexical/gloss coverage; no standalone article counted here.
+pcic:c1-c2:p5t:C1:4db7a7344b07d9411418	held	possession.tonic.weak-vs-strong	Degree or irony may contribute a distinct reading; separate productive pattern from example pragmatics before assigning variants.
+pcic:c1-c2:p5t:C2:89cb396e4a8b3a407918	held	possession.tonic.weak-vs-strong	Degree or irony may contribute a distinct reading; separate productive pattern from example pragmatics before assigning variants.
+pcic:c1-c2:p5t:C2:d579f6d6c2fbd5bb68bb	held	possession.tonic.weak-vs-strong	Degree or irony may contribute a distinct reading; separate productive pattern from example pragmatics before assigning variants.
+pcic:c1-c2:p5t:C1:4e63d92ee218832b5253	mapped	nominal.neutral-lo.contextual-lo-de	The neuter construction leaves the associated material contextually recoverable or unnamed.
+pcic:c1-c2:p5t:C2:8fa42b11d58e22fd067e	mapped	possession.tonic.possessor-role	The linking relation can be entity to customary parts rather than literal possession.
+pcic:c1-c2:p5t:C2:9b63e4bbc0919c6fb547	mapped	exclamation.force.nominal-evaluation	The possessive helps identify the evaluated referent inside an exclamative noun phrase.
+pcic:a1-a2:p141t:A1:a03dbc41e37c5e402f05	mapped	coordination.addition.additive	Adds two predications without a scalar alternative.
+pcic:a1-a2:p141t:A1:eee083f5e099e6a0b1b9	mapped	coordination.ni.postverbal	Negative coordination appears within a clause already carrying preverbal negation.
+pcic:a1-a2:p141t:A2:68a7eaaffef4f4078c77	excluded		Phonologically conditioned alternation of coordinator form here; no distinct relation or interpretation.
+pcic:a1-a2:p142t:A2:0dd1a5c3fecb16a6b0b6	excluded		Phonologically conditioned alternation of coordinator form here; no distinct relation or interpretation.
+pcic:a1-a2:p142t:A1:cd9f03493d623847c081	mapped	coordination.alternatives.open-alternative	A direct choice question offers alternatives without an independent exclusivity claim.
+pcic:a1-a2:p143t:A1:974850d5939437ba0f8e	mapped	coordination.contrast.adversative	The second predication counters an expectation without replacing a rejected constituent.
+pcic:b1-b2:p143t:B1:e45eeb4f7cae48c10c1b	mapped	coordination.contrast.adversative	The second predication counters an expectation without replacing a rejected constituent.
+pcic:b1-b2:p143t:B1:b10c5da98f5b00a6821d	mapped	coordination.contrast.adversative	The second predication counters an expectation without replacing a rejected constituent.
+pcic:c1-c2:p143t:C2:00e24c79f51ea5dd6810	mapped	coordination.contrast.adversative	The second predication counters an expectation without replacing a rejected constituent.
+pcic:b1-b2:p141t:B2:ccf2ec18f2666e210baf	mapped	coordination.ni.preverbal	Initial correlative coordination supplies its own negative frame.
+pcic:b1-b2:p143t:B2:17920b30ede6bf753ce9	mapped	coordination.contrast.corrective coordination.contrast.adversative	The block contains separate replacement and adversative connections; both need independent links.
+pcic:c1-c2:p141t:C1:4f7f7e873759dc5545c5	held	coordination.addition.emphatic-additive agreement.nominal.noun-adjective-agreement	Contains repetition/omission and an agreement fact; distinguish productive readings and identify the correct coordination agreement variant.
+pcic:a1-a2:p112t:A2:bfca3095403c540f3ce8	mapped	exclamation.force.wh-exclamative	The wh form intensifies rather than asks for an unknown value.
+pcic:b1-b2:p112t:B2:1b6ef1b5a4d136e65a96	mapped	nonfinite.infinitive.shared-subject	The adjectival predicate selects a governed infinitive with a recoverable shared participant.
+pcic:b1-b2:p112t:B2:0710aa715c8b2ab6c408	mapped	mood.desire.desire	The adjectival predicate frames a different participant’s prospective action as an interest, rather than asserting it.
+pcic:a1-a2:p71t:A1:e0219f8ad09036c2819e	held	address.systems.familiar-address	Inclusive versus exclusive first person affects whether the addressee participates. The existing address topic is a comparison; decide whether this needs a new person-reference variant.
+pcic:b1-b2:p82t:B2:375c43e6a0bf27989b3b	mapped	scope.negative-concord.preverbal-licensor	A preverbal negative quantity form supplies negation already; the example is not just neutral amount.
+pcic:b1-b2:p71t:B2:f1eaa52c0d6a4a0b8e13	mapped	clitic.object.direct-object	Accusative pronoun resumes a prior discourse topic; no co-occurring double argument is asserted.
+pcic:c1-c2:p82t:C2:4bf018555e3acb830409	held	scope.polarity.other-nonassertive	Negation of an adjunct versus the entire assertion needs a separate scope decision; the linked polarity topic is only a comparison.
+pcic:c1-c2:p152t:C1:d2082d04e93d0f759000	held	relative.restrictive.restrictive	The relative gap depends on a predicate inside an intervening clause. Decide whether this is part of the existing restrictive relative explanation or a recognition variant.
+pcic:c1-c2:p152t:C2:af0d4a3e52626a4c8b19	mapped	nonfinite.participle.absolute-background	The absolute participial phrase sets the background sequence and uses a discourse-anaphoric referent.
+pcic:b1-b2:p91t:B2:14f4fe721cc61f3e7a11	held	tense.future-in-past.relative-posteriority	Conditional mitigates a wish or advice without explicit protasis. Neither temporal succession nor conjecture should be inferred; possible new variant.
+pcic:c1-c2:p71t:C1:57368f97899883063091	held	clause.existential.impersonal-haber	Clitic existential alternation needs a separate recognition check against indefinite nominal reference, beyond impersonal agreement.
+pcic:b1-b2:p92t:B2:070e0bd2fa446aeb368c	held	mood.fact-evaluation.valuation-of-event	Regional/register preference between forms is not a new factuality contrast; determine the best shared subjunctive recognition location. The visible use in factive predicates is a comparison only.
+pcic:a1-a2:p13t:A1:fccb5f1f0cc98c0fbad1	excluded		Inflectional recognition and ending patterns only in these units; no independent lexical or discourse contrast is stated.
+pcic:a1-a2:p13t:A1:ec4c23407852482aaf87	excluded		Inflectional recognition and ending patterns only in these units; no independent lexical or discourse contrast is stated.
+pcic:a1-a2:p13t:A1:24eb4a5d05fb2144f9cd	excluded		Inflectional recognition and ending patterns only in these units; no independent lexical or discourse contrast is stated.
+pcic:a1-a2:p13t:A2:edb2edc65eeee7f27eeb	excluded		Inflectional recognition and ending patterns only in these units; no independent lexical or discourse contrast is stated.
+pcic:b1-b2:p13t:B1:6dd9ccdb95e817164e71	excluded		Inflectional recognition and ending patterns only in these units; no independent lexical or discourse contrast is stated.
+pcic:b1-b2:p13t:B1:1b27e732652f4867c52c	mapped	nominal.lexical-number.singular-only	Lexical restrictions on available number forms contrast with normal productive number.
+pcic:a1-a2:p61t:A1:a6bc2067ea5daba3168f	excluded		Taxonomy label only in this direct text; dependent illustrations and conditions are counted separately.
+pcic:a1-a2:p61t:A1:a0c5b561071adfa802e9	excluded		Taxonomy label only in this direct text; dependent illustrations and conditions are counted separately.
+pcic:a1-a2:p61t:A2:672df4aaa06e257fa226	excluded		Taxonomy label only in this direct text; dependent illustrations and conditions are counted separately.
+pcic:a1-a2:p61t:A2:89464ae5b829803b778a	excluded		Taxonomy label only in this direct text; dependent illustrations and conditions are counted separately.
+pcic:a1-a2:p61t:A2:76f9cc3cc9cd5fe2d8e0	excluded		Taxonomy label only in this direct text; dependent illustrations and conditions are counted separately.
+pcic:a1-a2:p61t:A2:9dc37e1a3e3180591e79	excluded		Taxonomy label only in this direct text; dependent illustrations and conditions are counted separately.
+pcic:a1-a2:p133t:A1:e36073a480bce78cbaab	excluded		Taxonomy label only in this direct text; dependent illustrations and conditions are counted separately.
+pcic:a1-a2:p133t:A1:6215e173b84929dd8198	excluded		Taxonomy label only in this direct text; dependent illustrations and conditions are counted separately.
+pcic:a1-a2:p133t:A2:80374c2edff9a0a66e95	excluded		Taxonomy label only in this direct text; dependent illustrations and conditions are counted separately.
+pcic:a1-a2:p133t:A2:29bbb45542eba62672fe	excluded		Taxonomy label only in this direct text; dependent illustrations and conditions are counted separately.
+pcic:b1-b2:p61t:B1:c417be97b9fa7a98f604	excluded		Taxonomy label only in this direct text; dependent illustrations and conditions are counted separately.
+pcic:b1-b2:p61t:B1:c5ca3fa1e9bcbc53d9bc	excluded		Taxonomy label only in this direct text; dependent illustrations and conditions are counted separately.
+pcic:b1-b2:p61t:B1:daaa5c6fa2b175742045	excluded		Taxonomy label only in this direct text; dependent illustrations and conditions are counted separately.
+pcic:b1-b2:p61t:B1:f296143203efc1aaf863	excluded		Taxonomy label only in this direct text; dependent illustrations and conditions are counted separately.
+pcic:b1-b2:p61t:B1:abcc3592bcc312ad6c9a	excluded		Taxonomy label only in this direct text; dependent illustrations and conditions are counted separately.
+pcic:b1-b2:p61t:B1:12cc58e184be6dc98c7c	excluded		Taxonomy label only in this direct text; dependent illustrations and conditions are counted separately.
+pcic:b1-b2:p133t:B1:721e26ab0b81c26b1d93	excluded		Taxonomy label only in this direct text; dependent illustrations and conditions are counted separately.
+pcic:b1-b2:p133t:B1:240db8e572ca0a5228c5	excluded		Taxonomy label only in this direct text; dependent illustrations and conditions are counted separately.
+pcic:b1-b2:p153t:B1:b41542f3c3c93be00e10	excluded		Taxonomy label only in this direct text; dependent illustrations and conditions are counted separately.
+pcic:b1-b2:p153t:B1:75ddec0ed5457dc77b32	excluded		Taxonomy label only in this direct text; dependent illustrations and conditions are counted separately.
+pcic:b1-b2:p153t:B2:b93feca1c3600e83b600	excluded		Taxonomy label only in this direct text; dependent illustrations and conditions are counted separately.
+pcic:b1-b2:p153t:B2:4a13a4b57a549543f7f8	excluded		Taxonomy label only in this direct text; dependent illustrations and conditions are counted separately.
+pcic:c1-c2:p153t:C1:296de837a614e15e6897	excluded		Taxonomy label only in this direct text; dependent illustrations and conditions are counted separately.
+pcic:c1-c2:p153t:C1:680fa75da0812b903e76	excluded		Taxonomy label only in this direct text; dependent illustrations and conditions are counted separately.
+pcic:c1-c2:p153t:C1:5c5d043c5d0669e5036d	excluded		Taxonomy label only in this direct text; dependent illustrations and conditions are counted separately.
+pcic:c1-c2:p153t:C2:b6e7ee9ea693c9d3fdd4	excluded		Taxonomy label only in this direct text; dependent illustrations and conditions are counted separately.
+pcic:a1-a2:p61t:A1:ce3011c3b82289b91a96	excluded		Cardinal or ordinal examples/range and shape recognition in this subitem; retain these as forms, without another article.
+pcic:a1-a2:p61t:A1:a2353e04f14c5a0798b5	excluded		Cardinal or ordinal examples/range and shape recognition in this subitem; retain these as forms, without another article.
+pcic:a1-a2:p61t:A1:b04d2ccad4c0e8aece36	excluded		Cardinal or ordinal examples/range and shape recognition in this subitem; retain these as forms, without another article.
+pcic:b1-b2:p61t:B1:08f4acacdb8cbe5d57dd	excluded		Cardinal or ordinal examples/range and shape recognition in this subitem; retain these as forms, without another article.
+pcic:a1-a2:p61t:A1:40c9a0e49d8e97c6efea	mapped	agreement.nominal.noun-adjective-agreement	The numeral shows nominal gender agreement, despite invariable neighboring numerals.
+pcic:a1-a2:p61t:A2:162931e2d52a9de68a16	excluded		Shortened form of the same ordinal in determiner position; useful recognition detail, without a new reading.
+pcic:a1-a2:p61t:A2:1ef1b114bb3c30079cf6	mapped	degree.comparison.comparative-standard	The same degree comparison can be expressed in different syntactic slots.
+pcic:a1-a2:p61t:A2:e9865538ad87ec2b78aa	mapped	degree.comparison.comparative-standard	The second term supplies the comparison standard.
+pcic:a1-a2:p61t:A2:09f03c5f675ef4d6dcbf	mapped	degree.comparison.equative-standard	Degree or amount is compared for equality; selection depends on the modified phrase.
+pcic:b1-b2:p61t:B1:83ef5c8c1763159bdeb2	mapped	scope.approximation.upper-bound scope.approximation.lower-bound	A numerical bound, including its scope under negation, differs from an ordinary comparison between referents.
+pcic:b1-b2:p61t:B1:fe45e257ead94bda3a48	excluded		This direct fragment names a category; its child bears the contrast.
+pcic:b1-b2:p61t:B1:0cf4fe8e403e99fa3ca6	held	scope.approximation.approximate	Polarity of scalar evaluation differs for two low-quantity expressions; decide whether this needs its own scalar-quantity variant under an existing topic.
+pcic:a1-a2:p133t:A1:cc97284f0581a7b4ef08	held	scope.negative-concord.preverbal-licensor	The example shows canonical clausal negation alone. It does not show concord; decide whether the baseline needs a separate scope entry after B08 reconciliation.
+pcic:a1-a2:p133t:A1:281b0c1c1a5068e9ffbc	held	clitic.object.direct-object	The opposition of transitive and intransitive predicates is relevant to object recognition but no clitic occurs. Determine whether an argument-frame parent is needed.
+pcic:b1-b2:p133t:B1:c5c7b8811138afec63b5	mapped	mood.possibility.possibility	A possibility operator combines here with indicative without asserting truth.
+pcic:b1-b2:p133t:B1:af4bf9618cb55beee1ec	mapped	clause.exclamative.expressive-wish	The optative operator expresses a wish rather than a question, fact or scalar assessment.
+pcic:b1-b2:p153t:B2:1064f076647138baf999	mapped	concession.alternatives.indifference	Paired or generalized alternatives leave the main conclusion invariant.
+pcic:c1-c2:p153t:C1:f40006cf92f742588ca4	mapped	concession.alternatives.indifference	Paired or generalized alternatives leave the main conclusion invariant.
+pcic:b1-b2:p153t:B2:4ce70a8e5c8d5bb3a0de	mapped	concession.alternatives.factual	The premise is granted as factual and would favor a contrary expectation without reversing the conclusion.
+pcic:c1-c2:p153t:C1:3c11eb1197b8fdd9f24b	mapped	concession.alternatives.factual	The premise is granted as factual and would favor a contrary expectation without reversing the conclusion.
+pcic:c1-c2:p153t:C1:676f9255201911e242ed	mapped	concession.alternatives.factual	The premise is granted as factual and would favor a contrary expectation without reversing the conclusion.
+pcic:c1-c2:p153t:C2:7655fe4dbf9140330f51	mapped	concession.alternatives.factual	The premise is granted as factual and would favor a contrary expectation without reversing the conclusion.
+pcic:c1-c2:p153t:C1:2226ac4fffb4de594ada	mapped	concession.alternatives.scalar	Even a high-barrier or extreme hypothetical alternative does not reverse the conclusion.
+pcic:c1-c2:p153t:C2:c1559a03dc0e1f8e78e7	mapped	concession.alternatives.scalar	Even a high-barrier or extreme hypothetical alternative does not reverse the conclusion.
+pcic:c1-c2:p153t:C2:c6669c85946d844eec74	held	concession.alternatives.scalar clause.cause.event-cause	The construction denies that a proposed reason suffices. Decide whether to retain a concessive scalar subtype or index under negated reason.

@@ -209,6 +209,32 @@
           "id": "preposition.location-path",
           "route": "Verify exact passage then draft with DeepSeek",
           "source_need": "Verify specific subsection and discrimination for authoring"
+        },
+        {
+          "id": "se.reciprocal-reflexive",
+          "route": "Verify exact passage then draft with DeepSeek",
+          "source_need": "Verify specific subsection and discrimination for authoring"
+        }
+      ],
+      "stage": "launch"
+    },
+    {
+      "family": "clause",
+      "items": [
+        {
+          "id": "condition.si",
+          "route": "Verify exact passage then draft with DeepSeek",
+          "source_need": "Verify specific subsection and discrimination for authoring"
+        },
+        {
+          "id": "clause.cause",
+          "route": "Verify exact passage then draft with DeepSeek",
+          "source_need": "Verify specific subsection and discrimination for authoring"
+        },
+        {
+          "id": "clause.purpose",
+          "route": "Verify exact passage then draft with DeepSeek",
+          "source_need": "Verify specific subsection and discrimination for authoring"
         }
       ],
       "stage": "launch"
@@ -283,6 +309,31 @@
           "id": "aspect.progressive",
           "route": "Verify exact passage then draft with DeepSeek",
           "source_need": "Verify specific subsection and discrimination for authoring"
+        },
+        {
+          "id": "tense.future-time",
+          "route": "Verify exact passage then draft with DeepSeek",
+          "source_need": "Verify specific subsection and discrimination for authoring"
+        },
+        {
+          "id": "mood.assertion",
+          "route": "Verify exact passage then draft with DeepSeek",
+          "source_need": "Verify specific subsection and discrimination for authoring"
+        },
+        {
+          "id": "mood.fact-evaluation",
+          "route": "Verify exact passage then draft with DeepSeek",
+          "source_need": "Verify specific subsection and discrimination for authoring"
+        },
+        {
+          "id": "modal.necessity",
+          "route": "Verify exact passage then draft with DeepSeek",
+          "source_need": "Verify specific subsection and discrimination for authoring"
+        },
+        {
+          "id": "modal.possibility",
+          "route": "Verify exact passage then draft with DeepSeek",
+          "source_need": "Verify specific subsection and discrimination for authoring"
         }
       ],
       "stage": "launch"
@@ -312,11 +363,6 @@
           "source_need": "Verify specific subsection and discrimination for authoring"
         },
         {
-          "id": "se.reciprocal-reflexive",
-          "route": "Verify exact passage then draft with DeepSeek",
-          "source_need": "Verify specific subsection and discrimination for authoring"
-        },
-        {
           "id": "argument.secondary-predicate",
           "route": "Verify exact passage then draft with DeepSeek",
           "source_need": "Verify specific subsection and discrimination for authoring"
@@ -335,6 +381,11 @@
           "id": "preposition.time-bound",
           "route": "Verify exact passage then draft with DeepSeek",
           "source_need": "Verify specific subsection and discrimination for authoring"
+        },
+        {
+          "id": "agreement.quantified-head",
+          "route": "Codex scope review before drafting",
+          "source_need": "Verify specific subsection and discrimination for authoring"
         }
       ],
       "stage": "core"
@@ -343,17 +394,7 @@
       "family": "clause",
       "items": [
         {
-          "id": "condition.si",
-          "route": "Verify exact passage then draft with DeepSeek",
-          "source_need": "Verify specific subsection and discrimination for authoring"
-        },
-        {
           "id": "clause.report",
-          "route": "Codex scope review before drafting",
-          "source_need": "Resolve PCIC or academic source and boundary"
-        },
-        {
-          "id": "clause.cause-purpose",
           "route": "Codex scope review before drafting",
           "source_need": "Resolve PCIC or academic source and boundary"
         },
@@ -394,16 +435,6 @@
         },
         {
           "id": "clause.place-manner",
-          "route": "Verify exact passage then draft with DeepSeek",
-          "source_need": "Verify specific subsection and discrimination for authoring"
-        },
-        {
-          "id": "clause.cause",
-          "route": "Verify exact passage then draft with DeepSeek",
-          "source_need": "Verify specific subsection and discrimination for authoring"
-        },
-        {
-          "id": "clause.purpose",
           "route": "Verify exact passage then draft with DeepSeek",
           "source_need": "Verify specific subsection and discrimination for authoring"
         },
@@ -482,6 +513,11 @@
         {
           "id": "coordination.alternatives",
           "route": "Verify exact passage then draft with DeepSeek",
+          "source_need": "Verify specific subsection and discrimination for authoring"
+        },
+        {
+          "id": "sequence.order",
+          "route": "Codex scope review before drafting",
           "source_need": "Verify specific subsection and discrimination for authoring"
         }
       ],
@@ -631,11 +667,6 @@
       "family": "verbal",
       "items": [
         {
-          "id": "tense.future-time",
-          "route": "Verify exact passage then draft with DeepSeek",
-          "source_need": "Verify specific subsection and discrimination for authoring"
-        },
-        {
           "id": "tense.future-in-past",
           "route": "Verify exact passage then draft with DeepSeek",
           "source_need": "Verify specific subsection and discrimination for authoring"
@@ -646,27 +677,7 @@
           "source_need": "Verify specific subsection and discrimination for authoring"
         },
         {
-          "id": "mood.assertion",
-          "route": "Verify exact passage then draft with DeepSeek",
-          "source_need": "Verify specific subsection and discrimination for authoring"
-        },
-        {
-          "id": "mood.fact-evaluation",
-          "route": "Verify exact passage then draft with DeepSeek",
-          "source_need": "Verify specific subsection and discrimination for authoring"
-        },
-        {
           "id": "mood.possibility",
-          "route": "Verify exact passage then draft with DeepSeek",
-          "source_need": "Verify specific subsection and discrimination for authoring"
-        },
-        {
-          "id": "modal.necessity",
-          "route": "Verify exact passage then draft with DeepSeek",
-          "source_need": "Verify specific subsection and discrimination for authoring"
-        },
-        {
-          "id": "modal.possibility",
           "route": "Verify exact passage then draft with DeepSeek",
           "source_need": "Verify specific subsection and discrimination for authoring"
         },
@@ -691,11 +702,6 @@
     {
       "family": "argument",
       "items": [
-        {
-          "id": "agreement.quantified-head",
-          "route": "Codex scope review before drafting",
-          "source_need": "Verify specific subsection and discrimination for authoring"
-        },
         {
           "id": "clitic.regional",
           "route": "Codex scope review before drafting",
@@ -750,11 +756,6 @@
       "family": "discourse",
       "items": [
         {
-          "id": "sequence.order",
-          "route": "Codex scope review before drafting",
-          "source_need": "Verify specific subsection and discrimination for authoring"
-        },
-        {
           "id": "focus.cleft",
           "route": "Codex scope review before drafting",
           "source_need": "Resolve PCIC or academic source and boundary"
@@ -763,11 +764,6 @@
           "id": "coordination.distribution",
           "route": "Codex scope review before drafting",
           "source_need": "Verify specific subsection and discrimination for authoring"
-        },
-        {
-          "id": "discourse.additive-focus",
-          "route": "Codex scope review before drafting",
-          "source_need": "Resolve PCIC or academic source and boundary"
         },
         {
           "id": "regional.diminutive-pragmatics",
@@ -808,11 +804,6 @@
       "family": "verbal",
       "items": [
         {
-          "id": "mood.stance",
-          "route": "Codex scope review before drafting",
-          "source_need": "Verify specific subsection and discrimination for authoring"
-        },
-        {
           "id": "tense.marked-forms",
           "route": "Codex scope review before drafting",
           "source_need": "Verify specific subsection and discrimination for authoring"
@@ -826,6 +817,11 @@
       "stage": "extension"
     }
   ],
+  "navigation_only": [
+    "mood.stance",
+    "clause.cause-purpose",
+    "discourse.additive-focus"
+  ],
   "state": "proposed-awaiting-tl",
-  "version": 1
+  "version": 2
 }
