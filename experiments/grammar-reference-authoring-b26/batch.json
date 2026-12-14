@@ -1,0 +1,371 @@
+{
+ "version": 1,
+ "batch_id": "B26",
+ "entries": [
+  {
+   "id": "mood.directives",
+   "pattern": "imperative, negative subjunctive, softened request, declarative directive and permission-granting reply",
+   "function": "Directives ask, advise or allow an action, and Spanish expresses them with several forms. Imperative morphology is one option; negative directives use the present subjunctive, declarative and infinitive utterances can also direct, and an imperative can grant permission rather than impose a duty. Form and communicative function are separate, and no single form fixes how forceful a request is.",
+   "usage": "Spanish uses several grammatical forms to ask someone to do something. The form of the verb does not tell you by itself how forceful the request is.\n\nAn affirmative command can use an imperative form: Limpia la pantalla del monitor (Clean the monitor screen). Some forms are shared with other parts of the verb system. Limpia can also be a present indicative form in a statement; the surrounding words and situation help identify the command. Directives addressed to usted or ustedes use forms shared with the present subjunctive. In an affirmative imperative, unstressed object and reflexive pronouns are attached after the verb: Envíemelo esta tarde.\n\nFor a negative command, use the present subjunctive in the standard pattern. The pronouns go before the verb: No lo dobles (Do not fold it). The negative command is not simply an affirmative imperative with no added. It asks someone not to perform the action.\n\nA request can be softened. ¿Me ayudarías a mover este escritorio? is phrased as a question with a conditional verb, but can be a request for help; in another setting the same question may literally seek information. Pásame la grapadora, por favor remains an imperative, with a politeness expression. Context matters: neither a question nor por favor guarantees that the speaker is being gentle.\n\nStatements can also function as directives. A las seis me traes las facturas, sin falta uses the present indicative to impose a requirement about a later time. Public signs may use an infinitive, as in Cartel: «Mantener despejada la salida». These are not imperative verb forms, although the utterance gives an instruction.\n\nAn imperative can grant permission instead of imposing a duty: —¿Puedo llevarme este folleto? —Adelante, llévatelo. The reply allows the requested action; it need not oblige the person to take the leaflet. A directive form may likewise welcome or encourage an action.\n\nRead the dialogue and the speaker's purpose. A subordinate clause reporting someone else's request, or an independent wish, uses other constructions. None of these forms establishes that the requested action was carried out.",
+   "example": {
+    "es": "Guarda el recibo en el sobre.",
+    "en": "Put the receipt in the envelope."
+   },
+   "contrast": {
+    "es": "No guardes el recibo en el sobre.",
+    "en": "Do not put the receipt in the envelope.",
+    "distinction": "Both sentences address the same tú addressee about the same action. The first is an affirmative imperative; the second is a negative directive built with no plus the present subjunctive. The difference is not merely adding no: the polarity and the verb form both change. Neither sentence establishes that the receipt is inside or outside the envelope, and the negative one does not imply it is currently out."
+   },
+   "claim_ids": [
+    "affirmative-command",
+    "negative-command",
+    "mitigated-request",
+    "nonimperative-directive",
+    "invitation-acceptance"
+   ],
+   "uncertainty": "The five labels are teaching contrasts, not mutually exclusive classes, and imperative morphology does not itself encode greater force. Affirmative imperative forms are not all exclusive to the imperative, and negative directives use the present subjunctive in the standard pattern without any dialect ranking. Initial que wishes and reported requests belong to other topics."
+  }
+ ],
+ "cases": [
+  {
+   "id": "P26-C01",
+   "es": "Pon las carpetas en el estante de arriba.",
+   "en": "Put the folders on the top shelf.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 40,
+     "text": "Pon las carpetas en el estante de arriba",
+     "topic": "mood.directives",
+     "claim_ids": [
+      "affirmative-command"
+     ]
+    }
+   ],
+   "explanation": "Pon is the tú imperative of poner, an irregular form of its own. The sentence gives a direct instruction on the ordinary reading; it does not claim any particular force or that the folders were moved."
+  },
+  {
+   "id": "P26-C02",
+   "es": "Cierren ustedes la puerta del almacén.",
+   "en": "Close the storeroom door.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 37,
+     "text": "Cierren ustedes la puerta del almacén",
+     "topic": "mood.directives",
+     "claim_ids": [
+      "affirmative-command"
+     ]
+    }
+   ],
+   "explanation": "Cierren is a form shared with the present subjunctive, used here in a ustedes directive with the subject ustedes expressed. It is a direct instruction in the ordinary reading and says nothing about whether the door was closed."
+  },
+  {
+   "id": "P26-C03",
+   "es": "Llévate las llaves de repuesto.",
+   "en": "Take the spare keys with you.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 30,
+     "text": "Llévate las llaves de repuesto",
+     "topic": "mood.directives",
+     "claim_ids": [
+      "affirmative-command"
+     ]
+    }
+   ],
+   "explanation": "Llévate is an affirmative tú imperative with the reflexive pronoun te attached after the verb. The sentence directs the addressee to take the keys; it does not report that they did."
+  },
+  {
+   "id": "P26-C04",
+   "es": "No abras ese cajón.",
+   "en": "Do not open that drawer.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 18,
+     "text": "No abras ese cajón",
+     "topic": "mood.directives",
+     "claim_ids": [
+      "negative-command"
+     ]
+    }
+   ],
+   "explanation": "The negative directive uses no with the present subjunctive abras, the standard pattern. It tells the addressee not to open the drawer and makes no claim about what the drawer contains."
+  },
+  {
+   "id": "P26-C05",
+   "es": "No me devuelvas el libro todavía.",
+   "en": "Do not give me the book back yet.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 32,
+     "text": "No me devuelvas el libro todavía",
+     "topic": "mood.directives",
+     "claim_ids": [
+      "negative-command"
+     ]
+    }
+   ],
+   "explanation": "The pronoun me precedes devuelvas in this negative directive. Todavía means not yet, not never: the prohibition is limited to the present moment and does not forbid returning the book later."
+  },
+  {
+   "id": "P26-C06",
+   "es": "No salgan por la puerta de emergencia.",
+   "en": "Do not go out through the emergency door.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 37,
+     "text": "No salgan por la puerta de emergencia",
+     "topic": "mood.directives",
+     "claim_ids": [
+      "negative-command"
+     ]
+    }
+   ],
+   "explanation": "Salgan is the present subjunctive used for a plural addressee in a negative directive. The sentence gives an ordinary direct prohibition and says nothing about whether it was respected."
+  },
+  {
+   "id": "P26-C07",
+   "es": "¿Podrías acercarme el vaso de agua?",
+   "en": "Could you pass me the glass of water?",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 35,
+     "text": "¿Podrías acercarme el vaso de agua?",
+     "topic": "mood.directives",
+     "claim_ids": [
+      "mitigated-request"
+     ]
+    }
+   ],
+   "explanation": "This is a question with a conditional verb that can work as a request to pass the glass. In another setting the same question could literally ask about ability; here the ordinary reading is a request."
+  },
+  {
+   "id": "P26-C08",
+   "es": "Préstame el cargador un momento, por favor.",
+   "en": "Lend me the charger for a moment, please.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 42,
+     "text": "Préstame el cargador un momento, por favor",
+     "topic": "mood.directives",
+     "claim_ids": [
+      "mitigated-request"
+     ]
+    }
+   ],
+   "explanation": "Préstame remains an affirmative imperative, with the pronoun attached, and por favor plus un momento soften it. The politeness expression does not by itself guarantee that the speaker is being gentle."
+  },
+  {
+   "id": "P26-C09",
+   "es": "¿Le importaría bajar un poco la música?",
+   "en": "Would you mind turning the music down a little?",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 39,
+     "text": "¿Le importaría bajar un poco la música?",
+     "topic": "mood.directives",
+     "claim_ids": [
+      "mitigated-request"
+     ]
+    }
+   ],
+   "explanation": "The conditional question with le is a polite request addressed to someone with usted. Spanish le carries no grammatical gender, so the English uses no gendered pronoun and the person's identity is not identified."
+  },
+  {
+   "id": "P26-C10",
+   "es": "Mañana me entregas las dos copias, sin falta.",
+   "en": "Tomorrow you hand me the two copies, no excuses.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 44,
+     "text": "Mañana me entregas las dos copias, sin falta",
+     "topic": "mood.directives",
+     "claim_ids": [
+      "nonimperative-directive"
+     ]
+    }
+   ],
+   "explanation": "The present indicative entregas with the future anchor mañana and sin falta imposes a requirement about a later time. It is not an imperative form, and it does not report that the copies were handed over."
+  },
+  {
+   "id": "P26-C11",
+   "es": "Te quedarás aquí hasta que yo vuelva.",
+   "en": "You will stay here until I get back.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 36,
+     "text": "Te quedarás aquí hasta que yo vuelva",
+     "topic": "mood.directives",
+     "claim_ids": [
+      "nonimperative-directive"
+     ]
+    }
+   ],
+   "explanation": "The future form quedarás expresses a requirement in the ordinary directive reading; in another context the same form could be a prediction. Vuelva is a present subjunctive in the temporal clause, not the directive form itself."
+  },
+  {
+   "id": "P26-C12",
+   "es": "Cartel del laboratorio: «No introducir alimentos».",
+   "en": "Laboratory sign: «No food allowed».",
+   "status": "linked",
+   "links": [
+    {
+     "start": 24,
+     "end": 49,
+     "text": "«No introducir alimentos»",
+     "topic": "mood.directives",
+     "claim_ids": [
+      "nonimperative-directive"
+     ]
+    }
+   ],
+   "explanation": "The sign uses an infinitive with no to state a general prohibition for an unspecified audience. It is not a negative command with a conjugated verb, even though no appears; the syntax is the infinitive sign pattern."
+  },
+  {
+   "id": "P26-C13",
+   "es": "—¿Puedo probarme esta chaqueta? —Sí, pruébatela.",
+   "en": "—May I try on this jacket? —Yes, go ahead and try it on.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 32,
+     "end": 47,
+     "text": "—Sí, pruébatela",
+     "topic": "mood.directives",
+     "claim_ids": [
+      "invitation-acceptance"
+     ]
+    }
+   ],
+   "explanation": "The reply grants the permission asked for in the question. Pruébatela is an affirmative imperative with the attached pronouns; it allows the action and does not oblige the addressee to try the jacket on."
+  },
+  {
+   "id": "P26-C14",
+   "es": "—¿Le importa si me siento aquí? —Claro que no, siéntese.",
+   "en": "—Do you mind if I sit here? —Of course not, have a seat.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 32,
+     "end": 55,
+     "text": "—Claro que no, siéntese",
+     "topic": "mood.directives",
+     "claim_ids": [
+      "invitation-acceptance"
+     ]
+    }
+   ],
+   "explanation": "Claro que no answers the permission question and siéntese welcomes the action. The form is a usted imperative. Spanish le carries no grammatical gender, so the English keeps the exchange neutral, and the reply does not enforce that the person actually sits."
+  },
+  {
+   "id": "P26-C15",
+   "es": "—¿Podemos usar la mesa grande? —Por supuesto, úsenla.",
+   "en": "—Can we use the large table? —Of course, go ahead and use it.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 31,
+     "end": 52,
+     "text": "—Por supuesto, úsenla",
+     "topic": "mood.directives",
+     "claim_ids": [
+      "invitation-acceptance"
+     ]
+    }
+   ],
+   "explanation": "The reply grants permission for a plural group. Úsenla is a ustedes imperative with the attached object pronoun; it allows the use of the table without requiring it."
+  },
+  {
+   "id": "P26-C16",
+   "es": "Cada tarde guardas las herramientas en el armario.",
+   "en": "Every afternoon you put the tools away in the cupboard.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 49,
+     "text": "Cada tarde guardas las herramientas en el armario"
+    }
+   ],
+   "explanation": "This is an ordinary habitual statement with the present indicative and a frequency expression. It is grammatical; it does not direct anyone in this reading, though such a form could be directive in other discourse."
+  },
+  {
+   "id": "P26-C17",
+   "es": "Te pedí que recogieras las toallas.",
+   "en": "I asked you to pick up the towels.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 34,
+     "text": "Te pedí que recogieras las toallas"
+    }
+   ],
+   "explanation": "This reports a past request with a subordinate subjunctive complement. It is grammatical and belongs to the reported-wish and influence scope, not to a direct directive."
+  },
+  {
+   "id": "P26-C18",
+   "es": "Ojalá termine pronto la reparación.",
+   "en": "I hope the repair finishes soon.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 34,
+     "text": "Ojalá termine pronto la reparación"
+    }
+   ],
+   "explanation": "Ojalá introduces a wish, not an instruction. It is grammatical and belongs to the wish scope; initial-que wishes are likewise covered elsewhere."
+  },
+  {
+   "id": "P26-C19",
+   "es": "¿Dónde están los cuadernos de dibujo?",
+   "en": "Where are the drawing notebooks?",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 37,
+     "text": "¿Dónde están los cuadernos de dibujo?"
+    }
+   ],
+   "explanation": "This is a genuine information question. It is grammatical and is not a request, although questions can serve as requests in other contexts."
+  },
+  {
+   "id": "P26-C20",
+   "es": "Ayer desconectaron la impresora.",
+   "en": "Yesterday they disconnected the printer.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 31,
+     "text": "Ayer desconectaron la impresora"
+    }
+   ],
+   "explanation": "This is a past assertion in the preterite. It is grammatical and reports what happened rather than directing anyone."
+  }
+ ]
+}

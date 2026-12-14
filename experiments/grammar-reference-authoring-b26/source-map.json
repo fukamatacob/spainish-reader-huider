@@ -1,0 +1,95 @@
+{
+ "version": 1,
+ "sources": {
+  "ngle-42-3": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/los-enunciados-imperativos-i-propiedades-formales-del-imperativo-pronombres-%C3%A1tonos-y-negaci%C3%B3n",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/los-enunciados-imperativos-i-propiedades-formales-del-imperativo-pronombres-%C3%A1tonos-y-negaci%C3%B3n",
+   "section": "NGLE §42.3a, c, e, g, h, t and u",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§42.3a separates the imperative as a verbal mood from imperative modality: communicative directives can rest on forms assimilated to the imperative paradigm, and the classification of shared forms is disputed. §42.3c describes the imperative paradigm as defective and mainly second-person, and states that some imperative forms coincide with the subjunctive. §42.3e notes that imperatives take enclitic rather than proclitic pronouns, and that the shared subjunctive forms behave the same way in directive contexts. §42.3g distinguishes exclusive imperative forms from shared ones, listing the irregular tú imperatives. §42.3h describes enclisis after affirmative imperatives and notes that the proclitic variants with shared forms are stigmatised, recommending the enclitic forms. §42.3t states that negated imperatives are formed with the subjunctive paradigm and that the exclusive imperative forms reject negation. §42.3u states that second-person present subjunctive forms are chosen for negated directive value, that this extends to negative pronouns and adverbs, and that infinitive-with-no variants are more readily accepted when addressed to non-specific interlocutors, as on signs and labels — while also recommending against the infinitive as an imperative form for ordinary addressees.",
+   "limit": "§42.3 describes standard morphology and treats the paradigm boundary of shared forms as disputed; the batch does not settle that dispute. It gives no dialect or register ranking, and its observations about nonstandard variants are not turned into learner-prose comparisons. Negative pronoun placement is presented as the standard pattern, not as the only attested usage."
+  },
+  "ngle-42-2": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/los-actos-verbales",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/los-actos-verbales",
+   "section": "NGLE §42.2j, k, l, m and n",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§42.2j states that there is no one-to-one correspondence between sentence modality and speech act: interrogatives can constitute requests or orders, and imperatives are used not only to order but also to plead, wish, encourage, recommend, dismiss and offer courteously. §42.2k argues that pragmatic interpretations do not alter the sentence modality of the construction. §42.2l describes por favor as a marker that helps identify a request in imperatives, questions and declarative suggestions. §42.2m gives conditional questions that can be read either as requests or as genuine questions about hypothetical reactions. §42.2n illustrates one speech act realised through several formal options.",
+   "limit": "§42.2 describes the mapping between form and speech act as non-biunique and context-dependent. It supplies no frequency or politeness-scale measurement and does not make any single form inherently more forceful."
+  },
+  "ngle-42-5": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/los-enunciados-imperativos-iii-aspectos-sint%C3%A1cticos-y-sem%C3%A1nticos-otras-oraciones-de-sentido-imperativo",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/los-enunciados-imperativos-iii-aspectos-sint%C3%A1cticos-y-sem%C3%A1nticos-otras-oraciones-de-sentido-imperativo",
+   "section": "NGLE §42.5n, ñ, o and p",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§42.5ñ states that declarative sentences can order, advise or recommend, that they are frequently built in the present indicative with reflexive passive forms of performative verbs, and that present indicatives with tú and usted acquire the same illocutive value. §42.5o states that future-tense sentences are not imperative but can be interpreted as requests or requirements. §42.5n records rhetorical imperatives that request the opposite of what they state. §42.5p treats a + infinitive constructions as colloquial directive acts, explicitly distinguished from the infinitive sign pattern treated in §42.3u.",
+   "limit": "§42.5 describes declaratives and futures as directives without turning them into imperative orations. It gives no frequency or politeness ranking, and the a + infinitive construction it treats is not used as evidence for the sign infinitive."
+  },
+  "pcic-b1": {
+   "url": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm",
+   "retrieved_url": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm",
+   "section": "PCIC B1–B2 Gramática §9.3 (imperative values) and §9.4.1 (generalising sign infinitive)",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§9.3 lists, for the imperative, the placement of enclitic pronouns, the negative imperative coinciding with the present subjunctive with proclisis, and the values of request or pleading, suggestion or advice, acceptance, invitation or concession, and order or command. §9.4.1 lists the independent verbal value of an infinitive with generalising imperative force in signs, with a generalising example of the no + infinitive pattern on a sign and of instruction texts.",
+   "limit": "The PCIC rows are curricular evidence of what is taught at each level. They are not frequency or difficulty measurements for these constructions and are not used as such."
+  }
+ },
+ "topics": [
+  {
+   "topic": "mood.directives",
+   "claims": [
+    {
+     "id": "affirmative-command",
+     "claim": "An affirmative directive can use an imperative form. Some imperative forms are exclusive to that paradigm, while others are shared with other parts of the verb system, so a written form alone does not always identify a command. In an affirmative imperative unstressed pronouns follow the verb as enclitics. The form does not by itself encode a particular degree of force.",
+     "status": "supported",
+     "sources": [
+      "ngle-42-3",
+      "ngle-42-2"
+     ]
+    },
+    {
+     "id": "negative-command",
+     "claim": "A negative directive uses the present subjunctive in the standard pattern, with pronouns placed before the verb. It is not an affirmative imperative with a negative word added, and the exclusive imperative forms reject negation. The prohibition concerns performing the action and does not claim that the prohibition was respected.",
+     "status": "supported",
+     "sources": [
+      "ngle-42-3",
+      "pcic-b1"
+     ]
+    },
+    {
+     "id": "mitigated-request",
+     "claim": "A request can be softened through a question, a conditional verb, a politeness expression such as por favor, or a mitigating element in the imperative itself. These markers help identify a request, but neither a question nor a politeness expression guarantees that the speaker is being gentle, and a conditional question can also be a genuine information question.",
+     "status": "supported",
+     "sources": [
+      "ngle-42-2",
+      "ngle-42-3"
+     ]
+    },
+    {
+     "id": "nonimperative-directive",
+     "claim": "Declarative and infinitive utterances can also direct. A present or future indicative can impose a requirement in context, and a generalising infinitive with no can state a prohibition on a sign for an unspecified audience. These are not imperative verb forms, and they are not the negative-command pattern with a conjugated subjunctive; their directive force comes from context and syntax.",
+     "status": "supported",
+     "sources": [
+      "ngle-42-5",
+      "ngle-42-3",
+      "pcic-b1"
+     ]
+    },
+    {
+     "id": "invitation-acceptance",
+     "claim": "An imperative can grant permission, invite or concede rather than impose a duty. In a reply to a permission question, an affirmative imperative with its pronouns allows the requested action without obliging it, and does not establish that the action was carried out. This value is documented for the imperative as a teaching contrast.",
+     "status": "supported",
+     "sources": [
+      "pcic-b1",
+      "ngle-42-2"
+     ]
+    }
+   ],
+   "operational_limit": "Directives across five teaching contrasts — affirmative command, negative command, mitigated request, non-imperative directive and permission-granting reply. The labels are contrasts, not mutually exclusive classes. Not treated: the full conjugation paradigm, the disputed boundary of the imperative paradigm, initial que wishes and reported requests (other topics), or dialect, register and politeness-scale frequency. Standard target forms only; no claim that nonstandard forms do not occur."
+  }
+ ]
+}
