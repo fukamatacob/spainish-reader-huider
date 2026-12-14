@@ -1,0 +1,67 @@
+{
+ "version": 1,
+ "sources": {
+  "ngle-25-3": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/el-modo-en-las-subordinadas-sustantivas-i-contextos-b%C3%A1sicos-de-selecci%C3%B3n-del-modo",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/el-modo-en-las-subordinadas-sustantivas-i-contextos-b%C3%A1sicos-de-selecci%C3%B3n-del-modo",
+   "section": "NGLE §25.3a, c, d, h, j, m and r",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§25.3a states that assurance verbs select the indicative and explicitly treats a negated assurance with the subjunctive as no exception, because the mood there is induced by the negation rather than by the verb. §25.3c groups the verbs of speech and communication that select the indicative in their clausal complements. §25.3d groups the certainty predicates (certain, clear, evident, obvious, sure and similar) that select the indicative, and notes that some of them admit the subjunctive with a change of meaning. §25.3h places belief and knowledge verbs among those that select the indicative. §25.3j is the semantic-class summary that the negation section refers back to. §25.3m covers rejection predicates and §25.3r the factive boundary.",
+   "limit": "§25.3 describes mood selection by semantic class and presents the classification as approximate. It gives no frequency or dialect distribution, and the indicative is not treated as evidence of objective truth."
+  },
+  "ngle-25-7": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/el-modo-en-las-subordinadas-sustantivas-v-negaci%C3%B3n--y-subjuntivo-en-la-subordinaci%C3%B3n-sustantiva-otros-inductores-asimilables-a-la-negaci%C3%B3n",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/el-modo-en-las-subordinadas-sustantivas-v-negaci%C3%B3n--y-subjuntivo-en-la-subordinaci%C3%B3n-sustantiva-otros-inductores-asimilables-a-la-negaci%C3%B3n",
+   "section": "NGLE §25.7a, b, c, f, g, i, k, n and o",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§25.7a identifies negation as the most characteristic non-predicate modal inducer and states that negating the main predicate can change the subordinate mood with almost every indicative-selecting predicate. §25.7b describes the effect as suspending the assertive value of the predicate. §25.7c treats the subjunctive as a mark that the subordinate falls under the scope of the negation, contrasting a subjunctive complement with an indicative one where the perception verb itself induces the indicative and the complement is presented as true information the speaker did not perceive. §25.7f explains that the negated construction may be paraphrased as a conditional and that with present-tense knowledge or perception predicates the indicative would contradict the main clause. §25.7g records the distance or reservation effect and notes that context can still show the state of affairs holds. §25.7i covers creer, pensar and parecer under negation: the indicative rejects a belief and implies the content is true, while the subjunctive produces anticipatory negation and is the only mood-sensitive option there. §25.7k describes the polemical subjunctive in contrastive corrective constructions with verbs of speech, admitted naturally in that context. §25.7n shows that negated doubt predicates may take the indicative, and §25.7o treats negar, where the indicative affirms the embedded content while the subjunctive refutes an attributed proposition.",
+   "limit": "§25.7 treats negation as one inducer among several and does not claim that every negated verb selects the subjunctive. It offers no frequency data and no dialect distribution; it also notes that the induction is less regular when the negation is expressed lexically."
+  },
+  "ngle-25-4": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/el-modo-en-las-subordinadas-sustantivas-ii-alternancias-de-los-modos-reinterpretaci%C3%B3n-de-los-contenidos-l%C3%A9xicos",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/el-modo-en-las-subordinadas-sustantivas-ii-alternancias-de-los-modos-reinterpretaci%C3%B3n-de-los-contenidos-l%C3%A9xicos",
+   "section": "NGLE §25.4d, e, f and g",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§25.4d states that many verbs of speech select the indicative or the subjunctive with a difference of meaning: with the indicative they introduce states of affairs taken as certain, while with the subjunctive they introduce requests, orders and suggestions. §25.4e applies the same contrast to insistir. §25.4f notes that the subjunctive complements express actions required of someone, that non-controllable situations resist the subjunctive in these contexts, and that the shift from communication to influence is a general tendency. §25.4g extends the contrast to pensar and related verbs, where the indicative presents a content taken as certain and the subjunctive a resolve or decision.",
+   "limit": "§25.4 describes a reinterpretation of lexical content in mood alternation. It gives no frequency or regional ranking, and it does not make the indicative a guarantee of truth."
+  }
+ },
+ "topics": [
+  {
+   "topic": "mood.assertion",
+   "claims": [
+    {
+     "id": "assertion",
+     "claim": "Reporting, communication, belief and certainty predicates normally take the indicative in their clausal complements. The indicative presents the complement as a reported or believed content, and reporting another person's claim does not amount to endorsing or verifying it. A negative content can sit inside the indicative complement without negating the reporting act, and negating a doubt predicate can express affirmative certainty with the indicative.",
+     "status": "supported",
+     "sources": [
+      "ngle-25-3",
+      "ngle-25-7"
+     ]
+    },
+    {
+     "id": "rejected-assertion",
+     "claim": "Negating a speech or reporting predicate can reject an attributed statement rather than assert its contrary, and the subjunctive is usual in that pattern. The rejection does not entail the negation of the embedded proposition: not having said that p is not the same as asserting not-p, and an explicit denial of p is a different act. With speech verbs, a corrective contrast introduced by sino can state what was actually said. The pattern is attested but not the only option, and the indicative can occur in contrastive cases.",
+     "status": "supported",
+     "sources": [
+      "ngle-25-7",
+      "ngle-25-4"
+     ]
+    },
+    {
+     "id": "negative-belief",
+     "claim": "With belief and appearance predicates, negation often induces the subjunctive and can give rise to an anticipatory-negation inference that the speaker holds the opposite belief, without always entailing it. The indicative is also documented in this environment, in particular when the speaker presents the embedded information as true despite another person's disbelief. Negation is not an automatic subjunctive rule, and the choice depends on context and on the speaker's stance.",
+     "status": "supported",
+     "sources": [
+      "ngle-25-7",
+      "ngle-25-3"
+     ]
+    }
+   ],
+   "operational_limit": "Indicative and subjunctive in reported statements, rejected attributions of speech and negated belief or appearance predicates, read together with the position of negation. Factive reactions, wishes, influence complements and independent modal adverbs are neighbouring topics. It does not treat a full scope-negation taxonomy, frequency, dialect or register distribution, and it never equates the indicative with objective truth or the subjunctive with falsity."
+  }
+ ]
+}

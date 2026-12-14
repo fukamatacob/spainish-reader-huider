@@ -1,0 +1,319 @@
+{
+ "version": 1,
+ "batch_id": "B25",
+ "entries": [
+  {
+   "id": "mood.assertion",
+   "pattern": "indicative and subjunctive in reported statements, negated belief and rejected assertions",
+   "function": "Reporting, belief and certainty predicates normally take the indicative. Negation can instead induce the subjunctive, chiefly when a belief is denied or an attributed statement rejected. The mood marks the communicative stance, not the objective truth of the complement: the indicative does not certify a fact, and the subjunctive does not certify falsehood.",
+   "usage": "With many predicates of reporting, belief and certainty, the subordinate clause normally uses the indicative. In Pienso que la factura contiene un error (I think the invoice contains an error), the speaker expresses a belief. The indicative does not prove that the belief is correct. A report can present another person's claim without endorsing it.\n\nNotice where the negation occurs. A reporting verb can introduce a negative statement in the indicative. Negating the reporting verb itself is different: No he dicho que falte dinero en la caja means I have not said that money is missing from the till. The subjunctive is usual in this pattern of rejecting an attributed statement. It does not establish that no money is missing. An explicit denial of the missing money would make a different claim. In communication cases, a correction introduced by sino can show what was actually said.\n\nWith belief predicates, negation often induces the subjunctive: No creo que el depósito esté vacío. The natural inference may be that the speaker thinks the tank is not empty, but not believing a proposition does not necessarily mean believing its opposite. Indicative alternatives exist, for example when someone rejects a belief that the speaker presents as true. The perspective of the person who believes something and that of the person reporting the belief can differ.\n\nNegation is not an automatic subjunctive rule. Compare No sabía que el ascensor tenía dos puertas and No sabía que el ascensor tuviera dos puertas. The indicative can present the information as true despite earlier ignorance; the subjunctive can leave its truth open, although context may establish it. This pair is a neighbouring knowledge comparison, not a fourth claim. Negated doubt can also express certainty.\n\nFinally, an affirmative reporting verb can change meaning: La jefa dice que revisemos los pedidos conveys an instruction, not a report that we check the orders. Other subjunctive constructions express reactions or wishes. Read the governing predicate, the position of negation and the context together.",
+   "example": {
+    "es": "El inspector dijo que el contador estaba averiado.",
+    "en": "The inspector said the meter was faulty."
+   },
+   "contrast": {
+    "es": "El inspector no dijo que el contador estuviera averiado.",
+    "en": "The inspector did not say the meter was faulty.",
+    "distinction": "The second sentence adds main-clause negation and changes the subordinate mood to the subjunctive. The two changes go together: no precedes the reporting verb, and the complement is presented as an attribution being rejected rather than reported. So this is not a minimal mood-only pair. Neither sentence establishes the actual condition of the meter, and the second does not assert that it worked."
+   },
+   "claim_ids": [
+    "assertion",
+    "rejected-assertion",
+    "negative-belief"
+   ],
+   "uncertainty": "Negation does not automatically select the subjunctive, and not every negated verb takes it. The indicative does not certify truth and the subjunctive does not certify falsehood. Negated belief may suggest belief in the opposite, without always entailing it. The knowledge pair with no sabía is a neighbouring comparison, not a separate claim."
+  }
+ ],
+ "cases": [
+  {
+   "id": "P25-C01",
+   "es": "La portavoz afirmó que los fondos eran suficientes.",
+   "en": "The spokesperson stated that the funds were sufficient.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 50,
+     "text": "La portavoz afirmó que los fondos eran suficientes",
+     "topic": "mood.assertion",
+     "claim_ids": [
+      "assertion"
+     ]
+    }
+   ],
+   "explanation": "Afirmó introduces a reported claim with the indicative. The sentence reports the spokesperson's statement; it does not verify how much money was actually available."
+  },
+  {
+   "id": "P25-C02",
+   "es": "Creo que la llave está en el cajón de arriba.",
+   "en": "I think the key is in the top drawer.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 44,
+     "text": "Creo que la llave está en el cajón de arriba",
+     "topic": "mood.assertion",
+     "claim_ids": [
+      "assertion"
+     ]
+    }
+   ],
+   "explanation": "Creo expresses a belief with the indicative in the complement. It presents the speaker's view, not an established fact about where the key is."
+  },
+  {
+   "id": "P25-C03",
+   "es": "Es evidente que falta una pieza del motor.",
+   "en": "It is clear that a part of the engine is missing.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 41,
+     "text": "Es evidente que falta una pieza del motor",
+     "topic": "mood.assertion",
+     "claim_ids": [
+      "assertion"
+     ]
+    }
+   ],
+   "explanation": "The certainty adjective es evidente selects the indicative, so the missing part is presented as evident to the speaker. Presented as evident is not the same as independently verified."
+  },
+  {
+   "id": "P25-C04",
+   "es": "El encargado aseguró que no había humedad en el sótano.",
+   "en": "The manager declared that there was no damp in the basement.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 54,
+     "text": "El encargado aseguró que no había humedad en el sótano",
+     "topic": "mood.assertion",
+     "claim_ids": [
+      "assertion"
+     ]
+    }
+   ],
+   "explanation": "The negation sits inside the subordinate clause, and the complement stays in the indicative: what is negated is the damp, not the manager's assurance. The sentence reports the manager's claim without confirming the basement was dry."
+  },
+  {
+   "id": "P25-C05",
+   "es": "No dije que el informe estuviera terminado, sino que faltaba revisarlo.",
+   "en": "I did not say that the report was finished, but that it still needed reviewing.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 42,
+     "text": "No dije que el informe estuviera terminado",
+     "topic": "mood.assertion",
+     "claim_ids": [
+      "rejected-assertion"
+     ]
+    }
+   ],
+   "explanation": "No dije rejects the attribution of having said the report was finished, and the subjunctive marks that rejection. The sino clause corrects the record with what was actually said, namely that a review was pending. The sentence does not establish the report's overall state beyond that correction."
+  },
+  {
+   "id": "P25-C06",
+   "es": "La testigo negó que hubiera visto el camión aquella noche.",
+   "en": "The witness denied that she had seen the truck that night.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 57,
+     "text": "La testigo negó que hubiera visto el camión aquella noche",
+     "topic": "mood.assertion",
+     "claim_ids": [
+      "rejected-assertion"
+     ]
+    }
+   ],
+   "explanation": "Negó is a lexical denial of having seen the truck, not merely a denial of a prior act of speaking. La testigo is feminine, so she is the witness. The sentence reports the denial and makes no claim about whether the truck was actually seen."
+  },
+  {
+   "id": "P25-C07",
+   "es": "No he afirmado que el ascensor sea seguro.",
+   "en": "I have not claimed that the lift is safe.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 41,
+     "text": "No he afirmado que el ascensor sea seguro",
+     "topic": "mood.assertion",
+     "claim_ids": [
+      "rejected-assertion"
+     ]
+    }
+   ],
+   "explanation": "Afirmado is negated in the main clause, and the subjunctive marks the rejection of that attributed claim. The sentence denies having asserted safety; it does not assert that the lift is dangerous."
+  },
+  {
+   "id": "P25-C08",
+   "es": "Nadie ha dicho que la entrada sea gratuita.",
+   "en": "No one has said that admission is free.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 42,
+     "text": "Nadie ha dicho que la entrada sea gratuita",
+     "topic": "mood.assertion",
+     "claim_ids": [
+      "rejected-assertion"
+     ]
+    }
+   ],
+   "explanation": "Nadie is a negative subject for the reporting verb, and the subjunctive follows. The sentence denies that anyone made the claim; it gives no information about whether a fee is charged."
+  },
+  {
+   "id": "P25-C09",
+   "es": "No creo que el puente resista otra inundación.",
+   "en": "I do not think the bridge will withstand another flood.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 45,
+     "text": "No creo que el puente resista otra inundación",
+     "topic": "mood.assertion",
+     "claim_ids": [
+      "negative-belief"
+     ]
+    }
+   ],
+   "explanation": "No creo with the subjunctive expresses a negative belief. The natural inference is that the speaker expects the bridge not to withstand another flood, but that expectation is not proof that it will fail."
+  },
+  {
+   "id": "P25-C10",
+   "es": "No pensamos que esa medida reduzca el consumo.",
+   "en": "We do not think that measure will reduce consumption.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 45,
+     "text": "No pensamos que esa medida reduzca el consumo",
+     "topic": "mood.assertion",
+     "claim_ids": [
+      "negative-belief"
+     ]
+    }
+   ],
+   "explanation": "Pensamos reads as an ordinary present form here, and no before it induces the subjunctive. The sentence states a negative expectation; it does not measure whether the measure works."
+  },
+  {
+   "id": "P25-C11",
+   "es": "No me parece que el segundo plano sea más nítido.",
+   "en": "It does not seem to me that the second shot is sharper.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 48,
+     "text": "No me parece que el segundo plano sea más nítido",
+     "topic": "mood.assertion",
+     "claim_ids": [
+      "negative-belief"
+     ]
+    }
+   ],
+   "explanation": "Parecer with an indirect object, negated, takes the subjunctive. This is a negative assessment of sharpness, not an objective image comparison."
+  },
+  {
+   "id": "P25-C12",
+   "es": "Ella no se cree que ya hemos pagado la multa; aquí está el recibo.",
+   "en": "She does not believe that we have already paid the fine; here is the receipt.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 44,
+     "text": "Ella no se cree que ya hemos pagado la multa",
+     "topic": "mood.assertion",
+     "claim_ids": [
+      "negative-belief"
+     ]
+    }
+   ],
+   "explanation": "The complement stays in the indicative because the speaker presents the payment as true and offers the receipt as evidence, even though she does not believe it. The grammar does not prove the receipt is genuine or that the fine was in fact paid."
+  },
+  {
+   "id": "P25-C13",
+   "es": "No dudo de que el reloj funciona.",
+   "en": "I do not doubt that the clock works.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 32,
+     "text": "No dudo de que el reloj funciona",
+     "topic": "mood.assertion",
+     "claim_ids": [
+      "assertion"
+     ]
+    }
+   ],
+   "explanation": "Negating dudar yields an affirmative stance of certainty, and the indicative expresses it. This is not a negative-belief reading: the speaker affirms the clock's working rather than doubting it. Both moods occur with dudar in appropriate contexts."
+  },
+  {
+   "id": "P25-C14",
+   "es": "Me alegra que hayan abierto el gimnasio.",
+   "en": "I am glad they have opened the gym.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 39,
+     "text": "Me alegra que hayan abierto el gimnasio"
+    }
+   ],
+   "explanation": "This is an emotional reaction to a situation taken as given. It is grammatical, but it belongs to the reaction scope rather than to assertion, rejected assertion or negative belief."
+  },
+  {
+   "id": "P25-C15",
+   "es": "La enfermera le pidió que esperara fuera.",
+   "en": "The nurse asked the person to wait outside.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 40,
+     "text": "La enfermera le pidió que esperara fuera"
+    }
+   ],
+   "explanation": "This is a request complement, not an assertion. Le marks an indirect object without grammatical gender, so the English refers to the person asked and does not assign a gender; the sentence does not identify who that person was."
+  },
+  {
+   "id": "P25-C16",
+   "es": "Tal vez encuentren otro proveedor.",
+   "en": "Maybe they will find another supplier.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 33,
+     "text": "Tal vez encuentren otro proveedor"
+    }
+   ],
+   "explanation": "An independent modal adverb with the subjunctive marks possibility. It is grammatical, but it has no matrix negation and no reported assertion, so it is outside the three readings here."
+  },
+  {
+   "id": "P25-C17",
+   "es": "El electricista no vino el lunes.",
+   "en": "The electrician did not come on Monday.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 32,
+     "text": "El electricista no vino el lunes"
+    }
+   ],
+   "explanation": "This is a simple negated matrix clause with no subordinate clause, so there is no mood-selection contrast. It is grammatical and outside the scope of this article."
+  }
+ ]
+}
