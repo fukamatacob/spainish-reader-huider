@@ -130,7 +130,7 @@
      ]
     }
    ],
-   "explanation": "The sentence describes the fabric as easy to sew, and the old machine is one condition under which that holds. It does not assert that any sewing took place."
+   "explanation": "The sentence presents the fabric as suitable for sewing, even with an old machine. It describes a general characteristic rather than asserting a particular sewing event."
   },
   {
    "id": "P33-C07",
@@ -166,7 +166,7 @@
      ]
     }
    ],
-   "explanation": "The sentence states what is enough to remove the varnish. It does not assert that any varnish has actually been removed, and the second clause supports the dispositional reading by ruling out a solvent."
+   "explanation": "The sentence states what is enough to remove the varnish. It does not assert that any varnish has actually been removed, and the second clause supports the dispositional reading by stating that a solvent is unnecessary."
   },
   {
    "id": "P33-C09",
@@ -213,7 +213,7 @@
   {
    "id": "P33-C12",
    "es": "Los hermanos se felicitaron mutuamente.",
-   "en": "The brothers congratulated each other.",
+   "en": "The siblings congratulated each other.",
    "status": "negative",
    "links": [
     {
@@ -222,26 +222,26 @@
      "text": "Los hermanos se felicitaron mutuamente"
     }
    ],
-   "explanation": "The adverb shows a reciprocal action: each brother acted on the other. It is not a change of the subject with an unnamed cause."
+   "explanation": "The adverb shows a reciprocal action: each sibling acted on the other. The masculine plural need not mean that all are male. It is not a change of the subject with an unnamed cause."
   },
   {
    "id": "P33-C13",
-   "es": "Se entrevistó a tres aspirantes.",
-   "en": "Three applicants were interviewed.",
+   "es": "Se escoltó a cuatro testigos hasta la salida.",
+   "en": "Four witnesses were escorted to the exit.",
    "status": "negative",
    "links": [
     {
      "start": 0,
-     "end": 31,
-     "text": "Se entrevistó a tres aspirantes"
+     "end": 44,
+     "text": "Se escoltó a cuatro testigos hasta la salida"
     }
    ],
-   "explanation": "The personal direct object with a plus the singular verb marks an impersonal construction: an unstated person interviewed them. It is not a change of the subject."
+   "explanation": "A cuatro testigos is a personal direct object, and escoltó remains singular. This is an impersonal construction with se, not a pronominal change of state."
   },
   {
    "id": "P33-C14",
    "es": "Nos arrepentimos de haber rechazado la invitación.",
-   "en": "We regret having turned down the invitation.",
+   "en": "We regretted having turned down the invitation.",
    "status": "negative",
    "links": [
     {
@@ -250,7 +250,7 @@
      "text": "Nos arrepentimos de haber rechazado la invitación"
     }
    ],
-   "explanation": "Arrepentirse is inherently pronominal, and here it reports a feeling rather than this kind of change. A lexically pronominal verb is not the target construction, although an emotional change can be described with one."
+   "explanation": "Arrepentirse is lexically pronominal. In this example the focus is on regret about a prior action, not an alternation between a causing subject and a changed entity. The Spanish form is the same in the present and the preterite for this person, so the English past is one chosen natural rendering and the tense is not uniquely fixed by the form. Lexical pronominality and change-of-state meanings can overlap."
   }
  ]
 }

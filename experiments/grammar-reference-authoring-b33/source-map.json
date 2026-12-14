@@ -3,7 +3,7 @@
  "sources": {
   "ngle-41-13": {
    "url": "https://www.rae.es/gramática/sintaxis/las-construcciones-medias-i-los-verbos-pronominales",
-   "section": "NGLE §41.13a, c, h-j, n, p",
+   "section": "NGLE §41.13a, c, f–i, n, p",
    "access": "direct",
    "supports": "The pronominal morph is not an argument of the verb (§41.13f). \"Voz media\" is applied traditionally to intransitive verbs denoting changes of state and processes experienced by a subject that does not usually exercise direct control (§41.13c). The choice between a middle and a reflexive reading of a pronominal sentence depends on context or situation (§41.13g), and doubling with a sí mismo or agent-oriented expressions selects or favours one reading (§41.13h-i). Only some pronominal verbs are unaccusative; many take a single argument, as with fields drying (§41.13n). A large group denotes changes of state or affective and emotional processes, and this group includes arrepentirse (§41.13p).",
    "limit": "Describes the pronominal class and its readings; it does not say that every se with an unnamed cause is this construction, and §41.13w notes variation across the Hispanic world without quantitative data.",
@@ -42,7 +42,7 @@
    "section": "DPD, se, §1b-d, §2.1a-b, §2.2",
    "access": "direct",
    "supports": "§1b: reflexive se where the subject acts on itself, with a sí mismo as reinforcement; reciprocal se where several individuals act on one another. §1d: the se of necessarily pronominal verbs has no syntactic function, and the traditional voz media expresses that what the verb denotes happens to the subject, without a known cause or where the cause does not matter. §2.1a-b: impersonal se has no grammatical subject, always a third-person singular verb, and keeps the singular with a plural personal direct object. §2.2: pasiva refleja has a patient subject that determines singular or plural agreement, and normally no agent phrase.",
-   "limit": "A dictionary entry giving the classification and examples; it does not supply a decision procedure for ambiguous cases, and its statement about the middle value is a general characterisation, not a test.",
+   "limit": "A dictionary entry giving the classification and examples; it does not supply a decision procedure for ambiguous cases, and its statement about the middle value is a general characterisation, not a test. The official rae.es page returned HTTP 403 to the fetcher, so this entry was read from the ASALE mirror recorded in retrieved_url.",
    "access_date": "2026-12-14",
    "retrieved_url": "https://temporalweb.asale.org/dpd/se"
   }
@@ -68,10 +68,10 @@
       "ngle-41-11",
       "dpd-se"
      ],
-     "claim": "A related se construction can present an operation as easy or hard to perform on something, as a general property rather than a particular event. This reading is a marked boundary contrast with the agreeing passive: it need not describe a change-of-state event, and it is not the same syntactic structure. Generic tense, an inanimate subject and an ease modifier each help but are not sufficient on their own, and a general property, a particular event and a routine procedure must be kept apart."
+     "claim": "A related se construction can describe a general property of an entity, such as how readily an operation can be performed on it or what conditions allow that operation. NGLE §41.11o–q treats mediopassives as a subclass of generic pasivas reflejas. This is a boundary contrast with the pronominal change-of-state construction, not a claim that dispositional readings are syntactically separate from all agreeing passives. Present tense, an inanimate subject and an ease modifier do not individually establish the reading. Distinguish a general property from a particular event and a recurring procedure."
     }
    ],
-   "operational_limit": "Ambiguous se sentences may admit several readings, and the batch defines no precedence and no surface classifier; reflexive, reciprocal, passive, impersonal and lexical readings are boundary controls only."
+   "operational_limit": "Ambiguous se sentences may admit several readings, and the batch defines no precedence and no surface classifier; reflexive, reciprocal, passive, impersonal and lexical readings are boundary controls only. Lexical pronominality and affected-dative readings may overlap with change of state; neither is an automatic exclusion."
   }
  ]
 }
