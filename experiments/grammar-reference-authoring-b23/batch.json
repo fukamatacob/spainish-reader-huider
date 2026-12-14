@@ -6,7 +6,7 @@
    "id": "tense.future-time",
    "pattern": "future morphology, ir a + infinitive, future perfect or a prospective present",
    "function": "Spanish locates a situation after the relevant present point in more than one way. The simple future and ir a + infinitive project an event, the future perfect places it before a later reference point, and a present indicative form can acquire a future reading from its context. The form marks the construction; the temporal anchor and the discourse supply the reading.",
-   "usage": "Spanish has several ways to talk about a later time. The verb form and the temporal context both matter; other ways of expressing future time also exist.\n\nThe simple future is a single conjugated verb: El martes recibirás el presupuesto (You will receive the estimate on Tuesday). It can express a prediction, a promise or another statement about a coming event. These uses do not establish that the event will actually happen. In historical narration a shifted reference point can also affect the interpretation of a future form.\n\nThe construction ir a plus an infinitive often presents a later event in relation to a current situation or intention. Voy a coser las cortinas esta tarde expresses an intention; Con ese viento, la maceta va a caer expresses a prediction based on present circumstances. No one needs to intend the event. The construction is not limited to the immediate future, and the simple future can also describe plans. In Voy al quiosco a comprar el periódico, ir instead describes movement to a place for a purpose.\n\nThe future perfect combines the future of haber with a participle. Para septiembre habrán pintado el puente (By September they will have painted the bridge) presents the painting as completed by a future reference point. It does not mean the painting is already complete, nor does it guarantee real-world completion. A later event or a time expression can establish that reference point.\n\nA present indicative form can also refer to the future: El próximo viernes abre la piscina municipal. A schedule or other contextual cues usually supply the anchor; an explicit time expression is not always required, and the form itself remains present.\n\nDo not read all future forms as later events. In No contesta al teléfono; estará reunida, the speaker is making a guess about the present. The future perfect can also express a guess about an earlier situation. Those conjectural readings differ from the temporal ones. None of these forms is inherently more certain than another; compare the time expressions, the construction and the surrounding discourse before choosing an interpretation.",
+   "usage": "Spanish has several ways to talk about a later time. The verb form and the temporal context both matter; other ways of expressing future time also exist.\n\nThe simple future is a single conjugated verb: El martes recibirás el presupuesto (You will receive the estimate on Tuesday). It can express a prediction, a promise or another statement about a coming event. These uses do not establish that the event will actually happen. In historical narration a shifted reference point can also affect the interpretation of a future form.\n\nThe construction ir a plus an infinitive often presents a later event in relation to a current situation or intention. Voy a coser las cortinas esta tarde expresses an intention; Con ese viento, la maceta va a caer expresses a prediction based on present circumstances. No one needs to intend the event. The construction is not limited to the immediate future, and the simple future can also describe plans. In Voy al quiosco a comprar el periódico, ir instead describes movement to a place for a purpose.\n\nThe future perfect combines the future of haber with a participle. Para septiembre habrán pintado el puente (By September they will have painted the bridge) presents the painting as completed by a future reference point. It does not tell us whether the painting is already complete, or guarantee that it will be. A later event or a time expression can establish that reference point.\n\nA present indicative form can also refer to the future: El próximo viernes abre la piscina municipal. A schedule or other contextual cues usually supply the anchor; an explicit time expression is not always required, and the form itself remains present.\n\nDo not read all future forms as later events. In No contesta al teléfono; estará reunida, the speaker is making a guess about the present. The future perfect can also express a guess about an earlier situation. Those conjectural readings differ from the temporal ones. No form alone guarantees the outcome; compare the time expressions, the construction and the surrounding discourse before choosing an interpretation.",
    "example": {
     "es": "Cuando empiece el concierto, el técnico apagará las luces del vestíbulo.",
     "en": "When the concert starts, the technician will turn off the lobby lights."
@@ -22,7 +22,7 @@
     "future-perfect-time",
     "futurate-present"
    ],
-   "uncertainty": "The four constructions overlap and are compared here as temporal resources, not as separate semantic capabilities: planned-prospective maps to aspect.prospective.prospective, future-perfect-time to tense.anterior.future-anterior, and futurate-present to tense.future-time.futurate-present, already reached by the scheduled reading in the present-tense article. Other modal, speech-act and retrospective uses are boundaries only. The article makes no frequency, regional or register comparison and no certainty ranking between forms."
+   "uncertainty": "These constructions overlap in temporal use. Future forms may also express conjecture, and the periphrasis may describe prospectivity relative to a different reference point. The time anchor and context matter."
   }
  ],
  "cases": [
@@ -60,7 +60,7 @@
      ]
     }
    ],
-   "explanation": "Enviaré is the simple future and cuando termine is a present subjunctive in a temporal clause, not a future indicative. The temporal clause sets the moment; nothing here requires the promise to be fulfilled."
+   "explanation": "Enviaré is the simple future and cuando termine is a present subjunctive in a temporal clause, not a future indicative. The temporal clause sets the moment. The statement does not establish that the sending will actually take place; the English uses one natural reading of termine without implying that its morphology uniquely marks first person."
   },
   {
    "id": "P23-C03",
@@ -96,7 +96,7 @@
      ]
     }
    ],
-   "explanation": "Voy a plus the infinitive presents a plan in relation to the present situation described in the first clause. The annotation covers the periphrasis, not that separate current clause; the sentence does not say the repair is finished."
+   "explanation": "Voy a plus the infinitive presents a plan in relation to the present situation described in the first clause. The sentence does not say the repair is finished."
   },
   {
    "id": "P23-C05",
@@ -114,7 +114,7 @@
      ]
     }
    ],
-   "explanation": "The prediction rests on present evidence, the visible crack. The shelf is not literally moving and no intention is involved; the periphrasis expresses a prospective event, not a plan."
+   "explanation": "The prediction rests on present evidence, the visible crack. Ir is an auxiliary here, not a verb describing movement toward a destination; the shelf has no intention. The periphrasis expresses a prospective event, not a plan."
   },
   {
    "id": "P23-C06",
@@ -222,7 +222,7 @@
      ]
     }
    ],
-   "explanation": "Cenamos can be read as a present form, and the future time expression selects the prospective reading. Ya reservé is a separate past clause and lies outside the annotation; it supports the plan but is not the target construction."
+   "explanation": "Cenamos is morphologically identical in the present and the preterite, and the future time expression selects the present reading. Ya reservé is a separate past clause and is not the target construction; it supports the plan but does not guarantee it."
   },
   {
    "id": "P23-C12",
@@ -310,7 +310,7 @@
      "text": "Cuando vuelvas, avísame"
     }
    ],
-   "explanation": "Vuelvas is a present subjunctive with prospective meaning and avísame is an imperative. The sentence has future reference but neither is a target present indicative; it acknowledges the prospective sense and marks the boundary."
+   "explanation": "Vuelvas is a present subjunctive with prospective meaning and avísame is an imperative. The sentence has future reference, but vuelvas and avísame are grammatical in their own right and neither is one of the four constructions covered here."
   }
  ]
 }
