@@ -1,0 +1,422 @@
+{
+ "version": 1,
+ "batch_id": "B09",
+ "entries": [
+  {
+   "id": "argument.copula",
+   "pattern": "ser or estar + adjective; ser + noun",
+   "function": "With an adjective, ser attributes a property to the referent as a characteristic, without relating it to a particular occasion; estar presents the property as holding in a given situation, often as something the speaker perceives against prior knowledge or expectation. With a noun, ordinary identity, class and profession predicates take ser.",
+   "usage": "The choice is not a permanent/transitory switch. A post held for a limited period still takes ser, an irreversible state takes estar, and adjectives that normally take ser admit estar when they describe behaviour on one occasion. Stage predicates normally need explicit or implicit temporal anchoring, which is why expressions such as hoy or en la reunión make estar natural. Not every adjective alternates freely, and some change meaning: Es una alumna muy lista ('clever') against La mesa ya está lista ('ready').",
+   "example": {
+    "es": "La abogada es muy prudente.",
+    "en": "The lawyer is very cautious."
+   },
+   "contrast": {
+    "es": "La abogada estuvo muy prudente durante la negociación.",
+    "en": "The lawyer was very cautious during the negotiation.",
+    "distinction": "The first sentence attributes caution to her as a characteristic; the second records how she acted in one particular negotiation. Both can be true at once, and neither says how long the property lasts or that she will change."
+   },
+   "claim_ids": [
+    "individual-vs-stage",
+    "adjective-shift",
+    "identity-predication"
+   ],
+   "uncertainty": "The grammar presents the aspectual reading as the dominant current analysis, not as a mechanical rule. Individual predicates can denote properties that later change, and stage predicates can hold for long periods, so neither verb by itself guarantees duration, change or a return to a previous state."
+  },
+  {
+   "id": "clause.existential",
+   "pattern": "hay / había / hubo + noun phrase; estar + location",
+   "function": "Impersonal haber presents the existence or presence of something, usually a new referent, and often locates it in a setting. Locative estar says where an identifiable person or thing is.",
+   "usage": "Existential haber commonly takes an indefinite or bare noun phrase, while locative estar normally takes a definite one; this is a strong tendency with documented exceptions, not an absolute rule. When the noun denotes an event, ser can locate it in place or time, whereas a person or a material object is located with estar. The finite verb of existential haber stays singular in formal general Spanish even with a plural noun phrase; plural concord is documented in informal speech and does not change the meaning.",
+   "example": {
+    "es": "Hay un gato en el tejado.",
+    "en": "There is a cat on the roof."
+   },
+   "contrast": {
+    "es": "El gato está en el tejado.",
+    "en": "The cat is on the roof.",
+    "distinction": "The first sentence introduces a cat as a new referent and adds where it is; the second locates a cat the hearer can already identify. The indefinite/definite difference is the normal pattern, not a rule that permits no exceptions in either direction."
+   },
+   "claim_ids": [
+    "existence-vs-location",
+    "event-location",
+    "impersonal-haber",
+    "definiteness-restriction"
+   ],
+   "uncertainty": "Normative sources recommend the singular with existential haber while documenting plural concord as widespread; the entry describes that variation without treating it as a separate construction or as evidence about where a speaker is from. Definite noun phrases with haber occur in documented contexts, so the restriction is stated as a tendency."
+  },
+  {
+   "id": "argument.experiencer",
+   "pattern": "a + person + le/les + gustar / faltar + noun phrase",
+   "function": "In gustar-type constructions the dative marks the person who experiences the reaction and the thing liked is the grammatical subject, which controls agreement. In the faltar frame the missing or needed entity is the subject and controls agreement, while the dative names the participant to which the lack pertains.",
+   "usage": "The verb agrees with the liked or missing entity, not with the dative: a singular subject takes gusta or falta, a plural subject takes gustan or faltan. The subject can be a noun phrase, an infinitive or a finite clause; with an infinitive the verb stays singular, as in A los niños les gusta jugar en el patio, and the faltar frame patterns the same way, as in A la mesa le falta una pata. English usually puts the experiencer in subject position, which is an idiomatic equivalent rather than a word-for-word inversion. Not every dative is an experiencer, and not every verb of emotion uses this frame; the dative pronoun here is also not the direct-object pronoun treated under clitic.object, which describes a different set of forms and functions.",
+   "example": {
+    "es": "A mi hermano le gusta el cine de terror.",
+    "en": "My brother likes horror films."
+   },
+   "contrast": {
+    "es": "A mi hermano le gustan las películas de terror.",
+    "en": "My brother likes horror films.",
+    "distinction": "The liked thing is singular in the first sentence and plural in the second, so the verb changes from gusta to gustan while the dative le stays the same. The dative marks who does the liking; the number of the liked entity drives the agreement."
+   },
+   "claim_ids": [
+    "liking",
+    "need-or-lack",
+    "stimulus-vs-experiencer"
+   ],
+   "uncertainty": "Calling the dative of faltar an experiencer is contested: the grammar lists faltar among verbs of need, adequacy or sufficiency, and the glossary notes that extending the experiencer label to such stative predicates is debated. The entry therefore describes the participant as the one the lack pertains to and does not claim a feeling or ownership."
+  }
+ ],
+ "cases": [
+  {
+   "id": "P09-C01",
+   "es": "Clara es arquitecta.",
+   "en": "Clara is an architect.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 19,
+     "text": "Clara es arquitecta",
+     "topic": "argument.copula",
+     "claim_ids": [
+      "identity-predication"
+     ]
+    }
+   ],
+   "explanation": "The sentence assigns Clara to a profession with a nominal predicate, which is the ordinary use of ser. It says nothing about how long she has practised, and the form does not present the profession as temporary."
+  },
+  {
+   "id": "P09-C02",
+   "es": "Elena es muy tranquila.",
+   "en": "Elena is very calm.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 6,
+     "end": 22,
+     "text": "es muy tranquila",
+     "topic": "argument.copula",
+     "claim_ids": [
+      "individual-vs-stage"
+     ]
+    }
+   ],
+   "explanation": "With a character adjective and ser, the sentence characterizes Elena. It does not mean that she is calm only for a limited period; the characterization is presented without reference to a particular occasion."
+  },
+  {
+   "id": "P09-C03",
+   "es": "Hoy Elena está muy tranquila.",
+   "en": "Today Elena is very calm.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 28,
+     "text": "Hoy Elena está muy tranquila",
+     "topic": "argument.copula",
+     "claim_ids": [
+      "individual-vs-stage"
+     ]
+    }
+   ],
+   "explanation": "The adverb hoy and the verb estar present Elena's calmness as holding on this occasion. That does not contradict the characterizing statement in the previous sentence, and it does not say how long the state will last."
+  },
+  {
+   "id": "P09-C04",
+   "es": "Daniel es listo.",
+   "en": "Daniel is clever.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 7,
+     "end": 15,
+     "text": "es listo",
+     "topic": "argument.copula",
+     "claim_ids": [
+      "adjective-shift"
+     ]
+    }
+   ],
+   "explanation": "With ser, listo means 'clever' or 'sharp'. The sentence describes Daniel's intelligence, not his readiness for anything."
+  },
+  {
+   "id": "P09-C05",
+   "es": "Daniel está listo para salir.",
+   "en": "Daniel is ready to go out.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 7,
+     "end": 28,
+     "text": "está listo para salir",
+     "topic": "argument.copula",
+     "claim_ids": [
+      "adjective-shift"
+     ]
+    }
+   ],
+   "explanation": "With estar and the complement para salir, listo means 'ready' or 'prepared'. The change of copula signals a different lexical meaning, not a temporary version of the same cleverness."
+  },
+  {
+   "id": "P09-C06",
+   "es": "El perro está muerto.",
+   "en": "The dog is dead.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 9,
+     "end": 20,
+     "text": "está muerto",
+     "topic": "argument.copula",
+     "claim_ids": [
+      "individual-vs-stage"
+     ]
+    }
+   ],
+   "explanation": "Death is an irreversible state, yet the sentence uses estar because the state is understood as the outcome of a change. The sentence does not say when or how the dog died, and it shows that estar does not mean 'temporarily'."
+  },
+  {
+   "id": "P09-C07",
+   "es": "Hay dos farmacias cerca de la estación.",
+   "en": "There are two pharmacies near the station.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 17,
+     "text": "Hay dos farmacias",
+     "topic": "clause.existential",
+     "claim_ids": [
+      "existence-vs-location",
+      "definiteness-restriction"
+     ]
+    }
+   ],
+   "explanation": "Impersonal haber presents the existence of two pharmacies and adds where they are. The noun phrase is indefinite, which is the ordinary pattern for this construction."
+  },
+  {
+   "id": "P09-C08",
+   "es": "Las dos farmacias están cerca de la estación.",
+   "en": "The two pharmacies are near the station.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 23,
+     "text": "Las dos farmacias están",
+     "topic": "clause.existential",
+     "claim_ids": [
+      "existence-vs-location",
+      "definiteness-restriction"
+     ]
+    }
+   ],
+   "explanation": "Here the pharmacies are presented as identifiable and the verb estar says where they are. The contrast with the previous sentence is between introducing an entity and locating a known one."
+  },
+  {
+   "id": "P09-C09",
+   "es": "La charla es en la biblioteca.",
+   "en": "The talk is in the library.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 29,
+     "text": "La charla es en la biblioteca",
+     "topic": "clause.existential",
+     "claim_ids": [
+      "event-location"
+     ]
+    }
+   ],
+   "explanation": "Charla denotes an event, so ser locates it in place. The sentence says where the event is to be held; it does not report that the talk has already taken place."
+  },
+  {
+   "id": "P09-C10",
+   "es": "El ponente está en la biblioteca.",
+   "en": "The speaker is in the library.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 32,
+     "text": "El ponente está en la biblioteca",
+     "topic": "clause.existential",
+     "claim_ids": [
+      "event-location"
+     ]
+    }
+   ],
+   "explanation": "The subject denotes a person, not an event, so the location is expressed with estar. This is the same place as in the previous sentence, but a different kind of entity is being located."
+  },
+  {
+   "id": "P09-C11",
+   "es": "Había muchas bicicletas en el patio.",
+   "en": "There were many bicycles in the courtyard.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 23,
+     "text": "Había muchas bicicletas",
+     "topic": "clause.existential",
+     "claim_ids": [
+      "impersonal-haber"
+     ]
+    }
+   ],
+   "explanation": "The existential verb is singular although the noun phrase is plural, which is the recommended formal pattern. The sentence simply reports the presence of the bicycles."
+  },
+  {
+   "id": "P09-C12",
+   "es": "Habían muchas bicicletas en el patio.",
+   "en": "There were many bicycles in the courtyard.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 24,
+     "text": "Habían muchas bicicletas",
+     "topic": "clause.existential",
+     "claim_ids": [
+      "impersonal-haber"
+     ]
+    }
+   ],
+   "explanation": "The plural verb form is documented in informal speech, but the existential meaning is the same as in the previous sentence. It is not a different construction, and the form alone says nothing about the speaker's origin."
+  },
+  {
+   "id": "P09-C13",
+   "es": "A Julia le gusta esta novela.",
+   "en": "Julia likes this novel.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 28,
+     "text": "A Julia le gusta esta novela",
+     "topic": "argument.experiencer",
+     "claim_ids": [
+      "liking"
+     ]
+    }
+   ],
+   "explanation": "Julia is the one who likes the novel; she is named by the dative pronoun le, made explicit by a Julia. The novel is the grammatical subject and is singular, so the verb is gusta."
+  },
+  {
+   "id": "P09-C14",
+   "es": "A Julia le gustan estas novelas.",
+   "en": "Julia likes these novels.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 31,
+     "text": "A Julia le gustan estas novelas",
+     "topic": "argument.experiencer",
+     "claim_ids": [
+      "liking"
+     ]
+    }
+   ],
+   "explanation": "The experiencer is the same, but the liked thing is now plural, so the verb changes to gustan. Agreement tracks the subject, not the dative."
+  },
+  {
+   "id": "P09-C15",
+   "es": "Me gusta cocinar para mis amigos.",
+   "en": "I like cooking for my friends.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 32,
+     "text": "Me gusta cocinar para mis amigos",
+     "topic": "argument.experiencer",
+     "claim_ids": [
+      "stimulus-vs-experiencer"
+     ]
+    }
+   ],
+   "explanation": "The speaker is the experiencer, marked by me, and the infinitive phrase cocinar para mis amigos is the subject. An infinitival subject is singular, so the verb stays gusta."
+  },
+  {
+   "id": "P09-C16",
+   "es": "Nos faltan dos sillas.",
+   "en": "We are missing two chairs.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 21,
+     "text": "Nos faltan dos sillas",
+     "topic": "argument.experiencer",
+     "claim_ids": [
+      "need-or-lack"
+     ]
+    }
+   ],
+   "explanation": "Two chairs are missing, and the plural dos sillas is the subject that controls faltan. The dative nos names the group to which the lack pertains; the sentence does not say that anyone forgot the chairs."
+  },
+  {
+   "id": "P09-C17",
+   "es": "Al contrato le falta una firma.",
+   "en": "The contract is missing a signature.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 30,
+     "text": "Al contrato le falta una firma",
+     "topic": "argument.experiencer",
+     "claim_ids": [
+      "need-or-lack"
+     ]
+    }
+   ],
+   "explanation": "The missing item is una firma, which is singular and controls falta. The dative le refers to the contract, a document rather than a person, so it is not someone experiencing a feeling."
+  },
+  {
+   "id": "P09-C18",
+   "es": "Julia lee una novela.",
+   "en": "Julia reads a novel.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 9,
+     "text": "Julia lee"
+    }
+   ],
+   "explanation": "This is an ordinary transitive clause with an agent subject and a direct object. None of the three B09 topics applies: there is no copula, no existential verb and no dative experiencer."
+  },
+  {
+   "id": "P09-C19",
+   "es": "Han cerrado las ventanas.",
+   "en": "They have closed the windows.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 11,
+     "text": "Han cerrado"
+    }
+   ],
+   "explanation": "Han is the auxiliary haber of a compound past tense, used with a participle. The existential construction and its singular agreement are not involved here, so the sentence falls outside the batch."
+  },
+  {
+   "id": "P09-C20",
+   "es": "La puerta fue cerrada por el guardia.",
+   "en": "The door was closed by the guard.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 10,
+     "end": 21,
+     "text": "fue cerrada"
+    }
+   ],
+   "explanation": "Fue is the passive auxiliary ser, not a copula with an attribute. The passive and participle-result patterns belong to a different article, so this case is negative for the batch."
+  }
+ ]
+}
