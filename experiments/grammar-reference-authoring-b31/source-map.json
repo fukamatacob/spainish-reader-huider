@@ -1,0 +1,137 @@
+{
+ "version": 1,
+ "sources": {
+  "ngle-14-1": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/definici%C3%B3n-clases-de-art%C3%ADculos-sus-propiedades-fundamentales",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/definici%C3%B3n-clases-de-art%C3%ADculos-sus-propiedades-fundamentales",
+   "section": "NGLE §14.1a, b and r",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§14.1a defines the article as a determiner that delimits the denotation and reference of the noun phrase, and states that its fundamental role is to specify whether what the noun or phrase designates is or is not information already shared. It says the definite article marks a phrase the hearer is supposed to find identifiable, and lists reasons for that: the hearer may have written the thing, it may have been mentioned before, it may belong to shared knowledge, or any other reason that activates its presence. §14.1b states that the choice of article does not depend on the objective properties of the entity but on the information accessible to the hearer, that the speaker implicitly makes a hypothesis about the addressee's ability to identify, and that this presupposition may or may not be shared; it gives literary exchanges in which a hearer asks which object is meant. §14.1r states that the article occupies the first position in the noun phrase it belongs to, so it precedes the noun and all its complements, and it precedes quantifiers except todo.",
+   "limit": "§14.1 states identification as a required presupposition, and §14.1b explicitly allows that the presupposition can fail; it does not claim that every definite phrase is actually identified by the hearer, nor that a definite phrase must have been mentioned earlier. No frequency data is taken from it."
+  },
+  "ngle-14-5": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/an%C3%A1fora-directa-y-an%C3%A1fora-asociativa",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/an%C3%A1fora-directa-y-an%C3%A1fora-asociativa",
+   "section": "NGLE §14.5a, b, c and k",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§14.5a distinguishes direct anaphora, where the definite phrase and a previous expression designate the same entity, from an associated link of a lexical or pragmatic kind. It states that the associated element delimits a domain in which the definite phrase meets the requirement of uniqueness. §14.5b describes associative anaphora, in which a definite phrase can be used at its first appearance because of a link to an entity already introduced, and states that the part so designated appears as definite without having been presented previously. §14.5c states that the element with which an associated non-coreferent phrase is licensed is called its anchor, and that such an element is not its antecedent because the two do not share reference. §14.5k states that uniqueness in a given domain is a necessary condition for making a phrase identifiable, and then records exceptions in which a definite phrase appears at first mention without designating a unique object, such as a body part in a sentence describing a blow or a gesture.",
+   "limit": "§14.5 qualifies uniqueness as necessary in the general case and then lists exceptions, so this record is not used to claim that every definite phrase is unique in its domain. The body-part material is cross-checked against NGLE §18.7. Its examples are not reproduced here."
+  },
+  "ngle-15-4": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/an%C3%A1fora-y-primera-menci%C3%B3n",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/an%C3%A1fora-y-primera-menci%C3%B3n",
+   "section": "NGLE §15.4a, c, f and g",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§15.4a states that the indefinite article is used generally to indicate that what the phrase designates is not identifiable by the hearer, and derives from this its inability to sustain direct anaphora. §15.4c states that it has become the mark of first mention for referents that do not meet the uniqueness condition, and that the information a hearer uses to identify referents can also come from situational factors, pragmatic competence or world knowledge. §15.4f states that the anchoring relations described for definite phrases extend to indefinite phrases that do not introduce new entities but elements circumscribed to a domain already introduced, and shows an indefinite linked to an already mentioned object as anchor. §15.4g describes associative anaphora where the anchor of an indefinite phrase is an expression introduced earlier, and notes that the indefinite does not reproduce the earlier expression exactly but links to it through a synonym or similar lexical relation. §15.4h states that an indefinite can be the first mention of an individual whom one participant is assumed to know but the reader or hearer is not.",
+   "limit": "§15.4 describes the indefinite as the mark of first mention and not as a mark of non-specificity, and §15.4h shows a mentioned individual assumed known to the speaker. The record is not used to claim that every indefinite is non-specific or unknown to the speaker. Its examples are not reproduced."
+  },
+  "ngle-14-2": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/formas-del-art%C3%ADculo-determinado-i-distribuci%C3%B3n-de-variantes",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/formas-del-art%C3%ADculo-determinado-i-distribuci%C3%B3n-de-variantes",
+   "section": "NGLE §14.2a, b, h, i, j, k, l, m, n, ñ, o, p, q, r, s, t, u and v",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§14.2a lists the simple forms of the definite article and gives, under feminine singular, both la and el, with el shown before a noun such as aula, while the feminine plural is las. §14.2b states that for the feminine singular two variants coexist: el, of very restricted distribution, used only before feminine nouns whose first phoneme is stressed /a/, and la elsewhere as the unmarked realisation. §14.2h states that the feminine article el is chosen for morphophonological reasons and shows that article and noun must be in contact: it accepts la atormentada alma and la misma hada and rejects el atormentada alma and el mismo hada, and it states that the feminine el is used only when the following element is a noun, so an adjective beginning with stressed /a/ does not take it. §14.2i states that the rule applies to feminine nouns written with initial a- or ha- when the first syllable is stressed and the h has no sound, and that such nouns may or may not carry an accent. §14.2j–v record the exceptions: names of letters, trade names, surnames, acronyms, place names, personal nouns of common gender, and compounds such as altavoz, where el is the ordinary masculine article rather than the feminine variant.",
+   "limit": "§14.2 restricts the feminine el to feminine nouns with initial stressed /a/ or silent ha, requires contact with the noun, and lists a range of lexical and proper-name exceptions. The record is used for the ordinary common-noun pattern only, and the batch does not generalise it to every word beginning with a or to demonstratives."
+  },
+  "ngle-14-3": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/formas-del-art%C3%ADculo-determinado-ii-el-art%C3%ADculo--en-las-construcciones-contractas",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/formas-del-art%C3%ADculo-determinado-ii-el-art%C3%ADculo--en-las-construcciones-contractas",
+   "section": "NGLE §14.3b, c and g",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§14.3b states that al and del are not properly articles but the amalgam of the monosyllabic prepositions de and a with the form el of the definite article in the singular, and that the contraction happens systematically wherever those prepositions meet the masculine singular definite article. §14.3c states that the contraction does not occur when el is an integral part of a naming expression, generally a proper name, and contrasts a phrase with the ordinary article against one with such a name; it also notes that the contraction is usual in speech even with some names. §14.3g states that the contraction rule requires strict adjacency of the two components, and that any intervening element blocks the amalgam.",
+   "limit": "§14.3 states that al and del are a preposition plus the article, and that the only exception it describes for ordinary use is the integral article inside a proper name. The record is not used to claim any gender property of the contraction itself, and the batch mentions the proper-name exception without building a taxonomy of names."
+  },
+  "ngle-18-7": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/alternancias-de-presencia-y-ausencia-de-posesivos",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/alternancias-de-presencia-y-ausencia-de-posesivos",
+   "section": "NGLE §18.7a, b, c, d, e, f and g",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§18.7a states that the definite article expresses possession in Spanish in contexts where other languages would use a possessive, and lists the lexical properties of the noun, the lexical properties of the verb and the position and syntactic function of the possessor as factors. §18.7b calls these inalienable-possession constructions and states that the article is generally preferred to the possessive with body parts, giving rejected possessive alternatives. §18.7c states that if the noun is modified by a qualifying adjective the possessive remains possible and is sometimes preferable. §18.7d states that the nouns taking the possessive article include body parts and objects of the personal sphere. §18.7e states that the possessive article is typical of verbs denoting natural or characteristic movements, especially with the sympathetic or possessive dative. §18.7f and §18.7g state that with other verbs the inalienable relation can be lost and the object presented as external, so the possessive is needed to denote possession, and that the sympathetic dative can establish the connection the article does not mark on its own.",
+   "limit": "§18.7 presents the choice between article and possessive as depending on noun, verb and position, and states that with other verbs the relation can be lost. The record therefore does not support a claim that the article alone marks the possessor, and the batch says the possessor comes from the construction. No frequency data is taken from it."
+  },
+  "ngle-17-5": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/los-demostrativos-pospuestos",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/los-demostrativos-pospuestos",
+   "section": "NGLE §17.5a, b, c and d",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§17.5a states that the article always precedes the noun, and that demonstratives can also be used in postnominal position in syntactic groups headed by definite articles or by possessives. §17.5b states that the co-occurrence of the definite article and the demonstrative is a marked option compared with a single determiner, the article supplying the identification associated with definiteness while the demonstrative contributes locating information. §17.5c states that the postnominal demonstrative keeps its definiteness value, which is why it is incompatible with the indefinite article and with numerals on their own. §17.5d states that phrases with a definite article and a postnominal demonstrative usually carry emphasis and often express distance, irony or similar connotations.",
+   "limit": "§17.5 describes the postnominal demonstrative in groups headed by an article or possessive. It does not claim that a prepositional or prenominal demonstrative can co-occur with the article, and it does not assign a deictic distance to any example independently of context; the batch draws no such conclusion."
+  }
+ },
+ "topics": [
+  {
+   "topic": "determiner.identifiability",
+   "claims": [
+    {
+     "id": "definite-identifiable",
+     "claim": "The definite article presents a referent as identifiable in the context: the hearer is expected to be able to single it out. That identifiability can come from earlier mention, from the situation, from shared knowledge or from a link to something already introduced, so a definite phrase need not have been mentioned before. The speaker's assumption can also fail, so the article does not prove that the hearer actually identified the referent.",
+     "status": "supported",
+     "sources": [
+      "ngle-14-1",
+      "ngle-14-5",
+      "ngle-15-4"
+     ]
+    },
+    {
+     "id": "indefinite-introduction",
+     "claim": "The indefinite article marks a phrase as not presented as identifiable to the hearer, which makes it the usual mark of a first mention. It does not follow that the speaker has nobody or nothing particular in mind: an indefinite can refer to a particular individual the speaker knows, and it is not a mark of non-specificity.",
+     "status": "supported",
+     "sources": [
+      "ngle-15-4",
+      "ngle-14-1"
+     ]
+    },
+    {
+     "id": "stressed-a-article",
+     "claim": "Before ordinary feminine singular common nouns whose first sound is stressed /a/ or silent ha, the form el is the feminine variant of the article, and the noun and its adjectives stay feminine. The variant depends on contact with the noun, so an intervening adjective brings back la, and the plural is las. This is a change of article form, not of the noun's gender, and it does not extend to every word beginning with a or to demonstratives.",
+     "status": "supported",
+     "sources": [
+      "ngle-14-2"
+     ]
+    },
+    {
+     "id": "inalienable-definite",
+     "claim": "With body parts and similar inalienable possessions, Spanish commonly uses the definite article where other languages use a possessive, and the possessor is recovered from the construction, typically the subject or a dative pronoun, not from the article itself. The choice depends on the noun, the verb and the position of the possessor, and with some verbs the possessive is preferred or required, so the pattern is a tendency rather than a rule.",
+     "status": "supported",
+     "sources": [
+      "ngle-18-7"
+     ]
+    },
+    {
+     "id": "contracted-definite",
+     "claim": "Al and del are the prepositions a and de fused with the masculine singular definite article el, so the phrase after them is still a definite noun phrase. The contraction does not change the referent and does not by itself establish anything about gender. Contraction does not apply when el is an integral part of a proper name, and it requires the two elements to be adjacent.",
+     "status": "supported",
+     "sources": [
+      "ngle-14-3"
+     ]
+    },
+    {
+     "id": "distribution",
+     "claim": "The article occupies the first position in its noun phrase, so it stands before a prenominal adjective. A demonstrative can follow the noun in a phrase already headed by an article or possessive, a marked option that adds an emphatic or locating value, while a prenominal demonstrative is itself the determiner and does not combine with the article.",
+     "status": "supported",
+     "sources": [
+      "ngle-14-1",
+      "ngle-17-5"
+     ]
+    },
+    {
+     "id": "indefinite-associative",
+     "claim": "An indefinite can pick out a member of a set or an entity already established in the context rather than introducing something wholly new, and the anchor may be an earlier expression or an element of the situation. In this batch such cases are distinguished from an introductory indefinite used without an explicit anchor. The ordinary reading takes one member of the introduced set, without claiming unique membership or requiring a different referent.",
+     "status": "supported",
+     "sources": [
+      "ngle-15-4",
+      "ngle-14-5"
+     ]
+    }
+   ],
+   "operational_limit": "Identification through the article, described with four reading contrasts and three recognition diagnostics: definite identifiability, indefinite introduction, inalienable definite, indefinite associative, plus stressed-a article, contraction and determiner distribution. The diagnostics are cues, not independent semantic readings, and one target claim is selected per case by pedagogical contrast; a single construction can show more than one, with no runtime precedence. Not treated: exhaustive determiner ordering, genericity, a taxonomy of deixis, bare-nominal licensing, neuter lo, possessive ambiguity, and frequency or dialect-wide conclusions."
+  }
+ ]
+}

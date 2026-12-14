@@ -1,0 +1,467 @@
+{
+ "version": 1,
+ "batch_id": "B31",
+ "entries": [
+  {
+   "id": "determiner.identifiability",
+   "pattern": "how the article signals identifiability, and the form and position clues around it",
+   "function": "A definite article presents a referent as identifiable in the context, whether from earlier mention, the situation, shared knowledge or a link to an introduced object, while an indefinite article presents one as not so identifiable and is therefore the usual mark of a first mention. The article's form and position carry further clues: a feminine el before a stressed a, a contraction with a or de, an article before a prenominal adjective, or a demonstrative after the noun. These are cues to the structure, not guarantees about which object the writer had in mind.",
+   "usage": "Articles help you follow what a text is talking about. In Encontré una brújula. La brújula estaba oxidada, the first article introduces an object and the second points back to it. A definite article can also present something as identifiable from the situation or through an earlier associated object. In Alquilamos una furgoneta. El volante vibraba, the steering wheel is presented as identifiable through its relation to the van. The article does not guarantee that the reader knows exactly which object is meant.\n\nAn indefinite article need not mean that the speaker has nobody or nothing particular in mind. In He invitado a una colega que conoces, the speaker may have a particular colleague in mind without presenting her as identifiable to the listener. An indefinite can also pick out a member of an already introduced set: Había varias macetas en el patio. Una maceta se había roto.\n\nSome feminine nouns beginning with a stressed a sound take el immediately before them. In El arma estaba descargada, the adjective remains feminine. With an adjective between article and noun, as in la pesada arma, the usual feminine article returns. The plural is las armas. This is a change in article form, not in the noun's gender.\n\nSpanish often uses a definite article for body parts where English uses a possessive. In Me vendé la muñeca, the subject and pronoun identify whose wrist is involved. Other constructions can require more context or a possessive.\n\nAl and del combine a or de with el: Entró al despacho still contains a definite noun phrase. The contraction does not change its referent. Articles also have a characteristic position: la estrecha escalera has the article before the adjective. In el ruido ese, the demonstrative follows the noun; in ese ruido, it comes before the noun without the article. These forms help recognise the structure, not establish a unique meaning in every context.",
+   "example": {
+    "es": "Dejaron una maleta en el vestíbulo.",
+    "en": "They left a suitcase in the lobby."
+   },
+   "contrast": {
+    "es": "Dejaron la maleta en el vestíbulo.",
+    "en": "They left the suitcase in the lobby.",
+    "distinction": "Only the article changes. The indefinite presents a suitcase without assuming the listener can identify it; the definite presents it as identifiable. The definite does not require that the suitcase was mentioned earlier, and the indefinite does not mean the speaker had no particular suitcase in mind."
+   },
+   "claim_ids": [
+    "definite-identifiable",
+    "indefinite-introduction",
+    "stressed-a-article",
+    "inalienable-definite",
+    "contracted-definite",
+    "distribution",
+    "indefinite-associative"
+   ],
+   "uncertainty": "A definite article presents something as identifiable, but you may still need the surrounding text to work out what it refers to. An indefinite article can refer to a particular person or thing. Pay attention to the whole noun phrase, the verb and the situation."
+  }
+ ],
+ "cases": [
+  {
+   "id": "P31-C01",
+   "es": "Compré un farol. El farol tenía una grieta.",
+   "en": "I bought a lamp. The lamp had a crack.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 42,
+     "text": "Compré un farol. El farol tenía una grieta",
+     "topic": "determiner.identifiability",
+     "claim_ids": [
+      "definite-identifiable"
+     ]
+    }
+   ],
+   "explanation": "The second sentence refers back to the same lamp the first sentence introduced, so the definite article marks direct coreference. The sentence reports a crack without saying whether the lamp was lit or where it came from."
+  },
+  {
+   "id": "P31-C02",
+   "es": "—¿Dónde dejo estas cajas? —Junto a la báscula.",
+   "en": "Where should I leave these boxes? Next to the scale.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 1,
+     "end": 45,
+     "text": "¿Dónde dejo estas cajas? —Junto a la báscula",
+     "topic": "determiner.identifiability",
+     "claim_ids": [
+      "definite-identifiable"
+     ]
+    }
+   ],
+   "explanation": "The scale is presented as identifiable from the situation rather than from earlier text. The answer locates the boxes; it does not claim the speaker has seen the scale."
+  },
+  {
+   "id": "P31-C03",
+   "es": "Visitamos una imprenta. La recepción estaba vacía.",
+   "en": "We visited a print shop. The reception area was empty.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 49,
+     "text": "Visitamos una imprenta. La recepción estaba vacía",
+     "topic": "determiner.identifiability",
+     "claim_ids": [
+      "definite-identifiable"
+     ]
+    }
+   ],
+   "explanation": "The reception area is not the same entity as the print shop: it is presented as identifiable through its relation to the shop, an associative definite. Reception here is the front desk area."
+  },
+  {
+   "id": "P31-C04",
+   "es": "Apareció una ardilla entre los helechos.",
+   "en": "A squirrel appeared among the ferns.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 9,
+     "end": 39,
+     "text": "una ardilla entre los helechos",
+     "topic": "determiner.identifiability",
+     "claim_ids": [
+      "indefinite-introduction"
+     ]
+    }
+   ],
+   "explanation": "The indefinite introduces a squirrel for the first time. The ferns form part of the setting, and nothing is said about the squirrel staying or leaving."
+  },
+  {
+   "id": "P31-C05",
+   "es": "He reservado una mesa para seis personas.",
+   "en": "I have booked a table for six people.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 13,
+     "end": 40,
+     "text": "una mesa para seis personas",
+     "topic": "determiner.identifiability",
+     "claim_ids": [
+      "indefinite-introduction"
+     ]
+    }
+   ],
+   "explanation": "The indefinite introduces the table as the object of the reservation. A reservation may be for a particular table without the speaker presenting it as identifiable."
+  },
+  {
+   "id": "P31-C06",
+   "es": "Conozco a un ceramista que trabaja en Toledo.",
+   "en": "I know a ceramicist who works in Toledo.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 10,
+     "end": 44,
+     "text": "un ceramista que trabaja en Toledo",
+     "topic": "determiner.identifiability",
+     "claim_ids": [
+      "indefinite-introduction"
+     ]
+    }
+   ],
+   "explanation": "The indefinite can refer to a particular ceramicist the speaker knows, while still not presenting that person as identifiable to the listener. The relative clause adds where he works."
+  },
+  {
+   "id": "P31-C07",
+   "es": "El águila herida permaneció inmóvil.",
+   "en": "The injured eagle stayed motionless.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 16,
+     "text": "El águila herida",
+     "topic": "determiner.identifiability",
+     "claim_ids": [
+      "stressed-a-article"
+     ]
+    }
+   ],
+   "explanation": "Águila is feminine and begins with stressed a, so it takes el, while the adjective herida stays feminine. Herida agrees with the feminine noun."
+  },
+  {
+   "id": "P31-C08",
+   "es": "La enorme hacha estaba apoyada en el muro.",
+   "en": "The huge axe was leaning against the wall.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 15,
+     "text": "La enorme hacha",
+     "topic": "determiner.identifiability",
+     "claim_ids": [
+      "stressed-a-article"
+     ]
+    }
+   ],
+   "explanation": "Hacha begins with silent h and stressed a, yet the adjective enorme stands between article and noun, so the usual la appears. The adjective is still feminine."
+  },
+  {
+   "id": "P31-C09",
+   "es": "Las aulas nuevas tienen buena luz.",
+   "en": "The new classrooms have good light.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 16,
+     "text": "Las aulas nuevas",
+     "topic": "determiner.identifiability",
+     "claim_ids": [
+      "stressed-a-article"
+     ]
+    }
+   ],
+   "explanation": "The plural of the feminine el variant is las, so aulas takes las, and the adjective nuevas stays feminine."
+  },
+  {
+   "id": "P31-C10",
+   "es": "Me lastimé el tobillo al bajar del autobús.",
+   "en": "I hurt my ankle getting off the bus.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 21,
+     "text": "Me lastimé el tobillo",
+     "topic": "determiner.identifiability",
+     "claim_ids": [
+      "inalienable-definite"
+     ]
+    }
+   ],
+   "explanation": "The definite article marks the ankle as inalienably possessed, and the possessive meaning comes from the construction, here the first-person pronoun se me. The article alone does not say whose ankle it is."
+  },
+  {
+   "id": "P31-C11",
+   "es": "A Julia le revisaron la garganta.",
+   "en": "They examined Julia's throat.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 32,
+     "text": "A Julia le revisaron la garganta",
+     "topic": "determiner.identifiability",
+     "claim_ids": [
+      "inalienable-definite"
+     ]
+    }
+   ],
+   "explanation": "The dative Julia together with le supplies the possessor, and the article marks the throat as her inalienable possession. The sentence does not identify who did the examining."
+  },
+  {
+   "id": "P31-C12",
+   "es": "El niño se secó las mejillas con una toalla.",
+   "en": "The child dried his cheeks with a towel.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 28,
+     "text": "El niño se secó las mejillas",
+     "topic": "determiner.identifiability",
+     "claim_ids": [
+      "inalienable-definite"
+     ]
+    }
+   ],
+   "explanation": "The subject el niño and the pronoun se supply the possessor, while las mejillas is definite and plural. The English his follows from niño, not from the Spanish article."
+  },
+  {
+   "id": "P31-C13",
+   "es": "Regresamos del muelle antes de cenar.",
+   "en": "We came back from the pier before dinner.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 21,
+     "text": "Regresamos del muelle",
+     "topic": "determiner.identifiability",
+     "claim_ids": [
+      "contracted-definite"
+     ]
+    }
+   ],
+   "explanation": "Del is de plus el, so the phrase after it is still definite. The contraction marks the starting point of the return; it is not a separate word for the pier."
+  },
+  {
+   "id": "P31-C14",
+   "es": "Llevé los planos al arquitecto.",
+   "en": "I took the plans to the architect.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 30,
+     "text": "Llevé los planos al arquitecto",
+     "topic": "determiner.identifiability",
+     "claim_ids": [
+      "contracted-definite"
+     ]
+    }
+   ],
+   "explanation": "Al is a plus el, and the architect is the recipient here rather than necessarily a destination of movement. The plans are the direct object, marked los."
+  },
+  {
+   "id": "P31-C15",
+   "es": "La salida del túnel estaba bloqueada.",
+   "en": "The tunnel exit was blocked.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 19,
+     "text": "La salida del túnel",
+     "topic": "determiner.identifiability",
+     "claim_ids": [
+      "contracted-definite"
+     ]
+    }
+   ],
+   "explanation": "Del is de plus el, so el túnel is a definite phrase inside the larger subject. The contract does not itself tell us the gender of túnel; the article el does."
+  },
+  {
+   "id": "P31-C16",
+   "es": "La pequeña linterna dejó de funcionar.",
+   "en": "The small torch stopped working.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 19,
+     "text": "La pequeña linterna",
+     "topic": "determiner.identifiability",
+     "claim_ids": [
+      "distribution"
+     ]
+    }
+   ],
+   "explanation": "The article comes first in the noun phrase, before the prenominal adjective pequeña. The adjective agrees with the feminine noun that follows."
+  },
+  {
+   "id": "P31-C17",
+   "es": "No soporto el zumbido ese.",
+   "en": "I cannot stand that humming.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 11,
+     "end": 25,
+     "text": "el zumbido ese",
+     "topic": "determiner.identifiability",
+     "claim_ids": [
+      "distribution"
+     ]
+    }
+   ],
+   "explanation": "The demonstrative follows the noun in a phrase already headed by the definite article el, a marked pattern that adds a locating or emphatic value. The sentence does not locate the humming in physical space."
+  },
+  {
+   "id": "P31-C18",
+   "es": "Prefiero aquella butaca.",
+   "en": "I prefer that armchair.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 9,
+     "end": 23,
+     "text": "aquella butaca",
+     "topic": "determiner.identifiability",
+     "claim_ids": [
+      "distribution"
+     ]
+    }
+   ],
+   "explanation": "The demonstrative stands before the noun as the determiner itself, so no article appears. Far or near is not fixed without context; the sentence states a preference."
+  },
+  {
+   "id": "P31-C19",
+   "es": "En el taller había varios tornos. Un torno necesitaba ajustes.",
+   "en": "There were several lathes in the workshop. One lathe needed adjustments.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 61,
+     "text": "En el taller había varios tornos. Un torno necesitaba ajustes",
+     "topic": "determiner.identifiability",
+     "claim_ids": [
+      "indefinite-associative"
+     ]
+    }
+   ],
+   "explanation": "The indefinite picks out one member of the set the first sentence introduced, without claiming it was the only one or a different one. Needing adjustments is not a claim that it was broken."
+  },
+  {
+   "id": "P31-C20",
+   "es": "Compraron seis copas. Una copa tenía el borde roto.",
+   "en": "They bought six glasses. One glass had a chipped rim.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 50,
+     "text": "Compraron seis copas. Una copa tenía el borde roto",
+     "topic": "determiner.identifiability",
+     "claim_ids": [
+      "indefinite-associative"
+     ]
+    }
+   ],
+   "explanation": "The indefinite selects one glass from the six, and the definite el borde marks the rim as part of that glass. The sentence does not say which glass."
+  },
+  {
+   "id": "P31-C21",
+   "es": "En la exposición había numerosos grabados. Un grabado llamó mi atención.",
+   "en": "There were numerous prints in the exhibition. One print caught my attention.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 71,
+     "text": "En la exposición había numerosos grabados. Un grabado llamó mi atención",
+     "topic": "determiner.identifiability",
+     "claim_ids": [
+      "indefinite-associative"
+     ]
+    }
+   ],
+   "explanation": "The indefinite identifies one print among those on display, and the bare noun grabado is repeated. Calling attention to it does not establish that it was the only remarkable print."
+  },
+  {
+   "id": "P31-C22",
+   "es": "Llegó sin equipaje.",
+   "en": "They arrived without luggage.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 10,
+     "end": 18,
+     "text": "equipaje"
+    }
+   ],
+   "explanation": "Equipaje is a bare noun with no article, so the article contrast is not at issue here. The sentence is grammatical."
+  },
+  {
+   "id": "P31-C23",
+   "es": "Él cerró la persiana.",
+   "en": "He closed the blind.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 2,
+     "text": "Él"
+    }
+   ],
+   "explanation": "Él is a stressed subject pronoun, not the article el. The sentence is grammatical and the pronoun is outside the article contrast."
+  },
+  {
+   "id": "P31-C24",
+   "es": "Lo difícil fue encontrar sitio.",
+   "en": "The hard part was finding space.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 10,
+     "text": "Lo difícil"
+    }
+   ],
+   "explanation": "Lo is the neuter article in a nominalised phrase, which belongs to a different topic. The sentence is grammatical."
+  },
+  {
+   "id": "P31-C25",
+   "es": "Su bicicleta necesita una rueda nueva.",
+   "en": "Their bicycle needs a new wheel.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 12,
+     "text": "Su bicicleta"
+    }
+   ],
+   "explanation": "Su is a possessive, not an article, so this phrase is outside the article contrast. The sentence is grammatical."
+  }
+ ]
+}
