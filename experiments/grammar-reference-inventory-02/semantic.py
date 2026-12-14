@@ -294,6 +294,8 @@ def build(prior, target, private):
     base.need(len(queued) == len(set(queued)) and set(queued) ==
               {t["id"] for t in articles if t["state"] in {"new", "legacy-unassigned"}}, "queue mismatch")
     base.need(sum(summary.values()) == structural["body_units"], "semantic count mismatch")
+    base.need(not any(status == "unreviewed-baseline" for status, _ in summary),
+              "unreviewed body remains in final snapshot")
     stage = {"launch":0, "core":1, "extension":2}
     queue = {**previous_queue, "version":2,
              "groups":[{"stage":s,"family":f,"items":items}
