@@ -1,0 +1,258 @@
+{
+ "version": 1,
+ "sources": {
+  "ngle-23-1": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/introducci%C3%B3n-el-concepto-de-tiempo-verbal-clasificaci%C3%B3n-de-los-tiempos",
+   "section": "NGLE §23.1, §§23.1h-23.1i",
+   "access": "direct",
+   "supports": "Compound tenses are formed with the auxiliary haber and the corresponding participle of the main verb, which has no inflectional variants. The old Latin habere-resultative periphrasis is illustrated by the modern agreeing construction tengo escritas las cartas, which the chapter treats as a different construction from the compound tense; the aspectual value of the compound tense derives from that resultative periphrasis and grammaticalized into anteriority.",
+   "limit": "§23.1h-23.1i describe the historical development; they do not survey contemporary resultative constructions with tener.",
+   "access_date": "2026-12-14",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/introducci%C3%B3n-el-concepto-de-tiempo-verbal-clasificaci%C3%B3n-de-los-tiempos"
+  },
+  "ngle-23-7": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/el-pret%C3%A9rito-perfecto-compuesto-he-cantado-i-relevancia-actual-de-los-hechos-pret%C3%A9ritos",
+   "section": "NGLE §23.7, §§23.7a-23.7e, §23.7o, §23.7p, §23.7q and §23.7r",
+   "access": "direct",
+   "supports": "§23.7a states that he cantado expresses the current persistence or present relevance of past facts, while canté denotes facts prior to the moment of speech but related to it. §23.7b calls the compound perfect the verb form with the greatest geographic variation in present-day Spanish and lists the areas: central and southern European Spanish, coastal Peruvian, Andean Bolivian and Colombian, north-west and central Argentina, with more restrictions Cuba and the Antillean area. §23.7c describes Mexico, much of Central America and several Caribbean countries (including Venezuela) as opposing the two tenses aspectually, and Chile, much of Argentina, north-west Spain and the Canary Islands as neutralizing in favour of the simple preterite; parts of coastal Peru and Andean Bolivia neutralize in the opposite direction. §23.7d describes an aoristic use with ha llegado hace dos meses in Bolivia and other areas. §23.7o states that the continuative inference after the moment of speech varies geographically: He trabajado veinte años para él can suggest either 'I still work for him' or 'I no longer work for him', both equally natural in European Spanish except the Canary Islands and north-west Iberia, in the Antilles, the Andean area (especially Bolivia and Peru) and north-west Argentina, with a clear preference for the continuing reading in the rest of America. §23.7p-q state that the continuative reading of durative predicates is left open. §23.7r records the view that persistence is an extralinguistic inference rather than a grammatical property.",
+   "limit": "The continuative reading is left open in the named varieties, not in every variety; other areas prefer the continuing reading. The section presents overlapping regional systems rather than a Spain/America split and records internal variation inside countries.",
+   "access_date": "2026-12-14",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/el-pret%C3%A9rito-perfecto-compuesto-he-cantado-i-relevancia-actual-de-los-hechos-pret%C3%A9ritos"
+  },
+  "ngle-23-8": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/el-pret%C3%A9rito-perfecto-compuesto-he-cantado-ii-el-perfecto-de-hechos-recientes-otros-usos",
+   "section": "NGLE §23.8, §§23.8a-23.8e",
+   "access": "direct",
+   "supports": "§23.8a-b state that he cantado is used for situations inside a period that has not ended at the moment of speech (the current day, week, month or year), and that the decisive factor is that the period has not finished rather than the distance in time; a day-level adjunct such as a las ocho is read as 'at eight today'. §23.8d records that in European Spanish the compound cannot be extended to la pasada semana or el pasado mes, where falleció replaces ha fallecido, but that this is not so in Bolivian and other varieties. §23.8e states explicitly that Arturo ha llegado hoy is rejected in much of American Spanish, while a hoy meaning 'as of today' is admitted; it also notes that in some countries the choice depends on whether the situation has concluded, not on its relation to the moment of speech.",
+   "limit": "§23.8d-e mark the current-period use as restricted: the same frame is rejected in much of America, and Bolivian and other varieties extend the compound to closed periods. The section does not support a universal 'today takes he cantado' rule.",
+   "access_date": "2026-12-14",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/el-pret%C3%A9rito-perfecto-compuesto-he-cantado-ii-el-perfecto-de-hechos-recientes-otros-usos"
+  },
+  "ngle-23-9": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/el-pret%C3%A9rito-perfecto-simple-cant%C3%A9",
+   "section": "NGLE §23.9, §§23.9a-23.9c, §23.9g, §23.9h and §23.9i",
+   "access": "direct",
+   "supports": "canté is perfective: it refers to events that have occurred, and the events need not be punctual, since states of affairs occupying a bounded stretch are compatible with it. §23.9b states that cánte is also compatible with atelic predicates, through external delimitation supplied by complements (Escribió versos durante toda su vida). §23.9c states that the use of the simple preterite implies that the initial and final limits of the event are to be assumed, and that Arturo leyó Guerra y Paz el mes pasado expresses that the novel was read to the end, unlike the imperfect variant. §23.9c also shows that leyó does not entail completion when a realization predicate is converted into an activity predicate. §23.9g states, in its discussion of the relative adverb cuando, that perfective tenses including the simple preterite induce the interpretation of perfectivity, i.e. of reaching the final limit of an event. §23.9h states that, apart from semelfactive predicates, the simple preterite is not used by itself to denote repeated actions, which distinguishes it from imperfective tenses and especially from the imperfect. §23.9i notes that the imperfect imposes no limit on the interpretation of the event.",
+   "limit": "The general 'reaching the final limit' wording occurs in §23.9g about cuando, not as a paraphrase of every canté. §23.9c both supports ordinary culmination for a whole-object reading and documents a case without it, so the passage cannot be read as a blanket rule either way.",
+   "access_date": "2026-12-14",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/el-pret%C3%A9rito-perfecto-simple-cant%C3%A9"
+  },
+  "ngle-23-10": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/el-pret%C3%A9rito-imperfecto-cantaba-i-informaci%C3%B3n-de%C3%ADctica-e-informaci%C3%B3n-aspectual",
+   "section": "NGLE §23.10, §23.10a and §23.10c",
+   "access": "direct",
+   "supports": "The imperfect presents situations in their course, focusing on their internal development without referring to their beginning or their end; the example El mayordomo bajaba las escaleras does not imply that the butler finished coming down. §23.10c warns that the notions 'situation in progress' and 'event in its internal development' cannot be applied to every predicate, since states and properties such as Luis era albañil, El cuadro costaba mil dólares have no internal course to segment, and that achievement predicates in the imperfect take cyclic, habitual or iterative readings (Todos los días se acostaba temprano) or narrative readings instead of being given internal duration.",
+   "limit": "The internal-development formulation is explicitly bounded: it holds for predicates with internal structure, and §23.10c replaces it with 'situation holding at a reference point' for states and with habitual, iterative or narrative readings for achievements.",
+   "access_date": "2026-12-14",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/el-pret%C3%A9rito-imperfecto-cantaba-i-informaci%C3%B3n-de%C3%ADctica-e-informaci%C3%B3n-aspectual"
+  },
+  "ngle-23-12": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/el-pret%C3%A9rito-imperfecto-cantaba-iii-relevancia-del-modo-de-acci%C3%B3n-la-oposici%C3%B3n-cant%C3%A9--cantaba",
+   "section": "NGLE §23.12, §§23.12a-23.12b, §§23.12g-23.12i, §23.12n",
+   "access": "direct",
+   "supports": "The habitual reading of the imperfect creates atelic contexts: Se levantaba temprano is natural when it answers a question about someone's habits, and frequency complements such as todos los días do the same. Frequency adverbs (siempre, nunca, por lo general) and plural or life-stage expressions (en las tardes, los jueves, de niño) favour the habitual reading. §23.12b describes the progressive reading (se estaba levantando) and §23.12n the conative or imminent-action reading (salía de casa = 'was about to leave'), so habit is one reading among several. For punctual predicates the imperfect does not supply length; the context supplies a habitual, iterative, processual, imminent or narrative reading.",
+   "limit": "The habitual reading is presented as one of several available readings; the section does not make habit the default interpretation of the imperfect or fix a frequency.",
+   "access_date": "2026-12-14",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/el-pret%C3%A9rito-imperfecto-cantaba-iii-relevancia-del-modo-de-acci%C3%B3n-la-oposici%C3%B3n-cant%C3%A9--cantaba"
+  },
+  "ngle-30-8": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/adverbios-de-aspecto-sus-relaciones-con-otras-clases-de-adverbios",
+   "section": "NGLE §30.8, §§30.8f-30.8i, §§30.8q-30.8v",
+   "access": "direct",
+   "supports": "§30.8f states that todavía is a phase adverb expressing the continuity or persistence of a situation and requiring a previous phase; it is paraphrased with seguir. §30.8i states that todavía suggests more clearly than seguir that the situation may change soon, and that todavía does not inform whether the new stage it points to finally takes place and that the suggested change can be cancelled by context. §30.8q states that all the described uses of todavía share the persistence of some situation, and that in the negative-polarity use it is an absence that remains, producing expectations about its possible cancellation. §30.8r states that tonic aún shares all those interpretations, with an example Aún estoy mareada and a negative-polarity example El tren no ha llegado aún; the atonic aun equals incluso or siquiera, not todavía, so El tren no ha llegado aún is grammatical but *aun is not. §30.8s states that ya belongs to the phase adverbs: it shows that the situation was not the case at a relatively recent earlier time, and the expectation it invokes concerns the earlier phase. §30.8u describes ya no + verb and no + verb + más as alternatives with regional variation in postverbal ya. §30.8v explains the earlier positive phase of ya with a negative durative predicate: No vive aquí ya says the person has stopped living there, and it derives the negation that corresponds to Vive aquí todavía.",
+   "limit": "§30.8x-30.8y record further temporal uses of ya ('now', 'immediately', 'later') and note that the aspectual and temporal senses can be confused out of context. The section does not give ya a single meaning covering all discourse uses. The relatively recent earlier phase is typical in §30.8s, not a fixed interval.",
+   "access_date": "2026-12-14",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/adverbios-de-aspecto-sus-relaciones-con-otras-clases-de-adverbios"
+  },
+  "dpd-aun": {
+   "url": "https://www.rae.es/dpd/aun",
+   "section": "DPD, tilde, §4 Tilde en aún/aun, §§4.1-4.2 (the aun entry redirects to this article)",
+   "access": "direct",
+   "supports": "The adverb is written with an accent when it is tonic and can be replaced by todavía: with temporal value, denoting the continuity or persistence of a situation (Aún la espera), and with ponderative or intensive value. It is written without an accent when it is atonic and means the same as hasta, incluso or también, or when it has concessive value, as in aun cuando or before a gerund, participle, adverb or prepositional phrase. §4 presents these as general guidelines based on the pronunciation that usually corresponds to each value, and notes that tonic or atonic pronunciation varies with meaning, position, speed, emphasis and the speaker's origin.",
+   "limit": "The passage sets out normal pronunciation and the corresponding spelling for the contrasted values; it does not make the accent a mechanical function of stress alone, and it notes that the pronunciation itself varies.",
+   "access_date": "2026-12-14",
+   "retrieved_url": "https://temporalweb.asale.org/dpd/tilde"
+  },
+  "dpd-hasta": {
+   "url": "https://www.rae.es/dpd/hasta",
+   "section": "DPD, hasta, §§1-2",
+   "access": "direct",
+   "supports": "As a preposition hasta expresses the limit of a term in relation to time, space or quantity (No lo tendré listo hasta el viernes). Followed by que and a verb in a personal form it introduces temporal subordinate clauses (No me iré hasta que me pagues). When the main clause is negative it is very frequent for the subordinate to carry an expletive no that is unnecessary and merely reinforces the main negation (No se fue hasta que no llegó su padre); the usage is admissible, but the sentence does not need the second negation. §2 records that in parts of America the negation before the verb is suppressed with hasta, which can make the sentence mean the opposite, and recommends the general-Spanish pattern.",
+   "limit": "The entry is normative and does not describe the full regional distribution of the suppressed-negation pattern; it names Mexico, Central America, coastal Ecuador and areas of Colombia and Bolivia.",
+   "access_date": "2026-12-14",
+   "retrieved_url": "https://temporalweb.asale.org/dpd/hasta"
+  },
+  "ngle-24-9": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/la-concordancia-de-tiempos-iii-la-sintaxis-de-los-tiempos-y-las-part%C3%ADculas-temporales",
+   "section": "NGLE §24.9, §§24.9q-24.9t",
+   "access": "direct",
+   "supports": "§24.9q states that hasta que + V2 constructions mark the final limit of the situation described by V1 rather than its starting point, and require atelic predicates in V1 (Trabajó en su oficina hasta que dieron las dos). §24.9r states that syntactic resources creating atelic situations in V1 also apply, in particular iteration of events. §24.9s states that, because hasta marks a final term, V2 denotes posteriority with respect to V1, and gives attested subjunctive pairs (Estaré ahí hasta que me llame; Tú te escondes hasta que abran) alongside indicative forms with realized past boundaries (hasta que una voz la llamó) and a past imperfect subjunctive in a past viewpoint (Allí estaría más tranquila hasta que terminase este desconcierto). §24.9t states that the future is usually rejected in V2 (hasta que abran, not hasta que abrirán) although it can appear when V1 expresses a repeated or long-drawn-out situation.",
+   "limit": "§24.9t qualifies the rejection of the future in V2. The section describes the ordinary affirmative pattern and does not state a rule for the expletive subtype, which is treated in §48.11; the past-subjunctive example shows anticipation relative to a past viewpoint, not proof of the actual outcome.",
+   "access_date": "2026-12-14",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/la-concordancia-de-tiempos-iii-la-sintaxis-de-los-tiempos-y-las-part%C3%ADculas-temporales"
+  },
+  "ngle-48-11": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/negaci%C3%B3n-expletiva-y-negaci%C3%B3n-encubierta-otros-tipos-de-negaciones-interpretables-y-no-interpretables",
+   "section": "NGLE §48.11, §48.11a and §§48.11g-48.11i",
+   "access": "direct",
+   "supports": "Expletive negation is a no that adds no meaning and appears for emphatic or expressive reasons; it can be omitted without affecting the sense, and its defining feature is that it cannot be interpreted literally. In the term of hasta it is expletive when it falls on a delimited or telic verb and is induced by a negator (No nos iremos hasta que no nos digan la verdad). If no negative inducer is present, or the construction denotes a process subject to a limit, the no is interpreted semantically instead (se me hinchó hasta no poder soportar el zapato). §48.11h marks some combinations ungrammatical when the subordinate verb is not telic.",
+   "limit": "The section presents the expletive pattern as variable in vitality and partly controversial; it does not license the inner no in every negated hasta clause.",
+   "access_date": "2026-12-14",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/negaci%C3%B3n-expletiva-y-negaci%C3%B3n-encubierta-otros-tipos-de-negaciones-interpretables-y-no-interpretables"
+  },
+  "gtg-imperfecto": {
+   "url": "https://www.rae.es/gtg/pret%C3%A9rito-imperfecto-de-indicativo",
+   "section": "GTG, pretérito imperfecto de indicativo (entry; consult via the sub-entry the parent page redirects to)",
+   "access": "direct",
+   "supports": "The entry defines the imperfect as a relative tense of the indicative with imperfective aspect that places actions, processes or states in a stretch simultaneous with other past situations. As an imperfective tense it does not refer to the beginning or the end of the described situation but to its course, and it focuses the development of the action without supplying information about completion, unlike the simple preterite in the same contexts. Its second property is that it is a relative tense, whose reference must be linked to another past situation, expressed by another past verb or by a temporal adjunct.",
+   "limit": "The entry characterises the imperfect in general terms as an imperfective, relative tense; it does not enumerate the habitual, progressive, imminent or narrative readings, which the NGLE sections supply.",
+   "access_date": "2026-12-14",
+   "retrieved_url": "https://temporalweb.asale.org/gtg/pret%C3%A9rito-imperfecto-de-indicativo"
+  },
+  "gtg-perfecto": {
+   "url": "https://www.rae.es/gtg/pret%C3%A9rito-perfecto-compuesto-de-indicativo",
+   "section": "GTG, pretérito perfecto compuesto de indicativo (entry; consult via the sub-entry the parent page redirects to)",
+   "access": "direct",
+   "supports": "The entry defines the compound perfect as an absolute tense of the indicative, perfective in aspect, referring to actions, processes or states situated in an interval that begins in the past and extends to the present. It calls the compound perfect the verb form whose meanings show the greatest geographic variation in the Spanish-speaking world: much of European Spanish uses it for recent or even immediate situations, while most American countries require the simple preterite for that meaning. It names the experiential, continuative and resultative perfects.",
+   "limit": "The entry gives a summary of the form and its main readings; the geographic statement is a broad contrast between much of European Spanish and most of America, and the detailed regional systems are in NGLE §23.7-23.8.",
+   "access_date": "2026-12-14",
+   "retrieved_url": "https://temporalweb.asale.org/gtg/pret%C3%A9rito-perfecto-compuesto-de-indicativo"
+  }
+ },
+ "topics": [
+  {
+   "topic": "tense.imperfect-view",
+   "claims": [
+    {
+     "id": "internal",
+     "claim": "In ordinary past narration the imperfect can present a situation as holding at a reference point, typically as ongoing background, without asserting when it began or ended. It does not mean that the situation failed to finish in reality.",
+     "status": "supported",
+     "sources": [
+      "ngle-23-10",
+      "gtg-imperfecto"
+     ]
+    },
+    {
+     "id": "habitual",
+     "claim": "The imperfect can present a past situation as repeated or habitual. Frequency and number of repetitions are not fixed by the tense; context or explicit expressions supply them, and many imperfects are not habitual.",
+     "status": "supported",
+     "sources": [
+      "ngle-23-12",
+      "ngle-23-10"
+     ]
+    },
+    {
+     "id": "contrast",
+     "claim": "The imperfect views a past situation from inside, while the simple preterite presents it as a bounded whole. Bounded presentation is not the same as lexical completion: with a predicate such as reading a whole newspaper, the ordinary preterite reading can imply completion, but the preterite alone does not guarantee success for every kind of action.",
+     "status": "inference",
+     "sources": [
+      "ngle-23-9",
+      "ngle-23-12"
+     ],
+     "inference_step": "§23.9a-b state that canté is perfective and compatible with atelic predicates whose limits come from outside, and §23.9c states that Arturo leyó Guerra y Paz el mes pasado expresses that the novel was read to the end, while also showing a case where leyó does not imply a completed reading. §23.12a-b supply the imperfect side. The entry's rule — bounded presentation, not automatic success for every predicate — is the bounded join of these statements; no single passage states the general non-entailment."
+    }
+   ],
+   "operational_limit": "The 'situation in progress' description holds only for predicates with internal structure; with states the imperfect locates a situation as holding at a reference point, so a state does not have to be 'in progress'. With achievement predicates, context can favour a habitual or iterative reading, a processual reading, an imminent-action reading or a narrative reading; the imperfect does not by itself assert that the endpoint was reached. Courtesy and hedging imperfects are outside this map."
+  },
+  {
+   "topic": "tense.perfect-current",
+   "claims": [
+    {
+     "id": "form",
+     "claim": "The compound perfect is formed with the present of haber and an invariable participle, unlike resultative constructions such as tener plus an agreeing participle. In its current-relevance or antepresent use, it presents a prior situation from a present reference point. This does not by itself guarantee that the situation continues.",
+     "status": "supported",
+     "sources": [
+      "ngle-23-1",
+      "ngle-23-7",
+      "gtg-perfecto"
+     ]
+    },
+    {
+     "id": "contrast",
+     "claim": "In the current-period use, the compound perfect relates a past situation to an interval that includes the moment of speech, while the simple preterite presents it as a bounded past event. Which form is preferred in that frame depends on the variety; the preterite is also compatible with current relevance. Neither form identifies the speaker's variety or implies a different outcome.",
+     "status": "supported",
+     "sources": [
+      "ngle-23-7",
+      "ngle-23-8"
+     ]
+    },
+    {
+     "id": "variation",
+     "claim": "The compound perfect shows the greatest geographic variation of any Spanish verb form. Central and southern European Spanish use it for events in a current period; several American areas share that opposition; Mexico and many Central American and Caribbean varieties tend to oppose the two forms aspectually, distinguishing completed from continuing situations; Chile, much of Argentina, north-west Spain and the Canary Islands neutralize the opposition in favour of the simple preterite; and in parts of Andean Spanish, including areas of Bolivia, the compound perfect has aoristic uses for completed events in closed periods.",
+     "status": "supported",
+     "sources": [
+      "ngle-23-7",
+      "ngle-23-8",
+      "gtg-perfecto"
+     ]
+    }
+   ],
+   "operational_limit": "Regional descriptions are lists of overlapping systems, not a Spain/America split; a single sentence cannot identify a speaker's variety, and no nationality may be assigned from tense choice. Regional detail belongs in usage prose, not in regional_scope metadata."
+  },
+  {
+   "topic": "adverb.endpoint",
+   "claims": [
+    {
+     "id": "ya",
+     "claim": "Temporal ya presents a situation as in place at the reference point against an earlier relevant phase in which it did not hold. It often answers an expectation, but it does not give the earlier time and does not by itself add surprise.",
+     "status": "supported",
+     "sources": [
+      "ngle-30-8"
+     ]
+    },
+    {
+     "id": "persistence",
+     "claim": "Temporal todavía and tonic aún mark a situation as persisting from an earlier relevant phase. Todavía no and aún no state that something has not happened up to the reference point; they do not assert a later occurrence.",
+     "status": "supported",
+     "sources": [
+      "ngle-30-8",
+      "dpd-aun"
+     ]
+    },
+    {
+     "id": "cessation",
+     "claim": "Temporal ya no presents a state as having held in an earlier relevant phase and not holding at the reference point, in contrast with todavía no, which presents the absence as lasting up to that point. Tonic aún is the temporal word, written with an accent when it has the temporal or intensive value equivalent to todavía; unstressed aun has inclusive ('even', 'also') or concessive value in the uses contrasted here. Pronunciation can vary, so the accent is not decided by stress alone.",
+     "status": "supported",
+     "sources": [
+      "ngle-30-8",
+      "dpd-aun"
+     ]
+    }
+   ],
+   "operational_limit": "Only the temporal phase use is mapped. ya as affirmation, 'immediately' or discourse marker, todavía as 'even' in some varieties, and the full derivational history of aun are outside the map. The accent rule is stated by value, not by stress alone."
+  },
+  {
+   "topic": "time.until",
+   "claims": [
+    {
+     "id": "endpoint",
+     "claim": "In the ordinary temporal use with an affirmative durative main situation, hasta que sets the final boundary of that situation. It does not by itself specify duration, cause, or what happens after the boundary.",
+     "status": "supported",
+     "sources": [
+      "ngle-24-9",
+      "dpd-hasta"
+     ]
+    },
+    {
+     "id": "mood",
+     "claim": "In the ordinary past-realized versus prospective hasta que patterns illustrated here, an indicative subordinate presents the boundary as realized and the subjunctive presents it as anticipated from the relevant reference point, which need not be the moment of speech. This is not a rule for every temporal clause.",
+     "status": "inference",
+     "sources": [
+      "ngle-24-9"
+     ],
+     "inference_step": "§24.9s states that V2 denotes a boundary later than V1 and pairs subjunctive forms with anticipated boundaries (including the past-viewpoint example Allí estaría más tranquila hasta que terminase) alongside indicative forms with realized past events. §24.9t concerns the restriction on the morphological future in V2. The step is the bounded generalization that the subjunctive does not itself assert falsity and that the pairing is not universal; neither paragraph states that as a rule."
+    },
+    {
+     "id": "negative",
+     "claim": "With main-clause negation, no ... hasta que says that the absence of the main event lasts up to the boundary. The optional no inside the subordinate is a separate expletive subtype and is not what this rule describes.",
+     "status": "supported",
+     "sources": [
+      "dpd-hasta",
+      "ngle-48-11"
+     ]
+    }
+   ],
+   "operational_limit": "The expletive subtype hasta que no and the regional suppression of the preverbal no are boundary matters only: they are named, not taught, and no blanket claim is made about them. Other temporal particles are not covered."
+  }
+ ]
+}

@@ -1,0 +1,247 @@
+{
+ "version": 1,
+ "sources": {
+  "ngle-48-3": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/la-alternancia-negativa",
+   "section": "NGLE §48.3, §48.3a, §48.3b, §48.3d, §48.3e, §48.3g, §48.3k, §48.3q and §48.3r",
+   "access": "direct",
+   "supports": "§48.3a defines the negative alternation: a negative word after the verb under the scope of no, or the same word before the verb, which is incompatible with no in present-day Spanish. §48.3d explains that the syntax of Spanish has a form of concord affecting negative words in these contexts, so a clause with several negative words expresses one negation rather than several, because the additional words are concordant and depend on a negative licensor. §48.3e states that with a preverbal negative indefinite no does not appear because its meaning is incorporated in the indefinite. §48.3b records the exceptions: contact-influenced varieties in Paraguay and the Andean area, and speech in Catalonia and the Basque Country, keep a preverbal no, more often with tampoco; a separate metalinguistic use repeats a negative word with a following no to reject a statement just made, and is not part of the ordinary pattern. §48.3k notes that the second variant is more frequent in writing than in speech when the indefinite is a complement. §48.3q states that negative disjunctive sentences are formed with a single ni or with repeated ni, and that ni concurs with ni tampoco there. §48.3r states that of the two coordinated forms only the repeated one admits fronting; the fronted form with a single postverbal ni is rejected. §48.3r also states that the fronted coordinated group requires the repeated form when the alternatives are not themselves negative indefinites; a single ni before the verb occurs when both members are negative indefinites.",
+   "limit": "The exceptions in §48.3b are contact-influenced or register-bound, and the metalinguistic repetition there is explicitly set apart from the ordinary pattern. §48.3g notes that what varies across languages and periods is how far the negation stays implicit. §48.3r concerns fronting of a coordinated group, not subject-verb agreement.",
+   "access_date": "2026-12-14",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/la-alternancia-negativa"
+  },
+  "ngle-48-7": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/t%C3%A9rminos-de-polaridad-negativa-i-locuciones-verbales-y-grupos-nominales-indefinidos",
+   "section": "NGLE §48.7, §48.7a",
+   "access": "direct",
+   "supports": "Negative-polarity items occupy argument or adjunct positions in the verb phrase in the presence of a preverbal negative inducer. The negative indefinites nadie, nada, nunca and ninguno are negative-polarity items, as are alguno in postnominal position and the conjunctions ni and sino, the adverbs jamás and tampoco. All are subject to the negative alternation described in §48.3, with the exceptions explained in that section.",
+   "limit": "§48.7a states that these items also appear occasionally in adjective and noun groups, so the verb-phrase framing is the prototypical case, not the only position.",
+   "access_date": "2026-12-14",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/t%C3%A9rminos-de-polaridad-negativa-i-locuciones-verbales-y-grupos-nominales-indefinidos"
+  },
+  "gtg-tpn": {
+   "url": "https://www.rae.es/gtg/t%C3%A9rmino-de-polaridad-negativa",
+   "section": "GTG, término de polaridad negativa",
+   "access": "direct",
+   "supports": "The entry defines a negative-polarity item as a word or expression that appears in the scope of negation or in other licensed environments, and it describes the negative alternation: a negative word can occur postverbally under a negative licensor or preverbally carrying the negation itself, without an additional no. It presents the pair as one negative meaning rather than two cancelling negations.",
+   "limit": "The glossary entry is a summary definition; the NGLE sections carry the detailed conditions and the regional exceptions.",
+   "access_date": "2026-12-14",
+   "retrieved_url": "https://temporalweb.asale.org/gtg/t%C3%A9rmino-de-polaridad-negativa"
+  },
+  "ngle-31-9": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/la-coordinaci%C3%B3n-disyuntiva",
+   "section": "NGLE §31.9, §31.9p, §31.9q and §31.9r",
+   "access": "direct",
+   "supports": "§31.9p states the logical equivalence between the negation of a disjunction and the copulative coordination of two negated propositions, and that ni joins two or more elements under the scope of negation, interpretable under both schemata. It states that coordinated groups with ni require some preverbal negation when they appear after the verb, and that ni can join two elements or be repeated before each of them. §31.9q discusses the exclusive and inclusive readings of o under negation and the alternation between o and ni in those contexts. §31.9r states that in the postverbal pattern the inclusive reading of the disjunction is not entirely excluded, while the preverbal repeated pattern does not seem compatible with it.",
+   "limit": "§31.9p states the preverbal-negation requirement for postverbal ni groups in general terms; it does not state a rule for subject-verb agreement across coordinated subjects, which the catalog boundary also excludes.",
+   "access_date": "2026-12-14",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/la-coordinaci%C3%B3n-disyuntiva"
+  },
+  "gtg-coord": {
+   "url": "https://www.rae.es/gtg/coordinaci%C3%B3n",
+   "section": "GTG, coordinación",
+   "access": "direct",
+   "supports": "Coordination is a syntactic structure joining two or more elements, generally by conjunctions, without establishing a hierarchical relation between them; the result is a phrase that can perform the same functions as the coordinated elements. Homocategorial coordination links words or phrases belonging to the same word class.",
+   "limit": "The entry defines coordination in general and does not treat the negative-specific behaviour of ni, which the NGLE section supplies.",
+   "access_date": "2026-12-14",
+   "retrieved_url": "https://temporalweb.asale.org/gtg/coordinaci%C3%B3n"
+  },
+  "ngle-31-10": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/la-coordinaci%C3%B3n-adversativa",
+   "section": "NGLE §31.10, §31.10a, §31.10c, §31.10d, §31.10ñ, §31.10p and §31.10q",
+   "access": "direct",
+   "supports": "§31.10a states that adversative coordination expresses opposition of ideas; pero, mas and sino are adversative; pero is used in affirmative and negative sentences, and sino appears only in negative contexts and introduces a group interpreted as a correction of a previous negation. §31.10c states that with pero two ideas are opposed: one is expressed in the term of the conjunction and the other, opposed to it, is inferred from the first segment, so using pero implies the implicit negation of an expected inference. §31.10d shows the opposition can hold between two inferences, one from each segment. §31.10ñ states that sino requires an explicit or implicit negation in the first part, and that the information it introduces contrasts with the focus of the preceding negative clause and replaces it. §31.10p states that the term of sino can be a noun, adjective, adverb, prepositional group or subordinate clause, including a personal-verb clause with sino que, and that contemporary language generally requires sino que before a personal verb, while pero admits personal verbs. §31.10q states that pero sí does not replace the denied focus as sino does but introduces an alternative option while keeping adversative meaning.",
+   "limit": "The passage identifies what sino contrasts with as the focus of the preceding negation; that focus may be a constituent or, in some analyses, a whole proposition, so the entry does not say the entire preceding clause is false. §31.10p records regional and historical variation without endorsing it.",
+   "access_date": "2026-12-14",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/la-coordinaci%C3%B3n-adversativa"
+  },
+  "ngle-40-6": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/adverbios-de-foco-ii-el-foco-de-la-negaci%C3%B3n",
+   "section": "NGLE §40.6, §40.6a and §40.6j",
+   "access": "direct",
+   "supports": "§40.6a states that the focus of a negation is the segment interpreted as the information excluded, denied or rejected, so the rest of what the negation covers is not affected; the focus may sit next to no or relate to it at a distance. §40.6j states that sino resembles negative-polarity items in requiring a preceding negative element, and that this negation cannot be morphological or lexically incorporated in an expression; it also records a colloquial exception for some speakers when the negation's scope is broader.",
+   "limit": "§40.6a characterises the focus of negation in general; it does not fix the focus of a particular written sentence. §40.6j records a colloquial exception without endorsing it.",
+   "access_date": "2026-12-14",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/adverbios-de-foco-ii-el-foco-de-la-negaci%C3%B3n"
+  },
+  "dpd-sino": {
+   "url": "https://www.rae.es/dpd/sino",
+   "section": "DPD, sino, §§2.1, 2.4 and 3",
+   "access": "direct",
+   "supports": "As an adversative conjunction, sino introduces an element that replaces or substitutes for the element denied in the preceding clause. In present-day language, when what is contrasted are clauses with a verb in a personal form, sino must be followed by que; omission is recorded in some American areas and in older Spanish and should be avoided today. §2.4 describes the additive correlative use with no solo or no solamente, which adds further members to the clause and is always preceded by a comma; that additive pattern is a different construction from the corrective use. §3 warns that the adversative conjunction sino must not be confused with the two-word sequence si no, which is the conjunction si followed by the negation no.",
+   "limit": "The entry is normative: it marks the omission of que as something to avoid rather than ungrammatical in those areas. The additive §2.4 pattern is a boundary only and is not treated as corrective.",
+   "access_date": "2026-12-14",
+   "retrieved_url": "https://temporalweb.asale.org/dpd/sino"
+  },
+  "ngle-40-5": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/adverbios-de-foco-i-sus-clases",
+   "section": "NGLE §40.5, §40.5c, §40.5d, §40.5e and §40.5f",
+   "access": "direct",
+   "supports": "§40.5c states that the interpretation of focus adverbs depends largely on position, but also on their semantic properties and on sentence intonation, and that one position can be compatible with several interpretations. §40.5d states that a focus adverb at the beginning of a verb phrase tends to take the final segment as focus, while noting that one position can allow several readings. §40.5e shows solo taking a narrower phrase rather than the whole verb phrase as its most natural focus, and notes that the factors deciding focus among several possibilities have not been studied in detail. §40.5f classifies solo among exclusion adverbs and incluso and ni siquiera among inclusion adverbs.",
+   "limit": "The section explicitly leaves room for several interpretations from one position, so an isolated written sentence does not by itself fix a unique focus.",
+   "access_date": "2026-12-14",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/adverbios-de-foco-i-sus-clases"
+  },
+  "ngle-40-8": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/adverbios-de-foco-iv-adverbios-de-inclusi%C3%B3n",
+   "section": "NGLE §40.8, §40.8b, §40.8c, §40.8f, §40.8g and §40.8i",
+   "access": "direct",
+   "supports": "§40.8b states that aun, incluso, hasta and ni siquiera are scalar because their focus presupposes a set and is placed at one end of the scale formed with those notions, and that the other elements may or may not be present. §40.8c states that with a quantificational expression the focus of incluso conveys that the situation would not be expected of the highlighted element, and that the scalar relation is still obtained when no reference to the group appears. §40.8f-g describe the scalar meaning and its negative counterpart and state that ni siquiera corresponds to no ... incluso. §40.8i states that ni siquiera gives the negative alternation and that in preverbal position it is not built with another negation because it already contains negative features.",
+   "limit": "§40.8b-c concern whether the other scale members are mentioned, not a categorical denial that any further contextual inference is available. The entry therefore says other alternatives may remain implicit without claiming that every alternative failed to hold.",
+   "access_date": "2026-12-14",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/adverbios-de-foco-iv-adverbios-de-inclusi%C3%B3n"
+  },
+  "ngle-40-9": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/adverbios-de-foco-v-adverbios-de-exclusi%C3%B3n-particularizaci%C3%B3n-y-aproximaci%C3%B3n",
+   "section": "NGLE §40.9, §40.9a, §40.9b, §40.9c, §40.9d and §40.9e",
+   "access": "direct",
+   "supports": "§40.9a states that exclusion adverbs leave the referent of the expression denoted by their focus outside some expressed or tacit set, informing that no alternatives different from the manifested ones exist, and that the paraphrase of solo requires both a negation and the notion of distinction. §40.9b distinguishes exclusivity from exception. §40.9c notes the proximity of exclusion to negation and that solo can act as a negative inducer. §40.9d states that determining the focus depends on contextual and informational factors, and shows the same adverb taking a narrower or wider scope depending on the question answered. §40.9e notes that solo can also behave as a scalar adverb, adding a hierarchy among the excluded alternatives.",
+   "limit": "§40.9a characterises exclusion relative to a contextually supplied set, not to all conceivable things; §40.9d makes the focus context-dependent.",
+   "access_date": "2026-12-14",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/adverbios-de-foco-v-adverbios-de-exclusi%C3%B3n-particularizaci%C3%B3n-y-aproximaci%C3%B3n"
+  },
+  "gtg-foco": {
+   "url": "https://www.rae.es/gtg/adverbio-de-foco",
+   "section": "GTG, adverbio de foco",
+   "access": "direct",
+   "supports": "A focus adverb highlights or emphasises certain segments, either contiguously (El doctor recibe incluso los sábados) or at a distance (El doctor incluso recibe los sábados). In Solo ha leído un libro en su vida, the phrase un libro falls under the scope of solo, so the sentence is equivalent to Ha leído solo un libro en su vida; the phrase is then called the focus of the adverb.",
+   "limit": "The entry is a general definition with one illustration; it does not treat the specific readings of solo and incluso used in this batch.",
+   "access_date": "2026-12-14",
+   "retrieved_url": "https://temporalweb.asale.org/gtg/adverbio-de-foco"
+  }
+ },
+ "topics": [
+  {
+   "topic": "scope.negative-concord",
+   "claims": [
+    {
+     "id": "postverbal",
+     "claim": "In ordinary contemporary Spanish declarative clauses, postverbal negative indefinites and adverbs generally require a preceding negative licensor; no is one common licensor, but another negative word can supply it.",
+     "status": "supported",
+     "sources": [
+      "ngle-48-3",
+      "ngle-48-7"
+     ]
+    },
+    {
+     "id": "preverbal",
+     "claim": "A negative indefinite or adverb placed before a finite verb normally supplies the negation itself in contemporary general Spanish, with no additional preverbal no. A preverbal no after the negative word is recorded in contact-influenced and some bilingual varieties.",
+     "status": "supported",
+     "sources": [
+      "ngle-48-3"
+     ]
+    },
+    {
+     "id": "meaning",
+     "claim": "In ordinary same-clause concordance the negative words express one semantic negation, not two logically cancelling negations. Some English varieties also use negative concord, so the contrast is with cancelling double negation rather than with English as a whole.",
+     "status": "supported",
+     "sources": [
+      "ngle-48-3",
+      "gtg-tpn"
+     ]
+    }
+   ],
+   "operational_limit": "The map covers negative indefinites and adverbs and their licensing in ordinary declarative clauses. ni-only constructions, plain no, and non-negative polarity contexts such as sin or interrogatives are outside it, as is marked or metalinguistic repetition of a negative word."
+  },
+  {
+   "topic": "coordination.ni",
+   "claims": [
+    {
+     "id": "alternatives",
+     "claim": "In ordinary negative coordination ni joins alternatives within the scope of negation. Negating a disjunction can have the same truth conditions as denying each of its components, so no V A ni B usually means that neither A nor B occurred. In the postverbal pattern ni may correspond either to disjunction under negation or to the coordination of two negated propositions, and NGLE also allows an open-choice interpretation in which the named alternatives need not exhaust the relevant possibilities.",
+     "status": "supported",
+     "sources": [
+      "ngle-31-9",
+      "gtg-coord"
+     ]
+    },
+    {
+     "id": "position",
+     "claim": "In ordinary patterns a postverbal ni group requires a preverbal negative licensor (no or another negative element), while repeated preverbal ni...ni supplies the negation itself. In ordinary groups of nonnegative alternatives only the repeated ni A ni B can be fronted as a group. If both alternatives are themselves negative indefinites, a single ni can also occur preverbally.",
+     "status": "supported",
+     "sources": [
+      "ngle-31-9",
+      "ngle-48-3"
+     ]
+    },
+    {
+     "id": "boundary",
+     "claim": "Paired ni coordination is distinct from scalar ni siquiera, from elliptical standalone uses, and from marked structures. The ordinary coordinated pattern does not by itself assert an expectation that was defeated.",
+     "status": "inference",
+     "sources": [
+      "ngle-31-9",
+      "ngle-40-8"
+     ],
+     "inference_step": "§31.9p describes ni as joining coordinated elements under negation and gives the equivalence with [No A] y [no B]; §40.8g-i show that the scalar reading belongs to ni siquiera, with its own scale and negative alternation. Treating the ordinary paired pattern as free of an asserted defeated expectation is a bounded contrast drawn from those two passages together, not a sentence either states about ni."
+    }
+   ],
+   "operational_limit": "Verb and noun coordination are covered in ordinary patterns. The postverbal pattern allows both the 'neither' reading and an open-choice reading; the entry keeps both and does not treat the open-choice reading as a different truth value. Fronting is restricted as stated: the repeated form for nonnegative alternatives, with a single preverbal ni possible when both alternatives are negative indefinites. Subject-verb agreement across coordinated subjects, and elliptical standalone uses, are outside this map."
+  },
+  {
+   "topic": "coordination.contrast",
+   "claims": [
+    {
+     "id": "pero",
+     "claim": "In ordinary adversative coordination, pero presents a second claim or description that qualifies or contrasts with the first. Often the opposition is between an expected inference from one part and the other part, or between inferences from both. The two stated claims may both be true.",
+     "status": "supported",
+     "sources": [
+      "ngle-31-10"
+     ]
+    },
+    {
+     "id": "sino",
+     "claim": "Corrective sino replaces the element denied by the preceding negation with another one. The replaced element is the focus of that negation, which may be a constituent or, in some analyses, a whole proposition, so the sentence does not assert that everything in the first part is false. This differs from pero, where both parts are presented and an alternative can be introduced with pero sí without corrective replacement.",
+     "status": "supported",
+     "sources": [
+      "ngle-31-10",
+      "ngle-40-6",
+      "dpd-sino"
+     ]
+    },
+    {
+     "id": "finite",
+     "claim": "Contemporary general Spanish normally uses sino que before a clause with a finite verb; omission is documented in some American areas and in older Spanish but is not endorsed by the normative source. The two-word sequence si no is the conjunction si followed by negation no, and additive no solo ... sino también lies outside this corrective use.",
+     "status": "supported",
+     "sources": [
+      "ngle-31-10",
+      "dpd-sino"
+     ]
+    }
+   ],
+   "operational_limit": "The map covers ordinary adversative and corrective coordination. Reformulation, additive no solo ... sino también, and scalar or marked uses are outside it. The entry states that the replaced element is the focus of the negation without claiming that any particular word is uniquely that focus in a written sentence."
+  },
+  {
+   "topic": "scope.only-even",
+   "claims": [
+    {
+     "id": "exclusion",
+     "claim": "Adverbial solo excludes contextually relevant alternatives to its focus: solo Clara excludes other people, solo el contrato excludes other things. Position, prosody and discourse context help determine the focus, so the exclusion is relative to a contextually supplied set rather than to every conceivable thing or action. The adjective solo 'alone' is a different word.",
+     "status": "supported",
+     "sources": [
+      "ngle-40-9",
+      "ngle-40-5"
+     ]
+    },
+    {
+     "id": "inclusion",
+     "claim": "incluso places its focus at a noteworthy or unexpected end of an implicit scale. Other alternatives may remain implicit in the discourse; the construction does not explicitly identify them or establish that every alternative holds.",
+     "status": "supported",
+     "sources": [
+      "ngle-40-8"
+     ]
+    },
+    {
+     "id": "even-negation",
+     "claim": "ni siquiera negates even the focused alternative in controlled scalar examples. It does not by itself establish the outcome of every other specific alternative; further implications depend on the scale and the context. It is not itself a coordinating ni.",
+     "status": "inference",
+     "sources": [
+      "ngle-40-8",
+      "ngle-31-9"
+     ],
+     "inference_step": "§40.8b states that the other elements of the scale may or may not be present, and §40.8f-g describe the scalar meaning and ni siquiera as no ... incluso. Saying that the construction does not by itself settle each other alternative restates what the passages say about mention and scale membership; it does not derive a truth-entailment claim from mere non-mention, and the entry keeps 'may or may not' rather than asserting non-occurrence."
+    }
+   ],
+   "operational_limit": "Position, prosody and discourse context affect focus, and a preverbal solo in isolated writing can have more than one reading. The entry deliberately leaves the ambiguity open where the written sentence does not resolve it, and it does not treat 'minimum' as an objective hierarchy."
+  }
+ ]
+}

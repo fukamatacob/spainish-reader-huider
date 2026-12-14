@@ -1,0 +1,332 @@
+{
+ "version": 1,
+ "cases": [
+  {
+   "id": "C01",
+   "es": "Espero que el vivero suela abrir los domingos.",
+   "en": "I hope the nursery usually opens on Sundays.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 21,
+     "end": 32,
+     "text": "suela abrir",
+     "topic": "aspect.habit",
+     "claim_ids": [
+      "meaning",
+      "forms"
+     ]
+    }
+   ],
+   "explanation": "Suela abrir presents opening on Sundays as a routine. Espero que supplies the context for the present subjunctive suela; the subjunctive does not remove the habitual meaning."
+  },
+  {
+   "id": "C02",
+   "es": "Tras las vacaciones, Inés sigue entrenando los martes.",
+   "en": "After the holidays, Inés still trains on Tuesdays.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 26,
+     "end": 42,
+     "text": "sigue entrenando",
+     "topic": "aspect.continue",
+     "claim_ids": [
+      "meaning",
+      "interruption"
+     ]
+    }
+   ],
+   "explanation": "The Tuesday routine still holds. The preceding holidays do not tell us whether she trained during them."
+  },
+  {
+   "id": "C03",
+   "es": "El taller sigue sin contestar.",
+   "en": "The workshop still hasn't replied.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 10,
+     "end": 29,
+     "text": "sigue sin contestar",
+     "topic": "aspect.continue",
+     "claim_ids": [
+      "absence"
+     ]
+    }
+   ],
+   "explanation": "Sigue supplies the persistence; sin contestar identifies the action that has not occurred in the relevant period up to the present reference point."
+  },
+  {
+   "id": "C04",
+   "es": "Llevábamos dos meses reparando el tejado cuando llegó el inspector.",
+   "en": "We had been repairing the roof for two months when the inspector arrived.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 30,
+     "text": "Llevábamos dos meses reparando",
+     "topic": "aspect.elapsed",
+     "claim_ids": [
+      "duration",
+      "endpoint"
+     ]
+    }
+   ],
+   "explanation": "The arrival is the time at which we measure two months. The sentence does not say the arrival interrupted the repairs or that the roof was finished."
+  },
+  {
+   "id": "C05",
+   "es": "Aunque las calles estén mojadas, el tranvía sigue circulando. Al salir vi que estaban mojadas.",
+   "en": "Even though the streets are wet, the tram is still running. I saw that they were wet when I went out.",
+   "status": "multiple",
+   "links": [
+    {
+     "start": 0,
+     "end": 31,
+     "text": "Aunque las calles estén mojadas",
+     "topic": "concession.aunque",
+     "claim_ids": [
+      "function",
+      "background"
+     ]
+    },
+    {
+     "start": 44,
+     "end": 60,
+     "text": "sigue circulando",
+     "topic": "aspect.continue",
+     "claim_ids": [
+      "meaning"
+     ]
+    }
+   ],
+   "explanation": "The speaker saw the wet streets, so estén backgrounds an accepted obstacle. Sigue says the tram service continues."
+  },
+  {
+   "id": "C06",
+   "es": "Aunque esté agotada, terminará el turno.",
+   "en": "Even though / even if she's exhausted, she'll finish the shift.",
+   "status": "ambiguous",
+   "links": [
+    {
+     "start": 0,
+     "end": 19,
+     "text": "Aunque esté agotada",
+     "topic": "concession.aunque",
+     "claim_ids": [
+      "background",
+      "resolution"
+     ]
+    }
+   ],
+   "explanation": "The speaker may grant the exhaustion as a fact or allow for it as a possibility. Esté alone does not settle that contrast. Agotada marks a feminine subject (which could be ella or usted in this form); terminará may refer to that person or another, depending on context. The English uses she for one natural reading.",
+   "readings": [
+    "The speaker grants exhaustion as fact.",
+    "The speaker allows for exhaustion as a possibility."
+   ]
+  },
+  {
+   "id": "C07",
+   "es": "No imaginaba lo estrechas que eran las escaleras.",
+   "en": "I hadn't imagined how narrow the stairs were.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 13,
+     "end": 48,
+     "text": "lo estrechas que eran las escaleras",
+     "topic": "degree.lo-que",
+     "claim_ids": [
+      "degree",
+      "agreement"
+     ]
+    }
+   ],
+   "explanation": "The degree of narrowness is what the narrator had not imagined. Estrechas agrees with escaleras; lo is unchanged. The sentence expresses a prior expectation and does not by itself establish an emotional reaction."
+  },
+  {
+   "id": "C08",
+   "es": "Se nos agrietaron dos baldosas del museo.",
+   "en": "Two museum tiles cracked on us.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 17,
+     "text": "Se nos agrietaron",
+     "topic": "se.affected",
+     "claim_ids": [
+      "dative",
+      "se-role",
+      "entailment"
+     ]
+    }
+   ],
+   "explanation": "The plural tiles are the subject. Nos adds our involvement; it does not mean the tiles belonged to us or specify how they cracked."
+  },
+  {
+   "id": "C09",
+   "es": "Practicó el solo todo el sábado, pero todavía no le salía.",
+   "en": "They practiced the solo all Saturday, but still weren't getting it right.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 16,
+     "text": "Practicó el solo",
+     "topic": "tense.perfective-view",
+     "claim_ids": [
+      "viewpoint",
+      "achievement"
+     ]
+    }
+   ],
+   "explanation": "Practicó presents Saturday's practice as a bounded episode. Todavía no le salía indicates failure to get it right at the reference time; it does not by itself establish a permanent or general lack of mastery."
+  },
+  {
+   "id": "C10",
+   "es": "Busca, por favor, una sala que tenga salida al patio.",
+   "en": "Look for a room that opens onto the courtyard.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 27,
+     "end": 52,
+     "text": "que tenga salida al patio",
+     "topic": "relative.nonidentified",
+     "claim_ids": [
+      "mood",
+      "limit"
+     ]
+    }
+   ],
+   "explanation": "The relative states the requirement for a suitable room. It does not say anyone has found one."
+  },
+  {
+   "id": "C11",
+   "es": "La encargada se dio cuenta de que el candado no cerraba bien.",
+   "en": "The manager realized that the padlock didn't close properly.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 13,
+     "end": 33,
+     "text": "se dio cuenta de que",
+     "topic": "lex.realize",
+     "claim_ids": [
+      "sense",
+      "complement"
+     ]
+    }
+   ],
+   "explanation": "Se dio cuenta expresses the change in awareness. The de que clause gives its content."
+  },
+  {
+   "id": "C12",
+   "es": "De haber olido el humo, habríamos salido por el patio.",
+   "en": "If we'd smelled the smoke, we would have gone out through the courtyard.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 22,
+     "text": "De haber olido el humo",
+     "topic": "condition.de-inf",
+     "claim_ids": [
+      "conditional",
+      "time"
+     ]
+    }
+   ],
+   "explanation": "The earlier perception is the condition for the imagined past exit. Haber olido sets the condition before the exit."
+  },
+  {
+   "id": "C13",
+   "es": "No todos los archivadores caben en el ascensor.",
+   "en": "Not all the filing cabinets fit in the elevator.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 8,
+     "text": "No todos",
+     "topic": "scope.not-all",
+     "claim_ids": [
+      "scope",
+      "implication"
+     ]
+    }
+   ],
+   "explanation": "The claim that every cabinet fits is denied. How many fit is left open."
+  },
+  {
+   "id": "C14",
+   "es": "Vos tenés la llave pequeña, ¿cierto?",
+   "en": "You have the small key, right?",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 9,
+     "text": "Vos tenés",
+     "topic": "address.voseo",
+     "claim_ids": [
+      "address",
+      "regional"
+     ]
+    }
+   ],
+   "explanation": "Vos and tenés address a single familiar person in this voseo pattern, illustrated here by a Rioplatense form."
+  },
+  {
+   "id": "C15",
+   "es": "Sigue a la fotógrafa hasta la entrada.",
+   "en": "Follow the photographer to the entrance. / They follow the photographer to the entrance.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 20,
+     "text": "Sigue a la fotógrafa"
+    }
+   ],
+   "explanation": "Sigue may be imperative or third-person present; both are literal following. Neither is the target construction seguir plus gerund or seguir sin plus infinitive."
+  },
+  {
+   "id": "C16",
+   "es": "Lo guardaron bajo la escalera.",
+   "en": "They put it away under the stairs.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 12,
+     "text": "Lo guardaron"
+    }
+   ],
+   "explanation": "Lo is an object pronoun here; no adjective or adverb and que-clause present a degree."
+  },
+  {
+   "id": "C17",
+   "es": "Encontré una sala que tiene salida al patio.",
+   "en": "I found a room that opens onto the courtyard.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 18,
+     "end": 43,
+     "text": "que tiene salida al patio",
+     "topic": "relative.nonidentified",
+     "role": "contrast",
+     "claim_ids": [
+      "mood",
+      "limit"
+     ]
+    }
+   ],
+   "explanation": "The relative describes an actual room the narrator found. Contrast C10, where the description is a requirement rather than a report of what was found."
+  }
+ ]
+}

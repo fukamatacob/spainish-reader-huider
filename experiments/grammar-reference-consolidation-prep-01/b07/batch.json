@@ -1,0 +1,369 @@
+{
+ "version": 1,
+ "batch_id": "B07",
+ "entries": [
+  {
+   "id": "tense.imperfect-view",
+   "pattern": "imperfect (cantaba) for an ongoing or repeated past situation",
+   "function": "The imperfect presents a past situation as open at a reference point: it shows the situation in progress or as background, and it does not state when it began or ended. With repeated events it presents a habit or a series. The form does not mean that the situation never finished in reality.",
+   "usage": "An imperfect of an activity or process can provide the background in which another past event occurs; that reference point may also be supplied by a time expression or context. With states, the imperfect locates the state as holding at a past reference point. With achievement predicates, context can favour a habitual or iterative reading, a processual reading, an imminent-action reading, or a narrative reading; the imperfect does not by itself assert that the endpoint was reached. Context or expressions such as cada verano or de niña supply any repetition, and the tense itself fixes no frequency. Courtesy, hedging and other modal imperfects are outside this description.",
+   "example": {
+    "es": "Leía el periódico cuando empezó a llover.",
+    "en": "I was reading the newspaper when it started to rain."
+   },
+   "contrast": {
+    "es": "Leí el periódico y salí a comprar pan.",
+    "en": "I read the newspaper and went out to buy bread.",
+    "distinction": "Both sentences report a past reading. Leía keeps the reading open and places the rain inside it, without saying when the reading started or ended. Leí presents the reading as one bounded whole and then moves the story on. This bounded presentation is distinct from lexical completion: with a predicate such as reading a whole newspaper, the ordinary reading can imply completion, but the preterite alone does not guarantee success for every kind of action."
+   },
+   "claim_ids": [
+    "internal",
+    "habitual",
+    "contrast"
+   ],
+   "uncertainty": "Whether an imperfect implies that the situation stopped later depends on the predicate and the context, not on the tense. The imperfect does not assert that a later phase exists and does not deny one."
+  },
+  {
+   "id": "tense.perfect-current",
+   "pattern": "compound perfect: present of haber + participle (he hablado)",
+   "function": "The compound perfect is formed with the present of haber and an invariable participle, unlike resultative constructions such as tener plus an agreeing participle. In its current-relevance or antepresent use, it presents a prior situation from a present reference point. This does not by itself guarantee that the situation continues.",
+   "usage": "In the current-period use illustrated here, the reference interval includes the moment of speech, as with hoy or este mes. This use is common in some varieties, while other varieties prefer the simple preterite for the same completed events. Mexico and several Central American and Caribbean varieties often distinguish completed from continuing situations with the two forms, as NGLE §23.7c describes. Other varieties also allow the compound perfect for more remote, closed-past events; Bolivian Spanish has such aoristic uses, although not all of Bolivia is uniform. The use of these two forms varies substantially across the Spanish-speaking world, so a single sentence does not identify the speaker's region.",
+   "example": {
+    "es": "Hoy hemos comido en casa de mi madre.",
+    "en": "Today we have eaten at my mother's house."
+   },
+   "contrast": {
+    "es": "Hoy comimos en casa de mi madre.",
+    "en": "Today we ate at my mother's house.",
+    "distinction": "Both sentences can describe the same meal. In varieties with the current-period use, hemos comido relates the meal to the current day; comimos presents it as a bounded past event. Other varieties prefer comimos in this context. Neither form by itself identifies the speaker's variety or implies a different outcome."
+   },
+   "claim_ids": [
+    "form",
+    "contrast",
+    "variation"
+   ],
+   "uncertainty": "Speakers differ, and some varieties mix both forms in the same frame. The compound perfect also has aoristic uses in some varieties, so an open current interval is not a universal requirement. The entry does not predict an individual speaker's choice and does not treat one tense as evidence of nationality."
+  },
+  {
+   "id": "adverb.endpoint",
+   "pattern": "phase adverbs todavía, ya, todavía no, ya no (and tonic aún)",
+   "function": "These adverbs locate a situation on a timeline of phases. todavía and tonic aún say that the situation persists from an earlier relevant phase. ya says that the situation holds at the reference point although it did not hold at an earlier relevant phase. todavía no says that something has not happened up to the reference point; ya no says that a situation that held before is now absent.",
+   "usage": "In the temporal persistence use, todavía and aún can often be paraphrased with seguir, although todavía more strongly suggests an expectation of possible change. Todavía no and aún no report non-occurrence so far and do not promise a later occurrence. ya often answers an expectation, but it does not state the earlier time or add surprise by itself. The negative counterpart of Vive aquí todavía is No vive aquí ya, which reports that the person no longer lives there; it does not specify why. Aún is written with an accent when it has the temporal or intensive value equivalent to todavía. Aun without an accent has inclusive ('even', 'also') or concessive value in the uses contrasted here, and its pronunciation can vary.",
+   "example": {
+    "es": "Todavía no trabaja en el hospital.",
+    "en": "They do not work at the hospital yet."
+   },
+   "contrast": {
+    "es": "Ya no trabaja en el hospital.",
+    "en": "They no longer work at the hospital.",
+    "distinction": "Both describe the person at the reference point. Todavía no presents the absence of the state as persisting in the relevant interval, with a possible later change left open. It does not assert that the person has never worked there before. Ya no presents the state as having held in an earlier relevant phase and not holding at the reference point. Neither says why or guarantees a later change."
+   },
+   "claim_ids": [
+    "ya",
+    "persistence",
+    "cessation"
+   ],
+   "uncertainty": "The temporal reading can be confused with other uses of ya, such as 'immediately', 'later' or agreement, and todavía has an 'even' use in parts of American Spanish. Those uses need their own context and are not covered here."
+  },
+  {
+   "id": "time.until",
+   "pattern": "hasta que + indicative or subjunctive",
+   "function": "In the ordinary temporal use with an affirmative durative main situation, hasta que sets its final boundary. The clause does not by itself specify duration, cause, or what happens after that boundary.",
+   "usage": "In the ordinary past-realized versus prospective hasta que patterns illustrated here, an indicative subordinate presents the boundary as realized: Esperamos hasta que llegó el autobús. The subjunctive presents it as anticipated from the relevant reference point: Esperaremos hasta que llegue el autobús; Estaré ahí hasta que me llames. That reference point need not be the moment of speech, and this contrast is not a rule for every temporal clause, nor does the subjunctive itself mean that an event is false. In the ordinary affirmative pattern the main situation is construed as extendable, and repetition can also create such an interpretation. With main-clause negation, the absence of the main event lasts up to the boundary.",
+   "example": {
+    "es": "Nos quedamos hasta que terminó la película.",
+    "en": "We stayed until the film ended."
+   },
+   "contrast": {
+    "es": "Nos quedaremos hasta que termine la película.",
+    "en": "We will stay until the film ends.",
+    "distinction": "Both sentences set the end of the film as the boundary of staying. Terminó presents that end as an actual past event; termine presents it as anticipated from the moment of speaking. Neither says how long the film lasted or that the staying continued after it."
+   },
+   "claim_ids": [
+    "endpoint",
+    "mood",
+    "negative"
+   ],
+   "uncertainty": "The subtype with an extra no inside the clause, as in hasta que no llegue, is a separate pattern with expletive and regional uses. This entry mentions it only as a boundary and does not describe its conditions."
+  }
+ ],
+ "cases": [
+  {
+   "id": "P07-C01",
+   "es": "Preparaba la cena cuando sonó el teléfono.",
+   "en": "I was making dinner when the phone rang.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 9,
+     "text": "Preparaba",
+     "topic": "tense.imperfect-view",
+     "claim_ids": [
+      "internal",
+      "contrast"
+     ]
+    }
+   ],
+   "explanation": "Preparaba presents the preparation of dinner as in progress at the time the phone rang: the cooking is the background, the ringing is a bounded event. It does not say when the cooking began or that dinner was never finished. sonó is not annotated because the simple preterite is not a topic of this batch. The English 'I was making dinner' is one natural rendering; preparaba itself does not distinguish first person, third person or formal you."
+  },
+  {
+   "id": "P07-C02",
+   "es": "De niña, visitaba a mis abuelos cada verano.",
+   "en": "As a girl, I used to visit my grandparents every summer.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 9,
+     "end": 43,
+     "text": "visitaba a mis abuelos cada verano",
+     "topic": "tense.imperfect-view",
+     "claim_ids": [
+      "habitual"
+     ]
+    }
+   ],
+   "explanation": "De niña and cada verano frame the visits as a repeated childhood habit, and the imperfect supports that reading; cada verano supplies the frequency. The first person fits mis abuelos, but visitaba does not force it, and de niña supplies a feminine subject rather than an identifiable person. This is not a single ongoing visit."
+  },
+  {
+   "id": "P07-C03",
+   "es": "A las ocho, la tienda estaba abierta.",
+   "en": "At eight o'clock, the shop was open.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 22,
+     "end": 36,
+     "text": "estaba abierta",
+     "topic": "tense.imperfect-view",
+     "claim_ids": [
+      "internal"
+     ]
+    }
+   ],
+   "explanation": "Estaba abierta locates an open state at the reference time of eight o'clock. The imperfect says nothing about when the shop opened or whether it closed later; it does not claim the state was unfinished in reality."
+  },
+  {
+   "id": "P07-C04",
+   "es": "Preparó la cena y llamó a sus amigos.",
+   "en": "They made dinner and called their friends.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 15,
+     "text": "Preparó la cena"
+    }
+   ],
+   "explanation": "Preparó is a simple preterite that presents the cooking as a bounded event in a sequence. The sentence is the preterite counterpart of the pattern in P07-C01, but the preterite is not a topic of this batch, so the case is negative for the B07 topics."
+  },
+  {
+   "id": "P07-C05",
+   "es": "Hoy he hablado con la médica.",
+   "en": "Today I have spoken with the doctor.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 4,
+     "end": 28,
+     "text": "he hablado con la médica",
+     "topic": "tense.perfect-current",
+     "claim_ids": [
+      "form"
+     ]
+    }
+   ],
+   "explanation": "In this current-period reading, he hablado relates the conversation to the present day that is still running. Médica is grammatically feminine, and English does not show that. The sentence does not say that the conversation continues or that anything came of it. In many varieties the preterite would also be grammatical here; the choice depends on framing and region."
+  },
+  {
+   "id": "P07-C06",
+   "es": "Hoy hablé con la médica.",
+   "en": "Today I spoke with the doctor.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 4,
+     "end": 23,
+     "text": "hablé con la médica"
+    }
+   ],
+   "explanation": "Hablé is the simple preterite, presenting the conversation as a bounded past event. In the frame hoy the preterite is grammatical and normal in several varieties, so an isolated sentence does not tell us where the speaker is from. The case is negative for the B07 topics because the preterite is not one of them; the contrast with P07-C05 is one of framing, not of what happened."
+  },
+  {
+   "id": "P07-C07",
+   "es": "Este mes hemos recibido tres paquetes.",
+   "en": "This month we have received three packages.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 9,
+     "end": 37,
+     "text": "hemos recibido tres paquetes",
+     "topic": "tense.perfect-current",
+     "claim_ids": [
+      "form"
+     ]
+    }
+   ],
+   "explanation": "Este mes is a period that includes the moment of speech, and hemos recibido counts arrivals inside it. Three packages arrived; the sentence does not describe three arrivals still in progress. This sentence shows the compound form and its current-period frame; the two-form contrast itself is given in the entry and in P07-C05."
+  },
+  {
+   "id": "P07-C08",
+   "es": "La farmacia ya está abierta.",
+   "en": "The pharmacy is already open.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 12,
+     "end": 27,
+     "text": "ya está abierta",
+     "topic": "adverb.endpoint",
+     "claim_ids": [
+      "ya"
+     ]
+    }
+   ],
+   "explanation": "Ya presents being open as in place now against an earlier phase in which the pharmacy was not open. It does not give the opening time, and the sentence alone does not report surprise."
+  },
+  {
+   "id": "P07-C09",
+   "es": "Todavía no llega el autobús.",
+   "en": "The bus has not arrived yet.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 16,
+     "text": "Todavía no llega",
+     "topic": "adverb.endpoint",
+     "claim_ids": [
+      "persistence"
+     ]
+    }
+   ],
+   "explanation": "Todavía no reports that the arrival has not happened up to the reference point and presents the non-arrival as still extending. It does not guarantee that the bus will arrive."
+  },
+  {
+   "id": "P07-C10",
+   "es": "Ya no vive en ese barrio.",
+   "en": "They no longer live in that neighbourhood.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 10,
+     "text": "Ya no vive",
+     "topic": "adverb.endpoint",
+     "claim_ids": [
+      "cessation"
+     ]
+    }
+   ],
+   "explanation": "Ya no presupposes that the person lived in that neighbourhood and reports that this is no longer the case. It does not say when or why this changed, and it does not claim the absence is permanent."
+  },
+  {
+   "id": "P07-C11",
+   "es": "Aún quedan dos plazas.",
+   "en": "There are still two places left.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 10,
+     "text": "Aún quedan",
+     "topic": "adverb.endpoint",
+     "claim_ids": [
+      "persistence"
+     ]
+    }
+   ],
+   "explanation": "Tonic aún with a temporal reading marks the persistence of the availability: two places remain at the reference point. It does not say how long they will remain."
+  },
+  {
+   "id": "P07-C12",
+   "es": "Aun los vecinos más jóvenes participaron.",
+   "en": "Even the youngest neighbours took part.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 40,
+     "text": "Aun los vecinos más jóvenes participaron"
+    }
+   ],
+   "explanation": "Aun without an accent has the inclusive value 'even' and is not the temporal word. The sentence has no phase meaning, so the case is negative for the batch."
+  },
+  {
+   "id": "P07-C13",
+   "es": "Esperamos hasta que llegó el autobús.",
+   "en": "We waited until the bus arrived.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 10,
+     "end": 36,
+     "text": "hasta que llegó el autobús",
+     "topic": "time.until",
+     "claim_ids": [
+      "endpoint",
+      "mood"
+     ]
+    }
+   ],
+   "explanation": "Llegó is indicative and presents the arrival as a realized event that marks the boundary of the waiting. Hasta que marks the final boundary, not the start, and the sentence says nothing about waiting after the bus came."
+  },
+  {
+   "id": "P07-C14",
+   "es": "Esperaremos hasta que llegue el autobús.",
+   "en": "We will wait until the bus arrives.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 12,
+     "end": 39,
+     "text": "hasta que llegue el autobús",
+     "topic": "time.until",
+     "claim_ids": [
+      "endpoint",
+      "mood"
+     ]
+    }
+   ],
+   "explanation": "Llegue is subjunctive because the arrival is anticipated from the relevant reference point, not because it is false. The arrival is the final boundary of the intended waiting, and the sentence does not guarantee that it happens."
+  },
+  {
+   "id": "P07-C15",
+   "es": "No saldré hasta que termine la reunión.",
+   "en": "I will not leave until the meeting ends.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 38,
+     "text": "No saldré hasta que termine la reunión",
+     "topic": "time.until",
+     "claim_ids": [
+      "endpoint",
+      "mood",
+      "negative"
+     ]
+    }
+   ],
+   "explanation": "The negation belongs to the main clause: no saldré. The subordinate is affirmative, and its subjunctive presents the end of the meeting as an anticipated boundary. The sentence says the leaving will not happen before that point; it does not guarantee that departure occurs exactly at the boundary, and it does not say when the meeting ends."
+  },
+  {
+   "id": "P07-C16",
+   "es": "El cuaderno es verde.",
+   "en": "The notebook is green.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 12,
+     "end": 20,
+     "text": "es verde"
+    }
+   ],
+   "explanation": "This is a present-tense copular description of a colour. It has no imperfect, compound perfect, phase adverb or hasta clause, so no B07 topic applies."
+  }
+ ]
+}
