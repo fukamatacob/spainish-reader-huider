@@ -639,9 +639,15 @@ fun ReaderScreen(
         }
 
         if (selection != null && !controller.cardVisible && anchorRect != null) {
+            val above = anchorRect.top - readerViewport.top
+            val below = readerViewport.bottom - anchorRect.bottom
+            // Choose the side from the tap and viewport, rather than from the width
+            // or height of the current lookup state.
+            val placeAbove = above >= below
             Popup(
                 popupPositionProvider = WordPopupPositionProvider(
                     anchor = anchorRect,
+                    placeAbove = placeAbove,
                     gapPx = with(density) { 5.dp.toPx() },
                     safeTopPx = with(density) { 8.dp.toPx() },
                     safeBottomPx = with(density) { 8.dp.toPx() },
@@ -663,7 +669,7 @@ fun ReaderScreen(
                         // own coordinate system even when the window is offset.
                         viewport = windowOnScreen,
                         verticalBudget = with(density) {
-                            max(anchorRect.top - readerViewport.top, readerViewport.bottom - anchorRect.bottom)
+                            (if (placeAbove) above else below)
                                 .minus(5.dp.toPx()).toDp().coerceAtLeast(48.dp)
                         },
                         onDetails = { controller.openCard() },
@@ -1774,6 +1780,7 @@ private fun LookupUi.sessionIdentity(): Pair<String, Int>? = when (this) {
  */
 private class WordPopupPositionProvider(
     private val anchor: Rect,
+    private val placeAbove: Boolean,
     private val gapPx: Float,
     private val safeTopPx: Float,
     private val safeBottomPx: Float,
@@ -1796,16 +1803,7 @@ private class WordPopupPositionProvider(
 
         val above = anchor.top.toInt() - popupContentSize.height - margin
         val below = anchor.bottom.toInt() + margin
-        val fitsAbove = above >= topLimit
-        val fitsBelow = below + popupContentSize.height <= bottomLimit
-        val y = when {
-            fitsAbove -> above
-            fitsBelow -> below
-            // Neither side has room: use the roomier side and let the clamped
-            // position stay inside the window.
-            anchor.top.toInt() >= windowSize.height - anchor.bottom.toInt() -> above
-            else -> below
-        }
+        val y = if (placeAbove) above else below
         val maxY = (bottomLimit - popupContentSize.height).coerceAtLeast(topLimit)
         return IntOffset(x, y.coerceIn(topLimit, maxY))
     }
