@@ -1,68 +1,68 @@
-# GRAMMAR-REFERENCE-AUTHORING-B09 — READY FOR TL REVIEW
+# GRAMMAR-REFERENCE-AUTHORING-B09 / FIX-01 — READY FOR TL REVIEW
 
-Base: `4df5e15598b897c0e55e17a3b9d2aa5b5591cb99`
+Base for the fix: `61cb4a802d8edb71abfe3b64c08bc4921438af50`
 Branch: `task/grammar-reference-authoring-b09`
-Scope: 3 articles, 10 claims, 20 fixed cases. Source-only; no merge; catalog, v1 contract and prior accepted materials unchanged.
+Scope of this revision: the four items in the TL review (comment 7684006200). No new articles, no new cases, no merge, no changes to catalog, v1 contract or prior accepted materials.
 
-## What was produced
+## What changed
 
-| File | Content |
-| --- | --- |
-| `source-map.json` | 9 sources, 3 topics, 10 claims |
-| `batch.json` | 3 entries, 20 cases |
+1. **argument.copula** — usage rewritten so the rule no longer rests on duration: temporary nominal roles take ser, estar can describe an irreversible state, character adjectives admit estar for one occasion of behaviour, and ser can itself describe particular behaviour toward someone. Added the original illustration `Fue muy amable conmigo durante la visita.` The `listo` illustration is now a same-referent contrast (`Lucía es lista` / `Lucía está lista para el examen`) with the Spain-frequency note about the sense, and the sentence about nominal identity selecting ser was added. C01, C02 and C06 explanations adjusted as requested; C06 no longer generalizes.
+2. **clause.existential** — the usage now teaches the distinction instead of merely asserting exceptions: impersonal status, the noun phrase not controlling number, singular finite verb, documented plural concord, and the formal recommendation. C12 states that speakers using the plural may treat the noun phrase as a subject, without claiming the syntax is unchanged. Added one original controlled exception for each side of the definiteness contrast (`Hay las mismas dificultades que antes` for the modifier-licensed definite phrase, `Una de las llaves está en el cajón` for the partitive with estar), the event/object same-noun contrast (`La presentación es en el auditorio` / `La presentación está en la carpeta`), and conversational place identification as a separate limited use. C07/C08 spans now cover the whole clause without the final period, so the location itself is linked; C08 says identifiable rather than already known; C09 no longer forces a temporal reading. The event-location claim states the location rule and explicitly does not assert occurrence, replacing the earlier formulation that attributed that point to the source.
+3. **argument.experiencer** — new directly consulted source GTG `sujeto`, which gives `Faltan cubiertos` and `Nos falta tiempo` as postverbal subjects of an unaccusative verb and shows number agreement with the subject. `need-or-lack` is now **supported**, cited to NGLE §35.5o, GTG `experimentante` and GTG `sujeto`, and its wording no longer leans on the single `sobra tiempo` illustration. The learner usage scopes subject types to the ordinary single-clause gustar construction, gives an original finite-clause example (`A Leo le gusta que sus amigos lo visiten`), explains the optional prepositional `a`-phrase as naming the same participant as the clitic rather than being personal `a`, and separates the `faltar` frame with its nonhuman affected entity. C13 rewritten around the co-referential clitic and the singular subject; C15 says the infinitival clause takes singular agreement in this pattern; C18 drops the material word.
+4. **Evidence and report** — source summaries paraphrased instead of reproducing the sources' example catalogues; PCIC identified as an Instituto Cervantes resource read directly, distinct from the ASALE mirror used for the RAE pages; the operational limit no longer implies that `haber de` and possessive `haber` are already covered by accepted standalone topics (they are simply outside this batch, and the compound auxiliary and `hay que` are separate inventory topics). Counts and inference IDs below are recomputed from the files.
 
-`holds.json` was not written: no topic or claim was withheld.
+## Counts
 
-The claim IDs are exactly the suffixes of the ten canonical variant IDs listed in `experiments/grammar-reference-inventory-02/catalog.json` for these three articles, so variant-level coverage is complete by construction. Verified programmatically: for each topic the set `{topic + "." + claim id}` equals the set of `variant_records[].canonical`.
+- 3 entries, 3 topics, 10 claims: **10 supported, 0 inference**.
+- 20 cases: 17 linked, 3 negative. No multiple, no ambiguous.
+- 10 sources, all `access: "direct"`.
 
-## Topic and variant mapping
+## Coverage
 
-### argument.copula — Property or state with ser and estar
+Three different things are reported separately, because they are not the same claim:
 
-| Variant (canonical) | Claim | Status | Sources |
-| --- | --- | --- | --- |
-| `argument.copula.individual-vs-stage` | `individual-vs-stage` | supported | ngle-37-7, ngle-37-9 |
-| `argument.copula.adjective-shift` | `adjective-shift` | supported | ngle-37-9 |
-| `argument.copula.identity-predication` | `identity-predication` | supported | ngle-37-7, ngle-37-9 |
+- **Identifier coverage.** Each of the ten canonical variant IDs in the v2 inventory for these three articles has exactly one claim whose ID is that variant's suffix, and each entry's `claim_ids` equals its topic's non-unverified claim set. This is an identity check, not evidence of explanatory completeness.
+- **Substantive coverage.** Each variant is addressed in the learner entry by at least one scoped sentence, and the report maps it below. No variant is left as a bare ID.
+- **Case coverage.** All ten claims have at least one positive occurrence among the 20 cases, and every completed topic has an unambiguous positive link.
 
-Covered: the characterizing/state contrast, the refutation of the permanent/transitory rule (transitory nominal predicates with ser, irreversible state with estar, episodic ser behaviour), the requirement of temporal anchoring for stage predicates, the failure of free alternation, and the `listo` lexical pair with its contextual disambiguation.
+Remaining scope is recorded in the per-topic `operational_limit` and repeated at the end of this report.
 
-Excluded by boundary, as the GO directs: event and entity location (next topic), passive `ser`, participle result states, temporal and deictic formulas, full copular syntax.
+## Variant mapping
 
-### clause.existential — Introducing versus locating an entity
+### argument.copula
 
-| Variant (canonical) | Claim | Status | Sources |
-| --- | --- | --- | --- |
-| `clause.existential.existence-vs-location` | `existence-vs-location` | supported | ngle-15-6, ngle-37-8 |
-| `clause.existential.event-location` | `event-location` | supported | ngle-37-8 |
-| `clause.existential.impersonal-haber` | `impersonal-haber` | supported | dpd-haber, ngle-15-6 |
-| `clause.existential.definiteness-restriction` | `definiteness-restriction` | supported | ngle-15-6 |
+| Variant | Claim | Status | Sources | Where the entry treats it |
+| --- | --- | --- | --- | --- |
+| `individual-vs-stage` | `individual-vs-stage` | supported | ngle-37-7, ngle-37-9 | function; usage sentences on temporary roles, dead, one-off behaviour, temporal anchoring |
+| `adjective-shift` | `adjective-shift` | supported | ngle-37-9 | usage `Lucía es lista` / `Lucía está lista para el examen` |
+| `identity-predication` | `identity-predication` | supported | ngle-37-7, ngle-37-9 | function; usage sentence on nominal identity and restricted regional exceptions |
 
-Covered: presentative `haber` against locative `estar` as a tendency about discourse status rather than a universal definiteness law; `ser` locating events versus `estar` locating persons and material things, including nouns that denote either; singular agreement of existential `haber` with its documented informal plural concord; the definiteness restriction with the exceptions the NGLE passage actually gives (qualitative plurals such as `todas las condiciones`, endophoric phrases licensed by `mismo`).
+Operational limit: locative predicates, passive `ser`, result participles and temporal or deictic formulas are outside this batch.
 
-Excluded by boundary: auxiliary `haber`, `haber que` and `haber de` plus infinitive, possessive `haber`. Those stay with their previously accepted topics.
+### clause.existential
 
-### argument.experiencer — Experiencer and stimulus roles
+| Variant | Claim | Status | Sources | Where the entry treats it |
+| --- | --- | --- | --- | --- |
+| `existence-vs-location` | `existence-vs-location` | supported | ngle-15-6, ngle-37-8 | function; usage on the tendency and on locative estar with identifiable referents |
+| `event-location` | `event-location` | supported | ngle-37-8 | usage on event nouns with ser, object nouns with estar, and the event/object pair |
+| `impersonal-haber` | `impersonal-haber` | supported | dpd-haber, ngle-15-6, gtg-sujeto | usage on impersonality, singular finite verb, documented plural concord |
+| `definiteness-restriction` | `definiteness-restriction` | supported | ngle-15-6 | usage on the tendency plus the two controlled exceptions |
 
-| Variant (canonical) | Claim | Status | Sources |
-| --- | --- | --- | --- |
-| `argument.experiencer.liking` | `liking` | supported | ngle-35-5, ngle-28-1, gtg-experimentante |
-| `argument.experiencer.need-or-lack` | `need-or-lack` | inference | ngle-35-5, gtg-experimentante |
-| `argument.experiencer.stimulus-vs-experiencer` | `stimulus-vs-experiencer` | supported | ngle-35-5, ngle-28-1, gtg-experimentante |
+Operational limit: the compound-tense auxiliary, `hay que` and the archaic possessive use are outside this batch; the first two are separate inventory topics and are not re-covered here.
 
-Covered: dative as experiencer with the liked entity as agreeing subject; the infinitive and finite-clause subject types; the `faltar` frame with the missing entity controlling agreement; the explicit refusal to treat every dative as an experiencer or the `faltar` dative as a person feeling something.
+### argument.experiencer
 
-Excluded by boundary: transitive psychological verbs (`asustar`, direct-object `admirar`), `gustar de`, intentional-agent constructions, datives of other semantic classes, and the direct-object clitic system (`clitic.object`), mentioned only as a boundary in the article prose.
+| Variant | Claim | Status | Sources | Where the entry treats it |
+| --- | --- | --- | --- | --- |
+| `liking` | `liking` | supported | ngle-35-5, ngle-28-1, gtg-experimentante | function; usage on agreement with the liked entity |
+| `need-or-lack` | `need-or-lack` | supported | ngle-35-5, gtg-experimentante, gtg-sujeto | usage on the separate faltar frame and the nonhuman affected entity |
+| `stimulus-vs-experiencer` | `stimulus-vs-experiencer` | supported | ngle-35-5, ngle-28-1, gtg-experimentante | usage on subject types, singular agreement, and the optional `a`-phrase |
 
-### Inference IDs
+Operational limit: transitive psychological verbs in their direct-object pattern, `gustar de`, intentional-agent constructions and other dative classes are outside this batch.
 
-One bounded inference: `argument.experiencer / need-or-lack`.
-
-The step: NGLE §35.5o lists `faltar` among verbs of *necesidad, adecuación o suficiencia* that take an argumental indirect object and illustrates the class with `Para morir te sobra tiempo`, where the postverbal noun phrase is what the verb agrees with; GTG `experimentante` gives `A esa palabra le falta un acento` as a stative dative construction and states that extending the experiencer label to it is contested. Neither passage states in so many words that the postverbal phrase is the subject and therefore the agreement controller. The bounded step combines the documented agreement with the general subject–verb agreement rule and describes the dative as the participant to whom the lack pertains rather than as an experiencer, since the glossary explicitly leaves that label open.
+**No inference claims remain.** This is a consequence of the added source, not a target count: GTG `sujeto` states the agreement rule and presents `Faltan cubiertos` and `Nos falta tiempo` as postverbal subjects, which is exactly the link that had previously required a bounded step.
 
 ## Fixed-case accounting
-
-20 cases, exact IDs, strings and order as given. 17 linked, 3 negative, no multiple and no ambiguous.
 
 | Case | Status | Link span | Topic | Claims |
 | --- | --- | --- | --- | --- |
@@ -72,8 +72,8 @@ The step: NGLE §35.5o lists `faltar` among verbs of *necesidad, adecuación o s
 | P09-C04 | linked | `es listo` | argument.copula | adjective-shift |
 | P09-C05 | linked | `está listo para salir` | argument.copula | adjective-shift |
 | P09-C06 | linked | `está muerto` | argument.copula | individual-vs-stage |
-| P09-C07 | linked | `Hay dos farmacias` | clause.existential | existence-vs-location, definiteness-restriction |
-| P09-C08 | linked | `Las dos farmacias están` | clause.existential | existence-vs-location, definiteness-restriction |
+| P09-C07 | linked | `Hay dos farmacias cerca de la estación` | clause.existential | existence-vs-location, definiteness-restriction |
+| P09-C08 | linked | `Las dos farmacias están cerca de la estación` | clause.existential | existence-vs-location, definiteness-restriction |
 | P09-C09 | linked | `La charla es en la biblioteca` | clause.existential | event-location |
 | P09-C10 | linked | `El ponente está en la biblioteca` | clause.existential | event-location |
 | P09-C11 | linked | `Había muchas bicicletas` | clause.existential | impersonal-haber |
@@ -87,30 +87,26 @@ The step: NGLE §35.5o lists `faltar` among verbs of *necesidad, adecuación o s
 | P09-C19 | negative | `Han cerrado` | — | — |
 | P09-C20 | negative | `fue cerrada` | — | — |
 
-Every completed topic has at least one unambiguous positive occurrence. Negative links carry only `start`, `end` and `text`.
+All 20 IDs, Spanish strings and their order are unchanged. Negative links carry only `start`, `end` and `text`.
 
-C12 is treated as a documented informal variant with the same existential meaning, linked positively to `impersonal-haber`; it is not a negative control, and neither the entry nor the case explanation claims anything about the speaker's origin or presents the plural as the formal standard. C17's dative is a contract, and the explanation says so rather than describing an experiencer of a feeling.
+## Checks run on the final files
 
-## Deterministic checks run
+- `validate_submission` overlay against the frozen v1 `validate.py`, topics map built from the v2 inventory records, `maps` from the new ledger. PASS.
+- Exact 20 case IDs, strings and order; exact 10 claim IDs; entry claim sets equal the non-unverified claim sets.
+- Every link span recomputed by `str.find` and asserted `es[start:end] == text`, including the widened C07/C08 spans.
+- Negative links checked to have no `topic` and no `claim_ids`.
+- Uniqueness: 26 core Spanish strings normalized (NFC, casefold, whitespace collapse, trailing punctuation stripped) against 152 prior pilot+B05–B08 strings, with B08 read via `git show af9bef8:...`. 26 unique, 0 collision. The ten inline illustration fragments added in this revision were checked the same way against the prior set and against the core set: no collisions.
 
-- `validate_submission` overlay against the frozen v1 `validate.py`, with the topics map built from the v2 inventory records for these three IDs and `maps` taken from the new ledger. `validate_catalog` was not called on the v2 inventory. Result: PASS.
-- Exact 20 case IDs, Spanish strings and order against the GO list.
-- Exact 10 claim IDs, each equal to a canonical variant suffix; entry claim sets equal the non-unverified claim sets of their topics.
-- Half-open code-point spans recomputed by `str.find`, each asserted `es[start:end] == text`.
-- Negative links asserted to have no `topic` and no `claim_ids`.
-- Uniqueness: the 26 new Spanish strings (20 cases + 6 example/contrast) normalized (NFC, casefold, whitespace collapse, trailing `.!?` stripped) against 152 prior strings from pilot and B05–B08, with B08 read via `git show af9bef8:...`. 26 unique, 0 collision. Inline example fragments quoted inside `usage` were checked the same way against the prior set.
+The TL's independent JS checks are noted in the review; this report does not restate them as my own verification.
 
-Computed counts: 3 entries, 3 topics, 10 claims (9 supported, 1 inference), 20 cases (17 linked, 3 negative), 9 sources, all `access: "direct"`.
+## Source access
 
-## Source access notes
+All nine RAE pages were fetched from the official ASALE mirror `https://temporalweb.asale.org/`, because `www.rae.es` and `dle.rae.es` return 403 to this client. Each page was confirmed by body size and by its JSON-LD `DefinedTerm` block naming the expected section, not by HTTP status. `url` records the canonical address and `retrieved_url` the mirror actually read. GTG `sujeto` was fetched in this revision and read directly before the claim was reclassified.
 
-All eight prescribed pages were fetched from the official ASALE mirror `https://temporalweb.asale.org/`, because `www.rae.es` and `dle.rae.es` return 403 to this client. Each page was confirmed by body size and by its JSON-LD `DefinedTerm` block naming the expected section, not by HTTP status alone. The `url` fields record the canonical rae.es address and `retrieved_url` the mirror actually read.
+PCIC B1–B2 is served by the Instituto Cervantes at `cvc.cervantes.es` and was read directly from there; it is not on the ASALE mirror. It is cited only as curriculum-level evidence that these are intended teaching points, never as grammatical evidence.
 
-Two points the source text forced into the wording:
-
-- NGLE §37.9m notes that the 'inteligente' sense of `ser listo` is "más usado en España". The entry reports this as a frequency note about the sense, and the case explanations draw no conclusion about anyone's nationality.
-- GTG `experimentante` and NGLE §35.5c/§35.5o both label the extension of *experimentador* to stative non-psychological predicates as contested. The `faltar` article therefore avoids the label and describes the dative functionally.
+NGLE §37.9m's note that the 'clever' sense of `ser listo` is more frequent in Spain is reported in the entry as a fact about the sense, with an explicit statement that no nationality follows from it.
 
 ## Status
 
-READY FOR TL REVIEW. No merge, no push to any other branch, no runtime changes.
+READY FOR TL REVIEW. Source-only, same branch, no merge.

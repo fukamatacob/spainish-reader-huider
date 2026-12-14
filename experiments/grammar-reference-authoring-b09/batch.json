@@ -5,8 +5,8 @@
   {
    "id": "argument.copula",
    "pattern": "ser or estar + adjective; ser + noun",
-   "function": "With an adjective, ser attributes a property to the referent as a characteristic, without relating it to a particular occasion; estar presents the property as holding in a given situation, often as something the speaker perceives against prior knowledge or expectation. With a noun, ordinary identity, class and profession predicates take ser.",
-   "usage": "The choice is not a permanent/transitory switch. A post held for a limited period still takes ser, an irreversible state takes estar, and adjectives that normally take ser admit estar when they describe behaviour on one occasion. Stage predicates normally need explicit or implicit temporal anchoring, which is why expressions such as hoy or en la reunión make estar natural. Not every adjective alternates freely, and some change meaning: Es una alumna muy lista ('clever') against La mesa ya está lista ('ready').",
+   "function": "With an adjective, ser attributes a property to the referent as a characteristic, without tying it to a particular occasion; estar presents the property as holding in a given situation, often as something the speaker perceives against prior knowledge or expectation. Ordinary identity, class and profession predicates take ser.",
+   "usage": "An ordinary nominal profession or role can take ser even if temporary, and estar can describe an irreversible state such as being dead. Some character adjectives can take estar for behaviour on one occasion, while ser can also record particular behaviour, especially toward someone else, as in Fue muy amable conmigo durante la visita. The choice is not determined by duration. Stage predicates normally need explicit or implicit temporal anchoring, which is why expressions such as hoy or en la reunión make estar natural. Nominal identity or profession normally selects ser, although restricted regional exceptions exist. Not every adjective alternates freely, and some change meaning with the same referent: Lucía es lista ('clever, shrewd') against Lucía está lista para el examen ('ready for the exam'). The 'clever' sense with ser is more usual in Spain according to NGLE §37.9m; no nationality can be inferred from it.",
    "example": {
     "es": "La abogada es muy prudente.",
     "en": "The lawyer is very cautious."
@@ -21,13 +21,13 @@
     "adjective-shift",
     "identity-predication"
    ],
-   "uncertainty": "The grammar presents the aspectual reading as the dominant current analysis, not as a mechanical rule. Individual predicates can denote properties that later change, and stage predicates can hold for long periods, so neither verb by itself guarantees duration, change or a return to a previous state."
+   "uncertainty": "The grammar presents the aspectual reading as the dominant current analysis, not as a mechanical rule. Individual predicates can denote properties that later change, and stage predicates can hold for long periods, so neither verb by itself guarantees duration, change or a return to a previous state. In particular, estar does not mean 'temporary', and an irreversible state can appear with it."
   },
   {
    "id": "clause.existential",
    "pattern": "hay / había / hubo + noun phrase; estar + location",
-   "function": "Impersonal haber presents the existence or presence of something, usually a new referent, and often locates it in a setting. Locative estar says where an identifiable person or thing is.",
-   "usage": "Existential haber commonly takes an indefinite or bare noun phrase, while locative estar normally takes a definite one; this is a strong tendency with documented exceptions, not an absolute rule. When the noun denotes an event, ser can locate it in place or time, whereas a person or a material object is located with estar. The finite verb of existential haber stays singular in formal general Spanish even with a plural noun phrase; plural concord is documented in informal speech and does not change the meaning.",
+   "function": "Impersonal haber presents the existence or presence of something, typically introducing a new referent, and often locates it in a setting. Locative estar says where an identifiable person or thing is.",
+   "usage": "Existential haber is impersonal in formal standard Spanish: the noun phrase is not its grammatical subject and does not control its number. The finite verb remains singular even with a plural noun phrase (había, hubo, habrá). Plural agreement is widespread in informal speech in many American countries and also occurs in Spain; the same presence or existence meaning remains, but formal usage recommends the singular. Existential haber commonly takes an indefinite or bare noun phrase, while locative estar normally takes a definite one; this is a strong tendency with documented exceptions, not a rule licensing arbitrary definite phrases with hay. A definite phrase becomes possible when a modifier supplies anaphoric anchoring, as in Hay las mismas dificultades que antes, and locative estar takes definite and partitive phrases readily, as in Una de las llaves está en el cajón. When the noun denotes an event, ser can locate it in place or time, whereas a person or a material object is located with estar. A noun that can denote either an event or an object takes the two verbs with different readings in context: La presentación es en el auditorio against La presentación está en la carpeta. Conversational Spanish also uses ser for place identification and approximate location, a separate limited use.",
    "example": {
     "es": "Hay un gato en el tejado.",
     "en": "There is a cat on the roof."
@@ -43,13 +43,13 @@
     "impersonal-haber",
     "definiteness-restriction"
    ],
-   "uncertainty": "Normative sources recommend the singular with existential haber while documenting plural concord as widespread; the entry describes that variation without treating it as a separate construction or as evidence about where a speaker is from. Definite noun phrases with haber occur in documented contexts, so the restriction is stated as a tendency."
+   "uncertainty": "Normative sources recommend the singular with existential haber while documenting plural concord as widespread. The entry does not claim that the syntax is unchanged in the plural reanalysis: speakers who use the plural may treat the following noun phrase as a subject. Definite noun phrases with haber occur in specific documented contexts, so the restriction is stated as a tendency with named conditions."
   },
   {
    "id": "argument.experiencer",
    "pattern": "a + person + le/les + gustar / faltar + noun phrase",
-   "function": "In gustar-type constructions the dative marks the person who experiences the reaction and the thing liked is the grammatical subject, which controls agreement. In the faltar frame the missing or needed entity is the subject and controls agreement, while the dative names the participant to which the lack pertains.",
-   "usage": "The verb agrees with the liked or missing entity, not with the dative: a singular subject takes gusta or falta, a plural subject takes gustan or faltan. The subject can be a noun phrase, an infinitive or a finite clause; with an infinitive the verb stays singular, as in A los niños les gusta jugar en el patio, and the faltar frame patterns the same way, as in A la mesa le falta una pata. English usually puts the experiencer in subject position, which is an idiomatic equivalent rather than a word-for-word inversion. Not every dative is an experiencer, and not every verb of emotion uses this frame; the dative pronoun here is also not the direct-object pronoun treated under clitic.object, which describes a different set of forms and functions.",
+   "function": "In gustar-type constructions the dative marks the person who experiences the reaction and the liked entity is the grammatical subject, which controls agreement. In the separate faltar frame the missing or needed entity is the postverbal subject and controls agreement, while the dative names the participant to which the lack pertains.",
+   "usage": "The verb agrees with the liked or missing entity, not with the dative: a singular subject takes gusta or falta, a plural subject takes gustan or faltan. In the ordinary single-clause gustar construction the liked entity may be a noun phrase, an infinitival clause or a finite clause; the latter two take singular agreement, as in Me gusta cocinar and A Leo le gusta que sus amigos lo visiten. An optional prepositional phrase with a may name the same participant as the dative clitic, as with a Julia and le; the clitic alone is enough when the participant is known, and the a-phrase is not the personal a of a direct object. The faltar frame is a distinct lack construction: the missing entity controls agreement, as in Faltan cubiertos, and the affected entity may be nonhuman, as in Al contrato le falta una firma, where nothing is felt. English usually puts the experiencer in subject position, which is an idiomatic equivalent rather than a word-for-word inversion. Not every dative is an experiencer, and not every verb of emotion uses this frame; the dative pronoun here is also not the direct-object pronoun treated under clitic.object, which describes a different set of forms and functions.",
    "example": {
     "es": "A mi hermano le gusta el cine de terror.",
     "en": "My brother likes horror films."
@@ -57,14 +57,14 @@
    "contrast": {
     "es": "A mi hermano le gustan las películas de terror.",
     "en": "My brother likes horror films.",
-    "distinction": "The liked thing is singular in the first sentence and plural in the second, so the verb changes from gusta to gustan while the dative le stays the same. The dative marks who does the liking; the number of the liked entity drives the agreement."
+    "distinction": "The first sentence names a singular liked genre, 'horror cinema', and the second names plural liked works, 'horror films'. The verb changes from gusta to gustan while the dative le stays the same. The dative marks who does the liking; the number of the liked entity drives the agreement."
    },
    "claim_ids": [
     "liking",
     "need-or-lack",
     "stimulus-vs-experiencer"
    ],
-   "uncertainty": "Calling the dative of faltar an experiencer is contested: the grammar lists faltar among verbs of need, adequacy or sufficiency, and the glossary notes that extending the experiencer label to such stative predicates is debated. The entry therefore describes the participant as the one the lack pertains to and does not claim a feeling or ownership."
+   "uncertainty": "The glossary entry experimentante defines the experiencer as typically human or animate and notes that extending the label to stative non-psychological predicates is contested; the faltar entry is described here as the participant to which the lack pertains rather than as someone experiencing a feeling. The agreement of faltar with its postverbal noun phrase is documented directly, not inferred."
   }
  ],
  "cases": [
@@ -84,7 +84,7 @@
      ]
     }
    ],
-   "explanation": "The sentence assigns Clara to a profession with a nominal predicate, which is the ordinary use of ser. It says nothing about how long she has practised, and the form does not present the profession as temporary."
+   "explanation": "The sentence assigns Clara to a profession with a nominal predicate, which is the ordinary use of ser. The sentence does not establish how long she has held that profession."
   },
   {
    "id": "P09-C02",
@@ -102,7 +102,7 @@
      ]
     }
    ],
-   "explanation": "With a character adjective and ser, the sentence characterizes Elena. It does not mean that she is calm only for a limited period; the characterization is presented without reference to a particular occasion."
+   "explanation": "With a character adjective and ser, the sentence characterizes Elena. It says what kind of person she is, without tying the property to a particular occasion."
   },
   {
    "id": "P09-C03",
@@ -174,7 +174,7 @@
      ]
     }
    ],
-   "explanation": "Death is an irreversible state, yet the sentence uses estar because the state is understood as the outcome of a change. The sentence does not say when or how the dog died, and it shows that estar does not mean 'temporarily'."
+   "explanation": "Here estar presents death as a state resulting from a change. The state is irreversible, which shows why estar does not mean 'temporary'."
   },
   {
    "id": "P09-C07",
@@ -184,8 +184,8 @@
    "links": [
     {
      "start": 0,
-     "end": 17,
-     "text": "Hay dos farmacias",
+     "end": 38,
+     "text": "Hay dos farmacias cerca de la estación",
      "topic": "clause.existential",
      "claim_ids": [
       "existence-vs-location",
@@ -203,8 +203,8 @@
    "links": [
     {
      "start": 0,
-     "end": 23,
-     "text": "Las dos farmacias están",
+     "end": 44,
+     "text": "Las dos farmacias están cerca de la estación",
      "topic": "clause.existential",
      "claim_ids": [
       "existence-vs-location",
@@ -212,7 +212,7 @@
      ]
     }
    ],
-   "explanation": "Here the pharmacies are presented as identifiable and the verb estar says where they are. The contrast with the previous sentence is between introducing an entity and locating a known one."
+   "explanation": "Here the pharmacies are presented as identifiable and the verb estar says where they are. The contrast with the previous sentence is between introducing an entity and locating an identifiable one; the speaker need not assume the hearer already knew about them."
   },
   {
    "id": "P09-C09",
@@ -230,7 +230,7 @@
      ]
     }
    ],
-   "explanation": "Charla denotes an event, so ser locates it in place. The sentence says where the event is to be held; it does not report that the talk has already taken place."
+   "explanation": "Charla denotes an event, so ser locates it in place. The sentence specifies the event's location; by itself it does not establish whether the talk has already taken place or is planned or ongoing."
   },
   {
    "id": "P09-C10",
@@ -284,7 +284,7 @@
      ]
     }
    ],
-   "explanation": "The plural verb form is documented in informal speech, but the existential meaning is the same as in the previous sentence. It is not a different construction, and the form alone says nothing about the speaker's origin."
+   "explanation": "The plural form is documented in informal speech in many regions. Speakers using it may treat the following noun phrase as a subject; the existential meaning stays the same. Formal standard usage recommends había here. The form alone does not establish the speaker's origin."
   },
   {
    "id": "P09-C13",
@@ -302,7 +302,7 @@
      ]
     }
    ],
-   "explanation": "Julia is the one who likes the novel; she is named by the dative pronoun le, made explicit by a Julia. The novel is the grammatical subject and is singular, so the verb is gusta."
+   "explanation": "A Julia identifies the experiencer, and le is the co-referential dative clitic; esta novela is the singular subject. The novel is what is liked, and its singular number is why the verb is gusta."
   },
   {
    "id": "P09-C14",
@@ -338,7 +338,7 @@
      ]
     }
    ],
-   "explanation": "The speaker is the experiencer, marked by me, and the infinitive phrase cocinar para mis amigos is the subject. An infinitival subject is singular, so the verb stays gusta."
+   "explanation": "The speaker is the experiencer, marked by me. The infinitival clause cocinar para mis amigos functions as subject and takes singular agreement in this pattern."
   },
   {
    "id": "P09-C16",
@@ -388,7 +388,7 @@
      "text": "Julia lee"
     }
    ],
-   "explanation": "This is an ordinary transitive clause with an agent subject and a direct object. None of the three B09 topics applies: there is no copula, no existential verb and no dative experiencer."
+   "explanation": "This is an ordinary transitive clause with a subject and a direct object. None of the three B09 topics applies: there is no copula, no existential verb and no dative experiencer."
   },
   {
    "id": "P09-C19",
