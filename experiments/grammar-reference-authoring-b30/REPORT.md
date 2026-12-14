@@ -1,7 +1,7 @@
 # GRAMMAR-REFERENCE-AUTHORING-B30 — REPORT
 
-Batch: B30. Topic: `agreement.nominal`. Base: `7b02f1df299312f1772a923fbacf5fab5d02b0fb` (B29/FIX-01 accepted).
-Parent status: B30, first submission.
+Batch: B30. Topic: `agreement.nominal`. Base: `a06432f7ebc5884fc53154375deb723001c0cf5f` (B30 first submission).
+Parent status: B30/FIX-01, after TL review comment 7694807222.
 Branch: `task/grammar-reference-authoring-b30`. Worktree: `ReaderHuider-grammar-reference-authoring-b30`.
 Files: `experiments/grammar-reference-authoring-b30/{batch.json,source-map.json,REPORT.md}`. No `holds.json`.
 No Codex, no paid API calls, no merge, no runtime change, no validator/schema/catalog change, no edits to earlier materials.
@@ -16,7 +16,7 @@ All numbers below are generated from the final `batch.json` and `source-map.json
 | Local claim IDs | 5 (`noun-adjective-agreement`, `referent-disambiguation`, `subject-verb`, `person-reference`, `coordinated-agreement`) |
 | Fixed cases | 19, `P30-C01`…`P30-C19`, exact strings and order |
 | linked / negative | 15 / 4 |
-| Sources | 3, **all read directly** |
+| Sources | 4, **all read directly** |
 | Entry usage | 330 words (limit 220–350) |
 
 `subject-verb` and `coordinated-agreement` are recognition diagnostics, as the catalog marks them, not independent readings;
@@ -74,9 +74,10 @@ No collision occurred, so no fixed case was changed and no TL replacement was ne
 | P30-C19 | negative | — | Quizá |
 
 Spans carry the governing words the GO specified. C01–C03 keep their noun and adjective; C04–C06 keep the whole competing
-group plus the relative; C07–C09 keep subject head and finite verb; C10–C12 keep the subject form and verb; C13–C15 keep
-the full coordination and predicate. C16 tags `clima` only, so the article agreement elsewhere in the phrase is not
-recorded as a negative. C18 and C19 tag the invariable adverb only.
+group plus the relative; C07–C09 keep subject head and finite verb; C10–C12 keep the subject form and verb. C13 and C15
+include the full coordination and predicate; C14 is the coordinated object plus adjective, `una bandeja y una jarra
+agrietadas`, since the case is about the shared adjective rather than the whole clause. C16 tags `clima` only, so the
+article agreement elsewhere in the phrase is not recorded as a negative. C18 and C19 tag the invariable adverb only.
 
 Four spans are under three words: `Usted necesita`, `clima`, `rápidamente`, `Quizá`. Each is exactly the unit the case is
 about — the address form with its verb, the gender-bearing lexical noun, and two invariant adverbs — and the GO names
@@ -131,8 +132,9 @@ Each statement was compared directly with the cited passage.
 | Nominal agreement is gender and number; verbal is person and number | DPD §1a, §1b | correct |
 | Adjective follows grammatical gender, not sex | DPD §1a; the batch states it as grammatical gender and never maps it to people | correct |
 | Some adjectives have one form for both genders | DPD §1a lists agreement with adjectives without a gender contrast; the learner example *útil* is a standard invariant adjective | correct |
+| Numeral gender variation | OLE cap. VIII §3.1 (only un(o) and the -cientos forms and their combinations vary for gender; dos has one form) | correct; the claim says exactly this and does not attribute gender to dos |
 | A mismatch rules out a candidate | NGLE §44.8s (predicative and relative inflection discard a noun) | correct |
-| Identical features leave ambiguity; proximity is not decisive | NGLE §44.8t ("depende de criterios discursivos o pragmáticos cuando los demás factores no proporcionan una única respuesta"; nearest is frequent but not decisive) | correct; the batch says nearest "often but not always" |
+| Identical features do not resolve the connection on their own | NGLE §44.8t (resolution depends on discursive or pragmatic criteria when the other factors give no single answer) | correct; the batch says other cues may resolve it and that proximity is not decisive |
 | Verb agrees in person and number, not gender | §33.6a (number and person), DPD §1b | correct |
 | Agreement target is the subject head, not a nearer complement | §33.6a (features of the subject) with DPD §1b; the C07, C09 examples test the head against the complement | correct |
 | Subject may follow the verb | §33.6a and the word-order material; C08 is the standard postverbal subject | correct |
@@ -141,7 +143,8 @@ Each statement was compared directly with the cited passage.
 | Human plural nominal can take first/second agreement | §33.6b ("Los estudiantes no estábamos de acuerdo") | correct |
 | Distinct conjuncts → plural; mixed gender → masculine | DPD §2a, §2b, §3.4a | correct |
 | Postposed singular may modify only the last conjunct | DPD §3.4a ("solo es blanca la mantilla") | correct |
-| Nearest agreement licensed for a conceptual unit | DPD §3.1 (nouns conceived as a unit), §4.1a (verb may be singular if elements are a unity) | correct; the batch says the plural is not impossible |
+| Conceptual unity licenses singular **verbal** agreement (DAG §4.1a) | DPD §4.1a (verb may also be singular if the elements are conceived as a unity) | correct; the claim now separates finite-verb agreement from adjective gender and says the plural is not impossible |
+| A singular **adjective** can apply to all conjuncts when its scope is clear (DPD §3.4a) | DPD §3.4a | correct; kept as a separate statement from the verb rule |
 | Two descriptions of one entity take singular | DPD §3.4b ("el adjetivo solo puede ir en singular") | correct |
 
 The batch never claims agreement proves one referent, and the learner uncertainty states the limit directly.
@@ -169,10 +172,10 @@ masculine plural is described as grammatical rather than as a statement about th
 | Unique topic / claim IDs | 1 topic, 5 claims, no duplicates |
 | Unresolved source refs | **0** |
 | Supported claims with nonempty refs, all `access == "direct"` | **5/5 resolvable** |
-| Every cited source complete (url/section/supports/limit/date) | **3/3** |
+| Every cited source complete (url/section/supports/limit/date) | **4/4** |
 | Index or unavailable records supporting a claim | **0** |
 | Entry claims == ledger; links match topic and backed claims | PASS |
-| **Actual source count** | **3 — all `direct`** |
+| **Actual source count** | **4 — all `direct`** |
 
 This check is separate from the overlay, per B23/FIX-01, and imports nothing from the validator.
 
@@ -190,7 +193,7 @@ This check is separate from the overlay, per B23/FIX-01, and imports nothing fro
 | 3 — annotated span | spans = prior record / prior span / prior component / source exemplar | **0 / 0 / 0 / 0** |
 | 3 — short spans | spans under three words | **4**, listed and justified in §4 |
 | Learner illustrations | 8 draft illustrations present verbatim; = prior record / prior span / source | **8 present; 0 / 0 / 0** |
-| Near-verbatim | substantive units vs 172 source units (≥4 words) across three pages, leading-word deletion + containment + ratio ≥0.85; plus a broader ratio scan at ≥0.72 | **0 at either threshold** |
+| Near-verbatim | substantive units vs 195 source units (≥4 words) across four pages, leading-word deletion + containment + ratio ≥0.85; plus a broader ratio scan at ≥0.72 | **0 at either threshold** |
 | Structure | IDs, strings, order, 15 linked / 4 negative, spans, allowlist, refs, no readings | **PASS** |
 | Source copy | ledger sentence level | **0** |
 | English | no concatenated alternatives | **PASS** |
@@ -208,9 +211,10 @@ the GO's stated 553 records and 443 spans.
 | `dpd-concordancia` | DPD 2nd ed., *concordancia* | §1a, §1b, §2a, §2b, §2c, §3.1, §3.4a, §3.4b, §4.1a, §4.1b |
 | `ngle-33-6` | NGLE §33.6 | §33.6a, §33.6b |
 | `ngle-44-8` | NGLE §44.8 | §44.8s, §44.8t |
+| `ortografia-numerales` | OLE cap. VIII, §3.1 | Ortografía de los numerales cardinales |
 
-Three records, one per page. The DPD mirror is recorded inside the single `dpd-concordancia` record as `retrieved_url`, not
-as a duplicate record. Supports are paraphrased; no source sentence is reproduced in the ledger or learner fields, and no
+Four records, one per page. The DPD and Ortografía mirrors are recorded inside their own single records as `retrieved_url`,
+not as duplicate records. Supports are paraphrased; no source sentence is reproduced in the ledger or learner fields, and no
 source exemplar is used as a learner example.
 
 ## 11. Source access — actual gaps
@@ -221,9 +225,11 @@ source exemplar is used as a learner example.
 | DPD *concordancia* | `https://temporalweb.asale.org/dpd/concordancia` | **HTTP 200**, full entry read (9,391 words extracted) |
 | NGLE §33.6 | `temporalweb.asale.org/…la-concordancia-sujetoverbo…` | **HTTP 200**, full text read |
 | NGLE §44.8 | `temporalweb.asale.org/…el-antecedente-de-las-relativas` | **HTTP 200**, full text read |
+| OLE cap. VIII §3.1 | `https://www.rae.es/ortograf%C3%ADa/ortograf%C3%ADa-de-los-numerales-cardinales` | **HTTP 403** to the fetcher |
+| OLE cap. VIII §3.1 | `https://temporalweb.asale.org/ortograf%C3%ADa/ortograf%C3%ADa-de-los-numerales-cardinales` | **HTTP 200**, full page read (2,367 words) |
 
-The DPD record is `access: "direct"` because the full text was retrieved and read from the RAE-ASALE mirror, and that URL
-is stored in `retrieved_url`; the 403 on the primary host is stated in the record's `limit`. No record is marked `index`,
+The DPD and Ortografía records are `access: "direct"` because their full text was retrieved and read from the RAE-ASALE
+mirror, and that URL is stored in `retrieved_url`; the 403 on the primary host is stated in each record's `limit`. No record is marked `index`,
 no evidence was held, and nothing was fabricated. No PCIC record is present and no PCIC verification is claimed.
 
 ## 12. Boundaries observed
@@ -237,17 +243,57 @@ verb is compatible with a conceptual unity; the batch does not claim the plural 
 are identical. No comprehensive gender lexicon, no quantified-head agreement, no full pronoun or relative paradigm, no
 address-system ranking, no adjective-position taxonomy, and no frequency or dialect-wide conclusions.
 
-## 13. Scope of the checks (TL note from B27)
+## 13. FIX-01 (TL comment 7694807222)
+
+The TL found one blocking substantive error: C03 described `dos` as masculine plural by inflection, which it is not, and
+issued exact replacement texts. Every item below was applied verbatim or as directed, and only `batch.json`,
+`source-map.json` and this report changed. All fixed ES strings, IDs, order, statuses, spans, link targets, the reference
+pair and the usage text are byte-identical to the accepted submission; only the two authorized English lines changed.
+
+| # | Field | Before | After |
+|---|---|---|---|
+| 1 | C03 explanation | "The numeral, noun and adjective are all masculine plural and agree…" | the TL text, ending "Dos expresses quantity and has the same form with masculine and feminine nouns." |
+| 2 | C05 `en` | "I found the cover of the violin that was torn." | "I found the torn violin case." |
+| 2 | C13 `en` | "The backpack and the sleeping bag were wet." | "The backpack and the sack were wet." |
+| 3 | C16 explanation | described the article agreement as untagged prose | the TL text: the span holds only the noun, and the masculine article *el* agrees outside the span |
+| 4 | learner `uncertainty` | classifier prose about labels and precedence | the TL text, four sentences, no internal labels |
+| 5 | entry `function` | "identical features leave a genuine ambiguity" | "identical features alone do not resolve a potential ambiguity" |
+| 6 | `referent-disambiguation` claim | "the connection stays ambiguous; proximity alone does not settle it…" | "other grammatical, semantic or discourse cues may resolve the connection; proximity alone is not decisive" |
+| 7 | `subject-verb` claim, final sentence | "The number and person of a null subject are recoverable from the verb." | "Verb inflection constrains the person and number of a null subject, but syncretic forms may allow more than one possibility." |
+| 8 | `coordinated-agreement` claim | one sentence mixed adjective gender with finite-verb agreement | split into an adjective rule and a finite-verb rule, with the conceptual-unit licence now stated for verbal agreement and the adjective-scope licence kept separate |
+| 9 | new source | — | `ortografia-numerales`, read and linked to `noun-adjective-agreement`, whose claim now states the numeral distinction |
+
+**Numeral distinction actually used:** OLE cap. VIII §3.1 states that only `un(o)` and the cardinal numerals formed with
+`-cientos`, and complex numerals containing them, vary for gender; the claim now says that and that `dos` has one form for
+both genders. The C03 explanation therefore attributes gender agreement to `sillones` and `cómodos` only.
+
+**Retested, affected material only:**
+
+| Check | Actual result |
+|---|---|
+| `validate_submission` overlay | **PASS** |
+| Separate local map integrity | **4** sources, **5** claims, refs **5/5**, **PROBLEMS: none** |
+| Literal Unicode spans, statuses, order, distribution, negative allowlist, no readings | unchanged, PASS |
+| Two changed English lines for concatenation or alternatives | PASS |
+| Pronoun check over all cases | **PROBLEMS: none** |
+| Usage text and reference pair unchanged | byte-identical to `a06432f` |
+| Near-verbatim over all four pages (195 source units) | **0** at 0.85 and at 0.72 |
+| Ledger source-copy check | **0** |
+
+The unchanged corpus (prior records, components, spans) was not re-audited, as instructed; those results stand from the
+accepted submission.
+
+## 14. Scope of the checks (TL note from B27)
 
 There is no off-topic mechanical check in this batch. The checks are the ones that apply to agreement — noun and
 adjective forms, subject head, person, coordination and competing antecedents — plus the standard integrity, uniqueness,
 verbatim and pronoun gates.
 
-## 14. Honest limitations
+## 15. Honest limitations
 
 - The near-verbatim check is heuristic (containment, leading-word deletion, token ratio at two thresholds); it is a check,
   not proof of exhaustive originality.
-- Source-exemplar extraction covers emphasis-marked runs on the three fetched pages only, so 172 substantive units is a floor.
+- Source-exemplar extraction covers emphasis-marked runs on the four fetched pages only, so 195 substantive units is a floor.
 - The pronoun check is pattern-based over a defined trigger list; it covers every case here but is not a general Spanish
   gender analyser.
 - The DPD entry was read through the ASALE mirror because the primary host blocks automated fetches; the text is the same

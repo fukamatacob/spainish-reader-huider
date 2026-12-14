@@ -27,6 +27,15 @@
    "access_date": "2026-12-14",
    "supports": "§44.8s states that when several nouns are presented as possible antecedents of a relative, the choice can depend on grammatical factors and also on discourse criteria, and that the choice can depend on agreement features: a predicative or the inflection of the relative can rule out a candidate. §44.8t states that identifying the appropriate antecedent depends on discourse or pragmatic criteria when the other factors provide no single answer, that punctuation does not identify the antecedent in the texts it cites, and that the antecedent is very often the noun or noun phrase nearest the relative, while in one of its examples the correct choice is not the nearest of the marked nouns. It also states that the information needed to reach the conclusion is not, strictly speaking, part of grammatical knowledge.",
    "limit": "§44.8 presents antecedent resolution as often underdetermined and explicitly refuses a proximity rule. It gives no frequency data and is used here only for the claim that agreement can exclude a candidate while identical features leave a genuine ambiguity."
+  },
+  "ortografia-numerales": {
+   "url": "https://www.rae.es/ortograf%C3%ADa/ortograf%C3%ADa-de-los-numerales-cardinales",
+   "retrieved_url": "https://temporalweb.asale.org/ortograf%C3%ADa/ortograf%C3%ADa-de-los-numerales-cardinales",
+   "section": "OLE, cap. VIII, §3.1 (Ortografía de los numerales cardinales)",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§3.1 states that cardinal numerals normally function as adjectives, and that when they function as adjectives or pronouns only the cardinal un(o) and those formed with the compositive element -cientos, together with complex numerals including these forms, show gender variation. The remaining cardinals, such as dos, are given in a single form. The passage illustrates the masculine and feminine contrast only for un and for the -cientos series.",
+   "limit": "The section treats the orthography and morphology of cardinal numerals. It is used here only for the point that dos does not vary for gender, and it is not extended to other numeral classes or to frequency wording. The RAE host returned HTTP 403 to the fetcher; the page was read from the RAE-ASALE temporal web mirror recorded in retrieved_url."
   }
  },
  "topics": [
@@ -35,15 +44,16 @@
    "claims": [
     {
      "id": "noun-adjective-agreement",
-     "claim": "Nominal agreement matches gender and number between a noun and its determiner, adjectives or participles. An adjective follows the grammatical gender of the noun, which is not the same as the referent's sex, so a noun ending in a can be masculine and take a masculine adjective. Some adjectives have the same form for both genders, so a missing ending difference is not evidence of a different agreement.",
+     "claim": "Nominal agreement matches gender and number between a noun and its determiner, adjectives or participles. An adjective follows the grammatical gender of the noun, which is not the same as the referent's sex, so a noun ending in a can be masculine and take a masculine adjective. Some adjectives have the same form for both genders, so a missing ending difference is not evidence of a different agreement. Numeral forms behave differently again: gender variation is limited to uno and the forms built with cientos and their combinations, while dos has one form for both genders and so shows no agreement of its own.",
      "status": "supported",
      "sources": [
-      "dpd-concordancia"
+      "dpd-concordancia",
+      "ortografia-numerales"
      ]
     },
     {
      "id": "referent-disambiguation",
-     "claim": "Agreement features can show which of two candidate expressions a relative or adjective belongs to, because a gender, number or person mismatch rules a candidate out. When both candidates carry the same features, agreement provides no decision and the connection stays ambiguous; proximity alone does not settle it, and the nearest noun is often but not always the intended one. Agreement is therefore an ordinary clue, not a test that fixes a unique referent.",
+     "claim": "Agreement features can show which of two candidate expressions a relative or adjective belongs to, because a gender, number or person mismatch rules a candidate out. When both candidates carry the same features, other grammatical, semantic or discourse cues may resolve the connection; proximity alone is not decisive. Agreement is therefore an ordinary clue, not a test that fixes a unique referent.",
      "status": "supported",
      "sources": [
       "ngle-44-8",
@@ -52,7 +62,7 @@
     },
     {
      "id": "subject-verb",
-     "claim": "A finite verb agrees with its subject in person and number, not in gender, so the verb cannot identify a subject by gender. The agreement target is the head of the subject phrase, not a nearer complement inside it, and the subject can follow the verb, so word order alone does not identify it. The number and person of a null subject are recoverable from the verb.",
+     "claim": "A finite verb agrees with its subject in person and number, not in gender, so the verb cannot identify a subject by gender. The agreement target is the head of the subject phrase, not a nearer complement inside it, and the subject can follow the verb, so word order alone does not identify it. Verb inflection constrains the person and number of a null subject, but syncretic forms may allow more than one possibility.",
      "status": "supported",
      "sources": [
       "ngle-33-6",
@@ -69,7 +79,7 @@
     },
     {
      "id": "coordinated-agreement",
-     "claim": "With distinct singular conjuncts, a shared adjective or verb is normally plural, and masculine plural when the conjuncts differ in grammatical gender; that masculine is a grammatical default, not a statement about the people involved. A singular form after the last conjunct can describe only that conjunct, while nearest agreement is also licensed where the coordinated expressions are read as one unit. Two descriptions of the same entity can take singular agreement. None of these patterns is a categorical rule, and singular agreement alone does not establish a single entity in every construction.",
+     "claim": "With distinct singular conjuncts, a shared adjective or finite verb is normally plural. A shared adjective that modifies nouns of different grammatical genders normally takes masculine plural form; finite verbs do not agree in gender. A singular form after the last conjunct can describe only that conjunct, while singular verbal agreement is also possible when coordinated subjects are conceived as a conceptual unit; in some contexts a singular adjective can apply to all conjuncts when its scope is clear. Two descriptions of the same entity can take singular agreement. None of these patterns is a categorical rule, and singular agreement alone does not establish a single entity in every construction.",
      "status": "supported",
      "sources": [
       "dpd-concordancia"

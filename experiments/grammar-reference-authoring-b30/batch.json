@@ -5,7 +5,7 @@
   {
    "id": "agreement.nominal",
    "pattern": "agreement in gender, number and person, and what its matches do and do not identify",
-   "function": "Nominal agreement matches gender and number between a noun and its determiners, adjectives and participles, while verbal agreement matches person and number between the verb and its subject. A match can connect words and can rule out a candidate whose features differ, but identical features leave a genuine ambiguity, a subject can stand away from its verb, and grammatical person is not the same as the speaker's role. Agreement is a set of ordinary cues, not a test that fixes one referent.",
+   "function": "Nominal agreement matches gender and number between a noun and its determiners, adjectives and participles, while verbal agreement matches person and number between the verb and its subject. A match can connect words and can rule out a candidate whose features differ, but identical features alone do not resolve a potential ambiguity, a subject can stand away from its verb, and grammatical person is not the same as the speaker's role. Agreement is a set of ordinary cues, not a test that fixes one referent.",
    "usage": "Agreement helps a reader connect words that belong together. In Compré unas bufandas gruesas, the article and adjective match the feminine plural noun. In El problema parece complicado, the masculine adjective follows the grammatical gender of problema, despite its ending in a. An adjective such as útil has the same singular form for masculine and feminine nouns, so not every ending provides a gender clue. This is ordinary agreement, not a test that fixes a unique referent.\n\nMatching forms sometimes identify what a description refers to. In Encontré el estuche de las gafas que estaban sucias, the plural verb and feminine plural adjective point to the glasses rather than the case. If both possible nouns share the same features, agreement alone cannot settle the connection. Meaning and context still matter.\n\nA finite verb normally matches the subject in person and number, not in gender. In El motor de las lanchas falló, the singular verb fits the motor, not the nearby plural noun. In Llegaron dos paquetes, the subject follows the verb. Position alone does not identify it.\n\nGrammatical person is not always the same as the participant's role in conversation. In Usted conoce el camino, the speaker is addressing someone, but the verb has third-person singular form. In Los vecinos organizamos una colecta, the first-person plural verb includes the speaker among the neighbours. It does not tell us whether the listener belongs to the group.\n\nWhen an adjective describes two distinct nouns joined by y, the usual shared postposed form is plural; with different grammatical genders it is masculine plural. En el almacén había una caja y un barril vacíos describes both containers as empty. That masculine is grammatical; it does not describe the containers as male. A singular adjective after the second noun can instead describe that noun alone. There are also constructions where nearby agreement is possible because coordinated expressions form a conceptual unit. Read the structure before treating a matching ending as proof of the intended referent.",
    "example": {
     "es": "Compró una alfombra y una cortina estampadas.",
@@ -23,7 +23,7 @@
     "person-reference",
     "coordinated-agreement"
    ],
-   "uncertainty": "Agreement is a recognition cue, not a classifier: one construction can show more than one of these patterns, and no priority between them is defined. A mismatch can exclude a candidate, but a match cannot prove which one was meant, and the nearest noun is often but not always the intended one. Some adjectives have a single form for both genders. Plural masculine in coordinated agreement is a grammatical default, not a statement about people."
+   "uncertainty": "Agreement can help rule out a possible referent, but matching forms do not always identify one. When two nouns have the same features, read the surrounding words and context. Some adjectives have the same form for both genders. A masculine plural adjective can describe nouns of different grammatical genders together."
   }
  ],
  "cases": [
@@ -79,7 +79,7 @@
      ]
     }
    ],
-   "explanation": "The numeral, noun and adjective are all masculine plural and agree. Cómodos describes the armchairs without implying a comparison with other furniture."
+   "explanation": "Sillones is masculine plural, and cómodos agrees with it in gender and number. Dos expresses quantity and has the same form with masculine and feminine nouns."
   },
   {
    "id": "P30-C04",
@@ -102,7 +102,7 @@
   {
    "id": "P30-C05",
    "es": "Encontré la funda del violín que estaba rota.",
-   "en": "I found the cover of the violin that was torn.",
+   "en": "I found the torn violin case.",
    "status": "linked",
    "links": [
     {
@@ -246,7 +246,7 @@
   {
    "id": "P30-C13",
    "es": "La mochila y el saco estaban mojados.",
-   "en": "The backpack and the sleeping bag were wet.",
+   "en": "The backpack and the sack were wet.",
    "status": "linked",
    "links": [
     {
@@ -309,7 +309,7 @@
      "text": "clima"
     }
    ],
-   "explanation": "Clima is a masculine noun, but this span shows only the lexical noun. Its masculine gender is not signalled by an agreeing adjective or verb here, so it is outside the selected contrast; the article agreement exists elsewhere in the phrase and is not tagged."
+   "explanation": "Clima is a masculine noun. The selected span contains only the noun, not an agreement relationship. The masculine article el agrees with it outside the selected span."
   },
   {
    "id": "P30-C17",
