@@ -17,3 +17,11 @@ mood.directives	mitigated-request nonimperative-directive		Speech-act recognitio
 tense.epistemic	concessive-stance attenuated-assertion apprehensive-question		The same tense-shaped morphology supports different commitment, concession or apprehension readings.
 tense.imperfect-view	narrative-reporting		Journalistic or attributed bounded event differs from ordinary past background.
 clause.cause	rejected-cause		Negating the cause is distinct from denying the event while accepting its reason.
+preposition.time-bound	regional-delayed-onset		Distinguish regional affirmative point-of-onset from ordinary through-time boundary.
+clause.consequence	inferential-result		Consequences can be inferences or conversational decisions independent of event causation.
+degree.comparison	qualitative-similarity		Similarity without degree ordering remains a separate comparison reading.
+clause.purpose	enablement		Enabling condition differs from deliberate intended result.
+degree.comparison	ratio		Multiplicative or partitive comparison conveys a ratio beyond ranking or equality.
+clause.time-order	averted-before		Preemption or preference can make the subordinate event unreal rather than merely later.
+clause.purpose	discourse-purpose frustrated-outcome		Separate purpose of speaking from ordinary intended outcome and from rhetorical anti-purpose.
+condition.alternatives	implicit-condition		An antecedent can be conveyed by noncanonical form without si.
