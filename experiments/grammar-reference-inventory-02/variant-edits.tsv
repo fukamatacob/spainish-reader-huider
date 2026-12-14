@@ -35,3 +35,8 @@ adverb.local-time	frequency		A frequency schedule or degree of repetition differ
 adverb.stance	viewpoint negated-necessity		Domain or viewpoint restriction and negated necessity each affect interpretation differently from manner.
 scope.only-even	salience		Proposal beyond the accepted B08 claims: selection for particular salience need not be exclusive or scalar.
 adverb.manner	event-quantity property-quantity scalar-evaluation		Quantifier scope may be on event extent or a property; low amounts differ pragmatically by orientation.
+mood.directives	invitation-acceptance		Imperative can grant invitation or permission, rather than demand compliance.
+agreement.nominal	subject-verb person-reference		Retain finite agreement and referent-sensitive person contrasts independently of adjective agreement.
+sequence.order	regional-overt-order informational-inversion quotative-inversion		Separate regional default, information status and quotative syntax.
+nonfinite.infinitive	overt-subject compound-anterior		Capture actor overt realization and prior-time contrast, independent of control.
+nonfinite.gerund	compound-anterior causal-background concessive-background		Retain function distinctions where event order or causal interpretation changes reading.
