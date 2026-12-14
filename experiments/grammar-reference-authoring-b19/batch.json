@@ -1,0 +1,282 @@
+{
+ "version": 1,
+ "batch_id": "B19",
+ "entries": [
+  {
+   "id": "se.lexical",
+   "pattern": "pronominal verb frame: clitic + verb, often with a governed preposition",
+   "function": "Some Spanish verbs carry an unstressed pronoun as part of their lexical frame. The pronoun agrees with the subject and does not name a separate participant; alternating verbs may use the same root in a pronominal and a nonpronominal frame with different meanings or argument structure.",
+   "usage": "Many Spanish verbs normally appear with an unstressed pronoun — me, te, se, nos, os, se, with se serving both third-person numbers — that agrees with the subject. Se arrepintió de su decisión; no se atreve a responder. In these verbs the pronoun belongs to the verb's own lexical frame; it does not name a separate participant done to, and it is not an independent direct or indirect object. It should not be translated mechanically as 'oneself'. Many of these verbs also select a fixed preposition, so the pattern to learn is the whole frame: arrepentirse de, atreverse a, jactarse de, quejarse de, abstenerse de. In an attached form such as abstenernos, the same pronoun and agreement are present.\n\nSome verbs have no ordinary modern form without the pronoun, such as arrepentirse, atreverse and jactarse; grammar calls these inherently pronominal. Not every pronominal verb is inherent, however. Many alternate with a plain form, and a few have rare, historical or regional counterparts without the pronoun. A missing plain form in everyday Spanish is therefore not proof that one never existed, and the label says little about meaning.\n\nOther verbs keep both frames with related but different meanings or argument structures. Acordar algo is to agree or decide something; acordarse de algo is to remember it. Despedir a alguien can mean to dismiss someone, for example from a job; despedirse de alguien means to say goodbye. Olvidar algo and olvidarse de algo both mean to forget, so here the pronoun changes the frame more than the core meaning, and olvidarse also has a transitive use with a direct object. A nonpronominal member of these pairs is a contrast partner, not an instance of lexical se. Deciding something does not mean it happened, and saying goodbye does not mean the separation is permanent.\n\nOther readings share the same shape. A reflexive object (se maquilló a sí misma), a reciprocal one (se prestaron libros), passive se (se repararon las persianas) and impersonal se (se entrevistó a los aspirantes) are not lexical pronominal verbs. Form alone does not decide; context does.",
+   "example": {
+    "es": "La comisión acordó adelantar la junta al martes.",
+    "en": "The committee agreed to move the meeting up to Tuesday."
+   },
+   "contrast": {
+    "es": "La secretaria se acordó de la junta del martes.",
+    "en": "The secretary remembered the Tuesday meeting.",
+    "distinction": "Both sentences use the same root. Without the pronoun, acordar takes a direct object and means to agree or decide something: the committee settled on moving the meeting. With the pronoun and de, acordarse de means to remember: the secretary recalled the meeting. The pronoun is not a separate participant and does not mean 'herself'; it is part of a different verb frame with a different meaning."
+   },
+   "claim_ids": [
+    "lexically-required",
+    "meaning-alternation"
+   ],
+   "uncertainty": "Whether a verb is truly inherent varies, and some nonpronominal uses are rare, historical or regional. Reflexive, reciprocal, passive and impersonal se look the same on the surface and need context to separate. The full paradigm, clitic placement and dialect distribution are outside this scope."
+  }
+ ],
+ "cases": [
+  {
+   "id": "P19-C01",
+   "es": "Me arrepiento de haber vendido aquel violín.",
+   "en": "I regret having sold that violin.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 43,
+     "text": "Me arrepiento de haber vendido aquel violín",
+     "topic": "se.lexical",
+     "claim_ids": [
+      "lexically-required"
+     ]
+    }
+   ],
+   "explanation": "Arrepentirse is inherently pronominal and takes de. The clitic agrees with the first-person singular subject and is part of the verb frame, not a separate object. The regret is about the sale as stated; nothing here says the violin was recovered."
+  },
+  {
+   "id": "P19-C02",
+   "es": "¿Te atreves a cruzar ese puente?",
+   "en": "Do you dare to cross that bridge?",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 32,
+     "text": "¿Te atreves a cruzar ese puente?",
+     "topic": "se.lexical",
+     "claim_ids": [
+      "lexically-required"
+     ]
+    }
+   ],
+   "explanation": "Atreverse is pronominal and selects a. The clitic agrees with tú and is not the person dared. The question asks about daring; it does not say that anyone actually crossed."
+  },
+  {
+   "id": "P19-C03",
+   "es": "Se jactaban de conocer a todos los músicos del festival.",
+   "en": "They used to boast about knowing every musician at the festival.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 55,
+     "text": "Se jactaban de conocer a todos los músicos del festival",
+     "topic": "se.lexical",
+     "claim_ids": [
+      "lexically-required"
+     ]
+    }
+   ],
+   "explanation": "Jactarse is pronominal and takes de. The clitic agrees with the third-person plural subject and is not a separate participant. The sentence reports a boast, not verified knowledge of every musician."
+  },
+  {
+   "id": "P19-C04",
+   "es": "Preferimos abstenernos de votar en esa reunión.",
+   "en": "We prefer to abstain from voting at that meeting.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 46,
+     "text": "Preferimos abstenernos de votar en esa reunión",
+     "topic": "se.lexical",
+     "claim_ids": [
+      "lexically-required"
+     ]
+    }
+   ],
+   "explanation": "Abstenerse is pronominal and takes de; in the attached form abstenernos the pronoun matches the first-person plural subject. The sentence states a preference, not that the group actually abstained."
+  },
+  {
+   "id": "P19-C05",
+   "es": "Los huéspedes se quejaron del ascensor averiado.",
+   "en": "The guests complained about the broken lift.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 47,
+     "text": "Los huéspedes se quejaron del ascensor averiado",
+     "topic": "se.lexical",
+     "claim_ids": [
+      "lexically-required"
+     ]
+    }
+   ],
+   "explanation": "Quejarse is the ordinary complaint verb, pronominal and constructed with de. The clitic agrees with los huéspedes and is not an object. This is the everyday sense; it makes no claim about every historical or regional use of the root."
+  },
+  {
+   "id": "P19-C06",
+   "es": "Los representantes acordaron aplazar la votación.",
+   "en": "The representatives agreed to postpone the vote.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 48,
+     "text": "Los representantes acordaron aplazar la votación",
+     "topic": "se.lexical",
+     "claim_ids": [
+      "meaning-alternation"
+     ]
+    }
+   ],
+   "explanation": "Here acordar has no clitic: it is the nonpronominal frame meaning to agree or decide something, with aplazar la votación as its complement. It contrasts with acordarse de, to remember. Agreeing to postpone does not mean the postponement was carried out."
+  },
+  {
+   "id": "P19-C07",
+   "es": "Me acordé del nombre de la calle al ver el mapa.",
+   "en": "I remembered the street name when I saw the map.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 47,
+     "text": "Me acordé del nombre de la calle al ver el mapa",
+     "topic": "se.lexical",
+     "claim_ids": [
+      "meaning-alternation"
+     ]
+    }
+   ],
+   "explanation": "Acordarse de means to remember; the clitic agrees with the speaker and is part of the frame. Without the pronoun, acordar would mean to agree or decide, not to remember. Seeing the map triggered the memory; nothing here says the speaker decided anything."
+  },
+  {
+   "id": "P19-C08",
+   "es": "La empresa despidió a un empleado por incumplir el contrato.",
+   "en": "The company dismissed an employee for breaching the contract.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 59,
+     "text": "La empresa despidió a un empleado por incumplir el contrato",
+     "topic": "se.lexical",
+     "claim_ids": [
+      "meaning-alternation"
+     ]
+    }
+   ],
+   "explanation": "In this context despedir is the nonpronominal frame meaning to dismiss someone from a job. It contrasts with despedirse de, to say goodbye. Not every use of despedir has this employment meaning, and the sentence gives the stated reason without independently proving it."
+  },
+  {
+   "id": "P19-C09",
+   "es": "Se despidió de sus compañeros antes de subir al tren.",
+   "en": "They said goodbye to their colleagues before boarding the train.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 52,
+     "text": "Se despidió de sus compañeros antes de subir al tren",
+     "topic": "se.lexical",
+     "claim_ids": [
+      "meaning-alternation"
+     ]
+    }
+   ],
+   "explanation": "Despedirse de means to say goodbye; the clitic agrees with the third-person singular subject and is part of the frame. It is not the nonpronominal despedir a alguien. Saying goodbye does not necessarily mean a permanent separation, and the sentence does not state that anyone boarded."
+  },
+  {
+   "id": "P19-C10",
+   "es": "Olvidé el código de la taquilla.",
+   "en": "I forgot the locker code.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 31,
+     "text": "Olvidé el código de la taquilla",
+     "topic": "se.lexical",
+     "claim_ids": [
+      "meaning-alternation"
+     ]
+    }
+   ],
+   "explanation": "This is the nonpronominal frame: olvidar with a direct object, el código. It contrasts with olvidarse de, which expresses the same ordinary forgetting through a different frame. It does not mean the speaker forgot himself."
+  },
+  {
+   "id": "P19-C11",
+   "es": "Me olvidé del código de la taquilla.",
+   "en": "I forgot the locker code.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 35,
+     "text": "Me olvidé del código de la taquilla",
+     "topic": "se.lexical",
+     "claim_ids": [
+      "meaning-alternation"
+     ]
+    }
+   ],
+   "explanation": "This is the pronominal frame, olvidarse de, with the same everyday meaning of forgetting as C10. The pronoun changes the valency, not the core sense. Here de is required in this use; other uses of olvidarse can take a direct object, so the de is not a universal rule."
+  },
+  {
+   "id": "P19-C12",
+   "es": "La actriz se maquilló a sí misma antes de la función.",
+   "en": "The actress made herself up before the performance.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 10,
+     "end": 32,
+     "text": "se maquilló a sí misma"
+    }
+   ],
+   "explanation": "Here se is a reflexive direct object: a sí misma makes the reflexive reading explicit. This is an argumental use of the pronoun, not a lexical pronominal verb like arrepentirse, so the case is outside the target topic."
+  },
+  {
+   "id": "P19-C13",
+   "es": "Los dos hermanos se enviaron regalos el uno al otro.",
+   "en": "The two brothers sent each other gifts.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 17,
+     "end": 51,
+     "text": "se enviaron regalos el uno al otro"
+    }
+   ],
+   "explanation": "Here se is reciprocal: el uno al otro makes each brother both sender and receiver. It is an argumental reciprocal pronoun, not part of a lexical verb frame."
+  },
+  {
+   "id": "P19-C14",
+   "es": "Se repararon las persianas durante las vacaciones.",
+   "en": "The blinds were repaired during the holidays.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 26,
+     "text": "Se repararon las persianas"
+    }
+   ],
+   "explanation": "Here se marks an ordinary passive reading with plural agreement: the blinds were repaired, and no agent is named. It is not a lexical pronominal verb."
+  },
+  {
+   "id": "P19-C15",
+   "es": "Se entrevistó a los aspirantes por separado.",
+   "en": "The candidates were interviewed separately.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 30,
+     "text": "Se entrevistó a los aspirantes"
+    }
+   ],
+   "explanation": "Here se is impersonal, with personal a before the object; the sentence reports an unspecified interviewer. It is not a lexical pronominal verb."
+  }
+ ]
+}

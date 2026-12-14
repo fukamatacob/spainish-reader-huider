@@ -1,0 +1,60 @@
+{
+ "version": 1,
+ "sources": {
+  "ngle-41-13": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/las-construcciones-medias-i-los-verbos-pronominales",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/las-construcciones-medias-i-los-verbos-pronominales",
+   "section": "NGLE §41.13, §41.13a, §41.13f, §41.13g, §41.13j, §41.13k, §41.13l, §41.13m, §41.13n and §41.13ñ",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§41.13a defines pronominal verbs as verbs whose conjugation contains unstressed person-marked pronoun forms and states that subject and clitic agree in number and person. §41.13f states that the pronominal morpheme is nonargumental and has no syntactic function of its own, so it is not a direct object but part of the lexical constitution of the verb, and it notes that the same surface shape can be reflexive or middle. §41.13j divides pronominal verbs morphologically into intrinsically reflexive (inherent) ones and alternating ones, the latter having variants without the clitic. §41.13k calls the inherent group pronominales inherentes, notes that exclusively pronominal verbs are few because most admit a nonpronominal use at least marginally, and gives a non-exhaustive list including abstenerse, arrepentirse, atreverse and jactarse. §41.13l notes that some listed verbs have transitive variants in other senses and that several nonpronominal counterparts are archaic (for example the old transitive atrever), while others are regionally restricted, as with resentirse in Mexico and much of Central America and the Andes. §41.13m explains that verbs which are inherent in one sense but unrelated in another, such as despedirse, are left out of that list, and observes that many inherent pronominal verbs take a governed complement, listing abstenerse de, arrepentirse de, jactarse de and quejarse de among others, with some admitting more than one preposition. §41.13n notes that many pronominal verbs take a governed complement corresponding to the direct object of their transitive variants, that some pairs differ only slightly (olvidar algo ~ olvidarse de algo) while others differ considerably (despedir a alguien ~ despedirse de alguien), and that prnl. olvidarse also admits a transitive variant with a direct object.",
+   "limit": "§41.13 describes pronominal verb classes and their frames; it does not claim that every pronominal verb is inherent, and it explicitly marks some nonpronominal counterparts as archaic or regionally restricted rather than universally unattested. It does not give frequencies or a full paradigm."
+  },
+  "gtg-verbo-pronominal": {
+   "url": "https://www.rae.es/gtg/verbo-pronominal",
+   "retrieved_url": "https://temporalweb.asale.org/gtg/verbo-pronominal",
+   "section": "GTG, verbo pronominal — definition and información complementaria",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "The entry defines a pronominal verb as one built in all its forms with unstressed reflexive pronouns, states that these pronouns perform no syntactic function because they are not arguments of the verb, and illustrates agreement in number and person with the subject; it notes that se is insensitive to number and also agrees with a plural third-person subject. It records that most pronominal verbs are intransitive but some take a governed complement, and that many verbs have both a pronominal intransitive use and a nonpronominal transitive one, whereas few are used only as pronominal (the inherent group). Its complementary information recommends not calling pronominal verbs reflexive, since that term does not separate argumental subject-agreeing pronouns from nonargumental ones, and contrasts a reflexive direct-object use with a nonreflexive pronominal-verb use.",
+   "limit": "The entry is a terminological definition; it does not enumerate meanings for individual alternating verbs and does not give frequencies or dialect distribution."
+  },
+  "dpd-queismo": {
+   "url": "https://www.rae.es/dpd/que%C3%ADsmo",
+   "retrieved_url": "https://temporalweb.asale.org/dpd/que%C3%ADsmo",
+   "section": "DPD, queísmo — §1a and §3",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§1a lists pronominal verbs constructed with a governed complement, among them acordarse de, arrepentirse de, olvidarse de and preocuparse de or por, and states that the preposition must not be dropped before que; it notes that some of these verbs are used without a preposition when they appear in nonpronominal form, because the subordinate clause is then a subject or a direct object. §3 states that some verbs can be built as intransitive with a de complement or as transitive, with a different meaning in each construction, and gives acordarse de algo ('recordar') beside acordar algo ('decidir').",
+   "limit": "The article is a usage recommendation about queísmo; it documents the preposition frames and the acordar/acordarse meaning split but does not describe pronominal morphology in general or give frequencies."
+  }
+ },
+ "topics": [
+  {
+   "topic": "se.lexical",
+   "claims": [
+    {
+     "id": "lexically-required",
+     "claim": "In inherently pronominal verbs such as arrepentirse, atreverse and jactarse, the clitic is required for the ordinary modern lexical use and agrees with the subject in person and number; se is shared by singular and plural third-person forms. It is nonargumental, is not a separate participant acted on, and is not an independent direct or indirect object, so it should not be rendered mechanically as 'oneself'. Many such verbs select a governed complement (arrepentirse de, atreverse a, quejarse de, abstenerse de). Some have rare, historical or regional nonpronominal counterparts, so universal absence without the clitic is not claimed. Not every pronominal verb is inherent.",
+     "status": "supported",
+     "sources": [
+      "ngle-41-13",
+      "gtg-verbo-pronominal",
+      "dpd-queismo"
+     ]
+    },
+    {
+     "id": "meaning-alternation",
+     "claim": "Some verbs have pronominal and nonpronominal frames with distinct meanings and/or argument structure: acordar (agree, decide) versus acordarse de (remember), and despedir a alguien (dismiss, in an employment context) versus despedirse de alguien (say goodbye), neither sense being the only use of its root. Olvidar algo and olvidarse de algo can express the same ordinary forgetting through different valency, and pronominal olvidarse also has a transitive use with a direct object, so neither a mandatory de nor an absolute ban on a direct object is claimed. The nonpronominal member of a pair is a positive contrast partner, not an occurrence of lexical se. No completion, permanence or actual departure is inferred from a statement of agreeing or leaving.",
+     "status": "supported",
+     "sources": [
+      "ngle-41-13",
+      "dpd-queismo",
+      "gtg-verbo-pronominal"
+     ]
+    }
+   ],
+   "operational_limit": "The map covers the lexical and alternating pronominal frames of the batch examples and the contrast with reflexive, reciprocal, passive and impersonal se. It does not treat the full conjugation paradigm, clitic placement, dialect distribution, or other pronominal uses such as aspectual or middle constructions."
+  }
+ ]
+}
