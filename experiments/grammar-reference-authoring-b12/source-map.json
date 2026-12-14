@@ -1,0 +1,86 @@
+{
+ "version": 1,
+ "sources": {
+  "ngle-28-12": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/per%C3%ADfrasis-de-gerundio-i-el-auxiliar-estar",
+   "section": "NGLE §28.12, §28.12a, §28.12c, §28.12d, §28.12e, §28.12f, §28.12g and §28.12r",
+   "access": "direct",
+   "supports": "§28.12a states that every gerund periphrasis presents an action, process or state in its course, and that all are aspectual. §28.12c states that estar + gerundio is characterised by progressive aspect, which allows the internal stretches of a state of affairs to be seen, so the situation is presented as already begun but not concluded. §28.12d shows that where simple tenses have ingressive readings, the periphrasis places the action after its beginning. §28.12e contrasts the simple preterite and compound tenses applied to a telic process, which convey that the natural endpoint was reached, with estar + gerundio, which hides the endpoint and suggests or states that it was not reached. §28.12f states that for telic predicates the periphrasis only expresses that the process is under way, and that with a bounded process the implication is that it was not concluded, though an imperfective reading can also be compatible with conclusion. §28.12g states that the periphrasis is the usual spoken form for a durative action under way at the moment of speech or at a past reference moment. §28.12r notes that with gradual-change predicates in imperfective tenses ir + gerundio and estar + gerundio differ only stylistically.",
+   "limit": "§28.12e-f make the non-completion implication a suggestion that can be made explicit, not an entailment: §28.12f says the implication appears in imperfective contexts and that a bounded action is not incompatible with conclusion. §28.12g concerns spoken usage in durative predicates, not an equivalence between the Spanish periphrasis and the English progressive.",
+   "access_date": "2026-12-14",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/per%C3%ADfrasis-de-gerundio-i-el-auxiliar-estar"
+  },
+  "ngle-28-13": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/per%C3%ADfrasis-de-gerundio-ii-el-auxiliar-ir",
+   "section": "NGLE §28.13, §28.13a, §28.13b, §28.13c, §28.13g, §28.13i, §28.13j, §28.13k, §28.13m and §28.13p",
+   "access": "direct",
+   "supports": "§28.13a states that ir + gerundio can visualise the initial or final point of the process and often yields ingressive readings, which is why it appears in the imperative. §28.13b states that it retains from ir the notion of progression or linear development, is built with telic predicates, and is usually incompatible with activities. §28.13c admits atelic or durative predicates when the event can be broken into stages, especially with complements that parcel it out. §28.13g states that with accomplishment predicates the periphrasis favours the bounded reading, but the limit can come from a complement rather than the verb, so a sentence with hasta ahora expresses accumulation of payments and not necessarily their conclusion; it adds that the cumulative effect is a fundamental feature of this periphrasis and does not follow automatically with estar + gerundio. §28.13i states that the aspectual notion is not only progressive but cumulative or incremental, because the process is presented as carried out in successive stages that add up toward a limit, and that plural noun phrases often receive a distributive linear reading. §28.13j states that the linear reading is not the only possibility: the significance can apply to a group as a whole, creating progression inside the predicate, and the incremental significance is comparative. §28.13k states that the comparative progression requires partitions in the subject or the predicate. §28.13m states that the periphrasis expresses gradual change and is incompatible with instantaneous change, and that adverbial expressions such as poco a poco reinforce it. §28.13p states that comparative quantifiers such as cada vez más express a meaning close to the periphrasis.",
+   "limit": "§28.13b-c state that atelic and durative predicates are admitted only when they can be decomposed into stages or take a delimiting complement, so not every verb combines freely. §28.13i-j state that the distributive reading is one way of building the scale, not the only one, and §28.13g states that the accumulated reading does not assert completion. The section does not claim that estar + gerundio and ir + gerundio are mutually exclusive: §28.12r records their closeness with gradual predicates.",
+   "access_date": "2026-12-14",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/per%C3%ADfrasis-de-gerundio-ii-el-auxiliar-ir"
+  },
+  "ngle-28-14": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/per%C3%ADfrasis-de-gerundio-iii-los-auxiliares-andar-y-venir",
+   "section": "NGLE §28.14, §28.14a, §28.14i, §28.14k, §28.14l, §28.14m and §28.14n",
+   "access": "direct",
+   "supports": "§28.14a states that andar + gerundio resembles estar + gerundio in not implying that the action reaches completion, that it is a frequentative periphrasis, and that it describes situations that develop with interruptions or intermittently. §28.14i states that venir + gerundio does not give a specific mode of action but a temporal location similar to compound tenses: it introduces an interval beginning before the moment of speech or reference and including it, so a present form indicates a process begun earlier and possibly continuing, while a simple-preterite form presents a closed process begun at an unspecified past point. §28.14k-m state that the periphrasis often takes temporal modifiers marking the initial limit, the final limit, or the duration of the interval. §28.14n states that venir + gerundio, like ir and andar, favours distributing sets into linear series, and that even expressions denoting singular beings can be multiplied to obtain that effect.",
+   "limit": "§28.14i says the process may continue beyond the reference point with a present form but does not guarantee that it will. §28.14a identifies andar + gerundio as frequentative and intermittent, which is not the same as ordinary gradual progression. The section describes venir + gerundio as a temporal location, not as literal approach or motion.",
+   "access_date": "2026-12-14",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/per%C3%ADfrasis-de-gerundio-iii-los-auxiliares-andar-y-venir"
+  },
+  "ngle-28-15": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/per%C3%ADfrasis-de-gerundio-iv-otras-per%C3%ADfrasis",
+   "section": "NGLE §28.15, §28.15b, §28.15e and §28.15l",
+   "access": "direct",
+   "supports": "§28.15b states that llevar + gerundio is close in content to venir + gerundio but always requires an expression of the duration of the interval or a marker of its initial limit, and that it presents a state of affairs maintained over a period and possibly continuing. §28.15e states that the periphrasis is incompatible with hasta because it requires the final limit not to be bounded. §28.15l records that there is no agreement among grammarians on whether seguir and continuar form gerund periphrases, and that the work treats them as such for comparison.",
+   "limit": "§28.15b-e describe llevar + gerundio's own requirement; they define a boundary for this batch rather than a reading of aspect.progressive. §28.15l records the analytical disagreement without resolving it.",
+   "access_date": "2026-12-14",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/per%C3%ADfrasis-de-gerundio-iv-otras-per%C3%ADfrasis"
+  },
+  "dpd-estar": {
+   "url": "https://www.rae.es/dpd/estar",
+   "section": "DPD, estar, §4",
+   "access": "direct",
+   "supports": "§4 states that estar + gerundio forms a periphrasis presenting the action in the course of its development. It states that there is no reason to censure the use of this periphrasis in the future, and that American Spanish, especially conversational, often uses it instead of the simple future or ir a + infinitive.",
+   "limit": "The entry is a normative dictionary note. Its remark about American conversational usage documents where the future use is frequent; it makes no frequency estimate and says nothing about a speaker's nationality.",
+   "access_date": "2026-12-14",
+   "retrieved_url": "https://temporalweb.asale.org/dpd/estar"
+  }
+ },
+ "topics": [
+  {
+   "topic": "aspect.progressive",
+   "claims": [
+    {
+     "id": "ongoing",
+     "claim": "Estar + gerundio presents the internal course of an event around a reference time, which need not be the moment of speech. Present and imperfect forms are ordinary, and a future reference is possible. Simple present or imperfect forms can also express an ongoing situation in context, so the Spanish periphrasis and the English progressive are not in blanket equivalence. The construction focuses on development, not on the natural endpoint; even the preterite estuve + gerundio does not by itself establish completion or non-completion for an event with an endpoint, and completion or its absence is normally made explicit by a continuation. A bounded time interval is not the same as an achieved goal. Motion is not inherent in the construction.",
+     "status": "supported",
+     "sources": [
+      "ngle-28-12",
+      "dpd-estar"
+     ]
+    },
+    {
+     "id": "gradual",
+     "claim": "Ir + gerundio profiles progress through successive stages or changing degree. It does not imply literal travel or necessarily slow speed, and adverbs such as poco a poco or cada vez más reinforce the meaning. Compared with estar + gerundio, which presents the course, ir + gerundio presents an increment. Some durative predicates fit when the context supplies stages or episodes, not every verb combines freely. Gradual changes can also be expressed with estar + gerundio in suitable contexts, so the two readings are not mutually exclusive.",
+     "status": "supported",
+     "sources": [
+      "ngle-28-13",
+      "ngle-28-12"
+     ]
+    },
+    {
+     "id": "accumulated-or-directional",
+     "claim": "Ir + gerundio can distribute progress across successive items or stages, or accumulate a result up to a stated reference boundary, without necessarily establishing that all items or the ultimate goal are finished; a completed series is compatible with the pattern, and a plural participant group does not automatically yield a one-by-one reading. Venir + gerundio looks back from a reference point over an interval that began earlier: a present form can convey continued activity, a bounded preterite can present a closed process, and neither guarantees future continuation or literal approach. The direction metaphor is distinct from real movement accompanied by a gerund, and not every ir or venir plus gerund is periphrastic. Llevar + gerundio, seguir + gerundio and andar + gerundio have their own profiles and are boundaries, not equivalents.",
+     "status": "supported",
+     "sources": [
+      "ngle-28-13",
+      "ngle-28-14",
+      "ngle-28-15"
+     ]
+    }
+   ],
+   "operational_limit": "The map covers the progressive readings of estar + gerundio, ir + gerundio and venir + gerundio. Llevar + gerundio (elapsed duration), seguir + gerundio (persistence) and andar + gerundio (intermittent repetition) are boundaries to existing pilot topics and are not reauthorised here. Prospective ir a + infinitive and non-periphrastic motion with an accompanying gerund are outside the article."
+  }
+ ]
+}

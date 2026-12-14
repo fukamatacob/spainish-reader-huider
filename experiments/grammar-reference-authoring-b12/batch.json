@@ -1,0 +1,265 @@
+{
+ "version": 1,
+ "batch_id": "B12",
+ "entries": [
+  {
+   "id": "aspect.progressive",
+   "pattern": "estar / ir / venir + gerundio",
+   "function": "These periphrases present an event in its course or its progression. Estar + gerundio shows the internal course of a situation, ir + gerundio shows progress through stages or changing degree, and venir + gerundio looks back over an interval that began earlier. None of them by itself reports whether the event reached its endpoint.",
+   "usage": "Estar + gerundio presents the internal course of an event around a reference time, not only the moment of speech. Están pintando la fachada is happening now; Cuando llegamos, estaban pintando la fachada centres the same development on a past moment. Present and imperfect are the ordinary forms, and a future reference is possible: Mañana a esta hora estaré pintando la fachada. Simple present or imperfect can also describe an ongoing situation, as in Trabajo ahora mismo, so the Spanish periphrasis and the English progressive are not interchangeable one for one.\n\nThe construction shows development, not the natural endpoint. Estuvo pintando la fachada toda la mañana does not settle whether the wall was finished; a continuation such as y acabó a tiempo or pero dejó media pared sin pintar decides. A bounded interval is not an achieved goal. Nothing in the construction implies movement.\n\nIr + gerundio profiles progress in successive stages or changing degree: El precio va bajando tells you it falls step by step. It does not mean literal travel or necessarily slow speed, though poco a poco or cada vez más often reinforce it. Estar shows the course, ir shows the increment; the two are not opposed, since gradual change can also be expressed with estar in the right context. Durative verbs fit when the context supplies stages, and not every verb combines freely.\n\nIr + gerundio can also distribute progress across items or accumulate a result up to a boundary: Fueron cerrando las tiendas one after another, or Hasta diciembre fueron pagando los recibos, where the payments add up to that boundary but the total is not necessarily settled. A plural group does not automatically produce a one-by-one reading; the series may apply to the group as a whole.\n\nVenir + gerundio looks back from a reference point over an interval that started earlier: Vienen revisando las cuentas means the review has gone on up to now, while a preterite presents a closed stretch. It does not guarantee continuation or imply literal approach. And not every ir or venir with a gerund is a periphrasis; with a real movement verb the gerund can describe accompanying action, as in Salió corriendo.",
+   "example": {
+    "es": "Los técnicos están revisando el informe.",
+    "en": "The technicians are reviewing the report."
+   },
+   "contrast": {
+    "es": "Los técnicos van revisando el informe, capítulo por capítulo.",
+    "en": "The technicians are working through the report chapter by chapter.",
+    "distinction": "The first sentence shows the review as a process under way at the reference time. The second presents the same task as advancing stage by stage. Neither says that the review is finished, and neither implies that anyone travels anywhere."
+   },
+   "claim_ids": [
+    "ongoing",
+    "gradual",
+    "accumulated-or-directional"
+   ],
+   "uncertainty": "The non-completion effect is a suggestion that the continuation can confirm or cancel, not an entailment. The gradual and the ongoing readings are not mutually exclusive. Llevar + gerundio, seguir + gerundio and andar + gerundio belong to other topics, and ir a + infinitive is prospective rather than progressive."
+  }
+ ],
+ "cases": [
+  {
+   "id": "P12-C01",
+   "es": "En este momento estoy preparando la cena.",
+   "en": "Right now I'm making dinner.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 40,
+     "text": "En este momento estoy preparando la cena",
+     "topic": "aspect.progressive",
+     "claim_ids": [
+      "ongoing"
+     ]
+    }
+   ],
+   "explanation": "Estar + gerundio shows the cooking as under way at the moment of speaking. The sentence says nothing about whether dinner is finished."
+  },
+  {
+   "id": "P12-C02",
+   "es": "Cuando sonó el timbre, estábamos lavando los platos.",
+   "en": "When the bell rang, we were washing the dishes.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 51,
+     "text": "Cuando sonó el timbre, estábamos lavando los platos",
+     "topic": "aspect.progressive",
+     "claim_ids": [
+      "ongoing"
+     ]
+    }
+   ],
+   "explanation": "The imperfect periphrasis centres the washing on a past reference moment. It does not establish that the dishes were finished."
+  },
+  {
+   "id": "P12-C03",
+   "es": "Estuvo reparando la bicicleta toda la tarde, pero no la dejó lista.",
+   "en": "They spent the afternoon repairing the bicycle, but didn't get it ready.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 66,
+     "text": "Estuvo reparando la bicicleta toda la tarde, pero no la dejó lista",
+     "topic": "aspect.progressive",
+     "claim_ids": [
+      "ongoing"
+     ]
+    }
+   ],
+   "explanation": "The preterite periphrasis covers a bounded interval, and the continuation states that the goal was not reached. The interval is not the same as a finished job, and the form gives no gender."
+  },
+  {
+   "id": "P12-C04",
+   "es": "Estuvo reparando la bicicleta toda la tarde y al final la dejó lista.",
+   "en": "They spent the afternoon repairing the bicycle and in the end got it ready.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 68,
+     "text": "Estuvo reparando la bicicleta toda la tarde y al final la dejó lista",
+     "topic": "aspect.progressive",
+     "claim_ids": [
+      "ongoing"
+     ]
+    }
+   ],
+   "explanation": "The same periphrasis appears here with the opposite continuation, which states that the repair was completed. The construction itself asserts neither outcome; the continuation decides."
+  },
+  {
+   "id": "P12-C05",
+   "es": "Mañana a esta hora estaremos cruzando la frontera.",
+   "en": "Tomorrow at this time we'll be crossing the border.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 49,
+     "text": "Mañana a esta hora estaremos cruzando la frontera",
+     "topic": "aspect.progressive",
+     "claim_ids": [
+      "ongoing"
+     ]
+    }
+   ],
+   "explanation": "The future periphrasis places the crossing in progress at a future reference time. It does not say that the crossing has happened yet."
+  },
+  {
+   "id": "P12-C06",
+   "es": "El cielo se va oscureciendo poco a poco.",
+   "en": "The sky is gradually getting darker.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 39,
+     "text": "El cielo se va oscureciendo poco a poco",
+     "topic": "aspect.progressive",
+     "claim_ids": [
+      "gradual"
+     ]
+    }
+   ],
+   "explanation": "Ir + gerundio presents the darkening as advancing in stages, reinforced by poco a poco. The sky is not travelling anywhere; the movement is in the degree of change."
+  },
+  {
+   "id": "P12-C07",
+   "es": "Con cada ensayo, iba ganando confianza.",
+   "en": "With each rehearsal, I was gaining confidence.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 38,
+     "text": "Con cada ensayo, iba ganando confianza",
+     "topic": "aspect.progressive",
+     "claim_ids": [
+      "gradual"
+     ]
+    }
+   ],
+   "explanation": "The imperfect periphrasis shows confidence increasing rehearsal by rehearsal. Iba could also be third person or usted, so the English first person is one possible reading, not a determination of the form."
+  },
+  {
+   "id": "P12-C08",
+   "es": "Fuimos clasificando las fotos una por una.",
+   "en": "We sorted the photos one by one.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 41,
+     "text": "Fuimos clasificando las fotos una por una",
+     "topic": "aspect.progressive",
+     "claim_ids": [
+      "accumulated-or-directional"
+     ]
+    }
+   ],
+   "explanation": "The explicit una por una supplies the successive reading. The sentence does not by itself say that every photo was classified, although the completion of the series is compatible with it."
+  },
+  {
+   "id": "P12-C09",
+   "es": "Hasta ahora hemos ido pagando las cuotas.",
+   "en": "So far we've been paying the instalments.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 40,
+     "text": "Hasta ahora hemos ido pagando las cuotas",
+     "topic": "aspect.progressive",
+     "claim_ids": [
+      "accumulated-or-directional"
+     ]
+    }
+   ],
+   "explanation": "Hasta ahora sets the boundary up to which the payments have accumulated. The sentence does not say that the whole debt has been paid."
+  },
+  {
+   "id": "P12-C10",
+   "es": "Desde enero venimos revisando los contratos.",
+   "en": "Since January we've been reviewing the contracts.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 43,
+     "text": "Desde enero venimos revisando los contratos",
+     "topic": "aspect.progressive",
+     "claim_ids": [
+      "accumulated-or-directional"
+     ]
+    }
+   ],
+   "explanation": "Venir + gerundio looks back from now over an interval that began in January. It does not guarantee that every contract has been checked or that the review will continue."
+  },
+  {
+   "id": "P12-C11",
+   "es": "Llegó a casa cantando.",
+   "en": "They came home singing.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 21,
+     "text": "Llegó a casa cantando"
+    }
+   ],
+   "explanation": "Here llegar is a lexical verb of motion and cantando describes how they arrived, so this is not a modal periphrasis of the kind discussed. It is outside the batch."
+  },
+  {
+   "id": "P12-C12",
+   "es": "Sigue buscando su cuaderno.",
+   "en": "They're still looking for their notebook.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 26,
+     "text": "Sigue buscando su cuaderno"
+    }
+   ],
+   "explanation": "Seguir + gerundio marks persistence, which belongs to the accepted aspect.continue topic. It is outside this batch."
+  },
+  {
+   "id": "P12-C13",
+   "es": "Llevo tres meses trabajando en este taller.",
+   "en": "I've been working in this workshop for three months.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 42,
+     "text": "Llevo tres meses trabajando en este taller"
+    }
+   ],
+   "explanation": "Llevar + gerundio measures elapsed duration and belongs to the accepted aspect.elapsed topic. It is outside this batch."
+  },
+  {
+   "id": "P12-C14",
+   "es": "Voy a recoger las llaves.",
+   "en": "I'm going to pick up the keys.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 24,
+     "text": "Voy a recoger las llaves"
+    }
+   ],
+   "explanation": "Voy a + infinitive is the prospective periphrasis for a future action, not a gerund construction at all. It is outside this batch."
+  }
+ ]
+}
