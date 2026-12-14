@@ -1,74 +1,98 @@
-# GRAMMAR-REFERENCE-AUTHORING-B17 — REPORT
+# GRAMMAR-REFERENCE-AUTHORING-B17 — REPORT (FIX-01)
 
-Batch: B17. Topic: `argument.governed-prep`. Base: `870b10642d54d02145bedeaed0cf7f0fd6b88a15` (B16 FIX-01 accepted).
+Batch: B17. Topic: `argument.governed-prep`. Base: `83b93344792381fee7bd37bb0c0c5c2bdd045793` (B17, changes requested).
 Branch: `task/grammar-reference-authoring-b17`. Worktree: `ReaderHuider-grammar-reference-authoring-b17`.
-Files added: `experiments/grammar-reference-authoring-b17/{batch.json,source-map.json,REPORT.md}`. No `holds.json`.
-No Codex, no paid API calls, no credentials inspected, no merge, no runtime change, no edit to earlier accepted material,
-the frozen contracts or the validator.
+Files changed: only `experiments/grammar-reference-authoring-b17/{batch.json,source-map.json,REPORT.md}`.
+No validator or schema change, no new cases, no Codex, no paid calls, no merge.
 
-## 1. What was produced
+## 0. What was wrong, and what FIX-01 changed
+
+The TL was right on every count. My previous "inline examples independent" check compared the whole `usage` string against
+the whole case string, and the case strings carry a trailing full stop, so five fixed sentences sitting inside `usage` went
+undetected. That check was not a real test and the report's claim was false.
+
+- **Five case sentences removed from `usage`**, replaced exactly as instructed: `Confío en tus cálculos` →
+  `Confío en tu criterio`; `Hablamos de los gastos en la cocina` → `Hablamos de la mudanza durante el almuerzo`;
+  `Se olvidó de que tenía una cita` / `Olvidó que tenía una cita` → `Se olvidó de que el museo cerraba los martes` /
+  `Olvidó que el museo cerraba los martes`; `El local es apto para la venta de alimentos` → `La sala es apta para reuniones`;
+  `El local es apto` → `La sala es apta`.
+- **Reference pair rebuilt on one verb**: `El equipo habló de la avería` / `El equipo habló en el almacén`. The previous pair
+  changed the main predicate (`insistir` → `repetir`), which the earlier report wrongly described as "same predicate".
+- **Ledger quotes removed**: `No te empeñes` and `Es apto` are gone from `gtg-cdr.supports`, replaced by pointer plus
+  paraphrase. No Spanish source example sentence now appears as an anchor anywhere in the ledger.
+- **GTG locative distinction added to the article**: a residence verb plus a city can be answered with a bare place adverb,
+  whereas a trust verb plus a person keeps its preposition when pronominalised. The article says this is a contrast, not a
+  universal diagnostic, and that some cases are borderline.
+- Other fixes: `function` reworded from "requires" to a selected relation that need not be overt; C04 English rewritten as
+  "In the kitchen, we talked about the expenses", C07 as "what everything depends on"; C08 and C10 name the contractions;
+  C09 reports feminine agreement without inferring identity; C11 scoped to suitability; C12 marked as the paired standard
+  frame, not an error.
+
+## 1. What the batch contains
 
 | Item | Count |
 |---|---|
 | Reference entries | 1 (`argument.governed-prep`) |
 | Claim IDs | 2, exactly as assigned |
-| Fixed cases | 15, `P17-C01`…`P17-C15`, exact strings and order |
-| Linked / negative | 11 / 4 (C12–C15) |
+| Fixed cases | 15, `P17-C01`…`P17-C15`, strings and order unchanged |
+| Linked / negative | 11 / 4 (C12–C15), statuses unchanged |
 | Sources | 5, all `access: "direct"`, retrieved 2026-12-14 |
-| Entry usage | 334 words (guidance 220–350) |
+| Entry usage | 345 words |
 
-Both claims are `supported`.
+## 2. Status vocabulary, stated precisely
 
-## 2. Multi-claim contract
+- **linked**: exactly one distinct topic across the case's links.
+- **multiple**: more than one distinct topic across the case's links.
+- **ambiguous**: at least two `readings` entries; topic refs required.
+- **negative**: no topic on any link.
 
-The contract is recorded here so it cannot be misread later: a link's `claim_ids` is a **list** and may hold several
-**unique** IDs. `status` counts distinct **topics** across a case's links, not the number of claim IDs. Several claim IDs on
-one link is neither several topics nor ambiguity. In this batch every link carries one claim ID, so the distinction does not
-arise in the data — but nothing in the article, the ledger or this report turns a multi-ID list into an ambiguity.
+`claim_ids` is a separate list on each *positive* link and may hold several unique IDs; the count of claim IDs never decides
+`status`. **Every positive link in this batch carries both claim IDs**; negative links carry neither `topic` nor `claim_ids`,
+and their links contain only `start`, `end`, `text`.
 
 ## 3. Reported separately
 
 ### 3.1 Identifier coverage
-`entry.claim_ids` equals the two supported IDs. Each claim cites at least one source.
+`entry.claim_ids` equals the two supported IDs; every positive link carries both; each claim cites at least one source.
 
 ### 3.2 Substantive treatment
 | Claim | Where | Original example |
 |---|---|---|
-| `verb-governed` | ¶1–2 | `Confío en tus cálculos`; `Ya no insistas`; `Hablaba de los gastos en la cocina`; `Insistió en que aplazáramos la reunión`; `Se olvidó de que tenía una cita` / `Olvidó que tenía una cita`; `residir en` |
-| `adjective-governed` | ¶3 | `El local es apto para la venta de alimentos`; `El local es apto`; `dependiente de`, `dispuesto a`, `resistente a` |
+| `verb-governed` | ¶1–2 | `Confío en tu criterio`; `Ya no insistas`; `Hablamos de la mudanza durante el almuerzo`; `Insistió en que aplazáramos la reunión`; `Se olvidó de que el museo cerraba los martes` / `Olvidó que el museo cerraba los martes`; `Reside en Córdoba` / `Reside allí`; `Confía en el médico` / `Confía en él` |
+| `adjective-governed` | ¶3 | `La sala es apta para reuniones`; `La sala es apta`; `Dependiente selects de`, `dispuesto a`, `resistente a`, `apto para` |
 
-The reference pair is `El equipo insistió en repetir la prueba` vs `El equipo repitió la prueba en el laboratorio` — the same
-main predicate, selected complement vs location adjunct. Neither is a fixed case.
+Reference pair: `El equipo habló de la avería` / `El equipo habló en el almacén` — same main predicate `hablar`, topic vs
+location.
 
 ### 3.3 Case coverage
-`verb-governed`: C01–C07. `adjective-governed`: C08–C11. Every claim is exercised; four negatives are outside both claims.
+`verb-governed`: C01–C07. `adjective-governed`: C08–C11.
 
 ## 4. Essential qualifications → actual article text
 
-Every fragment is a literal substring of `usage` (verified by substring test), so all labels are "quote".
+Every fragment is a literal substring of the final `usage` (verified by substring test on the file as committed).
 
 | Requirement | Exact fragment | Kind |
 |---|---|---|
-| Preposition belongs to the sense | "The preposition is part of that sense" | quote |
-| Needs not keep spatial meaning | "need not keep its spatial meaning" | quote |
-| Complement can be omitted | "can stay unsaid when context supplies it" | quote |
-| Not every PP is governed | "not automatically governed" | quote |
-| Topic vs location contrast | "names what we talked about, while en la cocina only says where" | quote |
+| Pairing belongs to the sense | "belongs to that sense, not to a rule for every verb" | quote |
+| Not spatial | "need not keep its spatial meaning" | quote |
+| Can be omitted | "can stay unsaid when context supplies it" | quote |
+| Not every PP governed | "Not every prepositional phrase is governed" | quote |
+| Topic vs non-selected circumstance | "de la mudanza names what we talked about, while durante el almuerzo only says when" | quote |
 | Co-occurring direct object | "convencer a alguien de algo" | quote |
-| Noun / infinitive / que-clause fill | "filled by a noun, an infinitive or a que-clause" | quote |
-| Preposition stays before clause | "that preposition stays before the clause" | quote |
+| Noun / infinitive / que-clause | "a noun, an infinitive or a que-clause can fill it" | quote |
+| Preposition stays before clause | "with the preposition staying before the clause" | quote |
 | `olvidarse de que` vs `olvidar que` | "both are standard in their own frames" | quote |
-| Pronoun keeps preposition, not a test | "a hint rather than a full test" | quote |
-| Several prepositions in one sense | "Some verbs allow more than one preposition in the same sense" | quote |
-| No universal one-preposition rule | "the sense decides, not a universal rule" | quote |
-| Locative argument vs free circumstance | "boundary with a free circumstance is not always sharp" | quote |
-| Adjective selects the preposition | "the choice belongs to the adjective, not to the copula or English" | quote |
-| Suitability ≠ licence or use | "not that the premises are used for selling or that a licence exists" | quote |
-| Omission not always possible | "recoverable, not always" | quote |
-| Adjectives differ / allow alternatives | "Different adjectives choose different prepositions" | quote |
-| Noun-governed out of scope | "they belong elsewhere" | quote |
-
-The learner fields contain none of: "ledger", "review", "claim", "batch", "TL", "this article", "B15", "B16".
+| Pronoun hint, not test | "a hint, not a test" | quote |
+| GTG adverb substitution | "Reside en Córdoba can be replaced by Reside allí" | quote |
+| Régime keeps preposition | "Confía en el médico keeps en in Confía en él" | quote |
+| Not a universal diagnostic | "not a universal diagnostic" | quote |
+| Borderline cases | "some cases are borderline" | quote |
+| Alternative prepositions | "hablar de or sobre un asunto" | quote |
+| Adjective selects | "the choice belongs to the adjective, not the copula or English" | quote |
+| Suitability only | "does not say a meeting took place or that permission was given" | quote |
+| Omission not always | "recoverable, not always" | quote |
+| Adjectives differ | "Different adjectives choose different prepositions" | quote |
+| Noun-governed out of scope | "Noun-governed complements belong elsewhere" | quote |
 
 ## 5. The fixed cases
 
@@ -76,56 +100,42 @@ The learner fields contain none of: "ledger", "review", "claim", "batch", "TL", 
 |---|---|---|---|
 | P17-C01 | linked | verb-governed | `en` = object of trust, not location |
 | P17-C02 | linked | verb-governed | infinitival complement; no claim review done |
-| P17-C03 | linked | verb-governed | `de` retained before `que`; no claim appointment missed |
-| P17-C04 | linked | verb-governed | whole sentence spans topic + location; target is topic |
-| P17-C05 | linked | verb-governed | `sobre` topic; `de` possible; present/preterite not forced |
+| P17-C03 | linked | verb-governed | `de` retained before `que` |
+| P17-C04 | linked | verb-governed | whole-sentence span: topic + location |
+| P17-C05 | linked | verb-governed | `sobre` topic; `de` possible in this sense |
 | P17-C06 | linked | verb-governed | `a` selected by renunciar, not motion or recipient |
-| P17-C07 | linked | verb-governed | dependence relation, not material or origin |
-| P17-C08 | linked | adjective-governed | `del` = de + el; no exact economic share claimed |
-| P17-C09 | linked | adjective-governed | willingness, not actual review; gender noted |
-| P17-C10 | linked | adjective-governed | resistance, not indestructibility |
+| P17-C07 | linked | verb-governed | dependence relation |
+| P17-C08 | linked | adjective-governed | `del` = de + el; no share claimed |
+| P17-C09 | linked | adjective-governed | willingness; agreement noted, identity not guessed |
+| P17-C10 | linked | adjective-governed | `al` = a + el; not indestructibility |
 | P17-C11 | linked | adjective-governed | suitability, not licence or actual sales |
 | P17-C12 | negative | — | non-pronominal `olvidar` + direct clause; standard, outside |
 | P17-C13 | negative | — | locative adjunct |
-| P17-C14 | negative | — | personal `a` direct object + locative adjunct |
-| P17-C15 | negative | — | material predicate, no adjective selection |
+| P17-C14 | negative | — | personal `a` object + locative adjunct |
+| P17-C15 | negative | — | material predicate |
 
-Negative links carry only `start`, `end`, `text`. Spans are Python `str.find` half-open offsets verified by the validator.
+## 6. Strict audit actually run (not asserted)
 
-## 6. Sourced generalization versus contextual application
+Executed against the final `batch.json` after writing it. Normalization: NFC, casefold, whitespace collapse, trailing
+`!?.` stripped.
 
-The source-backed part is what selection is and does: GTG on régime complements (transcategorial, co-occurring with direct
-object, sometimes implicit, several prepositions for some predicates, not substitutable by an atonic pronoun, distinct from
-the locative argument), §36.5 on adjectives that select a preposition and on `apto para` as governed versus adjunct
-`para`, §36.6k–l on `a`-selecting adjectives including `dispuesto` and `resistente`, §36.9i–j on `en` complements of domain
-and on `insistir` with `en`, and DPD queísmo §1a–b on `olvidarse de que` and `olvidar que` and on `confiar en` / `insistir en`.
+| Check | Method | Result |
+|---|---|---|
+| Fixed case sentences inside `usage` | substring of each normalized case string in normalized `usage` | **0 of 15** |
+| Reference strings inside `usage` | same | **0 of 2** |
+| Usage sentences vs 307-string prior set | per-sentence substring both directions, 17 sentences inspected | **0 hits** |
+| 17 core strings vs 307 prior | exact normalized membership | **17 unique, 0 clashes** |
+| Reference pair same predicate | both contain `habló de` / `habló en` | **PASS** |
+| Usage sentences found verbatim in fetched sources | per-sentence substring | **0** |
+| Ledger sentences found verbatim in sources | per-sentence substring | **0** |
+| Quoted Spanish exemplars left in ledger | quote extraction | **0** |
+| `validate_submission` overlay | frozen module | **PASS** |
+| 15 IDs / order / statuses, 2 claim IDs, spans, negative key allowlist | explicit asserts | **PASS** |
 
-Applying that to a sentence is ordinary interpretation: `Confío en tus cálculos` naming trust rather than location follows
-from the selected frame, and `Hablamos de los gastos en la cocina` distinguishing topic from place follows from which phrase
-the verb requires. No claim was marked `inference`; none asserts more than the sourced relation plus that application.
+## 7. Honest limitations
 
-## 7. Checks run
-
-- Frozen `validate_submission` overlay: PASS.
-- Exact 15 IDs/ES/order; 2 claim IDs; 11 linked / 4 negative: PASS.
-- Literal Unicode spans and refs: PASS (validator).
-- Negative links carry only `start`/`end`/`text`: PASS.
-- 17 core strings vs 307 prior: PASS, zero collisions.
-- Inline examples and reference pair absent from prior set: PASS.
-- Supplemental examples absent from fetched sources: PASS after three replacements — two article sentences
-  (`Insistió en que nos quedáramos`, `Es apto`) were verbatim source examples and were replaced with
-  `Insistió en que aplazáramos la reunión` and `El local es apto`.
-- Ledger copy check: longest shared run with a source is 2 words ("as pre" inside "as transcategorical"); three copied source
-  frames were removed (`comprometerse a algo con alguien`, `coincidir con alguien en algo`, `Renunció a ella ~ *La renunció`,
-  `apto para trabajar`). PASS.
-
-## 8. Honest limitations
-
-- §36.9j itself says the boundary with circumstantial complements is blurred for some predicates. The article says so rather
-  than offering a detector.
-- GTG states that some complements may be implicit; the article says this with the contextual qualification, not as a general
-  licence to drop arguments.
-- DPD queísmo is a normative note; the article uses it only for the two standard frames, not for a meaning-equivalence claim.
-- Noun-governed complements, full valency inventories, and B15/B16 material are outside scope.
-- The `Es apto` example was replaced because it duplicated a GTG illustration; the remaining `El local es apto` is the fixed
-  case's own frame and was checked against both sources and the prior set.
+- The adverb-substitution contrast (`Reside allí` vs `Confía en él`) is GTG's distinction between the locative argument and
+  the régime complement. The article presents it as one contrast with borderline cases, not as a detector.
+- The article says selection belongs to the sense and does not claim that any verb takes exactly one preposition.
+- DPD queísmo is used only for the two standard frames, not as a claim about every non-pronominal use.
+- Noun-governed complements, full valency inventories and the B15/B16 material remain outside scope.

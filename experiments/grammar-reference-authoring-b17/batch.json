@@ -5,22 +5,22 @@
   {
    "id": "argument.governed-prep",
    "pattern": "verb / adjective + selected preposition + complement",
-   "function": "A governed prepositional complement is the phrase a particular sense of a verb or adjective requires, introduced by the preposition that sense selects. It names a participant, content or domain of the word, and it is not the same as a freely added circumstance that merely happens to use a preposition.",
-   "usage": "Some words come with a preposition. Confiar selects en, insistir selects en, depender selects de, renunciar selects a. The preposition is part of that sense, so read the pair together: Confío en tus cálculos means trust in them, not trust located there. It need not keep its spatial meaning, and the complement can stay unsaid when context supplies it: Ya no insistas is complete if the topic was just named. A prepositional phrase is not automatically governed, though. In Hablamos de los gastos en la cocina, de los gastos names what we talked about, while en la cocina only says where. A selected complement can also live beside a direct object, as in convencer a alguien de algo, and it can be filled by a noun, an infinitive or a que-clause: Insistió en que aplazáramos la reunión; that preposition stays before the clause. Compare Se olvidó de que tenía una cita with Olvidó que tenía una cita: both are standard in their own frames. A pronoun keeps the preposition (en eso, de ello), unlike a direct-object clitic, though that is a hint rather than a full test.\n\nSome verbs allow more than one preposition in the same sense — hablar de or sobre un asunto — while others change frame: the sense decides, not a universal rule. Verbs like residir en take a locative argument, but the boundary with a free circumstance is not always sharp.\n\nAdjectives work the same way. Dependiente selects de, dispuesto selects a, resistente selects a, apto selects para, and the choice belongs to the adjective, not to the copula or English. El local es apto para la venta de alimentos states suitability, not that the premises are used for selling or that a licence exists. The complement may be omitted when recoverable, not always: El local es apto can stand in a clear context. Different adjectives choose different prepositions, and some allow alternatives, so there is no single formula. Noun-governed complements are a related case, but they belong elsewhere.",
+   "function": "A governed prepositional complement is the phrase whose relation a particular sense of a verb or adjective selects, introduced by the preposition that sense requires. It names a participant, content or domain of the word, and the sense is what selects it; the complement need not be overt in every exchange. It is not the same as a freely added circumstance that merely happens to use a preposition.",
+   "usage": "Some words come with a preposition. Confiar and insistir select en, depender selects de, renunciar selects a; the pairing belongs to that sense, not to a rule for every verb. Read the pair together: Confío en tu criterio means trust in your judgement, not trust located there. The preposition need not keep its spatial meaning, and the complement can stay unsaid when context supplies it: Ya no insistas is complete if the topic was just named. Not every prepositional phrase is governed, though: in Hablamos de la mudanza durante el almuerzo, de la mudanza names what we talked about, while durante el almuerzo only says when. A selected complement can live beside a direct object, as in convencer a alguien de algo, and a noun, an infinitive or a que-clause can fill it: Insistió en que aplazáramos la reunión, with the preposition staying before the clause. Compare Se olvidó de que el museo cerraba los martes with Olvidó que el museo cerraba los martes: both are standard in their own frames. A pronoun keeps the preposition (en eso, de ello), unlike a direct-object clitic, though that is a hint, not a test.\n\nA selected place complement behaves differently in the narrow sense: Reside en Córdoba can be replaced by Reside allí, whereas Confía en el médico keeps en in Confía en él. That contrast is not a universal diagnostic, and some cases are borderline. Some verbs also allow more than one preposition in the same sense — hablar de or sobre un asunto — while others change frame: the sense decides.\n\nAdjectives work the same way. Dependiente selects de, dispuesto selects a, resistente selects a, apto selects para: the choice belongs to the adjective, not the copula or English. La sala es apta para reuniones states suitability for a purpose; it does not say a meeting took place or that permission was given. The complement may be omitted when recoverable, not always: La sala es apta can stand in a clear context. Different adjectives choose different prepositions, and some allow alternatives. Noun-governed complements belong elsewhere.",
    "example": {
-    "es": "El equipo insistió en repetir la prueba.",
-    "en": "The team insisted on repeating the test."
+    "es": "El equipo habló de la avería.",
+    "en": "The team talked about the breakdown."
    },
    "contrast": {
-    "es": "El equipo repitió la prueba en el laboratorio.",
-    "en": "The team repeated the test in the laboratory.",
-    "distinction": "The first sentence has a complement that insistir requires: the team presses for the test. In the second, en el laboratorio only says where the test happened; the verb does not select that phrase, and removing it leaves a complete sentence. The difference is the role of the phrase, not the preposition alone."
+    "es": "El equipo habló en el almacén.",
+    "en": "The team talked in the warehouse.",
+    "distinction": "Same main predicate. De la avería identifies the topic of the conversation, while en el almacén gives its location. Neither phrase has to be overt for hablar to be grammatical, so selection by meaning is not the same as obligatory surface presence; the difference is the role each phrase plays."
    },
    "claim_ids": [
     "verb-governed",
     "adjective-governed"
    ],
-   "uncertainty": "Selection does not mean the complement is always pronounced; context can supply it. Some verbs and adjectives accept more than one preposition, so a single preposition is not a universal signature. The pronoun test is a hint, not a diagnostic. The boundary between a governed locative argument and a free circumstance is sometimes blurred. Noun-governed complements are outside this article."
+   "uncertainty": "Selection does not mean the complement is always pronounced; context can supply it. Some verbs and adjectives accept more than one preposition, so a single preposition is not a universal signature. The adverb substitution in Reside allí versus Confía en él is a contrast, not a diagnostic for every case, and other boundaries are blurred. Noun-governed complements are outside this article."
   }
  ],
  "cases": [
@@ -81,7 +81,7 @@
   {
    "id": "P17-C04",
    "es": "Hablamos de los gastos en la cocina.",
-   "en": "We talked about the expenses in the kitchen.",
+   "en": "In the kitchen, we talked about the expenses.",
    "status": "linked",
    "links": [
     {
@@ -94,7 +94,7 @@
      ]
     }
    ],
-   "explanation": "De los gastos is the selected topic of hablar; en la cocina only says where the talking happened. The link spans the whole sentence so the contrast stays visible, and the verb form could be present or past."
+   "explanation": "De los gastos is the selected topic of hablar; en la cocina only says where the talking happened. The link spans the whole sentence so the contrast stays visible. The verb form can be present or past, and the English puts the location first so it is not read as part of the topic."
   },
   {
    "id": "P17-C05",
@@ -148,7 +148,7 @@
      ]
     }
    ],
-   "explanation": "Depender selects de, and the phrase names what the result hinges on. It is a dependence relation, not material or origin."
+   "explanation": "Depender selects de, and the phrase names what everything depends on. It is a dependence relation, not material or origin, and the sentence says nothing about what follows from the date."
   },
   {
    "id": "P17-C08",
@@ -166,7 +166,7 @@
      ]
     }
    ],
-   "explanation": "Dependiente selects de, shown here as del, and the adjective is what requires it, not the copula. The sentence does not prove any exact share of the economy."
+   "explanation": "Dependiente selects de, written here as del, the contraction of de + el. The adjective is what requires the complement, not the copula. The sentence does not prove any exact share of the economy."
   },
   {
    "id": "P17-C09",
@@ -184,7 +184,7 @@
      ]
     }
    ],
-   "explanation": "Dispuesto selects a, and the infinitive gives what the speaker is willing to do. The sentence does not say the review happened; the feminine form reports agreement, nothing more."
+   "explanation": "Dispuesto selects a, and the infinitive gives what the speaker is willing to do. The sentence does not say the review happened. The feminine dispuesta shows the subject's agreement; it does not reveal who that person is."
   },
   {
    "id": "P17-C10",
@@ -202,7 +202,7 @@
      ]
     }
    ],
-   "explanation": "Resistente selects a, shown as al, and the phrase names what the fabric resists. The sentence does not claim indestructibility or give a measured rating."
+   "explanation": "Resistente selects a, written here as al, the contraction of a + el. The phrase names what the fabric resists. The sentence does not claim indestructibility or give a measured rating."
   },
   {
    "id": "P17-C11",
