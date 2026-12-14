@@ -1,0 +1,94 @@
+{
+ "version": 1,
+ "sources": {
+  "ngle-25-3": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/el-modo-en-las-subordinadas-sustantivas-i-contextos-b%C3%A1sicos-de-selecci%C3%B3n-del-modo",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/el-modo-en-las-subordinadas-sustantivas-i-contextos-b%C3%A1sicos-de-selecci%C3%B3n-del-modo",
+   "section": "NGLE §25.3k, §25.3l, §25.3m, §25.3n and §25.3z",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§25.3k states that a large group of predicates expressing volition or intention select the subjunctive, listing verbal predicates of desire and effort. §25.3l extends the same selection to adjectival and nominal predicates of will and intention. §25.3m covers predicates of opposition and rejection. §25.3n covers the broad class of influence predicates — requests, suggestions, advice, orders, prohibitions and other ways of conditioning another person's conduct — for verbs and for nouns such as advice, order, request or recommendation. §25.3z observes that affective predicates are usually factive, whereas predicates of intention, cause and influence are not: their complements are prospective and refer to non-factual states of affairs, with rare exceptions, so the attitude or instruction is what the mood marks rather than the truth of the subordinate situation.",
+   "limit": "§25.3 classifies mood-selecting predicates by semantic notions and presents the grouping as approximate. It does not give frequencies or a dialect distribution, and it does not make the subjunctive a general marker of futurity, uncertainty or unrealized outcome."
+  },
+  "ngle-26-8": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/sujetos-expresos-y-sujetos-t%C3%A1citos-ii-correferencia-de-sujetos",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/sujetos-expresos-y-sujetos-t%C3%A1citos-ii-correferencia-de-sujetos",
+   "section": "NGLE §26.8a, §26.8c and §26.8d",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§26.8a explains that the understood subject of an infinitive is interpreted through coreference with an argument of the governing predicate. §26.8c states that with a large number of volition and feeling verbs the subject of the main verb is the antecedent of the understood infinitive subject, a subject–subject pattern, and gives examples of that class. §26.8d states that with influence verbs the direct or indirect object supplies the antecedent of the understood infinitive subject, an object–subject pattern, and groups verbs accordingly.",
+   "limit": "§26.8 describes coreference patterns for infinitive subjects. It does not say that a change of subject always forbids an infinitive, nor that influence predicates take infinitives and finite clauses interchangeably in every case, and it offers no frequency comparison."
+  },
+  "ngle-43-2": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/clases-de-subordinadas-sustantivas",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/clases-de-subordinadas-sustantivas",
+   "section": "NGLE §43.2g and §43.2h",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§43.2g describes subordinate clauses that are interpreted as dependent on some predicate without being syntactically subordinated to it, as in answers and juxtaposed clauses. §43.2h states that many independent clauses built with initial que and the subjunctive have an optative or exhortative character, that a verb of speech or a volition verb is generally understood in these cases, and that the same pattern serves as a standalone statement of what the speaker orders or stipulates.",
+   "limit": "§43.2 treats these clauses as syntactically independent with an understood governing predicate. It does not require a literal omitted verb in every utterance and does not claim that every initial que clause is optative or exhortative."
+  },
+  "ngle-42-4": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/los-enunciados-imperativos-ii-el-sujeto-del-imperativo-diferencias-entre-oraciones-imperativas-exhortativas-y-desiderativas",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/los-enunciados-imperativos-ii-el-sujeto-del-imperativo-diferencias-entre-oraciones-imperativas-exhortativas-y-desiderativas",
+   "section": "NGLE §42.4p and §42.4q",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§42.4p observes that exhortative and desiderative utterances approach each other when the request is directed at absent people or things, and that some Spanish constructions do not distinguish them syntactically. §42.4q states that que + subjunctive utterances can express orders or pleas rather than wishes, that forms with decir, pedir or mandar are understood, and that the same verb decir takes indicative subordinates when it introduces what is communicated and subjunctive ones when the clause expresses what is ordered.",
+   "limit": "§42.4 distinguishes wishes from directives and notes that the two can be hard to tell apart in context. It gives no frequency data, and the decir contrast is treated as a general pattern, not as a rule covering every decir construction."
+  },
+  "ngle-25-4": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/el-modo-en-las-subordinadas-sustantivas-ii-la-alternancia-modal",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/el-modo-en-las-subordinadas-sustantivas-ii-la-alternancia-modal",
+   "section": "NGLE §25.4 (cross-referenced from §42.4q for the decir mood alternation)",
+   "access": "index",
+   "access_date": "2026-12-14",
+   "supports": "The page is cited by §42.4q for the mood alternation of decir reported in §25.4d, where the indicative introduces what is communicated and the subjunctive what is ordered. Only the cross-reference is recorded here; the section text was not retrieved.",
+   "limit": "The §25.4 page returned only the site shell on every URL variant tried (797 words, no section body), so §25.4d was not read directly. The decir contrast in this batch rests on the §42.4q formulation, which was read. This record is not marked as direct access and backs no claim."
+  },
+  "pcic-c1": {
+   "url": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm",
+   "retrieved_url": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm",
+   "section": "PCIC C1 §9.2.1 (independent que + present subjunctive without a prior imperative)",
+   "access": "index",
+   "access_date": "2026-12-14",
+   "supports": "The catalog locator for the pseudo-independence reading: PCIC C1 §9.2.1 lists the independent que + present subjunctive construction without a prior imperative. It is cited for traceability only, not as evidence of frequency or distribution.",
+   "limit": "The PCIC page was fetched, but the specific inventory row was not isolated and verified in this run; it is an index locator already present in the catalog and backs no claim. No frequency assertion is drawn from it."
+  }
+ },
+ "topics": [
+  {
+   "topic": "mood.desire",
+   "claims": [
+    {
+     "id": "desire",
+     "claim": "Wish, preference, intention and hope predicates take a finite subordinate clause in the subjunctive. The mood marks the attitude towards the subordinate situation, and the sentence does not claim that the wanted situation has been obtained or will be. Where the same person is understood as the subject of both verbs, an infinitive is the usual alternative, and the understood infinitive subject is recovered from the governing predicate.",
+     "status": "supported",
+     "sources": [
+      "ngle-25-3",
+      "ngle-26-8"
+     ]
+    },
+    {
+     "id": "directive-complement",
+     "claim": "Predicates of influence — requests, suggestions, advice, orders, prohibitions and permissions — take a finite subjunctive complement reporting what is requested or imposed, not that it was carried out. Some of these verbs also allow an infinitive whose understood subject is supplied by the object rather than the subject, so the person affected need not be the subject of the governing verb. The finite and infinitive options are not interchangeable in every case.",
+     "status": "supported",
+     "sources": [
+      "ngle-25-3",
+      "ngle-26-8"
+     ]
+    },
+    {
+     "id": "pseudo-independence",
+     "claim": "An independent utterance built with initial que and the subjunctive can express a wish or a directive without an overt governing predicate. A verb of speech or volition is generally understood, though the analysis does not require a literal omitted verb in every case. Context decides whether the utterance is a wish, a request or an order, and not every initial que utterance is one of these: indicative reports and echoes also occur. The construction is not claimed to be ambiguous between the local claims; each case carries one reading.",
+     "status": "supported",
+     "sources": [
+      "ngle-43-2",
+      "ngle-42-4"
+     ]
+    }
+   ],
+   "operational_limit": "Finite subordinate subjunctive under wish, preference, intention and influence predicates, plus independent initial-que utterances expressing wishes or directives. Infinitives under desire or influence predicates are neighbouring constructions shown only for discrimination, not a fourth target claim, and the direct command mood belongs to the directives article. Not treated: the full mood system, frequency, dialect or register distribution, or a general rule linking mood to futurity, uncertainty or unrealized outcome."
+  }
+ ]
+}

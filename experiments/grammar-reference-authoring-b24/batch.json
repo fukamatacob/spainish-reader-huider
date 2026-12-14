@@ -1,0 +1,329 @@
+{
+ "version": 1,
+ "batch_id": "B24",
+ "entries": [
+  {
+   "id": "mood.desire",
+   "pattern": "subjunctive in wish, influence and standalone que clauses",
+   "function": "Wish, preference and influence predicates commonly take a finite subordinate clause in the subjunctive, and an initial que with the subjunctive can express a wish or a directive with no overt governing verb. The mood marks the attitude or the instruction, not the truth or realization of the subordinate situation; the choice between a finite clause and an infinitive depends on how the subjects are understood.",
+   "usage": "Spanish often uses the subjunctive in a clause expressing what someone wants, requests or tries to bring about. The governing expression shapes the interpretation.\n\nIn Deseo que Marta consiga la beca (I want Marta to get the scholarship), the wish concerns Marta's obtaining it. The sentence does not announce that she has obtained it. With many verbs of desire, an infinitive is usual when the same person is understood as the subject of both verbs: Deseo conseguir una plaza en el curso. Its understood subject comes from the governing expression. With a distinct subject, a finite que clause with the subjunctive is common. This is not a rule that every change of subject requires such a clause.\n\nRequests, advice, orders and permission work similarly. El entrenador nos pidió que calentáramos antes del partido reports a request, not that we complied. The imperfect subjunctive fits the past governing verb; the requested action is viewed in relation to that request. Some influence verbs also allow an infinitive with a different understood subject: Les prohibieron aparcar junto a la entrada. The people prohibited are referred to by les, not necessarily by the subject.\n\nA wish or instruction may stand alone with initial que and a subjunctive: ¡Que encuentres un alojamiento cómodo! expresses a wish; ¡Que apaguen el proyector de la sala! expresses a directive in a suitable context. No explicit governing verb or previous command is required. Context helps decide among wish, request and order, and not every que-initial utterance is a wish or command: indicative reports and echoes exist.\n\nDo not identify mood from que alone. Some predicates change interpretation with the mood, including decir when reporting information or conveying an instruction. Other subjunctive clauses may concern situations treated as given: Siento que no puedas acompañarnos expresses a reaction.\n\nAn infinitive under a desire or influence predicate is grammatical but outside the finite-clause and standalone readings compared here. The subjunctive does not by itself mean that the outcome is uncertain, future or unfulfilled; it marks the desire or instruction, and the sentence does not certify that anyone acted.",
+   "example": {
+    "es": "La encargada dice que cierran la verja a las ocho.",
+    "en": "The manager says they close the gate at eight."
+   },
+   "contrast": {
+    "es": "La encargada dice que cierren la verja a las ocho.",
+    "en": "The manager says they should close the gate at eight.",
+    "distinction": "Both sentences share the governing verb, the subordinate predicate and the time. The first uses the indicative and reports a schedule or practice. The second uses the subjunctive and conveys an instruction; its natural reading is that she tells them to close the gate at eight, without any claim that the recipients of the instruction are necessarily the people who close it. Mood makes the difference in communicative function, not a general rule for every decir construction, and neither sentence establishes that the gate is actually closed."
+   },
+   "claim_ids": [
+    "desire",
+    "directive-complement",
+    "pseudo-independence"
+   ],
+   "uncertainty": "These clauses overlap with other uses of the subjunctive. The mood does not by itself mark futurity, doubt or an unrealized outcome, and an infinitive is a common alternative where the subjects are understood as the same. Some utterance types overlap conceptually, and no universal rule links a change of subject to a finite clause."
+  }
+ ],
+ "cases": [
+  {
+   "id": "P24-C01",
+   "es": "Quiero que los niños elijan el postre.",
+   "en": "I want the children to choose the dessert.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 37,
+     "text": "Quiero que los niños elijan el postre",
+     "topic": "mood.desire",
+     "claim_ids": [
+      "desire"
+     ]
+    }
+   ],
+   "explanation": "Quiero introduces a wish about the children's choice, and the subordinate clause takes the subjunctive. The sentence does not say that they have chosen yet."
+  },
+  {
+   "id": "P24-C02",
+   "es": "Deseábamos que la mudanza terminara antes de agosto.",
+   "en": "We wanted the move to be finished before August.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 51,
+     "text": "Deseábamos que la mudanza terminara antes de agosto",
+     "topic": "mood.desire",
+     "claim_ids": [
+      "desire"
+     ]
+    }
+   ],
+   "explanation": "The past desire takes the imperfect subjunctive, and the subordinate subject is an event, la mudanza, not a person. The sentence does not say whether the move was finished by August."
+  },
+  {
+   "id": "P24-C03",
+   "es": "Prefiero que me entreguen el paquete en recepción.",
+   "en": "I prefer that they deliver the parcel to me at reception.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 49,
+     "text": "Prefiero que me entreguen el paquete en recepción",
+     "topic": "mood.desire",
+     "claim_ids": [
+      "desire"
+     ]
+    }
+   ],
+   "explanation": "Prefiero states a preference about the delivery, and the subjunctive clause leaves the agents unspecified. The sentence makes no claim about who delivers the parcel or whether it has arrived."
+  },
+  {
+   "id": "P24-C04",
+   "es": "Espero que el ruido cese pronto.",
+   "en": "I hope the noise stops soon.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 31,
+     "text": "Espero que el ruido cese pronto",
+     "topic": "mood.desire",
+     "claim_ids": [
+      "desire"
+     ]
+    }
+   ],
+   "explanation": "Espero expresses a hope about the noise ceasing; it presents the situation as wanted, not as certain or already true."
+  },
+  {
+   "id": "P24-C05",
+   "es": "La supervisora pidió que cerráramos las ventanas.",
+   "en": "The supervisor asked us to close the windows.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 48,
+     "text": "La supervisora pidió que cerráramos las ventanas",
+     "topic": "mood.desire",
+     "claim_ids": [
+      "directive-complement"
+     ]
+    }
+   ],
+   "explanation": "Pidió reports a request and the imperfect subjunctive matches the past governing verb. Cerráramos is first-person plural, so the people asked are the ones who would close them; the sentence does not say whether they did."
+  },
+  {
+   "id": "P24-C06",
+   "es": "Te aconsejo que guardes una copia del recibo.",
+   "en": "I advise you to keep a copy of the receipt.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 44,
+     "text": "Te aconsejo que guardes una copia del recibo",
+     "topic": "mood.desire",
+     "claim_ids": [
+      "directive-complement"
+     ]
+    }
+   ],
+   "explanation": "Aconsejo conveys advice, and the subjunctive clause states what the advice recommends. It is advice, not a report that the copy was kept."
+  },
+  {
+   "id": "P24-C07",
+   "es": "El médico le prohibió que levantara cajas pesadas.",
+   "en": "The doctor forbade him to lift heavy boxes.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 49,
+     "text": "El médico le prohibió que levantara cajas pesadas",
+     "topic": "mood.desire",
+     "claim_ids": [
+      "directive-complement"
+     ]
+    }
+   ],
+   "explanation": "Prohibió states a prohibition aimed at the person referred to by le; Spanish does not mark that person's gender here, so the English does not assign one. The sentence does not say whether any boxes were lifted."
+  },
+  {
+   "id": "P24-C08",
+   "es": "Les permitieron que utilizaran el patio después de clase.",
+   "en": "They allowed them to use the playground after class.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 56,
+     "text": "Les permitieron que utilizaran el patio después de clase",
+     "topic": "mood.desire",
+     "claim_ids": [
+      "directive-complement"
+     ]
+    }
+   ],
+   "explanation": "Permitieron grants permission, and the subjunctive clause describes what is permitted. Permission does not entail that the playground was used."
+  },
+  {
+   "id": "P24-C09",
+   "es": "¡Que disfrutes de la excursión!",
+   "en": "Enjoy the trip!",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 31,
+     "text": "¡Que disfrutes de la excursión!",
+     "topic": "mood.desire",
+     "claim_ids": [
+      "pseudo-independence"
+     ]
+    }
+   ],
+   "explanation": "The utterance begins with que and a subjunctive and stands alone as a wish. No governing verb is present, and no earlier command is needed to read it."
+  },
+  {
+   "id": "P24-C10",
+   "es": "¡Que nadie toque los cables!",
+   "en": "Nobody touch the cables!",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 28,
+     "text": "¡Que nadie toque los cables!",
+     "topic": "mood.desire",
+     "claim_ids": [
+      "pseudo-independence"
+     ]
+    }
+   ],
+   "explanation": "With a negative universal subject the ordinary reading is a directive: nobody is to touch the cables. The construction is directive in this context; the sentence does not exclude other contextual readings of initial que elsewhere."
+  },
+  {
+   "id": "P24-C11",
+   "es": "¡Que el viento amaine antes de la salida!",
+   "en": "May the wind ease before we set out!",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 41,
+     "text": "¡Que el viento amaine antes de la salida!",
+     "topic": "mood.desire",
+     "claim_ids": [
+      "pseudo-independence"
+     ]
+    }
+   ],
+   "explanation": "The utterance is a wish about the weather, not an instruction to anyone. It stands alone with no governing predicate and does not predict that the wind will ease."
+  },
+  {
+   "id": "P24-C12",
+   "es": "¡Que retiren esas cajas del pasillo!",
+   "en": "Have those boxes taken out of the corridor!",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 36,
+     "text": "¡Que retiren esas cajas del pasillo!",
+     "topic": "mood.desire",
+     "claim_ids": [
+      "pseudo-independence"
+     ]
+    }
+   ],
+   "explanation": "In an ordinary context this is a directive that someone remove the boxes. The reading is directive here, though initial que is not categorically a command in every context."
+  },
+  {
+   "id": "P24-C13",
+   "es": "Quiero organizar las fotos por fecha.",
+   "en": "I want to organise the photos by date.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 36,
+     "text": "Quiero organizar las fotos por fecha"
+    }
+   ],
+   "explanation": "Wanting and organising share the same understood subject, so an infinitive is used. This is grammatical and a neighbouring construction, but it is not a finite subjunctive clause or a standalone que utterance."
+  },
+  {
+   "id": "P24-C14",
+   "es": "Le permitieron entrar por la puerta lateral.",
+   "en": "They allowed him to enter through the side door.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 43,
+     "text": "Le permitieron entrar por la puerta lateral"
+    }
+   ],
+   "explanation": "Here the influence verb takes an infinitive whose understood subject is le. It is grammatical and neighbouring, but it is an infinitive, not a finite que clause."
+  },
+  {
+   "id": "P24-C15",
+   "es": "Me alegra que hayas aprobado el examen práctico.",
+   "en": "I am glad you passed the practical exam.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 47,
+     "text": "Me alegra que hayas aprobado el examen práctico"
+    }
+   ],
+   "explanation": "This is an emotional reaction to a fact taken as given, not a wish or an instruction. It is grammatical and belongs to the reaction scope, outside the three readings here."
+  },
+  {
+   "id": "P24-C16",
+   "es": "La directora anunció que el taller abriría en enero.",
+   "en": "The director announced that the workshop would open in January.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 51,
+     "text": "La directora anunció que el taller abriría en enero"
+    }
+   ],
+   "explanation": "Anunció reports information with the indicative and a conditional. It is a report, not a directive, and the sentence does not claim the workshop opened."
+  },
+  {
+   "id": "P24-C17",
+   "es": "Apaga la lámpara del escritorio.",
+   "en": "Turn off the desk lamp.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 31,
+     "text": "Apaga la lámpara del escritorio"
+    }
+   ],
+   "explanation": "This is a direct imperative with no que clause. It is grammatical and directive, but its syntax belongs to the direct-command scope, not to the finite subjunctive or standalone que patterns."
+  },
+  {
+   "id": "P24-C18",
+   "es": "Ojalá mejore el tiempo para la regata.",
+   "en": "I hope the weather improves for the regatta.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 37,
+     "text": "Ojalá mejore el tiempo para la regata"
+    }
+   ],
+   "explanation": "Ojalá introduces a wish with the subjunctive, so the desiderative meaning is present, but the utterance does not begin with a bare que. It is grammatical and neighbouring, outside the initial-que scope used here."
+  }
+ ]
+}
