@@ -1,0 +1,77 @@
+{
+ "version": 1,
+ "sources": {
+  "ngle-41-13": {
+   "url": "https://www.rae.es/gramática/sintaxis/las-construcciones-medias-i-los-verbos-pronominales",
+   "section": "NGLE §41.13a, c, h-j, n, p",
+   "access": "direct",
+   "supports": "The pronominal morph is not an argument of the verb (§41.13f). \"Voz media\" is applied traditionally to intransitive verbs denoting changes of state and processes experienced by a subject that does not usually exercise direct control (§41.13c). The choice between a middle and a reflexive reading of a pronominal sentence depends on context or situation (§41.13g), and doubling with a sí mismo or agent-oriented expressions selects or favours one reading (§41.13h-i). Only some pronominal verbs are unaccusative; many take a single argument, as with fields drying (§41.13n). A large group denotes changes of state or affective and emotional processes, and this group includes arrepentirse (§41.13p).",
+   "limit": "Describes the pronominal class and its readings; it does not say that every se with an unnamed cause is this construction, and §41.13w notes variation across the Hispanic world without quantitative data.",
+   "access_date": "2026-12-14",
+   "retrieved_url": "https://temporalweb.asale.org/gramática/sintaxis/las-construcciones-medias-i-los-verbos-pronominales"
+  },
+  "ngle-41-14": {
+   "url": "https://www.rae.es/gramática/sintaxis/las-construcciones-medias-ii-verbos-intransitivos-no-pronominales-alternancias-sintácticas",
+   "section": "NGLE §41.14a-c",
+   "access": "direct",
+   "supports": "Intransitive change-of-state verbs may be pronominal or non-pronominal (§41.14a). Causative transitive variants paraphrase with hacer or causar plus a middle verb; the type-2 pairs differ only by se and the list includes pairs such as agrietar ~ agrietarse and cortar ~ cortarse (§41.14a-b). Type-3 verbs keep one form for both uses, as when a price rise is expressed with the same verb in a transitive and an intransitive clause (§41.14c).",
+   "limit": "Sets out the alternations; it does not guarantee a transitive counterpart for every pronominal change verb, and §41.13t-u notes lexical idiosyncrasy.",
+   "access_date": "2026-12-14",
+   "retrieved_url": "https://temporalweb.asale.org/gramática/sintaxis/las-construcciones-medias-ii-verbos-intransitivos-no-pronominales-alternancias-sintácticas"
+  },
+  "ngle-41-11": {
+   "url": "https://www.rae.es/gramática/sintaxis/la-pasiva-refleja-i-características-fundamentales",
+   "section": "NGLE §41.11d, o-q",
+   "access": "direct",
+   "supports": "Passive and pronominal readings can overlap, and context or situation resolves them: a singular clause with cerrar may describe the doors ending up closed or being closed (§41.11d). Mediopassive constructions are a subclass of generic pasiva refleja that describe properties of the entities involved, of the agents that perform the operation, or of the situations described; a familiar class of examples involves hair and difficulty of styling, and a small car that parks easily (§41.11o). Adverbs and prepositional phrases expressing ease or difficulty are especially frequent and help create generic contexts; they alternate with modal verbs and with -ble adjectives, and a modifier may instead state a necessary condition for the process (§41.11p). Patient subjects of mediopassive sentences usually refer to types or classes, which is why definite noun phrases naming people can be admitted, and a class-denoting subject can also be read as passive (§41.11q).",
+   "limit": "Describes the mediopassive within the passive section and does not equate it with the anticausative; no frequency or register ranking is given.",
+   "access_date": "2026-12-14",
+   "retrieved_url": "https://temporalweb.asale.org/gramática/sintaxis/la-pasiva-refleja-i-características-fundamentales"
+  },
+  "ngle-41-10": {
+   "url": "https://www.rae.es/gramática/sintaxis/impersonales-con-se-o-impersonales-reflejas",
+   "section": "NGLE §41.10a-b",
+   "access": "direct",
+   "supports": "se splits into a paradigmatic and a non-paradigmatic type (§41.10a). The paradigmatic se agrees in person with the subject across the paradigm, as in first, second and third person forms of cansarse (§41.10b).",
+   "limit": "Boundary contrast only: the passage introduces impersonal se and the agreement paradigm; it does not analyse change-of-state readings.",
+   "access_date": "2026-12-14",
+   "retrieved_url": "https://temporalweb.asale.org/gramática/sintaxis/impersonales-con-se-o-impersonales-reflejas"
+  },
+  "dpd-se": {
+   "url": "https://www.rae.es/dpd/se",
+   "section": "DPD, se, §1b-d, §2.1a-b, §2.2",
+   "access": "direct",
+   "supports": "§1b: reflexive se where the subject acts on itself, with a sí mismo as reinforcement; reciprocal se where several individuals act on one another. §1d: the se of necessarily pronominal verbs has no syntactic function, and the traditional voz media expresses that what the verb denotes happens to the subject, without a known cause or where the cause does not matter. §2.1a-b: impersonal se has no grammatical subject, always a third-person singular verb, and keeps the singular with a plural personal direct object. §2.2: pasiva refleja has a patient subject that determines singular or plural agreement, and normally no agent phrase.",
+   "limit": "A dictionary entry giving the classification and examples; it does not supply a decision procedure for ambiguous cases, and its statement about the middle value is a general characterisation, not a test.",
+   "access_date": "2026-12-14",
+   "retrieved_url": "https://temporalweb.asale.org/dpd/se"
+  }
+ },
+ "topics": [
+  {
+   "topic": "se.change-state",
+   "claims": [
+    {
+     "id": "agent-backgrounded",
+     "status": "supported",
+     "sources": [
+      "ngle-41-13",
+      "ngle-41-14",
+      "dpd-se"
+     ],
+     "claim": "A verb with se can describe a change that the subject undergoes, with the participant that causes the change left out as a subject or direct argument. The change may be presented against expressed circumstances, and the construction can be paired with a transitive version in which that cause becomes the subject. The construction does not by itself imply that the subject acted on itself, that the event was spontaneous or accidental, or that no cause existed."
+    },
+    {
+     "id": "dispositional-middle",
+     "status": "supported",
+     "sources": [
+      "ngle-41-11",
+      "dpd-se"
+     ],
+     "claim": "A related se construction can present an operation as easy or hard to perform on something, as a general property rather than a particular event. This reading is a marked boundary contrast with the agreeing passive: it need not describe a change-of-state event, and it is not the same syntactic structure. Generic tense, an inanimate subject and an ease modifier each help but are not sufficient on their own, and a general property, a particular event and a routine procedure must be kept apart."
+    }
+   ],
+   "operational_limit": "Ambiguous se sentences may admit several readings, and the batch defines no precedence and no surface classifier; reflexive, reciprocal, passive, impersonal and lexical readings are boundary controls only."
+  }
+ ]
+}

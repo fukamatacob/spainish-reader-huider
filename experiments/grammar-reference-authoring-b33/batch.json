@@ -1,0 +1,256 @@
+{
+ "version": 1,
+ "batch_id": "B33",
+ "entries": [
+  {
+   "id": "se.change-state",
+   "pattern": "change of state with se, and the dispositional reading of ease of operation",
+   "function": "A verb with se can describe a change that its subject undergoes, with no cause named as subject; the construction does not itself show who or what caused the change. A related pattern describes how easily something can undergo an operation, as a general property rather than a particular event. The surrounding text decides which reading a sentence supports, and agreement or a single formal cue does not settle it.",
+   "usage": "Some Spanish verbs with se describe a change experienced by their subject. In El adhesivo se endureció durante la noche, the adhesive became hard. The sentence describes what happened to the adhesive rather than an action that the adhesive performed on itself. Compare La humedad ablandó el cartón with El cartón se ablandó por la humedad. Both can describe the same change; the first makes the cause the subject, while the second makes the changing object the subject. A cause can still be mentioned in the second construction.\n\nDo not automatically translate this se as itself, accidentally or by itself. A pronominal verb can describe a change caused by someone or something else. The construction alone does not establish who caused it. Nor does every verb with se describe a change: some describe actions people perform on themselves, others actions done by an unstated person.\n\nA useful neighboring pattern describes how easily something can undergo an operation. In Este tejido se plancha con facilidad, the sentence presents ironing the fabric as easy. It need not describe any particular ironing event. Compare En la demostración se planchó el tejido en dos minutos, which describes a particular occasion, and En esta lavandería se planchan los uniformes los jueves, which describes a procedure. A routine is not necessarily a property of the material.\n\nSome sentences leave the reading open. Se cerró la trampilla can describe the hatch closing or someone closing it. The surrounding text may clarify which interpretation fits. Verb agreement alone does not distinguish these uses. Look for the changed entity, any expressed cause, the type of action and whether the sentence describes an event or a general characteristic.",
+   "example": {
+    "es": "El revestimiento se deformó por la presión.",
+    "en": "The lining became distorted under the pressure."
+   },
+   "contrast": {
+    "es": "La presión deformó el revestimiento.",
+    "en": "The pressure distorted the lining.",
+    "distinction": "The two sentences present the same kind of change with different structure: the first makes the changing object the subject and mentions the cause as an expressed circumstance, the second makes the cause the subject and the object its direct object. Neither sentence implies that anyone acted voluntarily. The pair does not claim that both sentences necessarily describe one and the same real event."
+   },
+   "claim_ids": [
+    "agent-backgrounded",
+    "dispositional-middle"
+   ],
+   "uncertainty": "A change can have an external cause even when nobody is named as its cause. A sentence with se may also have a passive or another reading. Context helps distinguish a particular change from a general property or a routine."
+  }
+ ],
+ "cases": [
+  {
+   "id": "P33-C01",
+   "es": "El esmalte se desprendió por la condensación.",
+   "en": "The enamel came off because of the condensation.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 44,
+     "text": "El esmalte se desprendió por la condensación",
+     "topic": "se.change-state",
+     "claim_ids": [
+      "agent-backgrounded"
+     ]
+    }
+   ],
+   "explanation": "The condensation is expressed as the circumstance behind the change, not as a grammatical subject. The sentence reports what happened to the enamel and does not imply that the enamel acted on itself."
+  },
+  {
+   "id": "P33-C02",
+   "es": "Con las primeras heladas, se endurecieron los surcos.",
+   "en": "With the first frosts, the furrows hardened.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 52,
+     "text": "Con las primeras heladas, se endurecieron los surcos",
+     "topic": "se.change-state",
+     "claim_ids": [
+      "agent-backgrounded"
+     ]
+    }
+   ],
+   "explanation": "The subject is plural and the verb agrees with it. The frosts are part of the surrounding circumstances; they suggest a cause but do not prove one, and the sentence does not say that the furrows hardened by themselves."
+  },
+  {
+   "id": "P33-C03",
+   "es": "La vibración del motor agrietó la carcasa. La carcasa se agrietó por la vibración.",
+   "en": "The engine vibration cracked the housing. The housing cracked from the vibration.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 81,
+     "text": "La vibración del motor agrietó la carcasa. La carcasa se agrietó por la vibración",
+     "topic": "se.change-state",
+     "claim_ids": [
+      "agent-backgrounded"
+     ]
+    }
+   ],
+   "explanation": "The first sentence makes the vibration the subject and the housing its object; the second makes the housing the subject and mentions the vibration as a circumstance. Both describe the same kind of change, and neither presents the housing as acting on itself."
+  },
+  {
+   "id": "P33-C04",
+   "es": "Al calentarse, la resina se volvió pegajosa.",
+   "en": "When it warmed up, the resin became sticky.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 43,
+     "text": "Al calentarse, la resina se volvió pegajosa",
+     "topic": "se.change-state",
+     "claim_ids": [
+      "agent-backgrounded"
+     ]
+    }
+   ],
+   "explanation": "Volverse with an adjective marks the change, and se belongs to that verb's pronominal form. The warming may happen at the same time, and the sentence does not claim that the resin caused its own change or that every such verb has a matching transitive version."
+  },
+  {
+   "id": "P33-C05",
+   "es": "Este panel se corta fácilmente con una sierra manual.",
+   "en": "This panel cuts easily with a hand saw.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 52,
+     "text": "Este panel se corta fácilmente con una sierra manual",
+     "topic": "se.change-state",
+     "claim_ids": [
+      "dispositional-middle"
+     ]
+    }
+   ],
+   "explanation": "The sentence presents cutting this panel as easy; the saw names a means, not an event that has happened. It does not assert that anyone has cut a panel."
+  },
+  {
+   "id": "P33-C06",
+   "es": "Esa tela se cose bien incluso con una máquina antigua.",
+   "en": "That fabric sews well, even with an old machine.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 53,
+     "text": "Esa tela se cose bien incluso con una máquina antigua",
+     "topic": "se.change-state",
+     "claim_ids": [
+      "dispositional-middle"
+     ]
+    }
+   ],
+   "explanation": "The sentence describes the fabric as easy to sew, and the old machine is one condition under which that holds. It does not assert that any sewing took place."
+  },
+  {
+   "id": "P33-C07",
+   "es": "Los cierres de este estuche se abren sin esfuerzo.",
+   "en": "The clasps on this case open without effort.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 49,
+     "text": "Los cierres de este estuche se abren sin esfuerzo",
+     "topic": "se.change-state",
+     "claim_ids": [
+      "dispositional-middle"
+     ]
+    }
+   ],
+   "explanation": "The sentence presents opening these clasps as requiring no effort. In isolation the verb could also be read lexically; the dispositional reading fits the general description, and the sentence does not say that nobody ever opens them."
+  },
+  {
+   "id": "P33-C08",
+   "es": "Este barniz se elimina con agua tibia; no hace falta disolvente.",
+   "en": "This varnish comes off with warm water; no solvent is needed.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 63,
+     "text": "Este barniz se elimina con agua tibia; no hace falta disolvente",
+     "topic": "se.change-state",
+     "claim_ids": [
+      "dispositional-middle"
+     ]
+    }
+   ],
+   "explanation": "The sentence states what is enough to remove the varnish. It does not assert that any varnish has actually been removed, and the second clause supports the dispositional reading by ruling out a solvent."
+  },
+  {
+   "id": "P33-C09",
+   "es": "Ayer se desmontaron las estanterías siguiendo las instrucciones del fabricante.",
+   "en": "Yesterday the shelves were taken down following the manufacturer's instructions.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 78,
+     "text": "Ayer se desmontaron las estanterías siguiendo las instrucciones del fabricante"
+    }
+   ],
+   "explanation": "This is a particular passive event: the time reference and the instructions point to one occasion. It does not describe a general property."
+  },
+  {
+   "id": "P33-C10",
+   "es": "En la fábrica se inspeccionan las válvulas al final de cada turno.",
+   "en": "At the factory the valves are inspected at the end of every shift.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 65,
+     "text": "En la fábrica se inspeccionan las válvulas al final de cada turno"
+    }
+   ],
+   "explanation": "This describes a recurring procedure, not a property of the valves. Nothing here says that inspecting them is easy or hard."
+  },
+  {
+   "id": "P33-C11",
+   "es": "Las bailarinas se peinaron a sí mismas antes del ensayo.",
+   "en": "The female dancers did their own hair before rehearsal.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 55,
+     "text": "Las bailarinas se peinaron a sí mismas antes del ensayo"
+    }
+   ],
+   "explanation": "The reinforcing phrase shows a reflexive action: each dancer acted on herself. It is not a change of the subject with an unnamed cause."
+  },
+  {
+   "id": "P33-C12",
+   "es": "Los hermanos se felicitaron mutuamente.",
+   "en": "The brothers congratulated each other.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 38,
+     "text": "Los hermanos se felicitaron mutuamente"
+    }
+   ],
+   "explanation": "The adverb shows a reciprocal action: each brother acted on the other. It is not a change of the subject with an unnamed cause."
+  },
+  {
+   "id": "P33-C13",
+   "es": "Se entrevistó a tres aspirantes.",
+   "en": "Three applicants were interviewed.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 31,
+     "text": "Se entrevistó a tres aspirantes"
+    }
+   ],
+   "explanation": "The personal direct object with a plus the singular verb marks an impersonal construction: an unstated person interviewed them. It is not a change of the subject."
+  },
+  {
+   "id": "P33-C14",
+   "es": "Nos arrepentimos de haber rechazado la invitación.",
+   "en": "We regret having turned down the invitation.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 49,
+     "text": "Nos arrepentimos de haber rechazado la invitación"
+    }
+   ],
+   "explanation": "Arrepentirse is inherently pronominal, and here it reports a feeling rather than this kind of change. A lexically pronominal verb is not the target construction, although an emotional change can be described with one."
+  }
+ ]
+}
