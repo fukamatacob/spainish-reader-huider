@@ -1,0 +1,301 @@
+{
+ "version": 1,
+ "batch_id": "B27",
+ "entries": [
+  {
+   "id": "address.systems",
+   "pattern": "familiar, respectful and group address across tú, vos, vosotros and usted",
+   "function": "Spanish separates the person being addressed from the verb's grammatical person. Tú, vos and vosotros/vosotras are familiar forms; usted and ustedes take third-person agreement, and ustedes covers both familiar and respectful plural address in much of Hispanic America. Plural pronouns mark a group rather than a fixed membership list, so inclusion of the listener depends on context.",
+   "usage": "Spanish distinguishes the person being addressed from the grammatical person of the verb. English you may correspond to several Spanish forms.\n\nTú is a familiar singular form of address. In many varieties of American Spanish, vos is also used for one addressee. Compare Tú dibujas el mapa and Vos dibujás el mapa. Both address one person, but the second uses a voseo verb form. Voseo varies, so do not assume that every use of vos has these same endings. Vosotros and vosotras address a group in varieties that use the familiar plural.\n\nUsted is conventionally associated with respectful or formal address, but takes third-person verb agreement: Usted recibe el paquete. Ustedes reciben el paquete uses the plural of that agreement pattern. In most of Spain, ustedes contrasts with the familiar plural vosotros or vosotras. In Hispanic America and some Spanish varieties, ustedes serves for familiar and respectful plural address alike. The choice also depends on local conventions, the situation and the relationship. Neither tú nor usted by itself proves intimacy or distance; usted can also be used between people who are close.\n\nPlural pronouns do not identify every member of a group. Nosotros normally includes the speaker, but can include or exclude the listener. In Nosotros iremos contigo the listener accompanies the group; in Nosotros iremos sin ti the listener does not. In both, the listener is ordinarily outside the group referred to by nosotros; other contexts can explicitly include the listener. The pronoun itself does not encode this difference; the surrounding words establish it.\n\nA plural pronoun can also include someone absent from the exchange. Vosotros y Julia prepararéis la sala and Ustedes y Julia prepararán la sala both combine addressees with another person, using their respective agreement patterns. The coordinated subject illustrates group agreement, and the pronoun alone can likewise take in absent participants. In ordinary group reference at least one member is an addressee.\n\nSpecial uses of first-person plural, such as a doctor speaking to a patient, may not literally include the speaker. Read the pronoun, the verb ending and the context together.",
+   "example": {
+    "es": "¿Tú recuerdas el número de la reserva?",
+    "en": "Do you remember the reservation number?"
+   },
+   "contrast": {
+    "es": "¿Usted recuerda el número de la reserva?",
+    "en": "Do you remember the reservation number?",
+    "distinction": "Both questions ask the same thing of one addressee. The first uses the familiar singular tú with second-person agreement; the second uses the conventionally respectful usted with third-person agreement. English you does not encode the contrast. Neither form guarantees an actual degree of familiarity, and the respectful form does not by itself prove a different social status."
+   },
+   "claim_ids": [
+    "familiar-address",
+    "deferential-address",
+    "group-inclusion"
+   ],
+   "uncertainty": "Address forms are conventional, not measurements of a relationship: tú and vos can address strangers and usted can occur between people who are close. Utilices of ustedes as both familiar and respectful plural vary by region, and voseo endings vary, so no single conjugation is presented as universal. Group membership depends on context, not on the pronoun alone."
+  }
+ ],
+ "cases": [
+  {
+   "id": "P27-C01",
+   "es": "Tú conoces bien este sendero, Pablo.",
+   "en": "You know this trail well, Pablo.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 35,
+     "text": "Tú conoces bien este sendero, Pablo",
+     "topic": "address.systems",
+     "claim_ids": [
+      "familiar-address"
+     ]
+    }
+   ],
+   "explanation": "Tú is the familiar singular form and conoces agrees with it. The form shows familiar address; it does not establish how close the speaker and Pablo actually are."
+  },
+  {
+   "id": "P27-C02",
+   "es": "Vos tenés la última versión del plano.",
+   "en": "You have the latest version of the plan.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 37,
+     "text": "Vos tenés la última versión del plano",
+     "topic": "address.systems",
+     "claim_ids": [
+      "familiar-address"
+     ]
+    }
+   ],
+   "explanation": "Vos addresses one person, and tenés is one attested voseo present form. Voseo endings vary by region, so this ending is an illustration, not a universal model."
+  },
+  {
+   "id": "P27-C03",
+   "es": "Vosotras preparáis el desayuno, chicas.",
+   "en": "You are preparing breakfast, girls.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 38,
+     "text": "Vosotras preparáis el desayuno, chicas",
+     "topic": "address.systems",
+     "claim_ids": [
+      "familiar-address"
+     ]
+    }
+   ],
+   "explanation": "Vosotras is the familiar plural form, used here in a variety whose plural system includes it. The sentence addresses a group of women; it makes no claim about the relationship."
+  },
+  {
+   "id": "P27-C04",
+   "es": "Tú eliges la película, y yo preparo las palomitas.",
+   "en": "You choose the film, and I make the popcorn.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 21,
+     "text": "Tú eliges la película",
+     "topic": "address.systems",
+     "claim_ids": [
+      "familiar-address"
+     ]
+    }
+   ],
+   "explanation": "Tú with eliges marks familiar singular address in a division of roles. The second clause is a separate first-person statement and is not part of the target form."
+  },
+  {
+   "id": "P27-C05",
+   "es": "Señora Rivas, ¿usted necesita otra copia?",
+   "en": "Mrs Rivas, do you need another copy?",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 41,
+     "text": "Señora Rivas, ¿usted necesita otra copia?",
+     "topic": "address.systems",
+     "claim_ids": [
+      "deferential-address"
+     ]
+    }
+   ],
+   "explanation": "The title and usted together support a respectful reading, with necesita in third-person agreement. The respectful form is conventional and does not by itself prove distance."
+  },
+  {
+   "id": "P27-C06",
+   "es": "Doctor, ¿usted conoce los resultados del análisis?",
+   "en": "Doctor, do you know the results of the test?",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 50,
+     "text": "Doctor, ¿usted conoce los resultados del análisis?",
+     "topic": "address.systems",
+     "claim_ids": [
+      "deferential-address"
+     ]
+    }
+   ],
+   "explanation": "Doctor plus usted supports a professional, respectful address, and conoce agrees in the third person. The title and form mark convention, not a measured social distance."
+  },
+  {
+   "id": "P27-C07",
+   "es": "Señores delegados, ustedes disponen de diez minutos para intervenir.",
+   "en": "Delegates, you have ten minutes to speak.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 67,
+     "text": "Señores delegados, ustedes disponen de diez minutos para intervenir",
+     "topic": "address.systems",
+     "claim_ids": [
+      "deferential-address"
+     ]
+    }
+   ],
+   "explanation": "The institutional setting and the title señores delegados support a formal reading of ustedes, which here takes third-person plural agreement. Ustedes alone would not establish deference, since it also serves as the familiar plural in much of Hispanic America."
+  },
+  {
+   "id": "P27-C08",
+   "es": "Disculpe, ¿usted sabe dónde queda la oficina de correos?",
+   "en": "Excuse me, do you know where the post office is?",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 56,
+     "text": "Disculpe, ¿usted sabe dónde queda la oficina de correos?",
+     "topic": "address.systems",
+     "claim_ids": [
+      "deferential-address"
+     ]
+    }
+   ],
+   "explanation": "The courtesy formula disculpe with usted supports a respectful approach to an unidentifed stranger. No identity or relationship is inferred from the form alone."
+  },
+  {
+   "id": "P27-C09",
+   "es": "Tú y yo formamos el equipo; nosotros revisaremos las solicitudes.",
+   "en": "You and I form the team; we will review the applications.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 64,
+     "text": "Tú y yo formamos el equipo; nosotros revisaremos las solicitudes",
+     "topic": "address.systems",
+     "claim_ids": [
+      "group-inclusion"
+     ]
+    }
+   ],
+   "explanation": "The coordinated subject tú y yo establishes the group explicitly, and nosotros then refers back to it. This is the clearest case of inclusive reference: speaker and listener are both members."
+  },
+  {
+   "id": "P27-C10",
+   "es": "Mi hermana y yo viajaremos el lunes; tú te quedas aquí.",
+   "en": "My sister and I will travel on Monday; you are staying here.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 54,
+     "text": "Mi hermana y yo viajaremos el lunes; tú te quedas aquí",
+     "topic": "address.systems",
+     "claim_ids": [
+      "group-inclusion"
+     ]
+    }
+   ],
+   "explanation": "The first-person plural group is mi hermana y yo, and the second clause places the listener outside it. The group excludes the listener here, and the sentence does not imply the listener travels later."
+  },
+  {
+   "id": "P27-C11",
+   "es": "Vosotros tres, tú y tus dos hermanos que viven fuera, sois los propietarios del terreno.",
+   "en": "You three, you and your two brothers who live away, are the owners of the land.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 87,
+     "text": "Vosotros tres, tú y tus dos hermanos que viven fuera, sois los propietarios del terreno",
+     "topic": "address.systems",
+     "claim_ids": [
+      "group-inclusion"
+     ]
+    }
+   ],
+   "explanation": "The apposition spells out the group: one addressee plus two brothers who live elsewhere. The pronoun alone does not literally list its members, and nothing here establishes where the brothers are today."
+  },
+  {
+   "id": "P27-C12",
+   "es": "Ustedes tres, los dos que están aquí y Clara, que hoy no ha venido, forman el grupo de trabajo.",
+   "en": "You three, the two who are here and Clara, who has not come today, form the working group.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 94,
+     "text": "Ustedes tres, los dos que están aquí y Clara, que hoy no ha venido, forman el grupo de trabajo",
+     "topic": "address.systems",
+     "claim_ids": [
+      "group-inclusion"
+     ]
+    }
+   ],
+   "explanation": "The apposition establishes a group of two present addressees plus Clara, who is absent today. Agreement is third-person plural even though the group includes addressees, and the form says nothing about deference."
+  },
+  {
+   "id": "P27-C13",
+   "es": "Ella conoce la contraseña del ordenador.",
+   "en": "She knows the computer password.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 39,
+     "text": "Ella conoce la contraseña del ordenador"
+    }
+   ],
+   "explanation": "Ella is a third-person pronoun, so this is ordinary third-person reference, not address. It is grammatical and outside the address systems compared here."
+  },
+  {
+   "id": "P27-C14",
+   "es": "Los autobuses salen de esta plaza.",
+   "en": "The buses leave from this square.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 33,
+     "text": "Los autobuses salen de esta plaza"
+    }
+   ],
+   "explanation": "The subject is a third-person noun, so this is not address at all. It is grammatical and outside the scope of this article."
+  },
+  {
+   "id": "P27-C15",
+   "es": "Yo preparo la ensalada.",
+   "en": "I am making the salad.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 22,
+     "text": "Yo preparo la ensalada"
+    }
+   ],
+   "explanation": "Yo is first-person singular and addresses no one. It is grammatical and outside the address contrasts here."
+  },
+  {
+   "id": "P27-C16",
+   "es": "Si tienes fiebre, conviene descansar.",
+   "en": "If you have a fever, it is best to rest.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 36,
+     "text": "Si tienes fiebre, conviene descansar"
+    }
+   ],
+   "explanation": "The second singular has an ordinary generic reading in this general advice; in another context the same words could address someone specifically. It does not make a claim of familiar address here."
+  }
+ ]
+}
