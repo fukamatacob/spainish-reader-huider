@@ -3,10 +3,10 @@
  "sources": {
   "ngle-28-6": {
    "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/per%C3%ADfrasis-de-infinitivo-i-caracter%C3%ADsticas-fundamentales-de-las-per%C3%ADfrasis-modales",
-   "section": "NGLE §28.6, §28.6b, §28.6c, §28.6h, §28.6i, §28.6j, §28.6k, §28.6l, §28.6m, §28.6n and §28.6ñ–p",
+   "section": "NGLE §28.6, §28.6a, §28.6b, §28.6c, §28.6h, §28.6i, §28.6j, §28.6k, §28.6l, §28.6m, §28.6n, §28.6ñ–p and §28.6w",
    "access": "direct",
-   "supports": "§28.6b-c distinguish radical (personal) modality, which predicates capacity, obligation or intention of a subject, from epistemic modality, which presents a state of affairs as necessary, possible or probable in the speaker's judgement. §28.6c adds that the epistemic reading needs no capacity-bearing subject, so impersonal contexts force it, and that radical modals are future-oriented. §28.6h states that radical modals in the present reject the compound infinitive, while an epistemic modal can take it to conjecture about a prior state of affairs. §28.6i states the traditional division of labour: deber + infinitive is analysed as radical and expresses advice or obligation toward the addressee, while deber de + infinitive is analysed as epistemic and expresses an inferred probability. §28.6j states that the contrast blurs, especially in the present indicative: deber + infinitive is frequently documented with probability meaning, including in contexts proper to epistemic modality such as impersonal verbs and compound infinitives, in both American and European Spanish, proportionally more often in the former, and in prestigious writers. §28.6k states that deber de + infinitive is likewise used for obligation, frequently in Mexico and Central America but also in the cultivated language of Venezuela, the Caribbean area and parts of the Andean area; it concludes that the conjecture use of deber without de cannot be considered incorrect because of its extension, while the variant without the preposition is recommended for obligation. §28.6l states that tener que + infinitive is far more frequent than deber for obligation and also for probability, denoting a higher degree of necessity in both; as a radical modal it expresses obligation or external necessity imposed by circumstances, from which the subject cannot escape, and this obligation may or may not match what is desirable or what a norm requires, whereas the obligation of deber accords with what is generally desirable or with accepted norms. §28.6m states that because the obligation of tener que is presented as inevitable, the simple preterite generally implies that the action was carried out, so an adversative continuation is contradictory, while the imperfect does not suggest that implication; deber + infinitive in the preterite frequently receives a counterfactual reading. §28.6n states that the epistemic use of tener que expresses a firm inference or an obvious conclusion, as opposed to the probability denoted by deber de, while noting that this inference does not yield a non-counterfactual reading of obligation. §28.6ñ-p state that haber de + infinitive admits both radical obligation and epistemic uses, and that its prospective future value survives especially in Mexico, Central America and the Antilles.",
-   "limit": "§28.6i labels the deber / deber de division as the usual analysis and immediately records exceptions. §28.6j-k make the distribution a matter of frequency and region, not a grammatical prohibition, and the recommendation in §28.6k is normative. §28.6m says the realization implication of the simple preterite holds in general, not in every tense or use. §28.6n denies that epistemic tener que proves the event occurred.",
+   "supports": "§28.6b-c distinguish radical (personal) modality, which predicates capacity, obligation or intention of a subject, from epistemic modality, which presents a state of affairs as necessary, possible or probable in the speaker's judgement. §28.6c adds that the epistemic reading needs no capacity-bearing subject, so impersonal contexts force it, and that radical modals are future-oriented. §28.6h states that radical modals in the present reject the compound infinitive, while an epistemic modal can take it to conjecture about a prior state of affairs. §28.6i states the traditional division of labour: deber + infinitive is analysed as radical and expresses advice or obligation toward the addressee, while deber de + infinitive is analysed as epistemic and expresses an inferred probability. §28.6j states that the contrast blurs, especially in the present indicative: deber + infinitive is frequently documented with probability meaning, including in contexts proper to epistemic modality such as impersonal verbs and compound infinitives, in both American and European Spanish, proportionally more often in the former, and in prestigious writers. §28.6k states that deber de + infinitive is likewise used for obligation, frequently in Mexico and Central America but also in the cultivated language of Venezuela, the Caribbean area and parts of the Andean area; it concludes that the conjecture use of deber without de cannot be considered incorrect because of its extension, while the variant without the preposition is recommended for obligation. §28.6l states that tener que + infinitive is far more frequent than deber for obligation and also for probability, denoting a higher degree of necessity in both; as a radical modal it expresses obligation or external necessity imposed by circumstances, from which the subject cannot escape, and this obligation may or may not match what is desirable or what a norm requires, whereas the obligation of deber accords with what is generally desirable or with accepted norms. §28.6m states that because the obligation of tener que is presented as inevitable, the simple preterite generally implies that the action was carried out, so an adversative continuation is contradictory, while the imperfect does not suggest that implication; deber + infinitive in the preterite frequently receives a counterfactual reading. §28.6n states that the epistemic use of tener que expresses a firm inference or an obvious conclusion, as opposed to the probability denoted by deber de, while noting that this inference does not yield a non-counterfactual reading of obligation. §28.6ñ-p state that haber de + infinitive admits both radical obligation and epistemic uses, and that its prospective future value survives especially in Mexico, Central America and the Antilles. §28.6a introduces the radical/epistemic split and §28.6w states that poder + infinitive is the only periphrasis denoting strictly possibility: as a radical modal it expresses capacity, faculty or ability, but also permission, and for the epistemic sense of conjecture it alternates with puede que and puede ser que.",
+   "limit": "§28.6i labels the deber / deber de division as the usual analysis and immediately records exceptions. §28.6j-k make the distribution a matter of frequency and region, not a grammatical prohibition, and the recommendation in §28.6k is normative. §28.6m says the realization implication of the simple preterite holds in general, not in every tense or use. §28.6n denies that epistemic tener que proves the event occurred. §28.6w classifies the three readings but says nothing about how a past tense affects whether the action is understood to have been carried out.",
    "access_date": "2026-12-14",
    "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/per%C3%ADfrasis-de-infinitivo-i-caracter%C3%ADsticas-fundamentales-de-las-per%C3%ADfrasis-modales"
   },
@@ -14,8 +14,8 @@
    "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/per%C3%ADfrasis-de-infinitivo-ii-negaci%C3%B3n-y-tiempo-en-las-per%C3%ADfrasis-modales-de-infinitivo",
    "section": "NGLE §28.7, §28.7b, §28.7c, §28.7d, §28.7e, §28.7g, §28.7h and §28.7i",
    "access": "direct",
-   "supports": "§28.7b states that poder is not subject to the anticipatory-negation effect: in a negative sentence it denies a capacity of a material, and in a rule-like sentence it denies a permission. With modals of necessity two readings arise: a negated deber usually expresses the obligation not to act rather than the absence of obligation, whereas negated tener que denies that an obligation or necessity exists. §28.7c relates the alternation to speech acts: where the periphrasis has illocutive value the negation bears on the auxiliated verb, so a negated imperative denies authorization rather than the action, and some negated tener que sentences are requests rather than statements about obligation. §28.7d shows deber yielding both readings, and §28.7e states that the preceding context conditions which one is obtained, giving the same string interpreted in both directions under different continuations; it adds that epistemic uses are not affected by negation. §28.7g-i state that with the compound infinitive the epistemic and radical readings converge in past tenses, that the compound infinitive unequivocally signals that the event did not take place while the simple one leaves the possibility open, and that the counterfactual inference is obtained with a radical modal.",
-   "limit": "§28.7b presents the two necessity readings as typical outcomes, and §28.7e insists they are context-conditioned rather than fixed by the form. §28.7i concerns counterfactual inference, not a claim that every past-tense use resolves occurrence.",
+   "supports": "§28.7b states that poder is not subject to the anticipatory-negation effect: in a negative sentence it denies a capacity of a material, and in a rule-like sentence it denies a permission. With modals of necessity two readings arise: a negated deber usually expresses the obligation not to act rather than the absence of obligation, whereas negated tener que denies that an obligation or necessity exists. §28.7c relates the alternation to speech acts: where the periphrasis has illocutive value the negation bears on the auxiliated verb, so a negated imperative denies authorization rather than the action, and some negated tener que sentences are requests rather than statements about obligation. §28.7d shows deber yielding both readings, and §28.7e states that the preceding context conditions which one is obtained, giving the same string interpreted in both directions under different continuations; it adds that epistemic uses are not affected by negation. §28.7g-i state that with the compound infinitive the epistemic and radical readings converge in past tenses, that the compound infinitive unequivocally signals that the event did not take place while the simple one leaves the possibility open, and that the counterfactual inference is obtained with a radical modal. §28.7i states that with a radical modal and a perfect infinitive the counterfactual inference is obtained, that the compound infinitive signals that the event did not take place, and that an epistemic modal with a compound infinitive may or may not receive a counterfactual reading; §28.7e likewise notes that epistemic uses are unaffected by the anticipatory-negation phenomenon.",
+   "limit": "§28.7b presents the two necessity readings as typical outcomes, and §28.7e insists they are context-conditioned rather than fixed by the form. §28.7i concerns counterfactual inference, not a claim that every past-tense use resolves occurrence. §28.7i does not establish that a simple infinitive in the preterite implies realization; it contrasts the compound and simple infinitives with radical and epistemic modals.",
    "access_date": "2026-12-14",
    "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/per%C3%ADfrasis-de-infinitivo-ii-negaci%C3%B3n-y-tiempo-en-las-per%C3%ADfrasis-modales-de-infinitivo"
   },
@@ -41,7 +41,7 @@
    "url": "https://www.rae.es/gtg/condicional-simple",
    "section": "GTG, condicional simple",
    "access": "direct",
-   "supports": "The entry defines the simple conditional as a relative tense placing the situation after a past point or in a hypothetical frame, and states that it also appears in constructions that express an order or advice in an attenuated way, cross-referring to the conditional of attenuation, and in polite requests or wishes. It notes that the so-called conditional of modesty or courtesy occurs with modal verbs and alternates in this use with the imperfect. Its complementary information describes a conjectural conditional expressing a supposition about a past situation.",
+   "supports": "The entry defines the simple conditional as a relative tense placing the situation after a past point or in a hypothetical frame, and states that it also appears in constructions that express an order or advice in an attenuated way, cross-referring to the conditional of attenuation, and in polite requests or wishes. It notes that the so-called conditional of modesty or courtesy occurs with modal verbs and alternates in this use with the imperfect. Its complementary information describes a conjectural conditional expressing a supposition about a past situation. The example list for modal periphrases also includes a conditional of the verb deber, and NGLE §23.15v contrasts debieras and deberías in the same subordinate construction without assigning them different modal values.",
    "limit": "The entry attributes attenuation to conditional constructions in general and illustrates it with a non-modal verb; it does not state that every conditional advice is more polite than its indicative counterpart, nor that deferential force is invariant.",
    "access_date": "2026-12-14",
    "retrieved_url": "https://temporalweb.asale.org/gtg/condicional-simple"
@@ -63,6 +63,24 @@
    "limit": "The entry gives the obligation and probability values without describing how context selects between them, and the equivalence with tener que is presented for the obligation value.",
    "access_date": "2026-12-14",
    "retrieved_url": "https://temporalweb.asale.org/dpd/haber"
+  },
+  "ngle-23-15": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/el-condicional-simple-cantar%C3%ADa",
+   "section": "NGLE §23.15, §23.15n and §23.15v",
+   "access": "direct",
+   "supports": "§23.15n describes the conditional of attenuation as a modal use equivalent to the present in contexts of distancing, including polite suggestions. §23.15v records the alternation between the -ra form and the conditional in subordinate clauses, illustrating it with a deber form and stating that the subjunctive is not induced there.",
+   "limit": "§23.15n concerns the conditional in general and illustrates attenuation with other verbs; it does not classify a specific deber form as advice. §23.15v illustrates the morphological alternation, not a politeness hierarchy, so neither section states that debería is systematically more polite or more advice-like than debe.",
+   "access_date": "2026-12-14",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/el-condicional-simple-cantar%C3%ADa"
+  },
+  "vatrican-2015": {
+   "url": "https://revista.sel.edu.es/index.php/revista/article/view/137",
+   "section": "Vatrican, «La modalidad en la gramática: la capacidad en las construcciones saber/poder + infinitivo», RSEL 45(2), 2015, pp. 115–141; §3.3, examples (33)–(35) at p. 132",
+   "access": "direct",
+   "supports": "The article compares the imperfect and the simple preterite with poder + infinitive. It states that with the imperfect the capacity is located in past time without asserting the action, and that with the simple preterite an implication of realization arises, so a continuation denying the action is unacceptable; it attributes this to the perfective aspect of the simple preterite, which profiles the end of the capacity and makes the realization visible. It does not extend the implication to the imperfect or to other tenses.",
+   "limit": "The argument is about the ability reading of poder in main clauses and is framed in a formal semantic analysis; it does not cover epistemic poder, permission readings or other tenses, and it does not claim that every affirmative preterite of poder entails success in every context.",
+   "access_date": "2026-12-14",
+   "retrieved_url": "https://revista.sel.edu.es/index.php/revista/article/download/137/135"
   }
  },
  "topics": [
@@ -76,17 +94,19 @@
      "sources": [
       "ngle-28-6",
       "ngle-28-7",
-      "dpd-tener"
+      "dpd-tener",
+      "dpd-haber"
      ]
     },
     {
      "id": "deduction",
-     "claim": "Deber de + infinitive and deber + infinitive, as well as tener que + infinitive, can express the speaker's inference about a proposition rather than duty. Deber de traditionally signals conjecture and deber without de is widely used with the same meaning; the preposition does not force an epistemic reading, since deber de with obligation meaning is documented, particularly in American Spanish including Mexico and Central America. Epistemic tener que generally presents stronger conviction, not objective certainty or proof that the event occurred. A present-tense epistemic modal with a compound infinitive can concern a prior event.",
+     "claim": "Deber de + infinitive and deber + infinitive, as well as tener que + infinitive, can express the speaker's inference about a proposition rather than duty. Deber de traditionally signals conjecture and deber without de is widely used with the same meaning; the preposition does not force an epistemic reading, since deber de with obligation meaning is documented, particularly in American Spanish including Mexico and Central America. Epistemic tener que generally presents stronger conviction, not objective certainty or proof that the event occurred. A present-tense epistemic modal with a compound infinitive can concern a prior event, and an epistemic modal with a compound infinitive may or may not receive a counterfactual reading.",
      "status": "supported",
      "sources": [
       "ngle-28-6",
       "ngle-28-7",
-      "gtg-perifrasis-modal"
+      "gtg-perifrasis-modal",
+      "dpd-haber"
      ]
     },
     {
@@ -95,9 +115,10 @@
      "status": "inference",
      "sources": [
       "ngle-28-6",
+      "ngle-23-15",
       "gtg-condicional-simple"
      ],
-     "inference_step": "NGLE §28.6i states that deber + infinitive expresses advice or obligation toward the addressee, and §28.6l contrasts its norm-related obligation with the circumstance-imposed necessity of tener que. GTG condicional simple states that the conditional appears in constructions expressing an order or advice in an attenuated way, and that the conditional of modesty occurs with modal verbs. Neither passage says that the specific form debería is an advice form, and the GTG illustrates attenuation with a different verb; the bounded step is to combine the two documented facts and describe debería as an attenuated advice form, while stating that the conditional has other readings and that no fixed politeness degree follows."
+     "inference_step": "NGLE §28.6i states that deber + infinitive expresses advice or obligation toward the addressee, and §28.6l contrasts its norm-related obligation with the circumstance-imposed necessity of tener que. NGLE §23.15n describes a conditional of attenuation in polite suggestions, §23.15v shows a deber conditional alternating with the -ra form in the same function, and GTG condicional simple states that the conditional can express orders or advice in an attenuated way and that a modal courtesy conditional exists. None of these passages states that the specific form debería is an advice form or that it is more polite than debe; the GTG illustrates attenuation with a different verb, and §23.15v concerns morphology rather than politeness. The bounded step is to combine the documented advice value of deber with the documented attenuating use of the conditional and describe debería as advice in a less categorical form, while keeping the other conditional readings and refusing any guarantee of politeness or compliance."
     }
    ],
    "operational_limit": "The map covers personal and epistemic uses of tener que, deber, deber de and haber de with an infinitive. Impersonal hay que belongs to its accepted topic modal.hay-que and is not re-covered here; lexical poder, non-modal tener and the full paradigm of conditional morphology are outside it."
@@ -107,11 +128,12 @@
    "claims": [
     {
      "id": "capacity",
-     "claim": "Poder + infinitive can express the subject's ability or the circumstances that enable an action. It does not assert that the action occurs, but the actualization distinction depends on tense, aspect and context, so no blanket non-occurrence rule follows. A negated poder can deny capacity.",
+     "claim": "Poder + infinitive can express the subject's ability or the circumstances that enable an action. In ordinary present-tense uses it does not assert that the action occurs. In past contexts the reading depends on tense, aspect and interpretation: with the imperfect the ability is reported without asserting the action, while with the simple preterite the ability reading can give way to a success reading. This is not a rule that every affirmative preterite entails success. A negated poder can deny capacity.",
      "status": "supported",
      "sources": [
       "ngle-28-6",
-      "ngle-28-7"
+      "ngle-28-7",
+      "vatrican-2015"
      ]
     },
     {

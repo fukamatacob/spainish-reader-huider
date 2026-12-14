@@ -1,100 +1,121 @@
-# GRAMMAR-REFERENCE-AUTHORING-B10 — READY FOR TL REVIEW
+# GRAMMAR-REFERENCE-AUTHORING-B10 / FIX-01 — READY FOR TL REVIEW
 
-Base: `42108f8aceb57242e4fb7f51fcaca65826641733`
+Base for the fix: `24e74adfb1298ca3c0c2646a0dd216c1b5b3d9dd`
 Branch: `task/grammar-reference-authoring-b10`
-Worktree: `/Users/gregorymatasov/Open Code Projects/ReaderHuider-grammar-reference-authoring-b10`
-Files: `experiments/grammar-reference-authoring-b10/{batch.json,source-map.json,REPORT.md}`. No `holds.json` — nothing was withheld.
+Scope of this revision: the three items in the TL review (comment 7684414507). Same branch and worktree, sole writer. Only `batch.json`, `source-map.json` and this report changed. All 2 article IDs, 6 claim IDs, 19 fixed Spanish strings and their order, both reference-pair Spanish strings, and all statuses are unchanged. No merge, no Codex, no prior-material edits.
 
-## Result
+## 1. modal.possibility — actualization
 
-2 articles, 6 claims, 19 fixed cases. 15 linked, 1 ambiguous (P10-C16), 3 negative (P10-C17–C19). 7 sources, all `access: "direct"`. 5 claims supported, 1 inference.
+**Function.** The blanket non-assertion is replaced with a scoped statement: in ordinary present-tense uses the modal expresses ability, permission or possibility rather than asserting that the action occurred; in past contexts tense, aspect and interpretation can affect whether the action is understood to have taken place.
+
+**Usage.** Added the original contrast `Podía abrir la puerta con aquella llave` (imperfect, ability reported without asserting that the door was opened) against `Por fin pude abrir la puerta con aquella llave` (simple preterite, success in that context), followed by an explicit statement that this is not a rule that every affirmative preterite entails success. The weather example is now scoped to impersonally constructed meteorological predicates, and the usage states that the absence of an agent does not by itself force an epistemic reading, since a material can be said to be able to withstand pressure.
+
+**Contrast.** The distinction now says the pass signals permission and the sentence conveys it, rather than claiming the utterance itself grants authorization.
+
+**Capacity claim.** Rewritten to the same scope: present-tense non-assertion, then the past-context dependence, then the explicit refusal of a universal preterite rule.
+
+**New support.** Vatrican (2015) was accessible and is now cited for actualization. Read directly as a PDF from the journal: *La modalidad en la gramática: la capacidad en las construcciones saber/poder + infinitivo*, RSEL 45(2), pp. 115–141, §3.3, examples (33)–(35) on p. 132. The passage states that with the imperfect the capacity sits in past time without the action being asserted, that with the simple preterite an implication of realization arises so that a denying continuation is unacceptable, and that this follows from the perfective aspect profiling the end of the capacity. The ledger records that the argument covers the ability reading in main clauses and does not extend to epistemic `poder`, permission readings or other tenses, and does not claim every affirmative preterite entails success.
+
+`ngle-28-6` now lists §28.6a and §28.6w, and §28.6w is cited for the three `poder` readings (capacity, permission, conjecture). The ledger notes explicitly that §28.7i does not establish a simple-infinitive actuality effect: it contrasts compound and simple infinitives with radical and epistemic modals.
+
+**C16.** Still genuinely ambiguous between permission and ability/opportunity, both readings listed, both claims linked, no third reading invented. The span now runs through `a las seis`.
+
+## 2. modal.necessity — function, preterite scope, softened claims
+
+**Function.** Epistemic `tener que` is now in the function, not only in the usage: `deber`, `deber de` and `tener que` can present the speaker's inference, with epistemic `tener que` typically conveying a firmer conclusion.
+
+**Preterite scope.** The realization implication is now scoped to the ordinary affirmative personal reading, and phrased as "in this reading, denying realization is normally contradictory" instead of a universal statement.
+
+**Compliance.** The usage now states outright that neither a duty nor a piece of advice established by the sentence shows on its own that the addressee complies. The advice sentence reads "Debería can express advice in a less categorical form; context matters, and the conditional does not guarantee politeness or compliance."
+
+**weak-duty stays inference.** NGLE §23.15v was read: it contrasts `debieras` and `deberías` in one subordinate construction and concerns the morphological alternation, not a politeness hierarchy. §23.15n describes a conditional of attenuation in polite suggestions but illustrates it with other verbs, and GTG `condicional simple` states the attenuating use and the modal courtesy conditional without naming a `deber` form. So no passage directly classifies `debería`, and the source was added as a precise pointer without reclassifying the claim. The inference step now names all three passages and says exactly what the bounded step is.
+
+**Reference contrast.** The invented "building's routine" is gone. The distinction now says the instruction to hand the keys in before leaving supplies the obligation context and the sentence reports that requirement, and it notes that English *you* is one possible reading of `tienen`, which does not itself identify the addressee since it can also refer to *them*. The English gloss was changed to mark the plural: "You (plural) have to hand the keys in…". The Spanish string is unchanged.
+
+**Case wording.**
+- C01: "Tener que presents the delivery as necessary", dropping the literal impossibility of disobedience.
+- C05: "Impersonal existential haber has no grammatical subject" instead of "impersonal subject".
+- C08: reads as the conditional scope — if you do not want to come, there is no obligation to do so.
+- C09: softened to "In this context the natural reading … is prohibition. In other contexts, negated deber can deny the existence of an obligation."
+- C10/C11: retain *they* in English and now note the person ambiguity (third person or formal `usted`; `tenía` can be first or third person).
+- C15: unchanged in substance, keeps *they* and the non-assertion of the forgotten password.
+- C19: "have, possess", with an explicit note that it does not by itself assert legal ownership.
+
+**Spans.** Widened only where the reading depends on surrounding material: C01, C02 (norm phrase), C08 (conditional clause), C11 (denying continuation), C12 (time phrase and operation), C16 (time expression). C03, C04, C06 and C13 keep the modal clause, with the disambiguating material preceding it and described in the explanation; C05, C07, C09, C10, C14, C15 keep the minimum span.
+
+## 3. Ledger and report consistency
+
+- `ngle-28-6` gained §28.6a and §28.6w in its section list, with the §28.6w summary and a limit note.
+- `ngle-28-7` now summarises §28.7i with its actual scope: the counterfactual inference belongs to the radical reading with a perfect infinitive, an epistemic modal with a compound infinitive may or may not receive that reading, and simple preterite realization is not established there. The earlier wording that implied a broader nonoccurrence claim is gone.
+- New sources `ngle-23-15` and `vatrican-2015` added with precise locators and scoped limits.
+- `dpd-haber` is no longer orphaned: it is attached to `personal-obligation` and `deduction`, which are the claims that use the `haber de` recognition boundary.
+- The report no longer implies that negation never affects epistemic truth; it does not discuss negation of epistemic claims at all, and the ledger describes §28.7e as concerning the anticipatory-negation phenomenon.
+
+## Counts
+
+- 2 entries, 2 topics, 6 claims: **5 supported, 1 inference** (`weak-duty`).
+- 19 cases: 15 linked, 1 ambiguous, 3 negative.
+- 9 sources, all `access: "direct"`.
+
+These are recomputed from the files; the status distribution is unchanged from the base commit.
 
 ## Claim and variant mapping
 
-### modal.necessity
-
 | Variant (canonical) | Claim | Status | Sources |
 | --- | --- | --- | --- |
-| `modal.necessity.personal-obligation` | `personal-obligation` | supported | ngle-28-6, ngle-28-7, dpd-tener |
-| `modal.necessity.deduction` | `deduction` | supported | ngle-28-6, ngle-28-7, gtg-perifrasis-modal |
-| `modal.necessity.weak-duty` | `weak-duty` | inference | ngle-28-6, gtg-condicional-simple |
-
-What each is claimed to do, in the article:
-
-- **personal-obligation.** Tener que as circumstance-imposed necessity, deber as norm-linked duty; the contrast is typical, not a rigid split; present and imperfect alone say nothing about fulfilment, the simple preterite with tener que generally implies it; negated tener que usually removes a necessity while negated deber usually states a prohibition, with context able to reverse either. The entry also notes the haber de obligation value as a recognition boundary (`Hemos de respetar las normas`), with its future and conjectural values mentioned but not taught as a paradigm.
-- **deduction.** Deber de as the traditional conjecture form, deber without de widely used the same way, deber de with obligation value documented especially in Mexico and Central America, epistemic tener que as a firmer conclusion rather than proof, and a present epistemic modal with a compound infinitive concerning a prior event.
-- **weak-duty.** Debería as an attenuated advice form, with the explicit statement that the conditional has other readings and that no fixed politeness degree follows.
-
-**Inference ID: `modal.necessity / weak-duty`.** NGLE §28.6i says deber + infinitive expresses advice or obligation toward the addressee; §28.6l contrasts its norm-linked obligation with the circumstance-imposed necessity of tener que. GTG `condicional simple` says the conditional appears in constructions that express an order or advice in an attenuated way and that the conditional of modesty occurs with modal verbs, but it illustrates attenuation with a different verb. Neither passage names `debería` as an advice form, so the bounded step is to combine the two documented facts and describe `debería` as an attenuated advice form while keeping the other conditional readings and refusing a fixed politeness degree.
-
-### modal.possibility
-
-| Variant (canonical) | Claim | Status | Sources |
-| --- | --- | --- | --- |
-| `modal.possibility.capacity` | `capacity` | supported | ngle-28-6, ngle-28-7 |
+| `modal.necessity.personal-obligation` | `personal-obligation` | supported | ngle-28-6, ngle-28-7, dpd-tener, dpd-haber |
+| `modal.necessity.deduction` | `deduction` | supported | ngle-28-6, ngle-28-7, gtg-perifrasis-modal, dpd-haber |
+| `modal.necessity.weak-duty` | `weak-duty` | inference | ngle-28-6, ngle-23-15, gtg-condicional-simple |
+| `modal.possibility.capacity` | `capacity` | supported | ngle-28-6, ngle-28-7, vatrican-2015 |
 | `modal.possibility.permission` | `permission` | supported | ngle-28-6, ngle-28-7 |
 | `modal.possibility.possibility` | `possibility` | supported | ngle-28-6, ngle-28-7, gtg-perifrasis-modal |
 
-- **capacity.** Ability or enabling circumstances, with no occurrence assertion, and an explicit refusal of any blanket non-occurrence rule since actualization depends on tense, aspect and context.
-- **permission.** Authorization from a rule or another person, with negated permission as prohibition, and authority attributed only when context supplies it. NGLE §28.7b states the permission denial explicitly.
-- **possibility.** Epistemic poder as possible rather than certain or actual, forced in impersonal contexts, extendable to a prior event with a compound infinitive, with genuine ambiguity preserved where context does not decide.
-
 ## Fixed cases
+
+All 19 IDs, Spanish strings and order are unchanged from the base commit.
 
 | Case | Status | Link span | Topic | Claims |
 | --- | --- | --- | --- | --- |
-| P10-C01 | linked | `Tengo que` | modal.necessity | personal-obligation |
-| P10-C02 | linked | `debemos llevar casco` | modal.necessity | personal-obligation |
+| P10-C01 | linked | `Tengo que entregar el informe antes del viernes` | modal.necessity | personal-obligation |
+| P10-C02 | linked | `Según el reglamento, debemos llevar casco` | modal.necessity | personal-obligation |
 | P10-C03 | linked | `deben de dejar sus bicicletas afuera` | modal.necessity | personal-obligation |
 | P10-C04 | linked | `deben de estar durmiendo` | modal.necessity | deduction |
 | P10-C05 | linked | `debe haber una obra cerca` | modal.necessity | deduction |
 | P10-C06 | linked | `tiene que ser Clara` | modal.necessity | deduction |
 | P10-C07 | linked | `Deberías descansar` | modal.necessity | weak-duty |
-| P10-C08 | linked | `No tienes que venir` | modal.necessity | personal-obligation |
+| P10-C08 | linked | `No tienes que venir si no quieres` | modal.necessity | personal-obligation |
 | P10-C09 | linked | `No debes tocar` | modal.necessity | personal-obligation |
 | P10-C10 | linked | `Tuvo que cancelar` | modal.necessity | personal-obligation |
-| P10-C11 | linked | `Tenía que cancelar` | modal.necessity | personal-obligation |
-| P10-C12 | linked | `puede leer sin gafas` | modal.possibility | capacity |
+| P10-C11 | linked | `Tenía que cancelar la cita, pero no lo hizo` | modal.necessity | personal-obligation |
+| P10-C12 | linked | `Desde la operación, Marta puede leer sin gafas` | modal.possibility | capacity |
 | P10-C13 | linked | `puedes consultar los expedientes` | modal.possibility | permission |
 | P10-C14 | linked | `Puede llover` | modal.possibility | possibility |
 | P10-C15 | linked | `Puede haber olvidado` | modal.possibility | possibility |
-| P10-C16 | ambiguous | `Puedes salir` | modal.possibility | capacity, permission |
+| P10-C16 | ambiguous | `Puedes salir a las seis` | modal.possibility | capacity, permission |
 | P10-C17 | negative | `Hay que` | — | — |
 | P10-C18 | negative | `El poder` | — | — |
 | P10-C19 | negative | `Tengo` | — | — |
 
-Notes on the sensitive cases:
+## Coverage, reported in three parts
 
-- **C03** is linked to personal-obligation. The explanation says the context (building rules) selects the obligation reading, that obligation with `deber de` is documented mostly in American Spanish, that this is not the recommended formal variant, and that nothing about the speaker's nationality follows.
-- **C04/C05/C06** claim only inference. None says the inferred event occurred; C06's explanation says the modal expresses conviction rather than proof of identity.
-- **C08/C09** are the negative-contrast pair: absence of necessity against prohibition. C09 says the ordinary reading is prohibition and notes that context decides.
-- **C10/C11** are the preterite/imperfect pair. C10's explanation ties realization to the simple preterite and states the form does not specify gender; C11's says the imperfect does not imply fulfilment. English translations use *they* to avoid inventing gender, matching the GO's no-gender-assumption rule.
-- **C15** English uses *they* for the same reason and its explanation says the sentence does not claim the password was forgotten.
-- **C16** is genuinely ambiguous between permission and ability/opportunity. Both readings are listed, both claims are linked, and no context is invented. The explanation says the sentence alone does not decide.
-- **C17–C19** are negative with only `start`, `end` and `text`. C17's explanation explicitly says `hay que` belongs to the accepted impersonal-necessity topic and is outside this batch rather than being a negative control; C18 is the lexical noun; C19 is non-modal `tener`.
+- **Identifier identity.** Each canonical variant has exactly one claim whose ID is the variant's suffix, and each entry's `claim_ids` equals its topic's non-unverified claim set. This is an identity check.
+- **Substantive treatment.** Each claim is stated in the learner entry: personal-obligation and the negative asymmetry in the necessity usage; deduction in the function plus the compound-infinitive sentence; weak-duty in the `Debería` sentence; capacity in the present/past scope plus the imperfect/preterite pair; permission in the context sentence and the reference contrast; possibility in the meteorological and compound-infinitive sentences.
+- **Case coverage.** All six claims have at least one unambiguous positive occurrence, and both completed topics have one.
+
+Remaining scope, unchanged: `hay que` belongs to `modal.hay-que`; lexical `poder`, non-modal `tener`, requests and suggestions with `poder`, and the wider conditional paradigm are outside these articles.
 
 ## Checks run
 
-- `validate_submission` overlay against the frozen v1 `validate.py`, topics map built from the v2 inventory records for the two IDs, `maps` from this ledger. PASS.
-- Exact 19 case IDs, Spanish strings and order.
-- Exact 6 claim IDs, and for each topic `{topic + "." + claim id}` equals the set of `variant_records[].canonical`.
+- `validate_submission` overlay against the frozen v1 `validate.py`, topics map from the v2 inventory, `maps` from this ledger. PASS.
+- Exact 19 case IDs, Spanish strings and order; exact 6 claim IDs and variant identity per topic.
 - Every span recomputed by `str.find` and asserted `es[start:end] == text`; negative links carry only `start`, `end`, `text`.
-- Uniqueness: the 23 core strings (19 cases + 4 reference-pair strings) normalized (NFC, casefold, whitespace collapse, trailing punctuation stripped) against the 178 prior pilot+B05–B09 strings, with B08 from `af9bef8` via `git show`. 23 unique, 0 collision. Inline example fragments quoted in `usage` were checked against both the prior set and the core set.
-- No source examples were reproduced: every example and contrast is original, and the ledger paraphrases its sources instead of quoting their example catalogues.
+- Uniqueness: the 23 core strings against the 178 prior pilot+B05–B09 strings (B08 via `git show af9bef8`). 23 unique, 0 collision. The new original inline pair `Podía abrir la puerta con aquella llave` / `Por fin pude abrir la puerta con aquella llave` was checked against both the prior set and the core set: no collision. Other inline fragments re-checked.
+- No source sentences copied; all examples and contrasts are original.
 
 ## Source access
 
-All pages were read from the official ASALE mirror `https://temporalweb.asale.org/`, because `www.rae.es` returns 403 to this client. Each was confirmed by body size and by its JSON-LD `DefinedTerm` block naming the expected section, not by HTTP status; `url` records the canonical address and `retrieved_url` the mirror read.
-
-Two access notes, recorded as they are:
-
-- `dpd/deber` is not cited. The GO says it was inaccessible to TL and optional, so no claim rests on it and no direct access is asserted for it.
-- For conditional advice the GO's NGLE sections do not state the point. §28.6i covers advice vs conjecture for `deber`, and §28.6m only notes the counterfactual conditional with a compound infinitive. I read GTG `condicional simple`, which does state that the conditional expresses orders or advice in an attenuated way, and cited that instead. Because the formulation still combines two passages rather than following from one sentence, `weak-duty` is marked inference rather than supported.
-
-## Coverage statement
-
-Each of the six canonical variants has one claim with the variant's ID suffix, and each claim is stated in the learner entry and exercised by at least one case. Identifier identity is not presented as evidence of explanatory completeness: the per-claim notes above name what the entry actually says, and the per-topic `operational_limit` records what is left out — `hay que`, lexical `poder`, non-modal `tener`, requests and suggestions with `poder`, and the wider conditional paradigm.
+RAE pages were read from the official ASALE mirror `temporalweb.asale.org` because `www.rae.es` returns 403 here, each confirmed by body size and JSON-LD `DefinedTerm`. The Vatrican article was read from the publisher itself at `revista.sel.edu.es` (PDF, 33 pages), not from the ASALE mirror or the Academia preprint the TL mentioned; the ledger records the version read, the section (§3.3), the example numbers (33)–(35) and the page (132).
 
 ## Status
 
-READY FOR TL REVIEW. Source-only, no merge, no changes to prior materials or contracts.
+READY FOR TL REVIEW. Same branch, source-only, no merge.
