@@ -61,7 +61,7 @@ class PrepareTextUxTest {
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
                 lateinit var vm: AppViewModel
                 scenario.onActivity { vm = ViewModelProvider(it)[AppViewModel::class.java] }
-                compose.waitUntil(20_000) { vm.importDraftRestored }
+                compose.waitUntil(20_000) { vm.importDraftRestored && vm.startupResumeDecided }
                 compose.onNodeWithText("Paste text").performClick()
                 compose.waitUntil(20_000) { vm.importPreview is ImportPreview.Ready }
                 assertFalse(vm.shortenAdaptation)
@@ -141,7 +141,7 @@ class PrepareTextUxTest {
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
                 lateinit var vm: AppViewModel
                 scenario.onActivity { vm = ViewModelProvider(it)[AppViewModel::class.java] }
-                compose.waitUntil(20_000) { vm.importDraftRestored }
+                compose.waitUntil(20_000) { vm.importDraftRestored && vm.startupResumeDecided }
                 compose.onNodeWithText("Paste text").performClick()
                 compose.runOnIdle { vm.setImportText("Un artículo sintético para verificar el teclado.") }
                 compose.waitUntil(20_000) { vm.importPreview is ImportPreview.Ready }

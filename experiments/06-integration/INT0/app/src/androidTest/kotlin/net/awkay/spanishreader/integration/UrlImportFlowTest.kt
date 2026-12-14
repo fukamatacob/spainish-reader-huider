@@ -85,7 +85,7 @@ class UrlImportFlowTest {
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
                 lateinit var vm: AppViewModel
                 scenario.onActivity { vm = ViewModelProvider(it)[AppViewModel::class.java] }
-                compose.waitUntil(20_000) { vm.importDraftRestored }
+                compose.waitUntil(20_000) { vm.importDraftRestored && vm.startupResumeDecided }
                 compose.onNodeWithText("Paste text").performClick()
                 compose.onNodeWithTag("import-text").performTextReplacement("Texto anterior que debe conservarse.")
                 compose.waitUntil(20_000) { vm.importPreview is ImportPreview.Ready }

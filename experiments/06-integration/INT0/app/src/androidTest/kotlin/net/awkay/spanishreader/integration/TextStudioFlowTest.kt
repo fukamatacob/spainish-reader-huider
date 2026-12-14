@@ -65,7 +65,7 @@ class TextStudioFlowTest {
         }
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             val vm = viewModel(scenario)
-            compose.waitUntil(20_000) { vm.importDraftRestored }
+            compose.waitUntil(20_000) { vm.importDraftRestored && vm.startupResumeDecided }
             assertEquals(original, vm.importDraft?.text)
             assertEquals(1, cloud.calls.get())
         }
@@ -141,7 +141,7 @@ class TextStudioFlowTest {
     @Test fun practiceEmptyAndGenerateCancelDoNotWriteOrAcceptLateResults() = withStudio { _, store, cloud ->
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             val vm = viewModel(scenario)
-            compose.waitUntil(20_000) { vm.importDraftRestored }
+            compose.waitUntil(20_000) { vm.importDraftRestored && vm.startupResumeDecided }
             compose.onNodeWithText("Vocabulary").performClick()
             compose.onNodeWithText("Practice vocabulary").performClick()
             compose.waitUntil(20_000) { vm.studioPinned != null }
@@ -171,7 +171,7 @@ class TextStudioFlowTest {
     @Test fun libraryPracticeBackReturnsToLibraryWithoutCloudRequest() = withStudio { _, _, cloud ->
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             val vm = viewModel(scenario)
-            compose.waitUntil(20_000) { vm.importDraftRestored }
+            compose.waitUntil(20_000) { vm.importDraftRestored && vm.startupResumeDecided }
             compose.onNodeWithTag("bento-practice").performScrollTo().performClick()
             compose.waitUntil(20_000) { vm.studioPinned != null }
             assertTrue(vm.studioPinned!!.words.isEmpty())
@@ -189,7 +189,7 @@ class TextStudioFlowTest {
         try {
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
                 val vm = viewModel(scenario)
-                compose.waitUntil(20_000) { vm.importDraftRestored }
+                compose.waitUntil(20_000) { vm.importDraftRestored && vm.startupResumeDecided }
                 compose.runOnIdle { vm.importTxt(android.net.Uri.fromFile(file)) }
                 compose.waitUntil(20_000) { vm.importPreview is ImportPreview.Ready }
                 val source = vm.importDraft!!
@@ -239,7 +239,7 @@ class TextStudioFlowTest {
         val originalWords = store.userRepository.vocabularyEntries()
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             val vm = viewModel(scenario)
-            compose.waitUntil(20_000) { vm.importDraftRestored }
+            compose.waitUntil(20_000) { vm.importDraftRestored && vm.startupResumeDecided }
             compose.onNodeWithText("Vocabulary").performClick()
             compose.onNodeWithText("Practice vocabulary").performClick()
             compose.waitUntil(20_000) { vm.studioPinned?.words == listOf("puesto — meaning") }
@@ -265,7 +265,7 @@ class TextStudioFlowTest {
         try {
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
                 val vm = viewModel(scenario)
-                compose.waitUntil(20_000) { vm.importDraftRestored }
+                compose.waitUntil(20_000) { vm.importDraftRestored && vm.startupResumeDecided }
                 compose.runOnIdle {
                     assertTrue(vm.beginPickerLaunch())
                     vm.openTextStudio(StudioMode.GENERATE)
@@ -319,7 +319,7 @@ class TextStudioFlowTest {
         try {
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
                 val vm = viewModel(scenario)
-                compose.waitUntil(20_000) { vm.importDraftRestored }
+                compose.waitUntil(20_000) { vm.importDraftRestored && vm.startupResumeDecided }
                 compose.runOnIdle {
                     vm.showPasteEditor()
                     vm.importTestSeams.beforePreviewPublish = {
@@ -378,7 +378,7 @@ class TextStudioFlowTest {
     @Test fun boundedStudioAndOfflineReaderInOneProcess() = withStudio { app, store, cloud ->
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             val vm = viewModel(scenario)
-            compose.waitUntil(20_000) { vm.importDraftRestored }
+            compose.waitUntil(20_000) { vm.importDraftRestored && vm.startupResumeDecided }
             val pid = Process.myPid()
             fun sample(stage: String) {
                 val runtime = Runtime.getRuntime()
