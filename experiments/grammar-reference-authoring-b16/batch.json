@@ -4,9 +4,9 @@
  "entries": [
   {
    "id": "preposition.location-path",
-   "pattern": "en / por / a / hacia / hasta / de / desde + place",
-   "function": "These prepositions set a place in a spatial relation to the predicate: location at or within an area, movement along a path, an intended endpoint or direction, or an origin. The relation is built by the predicate and the preposition together.",
-   "usage": "Spatial meaning comes from predicate plus preposition, not the preposition alone. En normally locates something at or within a place: La bicicleta está en el cobertizo. It covers surface, interior or proximity, not 'inside' everywhere, and an activity can happen within an area without that area being a destination: Los niños juegan en el cobertizo. Por can also locate approximately without asserting transit: La farmacia queda por esa calle. Some a phrases are locative, as in Te espero a la entrada, and junto a or detrás de give relative position. En is not only stationary: entrar en la sala marks an endpoint, and entrar a la sala is also documented, so neither preposition owns arrival.\n\nPor marks the area, path or way used: Pasamos por el túnel. A través de and por entre also mark traversal, though por is often left out with pasar: La moneda rodó entre los libros. Nothing follows about crossing the whole area or reaching a destination; por plus a place may equally be approximate location, so context decides.\n\nA can mark an intended endpoint with suitable movement predicates: Llevó la caja al almacén. Hacia marks direction or orientation, not necessarily arrival, and it also marks approximation: Íbamos hacia el refugio, pero volvimos. Para names an intended destination, and hasta marks a spatial limit, not necessarily the end of a journey. Arrival depends on predicate, tense and context: Llegó a la aldea asserts reaching it in the ordinary affirmative reading, while iba hacia la aldea, a planned trip or an interrupted process do not assert arrival merely because the phrase is there.\n\nDe and desde mark origin or departure point but are not freely interchangeable. De states provenance: La carta llegó de Lisboa. Desde can also fix the point from which something is seen, with no movement at all: Desde la terraza se ve el puerto. Origin does not state a final destination, and de...a or desde...hasta can mark the limits of a span — La carretera va de la costa a la frontera — without any journey being involved.",
+   "pattern": "en / por / entre / a / hacia / hasta / para / de / desde + place",
+   "function": "These prepositions set a place in a spatial relation to the predicate: location at or within an area, movement along a path, a goal, a direction or an origin. The relation is built by the predicate and the preposition together.",
+   "usage": "Spatial meaning comes from predicate plus preposition, not the preposition alone. En normally locates something at or in a place: La bicicleta está en el cobertizo. It covers surface, interior or proximity, so it is not 'inside' everywhere, and an activity can occur within an area that is not a destination: Los niños juegan en el cobertizo. Por can also locate approximately, without transit: La farmacia queda por esa calle. Some a phrases are locative, as in Te espero a la entrada, and junto a or detrás de give relative position. En is not only stationary: entrar en la sala marks an endpoint, and both entrar en and entrar a are documented, so neither owns arrival. Note that al is a + el and del is de + el.\n\nPor marks the area, path or way used: Pasamos por el túnel. A través de and por entre mark traversal too. With some locative phrases, especially after pasar, por is optional: El gato pasó (por) debajo del banco. That does not make por optional before an ordinary place noun, and por entre is usually kept. In Pasamos por el túnel, por does not itself establish that the whole tunnel was traversed, though that reading is natural. Por plus a place can also be approximate location, so context decides.\n\nA marks a goal or a reached endpoint, depending on the construction: Llevó la caja al almacén. Hacia marks direction or orientation, and also spatial approximation: Nos dirigíamos hacia el embarcadero, pero cambiamos de rumbo; Vive hacia las afueras. Para names an intended destination, and hasta marks a spatial limit, not necessarily the end of a journey. With llegar, the ordinary affirmative preterite reports arrival: Llegó a la aldea. A planned or interrupted journey need not.\n\nDe and desde mark origin or departure point but are not freely interchangeable. De can mark provenance: La carta llegó de Lisboa. Desde can also fix the point from which something is seen, with no movement at all: Desde la terraza se ve el puerto. Origin does not state a final destination; de...a or desde...hasta can mark the limits of a span — La carretera va de la costa a la frontera — without any journey being involved.",
    "example": {
     "es": "La orquesta ensaya en la plaza.",
     "en": "The orchestra rehearses in the square."
@@ -22,7 +22,7 @@
     "destination",
     "source"
    ],
-   "uncertainty": "En locates but is not 'stationary', since entrar en marks an endpoint, and entrar a is equally documented. Por marks a path but also approximate location, and traversal can appear without por. Hacia marks direction but also approximation. Arrival is a matter of predicate, tense and context, not of the preposition alone. De and desde overlap without being interchangeable. Temporal and figurative uses are outside this article."
+   "uncertainty": "En locates but is not 'stationary', since entrar en marks an endpoint, and entrar a is also documented. Por marks a path but also approximate location, and traversal can appear without por. Hacia marks direction but also approximation. Arrival follows from the predicate, the tense and the context as an ordinary application, not from the preposition alone; the preposition only supplies the spatial endpoint. De and desde overlap without being interchangeable. Temporal and figurative uses are outside this article."
   }
  ],
  "cases": [
@@ -60,7 +60,7 @@
      ]
     }
    ],
-   "explanation": "The yard is where the activity happens, not a destination the children are reaching. Playing involves movement inside the area without making the yard an endpoint."
+   "explanation": "The activity can involve movement within the area, but en el patio locates it rather than identifying a goal."
   },
   {
    "id": "P16-C03",
@@ -114,7 +114,7 @@
      ]
     }
    ],
-   "explanation": "Por marks the path the cyclists used. It does not say they crossed the whole tunnel or where the ride ended."
+   "explanation": "Por marks the path the cyclists used. Por itself does not establish that the whole tunnel was traversed; in this sentence a through-the-tunnel reading is natural. The sentence does not say where the ride ended."
   },
   {
    "id": "P16-C06",
@@ -132,7 +132,7 @@
      ]
     }
    ],
-   "explanation": "Traversal is expressed without por, since pasar accepts the bare group between the chairs. The sentence does not say where the ball came to rest."
+   "explanation": "The locative phrase entre las sillas expresses the path with pasar; por entre las sillas is also possible. The sentence does not say where the ball came to rest."
   },
   {
    "id": "P16-C07",
@@ -150,7 +150,7 @@
      ]
     }
    ],
-   "explanation": "The affirmative preterite with llevar presents the bicycle as brought to the yard, so the ordinary reading includes arrival. The preposition alone does not create that: the predicate and the tense do most of the work."
+   "explanation": "The affirmative preterite with llevar presents the bicycle as brought to the yard, so the ordinary reading includes arrival. The preposition alone does not create that: the predicate and the tense do most of the work, and al is a + el."
   },
   {
    "id": "P16-C08",
@@ -182,11 +182,12 @@
      "text": "Caminamos hasta la verja y seguimos por otro sendero",
      "topic": "preposition.location-path",
      "claim_ids": [
-      "destination"
+      "destination",
+      "route"
      ]
     }
    ],
-   "explanation": "Hasta marks the spatial limit reached in this context, the gate. The second clause adds the route followed afterwards, so the gate is a boundary, not the end of the whole walk. Only the destination relation is recorded in the link."
+   "explanation": "Hasta marks the spatial limit reached in this context, the gate, and the second clause gives the route followed afterwards. Both relations are present in the same sentence: the gate is a boundary, not the end of the whole walk."
   },
   {
    "id": "P16-C10",
@@ -222,7 +223,7 @@
      ]
     }
    ],
-   "explanation": "De marks the place the bicycle came out of. The sentence gives the starting point and says nothing about where the bicycle was taken."
+   "explanation": "De marks the place the bicycle came out of, and del is de + el. The sentence gives the starting point and says nothing about where the bicycle was taken."
   },
   {
    "id": "P16-C12",
@@ -258,7 +259,7 @@
      ]
     }
    ],
-   "explanation": "Desde fixes the point from which something is seen. There is no movement here: the balcony is a vantage point, not a place anyone leaves."
+   "explanation": "Desde fixes the point from which something is seen. The balcony is a vantage point, not a place anyone leaves, and no movement is asserted."
   },
   {
    "id": "P16-C14",
@@ -272,11 +273,12 @@
      "text": "Viajaron de Sevilla a Cádiz",
      "topic": "preposition.location-path",
      "claim_ids": [
-      "source"
+      "source",
+      "destination"
      ]
     }
    ],
-   "explanation": "The span runs from Seville, marked by de, to Cadiz, marked by a. The sentence names the two limits and does not add an itinerary beyond them. Only the source relation is recorded in the link."
+   "explanation": "The span runs from Seville, marked by de, to Cadiz, marked by a. Source and destination are both expressed in the same sentence, and the sentence adds no itinerary beyond those two limits."
   },
   {
    "id": "P16-C15",
