@@ -22,7 +22,7 @@
     "pseudo-dative",
     "unmarked-inanimate"
    ],
-   "uncertainty": "The four labels are pedagogical contrasts, not a classifier: a single sentence can show more than one distinction, and no priority between them is defined. The creation-verb contrast is a tendency that the sources describe as favouring one reading. Clitic replacement depends on shared features and is not available for every phrase, and the unstressed le forms are not treated as a fixed mapping in every variety. No frequency, register or regional ranking is offered, and no verb list is exhaustive."
+   "uncertainty": "The preposition can help you identify the direct object, but the verb and context also matter. With creation verbs, the marked and unmarked forms favour different readings without settling them on their own. Pronoun forms help distinguish objects, although their use varies and not every noun phrase can be replaced by a pronoun."
   }
  ],
  "cases": [
@@ -78,7 +78,7 @@
      ]
     }
    ],
-   "explanation": "The definite human phrase is the direct object of vio. Junto a la entrada places the group near the entrance without deciding whether the guard or the visitors were standing there."
+   "explanation": "The definite human phrase is the direct object of vio. Junto a la entrada locates the seeing or the visitors, and the attachment is not settled uniquely by the words alone; it does not establish that either the guard or the visitors were standing there."
   },
   {
    "id": "P29-C04",
@@ -87,9 +87,9 @@
    "status": "linked",
    "links": [
     {
-     "start": 6,
-     "end": 19,
-     "text": "una bailarina",
+     "start": 0,
+     "end": 31,
+     "text": "Pintó una bailarina en el mural",
      "topic": "argument.human-object",
      "claim_ids": [
       "interpretation-shift"
@@ -105,9 +105,9 @@
    "status": "linked",
    "links": [
     {
-     "start": 6,
+     "start": 0,
      "end": 51,
-     "text": "a una bailarina que posaba junto a la ventana",
+     "text": "Pintó a una bailarina que posaba junto a la ventana",
      "topic": "argument.human-object",
      "claim_ids": [
       "interpretation-shift"
@@ -123,16 +123,16 @@
    "status": "linked",
    "links": [
     {
-     "start": 9,
+     "start": 0,
      "end": 49,
-     "text": "un técnico que pueda reparar el ascensor",
+     "text": "Buscamos un técnico que pueda reparar el ascensor",
      "topic": "argument.human-object",
      "claim_ids": [
       "interpretation-shift"
      ]
     }
    ],
-   "explanation": "The bare object with a subjunctive relative describes the kind of technician sought, which fits a type reading. The form buscamos is present or past, and the present is the natural reading here; the unmarked object does not prove that no suitable technician exists."
+   "explanation": "The bare object with a subjunctive relative describes the kind of technician sought, which fits a type reading. A with the object is also possible in this construction. The form buscamos is present or past, and the present is the natural reading here; the unmarked object does not prove that no suitable technician exists."
   },
   {
    "id": "P29-C07",
@@ -195,9 +195,9 @@
    "status": "linked",
    "links": [
     {
-     "start": 18,
+     "start": 13,
      "end": 26,
-     "text": "el sobre",
+     "text": "dejó el sobre",
      "topic": "argument.human-object",
      "claim_ids": [
       "unmarked-inanimate"
@@ -213,9 +213,9 @@
    "status": "linked",
    "links": [
     {
-     "start": 8,
+     "start": 0,
      "end": 32,
-     "text": "las cortinas del comedor",
+     "text": "Lavaron las cortinas del comedor",
      "topic": "argument.human-object",
      "claim_ids": [
       "unmarked-inanimate"
@@ -231,9 +231,9 @@
    "status": "linked",
    "links": [
     {
-     "start": 7,
+     "start": 0,
      "end": 35,
-     "text": "el presupuesto de la reforma",
+     "text": "Revisé el presupuesto de la reforma",
      "topic": "argument.human-object",
      "claim_ids": [
       "unmarked-inanimate"

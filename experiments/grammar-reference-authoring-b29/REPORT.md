@@ -1,7 +1,7 @@
 # GRAMMAR-REFERENCE-AUTHORING-B29 — REPORT
 
-Batch: B29. Topic: `argument.human-object`. Base: `49297298d0f6839eaab2954e47c7696f1c2350e5` (B28 accepted). Parent
-status: B29, first submission.
+Batch: B29. Topic: `argument.human-object`. Base: `936935fc1d4ddd211912aa8cd1720eb572fd7f2e` (B29 first submission).
+Parent status: B29/FIX-01, after TL review comment 7693542851.
 Branch: `task/grammar-reference-authoring-b29`. Worktree: `ReaderHuider-grammar-reference-authoring-b29`.
 Files: `experiments/grammar-reference-authoring-b29/{batch.json,source-map.json,REPORT.md}`. No `holds.json`.
 No Codex, no paid API calls, no merge, no runtime change, no validator/schema/catalog change, no edits to earlier materials.
@@ -53,16 +53,17 @@ PCIC variant locator is claimed for it.
 | P29-C15 | negative | — | a desmontar el escenario |
 | P29-C16 | negative | — | A la recepcionista le gusta el jazz |
 
-C01–C03 are the marked direct object only, not the whole predicate, because the claim is about the object. C04–C06 include
-the object and its contextual phrase (C05 the relative clause, C06 the relative clause that carries the type reading). C07
-takes the topicalized object plus its predicate so the resumptive *la* is inside the span; C08 and C09 take whole turns or
-whole sentence because the contrast spans two clauses. C10–C12 link the object with its determiner and any modifying
-phrase, not the locative. C13–C16 are the *a* phrase alone, except C16, whose full construction is needed to show that
-*jazz* is the subject and the *a* phrase the experiencer. Negative status means the *a* phrase is outside the selected
-contrast, never that the sentence is ungrammatical. No case has `readings`.
+C01–C03 are the marked direct object only, not the whole predicate. C04–C12 include the governing verb, as the GO requires:
+C04–C06 the verb with the object and its contextual phrase (C05 the relative clause, C06 the relative clause that carries
+the type reading), and C10–C12 the verb with its object. C07 takes the topicalized object plus its predicate so the
+resumptive *la* is inside the span; C08 and C09 take whole turns or whole sentence because the contrast spans two clauses.
+C13–C16 are the *a* phrase alone, except C16, whose full construction is needed to show that *jazz* is the subject and the
+*a* phrase the experiencer. Negative status means the *a* phrase is outside the selected contrast, never that the sentence
+is ungrammatical. No case has `readings`.
 
-Three spans are under three words — `a Nuria`, `una bailarina`, `el sobre`. They are kept because the claim is precisely
-the presence or absence of *a* on that object, and shortening further would lose the article. All other spans are longer.
+Three spans are under three words — `a Nuria`, `a la candidata`, `a los visitantes`. They are the marked objects of C01–C03
+and are kept because the claim is the presence of *a* on that object. All other spans are longer, and nine of them carry
+their governing verb.
 
 ## 4. Reference pair
 
@@ -186,6 +187,9 @@ This check is separate from the overlay, per B23/FIX-01, and imports nothing fro
 | Source copy | ledger sentence level | **0** |
 | English | no concatenated alternatives | **PASS** |
 | Learner field | canonical topic IDs or claim slugs in learner text | **0** |
+| FIX-01 spans | 7 changed spans vs prior record / component / span / source / 1-word-trivial modification | **0 / 0 / 0 / 0 / 0** |
+| FIX-01 spans | all 16 spans literal; none ends with the final period | **PASS** |
+| FIX-01 text | learner uncertainty equals the TL text verbatim | **PASS** |
 
 Corpus totals actually used: **535** prior full records (pilot-reference 24 + pilot-context 17 + B08 pinned at
 `af9bef818f32afa0c130159db8f394b9f1f58282` 26 + B05–B28 468) and **427** prior annotated spans (425 unique). These match
@@ -227,13 +231,60 @@ desmontar* is an aspectual infinitive complement; C16 *A la recepcionista* is a 
 subject. All four are grammatical and outside the selected contrast. No full clitic paradigm, no leísmo ranking, no
 regional or frequency claim, no exhaustive verb list, and no claim about which *a* phrase a runtime system should prefer.
 
-## 12. Scope of the checks
+## 12. FIX-01 (TL comment 7693542851)
+
+The TL found one blocking scope mismatch: 6 of the 12 positive spans omitted the governing verb that the GO required. No
+grammar defect was reported. Every item below was applied exactly as specified, and only `batch.json`, `REPORT.md` and two
+claim strings in `source-map.json` changed. No ES or EN string, case ID, order, status, claim ID, link target or reference
+pair was touched; `git diff` confirms no `es` or `en` field changed.
+
+| # | Item | Before | After |
+|---|---|---|---|
+| 1 | C04 span | `una bailarina` | `Pintó una bailarina en el mural` |
+| 1 | C05 span | `a una bailarina que posaba junto a la ventana` | `Pintó a una bailarina que posaba junto a la ventana` |
+| 1 | C06 span | `un técnico que pueda reparar el ascensor` | `Buscamos un técnico que pueda reparar el ascensor` |
+| 1 | C10 span | `el sobre` | `dejó el sobre` |
+| 1 | C11 span | `las cortinas del comedor` | `Lavaron las cortinas del comedor` |
+| 1 | C12 span | `el presupuesto de la reforma` | `Revisé el presupuesto de la reforma` |
+| 2 | learner `uncertainty` | four-label wording | TL text, verbatim |
+| 3 | C03 explanation | said the locative "places the group near the entrance" | says it locates the seeing or the visitors and the attachment is not settled uniquely |
+| 3 | C06 explanation | did not mention optional *a* | "A with the object is also possible in this construction." |
+| 4 | `definite-human` claim | "a definite thing object of the same verb normally has no a" | "the object of examinar and of reconocer"; "a definite thing object normally has no a" |
+| 4 | `unmarked-inanimate` claim | "this is what distinguishes them" | "this is a typical contrast, not a sufficient diagnostic" |
+
+Offsets were recomputed from the unchanged ES strings; C04, C05, C06, C11 and C12 start at 0, C10 at 13, and every span
+stops before the final period.
+
+**Retested, changed material only:**
+
+| Check | Actual result |
+|---|---|
+| Exact literal spans (`es[start:end] == text`) | 16 / 16 |
+| Spans ending with the final period | 0 |
+| 7 changed spans = prior record | 0 |
+| 7 changed spans = prior component | 0 |
+| 7 changed spans = prior annotated span | 0 |
+| 7 changed spans = source exemplar | 0 |
+| 7 changed spans after dropping one leading word = prior record / span / component / source | 0 / 0 / 0 / 0 |
+| Statuses 12 linked / 4 negative; distribution 3/3/3/3 | unchanged, PASS |
+| IDs `P29-C01`…`P29-C16` and order | unchanged, PASS |
+| Reference pair exact | unchanged, PASS |
+| TL `uncertainty` text | exact match |
+| `validate_submission` overlay | **PASS** |
+| Separate local map integrity | sources 6, claims 4, refs 4/4, **PROBLEMS: none** |
+| Pronoun check | **PROBLEMS: none** |
+
+The usage text was not rechecked against uniqueness because it is byte-identical to the accepted submission; `git diff`
+shows no change in `usage`, `function`, `pattern`, `example` or `contrast`. The 349-word count and all unaffected gates
+stand from the first submission.
+
+## 13. Scope of the checks
 
 Following the TL note carried from B27, there is no off-topic mechanical check here. The checks are the ones that apply to
 this topic — object spans, the *a* marker, clitic evidence, participant roles — plus the standard integrity, uniqueness,
 verbatim and pronoun gates.
 
-## 13. Honest limitations
+## 14. Honest limitations
 
 - The near-verbatim check is heuristic (containment, leading-word deletion, token ratio); it is a check, not proof of
   exhaustive originality.

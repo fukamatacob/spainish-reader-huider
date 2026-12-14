@@ -62,7 +62,7 @@
    "claims": [
     {
      "id": "definite-human",
-     "claim": "A direct object that designates a definite person is typically headed by a, as in the object of examinar in one sentence and the object of reconocer in another, while a definite thing object of the same verb normally has no a. The preposition is a recognition cue for the participant role, especially when word order alone is a weak guide. It is a tendency with several contributing factors, not a rule that marks every human object or proves that a given a phrase is a direct object.",
+     "claim": "A direct object that designates a definite person is typically headed by a, as in the object of examinar and of reconocer, while a definite thing object normally has no a. The preposition is a recognition cue for the participant role, especially when word order alone is a weak guide. It is a tendency with several contributing factors, not a rule that marks every human object or proves that a given a phrase is a direct object.",
      "status": "supported",
      "sources": [
       "ngle-34-8",
@@ -92,7 +92,7 @@
     },
     {
      "id": "unmarked-inanimate",
-     "claim": "Ordinary direct objects that designate things are normally constructed without a, as with an envelope, curtains or a budget, and this is what distinguishes them from a marked human object in the same position. Some verbs do take a with inanimate objects, for instance verbs of ordering, containment or comparison, so the absence of a is a default pattern for thing objects rather than a universal ban on a with inanimates.",
+     "claim": "Ordinary direct objects that designate things are normally constructed without a, as with an envelope, curtains or a budget, and this is a typical contrast, not a sufficient diagnostic, against a marked human object in the same position. Some verbs do take a with inanimate objects, for instance verbs of ordering, containment or comparison, so the absence of a is a default pattern for thing objects rather than a universal ban on a with inanimates.",
      "status": "supported",
      "sources": [
       "ngle-34-1",
