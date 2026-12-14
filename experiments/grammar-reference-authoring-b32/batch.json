@@ -5,7 +5,7 @@
   {
    "id": "tense.epistemic",
    "pattern": "conjecture, cautious report, concession, softening and challenge from future and conditional forms",
-   "function": "A future or conditional ending can present a situation as a guess rather than place it in time: a simple future can conjecture about the present, a simple conditional about the past, and a compound form about an earlier event. The same forms serve to report attributed information cautiously, to grant a point before objecting, to soften an assessment, and, in questions, to voice concern or challenge. These are readings supplied by the context, not meanings encoded in the ending, and the form alone never fixes how certain the speaker is.",
+   "function": "A future or conditional ending can present a situation as a guess rather than place it in time: a simple future can conjecture about the present, a simple conditional about the past, and a compound form about an earlier event. The same forms serve to report attributed information cautiously, to grant a point before objecting, to soften an assessment, and, in questions, to voice concern or challenge. The verb form and the context work together to distinguish these readings; concern and challenge depend on the situation, and the form alone never fixes how certain the speaker is.",
    "usage": "A future or conditional ending does not always tell you when something happens. It can tell you how the speaker presents a situation. In No contesta al timbre. Estará en la terraza, the second sentence offers a guess about where someone is now. In Mañana estará en la terraza, the same form can simply refer to a later time. Context helps you choose.\n\nThe conditional can express a guess about a past situation. In Cuando abrimos el local, serían las siete y cuarto, the time is an estimate, not something later than the opening. A compound future can also express a guess about an earlier event: No encuentro el recibo. Lo habré tirado. The speaker suggests a possible explanation rather than announcing a future action.\n\nIn news and reports, a conditional can present information cautiously. Según fuentes del museo, habrían recuperado el cuadro suggests a reported recovery without presenting it as independently confirmed. The conditional does not mean the report is false.\n\nA future or conditional can introduce a point that the speaker grants before disagreeing with a conclusion. In Será resistente, pero pesa demasiado, the speaker allows that something may be durable while objecting to its weight. A conditional can also soften an assessment made now: Yo consideraría excesiva esa comisión.\n\nQuestions can use the same forms to express uncertainty. A worried person who cannot find a pet might ask ¿Se habrá escapado? The concern comes from the situation as well as the question. In a disagreement, a question such as ¿Qué sabrá ese desconocido de nuestro barrio? can challenge someone's knowledge rather than genuinely request information. Do not assign a fixed degree of certainty to the ending.",
    "example": {
     "es": "Ahora estará en el invernadero.",
@@ -45,7 +45,7 @@
      ]
     }
    ],
-   "explanation": "Estará offers a guess about what is happening now, not a prediction. The subject of estará is unspecified, and nothing says the person is the shopkeeper."
+   "explanation": "Estará offers a guess about a breakfast in progress now, not a prediction. The subject is not explicitly identified."
   },
   {
    "id": "P32-C02",
@@ -81,7 +81,7 @@
      ]
     }
    ],
-   "explanation": "Estará is a guess about Marta's present whereabouts, prompted by her absence from her desk. Nothing says she has moved there permanently."
+   "explanation": "Estará is a guess about Marta's present whereabouts, prompted by her absence from her desk."
   },
   {
    "id": "P32-C04",
@@ -122,7 +122,7 @@
   {
    "id": "P32-C06",
    "es": "No aparece mi abono. Lo habré dejado en la chaqueta.",
-   "en": "My pass isn't here. I must have left it in the jacket.",
+   "en": "My pass is missing. I must have left it in the jacket.",
    "status": "linked",
    "links": [
     {
@@ -243,7 +243,7 @@
      ]
     }
    ],
-   "explanation": "The conditional grants a past point provisionally and the second clause counters it with the cost of upkeep. The time reference is past, and the gender of the purchaser is not specified."
+   "explanation": "The conditional grants a past point provisionally and the second clause counters it with the cost of upkeep. The time reference is past."
   },
   {
    "id": "P32-C13",
@@ -302,7 +302,7 @@
   {
    "id": "P32-C16",
    "es": "El perro no vuelve y estoy preocupado. ¿Se habrá perdido?",
-   "en": "The dog hasn't come back and I'm worried. Has it got lost?",
+   "en": "The dog hasn't come back and I'm worried. Could it have got lost?",
    "status": "linked",
    "links": [
     {
@@ -320,7 +320,7 @@
   {
    "id": "P32-C17",
    "es": "Hace horas que no responde. Me inquieta. ¿Estará sin cobertura?",
-   "en": "It's been hours since they answered. I'm uneasy. Could they be out of signal range?",
+   "en": "They haven't answered for hours. I'm uneasy. Could they be out of signal range?",
    "status": "linked",
    "links": [
     {
@@ -360,9 +360,9 @@
    "status": "linked",
    "links": [
     {
-     "start": 57,
+     "start": 1,
      "end": 117,
-     "text": "¿Qué sabrá de hornos si nunca ha trabajado en una panadería?",
+     "text": "Ese cliente dice que conoce mejor que nadie el oficio. —¿Qué sabrá de hornos si nunca ha trabajado en una panadería?",
      "topic": "tense.epistemic",
      "claim_ids": [
       "emphatic-stance"
@@ -374,20 +374,20 @@
   {
    "id": "P32-C20",
    "es": "—Insiste en que nunca te avisé. —¿Cuántas veces te habré repetido la contraseña?",
-   "en": "They insist that I never warned you. How many times must I have repeated the password to you?",
+   "en": "They insist that I never warned you. How many times have I told you the password?",
    "status": "linked",
    "links": [
     {
-     "start": 33,
+     "start": 1,
      "end": 80,
-     "text": "¿Cuántas veces te habré repetido la contraseña?",
+     "text": "Insiste en que nunca te avisé. —¿Cuántas veces te habré repetido la contraseña?",
      "topic": "tense.epistemic",
      "claim_ids": [
       "emphatic-stance"
      ]
     }
    ],
-   "explanation": "The question is a rhetorical repetition rather than a request for a number, and no exact count is given. It does not assert how often the password was actually repeated."
+   "explanation": "The reply challenges the preceding claim by rhetorically emphasizing repetition. The question is not a request for an exact count."
   },
   {
    "id": "P32-C21",
@@ -396,9 +396,9 @@
    "status": "linked",
    "links": [
     {
-     "start": 37,
+     "start": 1,
      "end": 90,
-     "text": "¿Quién resolverá semejante desastre en cinco minutos?",
+     "text": "Dicen que este arreglo es trivial. —¿Quién resolverá semejante desastre en cinco minutos?",
      "topic": "tense.epistemic",
      "claim_ids": [
       "emphatic-stance"

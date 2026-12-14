@@ -43,7 +43,7 @@
     },
     {
      "id": "prior-conjecture",
-     "claim": "A simple conditional can offer a supposition about a past situation, and a compound future can offer one about an event already completed. In both cases the form presents an estimate rather than a later time: a clock time or a price can be approximated, and an explanation can be suggested for something already true. The estimate is a reading of the ending in context, not a guarantee and not a claim that the guess is correct.",
+     "claim": "A simple conditional can offer a supposition about a past situation, and a compound future can offer one about an event already completed. In both cases the form presents an estimate rather than a later time: a clock time or a price can be approximated, and a possible earlier event can be suggested as an explanation for a present situation. The estimate is a reading of the ending in context, not a guarantee and not a claim that the guess is correct.",
      "status": "supported",
      "sources": [
       "ngle-23-15",
@@ -52,7 +52,7 @@
     },
     {
      "id": "conditional-report",
-     "claim": "A conditional, simple or compound, can present reported or attributed information cautiously, as something not independently confirmed. This reading is a variant of the conjecture conditional and is usual in journalism. It does not mean the report is false, and it does not by itself place the reported event in the future.",
+     "claim": "A conditional, simple or compound, can present reported or attributed information cautiously, as something not independently confirmed. This reading is a variant of the conjecture conditional and occurs in journalistic reporting. It does not mean the report is false, and it does not by itself place the reported event in the future.",
      "status": "supported",
      "sources": [
       "ngle-23-15",
@@ -78,7 +78,7 @@
     },
     {
      "id": "apprehensive-question",
-     "claim": "The grammar establishes that an interrogative sentence can carry the future or conditional of conjecture, paraphrased with poder or deber, so a question with one of these forms can put forward a possibility rather than ask for new information. The worried tone of a particular question comes from the surrounding situation, not from the ending: nothing in the form encodes anxiety, and the question does not assert that the feared event happened.",
+     "claim": "NGLE §23.14m establishes that interrogative sentences admit the conjectural future, including paraphrases with poder or deber. Such a question can put forward a possible explanation, whether or not an answer is expected. The worried tone of a particular question comes from the surrounding situation, not from the ending: nothing in the form encodes anxiety, and the question does not assert that the feared event happened.",
      "status": "supported",
      "sources": [
       "ngle-23-14"
