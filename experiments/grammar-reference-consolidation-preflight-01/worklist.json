@@ -1,0 +1,1017 @@
+{
+  "task": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7711483233",
+  "base": "00a5eed839e15285ed9118e01a7d3c0de9a843da",
+  "accepted_notes": [
+    {
+      "batch": "B05",
+      "topic": "modal.hay-que",
+      "field": "usage",
+      "state": "open",
+      "minimal_change": "Привязать первое лицо множественного числа к tenemos que; исправленный C13 оставить. Вынести TL-пакет и REPORT Sources/Claim coverage в отдельный проверяемый ledger.",
+      "accepted_sha": "617da00f48fc58fc7b9791725214cfcd6722219a",
+      "origin": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7678916873",
+      "material_directory": "experiments/grammar-reference-authoring-b05",
+      "source_packet": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7678283531"
+    },
+    {
+      "batch": "B06",
+      "topic": "nominal.neutral-lo",
+      "field": "source-map.sources.dpd-lo.section",
+      "state": "staged-unaccepted",
+      "minimal_change": "Секции §§1–3; проверить и принять подготовленную замену aef99fa.",
+      "accepted_sha": "ec35936e9677c1b489bd823c80285cb7c6a9ad8a",
+      "origin": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7680793074",
+      "material_directory": "experiments/grammar-reference-authoring-b06",
+      "candidate": {
+        "sha": "aef99fa296ca3ef53185c4a49d9f390e2125a97a",
+        "path": "experiments/grammar-reference-consolidation-prep-01/b06",
+        "report": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7683256822",
+        "state": "staged-unaccepted"
+      }
+    },
+    {
+      "batch": "B06",
+      "topic": "se.passive,nominal.neutral-lo,ellipsis.nominal",
+      "field": "REPORT Limitations",
+      "state": "staged-unaccepted",
+      "minimal_change": "Перечислить реальные inference IDs из ledger, включая se.passive/agent; сверить подготовленную копию.",
+      "accepted_sha": "ec35936e9677c1b489bd823c80285cb7c6a9ad8a",
+      "origin": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7680793074",
+      "material_directory": "experiments/grammar-reference-authoring-b06",
+      "candidate": {
+        "sha": "aef99fa296ca3ef53185c4a49d9f390e2125a97a",
+        "path": "experiments/grammar-reference-consolidation-prep-01/b06",
+        "report": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7683256822",
+        "state": "staged-unaccepted"
+      }
+    },
+    {
+      "batch": "B07",
+      "topic": "time.until",
+      "field": "source-map topics mood.inference_step; REPORT",
+      "state": "staged-unaccepted",
+      "minimal_change": "Исправить §24.9s-m и локатор terminase на §24.9s, ограничение вынести в §24.9t.",
+      "accepted_sha": "22b9fbfc37bc01b45283d6bd0313a501236778cf",
+      "origin": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7682053951",
+      "material_directory": "experiments/grammar-reference-authoring-b07",
+      "candidate": {
+        "sha": "aef99fa296ca3ef53185c4a49d9f390e2125a97a",
+        "path": "experiments/grammar-reference-consolidation-prep-01/b07",
+        "report": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7683256822",
+        "state": "staged-unaccepted"
+      }
+    },
+    {
+      "batch": "B07",
+      "topic": "tense.perfect-current",
+      "field": "usage",
+      "state": "staged-unaccepted",
+      "minimal_change": "Заменить The compounds vary на формулировку о распределении двух форм.",
+      "accepted_sha": "22b9fbfc37bc01b45283d6bd0313a501236778cf",
+      "origin": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7682053951",
+      "material_directory": "experiments/grammar-reference-authoring-b07",
+      "candidate": {
+        "sha": "aef99fa296ca3ef53185c4a49d9f390e2125a97a",
+        "path": "experiments/grammar-reference-consolidation-prep-01/b07",
+        "report": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7683256822",
+        "state": "staged-unaccepted"
+      }
+    },
+    {
+      "batch": "B08",
+      "topic": "coordination.ni,scope.negative-concord",
+      "field": "usage; source-map claims position/preverbal; sources.ngle-48-3",
+      "state": "staged-unaccepted",
+      "minimal_change": "Уточнить препозицию для неотрицательных альтернатив и исключение с двумя отрицательными неопределёнными; отделить металингвистическое отрицание.",
+      "accepted_sha": "af9bef818f32afa0c130159db8f394b9f1f58282",
+      "origin": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7682916206",
+      "material_directory": "experiments/grammar-reference-authoring-b08",
+      "candidate": {
+        "sha": "aef99fa296ca3ef53185c4a49d9f390e2125a97a",
+        "path": "experiments/grammar-reference-consolidation-prep-01/b08",
+        "report": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7683256822",
+        "state": "staged-unaccepted"
+      }
+    },
+    {
+      "batch": "B08",
+      "topic": "coordination.contrast,scope.only-even",
+      "field": "source-map.sources.dpd-sino; REPORT C08; P08-C11.explanation",
+      "state": "staged-unaccepted",
+      "minimal_change": "Добавить §§2.4,3 к границам; отразить второй link в C08; убрать повтор в C11.",
+      "accepted_sha": "af9bef818f32afa0c130159db8f394b9f1f58282",
+      "origin": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7682916206",
+      "material_directory": "experiments/grammar-reference-authoring-b08",
+      "candidate": {
+        "sha": "aef99fa296ca3ef53185c4a49d9f390e2125a97a",
+        "path": "experiments/grammar-reference-consolidation-prep-01/b08",
+        "report": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7683256822",
+        "state": "staged-unaccepted"
+      }
+    },
+    {
+      "batch": "B09",
+      "topic": "argument.experiencer",
+      "field": "pattern/function/usage; need-or-lack claim",
+      "state": "open",
+      "minimal_change": "Допустить порядок субъекта и неодушевлённый датив; ограничить optional doubling именной группой; заменить заимствованный GTG-пример; C17 оставить только с явной пометкой повторной иллюстрации.",
+      "accepted_sha": "42108f8aceb57242e4fb7f51fcaca65826641733",
+      "origin": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7684146403",
+      "material_directory": "experiments/grammar-reference-authoring-b09"
+    },
+    {
+      "batch": "B09",
+      "topic": "clause.existential,argument.copula",
+      "field": "REPORT impersonal-haber; usage/source map event-location",
+      "state": "open",
+      "minimal_change": "Сверить список источников с claim; невыводимость события оформить как контекстное применение.",
+      "accepted_sha": "42108f8aceb57242e4fb7f51fcaca65826641733",
+      "origin": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7684146403",
+      "material_directory": "experiments/grammar-reference-authoring-b09"
+    },
+    {
+      "batch": "B10",
+      "topic": "modal.possibility",
+      "field": "contrast.distinction; usage; P10-C11; source-map.sources.ngle-28-7",
+      "state": "open",
+      "minimal_change": "Формулировать разрешение, не его выдачу; реализация возможна при сохранении модальности; coreference C11 контекстная; уточнить §28.7e/i и добавить §23.13o–q.",
+      "accepted_sha": "540ab05df53505874cd7f500dde155e9fa6c05e1",
+      "origin": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7684615353",
+      "material_directory": "experiments/grammar-reference-authoring-b10"
+    },
+    {
+      "batch": "B10",
+      "topic": "modal.necessity",
+      "field": "usage; source-map.sources.ngle-28-7",
+      "state": "open",
+      "minimal_change": "Оставить более уверенный вывод без гарантии; удалить повторную чрезмерную генерализацию о compound infinitive и отрицании.",
+      "accepted_sha": "540ab05df53505874cd7f500dde155e9fa6c05e1",
+      "origin": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7684615353",
+      "material_directory": "experiments/grammar-reference-authoring-b10"
+    },
+    {
+      "batch": "B11",
+      "topic": "condition.si",
+      "field": "usage; counterfactual/open claim; P11-C06,C08; REPORT; source-map section",
+      "state": "open",
+      "minimal_change": "Различить полярность обеих клауз; заменить повтор C09; ограничить оговорку interrogative si будущим индикативом и условным; уточнить другие формы, DPD si §1.1a и §47.8j; notify без выбора канала, coche у говорящего; пересчитать таблицу REPORT.",
+      "accepted_sha": "129a33aabc58b22479b723e6a729c1e60b3daba6",
+      "origin": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7684949755",
+      "material_directory": "experiments/grammar-reference-authoring-b11"
+    },
+    {
+      "batch": "B12",
+      "topic": "aspect.progressive",
+      "field": "function/usage/operational_limit; P12-C01,C02,C08,C09,C11–C14; REPORT",
+      "state": "open",
+      "minimal_change": "Развести estar, ir и venir по пределу и завершённости; дать один оригинальный пример закрытой серии и лексического движения с герундием; отделить процесс, объект и контекстную завершённость; aspectual вместо modal; пилоты остаются drafts, andar вне темы; C14 возможна интерпретация движения; 25 строк REPORT.",
+      "accepted_sha": "39b52b859d7be82f1f455d844049413e2fef9669",
+      "origin": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7685121802",
+      "material_directory": "experiments/grammar-reference-authoring-b12"
+    },
+    {
+      "batch": "B13",
+      "topic": "clause.cause",
+      "field": "usage; example/contrast; P13-C07–C10,C15; source-map supports",
+      "state": "open",
+      "minimal_change": "Ограничить alternation отвергнутой причиной, отличить мнение и доказательство; §25.13q; различить selected/relative por que и purposive porque; заменить заимствованные цитаты парафразами. Атрибуцию GTG C15 сохранить согласно поправке B14, уточнить локатор и §46.2m.",
+      "accepted_sha": "71aaeb98ac16392f09b1257808e7f4d10db6cb7d",
+      "origin": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7685799569",
+      "material_directory": "experiments/grammar-reference-authoring-b13",
+      "superseding_decision": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7686379160"
+    },
+    {
+      "batch": "B14",
+      "topic": "clause.purpose",
+      "field": "function/usage/contrast.distinction/regional_scope; P14-C06,C13,C14; source-map §46.9",
+      "state": "open",
+      "minimal_change": "Заменить риторический вопрос целевым оборотом; развести цели и участников; добавить ñ и контекстный контроль субъекта, убрать evening, уточнить временную границу причины и региональную применимость; отделить предполагаемое назначение от фактического использования.",
+      "accepted_sha": "d8929fbb395cbf87c5b2c79d21cc9da0a17d0a8e",
+      "origin": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7686379160",
+      "material_directory": "experiments/grammar-reference-authoring-b14"
+    },
+    {
+      "batch": "B15",
+      "topic": "preposition.por-para",
+      "field": "usage/scope/example.en; P15-C01,C10,C11",
+      "state": "open",
+      "minimal_change": "Заменить por si номинальной мотивацией и переформулировать близкий к источнику пример por no; уточнить усталость, значение suspender, интерес Eva и получателя. Пространственное пересечение дать ссылкой на B16.",
+      "accepted_sha": "885a8f270ed64e91e7126430f68291fb2ea21787",
+      "origin": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7686566010",
+      "material_directory": "experiments/grammar-reference-authoring-b15"
+    },
+    {
+      "batch": "B16",
+      "topic": "preposition.location-path",
+      "field": "usage/uncertainty; route claim/supports; REPORT §§2,7",
+      "state": "open",
+      "minimal_change": "Развести отношение и конечную точку; ограничить optional por локативными группами; multiple считается по темам между links, число строк 32. C13 уже исправлен.",
+      "accepted_sha": "870b10642d54d02145bedeaed0cf7f0fd6b88a15",
+      "origin": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7686901795",
+      "material_directory": "experiments/grammar-reference-authoring-b16"
+    },
+    {
+      "batch": "B17",
+      "topic": "argument.governed-prep",
+      "field": "REPORT §§2,3.1; usage; P17-C04; source-map gtg-cdr/§36.5l",
+      "state": "open",
+      "minimal_change": "Указать один claim на каждом из 11 links; исправить supports; описать документированные дополнения при прилагательном и ударное местоимение; проверить локатор §36.5l; уточнить attachment C04.",
+      "accepted_sha": "b2dcf9e00c7f1fa4676cd9808ef7ca879659fce8",
+      "origin": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7687295684",
+      "material_directory": "experiments/grammar-reference-authoring-b17"
+    },
+    {
+      "batch": "B18",
+      "topic": "subject.omission",
+      "field": "function/usage/contrast; P18-C04,C08,C09; source-map §33.4s; REPORT",
+      "state": "open",
+      "minimal_change": "Развести адресата и лицо, референцию и фокус/топик; уточнить ограничения нечеловеческих местоимений, синкретизм и неопределённого субъекта; условные примеры не обещают однозначную идентификацию. Проверить локатор и C1–C2, если остаётся ссылка на исключения.",
+      "accepted_sha": "a556301911c1780e97ea216d6791672ce6b73c64",
+      "origin": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7688170052",
+      "material_directory": "experiments/grammar-reference-authoring-b18"
+    },
+    {
+      "batch": "B19",
+      "topic": "se.lexical",
+      "field": "usage/contrast; P19-C02,C07; source-map meaning-alternation; REPORT header",
+      "state": "open",
+      "minimal_change": "Ограничить acordar и selected a указанными рамками; привести jactarse de, явно неисчерпывающий список. Добавить проверенный TL DEM despedir I.1–2, II с происхождением; исправить статус родителя и число контрастов.",
+      "accepted_sha": "488a5a1ed87c88d8570e41b129107359035dd45c",
+      "origin": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7688934232",
+      "material_directory": "experiments/grammar-reference-authoring-b19"
+    },
+    {
+      "batch": "B20",
+      "topic": "se.reciprocal-reflexive",
+      "field": "function/usage/contrast; source-map claims; REPORT header",
+      "state": "open",
+      "minimal_change": "Описать кореференцию без утверждения о личном исполнении; контекст тоже снимает неоднозначность; уточнить mismo и entre, отделить эмфазу от объекта и lexical se; исправить статус родителя.",
+      "accepted_sha": "8831b4c6bf81639c99dc6dd8cead95eecd74ac53",
+      "origin": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7689683463",
+      "material_directory": "experiments/grammar-reference-authoring-b20"
+    },
+    {
+      "batch": "B21",
+      "topic": "tense.present-frames",
+      "field": "pattern/function/uncertainty/usage; P21-C01,C07,C11,C12,C14,C18",
+      "state": "open",
+      "minimal_change": "Ограничить simple present indicative; не выводить исключения или наступление запланированного; разделить две EN интерпретации C14; убрать аудит-формулировки и уточнить прошлый контекст.",
+      "accepted_sha": "3903332bbe93256e8c5ea423dba2c3787ff57186",
+      "origin": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7690008230",
+      "material_directory": "experiments/grammar-reference-authoring-b21"
+    },
+    {
+      "batch": "B22",
+      "topic": "mood.fact-evaluation",
+      "field": "function/pattern/usage; source-map §25.3z/24.7z; P22-C03,C07,C15; REPORT §3",
+      "state": "open",
+      "minimal_change": "Убрать сравнение частот и дословные примеры источника; уточнить обычное управление и статус ситуации в вопросах; отметить синкретизм и отсутствие внешней верификации факта, объяснить негативные контроли по конструкции.",
+      "accepted_sha": "962b7dde884e3a6d94a82297877a0d63e93cd78d",
+      "origin": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7690305258",
+      "material_directory": "experiments/grammar-reference-authoring-b22"
+    },
+    {
+      "batch": "B23",
+      "topic": "tense.future-time",
+      "field": "usage; P23-C02,C05; source-map notes",
+      "state": "open",
+      "minimal_change": "Уточнить момент наступления и допустимых субъектов termine; убрать повтор про намерение и неиспользуемые тенденции.",
+      "accepted_sha": "c034e1157e5f6dac568bd869f158dff22bbf5747",
+      "origin": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7691036864",
+      "material_directory": "experiments/grammar-reference-authoring-b23"
+    },
+    {
+      "batch": "B24",
+      "topic": "mood.desire",
+      "field": "function/usage/contrast; P24-C02,C05,C07,C09,C10,C12,C14,C16; source-map ngle-25-4; REPORT",
+      "state": "open",
+      "minimal_change": "Уточнить seleсtion по значению предиката, просьбу и исполнение; убрать приданный gender/actor; правильно описать nadie и conditional. Использовать корректный URL §25.4 с provenance TL, PCIC index-only. Убрать servers и сверить перечень прямых страниц.",
+      "accepted_sha": "d38a8e958f4dbe2ff635e8fa9a7b7d33c07e7ca3",
+      "origin": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7691375303",
+      "material_directory": "experiments/grammar-reference-authoring-b24"
+    },
+    {
+      "batch": "B25",
+      "topic": "mood.assertion",
+      "field": "function/contrast; P25-C06,C07,C10–C12,C13,C15,C16; source-map §25.7o/ñ/i",
+      "state": "open",
+      "minimal_change": "Ограничить alternation отрицанием negar/dudar, описать negative raising как вывод; сохранять контекст, синкретизм и неопределённый gender; не выводить оплату из квитанции и не считать tal vez категорическим триггером.",
+      "accepted_sha": "a8d53dbf673287105eefee5829b00bc65250fb1e",
+      "origin": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7691670538",
+      "material_directory": "experiments/grammar-reference-authoring-b25"
+    },
+    {
+      "batch": "B26",
+      "topic": "mood.directives",
+      "field": "function/usage/uncertainty; P26-C03,C05,C09,C10,C12,C14,C18,C19; REPORT §9",
+      "state": "open",
+      "minimal_change": "Ограничить правило стандартными спрягаемыми императивами; уточнить clitic llevarse и scope todavía; поправить EN и ojalá как соседний контраст B24.",
+      "accepted_sha": "64721db1e54d7a2773df9ac79ab0daaaae9a1d0b",
+      "origin": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7691971831",
+      "material_directory": "experiments/grammar-reference-authoring-b26"
+    },
+    {
+      "batch": "B27",
+      "topic": "address.systems",
+      "field": "usage/uncertainty; source-map group-inclusion, §16.2r/s, §16.15v, §4.7b и PCIC; P27-C03,C05,C07,C08,C10,C11,C14,C15; REPORT",
+      "state": "open",
+      "minimal_change": "Ограничить включение адресата буквальными vosotros/ustedes; развести author plural и sociative; исправить verbal-only vs pronominal-only voseo, указатели и доказательность PCIC. Исправить EN и контекстные объяснения без выдуманного пола, знакомства и поездки.",
+      "accepted_sha": "4e22607832c4bc466f30725a018840f905073c6d",
+      "origin": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7692337223",
+      "material_directory": "experiments/grammar-reference-authoring-b27"
+    },
+    {
+      "batch": "B28",
+      "topic": "relative.restrictive",
+      "field": "claim restrictive; operational_limit; P28-C01,C04,C06,C07,C09,C10,C12,C14; source-map PCIC; REPORT §6",
+      "state": "open",
+      "minimal_change": "Ослабить тест удаления restrictive и отделить содержание supplement; clausal antecedent — reading, не diagnostic; уточнить согласование и two-group contrast; признать синкретизм, lo cual и границы контекстных выводов.",
+      "accepted_sha": "49297298d0f6839eaab2954e47c7696f1c2350e5",
+      "origin": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7692761402",
+      "material_directory": "experiments/grammar-reference-authoring-b28"
+    },
+    {
+      "batch": "B29",
+      "topic": "argument.human-object",
+      "field": "P29-C03,C06.explanation; REPORT counts",
+      "state": "open",
+      "minimal_change": "Оставить неопределённость attachment; unmarked indefinite object; 6 изменённых spans и 1 короче трёх слов.",
+      "accepted_sha": "7b02f1df299312f1772a923fbacf5fab5d02b0fb",
+      "origin": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7694255713",
+      "material_directory": "experiments/grammar-reference-authoring-b29"
+    },
+    {
+      "batch": "B30",
+      "topic": "agreement.nominal",
+      "field": "cases/ledger dos",
+      "state": "open",
+      "minimal_change": "Описать отсутствие видимого родового контраста, сохранив возможность синтаксического согласования.",
+      "accepted_sha": "b8d77fe613f631cfab90d0294320458dc32ce8de",
+      "origin": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7695083552",
+      "material_directory": "experiments/grammar-reference-authoring-b30"
+    },
+    {
+      "batch": "B31",
+      "topic": "determiner.identifiability",
+      "field": "source-map §14.1a/14.3 supports; usage",
+      "state": "open",
+      "minimal_change": "Обобщить на знакомство с референтом, убрать категорически мужскую формулировку для feminine el и аудит-оговорки.",
+      "accepted_sha": "27a0a6cdfe77d9c97784d101740fc7c9e609584c",
+      "origin": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7698160017",
+      "material_directory": "experiments/grammar-reference-authoring-b31"
+    },
+    {
+      "batch": "B32",
+      "topic": "tense.epistemic",
+      "field": "changed spans P32-C19–C21 verification",
+      "state": "verification-only",
+      "minimal_change": "Компонентный и source-exemplar screen отдельно не подтверждены TL; при финальной проверке зафиксировать обе метрики отдельно. Исправленные spans остаются базой.",
+      "accepted_sha": "0f63bef52ee3022bd4b3bbc9712843c379f13e6b",
+      "origin": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7702907842",
+      "material_directory": "experiments/grammar-reference-authoring-b32"
+    },
+    {
+      "batch": "B33",
+      "topic": "se.change-state",
+      "field": "source-map §41.13 limit",
+      "state": "open",
+      "minimal_change": "Уточнить локатор w либо удалить неподдержанную ссылку, сохранив принятое различие.",
+      "accepted_sha": "65bb04f7a1f01b747a98702405873d3259a9b3d4",
+      "origin": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7710287599",
+      "material_directory": "experiments/grammar-reference-authoring-b33"
+    },
+    {
+      "batch": "B34",
+      "topic": "scope.clausal-negation",
+      "field": "REPORT extraction and changed-span screen",
+      "state": "verification-only",
+      "minimal_change": "Числа относятся к разным способам извлечения; отдельно воспроизвести near-verbatim/source screen при финальном gate, C13–C15 уже исправлены.",
+      "accepted_sha": "00a5eed839e15285ed9118e01a7d3c0de9a843da",
+      "origin": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7711433624",
+      "material_directory": "experiments/grammar-reference-authoring-b34"
+    },
+    {
+      "batch": "B05",
+      "topic": "modal.hay-que",
+      "field": "P05-C13 wording",
+      "state": "fixed",
+      "minimal_change": "Сохранить уже принятое исправление первого лица множественного числа.",
+      "accepted_sha": "617da00f48fc58fc7b9791725214cfcd6722219a",
+      "origin": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7678916873",
+      "material_directory": "experiments/grammar-reference-authoring-b05",
+      "source_packet": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7678283531"
+    },
+    {
+      "batch": "B32",
+      "topic": "tense.epistemic",
+      "field": "P32-C19–C21.links",
+      "state": "fixed",
+      "minimal_change": "Сохранить утверждённые в FIX-01 границы; отдельная задача проверки зафиксирована выше.",
+      "accepted_sha": "0f63bef52ee3022bd4b3bbc9712843c379f13e6b",
+      "origin": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7702907842",
+      "material_directory": "experiments/grammar-reference-authoring-b32"
+    },
+    {
+      "batch": "B33",
+      "topic": "se.change-state",
+      "field": "P33-C13; P33-C06,C08,C12,C14",
+      "state": "fixed",
+      "minimal_change": "Сохранить принятые замены и классификацию медиопассива в FIX-01.",
+      "accepted_sha": "65bb04f7a1f01b747a98702405873d3259a9b3d4",
+      "origin": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7710287599",
+      "material_directory": "experiments/grammar-reference-authoring-b33"
+    },
+    {
+      "batch": "B34",
+      "topic": "scope.clausal-negation",
+      "field": "P34-C13–C15.links; C03,C06,C07,C15.explanation",
+      "state": "fixed",
+      "minimal_change": "Сохранить FIX-01, включая точные отрицательные границы и разницу scope/focus.",
+      "accepted_sha": "00a5eed839e15285ed9118e01a7d3c0de9a843da",
+      "origin": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7711433624",
+      "material_directory": "experiments/grammar-reference-authoring-b34"
+    }
+  ],
+  "pilot_packets": [
+    {
+      "packet": 1,
+      "topic": "aspect.habit",
+      "disposition": "minimal-repair",
+      "field": "usage; C01.explanation",
+      "action": "Указать исключение будущего, условного и императива по DPD soler §1; в C01 отделить привычку от надежды как контекста выбора наклонения. Сверить PREP.",
+      "sha": "041cbf24b5760ed90f3a938eb574c71b5935ffe3",
+      "decision": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7678267779",
+      "entry": "experiments/grammar-reference-design-01/pilot-reference.json",
+      "cases": "experiments/grammar-reference-design-01/pilot-context.json",
+      "source_map": "experiments/grammar-reference-design-01/source-map.json",
+      "claims": [
+        {
+          "id": "meaning",
+          "status": "supported",
+          "sources": [
+            "soler"
+          ]
+        },
+        {
+          "id": "forms",
+          "status": "supported",
+          "sources": [
+            "soler"
+          ]
+        },
+        {
+          "id": "analysis",
+          "status": "unverified",
+          "sources": []
+        }
+      ],
+      "examples": [
+        "aspect.habit.example",
+        "aspect.habit.contrast"
+      ],
+      "evidence": [
+        {
+          "case": "C01",
+          "status": "linked",
+          "link_indices": [
+            0
+          ]
+        }
+      ],
+      "candidate": {
+        "sha": "aef99fa296ca3ef53185c4a49d9f390e2125a97a",
+        "path": "experiments/grammar-reference-consolidation-prep-01/pilot",
+        "report": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7683256822",
+        "state": "staged-unaccepted"
+      }
+    },
+    {
+      "packet": 1,
+      "topic": "aspect.continue",
+      "disposition": "minimal-repair",
+      "field": "function; C03.explanation",
+      "action": "Приписать продолжение seguir и связке sigue + sin в C03; герундий сам продолжения не выражает. Проверить границы interruption/absence и PREP.",
+      "sha": "041cbf24b5760ed90f3a938eb574c71b5935ffe3",
+      "decision": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7678267779",
+      "entry": "experiments/grammar-reference-design-01/pilot-reference.json",
+      "cases": "experiments/grammar-reference-design-01/pilot-context.json",
+      "source_map": "experiments/grammar-reference-design-01/source-map.json",
+      "claims": [
+        {
+          "id": "meaning",
+          "status": "supported",
+          "sources": [
+            "gerund",
+            "gerund-alt"
+          ]
+        },
+        {
+          "id": "interruption",
+          "status": "inference",
+          "sources": [
+            "gerund"
+          ]
+        },
+        {
+          "id": "absence",
+          "status": "supported",
+          "sources": [
+            "gerund"
+          ]
+        }
+      ],
+      "examples": [
+        "aspect.continue.example",
+        "aspect.continue.contrast"
+      ],
+      "evidence": [
+        {
+          "case": "C02",
+          "status": "linked",
+          "link_indices": [
+            0
+          ]
+        },
+        {
+          "case": "C03",
+          "status": "linked",
+          "link_indices": [
+            0
+          ]
+        },
+        {
+          "case": "C05",
+          "status": "multiple",
+          "link_indices": [
+            1
+          ]
+        }
+      ],
+      "candidate": {
+        "sha": "aef99fa296ca3ef53185c4a49d9f390e2125a97a",
+        "path": "experiments/grammar-reference-consolidation-prep-01/pilot",
+        "report": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7683256822",
+        "state": "staged-unaccepted"
+      }
+    },
+    {
+      "packet": 1,
+      "topic": "aspect.elapsed",
+      "disposition": "minimal-review",
+      "field": "usage; duration/absence/endpoint; C04",
+      "action": "Сверить длительность и отсутствие действия с aspect.continue и отсутствие обязательной кульминации с B12. Точечной правки TL для C04 нет.",
+      "sha": "041cbf24b5760ed90f3a938eb574c71b5935ffe3",
+      "decision": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7678267779",
+      "entry": "experiments/grammar-reference-design-01/pilot-reference.json",
+      "cases": "experiments/grammar-reference-design-01/pilot-context.json",
+      "source_map": "experiments/grammar-reference-design-01/source-map.json",
+      "claims": [
+        {
+          "id": "duration",
+          "status": "supported",
+          "sources": [
+            "gerund",
+            "llevar"
+          ]
+        },
+        {
+          "id": "absence",
+          "status": "supported",
+          "sources": [
+            "llevar"
+          ]
+        },
+        {
+          "id": "endpoint",
+          "status": "inference",
+          "sources": [
+            "gerund"
+          ]
+        }
+      ],
+      "examples": [
+        "aspect.elapsed.example",
+        "aspect.elapsed.contrast"
+      ],
+      "evidence": [
+        {
+          "case": "C04",
+          "status": "linked",
+          "link_indices": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "packet": 2,
+      "topic": "concession.aunque",
+      "disposition": "targeted-contrast-rewrite",
+      "field": "contrast; usage; C06.en/explanation",
+      "action": "Добавить информативный индикатив и субхунктив принятого факта; сохранить существующий контраст факта и гипотезы в одном наклонении. В C06 сохранить варианты лица и несовпадения субъектов. Сверить PREP.",
+      "sha": "041cbf24b5760ed90f3a938eb574c71b5935ffe3",
+      "decision": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7678267779",
+      "entry": "experiments/grammar-reference-design-01/pilot-reference.json",
+      "cases": "experiments/grammar-reference-design-01/pilot-context.json",
+      "source_map": "experiments/grammar-reference-design-01/source-map.json",
+      "claims": [
+        {
+          "id": "function",
+          "status": "supported",
+          "sources": [
+            "aunque"
+          ]
+        },
+        {
+          "id": "background",
+          "status": "supported",
+          "sources": [
+            "aunque-info",
+            "aunque"
+          ]
+        },
+        {
+          "id": "resolution",
+          "status": "inference",
+          "sources": [
+            "aunque-info"
+          ]
+        }
+      ],
+      "examples": [
+        "concession.aunque.example",
+        "concession.aunque.contrast"
+      ],
+      "evidence": [
+        {
+          "case": "C05",
+          "status": "multiple",
+          "link_indices": [
+            0
+          ]
+        },
+        {
+          "case": "C06",
+          "status": "ambiguous",
+          "link_indices": [
+            0
+          ]
+        }
+      ],
+      "candidate": {
+        "sha": "aef99fa296ca3ef53185c4a49d9f390e2125a97a",
+        "path": "experiments/grammar-reference-consolidation-prep-01/pilot",
+        "report": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7683256822",
+        "state": "staged-unaccepted"
+      }
+    },
+    {
+      "packet": 3,
+      "topic": "relative.nonidentified",
+      "disposition": "source-resolution",
+      "field": "usage; mood/limit; C10/C17",
+      "action": "Проверить NGLE §25.10 и исправить вывод об обязательной идентифицированности при индикативе в заданном контексте поиска. C17 сохранить как contrast. Развести наклонение и тип присоединения из B28. Сверить PREP.",
+      "sha": "041cbf24b5760ed90f3a938eb574c71b5935ffe3",
+      "decision": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7678267779",
+      "entry": "experiments/grammar-reference-design-01/pilot-reference.json",
+      "cases": "experiments/grammar-reference-design-01/pilot-context.json",
+      "source_map": "experiments/grammar-reference-design-01/source-map.json",
+      "claims": [
+        {
+          "id": "mood",
+          "status": "supported",
+          "sources": [
+            "relative",
+            "relative-alt"
+          ]
+        },
+        {
+          "id": "limit",
+          "status": "inference",
+          "sources": [
+            "relative"
+          ]
+        }
+      ],
+      "examples": [
+        "relative.nonidentified.example",
+        "relative.nonidentified.contrast"
+      ],
+      "evidence": [
+        {
+          "case": "C10",
+          "status": "linked",
+          "link_indices": [
+            0
+          ]
+        },
+        {
+          "case": "C17",
+          "status": "linked",
+          "link_indices": [
+            0
+          ]
+        }
+      ],
+      "candidate": {
+        "sha": "aef99fa296ca3ef53185c4a49d9f390e2125a97a",
+        "path": "experiments/grammar-reference-consolidation-prep-01/pilot",
+        "report": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7683256822",
+        "state": "staged-unaccepted"
+      }
+    },
+    {
+      "packet": 4,
+      "topic": "tense.perfective-view",
+      "disposition": "minimal-repair",
+      "field": "usage; achievement; C09.explanation",
+      "action": "Развести ограниченную перспективу и достижение; C09 no le salía выражает неудачу в момент отсчёта. Сверить с B07 и B12. Проверить PREP.",
+      "sha": "041cbf24b5760ed90f3a938eb574c71b5935ffe3",
+      "decision": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7678267779",
+      "entry": "experiments/grammar-reference-design-01/pilot-reference.json",
+      "cases": "experiments/grammar-reference-design-01/pilot-context.json",
+      "source_map": "experiments/grammar-reference-design-01/source-map.json",
+      "claims": [
+        {
+          "id": "viewpoint",
+          "status": "supported",
+          "sources": [
+            "past"
+          ]
+        },
+        {
+          "id": "achievement",
+          "status": "inference",
+          "sources": [
+            "past"
+          ]
+        }
+      ],
+      "examples": [
+        "tense.perfective-view.example",
+        "tense.perfective-view.contrast"
+      ],
+      "evidence": [
+        {
+          "case": "C09",
+          "status": "linked",
+          "link_indices": [
+            0
+          ]
+        }
+      ],
+      "candidate": {
+        "sha": "aef99fa296ca3ef53185c4a49d9f390e2125a97a",
+        "path": "experiments/grammar-reference-consolidation-prep-01/pilot",
+        "report": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7683256822",
+        "state": "staged-unaccepted"
+      }
+    },
+    {
+      "packet": 4,
+      "topic": "condition.de-inf",
+      "disposition": "minimal-review",
+      "field": "usage; conditional/time; C12",
+      "action": "Сверить сложный инфинитив как прошлую альтернативу с исходно открытым условием; сопоставить разделение полярности B11. Отдельной правки TL для C12 нет.",
+      "sha": "041cbf24b5760ed90f3a938eb574c71b5935ffe3",
+      "decision": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7678267779",
+      "entry": "experiments/grammar-reference-design-01/pilot-reference.json",
+      "cases": "experiments/grammar-reference-design-01/pilot-context.json",
+      "source_map": "experiments/grammar-reference-design-01/source-map.json",
+      "claims": [
+        {
+          "id": "conditional",
+          "status": "supported",
+          "sources": [
+            "conditional",
+            "conditional-alt"
+          ]
+        },
+        {
+          "id": "time",
+          "status": "inference",
+          "sources": [
+            "conditional"
+          ]
+        }
+      ],
+      "examples": [
+        "condition.de-inf.example",
+        "condition.de-inf.contrast"
+      ],
+      "evidence": [
+        {
+          "case": "C12",
+          "status": "linked",
+          "link_indices": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "packet": 5,
+      "topic": "se.affected",
+      "disposition": "minimal-review",
+      "field": "dative/se-role/entailment; C08",
+      "action": "Сопоставить затронутость и смену состояния с B33. Сохранить неопределённость владения и агентивности; отдельно проверить C08 и намеренный контраст.",
+      "sha": "041cbf24b5760ed90f3a938eb574c71b5935ffe3",
+      "decision": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7678267779",
+      "entry": "experiments/grammar-reference-design-01/pilot-reference.json",
+      "cases": "experiments/grammar-reference-design-01/pilot-context.json",
+      "source_map": "experiments/grammar-reference-design-01/source-map.json",
+      "claims": [
+        {
+          "id": "dative",
+          "status": "supported",
+          "sources": [
+            "dative"
+          ]
+        },
+        {
+          "id": "se-role",
+          "status": "supported",
+          "sources": [
+            "change-state",
+            "dative"
+          ]
+        },
+        {
+          "id": "entailment",
+          "status": "inference",
+          "sources": [
+            "change-state",
+            "dative"
+          ]
+        }
+      ],
+      "examples": [
+        "se.affected.example",
+        "se.affected.contrast"
+      ],
+      "evidence": [
+        {
+          "case": "C08",
+          "status": "linked",
+          "link_indices": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "packet": 5,
+      "topic": "lex.realize",
+      "disposition": "minimal-review",
+      "field": "sense/complement; C11",
+      "action": "Сверить лексическое значение и режим дополнения. Замечание по surprise относится к C07 вне launch; отдельной правки TL для C11 нет.",
+      "sha": "041cbf24b5760ed90f3a938eb574c71b5935ffe3",
+      "decision": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7678267779",
+      "entry": "experiments/grammar-reference-design-01/pilot-reference.json",
+      "cases": "experiments/grammar-reference-design-01/pilot-context.json",
+      "source_map": "experiments/grammar-reference-design-01/source-map.json",
+      "claims": [
+        {
+          "id": "sense",
+          "status": "supported",
+          "sources": [
+            "realize"
+          ]
+        },
+        {
+          "id": "complement",
+          "status": "supported",
+          "sources": [
+            "realize-de"
+          ]
+        }
+      ],
+      "examples": [
+        "lex.realize.example",
+        "lex.realize.contrast"
+      ],
+      "evidence": [
+        {
+          "case": "C11",
+          "status": "linked",
+          "link_indices": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "packet": 6,
+      "topic": "scope.not-all",
+      "disposition": "minimal-review",
+      "field": "scope/implication; C13",
+      "action": "Сопоставить контроль B34 C15 и границы B08; сохранить область действия универсального квантора без вывода точного числа. Отдельной правки TL для C13 нет.",
+      "sha": "041cbf24b5760ed90f3a938eb574c71b5935ffe3",
+      "decision": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7678267779",
+      "entry": "experiments/grammar-reference-design-01/pilot-reference.json",
+      "cases": "experiments/grammar-reference-design-01/pilot-context.json",
+      "source_map": "experiments/grammar-reference-design-01/source-map.json",
+      "claims": [
+        {
+          "id": "scope",
+          "status": "supported",
+          "sources": [
+            "scope"
+          ]
+        },
+        {
+          "id": "implication",
+          "status": "inference",
+          "sources": [
+            "scope"
+          ]
+        }
+      ],
+      "examples": [
+        "scope.not-all.example",
+        "scope.not-all.contrast"
+      ],
+      "evidence": [
+        {
+          "case": "C13",
+          "status": "linked",
+          "link_indices": [
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "packet": 7,
+      "topic": "address.voseo",
+      "disposition": "minimal-review",
+      "field": "address/regional; C14",
+      "action": "Сверить смешанные парадигмы с B27 и предел региональной метки; не выводить страну по форме. Разделение темы или изменение классификации потребует решения TL.",
+      "sha": "041cbf24b5760ed90f3a938eb574c71b5935ffe3",
+      "decision": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7678267779",
+      "entry": "experiments/grammar-reference-design-01/pilot-reference.json",
+      "cases": "experiments/grammar-reference-design-01/pilot-context.json",
+      "source_map": "experiments/grammar-reference-design-01/source-map.json",
+      "claims": [
+        {
+          "id": "address",
+          "status": "supported",
+          "sources": [
+            "voseo"
+          ]
+        },
+        {
+          "id": "regional",
+          "status": "supported",
+          "sources": [
+            "voseo"
+          ]
+        }
+      ],
+      "examples": [
+        "address.voseo.example",
+        "address.voseo.contrast"
+      ],
+      "evidence": [
+        {
+          "case": "C14",
+          "status": "linked",
+          "link_indices": [
+            0
+          ]
+        }
+      ]
+    }
+  ],
+  "out_of_launch": {
+    "topic": "degree.lo-que",
+    "case": "C07",
+    "stage": "core",
+    "action": "Сохранить черновик вне launch и замечание TL об отсутствии вывода эмоционального удивления.",
+    "origin": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7678267779"
+  },
+  "integration_decisions": [
+    {
+      "id": "source-identity",
+      "state": "proposed",
+      "action": "Хранить batch/source ID отдельно от passage identity; при конфликте локатора или доступа останавливать сведение, сохранять привязку claim и исходную семантику."
+    },
+    {
+      "id": "repeated-spans",
+      "state": "review",
+      "locations": [
+        "B06:P06-C05.links[0]",
+        "B06:P06-C06.links[0]",
+        "B06:P06-C10.links[0]",
+        "B06:P06-C15.links[0]"
+      ],
+      "action": "Оставить как повтор одинаковой конструкции в разных контекстах при подтверждении TL; span не является глобальным идентификатором."
+    },
+    {
+      "id": "B05-ledger",
+      "state": "open",
+      "action": "Создать проверяемый ledger из утверждённого пакета и принятого отчёта, сохранить происхождение claim и не обозначать как исполнителем пройденную проверку оригинала.",
+      "origin": "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7678283531"
+    }
+  ]
+}
