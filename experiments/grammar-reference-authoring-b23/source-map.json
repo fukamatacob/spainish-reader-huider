@@ -1,0 +1,83 @@
+{
+ "version": 1,
+ "sources": {
+  "ngle-23-14": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/el-futuro-simple-cantar%C3%A9-futuros-sint%C3%A9ticos-y-anal%C3%ADticos",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/el-futuro-simple-cantar%C3%A9-futuros-sint%C3%A9ticos-y-anal%C3%ADticos",
+   "section": "NGLE §23.14a, §23.14d, §23.14e, §23.14h, §23.14k, §23.14r and §23.14s",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§23.14a defines the simple future as locating a situation after the moment of speech, an absolute time that can nevertheless be related to a shifted reference point such as the historical present (§23.6b). §23.14d shows that future forms with coming events take various speech-act values (orders, requests, promises, commitments) depending on person, predicate and context: for instance second-person futures are read as requests or commands and first-person ones as promises. §23.14e and §23.14h classify the common temporal interpretations and state that all the listed sentences can express predictions while also carrying further values; they also note that the future of conjecture is treated separately. §23.14k explains that the modal reading of the future arises in contexts that also allow the temporal one, so the listener chooses by situation. §23.14r compares the synthetic future with analytic or periphrastic alternatives such as ir a + infinitive, and notes that the synthetic future is used across varieties for coming events whether or not the speaker is involved. §23.14s notes that ir a + infinitive can carry conjecture alongside the prospective content.",
+   "limit": "§23.14 describes the range of readings of the synthetic future; it gives no frequency or regional ranking for the constructions compared here and does not treat the theoretical tense/aspect dispute. Statements about varieties elsewhere on the page are not used in this article."
+  },
+  "ngle-28-8": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/per%C3%ADfrasis-de-infinitivo-iii-per%C3%ADfrasis-temporales-y-aspectuales-el-verbo-ir",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/per%C3%ADfrasis-de-infinitivo-iii-per%C3%ADfrasis-temporales-y-aspectuales-el-verbo-ir",
+   "section": "NGLE §28.8a, §28.8c, §28.8d, §28.8e, §28.8f, §28.8i, §28.8j and §28.8n",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§28.8a states that the temporal dimension predominates in ir a + infinitive. §28.8c explains that the periphrasis competes with the future and the conditional for posteriority and has prospective value, being anchored to the moment of speech in the present or to an earlier moment in a past tense. §28.8d defines imminence as relative to expectations: with the future several time spans are possible, while the periphrasis suggests a span the speaker judges brief, and emphatic or contrastive contexts limit that judgment; the section adds that the periphrasis is more frequent in speech than in writing and is sometimes avoided in certain formal registers. §28.8e lists discourse values of the present periphrasis (announcement, warning, threat, request, resolution, intention) and observes that the future is often admitted in the same contexts with greater firmness. §28.8f contrasts a conjectural future with the periphrasis, which does not usually take the modal uses. §28.8i and §28.8j treat the auxiliary as presenting a later event in relation to a reference point, without requiring the subject to intend it. §28.8n treats ir as a verb of motion with a purpose clause, distinct from the auxiliary use.",
+   "limit": "§28.8 describes the periphrasis and notes relative tendencies without giving frequencies or regional rankings usable as claims here; its remarks about registers and about varieties are not turned into learner-prose comparisons. The theoretical classification of the construction is left open."
+  },
+  "ngle-23-16": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/tiempos-compuestos-no-orientados-directamente-desde--el-momento-del-habla-el-pret%C3%A9rito-pluscuamperfecto-hab%C3%ADa-cantado-el-pret%C3%A9rito-anterior-hube-cantado-el-futuro-compuesto-habr%C3%A9-cantado-el-condicional-compuesto-habr%C3%ADa-cantado",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/tiempos-compuestos-no-orientados-directamente-desde--el-momento-del-habla-el-pret%C3%A9rito-pluscuamperfecto-hab%C3%ADa-cantado-el-pret%C3%A9rito-anterior-hube-cantado-el-futuro-compuesto-habr%C3%A9-cantado-el-condicional-compuesto-habr%C3%ADa-cantado",
+   "section": "NGLE §23.16ñ, §23.16o, §23.16p, §23.16q and §23.16u",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§23.16ñ presents habré cantado as an antefuturo, a time earlier than another time that is itself later than the moment of speech, and contrasts it with the simple future in parallel schemes: with the same later anchor the simple future is simultaneous and the compound is anterior. §23.16o explains that the adverb ya is admitted before the compound future but not before the simple future in those schemes, and that the simultaneity of the simple future is really immediate posteriority determined by cuando. §23.16p shows how time adjuncts make the relations explicit. §23.16q states that the compound future denotes a coming action that is earlier than another future action, and that it is rare with atelic predicates that resist the kind of event localisation the form requires. §23.16u distinguishes a purely temporal reading of habré cantado in which time adjuncts may designate the point where the event is located or a later point before which the action takes place, the so-called phase interpretation.",
+   "limit": "§23.16 treats the compound future alongside other non-deictic compound tenses; it gives no frequency ranking, and its conjectural uses are recorded only as a boundary here. No claim is made that the form guarantees real-world completion."
+  },
+  "gtg-futuro-compuesto": {
+   "url": "https://www.rae.es/gtg/futuro-compuesto-de-indicativo",
+   "retrieved_url": "https://temporalweb.asale.org/gtg/futuro-compuesto-de-indicativo",
+   "section": "GTG entry «futuro compuesto de indicativo» (temporal definition and complementaria information)",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "The entry defines the futuro compuesto de indicativo as a relative tense of the indicative with perfective aspect that refers to actions, processes or states that are coming and at the same time earlier than other situations also located in the future. It states that the form is built with the simple future of the auxiliary haber plus the participle of the conjugated verb, and that the auxiliary carries person, number, tense and mood. It records that, like the simple future, the compound often admits a modal interpretation expressing supposition or possibility, the future of conjecture, and that this reading generally corresponds to a perfect tense plus a modal marker.",
+   "limit": "The GTG entry is a glossary definition; it does not rank constructions, give frequencies or decide the theoretical tense/aspect dispute. Its conjectural reading is recorded as a boundary, not as the article's target."
+  }
+ },
+ "topics": [
+  {
+   "topic": "tense.future-time",
+   "claims": [
+    {
+     "id": "simple-future",
+     "claim": "The simple future is a single conjugated form that locates a situation after the moment of speech and, in context, can be related to a shifted reference point. It can carry predictions but also promises, commitments, requests or other speech-act values depending on person, predicate and context. A future prediction does not establish that the event will actually happen, and a future form can also be read conjecturally in suitable contexts. Catalog canonical: tense.future-time.simple-future (its own canonical, not remapped).",
+     "status": "supported",
+     "sources": [
+      "ngle-23-14"
+     ]
+    },
+    {
+     "id": "planned-prospective",
+     "claim": "The construction ir a + infinitive presents a later event in relation to a reference point, usually the moment of speech in the present. It covers intentional plans and also predictions based on present circumstances, so the subject need not intend the event. Imminence is relative to expectations, and the construction is compatible with distant future horizons. With ir as a verb of motion plus a purpose clause the reading is movement to a place, not the auxiliary. Catalog canonical: aspect.prospective.prospective.",
+     "status": "supported",
+     "sources": [
+      "ngle-28-8",
+      "ngle-23-14"
+     ]
+    },
+    {
+     "id": "future-perfect-time",
+     "claim": "The future perfect combines the future of haber with a participle and places a situation before a later reference point, so the situation is coming relative to the moment of speech and anterior to that point. Time adjuncts can designate the point where the event is located or a later point by which it is completed. The form does not verify that the event has actually happened, and the same form also has a conjectural reading about an earlier situation. Catalog canonical: tense.anterior.future-anterior.",
+     "status": "supported",
+     "sources": [
+      "ngle-23-16",
+      "gtg-futuro-compuesto"
+     ]
+    },
+    {
+     "id": "futurate-present",
+     "claim": "A present indicative form can refer to a situation after the moment of speech when a time expression or other contextual cues supply the anchor. This prospective present usually needs such an anchor, though it is not universally an explicit time adverb. The form stays morphologically present, and the reading can report a schedule, a plan or a firm statement without establishing that the event will take place. Catalog canonical: tense.future-time.futurate-present, already reached by the scheduled reading of the present-tense article.",
+     "status": "supported",
+     "sources": [
+      "ngle-23-6"
+     ]
+    }
+   ],
+   "operational_limit": "A comparative temporal article over four constructions — simple future, ir a + infinitive, future perfect and prospective present — read from the relevant present point. Other modal, speech-act and retrospective uses are boundaries only. It does not treat the full paradigm, does not give frequency, regional or register comparisons, and does not rank forms for certainty."
+  }
+ ]
+}
