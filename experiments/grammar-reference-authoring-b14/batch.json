@@ -1,0 +1,321 @@
+{
+ "version": 1,
+ "batch_id": "B14",
+ "entries": [
+  {
+   "id": "clause.purpose",
+   "pattern": "para / para que / a + infinitive / a fin de (que)",
+   "function": "A final clause states the intended outcome of an action, the function something is designed for, or the purpose of saying something. It presents an aim and does not assert that the aim was reached.",
+   "usage": "A purpose clause states the intended outcome of an action, not its cause or result. Llamé al fontanero para revisar la caldera gives an aim, not a report of the boiler's condition. Cause looks back at what produced a situation, result at what followed, purpose forward at what someone wants. Purpose does not assert fulfilment or establish that a future event will occur. Purpose after a motion verb with a + infinitive (Vengo a ayudarte) is a related recognition pattern, but not every a + infinitive is purposive.\n\nPara + infinitive usually lets the main subject supply the understood subject: Ahorro para viajar means I do the travelling. That is a strong default, not a rule. A direct object, a dative or the agent of a passive can control the infinitive instead: Lo eligieron para coordinar el turno is about the person chosen. A finite clause can also be same-subject when the main subject is a patient: La biblioteca fue cerrada para que pudiera fumigarse. Caribbean Spanish documents an explicit preverbal subject with para + infinitive; a recognition point, not the standard.\n\nPara que + subjunctive commonly introduces a different participant: Dejé la luz encendida para que la encontraras. Who is meant, not grammatical person, differs; the subjunctive marks purpose, not doubt or untruth. It cuts both ways: infinitives can be object-controlled, and a passive can make a para que clause same-subject. A fin de que and con el fin de que work alike.\n\nA purpose clause can state intended function or design, often with servir para or a non-agentive subject: Esta tecla sirve para reiniciar el equipo; Las rampas son suaves para que suban las sillas de ruedas. No object intends anything; an implicit designer or user is understood. Function differs from the purpose of an action, a condition or a means, and nothing says the button is used or the ramps work. Purpose clauses normally need an agent; states fit only in recognised exceptions.\n\nPara can also give the purpose of speaking, not of the event: No lo he leído, para qué negarlo. The paraphrase is 'I say this so that...' or 'to be frank', with no physical mechanism. Formulas such as para ser precisos or para resumir belong here. Que after an imperative can be purposive in context (Siéntate delante, que te veamos todos); elsewhere the same que gives a reason.\n\nIn complaints and retrospective irony, para que + subjunctive can present an unwanted outcome as what happened rather than as anyone's goal: Estudié dos años para que ahora me digan que el título no vale. The PCIC inventory lists this as dissatisfaction with the result or rejection of an ensuing event. Keep it apart from ordinary failed purpose, where the goal was genuinely intended and unmet, and from concessive para ser, contrastive para que and narrative para luego. It is contextual: the subjunctive does not mean 'false', and not every para que clause reports an outcome.",
+   "example": {
+    "es": "El técnico reinició el sistema para ahorrar tiempo.",
+    "en": "The technician restarted the system to save time."
+   },
+   "contrast": {
+    "es": "El técnico reinició el sistema para que el aprendiz viera el proceso.",
+    "en": "The technician restarted the system so that the apprentice could see the process.",
+    "distinction": "Same main action, same intention, different participant in the purpose action. In the first the technician saves time; in the second the apprentice is the one meant to see. The infinitive points back to the main subject, the subjunctive names someone else, and neither sentence says what happened afterwards."
+   },
+   "claim_ids": [
+    "shared-subject-purpose",
+    "separate-subject-purpose",
+    "enablement",
+    "discourse-purpose",
+    "frustrated-outcome"
+   ],
+   "uncertainty": "The shared-subject reading of para + infinitive is a strong default, not a guarantee: object, dative or agent control and the documented Caribbean explicit subject are recognised exceptions. The subjunctive in purpose clauses marks the aim, not falsity. The complaint value is a contextual reading listed by PCIC, not a rule about mood. Concessive para ser, contrastive para que and narrative para luego are separate non-purpose uses treated here only as boundaries."
+  }
+ ],
+ "cases": [
+  {
+   "id": "P14-C01",
+   "es": "Ahorro una parte de mi sueldo para comprar un ordenador.",
+   "en": "I save part of my salary to buy a computer.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 55,
+     "text": "Ahorro una parte de mi sueldo para comprar un ordenador",
+     "topic": "clause.purpose",
+     "claim_ids": [
+      "shared-subject-purpose"
+     ]
+    }
+   ],
+   "explanation": "The person who saves is the understood buyer: the infinitive takes the main subject. The sentence states an aim and does not say that the computer has been bought."
+  },
+  {
+   "id": "P14-C02",
+   "es": "Cerramos las cortinas para dormir mejor.",
+   "en": "We close the curtains to sleep better.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 39,
+     "text": "Cerramos las cortinas para dormir mejor",
+     "topic": "clause.purpose",
+     "claim_ids": [
+      "shared-subject-purpose"
+     ]
+    }
+   ],
+   "explanation": "The same people close the curtains and are meant to sleep better. The written form can be read as present or past, and the purpose reading is the same either way; nothing states that anyone slept well."
+  },
+  {
+   "id": "P14-C03",
+   "es": "Guardé dinero para comprar una bicicleta, pero al final no pude.",
+   "en": "I saved money to buy a bicycle, but in the end I couldn't.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 63,
+     "text": "Guardé dinero para comprar una bicicleta, pero al final no pude",
+     "topic": "clause.purpose",
+     "claim_ids": [
+      "shared-subject-purpose"
+     ]
+    }
+   ],
+   "explanation": "The saver is the intended buyer. The continuation says the goal was not reached: ordinary failed purpose, where the aim was real and simply unmet, not an unwanted outcome presented as a complaint."
+  },
+  {
+   "id": "P14-C04",
+   "es": "Dejé la llave debajo del felpudo para que pudieras entrar.",
+   "en": "I left the key under the doormat so that you could get in.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 57,
+     "text": "Dejé la llave debajo del felpudo para que pudieras entrar",
+     "topic": "clause.purpose",
+     "claim_ids": [
+      "separate-subject-purpose"
+     ]
+    }
+   ],
+   "explanation": "The speaker leaves the key and the addressee is meant to enter: two participants. The sentence does not say that the addressee came or used the key."
+  },
+  {
+   "id": "P14-C05",
+   "es": "Bajó el volumen para que los vecinos no se quejaran.",
+   "en": "They turned the volume down so that the neighbours wouldn't complain.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 51,
+     "text": "Bajó el volumen para que los vecinos no se quejaran",
+     "topic": "clause.purpose",
+     "claim_ids": [
+      "separate-subject-purpose"
+     ]
+    }
+   ],
+   "explanation": "The person lowering the volume and the neighbours are different. The clause gives an intended outcome; it does not assert that the neighbours complained, or that they stayed quiet."
+  },
+  {
+   "id": "P14-C06",
+   "es": "Contrataron a Inés para traducir los documentos.",
+   "en": "They hired Inés to translate the documents.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 47,
+     "text": "Contrataron a Inés para traducir los documentos",
+     "topic": "clause.purpose",
+     "claim_ids": [
+      "separate-subject-purpose"
+     ]
+    }
+   ],
+   "explanation": "Inés is the direct object of contrataron and the understood translator; the people hiring are not the ones meant to translate. The infinitive is controlled by the object, not the main subject, and nothing says the translation is finished."
+  },
+  {
+   "id": "P14-C07",
+   "es": "Inés fue contratada para que tradujera los documentos.",
+   "en": "Inés was hired so that she would translate the documents.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 53,
+     "text": "Inés fue contratada para que tradujera los documentos",
+     "topic": "clause.purpose",
+     "claim_ids": [
+      "shared-subject-purpose"
+     ]
+    }
+   ],
+   "explanation": "The passive surface subject Inés and the subordinate translator are naturally the same person, so a finite subjunctive clause is same-subject here. The sentence gives an aim and does not state that the translation was done."
+  },
+  {
+   "id": "P14-C08",
+   "es": "Este botón sirve para encender la pantalla.",
+   "en": "This button is for turning the screen on.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 42,
+     "text": "Este botón sirve para encender la pantalla",
+     "topic": "clause.purpose",
+     "claim_ids": [
+      "enablement"
+     ]
+    }
+   ],
+   "explanation": "The button is not an agent; the clause states the function it is designed for, with an implicit designer or user. It does not mean the screen is on now or that the button works."
+  },
+  {
+   "id": "P14-C09",
+   "es": "Los pasillos son anchos para que puedan circular las camillas.",
+   "en": "The corridors are wide so that stretchers can pass.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 61,
+     "text": "Los pasillos son anchos para que puedan circular las camillas",
+     "topic": "clause.purpose",
+     "claim_ids": [
+      "enablement"
+     ]
+    }
+   ],
+   "explanation": "The width is a design feature, not an intention of the corridor. The sentence does not say that stretchers actually pass, only that the design is meant to allow it."
+  },
+  {
+   "id": "P14-C10",
+   "es": "Para ser exactos, la reunión empezó a las nueve y cuarto.",
+   "en": "To be precise, the meeting started at a quarter past nine.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 56,
+     "text": "Para ser exactos, la reunión empezó a las nueve y cuarto",
+     "topic": "clause.purpose",
+     "claim_ids": [
+      "discourse-purpose"
+     ]
+    }
+   ],
+   "explanation": "The para clause frames the statement: the speaker signals precision, not the purpose of the meeting. It does not verify that the time is correct."
+  },
+  {
+   "id": "P14-C11",
+   "es": "No he firmado nada, para que quede claro.",
+   "en": "I haven't signed anything, just so that's clear.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 40,
+     "text": "No he firmado nada, para que quede claro",
+     "topic": "clause.purpose",
+     "claim_ids": [
+      "discourse-purpose"
+     ]
+    }
+   ],
+   "explanation": "The clause gives the purpose of saying it this way: the speaker wants the denial understood clearly. It does not establish what was or was not signed."
+  },
+  {
+   "id": "P14-C12",
+   "es": "¡Me levanté a las cinco para que al final cancelaran el vuelo!",
+   "en": "I got up at five, only for them to cancel the flight in the end!",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 62,
+     "text": "¡Me levanté a las cinco para que al final cancelaran el vuelo!",
+     "topic": "clause.purpose",
+     "claim_ids": [
+      "frustrated-outcome"
+     ]
+    }
+   ],
+   "explanation": "Read as a complaint, the clause presents the cancellation as the outcome that defeated the early start, not as the aim of getting up. The reading is contextual; the subjunctive does not make the clause false, and no general rule follows."
+  },
+  {
+   "id": "P14-C13",
+   "es": "Preparé veinte raciones para que al final no viniera nadie.",
+   "en": "I made twenty portions, only for nobody to turn up in the end.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 58,
+     "text": "Preparé veinte raciones para que al final no viniera nadie",
+     "topic": "clause.purpose",
+     "claim_ids": [
+      "frustrated-outcome"
+     ]
+    }
+   ],
+   "explanation": "In the complaint reading the empty evening is an unwanted outcome, not the aim of making twenty portions. The sentence does not say anyone intended nobody to come, and the reading depends on the retrospective framing."
+  },
+  {
+   "id": "P14-C14",
+   "es": "Cerraron la ventana porque entraba humo.",
+   "en": "They closed the window because smoke was coming in.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 39,
+     "text": "Cerraron la ventana porque entraba humo"
+    }
+   ],
+   "explanation": "Porque gives the cause of closing the window, a retrospective reason rather than a prospective aim. It is grammatical and outside this topic."
+  },
+  {
+   "id": "P14-C15",
+   "es": "El suelo estaba mojado, así que caminamos despacio.",
+   "en": "The floor was wet, so we walked slowly.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 50,
+     "text": "El suelo estaba mojado, así que caminamos despacio"
+    }
+   ],
+   "explanation": "Así que introduces a consecutive result clause: the slow walking follows from the wet floor. There is no intended outcome, so this is outside the topic."
+  },
+  {
+   "id": "P14-C16",
+   "es": "El paquete es para mi hermana.",
+   "en": "The parcel is for my sister.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 29,
+     "text": "El paquete es para mi hermana"
+    }
+   ],
+   "explanation": "Here para marks the intended recipient of the parcel, a nominal complement rather than a purpose clause. It is grammatical and outside this topic."
+  },
+  {
+   "id": "P14-C17",
+   "es": "Para ser tan pequeño, el motor hace mucho ruido.",
+   "en": "For such a small engine, it makes a lot of noise.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 47,
+     "text": "Para ser tan pequeño, el motor hace mucho ruido"
+    }
+   ],
+   "explanation": "Para ser tan pequeño is concessive, close to 'although it is so small'. It is not a purpose clause, and the sentence is fully grammatical."
+  }
+ ]
+}

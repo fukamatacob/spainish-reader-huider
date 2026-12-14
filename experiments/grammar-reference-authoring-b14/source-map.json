@@ -1,0 +1,127 @@
+{
+ "version": 1,
+ "sources": {
+  "ngle-46-1": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/introducci%C3%B3n-caracter%C3%ADsticas-generales-de-estas-construcciones",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/introducci%C3%B3n-caracter%C3%ADsticas-generales-de-estas-construcciones",
+   "section": "NGLE §46.1, §46.1c, §46.1d, §46.1e, §46.1f",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§46.1c contrasts cause, the origin or reason of a state of affairs, with purpose, the goal an action aims at: cause is essentially retrospective and purpose essentially prospective, although a purpose can also be described as a reason for acting. §46.1d links purpose to intention, which restricts its grammatical environments, and notes that purpose is not normally recovered from spatial or temporal contiguity, coordination or juxtaposition. §46.1e discusses causes of events that have not yet occurred and are still presented as present reasons. §46.1f explains that a final clause names the goal of the main action while the wish to reach it can also be read as its cause, and that the main difference between causal and final subordinate clauses lies in information order: causal content is generally prior to the main clause, final content posterior. It adds that a final subordinate verb cannot express a time earlier than the main verb.",
+   "limit": "§46.1 is an introductory section. It establishes the retrospective/prospective contrast and the intention link but does not by itself settle participant control, mood or discourse uses."
+  },
+  "ngle-46-9": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/relaciones-de-correferencia-en-las-construcciones-finales-y-causales",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/relaciones-de-correferencia-en-las-construcciones-finales-y-causales",
+   "section": "NGLE §46.9, §46.9a, §46.9b, §46.9c, §46.9d, §46.9e, §46.9i, §46.9j, §46.9k, §46.9l, §46.9m, §46.9o, §46.9p, §46.9r",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§46.9a explains that the person, tense and voice features the infinitive does not show are normally recovered from the main clause, that main and purpose subjects coincide very often, and that the resulting pattern is traditionally called a concerted final. It presents a scheme of three correspondences: main subject to purpose subject, direct object to purpose subject, and indirect object to purpose subject, each with an infinitive and a finite variant, and notes that the coreference extends to other syntactic functions and to finite subjunctive subjects. §46.9b adds cases where the term of a preposition in a prepositional-regime complement, or an adjunct, supplies the antecedent of the silent infinitive subject. §46.9c lists ordinary shared-subject examples and notes that an unspecified subject does not change the relation. §46.9d states that infinitive and subjunctive frequently stand in complementary distribution and yield opposite coreference readings, so that the subjunctive in these cases forces disjoint reference, also called referential obviation. §46.9e states that with a passive main clause coreference is obtained between the main and the subordinate subject, that the active variant characteristically produces disjoint reference, and that finite concerted finals also occur with non-agentive subjects. §46.9i–j document alternations between subjunctive and infinitive clauses with verbs of influence, including object-controlled infinitives. §46.9k states that coreference is stricter with the infinitive than with the corresponding subjunctive. §46.9l records occasional ambiguity even with infinitives. §46.9m states that the grammar does not force either coreference or its absence with the subjunctive in general, but that certain argumental finals induce disjoint reference, notably between a main indirect object and the subordinate subject, while the infinitive forces coreference. §46.9o states that a purpose infinitive rarely has its own subject that is coreferent with no main-clause argument, though this is admitted occasionally with a contrastive or focal subject. §46.9p documents, for Caribbean Spanish, purpose infinitives with an explicit preverbal subject, attributed to possible Portuguese influence. §46.9r states that the agent complement of a passive main clause can supply the antecedent of the silent infinitive subject.",
+   "limit": "§46.9a–e and m describe typical patterns and note exceptions; none of them turns the infinitive/subjunctive contrast into an absolute person rule. §46.9p is a documented regional pattern reported without a frequency or nationality-wide claim. §46.9o shows that non-coreferent infinitival subjects are rare but possible, so the shared-subject reading is a strong default rather than a guarantee."
+  },
+  "ngle-46-4": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/causales-y-finales-argumentales-y-no-argumentales",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/causales-y-finales-argumentales-y-no-argumentales",
+   "section": "NGLE §46.4, §46.4i, §46.4j, §46.4k, §46.4l",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§46.4i discusses para complements that express sufficiency or the absence of it, including ironic exaggeration of the kind that presents something as more than enough for a described use, and notes lexicalised formulas of the same type. §46.4j states that the semantic list of purpose relations is not exhaustive, that the boundary between argumental and adjunct complements is less stable in final constructions than elsewhere, and that many physical objects, places and times can be assigned a use or render a service. It records disagreement about whether complements to an instrument noun are argumental. §46.4k notes that other grammarians have suggested reclassifying some of the listed uses. §46.4l records the widely accepted ellipsis analysis for adjectives such as bastante and suficiente that select para, and notes that the analysis extends to some nouns.",
+   "limit": "§46.4 concerns argument structure and sufficiency, not the complaint reading. It supports the claim that objects and places can carry a purpose/use relation without an agentive main subject, and that such boundaries are debated; it does not establish how often any pattern occurs."
+  },
+  "ngle-46-7": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/caracter%C3%ADsticas-particulares-de-las-oraciones-finales",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/caracter%C3%ADsticas-particulares-de-las-oraciones-finales",
+   "section": "NGLE §46.7, §46.7b, §46.7c, §46.7d, §46.7e, §46.7l, §46.7m, §46.7n",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§46.7b states that prototypical final subordinates modify predicates denoting actions, specifically verbs or verb groups with an agent argument designating a conscious being capable of voluntary or intentional behaviour, and notes that there are exceptions examined later. §46.7c states that the required action is intentional but not necessarily physical, that predicates denoting properties, involuntary actions and experienced processes are generally absurd in this construction because they supply no agent, and that involuntary processes reinterpretable as voluntary actions are accepted; personified non-human agents are also used. §46.7d states that final clauses functioning as attributes do not modify action verbs. §46.7e continues the discussion of attributive and related final groups. §46.7l states that some apparently final clauses hide a comparative or contrastive meaning, presenting the main situation as a preferable substitute for the subordinate one, optionally reinforced by mejor. §46.7m states that some para subordinates do not express purpose, including concessive para (roughly 'although') and a less frequent temporal-succession use where the first action precedes the second. §46.7n states that the temporal-succession pattern is frequent in journalism and formal registers, that the purpose sense is sometimes not entirely absent, and that the situation in the para complement need not be factual.",
+   "limit": "§46.7b–e establish the agent requirement and its exceptions at the level of typical predicates, not a categorical ban on state predicates. §46.7l–n cover adjacent non-purpose uses and explicitly say the purpose sense is sometimes partly present, so they are boundaries, not a source for the complaint reading."
+  },
+  "ngle-46-5": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/causales-y-finales-del-enunciado-y-de-la-enunciaci%C3%B3n",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/causales-y-finales-del-enunciado-y-de-la-enunciaci%C3%B3n",
+   "section": "NGLE §46.5, §46.5g, §46.5h, §46.5i",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§46.5g applies the statement/enunciation division to final clauses: a final subordinate may explain the purpose of the action mentioned, or may state the reason justifying the assertion itself, often addressing an interlocutor; a natural paraphrase of the latter is 'I say it so that you know'. §46.5h states that metalinguistic formulas are very frequent in finals of the enunciation, where the speaker expresses a purpose to be brief, not to tire the addressee, or to speak precisely. §46.5i states that these finals can also be built with an explicit verb of saying instead of an implicit one, in which case they are read as finals of the statement.",
+   "limit": "§46.5g–i describe the enunciation use and its formulas; they do not claim that every para clause with a first-person framing is metalinguistic, and they do not address the complaint reading."
+  },
+  "gtg-final": {
+   "url": "https://www.rae.es/gtg/oraci%C3%B3n-subordinada-adverbial-final",
+   "retrieved_url": "https://temporalweb.asale.org/gtg/oraci%C3%B3n-subordinada-adverbial-final",
+   "section": "GTG, oración (subordinada) adverbial final — definition, forms, statement/enunciation division, complementary information",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "The entry defines the traditional final subordinate clause as one carrying the meaning of purpose or goal of the event denoted by the main predicate, and records the near-general current view that such clauses are better analysed as prepositional phrases containing a substantive subordinate, with para as a preposition and que as a complementiser. It states that para introduces subjunctive or infinitive clauses, that a fin de, con vistas a and con miras a are similar purpose locutions, and that most purpose phrases are adjuncts while some are prepositional-regime complements of a verb, adjective or noun. It divides purpose phrases into those of the statement, expressing the purpose of the action, and those of the enunciation, modifying an implicit verb of assertion and giving the reason for the assertion itself, with metalinguistic formulas such as 'to finish', 'to summarise', 'to be exact' and 'so as not to go on'. In its complementary information it states that purposes concern intentional actions and therefore usually require agentive predicates rather than states; it lists recognised exceptions: regime complements with para that do not modify action predicates, state predicates reinterpreted as the result of an action, dispositional state predicates reinterpreted as behaviour, and cases where a pragmatically identifiable indirect causer allows a final clause without an action verb. It also notes that para is not purposive inside concessive clauses, and that independent clauses headed by que after an imperative can carry final value, probably from context rather than from que itself.",
+   "limit": "The entry is a glossary summary and repeats that the syntactic category of final clauses is contested. Its exception list is descriptive; it does not give frequencies or claim that any state predicate freely takes a purpose clause."
+  },
+  "pcic-c1c2": {
+   "url": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm",
+   "retrieved_url": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm",
+   "section": "PCIC, Gramática C1–C2, §15.3.5 Finales, Valores / significado",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§15.3.5 classifies final values at C1–C2. Under the heading of objective it lists, for para que with the subjunctive, contrast, dissatisfaction with the result, and rejection of an event that ensues; it illustrates dissatisfaction with a first-person result that fails the speaker's expectation and rejection with a long effort followed by an unwelcome demand. The same section lists que with an imperative in the main clause and the subjunctive in the subordinate as a final connector, and a + infinitive in reduced expressions.",
+   "limit": "The inventory lists values for teaching; it does not state how frequent the dissatisfaction value is, does not claim that every para que clause reports an outcome, and does not say the subjunctive marks falsity. It is the direct source for this reading, while the NGLE sections describe the general purpose system."
+  }
+ },
+ "topics": [
+  {
+   "topic": "clause.purpose",
+   "claims": [
+    {
+     "id": "shared-subject-purpose",
+     "claim": "A para + infinitive purpose clause normally lets the main clause subject supply the understood subject of the purpose action, when that is the intended reading. The infinitive does not mechanically guarantee the main subject: a direct object or a dative of the main verb can supply the controller, and the agent of a passive can too. A finite subjunctive clause can also be same-subject, notably with a passive or patient subject whose referent matches the intended action. Purpose after a verb of motion with a + infinitive is a related recognition pattern, not a licence to read every a + infinitive as purpose. The article does not present a general theory of control, and no purpose clause asserts that the goal was achieved.",
+     "status": "supported",
+     "sources": [
+      "ngle-46-9",
+      "ngle-46-7",
+      "gtg-final",
+      "ngle-46-1"
+     ]
+    },
+    {
+     "id": "separate-subject-purpose",
+     "claim": "A para que + finite subjunctive clause commonly introduces a different participant's intended action or state. The contrast with a same-frame infinitive is a difference in participant roles, not a mechanical rule about grammatical person, and the subjunctive here encodes purpose rather than doubt or falsity. An infinitival purpose can refer to an object or dative of the main verb rather than to the main subject, and a passive frame can allow a same-subject para que. An explicit preverbal subject with para + infinitive is documented in Caribbean Spanish as a recognition exception, with no claim about nationality or frequency. A fin de (que) and con el fin de (que) are similar purpose expressions.",
+     "status": "supported",
+     "sources": [
+      "ngle-46-9",
+      "ngle-46-7",
+      "gtg-final"
+     ]
+    },
+    {
+     "id": "enablement",
+     "claim": "A purpose clause can express intended function, requirement or design that makes a situation possible, including servir para + infinitive and non-agentive main subjects. Such cases usually imply an implicit designer or user rather than an inanimate object with intentions. Function must be distinguished from the purpose of an action and from condition or means; neither actual use nor success follows. Not every state predicate accepts a purpose clause, and the boundary between argumental and adjunct purpose complements is not fixed.",
+     "status": "supported",
+     "sources": [
+      "ngle-46-4",
+      "ngle-46-7",
+      "gtg-final"
+     ]
+    },
+    {
+     "id": "discourse-purpose",
+     "claim": "A para + infinitive or para que + subjunctive clause can express the purpose of making or formulating a statement rather than the purpose of the event described, including metalinguistic formulas of precision or brevity. The paraphrase is 'I say this so that...' or 'to be precise', with no physical causal mechanism. A que clause after an imperative may express purpose in context, whereas que after an imperative elsewhere gives a causal reason.",
+     "status": "supported",
+     "sources": [
+      "ngle-46-5",
+      "gtg-final",
+      "ngle-46-1"
+     ]
+    },
+    {
+     "id": "frustrated-outcome",
+     "claim": "PCIC C2 lists para que + subjunctive used to express dissatisfaction with a result or rejection of an event that ensues. In complaint or retrospective irony such a clause can present an unwanted outcome as occurring rather than as the speaker's intended goal. This is a contextual reading, not a rule about the subjunctive: the mood does not by itself deny truth, and not every para que clause reports an outcome. It must be distinguished from ordinary failed purpose, where the goal is genuinely intended but unmet. Concessive para ser, contrastive or preference para que, and narrative para luego are unrelated uses. The complaint value rests on the PCIC inventory; the NGLE sections cover the general purpose system and adjacent non-purpose uses, not this value.",
+     "status": "supported",
+     "sources": [
+      "pcic-c1c2",
+      "ngle-46-1",
+      "ngle-46-7"
+     ]
+    }
+   ],
+   "operational_limit": "The map covers purpose clauses built with para, para que, a + infinitive after motion verbs, and a fin de (que) / con el fin de (que). It does not treat purpose expressed by porque + subjunctive, non-purpose para uses in detail (concessive, contrastive, temporal succession), argument structure as a topic, or the full paradigm of purpose connectors."
+  }
+ ]
+}
