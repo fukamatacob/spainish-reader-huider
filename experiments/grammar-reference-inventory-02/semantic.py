@@ -25,6 +25,7 @@ VARIANT_ALIAS = {
     "tense.future-time.future-perfect-time": "tense.anterior.future-anterior",
     "tense.future-time.planned-prospective": "aspect.prospective.prospective",
     "clause.impersonal.subjectless-obligation": "modal.hay-que.impersonal-obligation",
+    "tense.present-frames.scheduled": "tense.future-time.futurate-present",
 }
 ACCEPTED_READINGS = {
     "adverb.endpoint": {"continue", "change-realized", "change-pending", "cessation"},
@@ -224,6 +225,8 @@ def build(prior, target, private):
     reconcile_b08(topics, crosswalk, previous_queue)
     decisions, evidence, reviewed = review(ledger, read_table("review"), variants)
     links = {}
+    diagnostics = {r["id"]:r["reason"] for r in read_table("diagnostics")}
+    base.need(set(diagnostics) <= variants.keys() and all(diagnostics.values()), "unknown reading diagnostic")
     for d in evidence:
         if d["disposition"] != "mapped":
             continue
@@ -247,7 +250,9 @@ def build(prior, target, private):
             canonical = VARIANT_ALIAS.get(key, key)
             accepted = v in ACCEPTED_READINGS.get(topic["id"], set())
             topic["variant_records"].append({
-                "id":key, "canonical":canonical, "pcic_evidence":links.get(key, []),
+                "id":key, "canonical":canonical,
+                "inventory_role":"recognition-diagnostic" if canonical in diagnostics else "candidate-reading",
+                "role_reason":diagnostics.get(canonical), "pcic_evidence":links.get(key, []),
                 "accepted_claim_evidence":("experiments/grammar-reference-authoring-b07/source-map.json"
                                            if accepted else None),
                 "accepted_content_status":"covered-by-accepted-claim" if accepted else
@@ -302,7 +307,19 @@ def build(prior, target, private):
     base.write(target / "catalog.json", {"version":2, "topics":catalog})
     base.write(target / "legacy-crosswalk.json", {"version":2, "rows":crosswalk})
     base.write(target / "queue.json", queue)
-    base.write(target / "decision-evidence.json", {"version":1,"rows":evidence,"groups":group_evidence})
+    samples = {}
+    for entry in evidence:
+        if entry["disposition"] == "held":
+            continue
+        key = (entry["level"], entry["section"], entry["disposition"])
+        samples.setdefault(key, []).append(entry)
+    sample_rows = [min(rows, key=lambda e:hashlib.sha256(e["locator"].encode()).hexdigest())
+                   for rows in samples.values()]
+    sample_rows.extend(e for e in evidence if e["disposition"]=="held")
+    base.write(target / "decision-evidence.json", {"version":2,
+                "selection":"One stable-hash sample per level, major section and reviewed disposition, plus all holds.",
+                "rows":sorted(sample_rows, key=lambda e:e["locator"]), "groups":group_evidence})
+    base.write(private / "review-evidence.local.json", evidence)
     base.write(target / "counts.json", {
         "baseline_structural":structural, "semantic_body_counts":flatten(summary),
         "semantic_levels":{k:flatten(v) for k,v in per_level.items()},
@@ -310,6 +327,9 @@ def build(prior, target, private):
         "individually_reviewed_by_prior_disposition":dict(reviewed), "article_candidates":len(articles),
         "navigation_only":len(catalog)-len(articles), "distinct_candidate_variants":len(distinct),
         "variant_associations":len(variants), "equivalences":VARIANT_ALIAS,
+        "recognition_diagnostics":len(distinct & diagnostics.keys()),
+        "candidate_reading_variants":len(distinct - diagnostics.keys()),
+        "reviewed_evidence_roles":dict(Counter(e["role"] for entries in links.values() for e in entries)),
         "reviewed_distinct_variants_cumulative_by_pcic_level":cumulative,
         "article_stages":dict(Counter(t["stage"] for t in articles)),
         "article_states":dict(Counter(t["state"] for t in articles)),

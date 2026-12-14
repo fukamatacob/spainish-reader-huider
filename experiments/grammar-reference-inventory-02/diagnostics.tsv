@@ -1,0 +1,19 @@
+id	reason
+determiner.identifiability.stressed-a-article	Form alternation; the noun remains feminine and referent identity does not change.
+determiner.identifiability.contracted-definite	Contraction preserves relation and definite interpretation.
+determiner.identifiability.distribution	Recognition of determiner position and co-occurrence.
+relative.restrictive.relative-agreement	Agreement cue identifies the head/participant.
+relative.restrictive.coordination-attachment	Structural attachment can disambiguate a reading, but is not a new relative truth condition.
+interrogative.scope.question-placement	Position is a recognition cue, not another requested quantity, entity or role.
+agreement.nominal.subject-verb	Finite agreement cue.
+agreement.nominal.coordinated-agreement	Agreement diagnostic for semantic unit or conjunct scope.
+sequence.order.regional-overt-order	Regional distribution of overt subjects and order.
+sequence.order.quotative-inversion	Word-order cue for quotation attribution.
+sequence.order.adjunct-order	Adjunct packaging and placement rather than a distinct result/reason.
+clitic.placement.preverbal	Placement diagnostic for an already identified argument.
+clitic.placement.attached	Placement diagnostic for an already identified argument.
+clitic.placement.restricted-placement	Placement compatibility diagnostic.
+clitic.cluster.replacement-se	Alternation identifies recipient case without an additional participant role.
+clitic.cluster.object-order	Pronoun order is a role identification cue.
+clitic.regional.number-reassignment	Construction-specific number cues rather than a different event reading.
+nonfinite.infinitive.overt-subject	Position reveals understood participant independently of event content.
