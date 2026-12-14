@@ -124,7 +124,7 @@ def review(rows, decisions, variants):
         updates[loc] = d
         summary[old["disposition"]] += 1
         evidence.append({**d, "variants":v, "pcic":base.PCIC+old["page"]+".htm#"+old["table"],
-                         "line":old["line"], "column":old["column"], "level":old["level"],
+                         "line":old["line"], "column":old["column"], "level":old["level"], "section":old["section"],
                          "prior_disposition":old["disposition"],
                          "review_status":"adjudicated-hold" if state=="held" else "adjudicated",
                          "evidence_role":role})
@@ -158,6 +158,24 @@ def grouped_reviews(source, reviewed):
                          "first_locator":locators[0], "last_locator":locators[-1],
                          "locator_sha256":hashlib.sha256("\n".join(locators).encode()).hexdigest()})
     return by_id, evidence
+
+
+def additions(catalog, decisions):
+    by_id = {row["id"]: row for row in catalog}
+    for row in decisions:
+        topic = row["id"]
+        targets = row["relations"].split()
+        base.need(topic not in by_id and targets and set(targets) <= by_id.keys() and row["why"], "bad new scope")
+        entry = {
+            "id":topic, "entry_kind":"article", "label":row["label"], "family":row["family"],
+            "stage":row["stage"], "state":"new", "scope":row["scope"], "variants":row["variants"].split(),
+            "relations":[{"type":"contrast","target":target} for target in targets],
+            "reading_priority":row["why"], "frequency":"unknown", "difficulty":"unmeasured",
+            "source_sections":[], "section_candidates":[], "pcic_refs":[], "academic_refs":[],
+            "prior_evidence_files":[], "prior_batch":None, "evidence_status":"semantic-review-addition",
+        }
+        by_id[topic] = entry
+        catalog.append(entry)
 
 
 def reconcile_b08(topics, crosswalk, queue):
@@ -200,6 +218,7 @@ def build(prior, target, private):
         ledger = base.read(scratch / "source-dispositions.local.json")
 
     frozen = {t["id"]:t for t in base.read(HERE.parents[1] / base.P1 / "catalog.json")["topics"]}
+    additions(catalog, read_table("new-topics"))
     topics, variants = revise(catalog, crosswalk, frozen, read_table("boundaries"),
                               read_table("variant-edits"), read_table("priorities"))
     reconcile_b08(topics, crosswalk, previous_queue)
@@ -213,6 +232,14 @@ def build(prior, target, private):
                                            "role":"passage-judgment" if d["evidence_role"]=="illustrative-phase-mention"
                                            and not v.startswith("adverb.endpoint.") else d["evidence_role"]})
     articles = [t for t in catalog if t["entry_kind"] == "article"]
+    for row in articles:
+        if row["evidence_status"] == "semantic-review-addition":
+            references = [e for v in row["variants"] for e in links.get(f"{row['id']}.{v}", [])]
+            row["pcic_refs"] = sorted({e["source"] for e in references})
+            row["section_candidates"] = sorted({url.rsplit("#",1)[1] for url in row["pcic_refs"]})
+            row["source_sections"] = sorted({int(x[1:]) for e in evidence for x in [e["section"]]
+                    if any(variants[v][0] == row["id"] for v in e["variants"])})
+            base.need(bool(row["pcic_refs"]), "new scope without reviewed evidence")
     for topic in catalog:
         topic["variant_records"] = []
         for v in topic["variants"]:
@@ -253,6 +280,11 @@ def build(prior, target, private):
             t = topics[item["id"]]
             if t["entry_kind"] == "article":
                 by_group.setdefault((t["stage"], t["family"]), []).append(item)
+    for row in articles:
+        if row["evidence_status"] == "semantic-review-addition":
+            by_group.setdefault((row["stage"], row["family"]), []).append({
+                "id":row["id"], "route":"Codex scope review before drafting",
+                "source_need":"Confirm academic evidence and contrast at reviewed passages"})
     queued = [i["id"] for items in by_group.values() for i in items]
     base.need(len(queued) == len(set(queued)) and set(queued) ==
               {t["id"] for t in articles if t["state"] in {"new", "legacy-unassigned"}}, "queue mismatch")

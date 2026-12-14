@@ -40,3 +40,25 @@ agreement.nominal	subject-verb person-reference		Retain finite agreement and ref
 sequence.order	regional-overt-order informational-inversion quotative-inversion		Separate regional default, information status and quotative syntax.
 nonfinite.infinitive	overt-subject compound-anterior		Capture actor overt realization and prior-time contrast, independent of control.
 nonfinite.gerund	compound-anterior causal-background concessive-background		Retain function distinctions where event order or causal interpretation changes reading.
+interrogative.scope	quantity governed-argument question-placement		Quantity, predicate-selected role and nontrivial gap placement have independent reading diagnostics.
+agreement.nominal	coordinated-agreement		Keep conjunct selection and semantic-unit agreement within the established agreement handle.
+nominal.gender-sense	lexically-inherited-gender variable-lexical-gender		Conventional inherited gender and regional alternation can affect recognition without always changing lexical sense.
+degree.comparison	unmarked-positive		A positive baseline supplies a property without overt comparison or maximality.
+adjective.relational	position-interpretation		Word order and adjective semantics can yield a distinct contrast, including evaluative and literal-property readings.
+tense.perfect-current	current-relevance		General present relevance is separate from results and from a situation that continues.
+possession.tonic	quantificational-possessive		Quantifier-like possessive modifies degree in a restricted frame.
+address.systems	group-inclusion		The membership of a first- or second-person plural group affects participant reference without encoding a new address form.
+coordination.addition	propositional-ellipsis		An additive reply can replace the participant and recover the proposition from its antecedent.
+sequence.order	adjunct-order		Adverbial attachment and position can package an already expressed participant/event in different ways.
+subject.omission	overt-emphasis		Overt pronouns can emphasize participation or autonomous agency independent of referent recovery.
+clitic.regional	number-reassignment		Number on a clitic may be redistributed or underspecified without switching case function.
+preposition.dative-like	locative-participant		Dative can represent the participant whose locus anchors a relational expression.
+se.impersonal	passive-interaction		Some impersonal forms combine with a passive verbal predicate, creating a separate structural cue.
+se.change-state	dispositional-middle		Generic dispositional property differs from agent-backgrounded individual change.
+tense.imperfect-view	fictional-frame prior-assumption		An imperfect can evoke a fictional scenario or an older reference expectation, independently of plain past background.
+tense.perfective-view	anticipated-as-done		Some utterances present imminent attainment as already accomplished.
+tense.epistemic	emphatic-stance		Tense form can emphasize commitment or evaluation independently of literal timing.
+clause.impersonal	ambient-predication		Clock and ambient descriptions need no named participant.
+nonfinite.infinitive	independent-fragment		Short responses and expressive fragments can omit a matrix predicate.
+nonfinite.gerund	independent-fragment		An independent caption/response or directive is not a simultaneous subordinate clause.
+nonfinite.participle	independent-fragment		Independent participial questions/exclamations can invoke a salient state.

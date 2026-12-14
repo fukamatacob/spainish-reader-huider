@@ -287,6 +287,17 @@
       "stage": "launch"
     },
     {
+      "family": "scope",
+      "items": [
+        {
+          "id": "scope.clausal-negation",
+          "route": "Codex scope review before drafting",
+          "source_need": "Confirm academic evidence and contrast at reviewed passages"
+        }
+      ],
+      "stage": "launch"
+    },
+    {
       "family": "verbal",
       "items": [
         {
@@ -390,6 +401,16 @@
           "id": "agreement.quantified-head",
           "route": "Codex scope review before drafting",
           "source_need": "Verify specific subsection and discrimination for authoring"
+        },
+        {
+          "id": "argument.raising",
+          "route": "Codex scope review before drafting",
+          "source_need": "Confirm academic evidence and contrast at reviewed passages"
+        },
+        {
+          "id": "argument.valency",
+          "route": "Codex scope review before drafting",
+          "source_need": "Confirm academic evidence and contrast at reviewed passages"
         }
       ],
       "stage": "core"
@@ -523,6 +544,11 @@
           "id": "sequence.order",
           "route": "Codex scope review before drafting",
           "source_need": "Verify specific subsection and discrimination for authoring"
+        },
+        {
+          "id": "discourse.imperative-particles",
+          "route": "Codex scope review before drafting",
+          "source_need": "Confirm academic evidence and contrast at reviewed passages"
         }
       ],
       "stage": "core"
@@ -773,6 +799,17 @@
           "id": "regional.diminutive-pragmatics",
           "route": "Codex scope review before drafting",
           "source_need": "Verify specific subsection and discrimination for authoring"
+        }
+      ],
+      "stage": "extension"
+    },
+    {
+      "family": "nominal",
+      "items": [
+        {
+          "id": "nominal.category-shift",
+          "route": "Codex scope review before drafting",
+          "source_need": "Confirm academic evidence and contrast at reviewed passages"
         }
       ],
       "stage": "extension"
