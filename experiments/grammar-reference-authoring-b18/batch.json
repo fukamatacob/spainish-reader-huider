@@ -1,0 +1,303 @@
+{
+ "version": 1,
+ "batch_id": "B18",
+ "entries": [
+  {
+   "id": "subject.omission",
+   "pattern": "finite verb without an overt subject pronoun",
+   "function": "Spanish can leave the subject unspoken when the verb's person and number and the surrounding discourse make it recoverable. An overt pronoun is used when the speaker wants to contrast, identify, track or emphasise a participant, or when the form alone would not settle who is meant.",
+   "usage": "Spanish can leave a referential subject unspoken. A finite verb carries person and number, and the rest of the discourse fills in who is meant: Llego sobre las ocho is understood as the speaker, and Salió del despacho sin decir nada is understood as someone already introduced. First and second person point to the people in the exchange, not to a fixed real-world identity. English usually needs a pronoun where Spanish does not. The subject is also not the same as a doer: with verse, recibir or sufrir the subject undergoes rather than acts.\n\nThird person is where it gets interesting. A third-person singular form can be él, ella or usted, and imperfect forms like trabajaba or conditional forms like volvería can be first or third person, so a sentence with no context can have more than one reading. Ustedes and ellos share a plural form too. Keep the alternatives open: do not pick the nearest noun, invent a gender, or assume third person means someone other than the person addressed. English may force one rendering, and that is a choice. Adjective agreement adds clues, as in Estamos agotadas, but it does not prove who the people are.\n\nSometimes an overt pronoun does real work. It can contrast two participants (Marta pide té, pero yo prefiero café), correct who did something (—No, la cerré yo), identify or reintroduce an established referent (Ella llegaba antes de las ocho), or make a change of subject clear. It can also carry emphasis: ¡Pero si yo ya lo he enviado! sounds personally involved, and Tú ábrela, como te he dicho repeats an order. Context and intonation supply that emphasis, not the pronoun alone, and emphasis need not set two people against each other. An explicit usted in an instruction is often just polite.\n\nTwo boundaries. Weather verbs and existential haber are impersonal, not sentences with a missing referent: Llueve, Hay sitio. And overt pronouns are frequent without contrast in some varieties, including Caribbean Spanish, so do not read every pronoun as emphasis.",
+   "example": {
+    "es": "Guardé las llaves en el cajón.",
+    "en": "I put the keys in the drawer."
+   },
+   "contrast": {
+    "es": "Yo guardé las llaves en el cajón; mi hermano guardó los papeles.",
+    "en": "I put the keys in the drawer; my brother put the papers away.",
+    "distinction": "Both sentences describe the same kind of action. The first leaves the subject unspoken and the verb alone points to the speaker. The second makes yo overt because it is being set against mi hermano. Removing yo from the second would not make it ungrammatical, but the contrast between the two people would be lost."
+   },
+   "claim_ids": [
+    "recoverable",
+    "contrastive-overt",
+    "underdetermined",
+    "overt-context-reference",
+    "overt-emphasis"
+   ],
+   "uncertainty": "A third-person singular form may be él, ella or usted, and imperfect, conditional and many subjunctive singular forms can be first or third person, so the referent may stay open. An overt pronoun is not automatically contrastive or emphatic, and weather verbs and existential haber are impersonal rather than elliptical. Nothing here identifies participants or their gender beyond what the sentence and context show."
+  }
+ ],
+ "cases": [
+  {
+   "id": "P18-C01",
+   "es": "Trabajo cerca del puerto.",
+   "en": "I work near the port.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 24,
+     "text": "Trabajo cerca del puerto",
+     "topic": "subject.omission",
+     "claim_ids": [
+      "recoverable"
+     ]
+    }
+   ],
+   "explanation": "The first-person singular ending identifies the speaker as the one who works. The sentence says nothing about the speaker's name, age or other identity."
+  },
+  {
+   "id": "P18-C02",
+   "es": "Mateo abrió la ventana. Después encendió el ventilador.",
+   "en": "Mateo opened the window. Then he turned on the fan.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 54,
+     "text": "Mateo abrió la ventana. Después encendió el ventilador",
+     "topic": "subject.omission",
+     "claim_ids": [
+      "recoverable"
+     ]
+    }
+   ],
+   "explanation": "The second sentence has no overt subject and continues naturally with Mateo as the one who turned on the fan. This is a discourse default, not a rule that the nearest preceding noun is always the subject."
+  },
+  {
+   "id": "P18-C03",
+   "es": "Estamos agotadas después de la excursión.",
+   "en": "We are exhausted after the hike.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 40,
+     "text": "Estamos agotadas después de la excursión",
+     "topic": "subject.omission",
+     "claim_ids": [
+      "recoverable"
+     ]
+    }
+   ],
+   "explanation": "The first-person plural ending includes the speaker, and agotadas adds feminine plural agreement. That tells us the group's grammatical features, not exactly who is in it or how many people there are."
+  },
+  {
+   "id": "P18-C04",
+   "es": "Mi hermana viaja en tren, pero yo prefiero el autobús.",
+   "en": "My sister travels by train, but I prefer the bus.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 53,
+     "text": "Mi hermana viaja en tren, pero yo prefiero el autobús",
+     "topic": "subject.omission",
+     "claim_ids": [
+      "contrastive-overt"
+     ]
+    }
+   ],
+   "explanation": "Yo is overt because the speaker's preference is being set against the sister's. Removing it would leave a grammatical sentence but lose the explicit contrast between the two people."
+  },
+  {
+   "id": "P18-C05",
+   "es": "—¿Fue Marcos quien cerró la tienda? —No, la cerré yo.",
+   "en": "—Was it Marcos who closed the shop? —No, I closed it.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 52,
+     "text": "—¿Fue Marcos quien cerró la tienda? —No, la cerré yo",
+     "topic": "subject.omission",
+     "claim_ids": [
+      "contrastive-overt"
+     ]
+    }
+   ],
+   "explanation": "Yo is postverbal and carries the correction: the speaker, not Marcos, closed the shop. The pronoun is focal here because it answers who did it."
+  },
+  {
+   "id": "P18-C06",
+   "es": "Trabajaba cerca de la estación.",
+   "en": "He, she or you were working near the station.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 30,
+     "text": "Trabajaba cerca de la estación",
+     "topic": "subject.omission",
+     "claim_ids": [
+      "underdetermined"
+     ]
+    }
+   ],
+   "explanation": "The imperfect form trabajaba can be yo, él, ella or usted. With nothing else in the sentence, all four remain possible. The English must pick one form, and that is a rendering choice, not a fact about the referent."
+  },
+  {
+   "id": "P18-C07",
+   "es": "Volverá el jueves.",
+   "en": "He, she or you will be back on Thursday.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 17,
+     "text": "Volverá el jueves",
+     "topic": "subject.omission",
+     "claim_ids": [
+      "underdetermined"
+     ]
+    }
+   ],
+   "explanation": "The third-person singular future can refer to él, ella or usted. The sentence does not tell us which, and no antecedent has been supplied."
+  },
+  {
+   "id": "P18-C08",
+   "es": "Compartía oficina con Laura. Ella llegaba antes de las ocho.",
+   "en": "I shared an office with Laura. She used to arrive before eight.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 59,
+     "text": "Compartía oficina con Laura. Ella llegaba antes de las ocho",
+     "topic": "subject.omission",
+     "claim_ids": [
+      "overt-context-reference"
+     ]
+    }
+   ],
+   "explanation": "Ella points back to Laura and helps separate her from the speaker, whose own compartía is equally compatible with first or third person. The pronoun tracks a referent; it need not add emphasis."
+  },
+  {
+   "id": "P18-C09",
+   "es": "Me presentaron a Andrés. Él se encargaba de las reservas.",
+   "en": "They introduced me to Andrés. He handled the bookings.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 56,
+     "text": "Me presentaron a Andrés. Él se encargaba de las reservas",
+     "topic": "subject.omission",
+     "claim_ids": [
+      "overt-context-reference"
+     ]
+    }
+   ],
+   "explanation": "Él refers to Andrés in the discourse just given. The pronoun makes the referent explicit without necessarily contrasting him with anyone else."
+  },
+  {
+   "id": "P18-C10",
+   "es": "—¿Le toca a este señor? —Sí, él tiene el turno de las diez.",
+   "en": "—Is it this gentleman's turn? —Yes, he has the ten o'clock slot.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 58,
+     "text": "—¿Le toca a este señor? —Sí, él tiene el turno de las diez",
+     "topic": "subject.omission",
+     "claim_ids": [
+      "overt-context-reference"
+     ]
+    }
+   ],
+   "explanation": "Él refers to the person pointed out as este señor. The demonstrative in the question supplies the contextual cue; the sentence does not tell us anything more about him."
+  },
+  {
+   "id": "P18-C11",
+   "es": "—Todavía no has enviado el formulario. —¡Pero si yo ya lo he enviado!",
+   "en": "—You haven't sent the form yet. —But I have sent it!",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 69,
+     "text": "—Todavía no has enviado el formulario. —¡Pero si yo ya lo he enviado!",
+     "topic": "subject.omission",
+     "claim_ids": [
+      "overt-emphasis"
+     ]
+    }
+   ],
+   "explanation": "Yo reinforces the speaker's personal involvement in the rebuttal. The emphasis comes from the exchange and the exclamation as much as from the pronoun, and it does not require a contrast with some other person."
+  },
+  {
+   "id": "P18-C12",
+   "es": "—No sé si debo abrir la caja. —Tú ábrela, como te he dicho.",
+   "en": "—I don't know whether I should open the box. —You open it, as I told you.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 58,
+     "text": "—No sé si debo abrir la caja. —Tú ábrela, como te he dicho",
+     "topic": "subject.omission",
+     "claim_ids": [
+      "overt-emphasis"
+     ]
+    }
+   ],
+   "explanation": "Tú with the imperative repeats the instruction and insists on who is to act. It need not contrast two different people; it reinforces the order already given."
+  },
+  {
+   "id": "P18-C13",
+   "es": "Llueve desde anoche.",
+   "en": "It has been raining since last night.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 19,
+     "text": "Llueve desde anoche"
+    }
+   ],
+   "explanation": "Llueve is a weather verb with no referential subject to recover. It is not an elliptical sentence with an omitted person, so it is outside this topic."
+  },
+  {
+   "id": "P18-C14",
+   "es": "Hay tres sillas libres.",
+   "en": "There are three free chairs.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 22,
+     "text": "Hay tres sillas libres"
+    }
+   ],
+   "explanation": "Haber here is existential and has no referential subject. The phrase is impersonal, not a sentence with a missing pronoun, and it lies outside the topic."
+  },
+  {
+   "id": "P18-C15",
+   "es": "Los vecinos organizaron una cena.",
+   "en": "The neighbours organised a dinner.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 32,
+     "text": "Los vecinos organizaron una cena"
+    }
+   ],
+   "explanation": "The subject los vecinos is an explicit lexical noun phrase. Nothing is omitted, so this belongs to a different question."
+  },
+  {
+   "id": "P18-C16",
+   "es": "La profesora nos explicó el ejercicio.",
+   "en": "The teacher explained the exercise to us.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 37,
+     "text": "La profesora nos explicó el ejercicio"
+    }
+   ],
+   "explanation": "The subject la profesora is explicit, and nos is an object pronoun, not a subject. Nothing is omitted here, so the sentence is outside this topic."
+  }
+ ]
+}
