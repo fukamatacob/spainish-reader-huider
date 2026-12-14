@@ -1,0 +1,302 @@
+{
+ "version": 1,
+ "batch_id": "B29",
+ "entries": [
+  {
+   "id": "argument.human-object",
+   "pattern": "the personal a before a direct object, and its absence",
+   "function": "A direct object that designates a definite person is typically introduced by a, while an ordinary direct object that designates a thing is typically not, so the preposition is a recognition cue for the participant role. The cue is a tendency built from several factors, not a test: some human objects lack a, some thing objects take it with particular verbs, and with creation verbs the choice can shift the reading toward the image or toward the person portrayed.",
+   "usage": "Spanish often places a before a direct object referring to a person. In El dentista examinó a la paciente, the patient is the direct object of examinó. In Examinó la radiografía, the X-ray is the direct object without a. Both have the same syntactic function, although the passive is not equally natural for every verb. The preposition is a useful clue when position alone leaves the participants unclear.\n\nThe usual pattern with a definite human object is not a rule for every human noun. Necesitamos personal para el turno de tarde has no a: it describes the kind of staff needed. Busco a un electricista que pueda venir hoy does have a, even though no particular electrician need be identified. Whether the speaker knows the person is therefore not a sufficient test for the preposition.\n\nWith verbs of artistic creation the choice can favour the model over the resulting representation. Pintó una sirena en el techo naturally describes a painted image. Pintó a una cantante que estaba sentada naturally describes the person portrayed. This is a documented tendency, not a fixed binary: the readings depend on verb and context, and a is not a test for whether the referent really exists.\n\nDo not mistake every a phrase for an indirect object. A la vecina la saludaron desde el balcón is a topicalized direct object resumed by la, not an indirect object. In Le entregaron una carpeta a la vecina, the folder is the direct object and the neighbour is the recipient. The verb's construction and the pronoun forms help tell these roles apart. Under the ordinary accusative and dative distinction, lo, la, los and las refer back to direct objects, but usage varies, replacement is not possible with every phrase, and le is not always an indirect object everywhere, so pronouns are clues, not a universal test.\n\nMany inanimate direct objects have no a. Some verbs, however, take it with inanimate objects too: El índice sigue al prólogo expresses an order between two things. Read the verb and the whole construction before deciding which role an a phrase plays.",
+   "example": {
+    "es": "La ilustradora dibujó una violinista.",
+    "en": "The illustrator drew a violinist."
+   },
+   "contrast": {
+    "es": "La ilustradora dibujó a una violinista.",
+    "en": "The illustrator drew a violinist.",
+    "distinction": "The same verb, noun phrase and tense differ only in a. The unmarked version favours the image or result of the drawing, the marked one favours the person portrayed. Neither version alone settles the interpretation or establishes that the violin player exists or can be identified; context makes that difference clear."
+   },
+   "claim_ids": [
+    "definite-human",
+    "interpretation-shift",
+    "pseudo-dative",
+    "unmarked-inanimate"
+   ],
+   "uncertainty": "The four labels are pedagogical contrasts, not a classifier: a single sentence can show more than one distinction, and no priority between them is defined. The creation-verb contrast is a tendency that the sources describe as favouring one reading. Clitic replacement depends on shared features and is not available for every phrase, and the unstressed le forms are not treated as a fixed mapping in every variety. No frequency, register or regional ranking is offered, and no verb list is exhaustive."
+  }
+ ],
+ "cases": [
+  {
+   "id": "P29-C01",
+   "es": "Reconocí a Nuria entre los pasajeros.",
+   "en": "I recognized Nuria among the passengers.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 9,
+     "end": 16,
+     "text": "a Nuria",
+     "topic": "argument.human-object",
+     "claim_ids": [
+      "definite-human"
+     ]
+    }
+   ],
+   "explanation": "The object is a person's proper name, and a introduces it as the direct object of reconocí. The sentence says where the recognition happened, not who else was travelling."
+  },
+  {
+   "id": "P29-C02",
+   "es": "Entrevistaron a la candidata después del almuerzo.",
+   "en": "They interviewed the candidate after lunch.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 14,
+     "end": 28,
+     "text": "a la candidata",
+     "topic": "argument.human-object",
+     "claim_ids": [
+      "definite-human"
+     ]
+    }
+   ],
+   "explanation": "A definite human noun phrase is the direct object of entrevistaron, with a as its marker. The agent is an unspecified plural they, and the sentence does not name an interviewer."
+  },
+  {
+   "id": "P29-C03",
+   "es": "El vigilante vio a los visitantes junto a la entrada.",
+   "en": "The guard saw the visitors next to the entrance.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 17,
+     "end": 33,
+     "text": "a los visitantes",
+     "topic": "argument.human-object",
+     "claim_ids": [
+      "definite-human"
+     ]
+    }
+   ],
+   "explanation": "The definite human phrase is the direct object of vio. Junto a la entrada places the group near the entrance without deciding whether the guard or the visitors were standing there."
+  },
+  {
+   "id": "P29-C04",
+   "es": "Pintó una bailarina en el mural.",
+   "en": "Someone painted a dancer on the mural.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 6,
+     "end": 19,
+     "text": "una bailarina",
+     "topic": "argument.human-object",
+     "claim_ids": [
+      "interpretation-shift"
+     ]
+    }
+   ],
+   "explanation": "The unmarked indefinite object favours the painted image as a figure on the mural, not a person present at the scene. It does not establish that no dancer was ever involved; the choice is a reading tendency."
+  },
+  {
+   "id": "P29-C05",
+   "es": "Pintó a una bailarina que posaba junto a la ventana.",
+   "en": "Someone painted a dancer who was posing by the window.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 6,
+     "end": 51,
+     "text": "a una bailarina que posaba junto a la ventana",
+     "topic": "argument.human-object",
+     "claim_ids": [
+      "interpretation-shift"
+     ]
+    }
+   ],
+   "explanation": "With a, the object favours the person portrayed, here someone described as posing. The reading is about who was painted, not about the painted body, and the sentence does not claim that painting always works this way."
+  },
+  {
+   "id": "P29-C06",
+   "es": "Buscamos un técnico que pueda reparar el ascensor.",
+   "en": "We are looking for a technician who can repair the elevator.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 9,
+     "end": 49,
+     "text": "un técnico que pueda reparar el ascensor",
+     "topic": "argument.human-object",
+     "claim_ids": [
+      "interpretation-shift"
+     ]
+    }
+   ],
+   "explanation": "The bare object with a subjunctive relative describes the kind of technician sought, which fits a type reading. The form buscamos is present or past, and the present is the natural reading here; the unmarked object does not prove that no suitable technician exists."
+  },
+  {
+   "id": "P29-C07",
+   "es": "A la bibliotecaria la reconocí por la voz.",
+   "en": "I recognized the librarian by her voice.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 41,
+     "text": "A la bibliotecaria la reconocí por la voz",
+     "topic": "argument.human-object",
+     "claim_ids": [
+      "pseudo-dative"
+     ]
+    }
+   ],
+   "explanation": "The a phrase opens the sentence and is resumed by the direct-object clitic la, so it is a topicalized direct object, not a recipient. The feminine forms fit a female librarian; they do not identify her."
+  },
+  {
+   "id": "P29-C08",
+   "es": "—¿Viste al tesorero? —Sí, lo vi en el vestíbulo.",
+   "en": "Did you see the treasurer? Yes, I saw him in the lobby.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 1,
+     "end": 47,
+     "text": "¿Viste al tesorero? —Sí, lo vi en el vestíbulo",
+     "topic": "argument.human-object",
+     "claim_ids": [
+      "pseudo-dative"
+     ]
+    }
+   ],
+   "explanation": "Al is a plus el. The question marks the treasurer as direct object, and the response resumes that object with lo, the accusative form for masculine singular. The two turns share one referent by ordinary dialogue structure."
+  },
+  {
+   "id": "P29-C09",
+   "es": "A la violinista la escuché ayer y le envié una invitación esta mañana.",
+   "en": "I heard the violinist yesterday and sent her an invitation this morning.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 69,
+     "text": "A la violinista la escuché ayer y le envié una invitación esta mañana",
+     "topic": "argument.human-object",
+     "claim_ids": [
+      "pseudo-dative"
+     ]
+    }
+   ],
+   "explanation": "La resumes the violinist as the direct object of escuché, while le marks her as the recipient in the second clause, where the invitation is the direct object. The shared referent is the natural reading, not a rule that every le points to the nearest noun."
+  },
+  {
+   "id": "P29-C10",
+   "es": "El mensajero dejó el sobre en recepción.",
+   "en": "The messenger left the envelope at reception.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 18,
+     "end": 26,
+     "text": "el sobre",
+     "topic": "argument.human-object",
+     "claim_ids": [
+      "unmarked-inanimate"
+     ]
+    }
+   ],
+   "explanation": "The envelope is an ordinary thing object with no a, the default pattern for inanimate direct objects. The sentence reports that it was left, with no claim about a later handover."
+  },
+  {
+   "id": "P29-C11",
+   "es": "Lavaron las cortinas del comedor.",
+   "en": "They washed the dining-room curtains.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 8,
+     "end": 32,
+     "text": "las cortinas del comedor",
+     "topic": "argument.human-object",
+     "claim_ids": [
+      "unmarked-inanimate"
+     ]
+    }
+   ],
+   "explanation": "The curtains are a definite thing object and take no a. The agent is an unspecified plural they, and nothing is said about how the curtains came out."
+  },
+  {
+   "id": "P29-C12",
+   "es": "Revisé el presupuesto de la reforma.",
+   "en": "I reviewed the renovation budget.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 7,
+     "end": 35,
+     "text": "el presupuesto de la reforma",
+     "topic": "argument.human-object",
+     "claim_ids": [
+      "unmarked-inanimate"
+     ]
+    }
+   ],
+   "explanation": "The budget is a definite thing object of revisé and is unmarked. Reviewing is not the same as approving, and no decision about the renovation follows."
+  },
+  {
+   "id": "P29-C13",
+   "es": "Le mandé una factura a la clienta.",
+   "en": "I sent an invoice to the client.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 21,
+     "end": 33,
+     "text": "a la clienta"
+    }
+   ],
+   "explanation": "A la clienta is the indirect recipient here: le anticipates it, and the invoice is the direct object. The preposition is present and the phrase is grammatical; it just is not a direct object."
+  },
+  {
+   "id": "P29-C14",
+   "es": "Fuimos al mercado de antigüedades.",
+   "en": "We went to the antique market.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 7,
+     "end": 33,
+     "text": "al mercado de antigüedades"
+    }
+   ],
+   "explanation": "Al mercado marks the goal of the motion with ir, not a direct object. The sentence is grammatical; the a phrase is outside the contrast this case targets."
+  },
+  {
+   "id": "P29-C15",
+   "es": "Empezaron a desmontar el escenario.",
+   "en": "They began to take down the stage.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 10,
+     "end": 34,
+     "text": "a desmontar el escenario"
+    }
+   ],
+   "explanation": "This a introduces an infinitive complement of empezaron, an aspectual use of the preposition. Desmontar takes el escenario as its own unmarked object, and the sentence is grammatical."
+  },
+  {
+   "id": "P29-C16",
+   "es": "A la recepcionista le gusta el jazz.",
+   "en": "The receptionist likes jazz.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 35,
+     "text": "A la recepcionista le gusta el jazz"
+    }
+   ],
+   "explanation": "A la recepcionista is the dative experiencer of gustar, resumed by le; the grammatical subject is el jazz. The sentence is grammatical, and the a phrase is not a direct object."
+  }
+ ]
+}

@@ -1,0 +1,107 @@
+{
+ "version": 1,
+ "sources": {
+  "ngle-34-8": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/el-complemento-directo-preposicional-i-nombres-y-pronombres-complementos-de-persona-y-de-cosa-personificada",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/el-complemento-directo-preposicional-i-nombres-y-pronombres-complementos-de-persona-y-de-cosa-personificada",
+   "section": "NGLE §34.8a, b, c, d, i, o and p",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§34.8a states that a direct object may be headed by a, tracing it to ad plus person accusatives that marked the person affected by the action, and that modern usage tends to mark person direct objects while leaving thing objects unmarked, with many alternations. §34.8b adds that this construction spread toward indirect objects and that some uses of a with person direct objects recall indirect-object behaviour. §34.8c links the marked object to dislocated topics, where a topicalized object may carry a that the same phrase lacks in situ. §34.8d lays out the factors: the personal or non-personal nature of the object, personification, presence of a determiner, the specific and non-specific reading, and the agentive character of the subject, while noting that the specificity factor has been challenged. §34.8i states that the preposition is characteristic when a nominal direct object designates persons and is definite, necessary with a definite human phrase and rejected with a definite thing phrase. §34.8o covers animals, with a obligatory for animal proper names and variable for common animal nouns. §34.8p covers personified companies, institutions and collectives.",
+   "limit": "§34.8 describes the marked object and its factors. It states that no factor works alone and gives no frequency or regional ranking. The passage on animals and collectives is not used here as a licence to treat every institutional or animal object as marked."
+  },
+  "ngle-34-9": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/el-complemento-directo-preposicional-ii-presencia-y-ausencia-de-preposici%C3%B3n-en-grupos-nominales-indefinidos",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/el-complemento-directo-preposicional-ii-presencia-y-ausencia-de-preposici%C3%B3n-en-grupos-nominales-indefinidos",
+   "section": "NGLE §34.9a, d, e, f, g, h and i",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§34.9a states that person phrases marked with a usually carry a determiner, whereas bare ones commonly appear without the preposition, and that a modifier can make a bare phrase admissible, as in the example of forming qualified researchers. §34.9d states that definite person objects take a, while phrases with indefinite articles and quantifiers alternate. §34.9e presents the specific versus non-specific explanation and then states that the distinction is not exact, citing marked objects whose referent need not be identifiable. §34.9f says the preposition tends to select the presuppositional reading of indefinites. §34.9g states that indefinites with restrictive subjunctive relatives are typically non-specific yet still compatible with a. §34.9h reconciles the two: a points to persons singled out or characterized by attributes, while the subjunctive says the conditions would have to hold if such a person exists, and the indefinite cualquiera is compatible with a. §34.9i concludes that the notion of specificity is best separated from the presence or absence of the preposition, and that the two variants are constrained by the semantic class of the transitive verb.",
+   "limit": "§34.9 treats indefinite nominal objects and explicitly refuses a categorical specificity rule. Its examples are not reproduced here, and the passage is not turned into a claim that a bare human object always lacks the preposition or that a marked human object is always identified."
+  },
+  "ngle-34-10": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/el-complemento-directo-preposicional-iii-clases-de-verbos-que-favorecen-la-alternancia-en-el-uso-de-la-preposici%C3%B3n-otros-factores-que-intervienen-en-ella",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/el-complemento-directo-preposicional-iii-clases-de-verbos-que-favorecen-la-alternancia-en-el-uso-de-la-preposici%C3%B3n-otros-factores-que-intervienen-en-ella",
+   "section": "NGLE §34.10h, ñ, o, p, q and r",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§34.10h states that creation verbs such as dibujar, esculpir, fotografiar and pintar admit two interpretations, because the object may designate the source from which the image is taken or the image that results from the reproduction. It states that absence of a markedly favours the image reading, especially with indefinite phrases, that presence favours the source reading, that the unmarked object designates a thing rather than a person, and that only with a would a clause like one describing restlessness be expected. §34.10ñ presents the distinctive use of a, marking the direct object against other complements, especially the subject, and lists competing explanations. §34.10o states that this use is restricted to a not very extensive series of predicates, such as verbs of accompaniment or separation and verbs of extension or containment. §34.10p adds ordering verbs such as preceder and seguir and comparison verbs such as comparar, exceder, igualar and sobrepasar. §34.10q states that these examples include non-personal objects that are not personified. §34.10r states that a verb can take a person direct object and a person indirect object at once, and that the option with both marked has prevailed over the older recommendation to drop the first a, while noting the ambiguity of a presentation sentence.",
+   "limit": "§34.10h calls the creation-verb contrast a tendency expressed in terms of favours, not a deterministic rule, and does not say that a marked creation object proves the referent exists. §34.10r records coexistence of two marked complements and an acknowledged ambiguity; it is not used here as a test that every a phrase is direct or indirect."
+  },
+  "ngle-34-1": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/definici%C3%B3n-el-concepto-de-transitividad",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/definici%C3%B3n-el-concepto-de-transitividad",
+   "section": "NGLE §34.1a, f and g",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§34.1a defines the direct object as a syntactic function dependent on the verb, notes that it corresponds to the Latin accusative and is manifested morphologically only in the pronominal system, and states that it is constructed characteristically without a preposition but admits or requires a with person phrases and also with some animal and thing phrases. §34.1f describes the positions the direct object can occupy inside the verb group, including separation from the verb by other complements and its placement in focused and topicalized constructions. §34.1g states that passive constructions, with participle or with se, are possible only with transitive verbs, that most transitives admit passive variants, and that there are exceptions.",
+   "limit": "§34.1 defines the function and its positions. Passive is offered as one qualified cue, and §34.1g explicitly allows exceptions, so this record does not support a claim that every transitive sentence has a natural passive."
+  },
+  "ngle-34-2": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/sustitutos-pronominales-del-complemento-directo",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/sustitutos-pronominales-del-complemento-directo",
+   "section": "NGLE §34.2a, b, c, d and e",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§34.2a states that the direct object can be replaced by the accusative clitics lo, la, los and las, agreeing in gender and number. §34.2b states that a pronominal object and its antecedent need not share a sentence, that reduplication is characteristic of dislocated structures, and that clitic reduplication is obligatory there when the noun phrase is definite. §34.2c explains that traditional grammars use this substitution as a diagnostic because these clitics carry accusative case and definiteness features, and adds that the substitution is useful as a heuristic but depends on the grammatical features the object and its substitute share. §34.2d states that indefinites replaceable by accusative clitics usually designate specific entities, that negative indefinites are not replaced, and that this does not put the verb's transitivity in question. §34.2e refers the dislocated constructions to their own section.",
+   "limit": "§34.2 presents clitic substitution as a heuristic whose validity depends on shared features. It does not make replacement a universal test, and it does not claim that every unstressed pronoun form maps to one complement type in every variety."
+  },
+  "dpd-a": {
+   "url": "https://www.rae.es/dpd/a",
+   "retrieved_url": "https://temporalweb.asale.org/dpd/a",
+   "section": "DPD 2nd ed., entry a², §1, including 1.1.1–1.1.2, 1.1.12–1.1.13, 1.2.1, 1.2.4 and 1.3.1, 1.3.4",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "The entry states that the direct object generally has no preposition when it denotes a thing and takes one in certain circumstances when it denotes a person or animate entity, and that presence or absence depends on several factors, with cases of use, of optional use and of non-use. It gives a as used with proper names of persons, with common person nouns whose referents are concrete or specific, and as not used with common nouns designating inanimate entities. Under 1.1.12 and 1.1.13 it records a with thing nouns to avoid ambiguity and with verbs of succession. Under 1.2.1 it states that with common person nouns the preposition may appear or not according to whether the generic or the specific reading prevails, with subjunctive and indicative relatives as one reflex of the difference. Under 1.2.4 it records optional a with thing nouns under verbs of grouping, precedence, containment, comparison and similar senses. Under 1.3.4 it states that common person nouns without a determiner normally go unmarked, while coordinated pairs and modified phrases admit the preposition.",
+   "limit": "The DPD entry is a usage guide and states the general patterns while acknowledging optional use. NGLE §34.9e–i qualifies the specific versus generic account, so this record is not used to build a categorical specificity rule. Its examples are not reproduced here. The RAE host returned HTTP 403 to the fetcher; the entry was read from the RAE-ASALE temporal web mirror given in retrieved_url."
+  }
+ },
+ "topics": [
+  {
+   "topic": "argument.human-object",
+   "claims": [
+    {
+     "id": "definite-human",
+     "claim": "A direct object that designates a definite person is typically headed by a, as in the object of examinar in one sentence and the object of reconocer in another, while a definite thing object of the same verb normally has no a. The preposition is a recognition cue for the participant role, especially when word order alone is a weak guide. It is a tendency with several contributing factors, not a rule that marks every human object or proves that a given a phrase is a direct object.",
+     "status": "supported",
+     "sources": [
+      "ngle-34-8",
+      "ngle-34-9",
+      "dpd-a"
+     ]
+    },
+    {
+     "id": "interpretation-shift",
+     "claim": "With some verbs, above all verbs of artistic creation such as pintar or dibujar, the presence or absence of a can favour one of two readings: without a the object tends to be the image or result, with a it tends to be the person portrayed or the source of the image. This is a documented tendency described as favouring, not a deterministic binary, and it does not establish that the portrayed person exists or is identifiable, nor that any unmarked object must be a non-person.",
+     "status": "supported",
+     "sources": [
+      "ngle-34-10",
+      "ngle-34-9",
+      "dpd-a"
+     ]
+    },
+    {
+     "id": "pseudo-dative",
+     "claim": "Some a phrases introduce direct objects, not indirect objects, and the two roles can be told apart by the verb's construction and by accusative clitic evidence: a topicalized definite object resumed by la or lo is a direct object, even though the same preposition also introduces indirect objects such as recipients, and a single sentence can contain both a marked direct object and a marked indirect object. The label is operational for this batch and does not create a separate grammatical category, and clitic forms are not a universal role test because replacement is not available for every type of phrase.",
+     "status": "supported",
+     "sources": [
+      "ngle-34-10",
+      "ngle-34-2",
+      "ngle-34-1"
+     ]
+    },
+    {
+     "id": "unmarked-inanimate",
+     "claim": "Ordinary direct objects that designate things are normally constructed without a, as with an envelope, curtains or a budget, and this is what distinguishes them from a marked human object in the same position. Some verbs do take a with inanimate objects, for instance verbs of ordering, containment or comparison, so the absence of a is a default pattern for thing objects rather than a universal ban on a with inanimates.",
+     "status": "supported",
+     "sources": [
+      "ngle-34-1",
+      "ngle-34-10",
+      "dpd-a"
+     ]
+    }
+   ],
+   "operational_limit": "The personal a before a direct object, described through four pedagogical roles: definite human object, interpretation shift with creation verbs, direct object headed by a as opposed to an indirect object, and unmarked inanimate object. The four labels separate teaching contrasts and do not define a runtime classifier or a precedence order. Not treated: the full clitic paradigm, leísmo and its regional distribution, exhaustive verb lists, frequency or register ranking, and any claim about the actual identity or existence of a referent."
+  }
+ ]
+}
