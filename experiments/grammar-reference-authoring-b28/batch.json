@@ -1,0 +1,357 @@
+{
+ "version": 1,
+ "batch_id": "B28",
+ "entries": [
+  {
+   "id": "relative.restrictive",
+   "pattern": "integrated versus supplementary relative clauses and their diagnostics",
+   "function": "An integrated relative helps identify or narrow its antecedent, while a supplementary relative adds information about a referent that is already independently identified. Punctuation, agreement of the relative or an agreeing word, and the shape of a coordination are recognition cues that can occur together; none of them alone decides every case. A relative can also take a preceding event as its antecedent.",
+   "usage": "A relative clause connects information to an antecedent. Sometimes it helps identify the people or things being discussed; sometimes it adds information about them.\n\nIn Las cajas que contienen material frágil van arriba (The boxes containing fragile material go on top), the relative clause identifies the boxes covered by the statement. It does not tell us how many other boxes there are. This is a general statement, not an imperative form; the instruction is an ordinary contextual reading. In Mi bicicleta, que tiene una rueda nueva, está en el patio, the bicycle is already identified independently, and the clause adds a detail. Removing it leaves the reference of mi bicicleta unchanged but loses information. Supplementary clauses are usually set off by commas, sometimes by dashes or parentheses. Read punctuation with the structure and meaning.\n\nAgreement helps you find the antecedent. In La dueña del local, la cual vive en otro barrio, vendrá el jueves, the feminine la cual refers to the owner rather than the masculine local. Que itself has no gender or number endings, but an agreeing word inside the relative may provide a clue. In Nosotros, los que trabajamos de noche, entraremos por la puerta lateral, first-person plural trabajamos matches nosotros. Agreement can rule out a candidate without always settling the reference.\n\nNotice how clauses are joined. In El técnico que instaló el equipo y comprobó los cables se marchó, a single relative pronoun is the subject of both coordinated predicates. In La profesora que redactó el temario y que preparó las fichas está de vacaciones, both relative clauses modify the same noun despite the repeated que. In El que revisó las cuentas y el que firmó el contrato son hermanos, the coordinated groups refer to two people. Look at the entire structure, not merely how often que appears.\n\nA relative can also refer to a preceding event: Se suspendió el ensayo, lo cual molestó al director. The cancellation is what annoyed him, not the noun ensayo alone. Lo que can also appear without a preceding clausal antecedent, so its form alone is not sufficient.",
+   "example": {
+    "es": "Los vecinos que tenían garaje recibieron un aviso.",
+    "en": "The neighbours who had a garage received a notice."
+   },
+   "contrast": {
+    "es": "Los vecinos, que tenían garaje, recibieron un aviso.",
+    "en": "The neighbours, who had a garage, received a notice.",
+    "distinction": "The words are the same; the comma placement differs, and with it the attachment and the reference. In the first sentence the relative restricts the relevant neighbours to those with a garage, without entailing that other neighbours exist or that they did not receive notices. In the second it adds information about all the neighbours in the group already identified, not about all neighbours everywhere. Neither sentence verifies that any notice was received."
+   },
+   "claim_ids": [
+    "restrictive",
+    "supplementary",
+    "relative-agreement",
+    "coordination-attachment",
+    "clausal-antecedent"
+   ],
+   "uncertainty": "The agreement and coordination labels are recognition diagnostics, not separate readings: both cues can coexist with either restrictive or supplementary structure. Punctuation usually marks a supplement, but dashes and parentheses do too, so no punctuation-only rule is offered. Agreement can exclude a candidate without always resolving the reference, and repetition of que does not by itself mean different referents."
+  }
+ ],
+ "cases": [
+  {
+   "id": "P28-C01",
+   "es": "Los paquetes que llevan una etiqueta azul se guardan en la cámara.",
+   "en": "The packages that have a blue label are stored in the storeroom.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 41,
+     "text": "Los paquetes que llevan una etiqueta azul",
+     "topic": "relative.restrictive",
+     "claim_ids": [
+      "restrictive"
+     ]
+    }
+   ],
+   "explanation": "The relative identifies which packages the rule concerns, namely those with a blue label. It does not tell us how many other packages exist. Cámara is a storage chamber here, with no specific refrigeration claim."
+  },
+  {
+   "id": "P28-C02",
+   "es": "Entregué las llaves que estaban en el mostrador.",
+   "en": "I handed over the keys that were on the counter.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 9,
+     "end": 47,
+     "text": "las llaves que estaban en el mostrador",
+     "topic": "relative.restrictive",
+     "claim_ids": [
+      "restrictive"
+     ]
+    }
+   ],
+   "explanation": "The relative picks out the keys on the counter from a potentially wider set. Entregué means handed over, not necessarily returned, and no other keys are shown to exist."
+  },
+  {
+   "id": "P28-C03",
+   "es": "El sendero que bordea el lago está cerrado.",
+   "en": "The trail that runs along the lake is closed.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 29,
+     "text": "El sendero que bordea el lago",
+     "topic": "relative.restrictive",
+     "claim_ids": [
+      "restrictive"
+     ]
+    }
+   ],
+   "explanation": "The relative identifies which trail is closed by its route. The sentence says nothing about other trails."
+  },
+  {
+   "id": "P28-C04",
+   "es": "La biblioteca municipal, que abrió hace un mes, tiene una sala de estudio.",
+   "en": "The municipal library, which opened a month ago, has a study room.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 46,
+     "text": "La biblioteca municipal, que abrió hace un mes",
+     "topic": "relative.restrictive",
+     "claim_ids": [
+      "supplementary"
+     ]
+    }
+   ],
+   "explanation": "The commas mark a supplement: the library is already identified, and opening a month ago is added information. It is not offered as the cause of the study room's existence."
+  },
+  {
+   "id": "P28-C05",
+   "es": "Mis dos primas, que viven en Toledo, vendrán mañana.",
+   "en": "My two cousins, who live in Toledo, will come tomorrow.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 35,
+     "text": "Mis dos primas, que viven en Toledo",
+     "topic": "relative.restrictive",
+     "claim_ids": [
+      "supplementary"
+     ]
+    }
+   ],
+   "explanation": "My two cousins are already identified, and both living in Toledo is added in a supplement. Nothing is implied about other relatives."
+  },
+  {
+   "id": "P28-C06",
+   "es": "El faro, que data del siglo XIX, sigue en funcionamiento.",
+   "en": "The lighthouse, which dates from the nineteenth century, is still in operation.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 31,
+     "text": "El faro, que data del siglo XIX",
+     "topic": "relative.restrictive",
+     "claim_ids": [
+      "supplementary"
+     ]
+    }
+   ],
+   "explanation": "The lighthouse is identified independently, and the date is supplementary. The sentence is not making the age the cause of its still working."
+  },
+  {
+   "id": "P28-C07",
+   "es": "Visitamos el museo de la ciudad, el cual cerrará durante el invierno.",
+   "en": "We visited the city museum, which will close during the winter.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 10,
+     "end": 68,
+     "text": "el museo de la ciudad, el cual cerrará durante el invierno",
+     "topic": "relative.restrictive",
+     "claim_ids": [
+      "relative-agreement"
+     ]
+    }
+   ],
+   "explanation": "The masculine singular el cual selects museo rather than the feminine ciudad. The clause is also supplementary, so the agreement cue and the supplementary structure coexist."
+  },
+  {
+   "id": "P28-C08",
+   "es": "Fotografié la fachada de los edificios que estaban cubiertos de andamios.",
+   "en": "I photographed the facade of the buildings that were covered in scaffolding.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 11,
+     "end": 72,
+     "text": "la fachada de los edificios que estaban cubiertos de andamios",
+     "topic": "relative.restrictive",
+     "claim_ids": [
+      "relative-agreement"
+     ]
+    }
+   ],
+   "explanation": "Plural estaban and masculine plural cubiertos select edificios rather than the singular feminine fachada. The clause is also restrictive; agreement and restrictive structure coexist."
+  },
+  {
+   "id": "P28-C09",
+   "es": "Tú, que conoces las normas del torneo, puedes explicárnoslas.",
+   "en": "You, who know the tournament rules, can explain them to us.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 37,
+     "text": "Tú, que conoces las normas del torneo",
+     "topic": "relative.restrictive",
+     "claim_ids": [
+      "relative-agreement"
+     ]
+    }
+   ],
+   "explanation": "Second singular conoces agrees with tú in the supplementary clause. Que itself is invariant here; the verb is what identifies the antecedent. Explicárnoslas means explain them, the rules, to us."
+  },
+  {
+   "id": "P28-C10",
+   "es": "La persona que llamó y reservó la sala dejó su nombre.",
+   "en": "The person who called and booked the room left their name.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 38,
+     "text": "La persona que llamó y reservó la sala",
+     "topic": "relative.restrictive",
+     "claim_ids": [
+      "coordination-attachment"
+     ]
+    }
+   ],
+   "explanation": "One relative pronoun is the subject of both coordinated predicates, llamó and reservó, so a single person is credited with both actions. The sentence does not say the person left a phone number."
+  },
+  {
+   "id": "P28-C11",
+   "es": "La persona que diseñó el folleto y que lo envió a imprenta trabaja aquí.",
+   "en": "The person who designed the leaflet and who sent it to the printer works here.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 58,
+     "text": "La persona que diseñó el folleto y que lo envió a imprenta",
+     "topic": "relative.restrictive",
+     "claim_ids": [
+      "coordination-attachment"
+     ]
+    }
+   ],
+   "explanation": "The repeated que introduces a second relative clause, yet both modify the same noun persona. Repetition here does not signal two different people."
+  },
+  {
+   "id": "P28-C12",
+   "es": "La que compró las entradas y la que reservó el alojamiento son dos personas distintas.",
+   "en": "The person who bought the tickets and the person who booked the accommodation are two different people.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 85,
+     "text": "La que compró las entradas y la que reservó el alojamiento son dos personas distintas",
+     "topic": "relative.restrictive",
+     "claim_ids": [
+      "coordination-attachment"
+     ]
+    }
+   ],
+   "explanation": "Each la que heads its own nominal group, and the predicate states explicitly that they are two different people. This contrasts with a single noun modified by two relatives; the article-plus-que groups are separate."
+  },
+  {
+   "id": "P28-C13",
+   "es": "Cancelaron la visita al acuario, lo cual nos sorprendió.",
+   "en": "They cancelled the visit to the aquarium, which surprised us.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 55,
+     "text": "Cancelaron la visita al acuario, lo cual nos sorprendió",
+     "topic": "relative.restrictive",
+     "claim_ids": [
+      "clausal-antecedent"
+     ]
+    }
+   ],
+   "explanation": "Lo cual refers to the whole cancellation, not to the aquarium alone. The antecedent is the situation described by the preceding clause."
+  },
+  {
+   "id": "P28-C14",
+   "es": "Se estropeó la calefacción, lo que obligó a cerrar el aula.",
+   "en": "The heating broke down, which forced them to close the classroom.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 58,
+     "text": "Se estropeó la calefacción, lo que obligó a cerrar el aula",
+     "topic": "relative.restrictive",
+     "claim_ids": [
+      "clausal-antecedent"
+     ]
+    }
+   ],
+   "explanation": "Lo que takes the breakdown as its antecedent content. It does not refer to the heating as an object, and the closure is presented as a consequence."
+  },
+  {
+   "id": "P28-C15",
+   "es": "No recibimos respuesta a tiempo, por lo cual aplazamos la reunión.",
+   "en": "We did not receive an answer in time, which is why we postponed the meeting.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 65,
+     "text": "No recibimos respuesta a tiempo, por lo cual aplazamos la reunión",
+     "topic": "relative.restrictive",
+     "claim_ids": [
+      "clausal-antecedent"
+     ]
+    }
+   ],
+   "explanation": "Por lo cual links the postponement to the earlier situation as its reason. The antecedent is the lack of a timely answer, not the nearest noun."
+  },
+  {
+   "id": "P28-C16",
+   "es": "Me dijeron que la piscina estaba cerrada.",
+   "en": "They told me the pool was closed.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 11,
+     "end": 40,
+     "text": "que la piscina estaba cerrada"
+    }
+   ],
+   "explanation": "This que is a complementizer introducing a reported proposition, not a relative pronoun. It is grammatical and outside the relative distinctions here."
+  },
+  {
+   "id": "P28-C17",
+   "es": "¿Quién ha dejado las botas junto a la puerta?",
+   "en": "Who left the boots by the door?",
+   "status": "negative",
+   "links": [
+    {
+     "start": 1,
+     "end": 44,
+     "text": "Quién ha dejado las botas junto a la puerta"
+    }
+   ],
+   "explanation": "Quién is an accented interrogative pronoun, not a relative here. It is grammatical and outside the relative scope."
+  },
+  {
+   "id": "P28-C18",
+   "es": "Quien llegue primero recibirá una tarjeta.",
+   "en": "Whoever arrives first will receive a card.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 41,
+     "text": "Quien llegue primero recibirá una tarjeta"
+    }
+   ],
+   "explanation": "Quien heads a free relative with no separately expressed nominal antecedent. It is grammatical; only the selected restrictive-versus-supplementary distinction is not at issue."
+  },
+  {
+   "id": "P28-C19",
+   "es": "Lo que necesito es una pausa.",
+   "en": "What I need is a break.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 28,
+     "text": "Lo que necesito es una pausa"
+    }
+   ],
+   "explanation": "Lo que here is a relative with no separately expressed antecedent, and there is no preceding clausal antecedent. It is grammatical and outside the clausal-antecedent contrast."
+  }
+ ]
+}

@@ -1,0 +1,126 @@
+{
+ "version": 1,
+ "sources": {
+  "ngle-44-5": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/relativas-especificativas-y-explicativas-ii-caracter%C3%ADsticas-sint%C3%A1cticas-y-sem%C3%A1nticas",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/relativas-especificativas-y-explicativas-ii-caracter%C3%ADsticas-sint%C3%A1cticas-y-sem%C3%A1nticas",
+   "section": "NGLE §44.5a, b, c, d, e, f and o",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§44.5a defines specificative relatives as modifiers that sharpen the denotation of the noun phrase and explicative relatives as incidental additions; removing an explicative leaves the truth conditions of the rest intact, whereas removing a specificative changes them. §44.5b describes specificatives as restricting the extension of the nominal expression, and describes explicatives as adding supplementary information to a referent already established. §44.5c notes that the relative often supplies the uniqueness information required by the definite article. §44.5d states that not all specificatives establish denotation: some instead assess or qualify, and in such contexts the interpretive difference from explicatives can blur. §44.5e and §44.5f distinguish internal from external modification, showing that only specificatives fall within the scope of a quantifier in the antecedent. §44.5o states that only explicative relatives admit clausal antecedents, with a neuter article when the relative is complex.",
+   "limit": "§44.5 describes the syntactic and semantic contrast and explicitly limits a strict restriction reading. It gives no frequency data, and its remark that specificative removal changes truth conditions is not turned into a claim that every restrictive relative points to competing entities."
+  },
+  "ngle-44-4": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/relativas-especificativas-y-explicativas-i-caracter%C3%ADsticas-pros%C3%B3dicas",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/relativas-especificativas-y-explicativas-i-caracter%C3%ADsticas-pros%C3%B3dicas",
+   "section": "NGLE §44.4a, b, c and f",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§44.4a states that specificative relatives are internal modifiers of the noun phrase while explicatives behave like appositions. §44.4b explains that a specificative with an expressed antecedent has no independent intonational group, and that a pause at its left edge would turn it into an explicative. §44.4c describes the right edge of specificatives and the prosody of coordinated relative clauses. §44.4f states that explicatives always form their own intonational group, reflected in writing by commas, but sporadically also by dashes or parentheses.",
+   "limit": "§44.4 describes prosody and its orthographic reflection. It does not make punctuation a sufficient criterion in every case, and it does not claim that every pause or comma proves supplementary attachment."
+  },
+  "ngle-44-8": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/el-antecedente-de-las-relativas",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/el-antecedente-de-las-relativas",
+   "section": "NGLE §44.8l, m, n, s and t",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§44.8l states that when the antecedent of an explicative relative is clausal it takes the content of the main clause as an argument or adjunct, with lo cual, neuter que and relative como as introducers. §44.8m notes that ambiguity can arise about which content is the antecedent. §44.8n observes that the relative's reference usually includes all the components of the antecedent clause but can exclude some. §44.8s states that with several candidate nouns, the choice can rest on grammatical factors, including agreement of a predicative or of the relative pronoun and the verbal inflection of the relative. §44.8t states that when the other factors do not give a single answer, the identification depends on discourse or pragmatic criteria, and that punctuation often does not identify the antecedent.",
+   "limit": "§44.8 describes antecedent resolution as often underdetermined. It does not claim a nearest-noun rule, and it gives no frequency data."
+  },
+  "ngle-22-4": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/los-relativos-quien-que-y-cual",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/los-relativos-quien-que-y-cual",
+   "section": "NGLE §22.4m, §22.4n and §22.4ñ",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§22.4m describes the complex relative artículo + cual as a fused form with gender and number in the article and number only in cual. §22.4n states that this form cannot head relatives without an expressed antecedent and always requires a previous discourse antecedent. §22.4ñ states that it is excluded from free and from non-prepositional specificative relatives, allowed in explicatives, and that its gender and number features make it suitable for referring to distant antecedents or choosing among several candidates.",
+   "limit": "§22.4 describes morphology and distribution. It does not claim that el cual is required, and it does not rank it against que by frequency."
+  },
+  "ngle-33-6": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/la-concordancia-sujetoverbo-i-distinciones-b%C3%A1sicas-aspectos-fundamentales-de-la-concordancia-de-persona",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/la-concordancia-sujetoverbo-i-distinciones-b%C3%A1sicas-aspectos-fundamentales-de-la-concordancia-de-persona",
+   "section": "NGLE §33.6n and §33.6o",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§33.6n states that when a semilibre relative is in apposition to a personal pronoun, the verb of the relative reproduces the pronoun's features, so first-person plural appears with nosotros; the third-person variant is not available there. §33.6o states that relative pronouns have no person features of their own but reproduce those of their antecedent.",
+   "limit": "§33.6 treats agreement of subject and verb. Its observation is limited to the apposition and emphatic copular patterns it discusses and is not extrapolated to all copular constructions or to relatives without person morphology."
+  },
+  "ngle-31-5": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/categor%C3%ADas-coordinables-ii-las-oraciones-subordinadas-como-segmentos-coordinados",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/categor%C3%ADas-coordinables-ii-las-oraciones-subordinadas-como-segmentos-coordinados",
+   "section": "NGLE §31.5g, §31.5h and §31.5i",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§31.5g describes coordinating two verb groups under a single relative functioning with respect to more than one verb, and notes that repeating the relative can be induced by the need to avoid attaching to several predicates an element that belongs to only one. §31.5h describes factors that favour coordinating relatives rather than verb groups, such as semantically independent properties. §31.5i notes a preference for coordinated verb groups when the predicates express simultaneous properties, while the choice between the two options is largely the speaker's.",
+   "limit": "§31.5 describes coordination options as largely a matter of choice. It does not state that repetition of the relative proves distinct referents."
+  },
+  "pcic-c1": {
+   "url": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm",
+   "retrieved_url": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm",
+   "section": "PCIC C1 §15.2 (relative pronouns and their antecedents)",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§15.2 lists restrictive relatives with expressed antecedents, the use of el que/la que/lo que and the neuter lo, the incompatibility of expressed-antecedent relatives with clausal antecedents except when reproduced by lo que, gender and number variation in el cual with agreement to the antecedent, and the relative cuantificador cuanto. Its row on repetition and coordination records the distinction between coordinating relatives and coordinating independent groups.",
+   "limit": "The PCIC rows are curricular evidence of what is taught at C1. They are not frequency or difficulty measurements, and their examples are not reproduced here."
+  }
+ },
+ "topics": [
+  {
+   "topic": "relative.restrictive",
+   "claims": [
+    {
+     "id": "restrictive",
+     "claim": "An integrated or restrictive relative helps identify the antecedent by narrowing the set of entities the phrase applies to. It is an internal modifier of the noun phrase, so removing it changes the denotation. This does not entail that other non-matching entities actually exist: the clause can simply fix the intended referent, and some integrated relatives assess rather than restrict.",
+     "status": "supported",
+     "sources": [
+      "ngle-44-5",
+      "ngle-44-4",
+      "pcic-c1"
+     ]
+    },
+    {
+     "id": "supplementary",
+     "claim": "A supplementary or explicative relative adds information about a referent that is already identified independently. It is an external modifier, so removing it preserves the reference of the antecedent and the truth conditions of the rest. In writing it is usually set off by commas, and dashes or parentheses can mark it too, so punctuation is a strong but not exclusive signal.",
+     "status": "supported",
+     "sources": [
+      "ngle-44-5",
+      "ngle-44-4",
+      "pcic-c1"
+     ]
+    },
+    {
+     "id": "relative-agreement",
+     "claim": "Gender, number and person agreement on an inflected relative, or on an agreeing word inside the relative, can identify which candidate is the antecedent and can rule out a candidate. Que itself carries no gender or number, not every relative has such morphology, and agreement does not always settle the reference when several candidates remain compatible.",
+     "status": "supported",
+     "sources": [
+      "ngle-44-8",
+      "ngle-22-4",
+      "ngle-33-6"
+     ]
+    },
+    {
+     "id": "coordination-attachment",
+     "claim": "Coordination shows how a relative attaches. A single relative can be the subject of two coordinated predicates, two relatives can modify the same noun even with que repeated, and two article-plus-que groups can refer to two different people. Repetition of que does not by itself prove separate referents, and the article-plus-que groups are not the same construction as two relatives on one noun.",
+     "status": "supported",
+     "sources": [
+      "ngle-31-5",
+      "pcic-c1",
+      "ngle-44-4"
+     ]
+    },
+    {
+     "id": "clausal-antecedent",
+     "claim": "A relative introduced by lo cual or lo que can take a preceding situation or proposition as its antecedent, not merely the nearest noun. The antecedent can be the content of the preceding clause, sometimes without all of its components. Lo que also occurs without a preceding clausal antecedent, so the form alone does not prove a clausal antecedent.",
+     "status": "supported",
+     "sources": [
+      "ngle-44-5",
+      "ngle-44-8",
+      "pcic-c1"
+     ]
+    }
+   ],
+   "operational_limit": "Restrictive and supplementary relatives, plus three recognition diagnostics: relative agreement, coordination attachment and clausal antecedent. The diagnostics are cues, not independent semantic readings, and one target claim is selected per case by pedagogical contrast. Not treated: the full relative paradigm, mood and indefiniteness in relatives, free relatives beyond the coordination contrast, and frequency, regional or register distribution."
+  }
+ ]
+}
