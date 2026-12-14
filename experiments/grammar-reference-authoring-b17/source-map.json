@@ -1,0 +1,79 @@
+{
+ "version": 1,
+ "sources": {
+  "gtg-cdr": {
+   "url": "https://www.rae.es/gtg/complemento-de-r%C3%A9gimen-preposicional",
+   "retrieved_url": "https://temporalweb.asale.org/gtg/complemento-de-r%25C3%25A9gimen-preposicional",
+   "section": "GTG, complemento de régimen (preposicional) — definition and información complementaria",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "The entry defines the function as transcategorical: unlike direct and indirect object it can apply to complements of nouns and adjectives as well as verbs. It states that a verbal régime complement can coexist with a direct object, that a few verbs require two régime complements in one construction, and that the complement is sometimes obligatory while at other times it may stay implicit and be recovered from context (No te empeñes; Es apto). It states that the complement cannot be replaced by an atonic pronoun the way a direct object can, that most predicates choose a single preposition while some admit several — especially complements denoting matter or topic, destination or direction, and addressee — and that where several prepositions are selected they usually express the same meaning. It records that these complements were traditionally treated as circumstantial, that circumstantial now means not semantically required, and it illustrates the split with one phrase that is a régime complement in one sense and a circumstantial in another. It also distinguishes the régime complement from the argumental locative complement: both are semantically required, but the locative accepts adverbs and adverb substitution and allows many prepositions, while the régime complement does neither.",
+   "limit": "The entry is a glossary summary. Its statement that some complements may stay implicit is illustrated with frames where the context supplies the content; it does not say that any governed complement can be freely omitted. The contrast with the locative argument is descriptive, not a mechanical test."
+  },
+  "ngle-36-5": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/complementos-de-r%C3%A9gimen-de-los-sustantivos-y-los-adjetivos-sus-l%C3%ADmites-con-otras-funciones-sint%C3%A1cticas",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/complementos-de-r%C3%A9gimen-de-los-sustantivos-y-los-adjetivos-sus-l%C3%ADmites-con-otras-funciones-sint%C3%A1cticas",
+   "section": "NGLE §36.5, §36.5k, §36.5l, §36.5m, §36.5n and §36.5ñ",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§36.5 states that adjectives, like verbs and nouns, introduce prepositional complements, and contrasts adjectives whose preposition is selected by the verb they derive from with those where de is a mere function marker. §36.5k lists adjective complements with several prepositions and notes that the preposition is not obtained from the verb. §36.5l states that an apto para phrase with a suitability adjective is a governed complement because the adjective selects para, and contrasts it with adjective + para phrases that are a non-selected final adjunct or a complement selected by a quantifier. It also states that complements denoting temporal, final or other circumstances are not strictly régime complements. §36.5m states that deverbal adjectives usually keep the verb's régime preposition, and that the term of the preposition can be a nominal, a declarative clause in indicative or subjunctive, an indirect interrogative, or an infinitive. §36.5n states that adjective régime complements can be implicit, read generically or anaphorically, and that the choice relates to ser and estar. §36.5ñ states that preposition choice depends on the semantic class of the word, with many irregularities, and that naming one preposition does not exclude others.",
+   "limit": "§36.5l is explicit that not every adjective + para phrase is governed; the article reflects that distinction. §36.5ñ explicitly warns against turning the preposition into a formula, which is why the article says different adjectives select different prepositions and some allow alternatives."
+  },
+  "ngle-36-6": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/complementos-de-r%C3%A9gimen-con-las-preposiciones-a-ante-y-bajo",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/complementos-de-r%C3%A9gimen-con-las-preposiciones-a-ante-y-bajo",
+   "section": "NGLE §36.6, §36.6k and §36.6l",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§36.6k lists adjectives constructed with a, including dispuesto and propenso among others, and notes that some of these also alternate with other prepositions. §36.6l records that many adjectives select an a complement denoting what the entity is sensitive to or reacts to, with resistente among the examples.",
+   "limit": "§36.6k lists adjectives by preposition; it is a descriptive inventory, not a claim that every adjective in the list behaves identically or that a is exclusive."
+  },
+  "ngle-36-9": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/complementos-de-r%C3%A9gimen-con-las-preposiciones-en-entre-hacia-y-hasta",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/complementos-de-r%C3%A9gimen-con-las-preposiciones-en-entre-hacia-y-hasta",
+   "section": "NGLE §36.9, §36.9i and §36.9j",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§36.9i states that some en complements introduce the domain or variety corresponding to predicates of language, and that predicates of thought and of attitude towards people or things select complements of domain or matter introduced by en, with confiar among the disposition group and with alternation with sobre for some of them. §36.9j states that the notion of domain extends to many other verbs with en, sometimes alternating with other prepositions, that the boundary with circumstantial complements is again blurred in some of these cases, and that the preposition is not the only one possible with each predicate; it groups insistir with verbs of insistence and notes its alternation with por.",
+   "limit": "§36.9j states that the boundary with circumstantial complements is blurred for some predicates. That is why the article presents the reading as a guide rather than a detector, and why it does not claim every en phrase after these verbs is governed."
+  },
+  "dpd-queismo": {
+   "url": "https://www.rae.es/dpd/que%C3%ADsmo",
+   "retrieved_url": "https://temporalweb.asale.org/dpd/que%C3%ADsmo",
+   "section": "DPD, queísmo, §1, §1a, §1b and §1d",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§1a states that with pronominal verbs built with a régime complement the preposition must not be dropped, listing olvidarse de among the examples, and then states that some of these verbs, used non-pronominally, are built without a preposition because the subordinate then functions as subject or direct object, so that the non-pronominal form with que and no preposition is correct while the pronominal form with de is correct in its own frame. §1b states that non-pronominal verbs with a régime complement also keep the preposition before que, listing confiar en, convencer de and insistir en. §1d gives the same rule for adjectives that take prepositional complements.",
+   "limit": "The entry is a normative note on dropping the preposition, not an account of head movement. It supports both frames as standard in their own construction; it does not say the two frames mean exactly the same thing."
+  }
+ },
+ "topics": [
+  {
+   "topic": "argument.governed-prep",
+   "claims": [
+    {
+     "id": "verb-governed",
+     "claim": "A particular sense of a verb can select a prepositional complement that names a participant, content or other relation the sense requires, as with confiar en, insistir en, depender de and renunciar a. The preposition is learned with the sense and need not carry its ordinary spatial meaning. The complement may stay unpronounced when the context supplies it. A prepositional phrase is not automatically governed: a topic complement and a location adjunct can look alike. Some predicates allow several prepositions in the same sense, others change frame, so there is no universal one-preposition rule. A selected complement can coexist with a direct object, and nouns, infinitives and que-clauses can fill it; when the frame selects a preposition before a clause it is retained. A pronoun substitute keeps the preposition, though that is not a full test on its own. A selected locative argument such as reside en differs from a narrow régime complement, and the boundary with free circumstance is sometimes blurred.",
+     "status": "supported",
+     "sources": [
+      "gtg-cdr",
+      "ngle-36-9",
+      "dpd-queismo",
+      "ngle-36-5"
+     ]
+    },
+    {
+     "id": "adjective-governed",
+     "claim": "An adjective can select a complement that names the relation or domain of the property, as with dependiente de, dispuesto a, resistente a and apto para. The complement depends on the adjective, not on the copula or on a generic translation of the preposition. It can be omitted when recoverable in some frames, but not in all. Different adjectives select different prepositions and some admit alternatives, so no single formula holds. A deverbal adjective usually keeps the preposition of its verb. The term can be a nominal, an infinitive or a clause. A suitability adjective states a relation and does not assert that the activity happened or that permission was granted. Noun-governed complements are related but outside this article.",
+     "status": "supported",
+     "sources": [
+      "ngle-36-5",
+      "ngle-36-6",
+      "gtg-cdr"
+     ]
+    }
+   ],
+   "operational_limit": "The map covers verb-selected and adjective-selected prepositional complements in the frames illustrated, with the direct-object-plus-complement and clause-complement patterns named. It does not inventory verb or adjective valencies, does not treat noun-governed complements, and does not reauthor the spatial relations of B16 or the por/para contrasts of B15."
+  }
+ ]
+}

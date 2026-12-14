@@ -1,0 +1,282 @@
+{
+ "version": 1,
+ "batch_id": "B17",
+ "entries": [
+  {
+   "id": "argument.governed-prep",
+   "pattern": "verb / adjective + selected preposition + complement",
+   "function": "A governed prepositional complement is the phrase a particular sense of a verb or adjective requires, introduced by the preposition that sense selects. It names a participant, content or domain of the word, and it is not the same as a freely added circumstance that merely happens to use a preposition.",
+   "usage": "Some words come with a preposition. Confiar selects en, insistir selects en, depender selects de, renunciar selects a. The preposition is part of that sense, so read the pair together: Confío en tus cálculos means trust in them, not trust located there. It need not keep its spatial meaning, and the complement can stay unsaid when context supplies it: Ya no insistas is complete if the topic was just named. A prepositional phrase is not automatically governed, though. In Hablamos de los gastos en la cocina, de los gastos names what we talked about, while en la cocina only says where. A selected complement can also live beside a direct object, as in convencer a alguien de algo, and it can be filled by a noun, an infinitive or a que-clause: Insistió en que aplazáramos la reunión; that preposition stays before the clause. Compare Se olvidó de que tenía una cita with Olvidó que tenía una cita: both are standard in their own frames. A pronoun keeps the preposition (en eso, de ello), unlike a direct-object clitic, though that is a hint rather than a full test.\n\nSome verbs allow more than one preposition in the same sense — hablar de or sobre un asunto — while others change frame: the sense decides, not a universal rule. Verbs like residir en take a locative argument, but the boundary with a free circumstance is not always sharp.\n\nAdjectives work the same way. Dependiente selects de, dispuesto selects a, resistente selects a, apto selects para, and the choice belongs to the adjective, not to the copula or English. El local es apto para la venta de alimentos states suitability, not that the premises are used for selling or that a licence exists. The complement may be omitted when recoverable, not always: El local es apto can stand in a clear context. Different adjectives choose different prepositions, and some allow alternatives, so there is no single formula. Noun-governed complements are a related case, but they belong elsewhere.",
+   "example": {
+    "es": "El equipo insistió en repetir la prueba.",
+    "en": "The team insisted on repeating the test."
+   },
+   "contrast": {
+    "es": "El equipo repitió la prueba en el laboratorio.",
+    "en": "The team repeated the test in the laboratory.",
+    "distinction": "The first sentence has a complement that insistir requires: the team presses for the test. In the second, en el laboratorio only says where the test happened; the verb does not select that phrase, and removing it leaves a complete sentence. The difference is the role of the phrase, not the preposition alone."
+   },
+   "claim_ids": [
+    "verb-governed",
+    "adjective-governed"
+   ],
+   "uncertainty": "Selection does not mean the complement is always pronounced; context can supply it. Some verbs and adjectives accept more than one preposition, so a single preposition is not a universal signature. The pronoun test is a hint, not a diagnostic. The boundary between a governed locative argument and a free circumstance is sometimes blurred. Noun-governed complements are outside this article."
+  }
+ ],
+ "cases": [
+  {
+   "id": "P17-C01",
+   "es": "Confío en tus cálculos.",
+   "en": "I trust your calculations.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 22,
+     "text": "Confío en tus cálculos",
+     "topic": "argument.governed-prep",
+     "claim_ids": [
+      "verb-governed"
+     ]
+    }
+   ],
+   "explanation": "Confiar selects en, and the phrase names the object of trust, not a location. The sentence says nothing about whether the calculations are correct."
+  },
+  {
+   "id": "P17-C02",
+   "es": "Insistieron en revisar las cuentas.",
+   "en": "They insisted on checking the accounts.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 34,
+     "text": "Insistieron en revisar las cuentas",
+     "topic": "argument.governed-prep",
+     "claim_ids": [
+      "verb-governed"
+     ]
+    }
+   ],
+   "explanation": "Insistir selects en, and the infinitive gives what they pressed for. The sentence does not say that the accounts were actually checked."
+  },
+  {
+   "id": "P17-C03",
+   "es": "Se olvidó de que tenía una cita.",
+   "en": "They forgot that they had an appointment.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 31,
+     "text": "Se olvidó de que tenía una cita",
+     "topic": "argument.governed-prep",
+     "claim_ids": [
+      "verb-governed"
+     ]
+    }
+   ],
+   "explanation": "The pronominal olvidarse selects de, which stays before the que-clause. The sentence does not say the appointment was missed, and the person of tenía is read from context."
+  },
+  {
+   "id": "P17-C04",
+   "es": "Hablamos de los gastos en la cocina.",
+   "en": "We talked about the expenses in the kitchen.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 35,
+     "text": "Hablamos de los gastos en la cocina",
+     "topic": "argument.governed-prep",
+     "claim_ids": [
+      "verb-governed"
+     ]
+    }
+   ],
+   "explanation": "De los gastos is the selected topic of hablar; en la cocina only says where the talking happened. The link spans the whole sentence so the contrast stays visible, and the verb form could be present or past."
+  },
+  {
+   "id": "P17-C05",
+   "es": "Hablamos sobre el presupuesto.",
+   "en": "We talked about the budget.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 29,
+     "text": "Hablamos sobre el presupuesto",
+     "topic": "argument.governed-prep",
+     "claim_ids": [
+      "verb-governed"
+     ]
+    }
+   ],
+   "explanation": "Sobre marks the selected topic here, and de would be possible in this sense of hablar. The wording is the same in present and preterite, and no time meaning is forced."
+  },
+  {
+   "id": "P17-C06",
+   "es": "Renunció a la beca.",
+   "en": "They gave up the scholarship.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 18,
+     "text": "Renunció a la beca",
+     "topic": "argument.governed-prep",
+     "claim_ids": [
+      "verb-governed"
+     ]
+    }
+   ],
+   "explanation": "Renunciar selects a, and the phrase names what was given up; a is not motion or recipient here. The sentence adds nothing about whether the scholarship had been awarded."
+  },
+  {
+   "id": "P17-C07",
+   "es": "Todo depende de la fecha.",
+   "en": "Everything depends on the date.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 24,
+     "text": "Todo depende de la fecha",
+     "topic": "argument.governed-prep",
+     "claim_ids": [
+      "verb-governed"
+     ]
+    }
+   ],
+   "explanation": "Depender selects de, and the phrase names what the result hinges on. It is a dependence relation, not material or origin."
+  },
+  {
+   "id": "P17-C08",
+   "es": "La región sigue siendo dependiente del turismo.",
+   "en": "The region is still dependent on tourism.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 46,
+     "text": "La región sigue siendo dependiente del turismo",
+     "topic": "argument.governed-prep",
+     "claim_ids": [
+      "adjective-governed"
+     ]
+    }
+   ],
+   "explanation": "Dependiente selects de, shown here as del, and the adjective is what requires it, not the copula. The sentence does not prove any exact share of the economy."
+  },
+  {
+   "id": "P17-C09",
+   "es": "Estoy dispuesta a revisar las condiciones.",
+   "en": "I am willing to review the conditions.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 41,
+     "text": "Estoy dispuesta a revisar las condiciones",
+     "topic": "argument.governed-prep",
+     "claim_ids": [
+      "adjective-governed"
+     ]
+    }
+   ],
+   "explanation": "Dispuesto selects a, and the infinitive gives what the speaker is willing to do. The sentence does not say the review happened; the feminine form reports agreement, nothing more."
+  },
+  {
+   "id": "P17-C10",
+   "es": "El tejido es resistente al calor.",
+   "en": "The fabric is resistant to heat.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 32,
+     "text": "El tejido es resistente al calor",
+     "topic": "argument.governed-prep",
+     "claim_ids": [
+      "adjective-governed"
+     ]
+    }
+   ],
+   "explanation": "Resistente selects a, shown as al, and the phrase names what the fabric resists. The sentence does not claim indestructibility or give a measured rating."
+  },
+  {
+   "id": "P17-C11",
+   "es": "El local es apto para la venta de alimentos.",
+   "en": "The premises are suitable for selling food.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 43,
+     "text": "El local es apto para la venta de alimentos",
+     "topic": "argument.governed-prep",
+     "claim_ids": [
+      "adjective-governed"
+     ]
+    }
+   ],
+   "explanation": "Apto selects para, and the phrase names the intended use. The sentence states suitability; it does not say food is sold there or that a licence has been granted."
+  },
+  {
+   "id": "P17-C12",
+   "es": "Olvidó que tenía una cita.",
+   "en": "They forgot that they had an appointment.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 25,
+     "text": "Olvidó que tenía una cita"
+    }
+   ],
+   "explanation": "Here olvidar is used without the pronoun, so the que-clause is its direct complement and no de appears. The sentence is standard in this frame and is the paired form of C03, not a queísmo error; it lies outside this topic because no preposition is governed."
+  },
+  {
+   "id": "P17-C13",
+   "es": "Trabaja en la cocina.",
+   "en": "They work in the kitchen.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 20,
+     "text": "Trabaja en la cocina"
+    }
+   ],
+   "explanation": "En la cocina is an ordinary locative adjunct: it says where the work happens. Trabajar does not select that phrase, so this is outside the topic."
+  },
+  {
+   "id": "P17-C14",
+   "es": "Vi a Laura en el mercado.",
+   "en": "I saw Laura at the market.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 24,
+     "text": "Vi a Laura en el mercado"
+    }
+   ],
+   "explanation": "A Laura marks the direct object with the personal a, and en el mercado is a location adjunct. Neither is a governed prepositional complement, so this is outside the topic."
+  },
+  {
+   "id": "P17-C15",
+   "es": "La mesa es de cartón.",
+   "en": "The table is made of cardboard.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 20,
+     "text": "La mesa es de cartón"
+    }
+   ],
+   "explanation": "De cartón expresses material in a predicate, not a complement selected by an adjective. The sentence is grammatical and outside this topic."
+  }
+ ]
+}
