@@ -1,0 +1,226 @@
+{
+  "version": 1,
+  "sources": {
+    "b05-ngle-28-9": {
+      "url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/per%C3%ADfrasis-de-infinitivo-iv-per%C3%ADfrasis-temporales-y-aspectuales-otras-per%C3%ADfrasis",
+      "section": "NGLE §§28.9h–j, 28.9l–n",
+      "access": "direct",
+      "supports": "§§h–i distinguish the phase and temporal readings of acabar de and anchor recent anteriority to speech time with the indicative present or to a past reference point with the indicative imperfect. §j excludes synonymy with terminar de in the recent reading. §m licenses external negation in restricted settings. §n distinguishes recurrence and restoration and illustrates persistence of the prior-event assumption in negative and counterfactual clauses.",
+      "limit": "The timing is described relatively. The source does not fix a maximum interval or give a rule identifying the reading from tense alone.",
+      "access_date": "2026-12-15",
+      "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/per%C3%ADfrasis-de-infinitivo-iv-per%C3%ADfrasis-temporales-y-aspectuales-otras-per%C3%ADfrasis"
+    },
+    "b05-ngle-28-11": {
+      "url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/per%C3%ADfrasis-de-infinitivo-vi-per%C3%ADfrasis-de-fase-y-per%C3%ADfrasis-escalares-per%C3%ADfrasis-de-interrupci%C3%B3n-y-t%C3%A9rmino",
+      "section": "NGLE §§28.11a–f, 28.11i–k",
+      "access": "direct",
+      "supports": "§§a–b distinguish ceasing from finishing, leave resumption open and admit non-intentional subjects. §§c–f separate cessation and non-omission under negation, including ambiguous predicates. §§i–k distinguish recent, terminal-phase and attenuated negative readings of acabar de; §j treats the understanding example as softened negation.",
+      "limit": "A cessation sentence can be consistent with completion or later resumption. With no acabar de, a softened denial does not demonstrate how much understanding was achieved; context is needed for external negation.",
+      "access_date": "2026-12-15",
+      "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/per%C3%ADfrasis-de-infinitivo-vi-per%C3%ADfrasis-de-fase-y-per%C3%ADfrasis-escalares-per%C3%ADfrasis-de-interrupci%C3%B3n-y-t%C3%A9rmino"
+    },
+    "b05-ngle-28-15": {
+      "url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/per%C3%ADfrasis-de-gerundio-iv-otras-per%C3%ADfrasis",
+      "section": "NGLE §28.15n",
+      "access": "direct",
+      "supports": "The phase reading of dejar de is compared with seguir plus gerund, supporting continuation when cessation is denied.",
+      "limit": "The equivalence is for the phase reading. The punctual non-omission reading is described in §28.11c.",
+      "access_date": "2026-12-15",
+      "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/per%C3%ADfrasis-de-gerundio-iv-otras-per%C3%ADfrasis"
+    },
+    "b05-dpd-volver": {
+      "url": "https://www.rae.es/dpd/volver",
+      "section": "DPD (2nd ed.), volver(se), §§1–2",
+      "access": "direct",
+      "supports": "§1 records lexical return as a meaning of volver. §2 separately describes volver a plus infinitive as denoting recurrence of the infinitival eventuality.",
+      "limit": "§2 gives the recurrence account; the restitution and presupposition details come from NGLE §28.9n.",
+      "access_date": "2026-12-15",
+      "retrieved_url": "https://www.rae.es/dpd/volver"
+    },
+    "b05-dpd-haber": {
+      "url": "https://www.rae.es/dpd/haber",
+      "section": "DPD (2nd ed.), haber, §§1, 3b and 4 (opening contrast)",
+      "access": "direct",
+      "supports": "§3b defines the necessity or convenience reading, restricts the auxiliary to third-person singular, and illustrates the personal contrast tenemos que when the speaker is included. §1 records present impersonal hay; §4 describes existential haber separately.",
+      "limit": "The example with tenemos illustrates a first-person plural form, not a feature of all forms of tener que. §4 concerns existential haber and is used here as a contrast only.",
+      "access_date": "2026-12-15",
+      "retrieved_url": "https://www.rae.es/dpd/haber"
+    },
+    "b05-dpd-clitics": {
+      "url": "https://www.rae.es/dpd/pronombres%20personales%20%C3%A1tonos",
+      "section": "DPD (2nd ed.), pronombres personales átonos, §3d",
+      "access": "direct",
+      "supports": "The standard placement is after the infinitive in haber que. The entry states that placement before the finite auxiliary is unavailable to the vast majority of speakers.",
+      "limit": "This general usage statement leaves room for the regional attestations detailed in NGLE §§16.12k and 28.6s.",
+      "access_date": "2026-12-15",
+      "retrieved_url": "https://temporalweb.asale.org/dpd/pronombres%20personales%20%C3%A1tonos"
+    },
+    "b05-ngle-16-12": {
+      "url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/alternancias-en-la-posici%C3%B3n-de-los-pronombres-%C3%A1tonos",
+      "section": "NGLE §16.12k",
+      "access": "direct",
+      "supports": "The passage explicitly records preverbal clitic placement with haber que in some regional varieties despite broad rejection of the placement.",
+      "limit": "The documented regional option is proclisis before haber. The passage gives neither a percentage nor grounds for assigning a dialect to an individual speaker.",
+      "access_date": "2026-12-15",
+      "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/alternancias-en-la-posici%C3%B3n-de-los-pronombres-%C3%A1tonos"
+    },
+    "b05-ngle-28-6": {
+      "url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/per%C3%ADfrasis-de-infinitivo-i-caracter%C3%ADsticas-fundamentales-de-las-per%C3%ADfrasis-modales",
+      "section": "NGLE §§28.6l–m and 28.6s–u",
+      "access": "direct",
+      "supports": "§l describes personal tener que. §§s–t distinguish modal haber que from existential haber, discuss its infinitive's participant and document regional preverbal clitics. §t gives counterfactual contexts with the compound infinitive. §u records an ineluctability reading with future or preterite forms and other specialized readings.",
+      "limit": "The actuality effect described in §m is for preterite tener que; it is not direct evidence about preterite haber que. §u's additional readings limit generalization from B05's ordinary necessity cases.",
+      "access_date": "2026-12-15",
+      "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/per%C3%ADfrasis-de-infinitivo-i-caracter%C3%ADsticas-fundamentales-de-las-per%C3%ADfrasis-modales"
+    },
+    "b05-ngle-28-4": {
+      "url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/construcciones-perifr%C3%A1sticas-semiperifr%C3%A1sticas-y-no-perifr%C3%A1sticas-ii-otros-verbos-semiauxiliares-procesos-de-gramaticalizaci%C3%B3n-incompletos",
+      "section": "NGLE §28.4ñ",
+      "access": "direct",
+      "supports": "Ordinary verbal periphrases share a subject between the two verbs and mark its person and number on the auxiliary. The passage identifies haber que as an impersonal construction that poses an exception to that diagnostic.",
+      "limit": "The claim concerns the finite auxiliary. It does not erase the participant understood with the infinitive or require a particular syntactic analysis of every semiperiphrastic construction.",
+      "access_date": "2026-12-15",
+      "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/construcciones-perifr%C3%A1sticas-semiperifr%C3%A1sticas-y-no-perifr%C3%A1sticas-ii-otros-verbos-semiauxiliares-procesos-de-gramaticalizaci%C3%B3n-incompletos"
+    },
+    "b05-dpd-haber-forms": {
+      "url": "https://www.rae.es/dpd/ayuda/modelos-de-conjugacion-verbal",
+      "section": "DPD (2nd ed.), Modelos de conjugación verbal, no. 35 HABER, indicative simple tenses",
+      "access": "direct",
+      "supports": "The model lists the impersonal present form hay and the relevant third-person singular forms había, hubo and habrá in imperfect, preterite and future respectively.",
+      "limit": "A paradigm supplies morphology. The distribution of haber que and its meanings comes from DPD haber §3b and NGLE §28.6s–u.",
+      "access_date": "2026-12-15",
+      "retrieved_url": "https://www.rae.es/dpd/ayuda/modelos-de-conjugacion-verbal"
+    }
+  },
+  "topics": [
+    {
+      "topic": "aspect.recent",
+      "claims": [
+        {
+          "id": "recent",
+          "claim": "Recent acabar de places the event shortly before a reference point, ordinarily speech time with the indicative present and a past reference point with the indicative imperfect.",
+          "status": "supported",
+          "sources": [
+            "b05-ngle-28-9"
+          ]
+        },
+        {
+          "id": "boundary",
+          "claim": "Phase acabar de profiles reaching the end of the event. In that reading it shares the completion meaning of terminar de, while temporal acabar de contributes recent anteriority.",
+          "status": "supported",
+          "sources": [
+            "b05-ngle-28-9",
+            "b05-ngle-28-11"
+          ]
+        },
+        {
+          "id": "negation",
+          "claim": "With entender, no acabar de normally softens a denial of understanding. A recent-anteriority reading remains available under appropriately licensed external negation, for instance when rejecting a claim of recency.",
+          "status": "supported",
+          "sources": [
+            "b05-ngle-28-9",
+            "b05-ngle-28-11"
+          ]
+        }
+      ]
+    },
+    {
+      "topic": "aspect.repeat",
+      "claims": [
+        {
+          "id": "repetition",
+          "claim": "Repetitive volver a presents another occurrence of the same kind and normally presupposes a prior comparable occurrence. Negation or a hypothetical clause can preserve that background without asserting an actual recurrence.",
+          "status": "supported",
+          "sources": [
+            "b05-ngle-28-9",
+            "b05-dpd-volver"
+          ]
+        },
+        {
+          "id": "restoration",
+          "claim": "Restitutive volver a presents a return to a previous state. No second realization of an identical event is required.",
+          "status": "supported",
+          "sources": [
+            "b05-ngle-28-9"
+          ]
+        },
+        {
+          "id": "lexical",
+          "claim": "Lexical volver can express movement back to a destination. A place phrase following a is distinct from the infinitive required by the recurrence construction.",
+          "status": "supported",
+          "sources": [
+            "b05-dpd-volver"
+          ]
+        }
+      ]
+    },
+    {
+      "topic": "aspect.stop",
+      "claims": [
+        {
+          "id": "cessation",
+          "claim": "On the phase reading of dejar de, a previously ongoing or obtaining activity or state ceases.",
+          "status": "supported",
+          "sources": [
+            "b05-ngle-28-11"
+          ]
+        },
+        {
+          "id": "endpoint",
+          "claim": "Cessation alone leaves goal completion, success, intention and any later resumption open.",
+          "status": "inference",
+          "sources": [
+            "b05-ngle-28-11"
+          ],
+          "inference_step": "NGLE §§28.11a–b and i distinguish stopping from reaching an endpoint and explicitly leave resumption open. §28.11b includes eventualities without an intentional subject. Applying the cessation/completion contrast to a search keeps finding its object independent of stopping. The full four-part limit combines those direct findings with that bounded application."
+        },
+        {
+          "id": "negation",
+          "claim": "Negating cessation of an ongoing activity can express continuation. With a punctual or delimited predicate in a request, negative dejar de can instead urge the addressee to carry out the act without omission.",
+          "status": "supported",
+          "sources": [
+            "b05-ngle-28-11",
+            "b05-ngle-28-15"
+          ]
+        }
+      ]
+    },
+    {
+      "topic": "modal.hay-que",
+      "claims": [
+        {
+          "id": "necessity",
+          "claim": "In the ordinary readings illustrated by B05, modal haber que expresses necessity or advisability, distinct from existential haber; it does not by itself assert that the required action occurred.",
+          "status": "inference",
+          "sources": [
+            "b05-dpd-haber",
+            "b05-ngle-28-6"
+          ],
+          "inference_step": "DPD haber §§3b and 4 separate a modal requirement from existence. NGLE §28.6t explicitly permits counterfactual requirements in a constrained form; §28.6u recognizes further readings. The modal predication in the B05 present and future cases places a requirement on the infinitival action without reporting performance or onset of the requirement. This applies to B05's examples, with no universal inference over all tenses or contexts."
+        },
+        {
+          "id": "impersonal",
+          "claim": "In haber que the finite auxiliary uses third-person singular morphology and lacks its own grammatical subject. Context can identify the actor of the infinitive. The personal contrast tenemos que marks inclusion of the speaker through first-person plural morphology.",
+          "status": "inference",
+          "sources": [
+            "b05-dpd-haber",
+            "b05-dpd-haber-forms",
+            "b05-ngle-28-4",
+            "b05-ngle-28-6"
+          ],
+          "inference_step": "DPD §3b gives the impersonal singular and the personal contrast, and the conjugation model identifies the four forms in the entry. NGLE §§28.4ñ and 28.6s–t separate the subject properties of the finite auxiliary from the participant understood with the infinitive. Hence contextual responsibility can be inferred separately from finite agreement; the wording about first person plural applies specifically to tenemos."
+        },
+        {
+          "id": "clitics",
+          "claim": "Clitics of the infinitive normally follow and attach to it in haber que. In a documented minority regional pattern they can occur before the finite auxiliary.",
+          "status": "supported",
+          "sources": [
+            "b05-dpd-clitics",
+            "b05-ngle-16-12",
+            "b05-ngle-28-6"
+          ]
+        }
+      ]
+    }
+  ]
+}
