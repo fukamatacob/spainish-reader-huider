@@ -1,7 +1,7 @@
 # GRAMMAR-REFERENCE-AUTHORING-B31 — REPORT
 
-Batch: B31. Topic: `determiner.identifiability`. Base: `b8d77fe613f631cfab90d0294320458dc32ce8de` (B30/FIX-01 accepted).
-Parent status: B31, first submission.
+Batch: B31. Topic: `determiner.identifiability`. Base: `0c3c6c94cbe6162d25b359f3769d206813115914` (B31 first submission).
+Parent status: B31/FIX-01, after TL review comment 7697854710.
 Branch: `task/grammar-reference-authoring-b31`. Worktree: `ReaderHuider-grammar-reference-authoring-b31`.
 Files: `experiments/grammar-reference-authoring-b31/{batch.json,source-map.json,REPORT.md}`. No `holds.json`.
 No Codex, no paid API calls, no merge, no runtime change, no validator/schema/catalog change, no edits to earlier materials.
@@ -17,7 +17,7 @@ All numbers below are generated from the final `batch.json` and `source-map.json
 | Fixed cases | 25, `P31-C01`…`P31-C25`, exact strings and order |
 | linked / negative | 21 / 4 |
 | Sources | 7, **all read directly** |
-| Entry usage | 316 words (limit 220–350) |
+| Entry usage | 326 words (limit 220–350) |
 
 `stressed-a-article`, `contracted-definite` and `distribution` are recognition diagnostics, as the catalog marks them, not
 separate semantic readings. One target claim per case; a construction may show more than one pattern, and no precedence is
@@ -68,9 +68,9 @@ No collision occurred, so no fixed case was changed and no TL replacement was ne
 | P31-C10 | linked | inalienable-definite | Me lastimé el tobillo |
 | P31-C11 | linked | inalienable-definite | A Julia le revisaron la garganta |
 | P31-C12 | linked | inalienable-definite | El niño se secó las mejillas |
-| P31-C13 | linked | contracted-definite | Regresamos del muelle |
-| P31-C14 | linked | contracted-definite | Llevé los planos al arquitecto |
-| P31-C15 | linked | contracted-definite | La salida del túnel |
+| P31-C13 | linked | contracted-definite | del muelle |
+| P31-C14 | linked | contracted-definite | al arquitecto |
+| P31-C15 | linked | contracted-definite | del túnel |
 | P31-C16 | linked | distribution | La pequeña linterna |
 | P31-C17 | linked | distribution | el zumbido ese |
 | P31-C18 | linked | distribution | aquella butaca |
@@ -83,12 +83,11 @@ No collision occurred, so no fixed case was changed and no TL replacement was ne
 | P31-C25 | negative | — | Su bicicleta |
 
 Each span is exactly the text the GO specified, verified against the GO list. Span boundaries: C01–C03 and C19–C21 take
-both sentences because the contrast spans the two; C10–C12 take the possessor phrase with the verb; C13–C15 take the
-contracted phrase with its governing verb; C16–C18 take the phrase that carries the diagnostic. C22–C25 tag the focused
+both sentences because the contrast spans the two; C10–C12 take the possessor phrase with the verb; C13–C15 take the contracted phrase only; C16–C18 take the phrase that carries the diagnostic. C22–C25 tag the focused
 negative item only. No span ends with the final period, internal punctuation is preserved, and the four negative links
 carry only `start`, `end` and `text`.
 
-Five spans are under three words: `aquella butaca`, `equipaje`, `Él`, `Lo difícil`, `Su bicicleta`. Each is exactly the unit
+Eight spans are under three words: `del muelle`, `al arquitecto`, `del túnel`, `aquella butaca`, `equipaje`, `Él`, `Lo difícil`, `Su bicicleta`. Each is exactly the unit
 the GO names — the prenominal demonstrative, the bare noun, the stressed pronoun, the neuter nominalisation and the
 possessive — and shortening further would remove the item under test.
 
@@ -121,6 +120,7 @@ not mean the speaker had no particular suitcase in mind.
 | Body part with article | "Me vendé la muñeca" |
 | Not universal | "Other constructions can require more context or a possessive" |
 | Contraction keeps the phrase definite | "Entró al despacho" |
+| Feminine contractions | "These contractions also occur with feminine nouns that take el" |
 | Contraction changes no referent | "The contraction does not change its referent" |
 | Article precedes adjective | "la estrecha escalera has the article before the adjective" |
 | Postnominal demonstrative | "el ruido ese" |
@@ -147,8 +147,8 @@ Each statement was compared with the cited passage, checking the actual grammati
 | Plural is *las* | §14.2a | correct |
 | Body part: possessor from the construction | §18.7b (article preferred), §18.7g (sympathetic dative establishes the link) | correct; the batch attributes possession to the construction, not the article |
 | Not universal with body parts | §18.7c (possessive possible, sometimes preferable), §18.7f (relation can be lost) | correct |
-| *al*/*del* = preposition + *el* | §14.3b | correct |
-| Contraction does not establish gender | §14.3b (it is *de*/*a* plus the masculine singular *el*); the C15 explanation says the article, not the contract, gives the gender | correct |
+| *al*/*del* = preposition + singular article form *el* | §14.3b (amalgam of *a*/*de* with the singular form *el*) | correct |
+| Contraction does not establish gender; the form also occurs with feminine nouns | DPD *el* §2.1 (*el* is a variant of feminine *la* before stressed /a/), §14.2b, §14.3b (the singular *el* form) | correct; the claim now says the form occurs with masculine nouns and with ordinary feminine nouns before stressed /a/ |
 | Proper-name exception | §14.3c | correct; stated in the claim as an exception, no taxonomy built |
 | Article precedes a prenominal adjective | §14.1r | correct |
 | Postnominal demonstrative with the article | **§17.5a** (demonstratives used postnominally in groups headed by definite articles), §17.5b (marked option, locating value), §17.5d (emphatic) | correct |
@@ -165,9 +165,10 @@ Every gendered English pronoun is backed by the Spanish:
 | usage | "…without presenting her as identifiable" | *una colega*: feminine noun phrase |
 | P31-C12 | "his cheeks" | *el niño*: masculine noun |
 | P31-C23 | "He closed the blind" | *Él*: stressed masculine subject pronoun |
+| P31-C20 | none | English uses "they" for the unexpressed subject |
+| P31-C22 | none | English uses someone, which keeps the singular subject unspecified |
 
-No other gendered pronoun appears in the cases, the pair, the distinction, the function or the uncertainty. C06 keeps
-"a ceramicist" with no gender, C10 uses "my ankle", and C11 uses "Julia's throat" without inventing the examiner. Nobody's
+No other gendered pronoun appears in the cases, the pair, the distinction, the function or the uncertainty. C06's explanation now says "where the ceramicist works" with no pronoun, C10 uses "my ankle", and C11 uses "Julia's throat" without inventing the examiner. Nobody's
 identity, gender or location is invented.
 
 ## 9. Tests actually run
@@ -209,7 +210,7 @@ identity, gender or location is invented.
 | Source copy | ledger sentence level | **0** |
 | English | no concatenated alternatives | **PASS** |
 | Learner field | canonical topic IDs or claim slugs in learner text | **0** |
-| Usage words | exact whitespace split | **316** |
+| Usage words | exact whitespace split | **326** |
 
 Corpus totals actually used: **574** prior full records (pilot-reference 24 + pilot-context 17 + B08 pinned at
 `af9bef818f32afa0c130159db8f394b9f1f58282` 26 + B05–B30 507) and **462** prior annotated spans (460 unique). These match
@@ -221,7 +222,7 @@ the GO's stated 574 records and 462 spans.
 |---|---|---|
 | `ngle-14-1` | NGLE §14.1 | §14.1a, §14.1b, §14.1r |
 | `ngle-14-5` | NGLE §14.5 | §14.5a, §14.5b, §14.5c, §14.5k |
-| `ngle-15-4` | NGLE §15.4 | §15.4a, §15.4c, §15.4f, §15.4g |
+| `ngle-15-4` | NGLE §15.4 | §15.4a, §15.4c, §15.4f, §15.4g, §15.4h |
 | `ngle-14-2` | NGLE §14.2 | §14.2a, b, h–v |
 | `ngle-14-3` | NGLE §14.3 | §14.3b, §14.3c, §14.3g |
 | `ngle-18-7` | NGLE §18.7 | §18.7a–g |
@@ -253,13 +254,63 @@ four are grammatical, and negative status refers to the focused cue, not the sen
 no genericity study, no deixis taxonomy, no bare-nominal licensing, no possessive-ambiguity analysis, and no frequency or
 dialect-wide conclusion appears in the batch.
 
-## 13. Scope of the checks (TL note from B27)
+## 13. FIX-01 (TL comment 7697854710)
+
+The TL confirmed the §17.5 locator correction and opened §14.2–§14.3 independently; no HOLD. Five blocking defects
+were found, all substantive, and each was corrected narrowly. No ES string, case ID, order, status, claim ID, reference
+pair or unaffected span changed; only C20 and C22 English changed, as directed.
+
+| # | Field | Defect | Correction |
+|---|---|---|---|
+| 1 | C13, C14, C15 spans | exceeded the GO's exact text | `del muelle`, `al arquitecto`, `del túnel`; offsets recomputed from the unchanged ES |
+| 2 | C10 explanation | invented a second clitic, `se me`, absent from the sentence | replaced with the TL text naming the first-person subject and `me` |
+| 2 | C11 explanation | — | replaced with the TL text naming `A Julia` and `le` |
+| 3 | C08 final sentence | called invariant `enorme` feminine in form | "Enorme has the same form for masculine and feminine nouns." |
+| 3 | C09 explanation | — | "Aulas is feminine plural, so it takes las and the feminine plural adjective nuevas." |
+| 4 | C13/C14/C15 explanations | — | TL texts; C15 no longer says *el* alone determines the gender |
+| 5 | `contracted-definite` claim | restricted *el* to masculine although the same form serves feminine nouns | now says the form occurs with masculine nouns and with ordinary feminine nouns before stressed /a/; contraction establishes no gender; proper-name exception qualified as a writing norm, usual in speech; `ngle-14-2` added as a direct ref |
+| 5 | usage | — | added "These contractions also occur with feminine nouns that take el." (326 words) |
+| 6 | ledger `ngle-14-1` | "hearer may have written the thing" checked against the Spanish and corrected | now "the hearer may have written it" |
+| 6 | ledger `ngle-14-2` | four literal source examples reproduced in `supports` | replaced by an abstract paraphrase: an interposed element blocks the variant, and an adjective cannot trigger it |
+| 6 | ledger `ngle-15-4` | section omitted *h* although §15.4h is relied on | "§15.4a, c, f, g and h" |
+| 6 | ledger `ngle-17-5` | limit said "prepositional or prenominal" | "prenominal" |
+| 7 | C19–C21 | membership stated as a guarantee | qualified as an ordinary contextual reading; C21 no longer calls `un grabado` a bare noun |
+| 7 | C01, C02, C04, C19, C21 | irrelevant closing statements about what is not said | removed |
+| 7 | C06 | explanation used a pronoun for the ceramicist | "where the ceramicist works" |
+| 7 | C20 `en` | "chipped" is narrower than *roto* | "One glass had a broken rim." |
+| 7 | C22 `en` | plural subject for an unspecified singular | "Someone arrived without luggage." |
+
+**On the feminine contraction.** The TL authorised an independent check and a new record only if one were needed. DPD
+*el* §2.1 states that the feminine article "toma obligatoriamente la forma el" before feminine nouns beginning with stressed
+/a/ and that el is "una variante formal del artículo femenino"; NGLE §14.3b describes *al*/*del* as the prepositions fused
+with "la forma el del artículo determinado en singular", without restricting that form to masculine. Those two already-read
+passages support the corrected claim, so **no new source record and no new ledger entry were added**; `ngle-14-2` was
+attached as an additional existing direct ref. DPD *al* and *del* were fetched and read too, and they did not contain an
+explicit feminine-contraction example; they were not added.
+
+**Retested, affected material only:**
+
+| Check | Actual result |
+|---|---|
+| Literal Unicode spans, all 25 | **PASS** |
+| Three changed spans vs prior record / prior span / source exemplar | **0 / 0 / 0** |
+| Statuses, distribution, order, IDs, negative allowlist, no readings | unchanged, PASS |
+| Both changed English lines | PASS |
+| Pronoun check | **PROBLEMS: none** |
+| `validate_submission` overlay | **PASS** |
+| Separate local map integrity | 7 sources, 7 claims, refs **7/7**, **PROBLEMS: none** |
+| Usage words | **326** |
+| Reference pair | unchanged |
+
+The unchanged corpus was not re-audited.
+
+## 14. Scope of the checks (TL note from B27)
 
 No off-topic mechanical check is included. The checks are the ones that apply to the article: form (feminine *el*,
 contraction), position, identifiability and associativity, plus the standard integrity, uniqueness, verbatim and pronoun
 gates.
 
-## 14. Honest limitations
+## 15. Honest limitations
 
 - The near-verbatim check is heuristic (containment, leading-word deletion, token ratio at two thresholds); it is a check,
   not proof of exhaustive originality.

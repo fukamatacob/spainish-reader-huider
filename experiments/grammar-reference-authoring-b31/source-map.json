@@ -7,7 +7,7 @@
    "section": "NGLE §14.1a, b and r",
    "access": "direct",
    "access_date": "2026-12-14",
-   "supports": "§14.1a defines the article as a determiner that delimits the denotation and reference of the noun phrase, and states that its fundamental role is to specify whether what the noun or phrase designates is or is not information already shared. It says the definite article marks a phrase the hearer is supposed to find identifiable, and lists reasons for that: the hearer may have written the thing, it may have been mentioned before, it may belong to shared knowledge, or any other reason that activates its presence. §14.1b states that the choice of article does not depend on the objective properties of the entity but on the information accessible to the hearer, that the speaker implicitly makes a hypothesis about the addressee's ability to identify, and that this presupposition may or may not be shared; it gives literary exchanges in which a hearer asks which object is meant. §14.1r states that the article occupies the first position in the noun phrase it belongs to, so it precedes the noun and all its complements, and it precedes quantifiers except todo.",
+   "supports": "§14.1a defines the article as a determiner that delimits the denotation and reference of the noun phrase, and states that its fundamental role is to specify whether what the noun or phrase designates is or is not information already shared. It says the definite article marks a phrase the hearer is supposed to find identifiable, and lists possible reasons for that: the hearer may have written it, it may have been spoken of previously, it may belong to shared knowledge, or any other reason that activates its presence in the hearer's mind. §14.1b states that the choice of article does not depend on the objective properties of the entity but on the information accessible to the hearer, that the speaker implicitly makes a hypothesis about the addressee's ability to identify, and that this presupposition may or may not be shared; it gives literary exchanges in which a hearer asks which object is meant. §14.1r states that the article occupies the first position in the noun phrase it belongs to, so it precedes the noun and all its complements, and it precedes quantifiers except todo.",
    "limit": "§14.1 states identification as a required presupposition, and §14.1b explicitly allows that the presupposition can fail; it does not claim that every definite phrase is actually identified by the hearer, nor that a definite phrase must have been mentioned earlier. No frequency data is taken from it."
   },
   "ngle-14-5": {
@@ -22,7 +22,7 @@
   "ngle-15-4": {
    "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/an%C3%A1fora-y-primera-menci%C3%B3n",
    "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/an%C3%A1fora-y-primera-menci%C3%B3n",
-   "section": "NGLE §15.4a, c, f and g",
+   "section": "NGLE §15.4a, c, f, g and h",
    "access": "direct",
    "access_date": "2026-12-14",
    "supports": "§15.4a states that the indefinite article is used generally to indicate that what the phrase designates is not identifiable by the hearer, and derives from this its inability to sustain direct anaphora. §15.4c states that it has become the mark of first mention for referents that do not meet the uniqueness condition, and that the information a hearer uses to identify referents can also come from situational factors, pragmatic competence or world knowledge. §15.4f states that the anchoring relations described for definite phrases extend to indefinite phrases that do not introduce new entities but elements circumscribed to a domain already introduced, and shows an indefinite linked to an already mentioned object as anchor. §15.4g describes associative anaphora where the anchor of an indefinite phrase is an expression introduced earlier, and notes that the indefinite does not reproduce the earlier expression exactly but links to it through a synonym or similar lexical relation. §15.4h states that an indefinite can be the first mention of an individual whom one participant is assumed to know but the reader or hearer is not.",
@@ -34,7 +34,7 @@
    "section": "NGLE §14.2a, b, h, i, j, k, l, m, n, ñ, o, p, q, r, s, t, u and v",
    "access": "direct",
    "access_date": "2026-12-14",
-   "supports": "§14.2a lists the simple forms of the definite article and gives, under feminine singular, both la and el, with el shown before a noun such as aula, while the feminine plural is las. §14.2b states that for the feminine singular two variants coexist: el, of very restricted distribution, used only before feminine nouns whose first phoneme is stressed /a/, and la elsewhere as the unmarked realisation. §14.2h states that the feminine article el is chosen for morphophonological reasons and shows that article and noun must be in contact: it accepts la atormentada alma and la misma hada and rejects el atormentada alma and el mismo hada, and it states that the feminine el is used only when the following element is a noun, so an adjective beginning with stressed /a/ does not take it. §14.2i states that the rule applies to feminine nouns written with initial a- or ha- when the first syllable is stressed and the h has no sound, and that such nouns may or may not carry an accent. §14.2j–v record the exceptions: names of letters, trade names, surnames, acronyms, place names, personal nouns of common gender, and compounds such as altavoz, where el is the ordinary masculine article rather than the feminine variant.",
+   "supports": "§14.2a lists the simple forms of the definite article and gives, under feminine singular, both la and el, with el shown before a noun such as aula, while the feminine plural is las. §14.2b states that for the feminine singular two variants coexist: el, of very restricted distribution, used only before feminine nouns whose first phoneme is stressed /a/, and la elsewhere as the unmarked realisation. §14.2h states that the feminine article el is chosen for morphophonological reasons and shows that article and noun must be in contact, so an interposed element blocks the feminine variant and the ordinary feminine article returns; an adjective beginning with stressed /a/ does not trigger the variant, because the variant requires the following element to be a noun. §14.2i states that the rule applies to feminine nouns written with initial a- or ha- when the first syllable is stressed and the h has no sound, and that such nouns may or may not carry an accent. §14.2j–v record the exceptions: names of letters, trade names, surnames, acronyms, place names, personal nouns of common gender, and compounds such as altavoz, where el is the ordinary masculine article rather than the feminine variant.",
    "limit": "§14.2 restricts the feminine el to feminine nouns with initial stressed /a/ or silent ha, requires contact with the noun, and lists a range of lexical and proper-name exceptions. The record is used for the ordinary common-noun pattern only, and the batch does not generalise it to every word beginning with a or to demonstratives."
   },
   "ngle-14-3": {
@@ -62,7 +62,7 @@
    "access": "direct",
    "access_date": "2026-12-14",
    "supports": "§17.5a states that the article always precedes the noun, and that demonstratives can also be used in postnominal position in syntactic groups headed by definite articles or by possessives. §17.5b states that the co-occurrence of the definite article and the demonstrative is a marked option compared with a single determiner, the article supplying the identification associated with definiteness while the demonstrative contributes locating information. §17.5c states that the postnominal demonstrative keeps its definiteness value, which is why it is incompatible with the indefinite article and with numerals on their own. §17.5d states that phrases with a definite article and a postnominal demonstrative usually carry emphasis and often express distance, irony or similar connotations.",
-   "limit": "§17.5 describes the postnominal demonstrative in groups headed by an article or possessive. It does not claim that a prepositional or prenominal demonstrative can co-occur with the article, and it does not assign a deictic distance to any example independently of context; the batch draws no such conclusion."
+   "limit": "§17.5 describes the postnominal demonstrative in groups headed by an article or possessive. It does not claim that a prenominal demonstrative can co-occur with the article, and it does not assign a deictic distance to any example independently of context; the batch draws no such conclusion."
   }
  },
  "topics": [
@@ -106,10 +106,11 @@
     },
     {
      "id": "contracted-definite",
-     "claim": "Al and del are the prepositions a and de fused with the masculine singular definite article el, so the phrase after them is still a definite noun phrase. The contraction does not change the referent and does not by itself establish anything about gender. Contraction does not apply when el is an integral part of a proper name, and it requires the two elements to be adjacent.",
+     "claim": "Al and del combine the prepositions a and de with the singular definite article form el. That form occurs with masculine nouns and with ordinary feminine nouns beginning with stressed /a/; the contraction does not establish gender by itself or change the definite interpretation. In writing the contraction does not apply when el is an integral part of a proper name, though it is usual in speech; the two elements must be adjacent.",
      "status": "supported",
      "sources": [
-      "ngle-14-3"
+      "ngle-14-3",
+      "ngle-14-2"
      ]
     },
     {

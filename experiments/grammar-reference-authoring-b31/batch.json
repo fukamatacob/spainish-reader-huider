@@ -6,7 +6,7 @@
    "id": "determiner.identifiability",
    "pattern": "how the article signals identifiability, and the form and position clues around it",
    "function": "A definite article presents a referent as identifiable in the context, whether from earlier mention, the situation, shared knowledge or a link to an introduced object, while an indefinite article presents one as not so identifiable and is therefore the usual mark of a first mention. The article's form and position carry further clues: a feminine el before a stressed a, a contraction with a or de, an article before a prenominal adjective, or a demonstrative after the noun. These are cues to the structure, not guarantees about which object the writer had in mind.",
-   "usage": "Articles help you follow what a text is talking about. In Encontré una brújula. La brújula estaba oxidada, the first article introduces an object and the second points back to it. A definite article can also present something as identifiable from the situation or through an earlier associated object. In Alquilamos una furgoneta. El volante vibraba, the steering wheel is presented as identifiable through its relation to the van. The article does not guarantee that the reader knows exactly which object is meant.\n\nAn indefinite article need not mean that the speaker has nobody or nothing particular in mind. In He invitado a una colega que conoces, the speaker may have a particular colleague in mind without presenting her as identifiable to the listener. An indefinite can also pick out a member of an already introduced set: Había varias macetas en el patio. Una maceta se había roto.\n\nSome feminine nouns beginning with a stressed a sound take el immediately before them. In El arma estaba descargada, the adjective remains feminine. With an adjective between article and noun, as in la pesada arma, the usual feminine article returns. The plural is las armas. This is a change in article form, not in the noun's gender.\n\nSpanish often uses a definite article for body parts where English uses a possessive. In Me vendé la muñeca, the subject and pronoun identify whose wrist is involved. Other constructions can require more context or a possessive.\n\nAl and del combine a or de with el: Entró al despacho still contains a definite noun phrase. The contraction does not change its referent. Articles also have a characteristic position: la estrecha escalera has the article before the adjective. In el ruido ese, the demonstrative follows the noun; in ese ruido, it comes before the noun without the article. These forms help recognise the structure, not establish a unique meaning in every context.",
+   "usage": "Articles help you follow what a text is talking about. In Encontré una brújula. La brújula estaba oxidada, the first article introduces an object and the second points back to it. A definite article can also present something as identifiable from the situation or through an earlier associated object. In Alquilamos una furgoneta. El volante vibraba, the steering wheel is presented as identifiable through its relation to the van. The article does not guarantee that the reader knows exactly which object is meant.\n\nAn indefinite article need not mean that the speaker has nobody or nothing particular in mind. In He invitado a una colega que conoces, the speaker may have a particular colleague in mind without presenting her as identifiable to the listener. An indefinite can also pick out a member of an already introduced set: Había varias macetas en el patio. Una maceta se había roto.\n\nSome feminine nouns beginning with a stressed a sound take el immediately before them. In El arma estaba descargada, the adjective remains feminine. With an adjective between article and noun, as in la pesada arma, the usual feminine article returns. The plural is las armas. This is a change in article form, not in the noun's gender.\n\nSpanish often uses a definite article for body parts where English uses a possessive. In Me vendé la muñeca, the subject and pronoun identify whose wrist is involved. Other constructions can require more context or a possessive.\n\nAl and del combine a or de with el: Entró al despacho still contains a definite noun phrase. The contraction does not change its referent. These contractions also occur with feminine nouns that take el. Articles also have a characteristic position: la estrecha escalera has the article before the adjective. In el ruido ese, the demonstrative follows the noun; in ese ruido, it comes before the noun without the article. These forms help recognise the structure, not establish a unique meaning in every context.",
    "example": {
     "es": "Dejaron una maleta en el vestíbulo.",
     "en": "They left a suitcase in the lobby."
@@ -45,7 +45,7 @@
      ]
     }
    ],
-   "explanation": "The second sentence refers back to the same lamp the first sentence introduced, so the definite article marks direct coreference. The sentence reports a crack without saying whether the lamp was lit or where it came from."
+   "explanation": "The second sentence refers back to the same lamp the first sentence introduced, so the definite article marks direct coreference."
   },
   {
    "id": "P31-C02",
@@ -63,7 +63,7 @@
      ]
     }
    ],
-   "explanation": "The scale is presented as identifiable from the situation rather than from earlier text. The answer locates the boxes; it does not claim the speaker has seen the scale."
+   "explanation": "The scale is presented as identifiable from the situation rather than from earlier text, and the answer locates the boxes next to it."
   },
   {
    "id": "P31-C03",
@@ -99,7 +99,7 @@
      ]
     }
    ],
-   "explanation": "The indefinite introduces a squirrel for the first time. The ferns form part of the setting, and nothing is said about the squirrel staying or leaving."
+   "explanation": "The indefinite introduces a squirrel for the first time, and the ferns form part of the setting."
   },
   {
    "id": "P31-C05",
@@ -135,7 +135,7 @@
      ]
     }
    ],
-   "explanation": "The indefinite can refer to a particular ceramicist the speaker knows, while still not presenting that person as identifiable to the listener. The relative clause adds where he works."
+   "explanation": "The indefinite can refer to a particular ceramicist the speaker knows, while still not presenting that person as identifiable to the listener. The relative clause adds where the ceramicist works."
   },
   {
    "id": "P31-C07",
@@ -171,7 +171,7 @@
      ]
     }
    ],
-   "explanation": "Hacha begins with silent h and stressed a, yet the adjective enorme stands between article and noun, so the usual la appears. The adjective is still feminine."
+   "explanation": "Hacha begins with silent h and stressed a, yet the adjective enorme stands between article and noun, so the usual la appears. Enorme has the same form for masculine and feminine nouns."
   },
   {
    "id": "P31-C09",
@@ -189,7 +189,7 @@
      ]
     }
    ],
-   "explanation": "The plural of the feminine el variant is las, so aulas takes las, and the adjective nuevas stays feminine."
+   "explanation": "Aulas is feminine plural, so it takes las and the feminine plural adjective nuevas."
   },
   {
    "id": "P31-C10",
@@ -207,7 +207,7 @@
      ]
     }
    ],
-   "explanation": "The definite article marks the ankle as inalienably possessed, and the possessive meaning comes from the construction, here the first-person pronoun se me. The article alone does not say whose ankle it is."
+   "explanation": "The first-person subject and the clitic me identify the speaker as the possessor of the ankle. Spanish uses the definite article here rather than an explicit possessive."
   },
   {
    "id": "P31-C11",
@@ -225,7 +225,7 @@
      ]
     }
    ],
-   "explanation": "The dative Julia together with le supplies the possessor, and the article marks the throat as her inalienable possession. The sentence does not identify who did the examining."
+   "explanation": "The dative phrase A Julia and the clitic le identify Julia as the possessor of the throat. The definite article does not identify the possessor on its own."
   },
   {
    "id": "P31-C12",
@@ -252,16 +252,16 @@
    "status": "linked",
    "links": [
     {
-     "start": 0,
+     "start": 11,
      "end": 21,
-     "text": "Regresamos del muelle",
+     "text": "del muelle",
      "topic": "determiner.identifiability",
      "claim_ids": [
       "contracted-definite"
      ]
     }
    ],
-   "explanation": "Del is de plus el, so the phrase after it is still definite. The contraction marks the starting point of the return; it is not a separate word for the pier."
+   "explanation": "Del combines de with el. Here de expresses the origin of the return."
   },
   {
    "id": "P31-C14",
@@ -270,16 +270,16 @@
    "status": "linked",
    "links": [
     {
-     "start": 0,
+     "start": 17,
      "end": 30,
-     "text": "Llevé los planos al arquitecto",
+     "text": "al arquitecto",
      "topic": "determiner.identifiability",
      "claim_ids": [
       "contracted-definite"
      ]
     }
    ],
-   "explanation": "Al is a plus el, and the architect is the recipient here rather than necessarily a destination of movement. The plans are the direct object, marked los."
+   "explanation": "Al combines a with el. Here the phrase identifies the recipient of the plans."
   },
   {
    "id": "P31-C15",
@@ -288,16 +288,16 @@
    "status": "linked",
    "links": [
     {
-     "start": 0,
+     "start": 10,
      "end": 19,
-     "text": "La salida del túnel",
+     "text": "del túnel",
      "topic": "determiner.identifiability",
      "claim_ids": [
       "contracted-definite"
      ]
     }
    ],
-   "explanation": "Del is de plus el, so el túnel is a definite phrase inside the larger subject. The contract does not itself tell us the gender of túnel; the article el does."
+   "explanation": "Del combines de with el. Túnel is masculine, but the form el and its contractions can also occur with feminine nouns beginning with stressed a."
   },
   {
    "id": "P31-C16",
@@ -369,12 +369,12 @@
      ]
     }
    ],
-   "explanation": "The indefinite picks out one member of the set the first sentence introduced, without claiming it was the only one or a different one. Needing adjustments is not a claim that it was broken."
+   "explanation": "The indefinite picks out one member of the set the first sentence introduced, read as one of them in context rather than by logical guarantee."
   },
   {
    "id": "P31-C20",
    "es": "Compraron seis copas. Una copa tenía el borde roto.",
-   "en": "They bought six glasses. One glass had a chipped rim.",
+   "en": "They bought six glasses. One glass had a broken rim.",
    "status": "linked",
    "links": [
     {
@@ -387,7 +387,7 @@
      ]
     }
    ],
-   "explanation": "The indefinite selects one glass from the six, and the definite el borde marks the rim as part of that glass. The sentence does not say which glass."
+   "explanation": "The indefinite selects one glass from the six in context, and the definite el borde marks the rim as part of that glass."
   },
   {
    "id": "P31-C21",
@@ -405,12 +405,12 @@
      ]
     }
    ],
-   "explanation": "The indefinite identifies one print among those on display, and the bare noun grabado is repeated. Calling attention to it does not establish that it was the only remarkable print."
+   "explanation": "The indefinite identifies one print among those on display, read as one of them in context rather than by logical guarantee."
   },
   {
    "id": "P31-C22",
    "es": "Llegó sin equipaje.",
-   "en": "They arrived without luggage.",
+   "en": "Someone arrived without luggage.",
    "status": "negative",
    "links": [
     {
