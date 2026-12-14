@@ -1,0 +1,82 @@
+{
+ "version": 1,
+ "sources": {
+  "dpd-concordancia": {
+   "url": "https://www.rae.es/dpd/concordancia",
+   "retrieved_url": "https://temporalweb.asale.org/dpd/concordancia",
+   "section": "DPD 2nd ed., concordancia §1a, §1b, §2a, §2b, §2c, §3.1, §3.4a, §3.4b, §4.1a, §4.1b",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§1a defines nominal agreement as agreement of gender and number between the noun and its determiner, adjectives or participles, the pronoun and its antecedent, and the subject and its attribute or predicative; §1b defines verbal agreement as agreement of number and person between verb and subject. §2a states that two or more singular coordinated nouns or pronouns, when each refers to a different entity, form a group that agrees in plural with an adjective, participle, pronoun or verb. §2b states that coordinated nouns of different grammatical gender form a group that agrees in masculine. §2c deals with coordinated pronouns and the person of the group. §3.1 states that a single determiner for several coordinated nouns is normal only when they refer to the same thing or person, when a fronted adjective qualifies all of them, or when the nouns are conceived as a unit referring to parts of one whole; it gives examples in which a plural predicate accompanies such a unit. §3.4a states that an adjective postponed to coordinated nouns denoting distinct entities is best in plural, and in masculine when the nouns differ in gender, and that agreement with only the last noun is read as modifying only that noun, while nearest agreement is also possible where it is clear the adjective applies to all. §3.4b states that when the coordinated nouns denote the same entity the adjective must be singular. §4.1a states that a verb with singular coordinated subjects is plural when the elements denote distinct entities, while the verb may also be singular if the elements are conceived as a unity in which each designates a partial aspect. §4.1b states that the verb is necessarily singular when the coordinated elements refer to one and the same thing or person.",
+   "limit": "The entry is a usage guide that states preferences and acknowledged exceptions. Its remarks on conceptual unity are options it licenses, not a claim that the plural is impossible in those constructions, and its coordination sections are not extended here to quantified heads or to the full pronoun paradigm. The RAE host returned HTTP 403 to the fetcher; the entry was read from the RAE-ASALE temporal web mirror recorded in retrieved_url."
+  },
+  "ngle-33-6": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/la-concordancia-sujetoverbo-i-distinciones-b%C3%A1sicas-aspectos-fundamentales-de-la-concordancia-de-persona",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/la-concordancia-sujetoverbo-i-distinciones-b%C3%A1sicas-aspectos-fundamentales-de-la-concordancia-de-persona",
+   "section": "NGLE §33.6a and §33.6b",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§33.6a states that the number and person features of conjugated verbs reflect those of the subject, whether nominal or pronominal, and that null subjects carry the same features, with the example of a third-person plural null subject with a third-person plural verb and a feminine plural predicative. §33.6b distinguishes the persons of discourse from the grammatical persons, states that the latter are the ones entering agreement, and explains that usted corresponds to the second person of discourse but the third grammatical person, giving a third-person verb with usted; it adds that singular noun phrases agree in the third person, while phrases designating human groups can also agree in the first or the second person, with an example of a first-person plural verb with a human plural subject.",
+   "limit": "§33.6 treats subject-verb agreement and the person distinction. Its observations are limited to the patterns it discusses, and it is not extrapolated here to quantified subjects, to the full address system, or to any ranking of address forms."
+  },
+  "ngle-44-8": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/el-antecedente-de-las-relativas",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/el-antecedente-de-las-relativas",
+   "section": "NGLE §44.8s and §44.8t",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§44.8s states that when several nouns are presented as possible antecedents of a relative, the choice can depend on grammatical factors and also on discourse criteria, and that the choice can depend on agreement features: a predicative or the inflection of the relative can rule out a candidate. §44.8t states that identifying the appropriate antecedent depends on discourse or pragmatic criteria when the other factors provide no single answer, that punctuation does not identify the antecedent in the texts it cites, and that the antecedent is very often the noun or noun phrase nearest the relative, while in one of its examples the correct choice is not the nearest of the marked nouns. It also states that the information needed to reach the conclusion is not, strictly speaking, part of grammatical knowledge.",
+   "limit": "§44.8 presents antecedent resolution as often underdetermined and explicitly refuses a proximity rule. It gives no frequency data and is used here only for the claim that agreement can exclude a candidate while identical features leave a genuine ambiguity."
+  }
+ },
+ "topics": [
+  {
+   "topic": "agreement.nominal",
+   "claims": [
+    {
+     "id": "noun-adjective-agreement",
+     "claim": "Nominal agreement matches gender and number between a noun and its determiner, adjectives or participles. An adjective follows the grammatical gender of the noun, which is not the same as the referent's sex, so a noun ending in a can be masculine and take a masculine adjective. Some adjectives have the same form for both genders, so a missing ending difference is not evidence of a different agreement.",
+     "status": "supported",
+     "sources": [
+      "dpd-concordancia"
+     ]
+    },
+    {
+     "id": "referent-disambiguation",
+     "claim": "Agreement features can show which of two candidate expressions a relative or adjective belongs to, because a gender, number or person mismatch rules a candidate out. When both candidates carry the same features, agreement provides no decision and the connection stays ambiguous; proximity alone does not settle it, and the nearest noun is often but not always the intended one. Agreement is therefore an ordinary clue, not a test that fixes a unique referent.",
+     "status": "supported",
+     "sources": [
+      "ngle-44-8",
+      "dpd-concordancia"
+     ]
+    },
+    {
+     "id": "subject-verb",
+     "claim": "A finite verb agrees with its subject in person and number, not in gender, so the verb cannot identify a subject by gender. The agreement target is the head of the subject phrase, not a nearer complement inside it, and the subject can follow the verb, so word order alone does not identify it. The number and person of a null subject are recoverable from the verb.",
+     "status": "supported",
+     "sources": [
+      "ngle-33-6",
+      "dpd-concordancia"
+     ]
+    },
+    {
+     "id": "person-reference",
+     "claim": "Grammatical person and the participant's role in the exchange are different things. Usted addresses the hearer but takes third-person verb forms. A first-person plural verb places the speaker inside the group and says nothing about whether the hearer belongs to it. A noun phrase that designates a human group can also agree in the first or second person, so a third-person noun and a first-person verb are not a contradiction.",
+     "status": "supported",
+     "sources": [
+      "ngle-33-6"
+     ]
+    },
+    {
+     "id": "coordinated-agreement",
+     "claim": "With distinct singular conjuncts, a shared adjective or verb is normally plural, and masculine plural when the conjuncts differ in grammatical gender; that masculine is a grammatical default, not a statement about the people involved. A singular form after the last conjunct can describe only that conjunct, while nearest agreement is also licensed where the coordinated expressions are read as one unit. Two descriptions of the same entity can take singular agreement. None of these patterns is a categorical rule, and singular agreement alone does not establish a single entity in every construction.",
+     "status": "supported",
+     "sources": [
+      "dpd-concordancia"
+     ]
+    }
+   ],
+   "operational_limit": "Nominal agreement (gender and number) with three pedagogical reading contrasts and two recognition diagnostics: noun-adjective agreement, referent disambiguation, subject-verb agreement and person reference, plus coordinated agreement. Subject-verb and coordinated agreement are cues, not independent readings, and one target claim is selected per case by pedagogical contrast; a single construction can show more than one, and no precedence is defined. Not treated: comprehensive gender lexicon, agreement with quantified heads, full relative or pronoun paradigms, address-system ranking, adjective-position meaning taxonomy, and frequency or dialect-wide conclusions."
+  }
+ ]
+}

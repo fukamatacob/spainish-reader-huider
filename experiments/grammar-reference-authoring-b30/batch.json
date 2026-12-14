@@ -1,0 +1,357 @@
+{
+ "version": 1,
+ "batch_id": "B30",
+ "entries": [
+  {
+   "id": "agreement.nominal",
+   "pattern": "agreement in gender, number and person, and what its matches do and do not identify",
+   "function": "Nominal agreement matches gender and number between a noun and its determiners, adjectives and participles, while verbal agreement matches person and number between the verb and its subject. A match can connect words and can rule out a candidate whose features differ, but identical features leave a genuine ambiguity, a subject can stand away from its verb, and grammatical person is not the same as the speaker's role. Agreement is a set of ordinary cues, not a test that fixes one referent.",
+   "usage": "Agreement helps a reader connect words that belong together. In Compré unas bufandas gruesas, the article and adjective match the feminine plural noun. In El problema parece complicado, the masculine adjective follows the grammatical gender of problema, despite its ending in a. An adjective such as útil has the same singular form for masculine and feminine nouns, so not every ending provides a gender clue. This is ordinary agreement, not a test that fixes a unique referent.\n\nMatching forms sometimes identify what a description refers to. In Encontré el estuche de las gafas que estaban sucias, the plural verb and feminine plural adjective point to the glasses rather than the case. If both possible nouns share the same features, agreement alone cannot settle the connection. Meaning and context still matter.\n\nA finite verb normally matches the subject in person and number, not in gender. In El motor de las lanchas falló, the singular verb fits the motor, not the nearby plural noun. In Llegaron dos paquetes, the subject follows the verb. Position alone does not identify it.\n\nGrammatical person is not always the same as the participant's role in conversation. In Usted conoce el camino, the speaker is addressing someone, but the verb has third-person singular form. In Los vecinos organizamos una colecta, the first-person plural verb includes the speaker among the neighbours. It does not tell us whether the listener belongs to the group.\n\nWhen an adjective describes two distinct nouns joined by y, the usual shared postposed form is plural; with different grammatical genders it is masculine plural. En el almacén había una caja y un barril vacíos describes both containers as empty. That masculine is grammatical; it does not describe the containers as male. A singular adjective after the second noun can instead describe that noun alone. There are also constructions where nearby agreement is possible because coordinated expressions form a conceptual unit. Read the structure before treating a matching ending as proof of the intended referent.",
+   "example": {
+    "es": "Compró una alfombra y una cortina estampadas.",
+    "en": "Someone bought a patterned rug and a patterned curtain."
+   },
+   "contrast": {
+    "es": "Compró una alfombra y una cortina estampada.",
+    "en": "Someone bought a rug and a patterned curtain.",
+    "distinction": "The two sentences differ only in the ending of the adjective. The plural describes both distinct items; the singular normally attaches to the nearest noun in this concrete context. The singular does not establish that the rug was plain, and no categorical rule follows for every coordination."
+   },
+   "claim_ids": [
+    "noun-adjective-agreement",
+    "referent-disambiguation",
+    "subject-verb",
+    "person-reference",
+    "coordinated-agreement"
+   ],
+   "uncertainty": "Agreement is a recognition cue, not a classifier: one construction can show more than one of these patterns, and no priority between them is defined. A mismatch can exclude a candidate, but a match cannot prove which one was meant, and the nearest noun is often but not always the intended one. Some adjectives have a single form for both genders. Plural masculine in coordinated agreement is a grammatical default, not a statement about people."
+  }
+ ],
+ "cases": [
+  {
+   "id": "P30-C01",
+   "es": "Guardé las mantas secas en el armario.",
+   "en": "I put the dry blankets in the cupboard.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 7,
+     "end": 23,
+     "text": "las mantas secas",
+     "topic": "agreement.nominal",
+     "claim_ids": [
+      "noun-adjective-agreement"
+     ]
+    }
+   ],
+   "explanation": "The article and adjective agree with the feminine plural noun mantas. The sentence locates the action in a cupboard without saying the blankets were stored long term."
+  },
+  {
+   "id": "P30-C02",
+   "es": "El mapa estaba doblado.",
+   "en": "The map was folded.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 22,
+     "text": "El mapa estaba doblado",
+     "topic": "agreement.nominal",
+     "claim_ids": [
+      "noun-adjective-agreement"
+     ]
+    }
+   ],
+   "explanation": "Mapa takes a masculine article and a masculine adjective despite its ending in a, so the agreement follows grammatical gender, not the shape of the word. Nothing is implied about why it was folded."
+  },
+  {
+   "id": "P30-C03",
+   "es": "Compraron dos sillones cómodos.",
+   "en": "They bought two comfortable armchairs.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 10,
+     "end": 30,
+     "text": "dos sillones cómodos",
+     "topic": "agreement.nominal",
+     "claim_ids": [
+      "noun-adjective-agreement"
+     ]
+    }
+   ],
+   "explanation": "The numeral, noun and adjective are all masculine plural and agree. Cómodos describes the armchairs without implying a comparison with other furniture."
+  },
+  {
+   "id": "P30-C04",
+   "es": "Revisé el catálogo de las esculturas que estaban dañadas.",
+   "en": "I reviewed the catalogue of the sculptures that were damaged.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 7,
+     "end": 56,
+     "text": "el catálogo de las esculturas que estaban dañadas",
+     "topic": "agreement.nominal",
+     "claim_ids": [
+      "referent-disambiguation"
+     ]
+    }
+   ],
+   "explanation": "The plural verb and feminine plural adjective select esculturas, not the singular masculine catálogo. The sentence reports that the catalogue was reviewed, not that every sculpture in it was damaged."
+  },
+  {
+   "id": "P30-C05",
+   "es": "Encontré la funda del violín que estaba rota.",
+   "en": "I found the cover of the violin that was torn.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 9,
+     "end": 44,
+     "text": "la funda del violín que estaba rota",
+     "topic": "agreement.nominal",
+     "claim_ids": [
+      "referent-disambiguation"
+     ]
+    }
+   ],
+   "explanation": "The feminine singular rota selects funda rather than the masculine violín. Agreement rules out the violin here, and the sentence does not report whether the violin itself was in good condition."
+  },
+  {
+   "id": "P30-C06",
+   "es": "Consulté el registro de las parcelas que figuraban a nombre de Inés.",
+   "en": "I checked the register of the plots that were listed under Inés's name.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 9,
+     "end": 67,
+     "text": "el registro de las parcelas que figuraban a nombre de Inés",
+     "topic": "agreement.nominal",
+     "claim_ids": [
+      "referent-disambiguation"
+     ]
+    }
+   ],
+   "explanation": "The plural verb selects parcelas rather than the singular registro. The sentence states whose name the records carry; it does not verify the legal ownership."
+  },
+  {
+   "id": "P30-C07",
+   "es": "La llave de los cajones desapareció.",
+   "en": "The key to the drawers disappeared.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 35,
+     "text": "La llave de los cajones desapareció",
+     "topic": "agreement.nominal",
+     "claim_ids": [
+      "subject-verb"
+     ]
+    }
+   ],
+   "explanation": "The singular verb agrees with the head of the subject, llave, not with the nearer plural cajones inside its complement. Disappearing does not imply theft."
+  },
+  {
+   "id": "P30-C08",
+   "es": "A la entrada esperaban tres excursionistas.",
+   "en": "Three hikers were waiting at the entrance.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 13,
+     "end": 42,
+     "text": "esperaban tres excursionistas",
+     "topic": "agreement.nominal",
+     "claim_ids": [
+      "subject-verb"
+     ]
+    }
+   ],
+   "explanation": "The plural verb agrees with the subject tres excursionistas, which follows it. The gender of excursionistas is not marked, and the English uses hikers rather than any gendered word."
+  },
+  {
+   "id": "P30-C09",
+   "es": "Los cables de la lámpara quedaron sueltos.",
+   "en": "The wires of the lamp came loose.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 41,
+     "text": "Los cables de la lámpara quedaron sueltos",
+     "topic": "agreement.nominal",
+     "claim_ids": [
+      "subject-verb"
+     ]
+    }
+   ],
+   "explanation": "The plural verb and the masculine plural predicative agree with cables, the head of the subject, not with the singular lámpara inside its complement."
+  },
+  {
+   "id": "P30-C10",
+   "es": "Usted necesita otra firma.",
+   "en": "You need another signature.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 14,
+     "text": "Usted necesita",
+     "topic": "agreement.nominal",
+     "claim_ids": [
+      "person-reference"
+     ]
+    }
+   ],
+   "explanation": "Usted addresses the hearer but takes a third-person singular verb. The English uses you, since the sentence gives no basis for he or she."
+  },
+  {
+   "id": "P30-C11",
+   "es": "Los músicos ensayamos hasta medianoche.",
+   "en": "We musicians rehearsed until midnight.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 21,
+     "text": "Los músicos ensayamos",
+     "topic": "agreement.nominal",
+     "claim_ids": [
+      "person-reference"
+     ]
+    }
+   ],
+   "explanation": "The first-person plural verb places the speaker among the musicians. It does not say whether the listener is included. Ensayamos is the same form in the present and the past here, and the past reading is the natural one in this context."
+  },
+  {
+   "id": "P30-C12",
+   "es": "Eva y yo reservaremos las entradas.",
+   "en": "Eva and I will book the tickets.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 21,
+     "text": "Eva y yo reservaremos",
+     "topic": "agreement.nominal",
+     "claim_ids": [
+      "person-reference"
+     ]
+    }
+   ],
+   "explanation": "The first-person plural verb includes the speaker, and Eva is named as another participant. The sentence does not comment on who else may come."
+  },
+  {
+   "id": "P30-C13",
+   "es": "La mochila y el saco estaban mojados.",
+   "en": "The backpack and the sleeping bag were wet.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 36,
+     "text": "La mochila y el saco estaban mojados",
+     "topic": "agreement.nominal",
+     "claim_ids": [
+      "coordinated-agreement"
+     ]
+    }
+   ],
+   "explanation": "The two distinct singular items take a plural verb and a masculine plural adjective. The masculine is the grammatical agreement for mixed genders, not a description of the objects as male."
+  },
+  {
+   "id": "P30-C14",
+   "es": "Compró una bandeja y una jarra agrietadas.",
+   "en": "Someone bought a cracked tray and a cracked jug.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 7,
+     "end": 41,
+     "text": "una bandeja y una jarra agrietadas",
+     "topic": "agreement.nominal",
+     "claim_ids": [
+      "coordinated-agreement"
+     ]
+    }
+   ],
+   "explanation": "The feminine plural adjective applies to both distinct singular nouns. The sentence gives no indication of the buyer's gender, which is why the English is not he or she."
+  },
+  {
+   "id": "P30-C15",
+   "es": "La conservación y restauración del mosaico requiere paciencia.",
+   "en": "The conservation and restoration of the mosaic requires patience.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 61,
+     "text": "La conservación y restauración del mosaico requiere paciencia",
+     "topic": "agreement.nominal",
+     "claim_ids": [
+      "coordinated-agreement"
+     ]
+    }
+   ],
+   "explanation": "The singular verb is compatible with reading the two activities as one conceptual unit. The sentence does not claim the two activities are identical, and it does not say the plural would be impossible."
+  },
+  {
+   "id": "P30-C16",
+   "es": "El clima de la costa cambió.",
+   "en": "The climate of the coast changed.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 3,
+     "end": 8,
+     "text": "clima"
+    }
+   ],
+   "explanation": "Clima is a masculine noun, but this span shows only the lexical noun. Its masculine gender is not signalled by an agreeing adjective or verb here, so it is outside the selected contrast; the article agreement exists elsewhere in the phrase and is not tagged."
+  },
+  {
+   "id": "P30-C17",
+   "es": "Vi la fotografía de la estatua que estaba junto al estanque.",
+   "en": "I saw the photograph of the statue that was next to the pond.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 3,
+     "end": 59,
+     "text": "la fotografía de la estatua que estaba junto al estanque"
+    }
+   ],
+   "explanation": "Fotografía and estatua are both feminine singular, so the relative verb offers no decisive agreement cue and both readings stay possible. This is a negative for successful referent disambiguation, not for grammatical agreement, which the sentence shows throughout."
+  },
+  {
+   "id": "P30-C18",
+   "es": "Corrieron rápidamente hacia el refugio.",
+   "en": "They ran quickly toward the shelter.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 10,
+     "end": 21,
+     "text": "rápidamente"
+    }
+   ],
+   "explanation": "Rápidamente is an invariable adverb, so there is no adjective agreement to examine. The sentence is grammatical and outside the selected contrast."
+  },
+  {
+   "id": "P30-C19",
+   "es": "Quizá encuentren una solución mañana.",
+   "en": "Perhaps they will find a solution tomorrow.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 5,
+     "text": "Quizá"
+    }
+   ],
+   "explanation": "Quizá is an epistemic adverb and carries no person or gender agreement. The sentence is grammatical and outside the selected contrast."
+  }
+ ]
+}
