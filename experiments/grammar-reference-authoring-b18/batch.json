@@ -4,9 +4,9 @@
  "entries": [
   {
    "id": "subject.omission",
-   "pattern": "finite verb without an overt subject pronoun",
-   "function": "Spanish can leave the subject unspoken when the verb's person and number and the surrounding discourse make it recoverable. An overt pronoun is used when the speaker wants to contrast, identify, track or emphasise a participant, or when the form alone would not settle who is meant.",
-   "usage": "Spanish can leave a referential subject unspoken. A finite verb carries person and number, and the rest of the discourse fills in who is meant: Llego sobre las ocho is understood as the speaker, and Salió del despacho sin decir nada is understood as someone already introduced. First and second person point to the people in the exchange, not to a fixed real-world identity. English usually needs a pronoun where Spanish does not. The subject is also not the same as a doer: with verse, recibir or sufrir the subject undergoes rather than acts.\n\nThird person is where it gets interesting. A third-person singular form can be él, ella or usted, and imperfect forms like trabajaba or conditional forms like volvería can be first or third person, so a sentence with no context can have more than one reading. Ustedes and ellos share a plural form too. Keep the alternatives open: do not pick the nearest noun, invent a gender, or assume third person means someone other than the person addressed. English may force one rendering, and that is a choice. Adjective agreement adds clues, as in Estamos agotadas, but it does not prove who the people are.\n\nSometimes an overt pronoun does real work. It can contrast two participants (Marta pide té, pero yo prefiero café), correct who did something (—No, la cerré yo), identify or reintroduce an established referent (Ella llegaba antes de las ocho), or make a change of subject clear. It can also carry emphasis: ¡Pero si yo ya lo he enviado! sounds personally involved, and Tú ábrela, como te he dicho repeats an order. Context and intonation supply that emphasis, not the pronoun alone, and emphasis need not set two people against each other. An explicit usted in an instruction is often just polite.\n\nTwo boundaries. Weather verbs and existential haber are impersonal, not sentences with a missing referent: Llueve, Hay sitio. And overt pronouns are frequent without contrast in some varieties, including Caribbean Spanish, so do not read every pronoun as emphasis.",
+   "pattern": "finite verb with or without an overt subject pronoun",
+   "function": "Spanish can leave the subject unspoken when the verb's person and number and the surrounding discourse make it recoverable, and ordinary referential omission can occur even when the reader cannot identify the referent. An overt pronoun is used when the speaker wants to contrast, identify, track or emphasise a participant, or when the form alone would not settle who is meant.",
+   "usage": "Spanish can leave a referential subject unspoken: verb form and context identify it; Llego sobre las ocho points to the speaker. The reader need not name it: after Nicolás terminó la entrevista, Salió del despacho sin decir nada continues naturally, but alone cannot identify him. First and second person normally point to the exchange participants, though a generic second person refers to anyone: Si mezclas rojo y blanco, obtienes rosa. A third-person plural verb without an overt pronoun can refer to unspecified people; Han dejado un sobre en recepción does not guarantee several. English often needs an overt subject, not necessarily a pronoun. Agreement adds clues (Estamos listas) but does not prove identity; the subject need not be a doer: in La fachada fue restaurada the façade is the subject, not the restorer.\n\nA third-person singular verb can be él, ella or usted; trabajaba, volvería and singular subjunctives like Quizá llegara tarde can be first or third person; ustedes shares its plural with ellos and ellas. Keep these open: no nearest noun, no invented gender, no assumption that third person excludes the addressee. Grammatical person is not the addressee, and pronoun readings are possible, not exhaustive for nonhuman subjects.\n\nAn overt pronoun does work context does not. It can contrast participants: Marta pide té, pero yo prefiero café; dropping yo weakens the explicit contrast and can sound unnatural in contrastive contexts, though pero still marks opposition. It can correct who did something: —¿Preparó Julia la salsa? —No, la preparé yo; omission loses that corrective focus. Focus may be postverbal or stressed preverbal, unlike a contrastive topic. A pronoun can reintroduce a referent — Conocí a Nuria en el curso. Ella vivía cerca del centro — without emphasis. With things Spanish usually omits the subject rather than using él or ella: La impresora es antigua. Funciona bien. Emphasis is contextual: —Te falta pagar la entrada. —¡Si yo ya la pagué! conveys involvement; —¿De verdad tengo que llamar? —Tú llama, como acordamos repeats an instruction. The exchange, not the pronoun alone, supplies the emphasis, which need not oppose two people. An explicit usted in an instruction need not be contrastive.\n\nWeather verbs and existential haber are impersonal, not clauses lacking a referent (Nieva en la montaña; Hay dos farmacias en la plaza); in some Caribbean and other varieties overt pronouns appear proportionally more often without contrast; not every pronoun is emphatic.",
    "example": {
     "es": "Guardé las llaves en el cajón.",
     "en": "I put the keys in the drawer."
@@ -14,7 +14,7 @@
    "contrast": {
     "es": "Yo guardé las llaves en el cajón; mi hermano guardó los papeles.",
     "en": "I put the keys in the drawer; my brother put the papers away.",
-    "distinction": "Both sentences describe the same kind of action. The first leaves the subject unspoken and the verb alone points to the speaker. The second makes yo overt because it is being set against mi hermano. Removing yo from the second would not make it ungrammatical, but the contrast between the two people would be lost."
+    "distinction": "Both sentences describe the same kind of action. The first leaves the subject unspoken and the verb alone points to the speaker. The second makes yo overt because it is being set against mi hermano. Removing yo there would not necessarily make the sentence ungrammatical — the two clauses already oppose one person to another — but it weakens the explicit contrast, and in this kind of context the result can sound unnatural, because the pairing of the two subjects is what the pronoun spells out."
    },
    "claim_ids": [
     "recoverable",
@@ -23,7 +23,7 @@
     "overt-context-reference",
     "overt-emphasis"
    ],
-   "uncertainty": "A third-person singular form may be él, ella or usted, and imperfect, conditional and many subjunctive singular forms can be first or third person, so the referent may stay open. An overt pronoun is not automatically contrastive or emphatic, and weather verbs and existential haber are impersonal rather than elliptical. Nothing here identifies participants or their gender beyond what the sentence and context show."
+   "uncertainty": "A third-person singular form may be él, ella or usted, and imperfect, conditional and many subjunctive singular forms can be first or third person, so the referent may stay open. A third-person plural form may receive an indefinite reading, and an overt pronoun does not by itself identify a person. An overt pronoun is not automatically contrastive or emphatic, and weather verbs and existential haber are impersonal rather than elliptical. Nothing here identifies participants or their gender beyond what the sentence and context show."
   }
  ],
  "cases": [
@@ -79,7 +79,7 @@
      ]
     }
    ],
-   "explanation": "The first-person plural ending includes the speaker, and agotadas adds feminine plural agreement. That tells us the group's grammatical features, not exactly who is in it or how many people there are."
+   "explanation": "The first-person plural ending includes the speaker, and agotadas adds feminine plural agreement. That gives the group's grammatical features; ordinary agreement does not by itself determine exactly who belongs to the group or how many people there are."
   },
   {
    "id": "P18-C04",
@@ -97,7 +97,7 @@
      ]
     }
    ],
-   "explanation": "Yo is overt because the speaker's preference is being set against the sister's. Removing it would leave a grammatical sentence but lose the explicit contrast between the two people."
+   "explanation": "Yo is overt because the speaker's preference is being set against the sister's. Without it the sentence can still read as a contrast, since pero and the two clauses already oppose one person to another, but the explicit contrast is weaker, and in this kind of context the omission can sound less natural or less pointed. The sentence stays grammatical; what changes is the discourse effect."
   },
   {
    "id": "P18-C05",
@@ -115,12 +115,12 @@
      ]
     }
    ],
-   "explanation": "Yo is postverbal and carries the correction: the speaker, not Marcos, closed the shop. The pronoun is focal here because it answers who did it."
+   "explanation": "Yo is postverbal and carries the correction: the speaker, not Marcos, closed the shop. The overt focal correction matters here; omitting the pronoun would not express the same corrective focus, because it is the pronoun that answers who did it."
   },
   {
    "id": "P18-C06",
    "es": "Trabajaba cerca de la estación.",
-   "en": "He, she or you were working near the station.",
+   "en": "I was working near the station.",
    "status": "linked",
    "links": [
     {
@@ -133,12 +133,12 @@
      ]
     }
    ],
-   "explanation": "The imperfect form trabajaba can be yo, él, ella or usted. With nothing else in the sentence, all four remain possible. The English must pick one form, and that is a rendering choice, not a fact about the referent."
+   "explanation": "The imperfect form trabajaba can be yo, él, ella or usted. With nothing else in the sentence, all four remain possible. 'I was working near the station' is one natural rendering, not a statement about who the subject was; English could also render the same form as 'he', 'she' or 'you' (formal singular) in another context. English does not have to pick one in every context, but a single English version cannot keep all four readings at once."
   },
   {
    "id": "P18-C07",
    "es": "Volverá el jueves.",
-   "en": "He, she or you will be back on Thursday.",
+   "en": "You'll be back on Thursday.",
    "status": "linked",
    "links": [
     {
@@ -151,7 +151,7 @@
      ]
     }
    ],
-   "explanation": "The third-person singular future can refer to él, ella or usted. The sentence does not tell us which, and no antecedent has been supplied."
+   "explanation": "The third-person singular future volverá can refer to él, ella or usted. 'You'll be back on Thursday' is one possible rendering, the one in which the subject is usted; él and ella remain possible too. The sentence itself does not settle which, and no antecedent has been supplied."
   },
   {
    "id": "P18-C08",
@@ -169,7 +169,7 @@
      ]
     }
    ],
-   "explanation": "Ella points back to Laura and helps separate her from the speaker, whose own compartía is equally compatible with first or third person. The pronoun tracks a referent; it need not add emphasis."
+   "explanation": "Ella naturally refers to Laura, the referent just introduced, and the overt pronoun sets her apart from the subject of compartía. That first verb is compatible with the speaker (English 'I' is one possible reading) and also with a third-person or usted subject, so the sentence does not fix the first referent. It would be wrong to treat compartía as necessarily the speaker. The pronoun tracks a referent; it need not add emphasis."
   },
   {
    "id": "P18-C09",
@@ -187,7 +187,7 @@
      ]
     }
    ],
-   "explanation": "Él refers to Andrés in the discourse just given. The pronoun makes the referent explicit without necessarily contrasting him with anyone else."
+   "explanation": "Él most naturally refers to Andrés, the person just introduced. That is a natural contextual reading, not an absolute entailment of the sentence alone. The pronoun makes the referent explicit without necessarily contrasting him with anyone else."
   },
   {
    "id": "P18-C10",
@@ -205,7 +205,7 @@
      ]
     }
    ],
-   "explanation": "Él refers to the person pointed out as este señor. The demonstrative in the question supplies the contextual cue; the sentence does not tell us anything more about him."
+   "explanation": "Él refers to the person referred to as este señor in the question. That is the natural contextual reading, not an absolute entailment, and the sentence says nothing more about him."
   },
   {
    "id": "P18-C11",
@@ -223,7 +223,7 @@
      ]
     }
    ],
-   "explanation": "Yo reinforces the speaker's personal involvement in the rebuttal. The emphasis comes from the exchange and the exclamation as much as from the pronoun, and it does not require a contrast with some other person."
+   "explanation": "Yo reinforces the speaker's personal involvement in the rebuttal. The emphasis is contextual: it comes from the exchange and the exclamation as much as from the pronoun, and it does not require a contrast with some other person."
   },
   {
    "id": "P18-C12",
@@ -241,7 +241,7 @@
      ]
     }
    ],
-   "explanation": "Tú with the imperative repeats the instruction and insists on who is to act. It need not contrast two different people; it reinforces the order already given."
+   "explanation": "Tú with the imperative repeats the instruction and insists on who is to act. The emphasis is contextual; it need not contrast two different people, and it reinforces the order already given."
   },
   {
    "id": "P18-C13",
@@ -297,7 +297,7 @@
      "text": "La profesora nos explicó el ejercicio"
     }
    ],
-   "explanation": "The subject la profesora is explicit, and nos is an object pronoun, not a subject. Nothing is omitted here, so the sentence is outside this topic."
+   "explanation": "The subject la profesora is explicit, and nos is the indirect object in this sentence, not a subject. Nothing is omitted here, so the sentence is outside this topic."
   }
  ]
 }
