@@ -1,0 +1,119 @@
+{
+ "version": 1,
+ "sources": {
+  "ngle-46-3": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/causales-internas-y-externas-al-predicado-verbal-principales-diferencias",
+   "section": "NGLE §46.3, §46.3a, §46.3b, §46.3d, §46.3e, §46.3g, §46.3h, §46.3j, §46.3k and §46.3l",
+   "access": "direct",
+   "supports": "§46.3a distinguishes causal modifiers internal to the predicate, which specify the cause of an action or state (Se marchó porque tenía prisa), from external ones, which introduce an explanation or justification of what has been said (Podemos dar por concluida la reunión, ya que no hay más cuestiones pendientes) and sometimes of what is about to be said. §46.3b describes the prototypical causal clause as an internal modifier, a circumstantial complement that adds reasons or justifications for the action or state described, usually introduced by porque. §46.3d states that internal causal clauses correlate with the interrogative por qué and answer such questions. §46.3e records that causal clauses with porque are not usually fronted unless the uniqueness of the cause is being highlighted, that precisely porque alternates with porque in that case, and that fronted subordinated clauses with no + por/porque place the causal construction under the scope of negation, yielding a concessive interpretation with the subjunctive. §46.3g states that sino correlates with a negative expression as a focus marker, giving No lo hizo porque le gustara, sino porque la obligaron, and that interrogative and exclamative mood can themselves induce focus. §46.3h states that causal como is specialized for the function of sentence topic and is restricted to fronted causal clauses. §46.3j distinguishes explanatory causal clauses, which add or anticipate an explanation of something stated in the main clause, usually with a separating pause, from internal causal clauses, which supply reasons completing the predicate's content; it records that some authors treat causals of the enunciation as a particular case of explanatory causals and others separate the two groups. §46.3k states that pues introduces such explanatory clauses, which rest on an implicit premise. §46.3l states that explanatory causals are not marginal and can be built with many conjunctions and locutions, including porque itself, and that explanatory causals with porque in non-assertive contexts resemble causals of the enunciation.",
+   "limit": "§46.3a-j describe syntactic and discourse positions (internal, topic, focus) and do not claim that position alone decides the reading. §46.3j records disagreement among authors about whether causals of the enunciation are a subtype of explanatory causals. §46.3e and §46.3g describe focus constructions; §46.3g notes that the subjunctive is not indispensable in every focus context.",
+   "access_date": "2026-12-14",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/causales-internas-y-externas-al-predicado-verbal-principales-diferencias"
+  },
+  "ngle-46-5": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/causales-y-finales-del-enunciado-y-de-la-enunciaci%C3%B3n",
+   "section": "NGLE §46.5, §46.5a, §46.5b, §46.5c, §46.5d and §46.5e",
+   "access": "direct",
+   "supports": "§46.5a contrasts a causal of the statement, where the clause gives the cause of the state of affairs (Llueve porque esta zona está cerca de la montaña), with a causal of the enunciation, where the clause gives the reason why the speaker infers and communicates the main clause (Llueve, porque la gente lleva paraguas); the conjunction keeps a causal sense because the fact in the subordinate is interpreted as the cause of the speaker's inference. §46.5b records the traditional labels 'real' and 'logical' causes and states that the latter is not always apt, since the relation need not be a rational inference. §46.5c states that porque is the most frequent conjunction in this plane but not the only one, since dado que, puesto que and ya que also occur, and that these clauses justify saying or inferring something as well as threats, wishes, suggestions and requests. §46.5d states that causals of the enunciation around questions admit several interpretations: the clause may justify the question itself or, with a preceding ya que or puesto que, the speaker's reason for making a suggestion. §46.5e states that such clauses are usually analysed as depending on an implicit first-person verb, sometimes of saying, sometimes of judging, sometimes of propositional attitude, and that grammarians do not fully agree on how to analyse the omitted verb.",
+   "limit": "§46.5a is illustrated with the same conjunction in two readings, which shows the reading comes from the relation, not the word. §46.5b states that 'logical cause' is an imperfect label. §46.5e records analytical disagreement about the implicit verb and is not a claim about every utterance.",
+   "access_date": "2026-12-14",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/causales-y-finales-del-enunciado-y-de-la-enunciaci%C3%B3n"
+  },
+  "ngle-25-13": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/elecci%C3%B3n-del-modo-con-las-conjunciones-subordinantes",
+   "section": "NGLE §25.13, §25.13r, §25.13s, §25.13t, §25.13v and §25.13w",
+   "access": "direct",
+   "supports": "§25.13r states that clauses introduced by porque take the subjunctive when they fall under the scope of an operator, most characteristically negation, and that in such cases what is denied is not the event but that the mentioned reason was the cause; the situation in the subordinate is generally taken as given but can be explicitly cancelled, as in No estudia inglés porque lo necesite, que no lo necesita, sino porque le gusta. It adds that the substitute information with the real cause appears in almost all examples, often with sino, but may remain tacit. §25.13s states that these constructions remain under the scope of negation when fronted, that the subjunctive guarantees that reading, and that the indicative in the subordinate gives it wider scope than the negation: No habló con él porque estaba enojada expresses the reason for not speaking, whereas No habló con él porque estuviera enojada implies the conversation took place and rejects anger as the reason. It adds that the indicative sometimes also allows the narrower-scope reading and that 'no porque + indicative' is rare but documented. §25.13t states that verbs of rejection or opposition behave like no and other negative words in this respect, and that solo has a similar effect. §25.13v-w state that other modal operators and comparative quantifiers can induce the subjunctive in causal clauses by taking them under their scope.",
+   "limit": "§25.13r-s present the subjunctive as the usual marker of narrow scope under negation but not as a mechanical rule: §25.13s documents indicative with the same reading, and says the subordinate content may be accepted or cancelled. The scope account explains focus, not the objective truth of the reason.",
+   "access_date": "2026-12-14",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/elecci%C3%B3n-del-modo-con-las-conjunciones-subordinantes"
+  },
+  "ngle-46-2": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/estructura-sint%C3%A1ctica-de-las-construcciones-causales-y-finales",
+   "section": "NGLE §46.2, §46.2k, §46.2l and §46.2m",
+   "access": "direct",
+   "supports": "§46.2k states that subordinated clauses headed by porque acquire final value when the verb is in the subjunctive and that mood is not induced by another expression, with the subordinate situation later than the main clause. §46.2l states that the final sense only arises when the subjunctive is not induced elsewhere, so it is absent when quizá or no induces it, and that porque expresses purpose or intention in those contexts. §46.2m allows por que or porque when por heads a selected complement in the subjunctive (Se preocupa por que no le falte nada), but only por que in a selected complement in the indicative, and distinguishes both from porque as a causal conjunction (Se preocupa porque le falta dinero).",
+   "limit": "§46.2k describes a restricted construction, characteristic of medieval and classical Spanish and occasional in literary texts today; it is a boundary for this batch, not an ordinary reading of porque. §46.2m concerns orthography and complement selection, not punctuation as a semantic test.",
+   "access_date": "2026-12-14",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/estructura-sint%C3%A1ctica-de-las-construcciones-causales-y-finales"
+  },
+  "gtg-causal": {
+   "url": "https://www.rae.es/gtg/oraci%C3%B3n-subordinada-adverbial-causal",
+   "section": "GTG, oración (subordinada) adverbial causal",
+   "access": "direct",
+   "supports": "The entry defines a causal subordinate clause as one introducing the cause of what the modified predicate expresses, with that predicate generally interpreted as the effect. It lists the conjunctions and locutions that introduce causal clauses and states that clauses with porque, dado que or puesto que may be fronted or postposed, while those with como appear only fronted and those with que usually only postposed. It divides causal clauses by the element modified into causals of the statement, which specify the cause of the state of affairs (No ha ido a clase porque estaba enfermo), and causals of the enunciation, which introduce a justification or explanation of what is said or inferred and do not usually appear fronted. It also notes that the traditional notion of a causal subordinate clause is currently debated because the label is applied to segments that are not clauses, and that porque can be analysed as a subordinating conjunction or as the fusion of the preposition por with the conjunction que.",
+   "limit": "The entry is a glossary summary: it gives the two-way division, the fronting pattern and the analytical debate, but the detailed conditions and the subjunctive facts come from the NGLE sections. It does not claim that every causal use fits one of the two groups cleanly.",
+   "access_date": "2026-12-14",
+   "retrieved_url": "https://temporalweb.asale.org/gtg/oraci%C3%B3n-subordinada-adverbial-causal"
+  },
+  "dpd-porque": {
+   "url": "https://www.rae.es/dpd/porque",
+   "section": "DPD, porque, §1a, §1b, §2a, §2b, §3 and §4",
+   "access": "direct",
+   "supports": "§1a states that porque is used mostly as a causal conjunction, introducing the clause that expresses the cause of what the main clause states, including the cause of saying or mentioning it, and that with the subjunctive a concessive or conditional nuance is sometimes added; it also points the reader to the punctuation entry. §1b records the final use with the subjunctive, equivalent to para que, normal in earlier periods and declining today. §2a reserves por que, two words, for the relative pronoun preceded by por. §2b covers por que in a prepositional complement selected by a verb, noun or adjective, allowing the merged spelling only when the subordinate is subjunctive with final meaning. §3 states that por que and porque are both possible in that subjunctive final case. §4 warns against confusing porque with porqué and with por qué.",
+   "limit": "The entry is a dictionary note on form and values; it documents the final use as declining rather than current, and its orthographic distinctions do not by themselves classify causal readings.",
+   "access_date": "2026-12-14",
+   "retrieved_url": "https://temporalweb.asale.org/dpd/porque"
+  },
+  "dpd-coma": {
+   "url": "https://www.rae.es/dpd/coma",
+   "section": "DPD, coma, §2.5.1",
+   "access": "direct",
+   "supports": "§2.5.1 states that a comma is written before porque when it introduces logical or explanatory causal clauses, also called causals of the enunciation, and that pure or real causals, also called causals of the statement, are not separated by a comma. It explains the difference: the properly causal type expresses the real cause of the fact stated in the main clause, while the logical or explanatory type introduces the fact that allows the speaker to state the main clause. It adds that causal clauses introduced by como, dado que, pues, puesto que, que and ya que are set off by commas.",
+   "limit": "The section gives a punctuation convention that follows the usual reading, not a test that decides meaning: a comma does not create an inference reading, and its absence does not prove the cause is real.",
+   "access_date": "2026-12-14",
+   "retrieved_url": "https://temporalweb.asale.org/dpd/coma"
+  }
+ },
+ "topics": [
+  {
+   "topic": "clause.cause",
+   "claims": [
+    {
+     "id": "event-cause",
+     "claim": "An ordinary porque clause supplies the cause, reason or motive of a state or action, including the reason an action did not occur. In the illustrated ordinary factual reason the verb is normally indicative, which is not a rule forbidding the subjunctive in all causal clauses. Fronted causal como typically presents a background premise and contrasts with ordinary postposed porque; ya que, puesto que and dado que are recognition forms with several uses, not a rigid classification. Causal como normally precedes the main clause, and not every como is causal.",
+     "status": "supported",
+     "sources": [
+      "ngle-46-3",
+      "gtg-causal",
+      "dpd-coma",
+      "ngle-46-2",
+      "dpd-porque"
+     ]
+    },
+    {
+     "id": "inference-premise",
+     "claim": "A causal clause can supply the speaker's grounds for concluding or asserting something rather than the cause of the event. Porque, pues, ya que and similar forms serve this use; in postposed explanatory clauses a pause or comma often marks the external relation, but punctuation alone is not a semantic classifier. The evidence is grounds, not proof, and the inferred state is presented rather than established as objectively true.",
+     "status": "supported",
+     "sources": [
+      "ngle-46-5",
+      "ngle-46-3",
+      "dpd-coma"
+     ]
+    },
+    {
+     "id": "speech-justification",
+     "claim": "A causal clause can give the reason for making a request, giving advice, asking a question or saying something in the situation, rather than the cause of the proposition. Causal que after an imperative is a recognition form, and not every que is causal. Inference and speech justification are related external causal uses distinguished by what the context justifies, not an exhaustive mutually exclusive taxonomy.",
+     "status": "supported",
+     "sources": [
+      "ngle-46-5",
+      "ngle-46-3",
+      "gtg-causal"
+     ]
+    },
+    {
+     "id": "rejected-cause",
+     "claim": "Negation can target the causal relation rather than the action or the truth of the subordinate proposition. In the ordinary correction no ... porque + subjunctive, sino porque + indicative, the given reason is rejected and an alternative supplied. The subjunctive here often marks focus under negation and does not mean the reason proposition is necessarily false; its content may be accepted or cancelled. Negating the action with an actual reason (no + verb + porque + indicative) and denying a reason are different, and the indicative can also appear with the cause in the scope of negation, so there is no absolute mood-based rule. Explicit no porque and sino disambiguate, and because the causal proposition is negated as a reason, no assumption follows that the action occurred or that the alternative reason was the only one.",
+     "status": "supported",
+     "sources": [
+      "ngle-25-13",
+      "ngle-46-3",
+      "ngle-46-2",
+      "dpd-porque"
+     ]
+    }
+   ],
+   "operational_limit": "The map covers porque and the main alternative causal conjunctions in their statement and enunciation uses. Purposive porque + subjunctive, the orthography of porque / por qué / por que as a system, selected causal complements, and purpose clauses are outside the article; sino is used only as a focus marker, not re-taught."
+  }
+ ]
+}

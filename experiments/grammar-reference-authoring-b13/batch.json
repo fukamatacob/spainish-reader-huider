@@ -1,0 +1,284 @@
+{
+ "version": 1,
+ "batch_id": "B13",
+ "entries": [
+  {
+   "id": "clause.cause",
+   "pattern": "porque / como / pues / ya que + clause",
+   "function": "A causal clause states why: it gives the cause or reason of a state or action, the speaker's grounds for an inference, or the justification for a request, question or other act of speech. Negation can reject the reason rather than the action.",
+   "usage": "A causal clause answers why. Ordinarily, porque gives the cause or motive of an action or state, including why something did not happen: No entré porque había perdido la entrada. Such reasons are normally indicative, a tendency, not a rule; the clause reports the reason given, not whether it is objectively true. Causal como introduces a background premise, normally before the main clause: Como hacía frío, encendimos la estufa. Ya que, puesto que and dado que have several uses, so the conjunction does not classify meaning. Not every como is causal: Hablaba como un profesor gives manner.\n\nIt may instead give the speaker's grounds for a conclusion. La farmacia está cerrada, porque no hay nadie detrás del mostrador presents evidence for saying so; with porque es domingo it gives the cause of the closure. Pues and ya que work too. A comma often marks a postposed clause of this kind, but punctuation alone does not decide: the same porque serves both, and the relation decides, not a keyword or comma. Evidence is grounds, not proof; the speaker presents a conclusion.\n\nIt can also justify speaking: a request, advice, a question. Abre la ventana, porque aquí hace mucho calor explains why the speaker asks, not why a window opens. Que after an imperative works the same way: Ven, que quiero enseñarte algo. Context, not a fixed list, separates it from the inferential use.\n\nNegation can reject the reason rather than the action: No llamé porque me obligaran, sino porque quería saber cómo estabas. The call happened; pressure is rejected as the motive and sino names the real one. The subjunctive typically marks the rejected reason as the focus of negation; it does not make that reason false or say whether anyone pressured the speaker, and the real reason need not be stated. Contrast No llamé porque me quedé sin batería, which negates the call and gives its actual cause. The indicative can also carry this reading, so mood alone does not settle meaning; no porque and sino make it explicit. A fronted no porque with the subjunctive commonly denies that a reason is sufficient without asserting that the action happened.\n\nPorque is one word; accented por qué asks a question; por que has por selected by a verb. Porque with the subjunctive can also mark purpose in older or literary texts, a separate pattern that does not reject a causal reading.",
+   "example": {
+    "es": "La puerta está abierta porque el conserje acaba de entrar.",
+    "en": "The door is open because the caretaker has just come in."
+   },
+   "contrast": {
+    "es": "La puerta está abierta, porque entra una corriente de aire del pasillo.",
+    "en": "The door is open - there's a draught coming in from the corridor.",
+    "distinction": "Both sentences share their main clause. In the first, the caretaker's entry is the cause of the door being open. In the second, the draught is the speaker's ground for concluding that it is; the sentence reports an inference, not the mechanism that opened the door. The comma suits the external relation, but punctuation does not by itself create it, and the evidence is not proof of what happened behind the door."
+   },
+   "claim_ids": [
+    "event-cause",
+    "inference-premise",
+    "speech-justification",
+    "rejected-cause"
+   ],
+   "uncertainty": "The comma is a common signal of the inferential reading, not a test that settles meaning, and the subjunctive is a frequent focus marker under negation rather than an absolute rule. A rejected reason is not thereby false, and the real reason is not always supplied. Purpose with porque and the orthography of por que / por qué are adjacent topics treated only in passing here."
+  }
+ ],
+ "cases": [
+  {
+   "id": "P13-C01",
+   "es": "Cerraron la piscina porque se rompió una tubería.",
+   "en": "They closed the pool because a pipe had burst.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 48,
+     "text": "Cerraron la piscina porque se rompió una tubería",
+     "topic": "clause.cause",
+     "claim_ids": [
+      "event-cause"
+     ]
+    }
+   ],
+   "explanation": "The burst pipe is the cause of the closure, and porque introduces the reason for the action. The sentence does not say when the pipe broke or who repaired it."
+  },
+  {
+   "id": "P13-C02",
+   "es": "Como faltaban ingredientes, cambiamos el menú.",
+   "en": "Since we were short of ingredients, we changed the menu.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 45,
+     "text": "Como faltaban ingredientes, cambiamos el menú",
+     "topic": "clause.cause",
+     "claim_ids": [
+      "event-cause"
+     ]
+    }
+   ],
+   "explanation": "Como places the missing ingredients first as a background premise, and the clause still gives the reason the menu was changed. This como is causal, but not every como is."
+  },
+  {
+   "id": "P13-C03",
+   "es": "No salió a correr porque tenía fiebre.",
+   "en": "They didn't go for a run because they had a fever.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 37,
+     "text": "No salió a correr porque tenía fiebre",
+     "topic": "clause.cause",
+     "claim_ids": [
+      "event-cause"
+     ]
+    }
+   ],
+   "explanation": "The porque clause gives the reason the run did not happen. The sentence reports a fever as the stated reason; it is not a diagnosis and says nothing about how serious the fever was."
+  },
+  {
+   "id": "P13-C04",
+   "es": "Debe de haber alguien dentro, porque se oyen voces.",
+   "en": "There must be someone inside, because you can hear voices.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 50,
+     "text": "Debe de haber alguien dentro, porque se oyen voces",
+     "topic": "clause.cause",
+     "claim_ids": [
+      "inference-premise"
+     ]
+    }
+   ],
+   "explanation": "The voices are the speaker's grounds for concluding that someone is inside. They do not cause anyone to be there, and they do not prove it; debe de already marks the conclusion as an inference."
+  },
+  {
+   "id": "P13-C05",
+   "es": "El horno está encendido, pues el cristal está caliente.",
+   "en": "The oven is on, since the glass is hot.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 54,
+     "text": "El horno está encendido, pues el cristal está caliente",
+     "topic": "clause.cause",
+     "claim_ids": [
+      "inference-premise"
+     ]
+    }
+   ],
+   "explanation": "The hot glass is the observed evidence from which the speaker infers that the oven is on. Glass can stay hot after the oven is switched off, so this is a conclusion, not proof and not the cause of the oven being on."
+  },
+  {
+   "id": "P13-C06",
+   "es": "Habla más bajo, que el bebé está durmiendo.",
+   "en": "Speak more quietly - the baby is sleeping.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 42,
+     "text": "Habla más bajo, que el bebé está durmiendo",
+     "topic": "clause.cause",
+     "claim_ids": [
+      "speech-justification"
+     ]
+    }
+   ],
+   "explanation": "The clause justifies the instruction to speak more quietly; the baby's sleep is not the cause of the speaking. Que carries the reason here, though not every que is causal."
+  },
+  {
+   "id": "P13-C07",
+   "es": "¿Tienes un cargador? Porque el mío no funciona.",
+   "en": "Do you have a charger? Because mine isn't working.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 46,
+     "text": "¿Tienes un cargador? Porque el mío no funciona",
+     "topic": "clause.cause",
+     "claim_ids": [
+      "speech-justification"
+     ]
+    }
+   ],
+   "explanation": "The question is a request for a charger, and the porque clause gives the situation that motivates asking. It does not cause the addressee to have or lack a charger, and it does not assert that they have one."
+  },
+  {
+   "id": "P13-C08",
+   "es": "No aceptó el puesto porque pagaran mucho, sino porque le interesaba el proyecto.",
+   "en": "They took the job not because it paid well, but because the project interested them.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 79,
+     "text": "No aceptó el puesto porque pagaran mucho, sino porque le interesaba el proyecto",
+     "topic": "clause.cause",
+     "claim_ids": [
+      "rejected-cause"
+     ]
+    }
+   ],
+   "explanation": "The negation rejects the salary as the reason for accepting and sino supplies the real reason. The sentence does not claim the salary was low, and the subjunctive marks the rejected reason as the focus rather than declaring it false."
+  },
+  {
+   "id": "P13-C09",
+   "es": "Lo compré no porque fuera barato, sino porque lo necesitaba.",
+   "en": "I bought it not because it was cheap, but because I needed it.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 59,
+     "text": "Lo compré no porque fuera barato, sino porque lo necesitaba",
+     "topic": "clause.cause",
+     "claim_ids": [
+      "rejected-cause"
+     ]
+    }
+   ],
+   "explanation": "The purchase took place, and the negation targets the price as the motive; need is given as the real reason. Nothing here says whether the item was cheap or expensive."
+  },
+  {
+   "id": "P13-C10",
+   "es": "No se fue porque estuviera enfadado; se fue porque tenía otra cita.",
+   "en": "It wasn't because they were angry that they left; they left because they had another appointment.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 66,
+     "text": "No se fue porque estuviera enfadado; se fue porque tenía otra cita",
+     "topic": "clause.cause",
+     "claim_ids": [
+      "rejected-cause"
+     ]
+    }
+   ],
+   "explanation": "The first clause rejects anger as the reason for leaving, and the second supplies the actual reason. The ordinary reading is that the person did leave. The subjunctive marks the rejected reason and neither asserts nor denies that the person was angry."
+  },
+  {
+   "id": "P13-C11",
+   "es": "No porque conozcas el camino vas a llegar antes.",
+   "en": "Just because you know the way doesn't mean you'll get there sooner.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 47,
+     "text": "No porque conozcas el camino vas a llegar antes",
+     "topic": "clause.cause",
+     "claim_ids": [
+      "rejected-cause"
+     ]
+    }
+   ],
+   "explanation": "The fronted no porque clause denies that knowing the route is sufficient for arriving sooner. It does not say the addressee will arrive later, does not deny that they know the way, and does not assert that they will travel at all."
+  },
+  {
+   "id": "P13-C12",
+   "es": "¿Por qué apagaste la radio?",
+   "en": "Why did you turn off the radio?",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 27,
+     "text": "¿Por qué apagaste la radio?"
+    }
+   ],
+   "explanation": "Por qué, two words with an accent, asks for a reason. The sentence is a direct question and contains no causal subordinate clause, so it is outside this topic though not ungrammatical."
+  },
+  {
+   "id": "P13-C13",
+   "es": "Trabaja para que sus hijos puedan estudiar.",
+   "en": "They work so that their children can study.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 42,
+     "text": "Trabaja para que sus hijos puedan estudiar"
+    }
+   ],
+   "explanation": "Para que introduces a purpose clause: the children's studying is the aim of the work, not its cause. It belongs to the purpose topic, not to causal clauses."
+  },
+  {
+   "id": "P13-C14",
+   "es": "Lo hizo como le enseñaron.",
+   "en": "They did it the way they had been taught.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 25,
+     "text": "Lo hizo como le enseñaron"
+    }
+   ],
+   "explanation": "Como here expresses the manner in which the action was done. It is not a causal conjunction, so this use is outside the topic."
+  },
+  {
+   "id": "P13-C15",
+   "es": "Se esforzó por que todos estuvieran cómodos.",
+   "en": "They made an effort to make everyone comfortable.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 43,
+     "text": "Se esforzó por que todos estuvieran cómodos"
+    }
+   ],
+   "explanation": "Esforzarse selects the preposition por, so por que heads a selected complement rather than an ordinary causal clause. The GTG notes that cause and purpose come close in exactly this pattern, which is why the sentence can seem causal. It is grammatical and lies outside this topic."
+  }
+ ]
+}
