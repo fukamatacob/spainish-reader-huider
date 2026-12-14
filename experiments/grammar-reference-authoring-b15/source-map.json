@@ -1,0 +1,68 @@
+{
+ "version": 1,
+ "sources": {
+  "ngle-29-8": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/usos-particulares-de-las-preposiciones-ii-en-entre-hacia-hasta-para-por-sin-sobre-tras",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/usos-particulares-de-las-preposiciones-ii-en-entre-hacia-hasta-para-por-sin-sobre-tras",
+   "section": "NGLE §29.8, §29.8k, §29.8l, §29.8n, §29.8o, §29.8q, §29.8r and §29.8ñ",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§29.8k states that para marks destination in a physical and in a figurative sense, including the prospective temporal limit at which something is expected to be finished. It lists the main figurative destinations: purpose or intention as the most characteristic, then utility or service, the recipient of an action or material object, and the orientation of certain actions such as studying for a profession. It also states that complements introduced by para are not treated as indirect objects today, and that the occasional neutralisation of por and para is studied in §46.1c and following. §29.8l covers degree complements with an expressed or tacit quantifier, nominals equivalent to según, and prototypical-example uses. §29.8n explains the historical origin of both prepositions in a single Iberian Romance form that carried causal and final meaning, the later specialisation of por and para for cause and purpose, and states that in present-day Spanish the two are practically interchangeable in a good number of contexts, especially with negated infinitive subordinate clauses, and that por tends to be preferred where cause and purpose are identified in one entity. §29.8o states that por introduces place complements expressing the path or course of a movement, and also approximate location, an inexact sense that extends to time. §29.8q states that por heads the agent complement of participles and some nouns, and characteristically introduces causal complements built with nominal, adjectival and clausal groups. §29.8r lists further nominal meanings: what one acts in favour of, means or resources, the channel through which something is sent or received, the price at which something is bought or sold, the person or thing that substitutes for another, and what is sought, especially with verbs of movement; it also contrasts a topic use meaning 'as far as I am concerned' with a causal reading 'because of me'. §29.8ñ contrasts the temporal uses, where para marks a precise future time and por an approximate one, and contrasts para marking the person affected with por forming the agent complement.",
+   "limit": "§29.8 describes the meanings of each preposition separately and notes overlap without giving a decision procedure. The claim that por is path and para direction rests on §29.8o and §29.8k; neither states that arrival is entailed. The 'approximate location' sense is presented as a distinct use, not as a transit reading."
+  },
+  "ngle-46-1": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/introducci%C3%B3n-caracter%C3%ADsticas-generales-de-estas-construcciones",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/introducci%C3%B3n-caracter%C3%ADsticas-generales-de-estas-construcciones",
+   "section": "NGLE §46.1, §46.1d, §46.1e, §46.1f, §46.1g, §46.1h and §46.1i",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§46.1d states that prospective infinitives introduced by por differ only slightly from those introduced by para, and that cause and purpose contrast sharply only when the cause is a state of affairs prior to the described event while the purpose is an action posterior to it. It adds that prospective causes and justifications do not always differ clearly from purposes and goals, and that purpose, unlike cause, is closely tied to intention and therefore to consciousness and will. §46.1e states that causes of events that have not occurred can be current and real, and that present anticipations of future facts relativise the prospective nature of such causes. §46.1f states that the cause notion enters final clauses in two directions: the clause names the goal, and the wish to reach it can also be read as the cause of the main action; the usual difference is informational order, not temporal mechanics. §46.1g shows that causal and final clauses can be coordinated. §46.1h states that a why-question can be answered with a purpose clause, that por denotes cause but also means or manner, and that para can introduce the beneficiary of an action, the recipient of an object, or the destination of a real or figurative movement. §46.1i states that beneficiary complements can be coordinated with final and even causal clauses, and reports the view that purpose is a figurative interpretation of goal or destination.",
+   "limit": "§46.1d–i motivate the overlap claim and the reason/purpose distinction; they do not give a test that resolves every case, and §46.1d explicitly says the two notions are not always clearly separated in prospective contexts."
+  },
+  "gtg-dest": {
+   "url": "https://www.rae.es/gtg/destinatario",
+   "retrieved_url": "https://temporalweb.asale.org/gtg/destinatario",
+   "section": "GTG, destinatario — definition and información complementaria",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "The entry defines destinatario as the entity that receives something transferred, whether an object or information, and states that with a clausal structure the destinatario is expressed by a dative pronoun or a prepositional phrase functioning as indirect object. In its complementary information it separates the semantic role of destinatario from meta or place adverb, contrasting the syntax of the two (indirect object versus regime complement), and it explicitly distinguishes destinatario from beneficiario: beneficiary phrases can be attributes or adjuncts, as in a sentence saying that something is for someone. It also extends destinatario to the complement of verbs such as pedir or solicitar that denotes where the request is directed.",
+   "limit": "The entry establishes that recipient and beneficiary are not the same semantic or syntactic category; it does not cover por at all, so the por + person contrast rests on NGLE §29.8r and §29.8ñ."
+  }
+ },
+ "topics": [
+  {
+   "topic": "preposition.por-para",
+   "claims": [
+    {
+     "id": "cause-vs-purpose",
+     "claim": "Por with a nominal phrase or an infinitive can give the reason or motive for an action or state; para with a nominal or infinitival expression can point to an intended purpose. Cause is typically reason and purpose a projected goal, but this is not an absolute past/future test: anticipation can motivate a present action and an intention can itself be a reason. Ordinary purpose does not guarantee success. Por can also introduce a prospective motive or aim, especially with a negated infinitive, where para may be nearly interchangeable, so no mechanical rule identifies por with cause and para with purpose.",
+     "status": "supported",
+     "sources": [
+      "ngle-46-1",
+      "ngle-29-8"
+     ]
+    },
+    {
+     "id": "route-vs-goal",
+     "claim": "With a motion predicate, por can identify the path or area traversed, while para can indicate direction or an intended destination; neither necessarily asserts arrival. A sentence can carry both roles at once. Por can also mark approximate location without motion, which is a recognition boundary and not a claim that every por + place denotes transit. Para is not only directional in all its uses, and it does not entail an achieved endpoint.",
+     "status": "supported",
+     "sources": [
+      "ngle-29-8",
+      "ngle-46-1"
+     ]
+    },
+    {
+     "id": "recipient",
+     "claim": "Para with a nominal phrase or pronoun can identify an intended recipient, beneficiary or intended use; this does not assert actual transfer, ownership or indirect-object status. Por with a person can mark a motive, a substitution or an action on someone's behalf or in their interest, depending on context. An actual dative recipient and an intended beneficiary can appear in the same sentence and should be kept apart, since recipient and beneficiary are distinct semantic roles, not two names for one syntactic function.",
+     "status": "supported",
+     "sources": [
+      "gtg-dest",
+      "ngle-29-8",
+      "ngle-46-1"
+     ]
+    }
+   ],
+   "operational_limit": "The map covers por and para as markers of reason and purpose, path and destination, and intended recipient versus person-motive. It does not treat price, means, agent, deadline, degree, distributive or substitutive uses in detail, and it does not reauthor the clause-level porque and para que topics accepted in B13 and B14."
+  }
+ ]
+}

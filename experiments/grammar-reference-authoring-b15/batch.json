@@ -1,0 +1,283 @@
+{
+ "version": 1,
+ "batch_id": "B15",
+ "entries": [
+  {
+   "id": "preposition.por-para",
+   "pattern": "por / para + nominal or infinitive",
+   "function": "The choice between por and para signals the relation the complement has with the rest of the sentence: reason or motive, path or approximate location, versus intended purpose, direction or intended recipient. It is not a one-to-one translation of English 'for'.",
+   "usage": "Por and para are best learned by the relation they mark, not by translating English 'for'. Por can give the reason for an action: Le dieron una medalla por su valor. Para can give an intended purpose: Ensayó la presentación para corregir los errores. Cause is usually a reason behind the action and purpose a goal ahead of it, but that is not a past/future test: anticipating something can be a reason (Lo guardó por si hacía falta), and wanting something can be one (Se mudaron por mejorar su salud). Purpose does not guarantee success: Ensayó para corregir los errores says nothing about whether the errors were fixed.\n\nThe two overlap. With a negated infinitive, por often gives a prospective aim and para is nearly interchangeable: Hablaba bajo por no despertar a nadie / para no despertar a nadie. So no mechanical rule says por is always cause and para always purpose; relation and context decide.\n\nWith motion, por can mark the path crossed and para the direction or intended destination: La furgoneta salió para la estación por el desvío. Neither guarantees arrival, and one sentence can carry both. Por also marks approximate location without motion (Vive por aquí cerca): a recognition point, not proof that every por + place means transit. Para is not directional in all its uses.\n\nWith a person, para usually identifies an intended recipient, beneficiary or use: Esta llave es para el conserje. That does not mean it was handed over, that it is now his, or that para marks an indirect object. Por with a person can instead give a motive, or mark substitution or acting in someone's interest, depending on context: No pude ir y firmó por mí. Both can occur together: Entregué el sobre a Ana para su jefe, where a Ana is the actual receiver and para su jefe the intended recipient further on. Recipient and beneficiary are related but not the same role.\n\nPrice (Lo vendió por poco), means (por correo), agent (fue diseñado por el equipo), deadlines (para el viernes) and degree uses are separate patterns treated elsewhere.",
+   "example": {
+    "es": "Renunció al viaje por el cansancio acumulado.",
+    "en": "They gave up the trip because of accumulated tiredness."
+   },
+   "contrast": {
+    "es": "Renunció al viaje para descansar una semana.",
+    "en": "They gave up the trip in order to rest for a week.",
+    "distinction": "Same main action, different relation. In the first the tiredness is the reason behind the decision; in the second the rest is the goal the decision aims at. Neither sentence says whether the rest actually happened, and the difference is not simply past versus future."
+   },
+   "claim_ids": [
+    "cause-vs-purpose",
+    "route-vs-goal",
+    "recipient"
+   ],
+   "uncertainty": "Overlap is real: with negated infinitives por can give a prospective aim and para is nearly interchangeable, so por is not mechanically causal. Path and approximate location are distinct uses, and a por phrase with a place does not always denote transit. Para + person does not assert receipt or ownership. Price, means, agent and deadline uses are outside this article."
+  }
+ ],
+ "cases": [
+  {
+   "id": "P15-C01",
+   "es": "Suspendieron el concierto por la tormenta.",
+   "en": "They cancelled the concert because of the storm.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 41,
+     "text": "Suspendieron el concierto por la tormenta",
+     "topic": "preposition.por-para",
+     "claim_ids": [
+      "cause-vs-purpose"
+     ]
+    }
+   ],
+   "explanation": "Por gives the reason for the cancellation: the storm is what motivated the decision. The sentence reports that reason and does not add details about the storm or about who decided."
+  },
+  {
+   "id": "P15-C02",
+   "es": "La felicitaron por resolver el problema.",
+   "en": "They congratulated her because she solved the problem.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 39,
+     "text": "La felicitaron por resolver el problema",
+     "topic": "preposition.por-para",
+     "claim_ids": [
+      "cause-vs-purpose"
+     ]
+    }
+   ],
+   "explanation": "Por introduces the reason for the congratulation. In the ordinary reading the person congratulated is the one who solved the problem, and the sentence adds no further fact about how it was solved."
+  },
+  {
+   "id": "P15-C03",
+   "es": "Salí temprano para evitar el tráfico.",
+   "en": "I left early to avoid the traffic.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 36,
+     "text": "Salí temprano para evitar el tráfico",
+     "topic": "preposition.por-para",
+     "claim_ids": [
+      "cause-vs-purpose"
+     ]
+    }
+   ],
+   "explanation": "Para marks the intended purpose of leaving early. The sentence does not say that the traffic was actually avoided."
+  },
+  {
+   "id": "P15-C04",
+   "es": "Apagué el móvil por no molestar a los demás.",
+   "en": "I turned my phone off so as not to disturb the others.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 43,
+     "text": "Apagué el móvil por no molestar a los demás",
+     "topic": "preposition.por-para",
+     "claim_ids": [
+      "cause-vs-purpose"
+     ]
+    }
+   ],
+   "explanation": "With a negated infinitive, por gives a prospective motive or aim, and para would be possible in the same context. The sentence does not say whether other people were or were not disturbed."
+  },
+  {
+   "id": "P15-C05",
+   "es": "El autobús pasó por el centro.",
+   "en": "The bus went through the centre.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 29,
+     "text": "El autobús pasó por el centro",
+     "topic": "preposition.por-para",
+     "claim_ids": [
+      "route-vs-goal"
+     ]
+    }
+   ],
+   "explanation": "Por marks the area the bus crossed. The centre is the route, not necessarily the destination, and the sentence does not say where the bus stopped."
+  },
+  {
+   "id": "P15-C06",
+   "es": "El autobús salió para el aeropuerto.",
+   "en": "The bus left for the airport.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 35,
+     "text": "El autobús salió para el aeropuerto",
+     "topic": "preposition.por-para",
+     "claim_ids": [
+      "route-vs-goal"
+     ]
+    }
+   ],
+   "explanation": "Para marks the intended direction or destination. The sentence does not say that the bus arrived at the airport."
+  },
+  {
+   "id": "P15-C07",
+   "es": "El camión va para el puerto por la carretera costera.",
+   "en": "The lorry is heading for the port along the coastal road.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 52,
+     "text": "El camión va para el puerto por la carretera costera",
+     "topic": "preposition.por-para",
+     "claim_ids": [
+      "route-vs-goal"
+     ]
+    }
+   ],
+   "explanation": "One sentence, two roles: para el puerto gives the destination and por la carretera costera the route. Neither phrase says that the lorry has arrived."
+  },
+  {
+   "id": "P15-C08",
+   "es": "Estas entradas son para Marta.",
+   "en": "These tickets are for Marta.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 29,
+     "text": "Estas entradas son para Marta",
+     "topic": "preposition.por-para",
+     "claim_ids": [
+      "recipient"
+     ]
+    }
+   ],
+   "explanation": "Para identifies the intended recipient of the tickets. It does not mean that Marta has received them or that they are hers."
+  },
+  {
+   "id": "P15-C09",
+   "es": "Preparé una sopa para mi vecino.",
+   "en": "I made a soup for my neighbour.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 31,
+     "text": "Preparé una sopa para mi vecino",
+     "topic": "preposition.por-para",
+     "claim_ids": [
+      "recipient"
+     ]
+    }
+   ],
+   "explanation": "The neighbour is the intended beneficiary of the soup. The sentence does not say that the soup was eaten or handed over."
+  },
+  {
+   "id": "P15-C10",
+   "es": "Eva no podía venir. Recogí el paquete por ella; era para su hijo.",
+   "en": "Eva couldn't come. I picked up the parcel for her; it was for her son.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 64,
+     "text": "Eva no podía venir. Recogí el paquete por ella; era para su hijo",
+     "topic": "preposition.por-para",
+     "claim_ids": [
+      "recipient"
+     ]
+    }
+   ],
+   "explanation": "Por ella marks acting on Eva's behalf, or in her place, depending on how the context is read. Para su hijo identifies the intended recipient of the parcel. Both phrases are kept: the picking up and the parcel's destination are different relations, and no legal authorisation is claimed."
+  },
+  {
+   "id": "P15-C11",
+   "es": "Le entregué a Elena una carta para su hermano.",
+   "en": "I handed Elena a letter for her brother.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 45,
+     "text": "Le entregué a Elena una carta para su hermano",
+     "topic": "preposition.por-para",
+     "claim_ids": [
+      "recipient"
+     ]
+    }
+   ],
+   "explanation": "A Elena, with le, is the actual receiver of the letter at the moment of handing it over. Para su hermano names the intended recipient further on. The sentence does not say that Elena passed the letter on, and su is read from context, not fixed by the sentence alone."
+  },
+  {
+   "id": "P15-C12",
+   "es": "Pagué quince euros por el libro.",
+   "en": "I paid fifteen euros for the book.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 31,
+     "text": "Pagué quince euros por el libro"
+    }
+   ],
+   "explanation": "Por marks the price or exchange. It is a separate use, grammatical and outside the three relations in this article."
+  },
+  {
+   "id": "P15-C13",
+   "es": "Me llamó por teléfono.",
+   "en": "They called me by phone.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 21,
+     "text": "Me llamó por teléfono"
+    }
+   ],
+   "explanation": "Por marks the means or channel. It is grammatical and outside this article's scope."
+  },
+  {
+   "id": "P15-C14",
+   "es": "El informe fue revisado por la directora.",
+   "en": "The report was reviewed by the director.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 40,
+     "text": "El informe fue revisado por la directora"
+    }
+   ],
+   "explanation": "Por introduces the agent of the passive. It is grammatical and outside this article's scope."
+  },
+  {
+   "id": "P15-C15",
+   "es": "El informe estará listo para el lunes.",
+   "en": "The report will be ready by Monday.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 37,
+     "text": "El informe estará listo para el lunes"
+    }
+   ],
+   "explanation": "Para marks a temporal target or deadline. It is grammatical and outside this article's scope."
+  }
+ ]
+}
