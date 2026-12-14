@@ -1,0 +1,58 @@
+{
+ "version": 1,
+ "sources": {
+  "ngle-25-3": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/el-modo-en-las-subordinadas-sustantivas-i-contextos-b%C3%A1sicos-de-selecci%C3%B3n-del-modo",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/el-modo-en-las-subordinadas-sustantivas-i-contextos-b%C3%A1sicos-de-selecci%C3%B3n-del-modo",
+   "section": "NGLE §25.3, §25.3q, §25.3r, §25.3u, §25.3v, §25.3w, §25.3x and §25.3z",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§25.3q states that almost all affective predicates taking clausal arguments are built with the subjunctive, that many verbs, adjectives and nouns express sensory, affective or emotional reactions, and that a large subgroup alternates between subject and governed-complement frames (alegrar ~ alegrarse de), with the subjunctive usual in both and a few exceptions. §25.3r describes semi-factive predicates and those introducing content treated as real. §25.3u–x describe evaluative predicates that select the subjunctive: adjectives and nouns of suitability or opportunity, modal notions, and evaluative nouns of positive or negative weighting. §25.3z states that affective predicates are usually factive, since both Me alegro de que ocurriera and No me alegro de que ocurriera imply that it happened, but that not all subjunctive-selecting predicates are factive: predicates of intention, cause and influence are prospective and refer to non-factual states of affairs.",
+   "limit": "§25.3 classifies mood-selecting predicates by semantic notions and marks the classification as approximate; it does not give frequencies or dialect distribution and does not claim every emotional predicate is factive."
+  },
+  "ngle-25-5": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/el-modo-en-las-subordinadas-sustantivas-iii-otros-contextos-de-alternancia",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/el-modo-en-las-subordinadas-sustantivas-iii-otros-contextos-de-alternancia",
+   "section": "NGLE §25.5, §25.5b, §25.5c and §25.5d",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§25.5b states that clausal subjects and complements of affection or emotional-reaction verbs are built in the subjunctive, but that some are occasionally used with the indicative, including conditional-proviso variants and que-clauses, the latter more often in American than in European Spanish. §25.5c offers the tentative explanation that speakers foreground the assertive content over the emotive content, and records a wider modal alternation with lamentarse, where the indicative is natural in almost all Spanish-speaking areas. §25.5d states that fear is a kind of emotion, so the subjunctive with temer is expected, and that with the indicative temer expresses suspicion or misgiving.",
+   "limit": "§25.5 notes variation and offers a tentative explanation; it does not give frequencies or rank regions, and it does not make the indicative a general alternative for every emotional predicate."
+  },
+  "ngle-24-7": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/la-concordancia-de-tiempos-i-sus-caracter%C3%ADsticas-fundamentales-predicados-restrictivos-y-no-restrictivos",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/la-concordancia-de-tiempos-i-sus-caracter%C3%ADsticas-fundamentales-predicados-restrictivos-y-no-restrictivos",
+   "section": "NGLE §24.7 and §24.7z",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§24.7z states that many factive verbs express emotional reactions, that most of these predicates are not temporally oriented, and that contrasts such as No me impresionó que {dijera ~ diga ~ haya dicho ~ vaya a decir} show the reaction can be independent of the temporal location of the situation that provokes it. It notes that some evaluation predicates are oriented only prospectively, and that modal predicates are the clearest class, with examples where only the present subjunctive fits.",
+   "limit": "§24.7z describes tense compatibility, not mood meaning; it does not give frequencies and does not claim every emotive or evaluative predicate is temporally free."
+  }
+ },
+ "topics": [
+  {
+   "topic": "mood.fact-evaluation",
+   "claims": [
+    {
+     "id": "emotive-factive",
+     "claim": "A subordinate clause in the subjunctive under an affective or emotional-reaction predicate can present the situation as given while the reaction is what is asserted. Negating or questioning the reaction does not negate the situation on the ordinary reading, and this factive presupposition typically persists through negation and questions. The pattern is not absolute: some emotional predicates admit documented indicative alternatives, with variation across varieties, and the subjunctive does not itself prove that the situation is true. Constructions differ (alegrar with a que-subject, alegrarse with de que), and both take the subjunctive.",
+     "status": "supported",
+     "sources": [
+      "ngle-25-3",
+      "ngle-25-5"
+     ]
+    },
+    {
+     "id": "valuation-of-event",
+     "claim": "A subordinate clause in the subjunctive under an evaluative adjective, noun or verb can present a situation or event as given while the speaker expresses a judgment about it. The evaluation can concern a present, past or anticipated situation, so it does not by itself fix tense or temporal location. Not every evaluative predicate is factive, and some are oriented prospectively; a hypothetical evaluation does not present the event as given. Grammar does not independently verify the event, and no claim is made that speaker or listener already knew it.",
+     "status": "supported",
+     "sources": [
+      "ngle-25-3",
+      "ngle-24-7"
+     ]
+    }
+   ],
+   "operational_limit": "The map covers factive emotional reactions and evaluations of a given event, with a boundary against desire, influence, doubt, necessity, assertion, and prospective or hypothetical evaluation and fear. It does not treat the full mood system, tense concordance, frequency or dialect distribution."
+  }
+ ]
+}

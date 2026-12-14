@@ -1,0 +1,292 @@
+{
+ "version": 1,
+ "batch_id": "B22",
+ "entries": [
+  {
+   "id": "mood.fact-evaluation",
+   "pattern": "subjunctive subordinate clause under a reaction or evaluation taken as given",
+   "function": "Reaction and evaluation predicates can use the subjunctive while treating the subordinate situation as given. The mood marks the reaction or judgment, not doubt or unreality; other subjunctive uses are prospective and do not presuppose the event.",
+   "usage": "The subjunctive is not always a sign of doubt. A speaker may take a situation for granted and use a subordinate clause to express a reaction to it.\n\nIn Me irrita que hayan dejado pintura en el suelo (It annoys me that they have left paint on the floor), the paint being left there is the basis of the reaction; the new point is the annoyance. This is often called a factive use: the situation is treated as given, not independently established by the grammar. Negating the reaction need not negate the situation: No me molesta que uses mi escritorio means the use of the desk does not bother me. In an ordinary reading, that use is still taken for granted, though in another context the same sentence could sound like permission for future use. Questions about the reaction can also leave its basis in place.\n\nNotice the construction as well as the mood. Alegrar can take a clause introduced by que as its subject; alegrarse takes a complement introduced by de que. In both, the subjunctive is usual for an emotional reaction. Indicative alternatives are also documented with some emotional predicates, more often in American than in European Spanish, so the usual pattern is not an absolute prohibition.\n\nA judgment can work similarly: Es absurdo que la entrada cueste el doble los domingos evaluates the price rather than expressing doubt. The judgment can concern a present, past or anticipated situation, and not every evaluative predicate treats the event as given. Evaluative expressions can also describe a hypothetical situation. Sería estupendo que hubiera un tren nocturno does not establish that such a train exists. Context and the meaning of the evaluating expression matter.\n\nOther subjunctive uses do not presuppose the event. Quiero que me devuelvan el depósito expresses a wish, not a fact about a refund. Fear and necessity can likewise concern events that have not occurred. The tense of a subjunctive clause and its factual interpretation are separate questions; read the reaction or judgment and its context before deciding whether the situation is treated as given.",
+   "example": {
+    "es": "Me alegra que hayan restaurado el mural.",
+    "en": "I am glad they have restored the mural."
+   },
+   "contrast": {
+    "es": "La directora confirmó que han restaurado el mural.",
+    "en": "The director confirmed that they have restored the mural.",
+    "distinction": "The subordinate event is the same in both sentences. In the first, the reaction predicate takes the subjunctive and treats the restoration as given while the new information is the speaker's gladness. In the second, a reporting predicate takes the indicative and presents the restoration as something confirmed. Neither the subjunctive nor the indicative by itself proves or denies that the restoration happened."
+   },
+   "claim_ids": [
+    "emotive-factive",
+    "valuation-of-event"
+   ],
+   "uncertainty": "A reaction or evaluation can also be directed at a hypothetical or future situation, where the event is not taken as given, and some emotional predicates admit documented indicative alternatives. Factivity is an ordinary reading of the context, not a guarantee from the mood alone, and the article makes no frequency or dialect-ranking claim."
+  }
+ ],
+ "cases": [
+  {
+   "id": "P22-C01",
+   "es": "Me alegra que hayas recuperado la maleta.",
+   "en": "I am glad you have recovered the suitcase.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 40,
+     "text": "Me alegra que hayas recuperado la maleta",
+     "topic": "mood.fact-evaluation",
+     "claim_ids": [
+      "emotive-factive"
+     ]
+    }
+   ],
+   "explanation": "The recovery is the basis of the gladness and is treated as given; the new information is the reaction. The sentence does not say how or when the suitcase was recovered."
+  },
+  {
+   "id": "P22-C02",
+   "es": "A Julia le molestó que el vecino dejara la puerta abierta.",
+   "en": "Julia was annoyed that the neighbour left the door open.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 57,
+     "text": "A Julia le molestó que el vecino dejara la puerta abierta",
+     "topic": "mood.fact-evaluation",
+     "claim_ids": [
+      "emotive-factive"
+     ]
+    }
+   ],
+   "explanation": "The annoyance presupposes that the neighbour left the door open. The sentence does not say why he did so or whether anyone complained later."
+  },
+  {
+   "id": "P22-C03",
+   "es": "Nos alegramos de que el equipo haya encontrado los documentos.",
+   "en": "We are glad that the team has found the documents.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 61,
+     "text": "Nos alegramos de que el equipo haya encontrado los documentos",
+     "topic": "mood.fact-evaluation",
+     "claim_ids": [
+      "emotive-factive"
+     ]
+    }
+   ],
+   "explanation": "Alegrarse de que introduces a complement with de que, and the subjunctive conveys the reaction while treating the find as given. Nothing is said about what the documents contained."
+  },
+  {
+   "id": "P22-C04",
+   "es": "No lamento que cancelaran aquella reunión.",
+   "en": "I do not regret that they cancelled that meeting.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 41,
+     "text": "No lamento que cancelaran aquella reunión",
+     "topic": "mood.fact-evaluation",
+     "claim_ids": [
+      "emotive-factive"
+     ]
+    }
+   ],
+   "explanation": "Negating the regret does not negate the cancellation: the ordinary reading still takes it as given. The sentence does not say whether the meeting was rescheduled."
+  },
+  {
+   "id": "P22-C05",
+   "es": "¿Te sorprende que la impresora funcione sin cable?",
+   "en": "Does it surprise you that the printer works without a cable?",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 50,
+     "text": "¿Te sorprende que la impresora funcione sin cable?",
+     "topic": "mood.fact-evaluation",
+     "claim_ids": [
+      "emotive-factive"
+     ]
+    }
+   ],
+   "explanation": "The question asks about the surprise. On the ordinary reading, the printer's working without a cable is presupposed rather than being the point under question."
+  },
+  {
+   "id": "P22-C06",
+   "es": "Es una pena que hayan cerrado el mercado del barrio.",
+   "en": "It is a shame that they have closed the neighbourhood market.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 51,
+     "text": "Es una pena que hayan cerrado el mercado del barrio",
+     "topic": "mood.fact-evaluation",
+     "claim_ids": [
+      "valuation-of-event"
+     ]
+    }
+   ],
+   "explanation": "The nominal evaluative predicate es una pena conveys a judgment about the closure and treats it as given. Sadness and judgment can overlap here; the sentence makes no claim about why the market closed."
+  },
+  {
+   "id": "P22-C07",
+   "es": "Fue un acierto que el museo ampliara el horario.",
+   "en": "It was a good decision for the museum to extend its opening hours.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 47,
+     "text": "Fue un acierto que el museo ampliara el horario",
+     "topic": "mood.fact-evaluation",
+     "claim_ids": [
+      "valuation-of-event"
+     ]
+    }
+   ],
+   "explanation": "The speaker judges the extension of hours as a success; the extension is the basis of the judgment. No external verification of the outcome is offered."
+  },
+  {
+   "id": "P22-C08",
+   "es": "Es injusto que los suplentes cobren menos por el mismo trabajo.",
+   "en": "It is unfair that the substitutes earn less for the same work.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 62,
+     "text": "Es injusto que los suplentes cobren menos por el mismo trabajo",
+     "topic": "mood.fact-evaluation",
+     "claim_ids": [
+      "valuation-of-event"
+     ]
+    }
+   ],
+   "explanation": "The pay difference is taken as the basis of the fairness judgment. The sentence does not independently verify the pay figures."
+  },
+  {
+   "id": "P22-C09",
+   "es": "Me parece estupendo que la biblioteca abra también los domingos.",
+   "en": "I think it is great that the library opens on Sundays too.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 63,
+     "text": "Me parece estupendo que la biblioteca abra también los domingos",
+     "topic": "mood.fact-evaluation",
+     "claim_ids": [
+      "valuation-of-event"
+     ]
+    }
+   ],
+   "explanation": "The speaker values the Sunday opening, which is treated as given on the ordinary reading. In some contexts the same sentence could look ahead to a planned opening; the sentence does not guarantee it happens every Sunday."
+  },
+  {
+   "id": "P22-C10",
+   "es": "Resultó extraño que nadie reconociera la melodía.",
+   "en": "It was strange that nobody recognised the tune.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 48,
+     "text": "Resultó extraño que nadie reconociera la melodía",
+     "topic": "mood.fact-evaluation",
+     "claim_ids": [
+      "valuation-of-event"
+     ]
+    }
+   ],
+   "explanation": "Nadie means nobody, and the strangeness concerns the fact that no one recognised the tune. The sentence makes no claim about who might have known it."
+  },
+  {
+   "id": "P22-C11",
+   "es": "Sería una lástima que talaran esos árboles el próximo mes.",
+   "en": "It would be a shame if they cut down those trees next month.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 42,
+     "text": "Sería una lástima que talaran esos árboles"
+    }
+   ],
+   "explanation": "This is an evaluation of a future possibility, scoped by el próximo mes; the felling is not treated as given. It remains evaluative in a wider taxonomy, but it is outside this article's fact-evaluation scope. The sentence does not say the trees were cut."
+  },
+  {
+   "id": "P22-C12",
+   "es": "Me preocupa que el techo se derrumbe durante la tormenta.",
+   "en": "I am worried that the roof may collapse during the storm.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 36,
+     "text": "Me preocupa que el techo se derrumbe"
+    }
+   ],
+   "explanation": "Here the concern is about a possible future collapse, not a collapse taken as given. This is a prospective reading; the sentence does not claim the roof collapsed, and no general claim is made that preocupar is always nonfactive."
+  },
+  {
+   "id": "P22-C13",
+   "es": "Espero que el autobús llegue antes de las ocho.",
+   "en": "I hope the bus arrives before eight.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 28,
+     "text": "Espero que el autobús llegue"
+    }
+   ],
+   "explanation": "Espero expresses a wish about a future arrival, so the event is not presupposed. It is a wish use rather than a reaction to something given."
+  },
+  {
+   "id": "P22-C14",
+   "es": "Es necesario que entregues el formulario mañana.",
+   "en": "It is necessary for you to hand in the form tomorrow.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 26,
+     "text": "Es necesario que entregues"
+    }
+   ],
+   "explanation": "Necessary does not presuppose that the form has been handed in; the deadline is prospective. Grammar here does not establish whether the form will be delivered."
+  },
+  {
+   "id": "P22-C15",
+   "es": "La encargada confirmó que habían reparado la caldera.",
+   "en": "The manager confirmed that they had repaired the boiler.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 13,
+     "end": 52,
+     "text": "confirmó que habían reparado la caldera"
+    }
+   ],
+   "explanation": "Confirmó takes the indicative and reports an assertion. It is an assertion use, outside the reaction and evaluation scope; it does not by itself prove the repair was objective."
+  },
+  {
+   "id": "P22-C16",
+   "es": "Dudo que el paquete esté en ese armario.",
+   "en": "I doubt the parcel is in that cupboard.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 24,
+     "text": "Dudo que el paquete esté"
+    }
+   ],
+   "explanation": "Dudo introduces doubt about where the parcel is, so the content is not taken as given. This is a doubt use, not a reaction to a presupposed situation."
+  }
+ ]
+}
