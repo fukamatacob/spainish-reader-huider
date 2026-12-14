@@ -30,3 +30,4 @@ scope.indefinite-specific	negative-domain		Negative person, thing or recoverable
 relative.free	quantity-degree		Quantifier-like free relative can stand for a variable amount.
 determiner.identifiability	contracted-definite distribution indefinite-associative		Article contraction, co-occurrence and associated indefinite reference remain distinct recognition problems.
 nominal.proper-article	named-recategorization		Referent can shift from unique bearer to exemplar or artifact; retain bare-name baseline.
+relative.restrictive	relative-agreement coordination-attachment clausal-antecedent		Recognition needs cover agreement, shared versus separate attachment, and propositional rather than nominal antecedents.

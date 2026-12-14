@@ -706,6 +706,18 @@
               "locator": "pcic:c1-c2:p153t:C2:aa5abd8401490a8b397f",
               "role": "passage-judgment",
               "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p153t"
+            },
+            {
+              "level": "C1",
+              "locator": "pcic:c1-c2:p72t:C1:337cc174bed11dbbb1a5",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p72t"
+            },
+            {
+              "level": "C1",
+              "locator": "pcic:c1-c2:p152t:C1:e25a13e62f0819e7ff13",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p152t"
             }
           ],
           "pcic_status": "reviewed-locator"
@@ -2292,6 +2304,12 @@
               "locator": "pcic:b1-b2:p121t:B1:977ebef7b00eff8a3520",
               "role": "passage-judgment",
               "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p121t"
+            },
+            {
+              "level": "B1",
+              "locator": "pcic:b1-b2:p151t:B1:9480364215f34bb10706",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p151t"
             }
           ],
           "pcic_status": "reviewed-locator"
@@ -2769,6 +2787,12 @@
               "locator": "pcic:c1-c2:p71t:C1:b24ecb8951f687d16db3",
               "role": "passage-judgment",
               "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p71t"
+            },
+            {
+              "level": "B1",
+              "locator": "pcic:b1-b2:p133t:B1:c2361d1d6a26c896c547",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p133t"
             }
           ],
           "pcic_status": "reviewed-locator"
@@ -2838,6 +2862,12 @@
               "locator": "pcic:c1-c2:p71t:C2:589c949f49692cc2666c",
               "role": "passage-judgment",
               "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p71t"
+            },
+            {
+              "level": "B1",
+              "locator": "pcic:b1-b2:p133t:B1:c2361d1d6a26c896c547",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p133t"
             }
           ],
           "pcic_status": "reviewed-locator"
@@ -3553,8 +3583,15 @@
           "accepted_content_status": "proposed",
           "canonical": "mood.directives.affirmative-command",
           "id": "mood.directives.affirmative-command",
-          "pcic_evidence": [],
-          "pcic_status": "no-variant-level-review"
+          "pcic_evidence": [
+            {
+              "level": "A2",
+              "locator": "pcic:a1-a2:p133t:A2:3f60e1781f185bde66fa",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p133t"
+            }
+          ],
+          "pcic_status": "reviewed-locator"
         },
         {
           "accepted_claim_evidence": null,
@@ -4213,6 +4250,18 @@
               "locator": "pcic:c1-c2:p122t:C2:64a11a6a6b337e7ef8a0",
               "role": "passage-judgment",
               "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p122t"
+            },
+            {
+              "level": "A2",
+              "locator": "pcic:a1-a2:p151t:A2:a647ff4156a9dd75109f",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p151t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p151t:B2:760f53dd23da8931162e",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p151t"
             }
           ],
           "pcic_status": "reviewed-locator"
@@ -4222,8 +4271,15 @@
           "accepted_content_status": "proposed",
           "canonical": "argument.governed-prep.adjective-governed",
           "id": "argument.governed-prep.adjective-governed",
-          "pcic_evidence": [],
-          "pcic_status": "no-variant-level-review"
+          "pcic_evidence": [
+            {
+              "level": "C1",
+              "locator": "pcic:c1-c2:p151t:C1:197da42ecc313bfecc49",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p151t"
+            }
+          ],
+          "pcic_status": "reviewed-locator"
         }
       ],
       "variants": [
@@ -4450,6 +4506,18 @@
               "locator": "pcic:b1-b2:p32t:B2:ced6aa89794717a75011",
               "role": "passage-judgment",
               "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p32t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p72t:B2:865c3ec96739cbe5c764",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p72t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p152t:B2:1d4a4b2ff81ac8f595d5",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p152t"
             }
           ],
           "pcic_status": "reviewed-locator"
@@ -4595,6 +4663,18 @@
               "locator": "pcic:c1-c2:p32t:C1:9b1eb46c78d1b5038a85",
               "role": "passage-judgment",
               "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p32t"
+            },
+            {
+              "level": "C1",
+              "locator": "pcic:c1-c2:p133t:C1:969fc5bd7349fa117bd3",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p133t"
+            },
+            {
+              "level": "C1",
+              "locator": "pcic:c1-c2:p133t:C1:1240796b2cfc3cc9c2cf",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p133t"
             }
           ],
           "pcic_status": "reviewed-locator"
@@ -5571,6 +5651,30 @@
               "locator": "pcic:b1-b2:p153t:B2:3570e99cb54d473da479",
               "role": "passage-judgment",
               "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p153t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p151t:B2:c32f22e999816815f71b",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p151t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p151t:B2:0fc134da6420ff5c3551",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p151t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p151t:B2:453e88e86ba2609e4ce2",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p151t"
+            },
+            {
+              "level": "C1",
+              "locator": "pcic:c1-c2:p151t:C1:c45e382142d4a88b028a",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p151t"
             }
           ],
           "pcic_status": "reviewed-locator"
@@ -5959,8 +6063,21 @@
           "accepted_content_status": "proposed",
           "canonical": "nominal.complement.nominal-argument",
           "id": "nominal.complement.nominal-argument",
-          "pcic_evidence": [],
-          "pcic_status": "no-variant-level-review"
+          "pcic_evidence": [
+            {
+              "level": "C1",
+              "locator": "pcic:c1-c2:p151t:C1:6ea08f9c236eb7ad9dca",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p151t"
+            },
+            {
+              "level": "C1",
+              "locator": "pcic:c1-c2:p151t:C1:e4609c00f2de9464139d",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p151t"
+            }
+          ],
+          "pcic_status": "reviewed-locator"
         },
         {
           "accepted_claim_evidence": null,
@@ -7160,6 +7277,18 @@
               "locator": "pcic:c1-c2:p61t:C1:ce446905a595236d5b64",
               "role": "passage-judgment",
               "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p61t"
+            },
+            {
+              "level": "C2",
+              "locator": "pcic:c1-c2:p152t:C2:a99a7540da79f8993b08",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p152t"
+            },
+            {
+              "level": "C2",
+              "locator": "pcic:c1-c2:p152t:C2:5922203623cff0f03d87",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p152t"
             }
           ],
           "pcic_status": "reviewed-locator"
@@ -8254,6 +8383,12 @@
               "locator": "pcic:a1-a2:p71t:A1:4b0f8b553869adfe1137",
               "role": "passage-judgment",
               "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p71t"
+            },
+            {
+              "level": "A2",
+              "locator": "pcic:a1-a2:p133t:A2:f3dfa58f32f0f09a360f",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p133t"
             }
           ],
           "pcic_status": "reviewed-locator"
@@ -8269,6 +8404,12 @@
               "locator": "pcic:b1-b2:p71t:B1:b2ce23a9ad95ec0f53f1",
               "role": "passage-judgment",
               "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p71t"
+            },
+            {
+              "level": "B1",
+              "locator": "pcic:b1-b2:p133t:B1:572f4681b9c5c35ac6bc",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p133t"
             }
           ],
           "pcic_status": "reviewed-locator"
@@ -8414,6 +8555,7 @@
     },
     {
       "academic_refs": [],
+      "article_note": "Recognition needs cover agreement, shared versus separate attachment, and propositional rather than nominal antecedents.",
       "boundary": "Scope is the reading distinction above; no paradigm, frequency or dialect-wide claim.",
       "difficulty": "unmeasured",
       "entry_kind": "article",
@@ -8457,21 +8599,353 @@
           "accepted_content_status": "proposed",
           "canonical": "relative.restrictive.restrictive",
           "id": "relative.restrictive.restrictive",
-          "pcic_evidence": [],
-          "pcic_status": "no-variant-level-review"
+          "pcic_evidence": [
+            {
+              "level": "A1",
+              "locator": "pcic:a1-a2:p72t:A1:bdbb058acf4f83ba225f",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p72t"
+            },
+            {
+              "level": "A1",
+              "locator": "pcic:a1-a2:p72t:A1:99d2e7c850e6916d4bca",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p72t"
+            },
+            {
+              "level": "A1",
+              "locator": "pcic:a1-a2:p72t:A1:b703fe9b409bb782502c",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p72t"
+            },
+            {
+              "level": "A1",
+              "locator": "pcic:a1-a2:p152t:A1:c237c3bbcf4ccdcf2bd3",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p152t"
+            },
+            {
+              "level": "A1",
+              "locator": "pcic:a1-a2:p152t:A1:fbe77ffe7603d8503231",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p152t"
+            },
+            {
+              "level": "B1",
+              "locator": "pcic:b1-b2:p152t:B1:bef2954989554e8822f5",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p152t"
+            },
+            {
+              "level": "C1",
+              "locator": "pcic:c1-c2:p72t:C1:7eb3e92f567a9564f0d4",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p72t"
+            },
+            {
+              "level": "C1",
+              "locator": "pcic:c1-c2:p72t:C1:a6380567ae8fa8476193",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p72t"
+            },
+            {
+              "level": "C1",
+              "locator": "pcic:c1-c2:p72t:C1:995120b7b41259722a96",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p72t"
+            },
+            {
+              "level": "C1",
+              "locator": "pcic:c1-c2:p152t:C1:55638f0ab5587db232ef",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p152t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p72t:B2:9f34718d85618b9b476d",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p72t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p152t:B2:9f1e42b8d04370959463",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p152t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p152t:B2:aa8df611fe65fae1e668",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p152t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p152t:B2:b85f88b3a9202e68d10c",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p152t"
+            },
+            {
+              "level": "B1",
+              "locator": "pcic:b1-b2:p152t:B1:dc746b36d4685ad75603",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p152t"
+            },
+            {
+              "level": "B1",
+              "locator": "pcic:b1-b2:p152t:B1:5c427cd456ba3d4b9687",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p152t"
+            },
+            {
+              "level": "B1",
+              "locator": "pcic:b1-b2:p152t:B1:a2106528ec1a84693b9f",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p152t"
+            },
+            {
+              "level": "C1",
+              "locator": "pcic:c1-c2:p72t:C1:c409964baf4489d96309",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p72t"
+            },
+            {
+              "level": "C1",
+              "locator": "pcic:c1-c2:p72t:C1:28eca4eb611663f0d0ba",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p72t"
+            },
+            {
+              "level": "C1",
+              "locator": "pcic:c1-c2:p152t:C1:fc01e4708f1abb682470",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p152t"
+            },
+            {
+              "level": "C2",
+              "locator": "pcic:c1-c2:p72t:C2:696018ab05bc8ce33872",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p72t"
+            },
+            {
+              "level": "C2",
+              "locator": "pcic:c1-c2:p152t:C2:60e8e7eb82e8e95364d2",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p152t"
+            }
+          ],
+          "pcic_status": "reviewed-locator"
         },
         {
           "accepted_claim_evidence": null,
           "accepted_content_status": "proposed",
           "canonical": "relative.restrictive.supplementary",
           "id": "relative.restrictive.supplementary",
-          "pcic_evidence": [],
-          "pcic_status": "no-variant-level-review"
+          "pcic_evidence": [
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p72t:B2:97e88512c9d0da4633cb",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p72t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p72t:B2:5c023b01f0a211540c88",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p72t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p72t:B2:b1fd63aee0fad9347c13",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p72t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p152t:B2:15ad2cab1b3833e02a89",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p152t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p152t:B2:ed673291980fc60237a5",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p152t"
+            },
+            {
+              "level": "C1",
+              "locator": "pcic:c1-c2:p72t:C1:5742c09c4fae080a7be8",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p72t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p72t:B2:9f34718d85618b9b476d",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p72t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p152t:B2:9f1e42b8d04370959463",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p152t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p152t:B2:aa8df611fe65fae1e668",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p152t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p152t:B2:b85f88b3a9202e68d10c",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p152t"
+            }
+          ],
+          "pcic_status": "reviewed-locator"
+        },
+        {
+          "accepted_claim_evidence": null,
+          "accepted_content_status": "proposed",
+          "canonical": "relative.restrictive.relative-agreement",
+          "id": "relative.restrictive.relative-agreement",
+          "pcic_evidence": [
+            {
+              "level": "A1",
+              "locator": "pcic:a1-a2:p72t:A1:c93db4c08bc1b08b043d",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p72t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p72t:B2:feb3fbd53eb13329e100",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p72t"
+            },
+            {
+              "level": "C1",
+              "locator": "pcic:c1-c2:p72t:C1:9ffdd9f46797971ec8eb",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p72t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p152t:B2:9ba9a7bf3ed2783785a0",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p152t"
+            },
+            {
+              "level": "C1",
+              "locator": "pcic:c1-c2:p152t:C1:5d6c943c93e9af2691c5",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p152t"
+            },
+            {
+              "level": "C1",
+              "locator": "pcic:c1-c2:p152t:C1:9851b15e373d5a18e925",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p152t"
+            },
+            {
+              "level": "C2",
+              "locator": "pcic:c1-c2:p152t:C2:0eefa8292b73970699ac",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p152t"
+            }
+          ],
+          "pcic_status": "reviewed-locator"
+        },
+        {
+          "accepted_claim_evidence": null,
+          "accepted_content_status": "proposed",
+          "canonical": "relative.restrictive.coordination-attachment",
+          "id": "relative.restrictive.coordination-attachment",
+          "pcic_evidence": [
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p152t:B2:a0f086c77752b4bc94b9",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p152t"
+            },
+            {
+              "level": "C1",
+              "locator": "pcic:c1-c2:p152t:C1:4ddb926e75067fb59df4",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p152t"
+            },
+            {
+              "level": "C1",
+              "locator": "pcic:c1-c2:p152t:C1:a342dc699bca2b3e57b8",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p152t"
+            },
+            {
+              "level": "C1",
+              "locator": "pcic:c1-c2:p152t:C1:60746cf71e9c1bda6ace",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p152t"
+            }
+          ],
+          "pcic_status": "reviewed-locator"
+        },
+        {
+          "accepted_claim_evidence": null,
+          "accepted_content_status": "proposed",
+          "canonical": "relative.restrictive.clausal-antecedent",
+          "id": "relative.restrictive.clausal-antecedent",
+          "pcic_evidence": [
+            {
+              "level": "C1",
+              "locator": "pcic:c1-c2:p72t:C1:e53cf375a473680887d6",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p72t"
+            },
+            {
+              "level": "C1",
+              "locator": "pcic:c1-c2:p72t:C1:f655510a84cf23aae195",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p72t"
+            },
+            {
+              "level": "C1",
+              "locator": "pcic:c1-c2:p72t:C1:cf73109701b5a264c134",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p72t"
+            },
+            {
+              "level": "C1",
+              "locator": "pcic:c1-c2:p152t:C1:eb1ac43eea0fdb809e01",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p152t"
+            },
+            {
+              "level": "C1",
+              "locator": "pcic:c1-c2:p152t:C1:5f16f5ae93f91da4eef4",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p152t"
+            },
+            {
+              "level": "C1",
+              "locator": "pcic:c1-c2:p152t:C1:91f885e1f46242650372",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p152t"
+            },
+            {
+              "level": "C2",
+              "locator": "pcic:c1-c2:p152t:C2:421c738f14b31fdac392",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p152t"
+            }
+          ],
+          "pcic_status": "reviewed-locator"
         }
       ],
       "variants": [
         "restrictive",
-        "supplementary"
+        "supplementary",
+        "relative-agreement",
+        "coordination-attachment",
+        "clausal-antecedent"
       ]
     },
     {
@@ -8520,16 +8994,120 @@
           "accepted_content_status": "proposed",
           "canonical": "relative.pied-piping.governed-preposition",
           "id": "relative.pied-piping.governed-preposition",
-          "pcic_evidence": [],
-          "pcic_status": "no-variant-level-review"
+          "pcic_evidence": [
+            {
+              "level": "B1",
+              "locator": "pcic:b1-b2:p72t:B1:8b5a51d0fb1ef71d9ef6",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p72t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p72t:B2:488dc5e32493aad109d7",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p72t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p72t:B2:05cfbbc2ad242945fb5f",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p72t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p72t:B2:879419ddc74fa19bff31",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p72t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p72t:B2:3ce8988b904296cb4160",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p72t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p72t:B2:2ddd41b50d8ef3e3fdb2",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p72t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p72t:B2:8fb733f2f139c5bb909a",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p72t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p72t:B2:c871bf413f49516e31be",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p72t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p152t:B2:111a19aa9bec93b85dfc",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p152t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p152t:B2:a8f4be2d1fdb04d1c8c3",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p152t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p152t:B2:f4412fcf5403afe1ea71",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p152t"
+            },
+            {
+              "level": "C1",
+              "locator": "pcic:c1-c2:p72t:C1:4d5ab398e84e4e1d4db3",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p72t"
+            },
+            {
+              "level": "C1",
+              "locator": "pcic:c1-c2:p72t:C1:cf5da5bb8f2ae2a16486",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p72t"
+            },
+            {
+              "level": "C2",
+              "locator": "pcic:c1-c2:p72t:C2:fa2b6668f295c798273e",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p72t"
+            },
+            {
+              "level": "C1",
+              "locator": "pcic:c1-c2:p152t:C1:e3ac4a8371b66b567686",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p152t"
+            },
+            {
+              "level": "C2",
+              "locator": "pcic:c1-c2:p152t:C2:d06afb20765f7dd8d44c",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p152t"
+            }
+          ],
+          "pcic_status": "reviewed-locator"
         },
         {
           "accepted_claim_evidence": null,
           "accepted_content_status": "proposed",
           "canonical": "relative.pied-piping.possessive-cuyo",
           "id": "relative.pied-piping.possessive-cuyo",
-          "pcic_evidence": [],
-          "pcic_status": "no-variant-level-review"
+          "pcic_evidence": [
+            {
+              "level": "C1",
+              "locator": "pcic:c1-c2:p152t:C1:69d969903202d5a93ebb",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p152t"
+            }
+          ],
+          "pcic_status": "reviewed-locator"
         }
       ],
       "variants": [
@@ -8602,6 +9180,42 @@
               "locator": "pcic:c1-c2:p31t:C1:cb1c8c629256fc30ef12",
               "role": "passage-judgment",
               "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p31t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p72t:B2:c2fed5de03895624cc2a",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p72t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p72t:B2:57a33c811c13bd1504b6",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p72t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p152t:B2:b68aa26785944e7b7b56",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p152t"
+            },
+            {
+              "level": "C1",
+              "locator": "pcic:c1-c2:p72t:C1:ced305e40e35fc5834ca",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p72t"
+            },
+            {
+              "level": "C2",
+              "locator": "pcic:c1-c2:p72t:C2:47ec761f7e6212b7910d",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p72t"
+            },
+            {
+              "level": "C1",
+              "locator": "pcic:c1-c2:p72t:C1:a7bfa5448d56f960d122",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p72t"
             }
           ],
           "pcic_status": "reviewed-locator"
@@ -8611,16 +9225,60 @@
           "accepted_content_status": "proposed",
           "canonical": "relative.free.place-time-manner",
           "id": "relative.free.place-time-manner",
-          "pcic_evidence": [],
-          "pcic_status": "no-variant-level-review"
+          "pcic_evidence": [
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p152t:B2:be61ed1d4ce13cc8c067",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p152t"
+            },
+            {
+              "level": "C1",
+              "locator": "pcic:c1-c2:p152t:C1:7e99ccb7b8d075836648",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p152t"
+            },
+            {
+              "level": "C2",
+              "locator": "pcic:c1-c2:p152t:C2:a99a7540da79f8993b08",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p152t"
+            },
+            {
+              "level": "C2",
+              "locator": "pcic:c1-c2:p152t:C2:5922203623cff0f03d87",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p152t"
+            }
+          ],
+          "pcic_status": "reviewed-locator"
         },
         {
           "accepted_claim_evidence": null,
           "accepted_content_status": "proposed",
           "canonical": "relative.free.contextual-lo-que",
           "id": "relative.free.contextual-lo-que",
-          "pcic_evidence": [],
-          "pcic_status": "no-variant-level-review"
+          "pcic_evidence": [
+            {
+              "level": "C1",
+              "locator": "pcic:c1-c2:p72t:C1:11f15b15e108f6ecaad3",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p72t"
+            },
+            {
+              "level": "C1",
+              "locator": "pcic:c1-c2:p72t:C1:a814e3db2824e34e5b15",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p72t"
+            },
+            {
+              "level": "C1",
+              "locator": "pcic:c1-c2:p72t:C1:731c8aa161760de1d30b",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p72t"
+            }
+          ],
+          "pcic_status": "reviewed-locator"
         },
         {
           "accepted_claim_evidence": null,
@@ -8657,6 +9315,12 @@
               "locator": "pcic:c1-c2:p61t:C1:1eed660068afc6a1e72d",
               "role": "passage-judgment",
               "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p61t"
+            },
+            {
+              "level": "C1",
+              "locator": "pcic:c1-c2:p152t:C1:f35a7e8bbd4bef30967c",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p152t"
             }
           ],
           "pcic_status": "reviewed-locator"
@@ -8735,6 +9399,12 @@
               "locator": "pcic:a1-a2:p153t:A1:412b38db74f006e38b30",
               "role": "passage-judgment",
               "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p153t"
+            },
+            {
+              "level": "A1",
+              "locator": "pcic:a1-a2:p133t:A1:f094ef1bfaaf9db218a6",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p133t"
             }
           ],
           "pcic_status": "reviewed-locator"
@@ -8801,6 +9471,12 @@
               "locator": "pcic:a1-a2:p112t:A2:bfca3095403c540f3ce8",
               "role": "passage-judgment",
               "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p112t"
+            },
+            {
+              "level": "A2",
+              "locator": "pcic:a1-a2:p133t:A2:1cc0a57e8da4dd9028bf",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p133t"
             }
           ],
           "pcic_status": "reviewed-locator"
@@ -8834,6 +9510,30 @@
               "locator": "pcic:c1-c2:p31t:C2:b9abf6fec15db2cb78e9",
               "role": "passage-judgment",
               "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p31t"
+            },
+            {
+              "level": "C2",
+              "locator": "pcic:c1-c2:p72t:C2:56f6a090516a16b3458c",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p72t"
+            },
+            {
+              "level": "C2",
+              "locator": "pcic:c1-c2:p152t:C2:987fa198ccacd979e934",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p152t"
+            },
+            {
+              "level": "C2",
+              "locator": "pcic:c1-c2:p152t:C2:25818f86f1b221849914",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p152t"
+            },
+            {
+              "level": "A2",
+              "locator": "pcic:a1-a2:p133t:A2:1cc0a57e8da4dd9028bf",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p133t"
             }
           ],
           "pcic_status": "reviewed-locator"
@@ -9921,6 +10621,24 @@
               "locator": "pcic:b1-b2:p92t:B1:74e578865a83ecac92b8",
               "role": "passage-judgment",
               "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p92t"
+            },
+            {
+              "level": "A1",
+              "locator": "pcic:a1-a2:p151t:A1:1332ffdca61e6afbbdd4",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p151t"
+            },
+            {
+              "level": "B1",
+              "locator": "pcic:b1-b2:p151t:B1:bca3024c7f8b8a2d4dc6",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p151t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p151t:B2:cccd161bcf44fcdcb37a",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p151t"
             }
           ],
           "pcic_status": "reviewed-locator"
@@ -9930,8 +10648,27 @@
           "accepted_content_status": "proposed",
           "canonical": "mood.desire.directive-complement",
           "id": "mood.desire.directive-complement",
-          "pcic_evidence": [],
-          "pcic_status": "no-variant-level-review"
+          "pcic_evidence": [
+            {
+              "level": "B1",
+              "locator": "pcic:b1-b2:p151t:B1:03506729a305d0321d0b",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p151t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p151t:B2:f36beb260f762237f3c6",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p151t"
+            },
+            {
+              "level": "C1",
+              "locator": "pcic:c1-c2:p151t:C1:9479220e65bd83252e0c",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p151t"
+            }
+          ],
+          "pcic_status": "reviewed-locator"
         },
         {
           "accepted_claim_evidence": null,
@@ -10017,6 +10754,66 @@
               "locator": "pcic:c1-c2:p92t:C2:7a0faf7806fc41831c97",
               "role": "passage-judgment",
               "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p92t"
+            },
+            {
+              "level": "A1",
+              "locator": "pcic:a1-a2:p151t:A1:370d1f05c382ae982b75",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p151t"
+            },
+            {
+              "level": "B1",
+              "locator": "pcic:b1-b2:p151t:B1:7a42c1c9c74171cbe07a",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p151t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p151t:B2:049744c3b1913324914f",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p151t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p151t:B2:5fa5cb315d7f01e33e9b",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p151t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p151t:B2:c32f22e999816815f71b",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p151t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p151t:B2:0fc134da6420ff5c3551",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p151t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p151t:B2:453e88e86ba2609e4ce2",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p151t"
+            },
+            {
+              "level": "C1",
+              "locator": "pcic:c1-c2:p151t:C1:c45e382142d4a88b028a",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p151t"
+            },
+            {
+              "level": "C2",
+              "locator": "pcic:c1-c2:p151t:C2:848834a0238e08f273e7",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p151t"
+            },
+            {
+              "level": "C2",
+              "locator": "pcic:c1-c2:p151t:C2:5d8c26e5971b6e74088e",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p151t"
             }
           ],
           "pcic_status": "reviewed-locator"
@@ -10050,6 +10847,42 @@
               "locator": "pcic:c1-c2:p92t:C2:7a0faf7806fc41831c97",
               "role": "passage-judgment",
               "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p92t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p151t:B2:c32f22e999816815f71b",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p151t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p151t:B2:0fc134da6420ff5c3551",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p151t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p151t:B2:453e88e86ba2609e4ce2",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p151t"
+            },
+            {
+              "level": "C1",
+              "locator": "pcic:c1-c2:p151t:C1:c45e382142d4a88b028a",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p151t"
+            },
+            {
+              "level": "C2",
+              "locator": "pcic:c1-c2:p151t:C2:848834a0238e08f273e7",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p151t"
+            },
+            {
+              "level": "C2",
+              "locator": "pcic:c1-c2:p151t:C2:5d8c26e5971b6e74088e",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p151t"
             }
           ],
           "pcic_status": "reviewed-locator"
@@ -10083,6 +10916,12 @@
               "locator": "pcic:c1-c2:p92t:C1:8961d979ff22327e37f8",
               "role": "passage-judgment",
               "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p92t"
+            },
+            {
+              "level": "B1",
+              "locator": "pcic:b1-b2:p151t:B1:468b37f530e63218ba64",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p151t"
             }
           ],
           "pcic_status": "reviewed-locator"
@@ -10135,8 +10974,15 @@
           "accepted_content_status": "proposed",
           "canonical": "mood.fact-evaluation.emotive-factive",
           "id": "mood.fact-evaluation.emotive-factive",
-          "pcic_evidence": [],
-          "pcic_status": "no-variant-level-review"
+          "pcic_evidence": [
+            {
+              "level": "B1",
+              "locator": "pcic:b1-b2:p151t:B1:e35921a78796315750d5",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p151t"
+            }
+          ],
+          "pcic_status": "reviewed-locator"
         },
         {
           "accepted_claim_evidence": null,
@@ -10155,6 +11001,18 @@
               "locator": "pcic:b1-b2:p121t:B1:eb6fb33260fa3ba6df69",
               "role": "passage-judgment",
               "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p121t"
+            },
+            {
+              "level": "B1",
+              "locator": "pcic:b1-b2:p151t:B1:7a42c1c9c74171cbe07a",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p151t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p151t:B2:049744c3b1913324914f",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p151t"
             }
           ],
           "pcic_status": "reviewed-locator"
@@ -10213,6 +11071,18 @@
               "locator": "pcic:b1-b2:p133t:B1:c5c7b8811138afec63b5",
               "role": "passage-judgment",
               "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p133t"
+            },
+            {
+              "level": "B1",
+              "locator": "pcic:b1-b2:p151t:B1:7a42c1c9c74171cbe07a",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p151t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p151t:B2:049744c3b1913324914f",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p151t"
             }
           ],
           "pcic_status": "reviewed-locator"
@@ -10234,6 +11104,12 @@
               "locator": "pcic:b1-b2:p92t:B2:ba772b1ec898a2cc6cbf",
               "role": "passage-judgment",
               "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p92t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p133t:B2:d7bebcb86f5d7121c37f",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p133t"
             }
           ],
           "pcic_status": "reviewed-locator"
@@ -10390,6 +11266,12 @@
               "locator": "pcic:b1-b2:p71t:B1:e7e0598f4d542428852b",
               "role": "passage-judgment",
               "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p71t"
+            },
+            {
+              "level": "A1",
+              "locator": "pcic:a1-a2:p151t:A1:1332ffdca61e6afbbdd4",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p151t"
             }
           ],
           "pcic_status": "reviewed-locator"
@@ -10411,6 +11293,24 @@
               "locator": "pcic:c1-c2:p71t:C1:16b73e217ef60583df18",
               "role": "passage-judgment",
               "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p71t"
+            },
+            {
+              "level": "B1",
+              "locator": "pcic:b1-b2:p151t:B1:03506729a305d0321d0b",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p151t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p151t:B2:f36beb260f762237f3c6",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p151t"
+            },
+            {
+              "level": "C1",
+              "locator": "pcic:c1-c2:p151t:C1:9479220e65bd83252e0c",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p151t"
             }
           ],
           "pcic_status": "reviewed-locator"
@@ -10450,6 +11350,12 @@
               "locator": "pcic:c1-c2:p32t:C2:c31a131474ad67c58d37",
               "role": "passage-judgment",
               "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p32t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p151t:B2:b25f32a5e36d4a7337e5",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p151t"
             }
           ],
           "pcic_status": "reviewed-locator"
@@ -10849,6 +11755,18 @@
               "locator": "pcic:a1-a2:p122t:A1:d288517a903d540af21d",
               "role": "passage-judgment",
               "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p122t"
+            },
+            {
+              "level": "A1",
+              "locator": "pcic:a1-a2:p151t:A1:4856edf532464e08f094",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p151t"
+            },
+            {
+              "level": "B1",
+              "locator": "pcic:b1-b2:p151t:B1:eebee2f6b173d4639752",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p151t"
             }
           ],
           "pcic_status": "reviewed-locator"
@@ -10858,8 +11776,15 @@
           "accepted_content_status": "proposed",
           "canonical": "argument.experiencer.need-or-lack",
           "id": "argument.experiencer.need-or-lack",
-          "pcic_evidence": [],
-          "pcic_status": "no-variant-level-review"
+          "pcic_evidence": [
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p151t:B2:04b83e59da066166a09e",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p151t"
+            }
+          ],
+          "pcic_status": "reviewed-locator"
         },
         {
           "accepted_claim_evidence": null,
@@ -10944,6 +11869,12 @@
               "locator": "pcic:a1-a2:p33t:A2:6aa0fbb022164fa54ad4",
               "role": "passage-judgment",
               "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p33t"
+            },
+            {
+              "level": "C1",
+              "locator": "pcic:c1-c2:p151t:C1:83737ce8148ba89f45ae",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p151t"
             }
           ],
           "pcic_status": "reviewed-locator"
@@ -11130,6 +12061,12 @@
               "locator": "pcic:a1-a2:p121t:A2:199f9281cb884c2f7494",
               "role": "passage-judgment",
               "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p121t"
+            },
+            {
+              "level": "A1",
+              "locator": "pcic:a1-a2:p133t:A1:5c6c1ea122fc287569fb",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p133t"
             }
           ],
           "pcic_status": "reviewed-locator"
@@ -11259,6 +12196,24 @@
               "locator": "pcic:c1-c2:p122t:C1:e129aa0213b0082e85b6",
               "role": "passage-judgment",
               "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p122t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p152t:B2:9489b539d90095e5f832",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p152t"
+            },
+            {
+              "level": "C2",
+              "locator": "pcic:c1-c2:p72t:C2:feaac7573f29d2b1cfce",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p72t"
+            },
+            {
+              "level": "C2",
+              "locator": "pcic:c1-c2:p152t:C2:077f86ef26ab993c22c0",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p152t"
             }
           ],
           "pcic_status": "reviewed-locator"
@@ -11495,6 +12450,12 @@
               "locator": "pcic:a1-a2:p71t:A1:7e765b9fe304fd1380bd",
               "role": "passage-judgment",
               "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p71t"
+            },
+            {
+              "level": "A1",
+              "locator": "pcic:a1-a2:p133t:A1:141908aba86f345869b4",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p133t"
             }
           ],
           "pcic_status": "reviewed-locator"
@@ -11611,6 +12572,12 @@
               "locator": "pcic:b1-b2:p121t:B2:815e9102106635eb38ff",
               "role": "passage-judgment",
               "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p121t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p133t:B2:8216854f9d806bd89aa6",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p133t"
             }
           ],
           "pcic_status": "reviewed-locator"
@@ -11638,6 +12605,12 @@
               "locator": "pcic:c1-c2:p121t:C1:f65727dbfe2eb06fa17d",
               "role": "passage-judgment",
               "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p121t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p133t:B2:8216854f9d806bd89aa6",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p133t"
             }
           ],
           "pcic_status": "reviewed-locator"
@@ -11722,6 +12695,18 @@
               "locator": "pcic:a1-a2:p71t:A2:faf71d607cd295aa6df6",
               "role": "passage-judgment",
               "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p71t"
+            },
+            {
+              "level": "A2",
+              "locator": "pcic:a1-a2:p133t:A2:f36c8ec68eff86a2be12",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p133t"
+            },
+            {
+              "level": "B1",
+              "locator": "pcic:b1-b2:p133t:B1:a416d6ce4aa1c6b4747b",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p133t"
             }
           ],
           "pcic_status": "reviewed-locator"
@@ -12416,8 +13401,21 @@
           "accepted_content_status": "proposed",
           "canonical": "clause.questions.yes-no",
           "id": "clause.questions.yes-no",
-          "pcic_evidence": [],
-          "pcic_status": "no-variant-level-review"
+          "pcic_evidence": [
+            {
+              "level": "A1",
+              "locator": "pcic:a1-a2:p133t:A1:c066cc997463ee164fa8",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p133t"
+            },
+            {
+              "level": "A2",
+              "locator": "pcic:a1-a2:p133t:A2:76ada882d9df841589e7",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p133t"
+            }
+          ],
+          "pcic_status": "reviewed-locator"
         },
         {
           "accepted_claim_evidence": null,
@@ -12450,6 +13448,18 @@
               "locator": "pcic:c1-c2:p153t:C1:a09bd9b464e102e1af54",
               "role": "passage-judgment",
               "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p153t"
+            },
+            {
+              "level": "C2",
+              "locator": "pcic:c1-c2:p133t:C2:7e7459a77c87350cb857",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p133t"
+            },
+            {
+              "level": "C2",
+              "locator": "pcic:c1-c2:p133t:C2:57a6fc11ec9e4f11b4d7",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p133t"
             }
           ],
           "pcic_status": "reviewed-locator"
@@ -12680,6 +13690,12 @@
               "locator": "pcic:a1-a2:p142t:A1:cd9f03493d623847c081",
               "role": "passage-judgment",
               "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p142t"
+            },
+            {
+              "level": "A2",
+              "locator": "pcic:a1-a2:p133t:A2:76ada882d9df841589e7",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p133t"
             }
           ],
           "pcic_status": "reviewed-locator"
@@ -12816,6 +13832,90 @@
               "locator": "pcic:c1-c2:p31t:C1:cb1c8c629256fc30ef12",
               "role": "passage-judgment",
               "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p31t"
+            },
+            {
+              "level": "A1",
+              "locator": "pcic:a1-a2:p151t:A1:314d57af405a6997f651",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p151t"
+            },
+            {
+              "level": "A2",
+              "locator": "pcic:a1-a2:p151t:A2:f86f5637623ebab5a456",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p151t"
+            },
+            {
+              "level": "B1",
+              "locator": "pcic:b1-b2:p151t:B1:d42ba61be617cc2e191f",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p151t"
+            },
+            {
+              "level": "B1",
+              "locator": "pcic:b1-b2:p151t:B1:5b777d1bc0b7ce333c1b",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p151t"
+            },
+            {
+              "level": "B1",
+              "locator": "pcic:b1-b2:p151t:B1:dcc7e9bb2de9b7420032",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p151t"
+            },
+            {
+              "level": "B1",
+              "locator": "pcic:b1-b2:p151t:B1:4c9720f1df8888c83a01",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p151t"
+            },
+            {
+              "level": "A1",
+              "locator": "pcic:a1-a2:p151t:A1:4856edf532464e08f094",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p151t"
+            },
+            {
+              "level": "B1",
+              "locator": "pcic:b1-b2:p151t:B1:eebee2f6b173d4639752",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p151t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p151t:B2:5fa5cb315d7f01e33e9b",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p151t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p151t:B2:04b83e59da066166a09e",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p151t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p151t:B2:956fa1602d890edaf785",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p151t"
+            },
+            {
+              "level": "C1",
+              "locator": "pcic:c1-c2:p151t:C1:83f8cc2bd6aa105cf36d",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p151t"
+            },
+            {
+              "level": "C1",
+              "locator": "pcic:c1-c2:p151t:C1:6b9fef993987e8ca872a",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p151t"
+            },
+            {
+              "level": "C1",
+              "locator": "pcic:c1-c2:p151t:C1:83737ce8148ba89f45ae",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p151t"
             }
           ],
           "pcic_status": "reviewed-locator"
@@ -12831,6 +13931,30 @@
               "locator": "pcic:a1-a2:p122t:A1:1aa90ef4a1e804133b11",
               "role": "passage-judgment",
               "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p122t"
+            },
+            {
+              "level": "A1",
+              "locator": "pcic:a1-a2:p151t:A1:370d1f05c382ae982b75",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p151t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p151t:B2:956fa1602d890edaf785",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p151t"
+            },
+            {
+              "level": "C1",
+              "locator": "pcic:c1-c2:p151t:C1:83f8cc2bd6aa105cf36d",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p151t"
+            },
+            {
+              "level": "C1",
+              "locator": "pcic:c1-c2:p151t:C1:6b9fef993987e8ca872a",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p151t"
             }
           ],
           "pcic_status": "reviewed-locator"
@@ -12840,8 +13964,27 @@
           "accepted_content_status": "proposed",
           "canonical": "clause.argument-content.prepositional-content",
           "id": "clause.argument-content.prepositional-content",
-          "pcic_evidence": [],
-          "pcic_status": "no-variant-level-review"
+          "pcic_evidence": [
+            {
+              "level": "A2",
+              "locator": "pcic:a1-a2:p151t:A2:a647ff4156a9dd75109f",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p151t"
+            },
+            {
+              "level": "B2",
+              "locator": "pcic:b1-b2:p151t:B2:760f53dd23da8931162e",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p151t"
+            },
+            {
+              "level": "C1",
+              "locator": "pcic:c1-c2:p151t:C1:197da42ecc313bfecc49",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p151t"
+            }
+          ],
+          "pcic_status": "reviewed-locator"
         }
       ],
       "variants": [
@@ -14379,6 +15522,18 @@
               "locator": "pcic:c1-c2:p153t:C2:0d252705c07a32e0776c",
               "role": "passage-judgment",
               "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p153t"
+            },
+            {
+              "level": "C2",
+              "locator": "pcic:c1-c2:p72t:C2:696018ab05bc8ce33872",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p72t"
+            },
+            {
+              "level": "C2",
+              "locator": "pcic:c1-c2:p152t:C2:60e8e7eb82e8e95364d2",
+              "role": "passage-judgment",
+              "source": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p152t"
             }
           ],
           "pcic_status": "reviewed-locator"

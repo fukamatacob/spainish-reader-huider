@@ -348,7 +348,7 @@
       "launch": 117
     }
   },
-  "distinct_candidate_variants": 367,
+  "distinct_candidate_variants": 370,
   "equivalences": {
     "clause.impersonal.subjectless-obligation": "modal.hay-que.impersonal-obligation",
     "tense.future-time.future-perfect-time": "tense.anterior.future-anterior",
@@ -356,84 +356,84 @@
   },
   "individually_reviewed_by_prior_disposition": {
     "excluded": 36,
-    "held": 312,
-    "mapped": 1076,
+    "held": 393,
+    "mapped": 1208,
     "other-capability": 7
   },
   "navigation_only": 3,
   "reviewed_distinct_variants_cumulative_by_pcic_level": {
-    "A1": 40,
-    "A2": 102,
-    "B1": 154,
-    "B2": 206,
-    "C1": 242,
-    "C2": 251
+    "A1": 47,
+    "A2": 113,
+    "B1": 165,
+    "B2": 220,
+    "C1": 259,
+    "C2": 268
   },
   "semantic_body_counts": {
     "adjudicated-group/excluded": 516,
-    "adjudicated/excluded": 442,
-    "adjudicated/held": 82,
-    "adjudicated/mapped": 905,
+    "adjudicated/excluded": 508,
+    "adjudicated/held": 86,
+    "adjudicated/mapped": 1048,
     "adjudicated/other-capability": 2,
     "unreviewed-baseline/excluded": 2,
-    "unreviewed-baseline/held": 239,
-    "unreviewed-baseline/mapped": 641,
+    "unreviewed-baseline/held": 158,
+    "unreviewed-baseline/mapped": 509,
     "unreviewed-baseline/other-capability": 4
   },
   "semantic_levels": {
     "A1": {
       "adjudicated-group/excluded": 55,
-      "adjudicated/excluded": 41,
+      "adjudicated/excluded": 48,
       "adjudicated/held": 6,
-      "adjudicated/mapped": 66,
+      "adjudicated/mapped": 80,
       "adjudicated/other-capability": 1,
       "unreviewed-baseline/excluded": 1,
-      "unreviewed-baseline/held": 34,
-      "unreviewed-baseline/mapped": 73,
+      "unreviewed-baseline/held": 28,
+      "unreviewed-baseline/mapped": 58,
       "unreviewed-baseline/other-capability": 2
     },
     "A2": {
       "adjudicated-group/excluded": 78,
-      "adjudicated/excluded": 83,
+      "adjudicated/excluded": 84,
       "adjudicated/held": 7,
-      "adjudicated/mapped": 137,
-      "unreviewed-baseline/held": 22,
-      "unreviewed-baseline/mapped": 78
+      "adjudicated/mapped": 144,
+      "unreviewed-baseline/held": 21,
+      "unreviewed-baseline/mapped": 71
     },
     "B1": {
       "adjudicated-group/excluded": 96,
-      "adjudicated/excluded": 79,
+      "adjudicated/excluded": 90,
       "adjudicated/held": 5,
-      "adjudicated/mapped": 149,
-      "unreviewed-baseline/held": 27,
-      "unreviewed-baseline/mapped": 103,
+      "adjudicated/mapped": 168,
+      "unreviewed-baseline/held": 22,
+      "unreviewed-baseline/mapped": 78,
       "unreviewed-baseline/other-capability": 1
     },
     "B2": {
       "adjudicated-group/excluded": 100,
-      "adjudicated/excluded": 84,
-      "adjudicated/held": 8,
-      "adjudicated/mapped": 208,
-      "unreviewed-baseline/held": 51,
-      "unreviewed-baseline/mapped": 152
+      "adjudicated/excluded": 102,
+      "adjudicated/held": 9,
+      "adjudicated/mapped": 250,
+      "unreviewed-baseline/held": 28,
+      "unreviewed-baseline/mapped": 114
     },
     "C1": {
       "adjudicated-group/excluded": 91,
-      "adjudicated/excluded": 85,
-      "adjudicated/held": 21,
-      "adjudicated/mapped": 201,
-      "unreviewed-baseline/held": 48,
-      "unreviewed-baseline/mapped": 136
+      "adjudicated/excluded": 102,
+      "adjudicated/held": 22,
+      "adjudicated/mapped": 244,
+      "unreviewed-baseline/held": 24,
+      "unreviewed-baseline/mapped": 99
     },
     "C2": {
       "adjudicated-group/excluded": 90,
-      "adjudicated/excluded": 70,
-      "adjudicated/held": 33,
-      "adjudicated/mapped": 144,
+      "adjudicated/excluded": 82,
+      "adjudicated/held": 35,
+      "adjudicated/mapped": 162,
       "adjudicated/other-capability": 1,
       "unreviewed-baseline/excluded": 1,
-      "unreviewed-baseline/held": 57,
-      "unreviewed-baseline/mapped": 99,
+      "unreviewed-baseline/held": 35,
+      "unreviewed-baseline/mapped": 89,
       "unreviewed-baseline/other-capability": 1
     },
     "unassigned": {
@@ -469,11 +469,11 @@
     },
     "p13": {
       "adjudicated-group/excluded": 3,
-      "adjudicated/excluded": 6,
+      "adjudicated/excluded": 11,
       "adjudicated/held": 2,
-      "adjudicated/mapped": 2,
-      "unreviewed-baseline/held": 23,
-      "unreviewed-baseline/mapped": 25
+      "adjudicated/mapped": 20,
+      "unreviewed-baseline/held": 17,
+      "unreviewed-baseline/mapped": 8
     },
     "p14": {
       "adjudicated/excluded": 3,
@@ -483,11 +483,9 @@
     },
     "p15": {
       "adjudicated-group/excluded": 56,
-      "adjudicated/excluded": 189,
-      "adjudicated/held": 8,
-      "adjudicated/mapped": 354,
-      "unreviewed-baseline/held": 41,
-      "unreviewed-baseline/mapped": 85
+      "adjudicated/excluded": 231,
+      "adjudicated/held": 10,
+      "adjudicated/mapped": 436
     },
     "p2": {
       "adjudicated-group/excluded": 10,
@@ -523,11 +521,10 @@
     },
     "p7": {
       "adjudicated-group/excluded": 98,
-      "adjudicated/excluded": 26,
-      "adjudicated/held": 20,
-      "adjudicated/mapped": 104,
-      "unreviewed-baseline/held": 34,
-      "unreviewed-baseline/mapped": 123
+      "adjudicated/excluded": 45,
+      "adjudicated/held": 22,
+      "adjudicated/mapped": 147,
+      "unreviewed-baseline/mapped": 93
     },
     "p8": {
       "adjudicated-group/excluded": 21,
@@ -544,5 +541,5 @@
       "unreviewed-baseline/mapped": 111
     }
   },
-  "variant_associations": 370
+  "variant_associations": 373
 }
