@@ -1,0 +1,99 @@
+{
+ "version": 1,
+ "sources": {
+  "ngle-23-14": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/el-futuro-simple-cantar%C3%A9-futuros-sint%C3%A9ticos-y-anal%C3%ADticos",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/el-futuro-simple-cantar%C3%A9-futuros-sint%C3%A9ticos-y-anal%C3%ADticos",
+   "section": "NGLE §23.14h, i, j, k, l, m and n",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§23.14h defines the future of conjecture, probability or epistemic future as one that introduces a supposition about the present, and states that the future has modal value in these contexts, with paraphrases formed by probability or doubt adverbs plus a present verb. §23.14i states that the conjecture future also admits paraphrases with modal verbs introducing suppositions, and warns that the future is not exactly equivalent to those paraphrases. §23.14j states that the conjecture future is characteristic of atelic predicates and records that the modal interpretation is obtained in contexts that also allow the temporal one, so the hearer must choose between them. §23.14k states that the interpretation depends on the situation and that the choice between modal and temporal readings is not settled by the form alone. §23.14l states that a conjecture future followed by an adversative clause in the present often admits a concessive paraphrase, and that what some grammarians call the concessive future is a contextual variant of the conjecture future. §23.14m states that probability adverbs are incompatible with interrogative sentences, but that such sentences admit the conjecture future in contexts equivalent to sentences with the verbs poder and deber, and adds that other rhetorical direct interrogatives legitimate similar paraphrases. §23.14n notes that the conjecture future is not considered objectionable with adverbs of probability or doubt.",
+   "limit": "§23.14 establishes the conjecture readings and their paraphrases. It does not assign a probability value to any ending, and §23.14k states expressly that the modal and temporal readings coexist so that context decides. §23.14m supports interrogative conjecture and states that certain rhetorical interrogatives admit a similar possibility paraphrase; it does not say that a question encodes anxiety or that every rhetorical question expresses the same attitude, and this batch treats those as contextual readings of particular examples, not as properties of the ending. Its examples are not reproduced here."
+  },
+  "ngle-23-15": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/el-condicional-simple-cantar%C3%ADa",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/el-condicional-simple-cantar%C3%ADa",
+   "section": "NGLE §23.15j, k, l, m, n and p",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§23.15j defines the conjecture conditional as analogous to the conjecture future but referring to the past, with paraphrases of probability plus an imperfect. §23.15k describes a variant that accepts a paraphrase with poder in its epistemic reading and states that the prospective tense marks the conjecture while the compound tense or the imperfect ending supplies anteriority. §23.15l states that the concessive paraphrase seen with the conjecture future extends to the conjecture conditional. §23.15m describes the conditional of rumour, a variant used in journalistic language to present information cautiously or to report news not sufficiently checked, notes that style guides sometimes avoid it and that they do not do so because the construction is ungrammatical, and gives paraphrases with the present or the imperfect. §23.15n describes the conditional of attenuation as a modal use equivalent to the present in contexts of distancing or in which a suggestion is introduced politely, and states that it too is a variant of the conjecture conditional with a less marked modal component. §23.15p states that the conditional is a relative tense anchored in a past, that it introduces an action posterior to a past point without orienting it to the moment of speech, and that the same reasoning covers its reading in reported promises.",
+   "limit": "§23.15 supports past conjecture, cautious report and attenuation and states that report and attenuation are variants of the conjecture conditional. §23.15p describes the ordinary future-in-the-past use, which this batch keeps outside its scope. The section does not fix probabilities, does not claim that a rumour is false, and separates the attenuation use from the politeness use in the following subsection, which the batch does not treat. Its examples are not reproduced."
+  },
+  "ngle-23-16": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/tiempos-compuestos-no-orientados-directamente-desde--el-momento-del-habla-el-pret%C3%A9rito-pluscuamperfecto-hab%C3%ADa-cantado-el-pret%C3%A9rito-anterior-hube-cantado-el-futuro-compuesto-habr%C3%A9-cantado-el-condicional-compuesto-habr%C3%ADa-cantado",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/tiempos-compuestos-no-orientados-directamente-desde--el-momento-del-habla-el-pret%C3%A9rito-pluscuamperfecto-hab%C3%ADa-cantado-el-pret%C3%A9rito-anterior-hube-cantado-el-futuro-compuesto-habr%C3%A9-cantado-el-condicional-compuesto-habr%C3%ADa-cantado",
+   "section": "NGLE §23.16r, s and x",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§23.16r states that the conjecture interpretation of the future extends to the compound future, with paraphrases formed by a probability adverb plus a perfect tense or by a modal verb with a perfect infinitive. §23.16s states that the compound conjecture future corresponds in different countries to a compound perfect or a simple past plus that modal element, and that modal paraphrases with compound infinitives are admitted. §23.16x states that the simple and compound conditionals coincide in the rumour variant, gives a paraphrase with a probability adverb plus an imperfect, and notes that style guides avoid it for the same reason as the simple form; it also states that the compound conditional shares the politeness interpretation with the simple one.",
+   "limit": "§23.16 supports conjecture about an anterior event and cautious report with the compound forms. §23.16s mentions that the conjecture reading of the compound future is observed to be more frequent than the temporal one; that observation is not used here as a frequency claim. The batch does not treat conditional protases, which the section also discusses. Its examples are not reproduced."
+  }
+ },
+ "topics": [
+  {
+   "topic": "tense.epistemic",
+   "claims": [
+    {
+     "id": "present-conjecture",
+     "claim": "A simple future can offer a supposition about the present rather than refer to a later time: the speaker presents a guess about how things now are. The same form also has an ordinary prospective reading, and the two coexist, so the surrounding situation decides which is intended. The form carries no fixed degree of probability and no required kind of evidence.",
+     "status": "supported",
+     "sources": [
+      "ngle-23-14"
+     ]
+    },
+    {
+     "id": "prior-conjecture",
+     "claim": "A simple conditional can offer a supposition about a past situation, and a compound future can offer one about an event already completed. In both cases the form presents an estimate rather than a later time: a clock time or a price can be approximated, and an explanation can be suggested for something already true. The estimate is a reading of the ending in context, not a guarantee and not a claim that the guess is correct.",
+     "status": "supported",
+     "sources": [
+      "ngle-23-15",
+      "ngle-23-16"
+     ]
+    },
+    {
+     "id": "conditional-report",
+     "claim": "A conditional, simple or compound, can present reported or attributed information cautiously, as something not independently confirmed. This reading is a variant of the conjecture conditional and is usual in journalism. It does not mean the report is false, and it does not by itself place the reported event in the future.",
+     "status": "supported",
+     "sources": [
+      "ngle-23-15",
+      "ngle-23-16"
+     ]
+    },
+    {
+     "id": "concessive-stance",
+     "claim": "A future or conditional of conjecture followed by an adversative clause often works as a concession: the speaker grants the first point provisionally and then counters it. What the speaker grants is not thereby asserted with certainty, and the construction does not by itself show that either clause is false.",
+     "status": "supported",
+     "sources": [
+      "ngle-23-14",
+      "ngle-23-15"
+     ]
+    },
+    {
+     "id": "attenuated-assertion",
+     "claim": "A conditional can soften a present assessment or suggestion, standing where a present form would be more direct. The softening is a modal distancing effect, not a hypothetical result and not automatically a polite request of the kind the following subsection of the grammar treats.",
+     "status": "supported",
+     "sources": [
+      "ngle-23-15"
+     ]
+    },
+    {
+     "id": "apprehensive-question",
+     "claim": "The grammar establishes that an interrogative sentence can carry the future or conditional of conjecture, paraphrased with poder or deber, so a question with one of these forms can put forward a possibility rather than ask for new information. The worried tone of a particular question comes from the surrounding situation, not from the ending: nothing in the form encodes anxiety, and the question does not assert that the feared event happened.",
+     "status": "supported",
+     "sources": [
+      "ngle-23-14"
+     ]
+    },
+    {
+     "id": "emphatic-stance",
+     "claim": "The grammar also records rhetorical direct interrogatives that admit the same possibility paraphrase as the interrogative conjecture. On that base, a question of this shape can be used to challenge or emphasise rather than to request information, and the challenge is a pragmatic use of the particular context, not a separate tense and not an encoded attitude. A rhetorical question is not automatically an expression of disbelief.",
+     "status": "supported",
+     "sources": [
+      "ngle-23-14"
+     ]
+    }
+   ],
+   "operational_limit": "Epistemic and related modal readings of the future and conditional, described as contextual reading distinctions rather than mutually exclusive morphological categories: present conjecture, prior conjecture, cautious report, concessive stance, attenuated assertion, apprehensive question and emphatic stance. One target claim is selected per case by pedagogical contrast; the same form can support more than one reading and no precedence is defined. Not treated: frequency or regional ranking, full tense paradigms, ordinary future and future-in-the-past posteriority, conditional protases, a taxonomy of politeness, and directives or requests."
+  }
+ ]
+}

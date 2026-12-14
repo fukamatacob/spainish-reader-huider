@@ -1,0 +1,467 @@
+{
+ "version": 1,
+ "batch_id": "B32",
+ "entries": [
+  {
+   "id": "tense.epistemic",
+   "pattern": "conjecture, cautious report, concession, softening and challenge from future and conditional forms",
+   "function": "A future or conditional ending can present a situation as a guess rather than place it in time: a simple future can conjecture about the present, a simple conditional about the past, and a compound form about an earlier event. The same forms serve to report attributed information cautiously, to grant a point before objecting, to soften an assessment, and, in questions, to voice concern or challenge. These are readings supplied by the context, not meanings encoded in the ending, and the form alone never fixes how certain the speaker is.",
+   "usage": "A future or conditional ending does not always tell you when something happens. It can tell you how the speaker presents a situation. In No contesta al timbre. Estará en la terraza, the second sentence offers a guess about where someone is now. In Mañana estará en la terraza, the same form can simply refer to a later time. Context helps you choose.\n\nThe conditional can express a guess about a past situation. In Cuando abrimos el local, serían las siete y cuarto, the time is an estimate, not something later than the opening. A compound future can also express a guess about an earlier event: No encuentro el recibo. Lo habré tirado. The speaker suggests a possible explanation rather than announcing a future action.\n\nIn news and reports, a conditional can present information cautiously. Según fuentes del museo, habrían recuperado el cuadro suggests a reported recovery without presenting it as independently confirmed. The conditional does not mean the report is false.\n\nA future or conditional can introduce a point that the speaker grants before disagreeing with a conclusion. In Será resistente, pero pesa demasiado, the speaker allows that something may be durable while objecting to its weight. A conditional can also soften an assessment made now: Yo consideraría excesiva esa comisión.\n\nQuestions can use the same forms to express uncertainty. A worried person who cannot find a pet might ask ¿Se habrá escapado? The concern comes from the situation as well as the question. In a disagreement, a question such as ¿Qué sabrá ese desconocido de nuestro barrio? can challenge someone's knowledge rather than genuinely request information. Do not assign a fixed degree of certainty to the ending.",
+   "example": {
+    "es": "Ahora estará en el invernadero.",
+    "en": "They're probably in the greenhouse now."
+   },
+   "contrast": {
+    "es": "Mañana estará en el invernadero.",
+    "en": "They will be in the greenhouse tomorrow.",
+    "distinction": "The temporal adverb anchors the contrast. In the first sentence the conjecture reading presents a guess about where the person is now; in the second the ordinary prospective reading places the situation tomorrow. The adverb does not by itself prove either reading, and the second sentence could still carry a note of uncertainty."
+   },
+   "claim_ids": [
+    "present-conjecture",
+    "prior-conjecture",
+    "conditional-report",
+    "concessive-stance",
+    "attenuated-assertion",
+    "apprehensive-question",
+    "emphatic-stance"
+   ],
+   "uncertainty": "Look at the surrounding sentences before choosing a translation. The same ending may express a time relation or a guess, and a question may express concern, doubt or a challenge. The form alone does not determine the speaker's certainty."
+  }
+ ],
+ "cases": [
+  {
+   "id": "P32-C01",
+   "es": "No abre la tienda. Estará desayunando.",
+   "en": "The shop isn't opening. Someone may be having breakfast.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 37,
+     "text": "No abre la tienda. Estará desayunando",
+     "topic": "tense.epistemic",
+     "claim_ids": [
+      "present-conjecture"
+     ]
+    }
+   ],
+   "explanation": "Estará offers a guess about what is happening now, not a prediction. The subject of estará is unspecified, and nothing says the person is the shopkeeper."
+  },
+  {
+   "id": "P32-C02",
+   "es": "La pantalla no enciende. Tendrá la batería agotada.",
+   "en": "The screen won't turn on. The battery is probably dead.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 50,
+     "text": "La pantalla no enciende. Tendrá la batería agotada",
+     "topic": "tense.epistemic",
+     "claim_ids": [
+      "present-conjecture"
+     ]
+    }
+   ],
+   "explanation": "Tendrá presents a possible explanation for the screen's state, an inference from the situation rather than a confirmed diagnosis."
+  },
+  {
+   "id": "P32-C03",
+   "es": "No veo a Marta en su puesto. Estará en el archivo.",
+   "en": "I can't see Marta at her desk. She's probably in the archive.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 49,
+     "text": "No veo a Marta en su puesto. Estará en el archivo",
+     "topic": "tense.epistemic",
+     "claim_ids": [
+      "present-conjecture"
+     ]
+    }
+   ],
+   "explanation": "Estará is a guess about Marta's present whereabouts, prompted by her absence from her desk. Nothing says she has moved there permanently."
+  },
+  {
+   "id": "P32-C04",
+   "es": "Cuando salimos del cine, serían casi las once y media.",
+   "en": "When we left the cinema, it was probably almost half past eleven.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 53,
+     "text": "Cuando salimos del cine, serían casi las once y media",
+     "topic": "tense.epistemic",
+     "claim_ids": [
+      "prior-conjecture"
+     ]
+    }
+   ],
+   "explanation": "Serían gives an approximate past clock time, an estimate about how late it was rather than a time later than the leaving."
+  },
+  {
+   "id": "P32-C05",
+   "es": "En aquella época, el alquiler costaría unos cuatrocientos euros.",
+   "en": "At that time, the rent was probably about four hundred euros.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 63,
+     "text": "En aquella época, el alquiler costaría unos cuatrocientos euros",
+     "topic": "tense.epistemic",
+     "claim_ids": [
+      "prior-conjecture"
+     ]
+    }
+   ],
+   "explanation": "Costaría presents an approximate past price. The estimate concerns a situation in the past, not a future rent."
+  },
+  {
+   "id": "P32-C06",
+   "es": "No aparece mi abono. Lo habré dejado en la chaqueta.",
+   "en": "My pass isn't here. I must have left it in the jacket.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 51,
+     "text": "No aparece mi abono. Lo habré dejado en la chaqueta",
+     "topic": "tense.epistemic",
+     "claim_ids": [
+      "prior-conjecture"
+     ]
+    }
+   ],
+   "explanation": "The compound future offers a guess about something already done, a possible explanation for the missing pass. It is not a prediction and does not present the leaving as certain."
+  },
+  {
+   "id": "P32-C07",
+   "es": "Según fuentes del ayuntamiento, el proyecto estaría paralizado.",
+   "en": "According to council sources, the project is reportedly at a standstill.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 62,
+     "text": "Según fuentes del ayuntamiento, el proyecto estaría paralizado",
+     "topic": "tense.epistemic",
+     "claim_ids": [
+      "conditional-report"
+     ]
+    }
+   ],
+   "explanation": "The conditional presents information attributed to unnamed council sources, cautiously and without independent confirmation. It does not present the standstill as future."
+  },
+  {
+   "id": "P32-C08",
+   "es": "Según la prensa local, habrían hallado los documentos desaparecidos.",
+   "en": "According to the local press, the missing documents have reportedly been found.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 67,
+     "text": "Según la prensa local, habrían hallado los documentos desaparecidos",
+     "topic": "tense.epistemic",
+     "claim_ids": [
+      "conditional-report"
+     ]
+    }
+   ],
+   "explanation": "The compound conditional reports what the local press says, marked as attributed rather than verified. Reportedly keeps that caution, and the sentence does not say the report is true or false."
+  },
+  {
+   "id": "P32-C09",
+   "es": "De acuerdo con testimonios aún sin verificar, la empresa habría cambiado de propietario.",
+   "en": "According to testimony still unverified, the company has reportedly changed hands.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 87,
+     "text": "De acuerdo con testimonios aún sin verificar, la empresa habría cambiado de propietario",
+     "topic": "tense.epistemic",
+     "claim_ids": [
+      "conditional-report"
+     ]
+    }
+   ],
+   "explanation": "The source is described as still unverified, and the compound conditional marks the claim as reported rather than established."
+  },
+  {
+   "id": "P32-C10",
+   "es": "Será elegante, pero resulta incómodo.",
+   "en": "It may be elegant, but it's uncomfortable.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 36,
+     "text": "Será elegante, pero resulta incómodo",
+     "topic": "tense.epistemic",
+     "claim_ids": [
+      "concessive-stance"
+     ]
+    }
+   ],
+   "explanation": "The speaker grants that the thing may be elegant and then counters with its discomfort. The concession is provisional and is not an outright assertion of elegance."
+  },
+  {
+   "id": "P32-C11",
+   "es": "Tendrá experiencia, pero no conoce este procedimiento.",
+   "en": "They may have experience, but they don't know this procedure.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 53,
+     "text": "Tendrá experiencia, pero no conoce este procedimiento",
+     "topic": "tense.epistemic",
+     "claim_ids": [
+      "concessive-stance"
+     ]
+    }
+   ],
+   "explanation": "The first clause concedes a point provisionally and the second limits it. The concession does not commit the speaker to certainty about the experience."
+  },
+  {
+   "id": "P32-C12",
+   "es": "Sería barato entonces, pero el mantenimiento salía carísimo.",
+   "en": "It may have been cheap at the time, but the maintenance was very expensive.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 59,
+     "text": "Sería barato entonces, pero el mantenimiento salía carísimo",
+     "topic": "tense.epistemic",
+     "claim_ids": [
+      "concessive-stance"
+     ]
+    }
+   ],
+   "explanation": "The conditional grants a past point provisionally and the second clause counters it with the cost of upkeep. The time reference is past, and the gender of the purchaser is not specified."
+  },
+  {
+   "id": "P32-C13",
+   "es": "Yo diría que falta una página.",
+   "en": "I would say a page is missing.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 29,
+     "text": "Yo diría que falta una página",
+     "topic": "tense.epistemic",
+     "claim_ids": [
+      "attenuated-assertion"
+     ]
+    }
+   ],
+   "explanation": "Diría softens the speaker's present assessment; it is not a hypothetical result and not a request. The statement about the missing page is still made."
+  },
+  {
+   "id": "P32-C14",
+   "es": "Convendría revisar el presupuesto antes de aprobarlo.",
+   "en": "It would be advisable to review the budget before approving it.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 52,
+     "text": "Convendría revisar el presupuesto antes de aprobarlo",
+     "topic": "tense.epistemic",
+     "claim_ids": [
+      "attenuated-assertion"
+     ]
+    }
+   ],
+   "explanation": "Convendría makes a current suggestion in a softened form. Antes de aprobarlo marks the timing of the review, not the meaning of the conditional."
+  },
+  {
+   "id": "P32-C15",
+   "es": "Yo calificaría ese plazo de excesivo.",
+   "en": "I would describe that deadline as excessive.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 36,
+     "text": "Yo calificaría ese plazo de excesivo",
+     "topic": "tense.epistemic",
+     "claim_ids": [
+      "attenuated-assertion"
+     ]
+    }
+   ],
+   "explanation": "Calificaría softens a present evaluation of the deadline. It does not introduce an imagined condition."
+  },
+  {
+   "id": "P32-C16",
+   "es": "El perro no vuelve y estoy preocupado. ¿Se habrá perdido?",
+   "en": "The dog hasn't come back and I'm worried. Has it got lost?",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 57,
+     "text": "El perro no vuelve y estoy preocupado. ¿Se habrá perdido?",
+     "topic": "tense.epistemic",
+     "claim_ids": [
+      "apprehensive-question"
+     ]
+    }
+   ],
+   "explanation": "The worry is stated in the first sentence, and the question offers a feared possibility as a guess. The form does not encode the anxiety and does not assert that the dog is lost."
+  },
+  {
+   "id": "P32-C17",
+   "es": "Hace horas que no responde. Me inquieta. ¿Estará sin cobertura?",
+   "en": "It's been hours since they answered. I'm uneasy. Could they be out of signal range?",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 63,
+     "text": "Hace horas que no responde. Me inquieta. ¿Estará sin cobertura?",
+     "topic": "tense.epistemic",
+     "claim_ids": [
+      "apprehensive-question"
+     ]
+    }
+   ],
+   "explanation": "The unease is stated outside the question, and Estará puts forward a possible explanation as a guess rather than a fact."
+  },
+  {
+   "id": "P32-C18",
+   "es": "Huele a quemado y me asusta. ¿Habrá fallado el cableado?",
+   "en": "It smells of burning and it frightens me. Could the wiring have failed?",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 56,
+     "text": "Huele a quemado y me asusta. ¿Habrá fallado el cableado?",
+     "topic": "tense.epistemic",
+     "claim_ids": [
+      "apprehensive-question"
+     ]
+    }
+   ],
+   "explanation": "The fear is stated in the first sentence, and the compound future conjectures about what has happened. The question does not assert a diagnosis."
+  },
+  {
+   "id": "P32-C19",
+   "es": "—Ese cliente dice que conoce mejor que nadie el oficio. —¿Qué sabrá de hornos si nunca ha trabajado en una panadería?",
+   "en": "That client says he knows the trade better than anyone. What would he know about ovens if he has never worked in a bakery?",
+   "status": "linked",
+   "links": [
+    {
+     "start": 57,
+     "end": 117,
+     "text": "¿Qué sabrá de hornos si nunca ha trabajado en una panadería?",
+     "topic": "tense.epistemic",
+     "claim_ids": [
+      "emphatic-stance"
+     ]
+    }
+   ],
+   "explanation": "The si clause supports the challenge to the client's claim, and the question is rhetorical rather than a request for information. It does not assert that the client knows nothing."
+  },
+  {
+   "id": "P32-C20",
+   "es": "—Insiste en que nunca te avisé. —¿Cuántas veces te habré repetido la contraseña?",
+   "en": "They insist that I never warned you. How many times must I have repeated the password to you?",
+   "status": "linked",
+   "links": [
+    {
+     "start": 33,
+     "end": 80,
+     "text": "¿Cuántas veces te habré repetido la contraseña?",
+     "topic": "tense.epistemic",
+     "claim_ids": [
+      "emphatic-stance"
+     ]
+    }
+   ],
+   "explanation": "The question is a rhetorical repetition rather than a request for a number, and no exact count is given. It does not assert how often the password was actually repeated."
+  },
+  {
+   "id": "P32-C21",
+   "es": "—Dicen que este arreglo es trivial. —¿Quién resolverá semejante desastre en cinco minutos?",
+   "en": "They say this repair is trivial. Who would fix such a disaster in five minutes?",
+   "status": "linked",
+   "links": [
+    {
+     "start": 37,
+     "end": 90,
+     "text": "¿Quién resolverá semejante desastre en cinco minutos?",
+     "topic": "tense.epistemic",
+     "claim_ids": [
+      "emphatic-stance"
+     ]
+    }
+   ],
+   "explanation": "The question challenges the feasibility of the claim that the repair is trivial. The rhetorical reading is the intended one here; the form also has an ordinary predictive use elsewhere."
+  },
+  {
+   "id": "P32-C22",
+   "es": "El martes próximo recogeremos los muebles.",
+   "en": "We will collect the furniture next Tuesday.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 18,
+     "end": 41,
+     "text": "recogeremos los muebles"
+    }
+   ],
+   "explanation": "Recogeremos is an ordinary prospective future with a future time expression, outside the epistemic readings this batch targets."
+  },
+  {
+   "id": "P32-C23",
+   "es": "Ana anunció que enviaría los resultados al día siguiente.",
+   "en": "Ana announced that she would send the results the next day.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 16,
+     "end": 56,
+     "text": "enviaría los resultados al día siguiente"
+    }
+   ],
+   "explanation": "Enviaría is a future-in-the-past anchored in Ana's announcement, an ordinary posteriority use rather than an epistemic one."
+  },
+  {
+   "id": "P32-C24",
+   "es": "Si tuviera una furgoneta, transportaría el armario.",
+   "en": "If I had a van, I would transport the wardrobe.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 26,
+     "end": 50,
+     "text": "transportaría el armario"
+    }
+   ],
+   "explanation": "Transportaría is the consequent of an explicit hypothetical condition, outside the epistemic readings this batch targets."
+  },
+  {
+   "id": "P32-C25",
+   "es": "Tal vez la farmacia esté cerrada.",
+   "en": "The pharmacy may be closed.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 32,
+     "text": "Tal vez la farmacia esté cerrada"
+    }
+   ],
+   "explanation": "The uncertainty here comes from the adverb plus subjunctive, not from the future or conditional forms this batch targets."
+  }
+ ]
+}
