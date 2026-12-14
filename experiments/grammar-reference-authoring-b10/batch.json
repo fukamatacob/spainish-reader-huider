@@ -1,0 +1,385 @@
+{
+ "version": 1,
+ "batch_id": "B10",
+ "entries": [
+  {
+   "id": "modal.necessity",
+   "pattern": "tener que / deber / deber de / haber de + infinitive",
+   "function": "These periphrases share an auxiliary structure but carry different modal values. Tener que and deber present necessity: tener que as an obligation or need imposed by circumstances, deber as a duty or recommendation linked to a norm or to what is considered desirable. Deber and deber de can instead present the speaker's inference about a state of affairs. Haber de can mark obligation or, in some regions and registers, a future or conjectural value.",
+   "usage": "With personal necessity, the contrast between tener que and deber is one of typical source and strength rather than a rigid division: tener que usually reports something the subject cannot avoid, deber something that ought to be done.\n\nPresent and imperfect forms do not by themselves show whether the action happened. The simple preterite with tener que generally implies that it did, while a continuation denying the action is natural with the imperfect and contradictory with the simple preterite.\n\nIn the negative, no tener que usually removes a necessity while no deber usually states a prohibition, but context can reverse either reading.\n\nFor inference, deber de is the traditional conjecture form and deber without de is widely used the same way. Deber de with obligation value is also documented, especially in Mexico and Central America, so the preposition is a tendency rather than a rule, and the recommended form for obligation is deber without de. Epistemic tener que conveys a firmer conclusion, not proof. A present-tense epistemic modal with a compound infinitive can concern a past event, as when the speaker conjectures that someone has already forgotten a password.\n\nDebería is an attenuated advice form, though the conditional has other readings too. Haber de can express obligation, as in Hemos de respetar las normas, and is also used with future or conjectural value in some regions.",
+   "example": {
+    "es": "No encuentro las llaves; tienen que estar en el bolsillo del abrigo.",
+    "en": "I can't find the keys; they must be in the coat pocket."
+   },
+   "contrast": {
+    "es": "Tienen que entregar las llaves en recepción antes de salir.",
+    "en": "You have to hand the keys in at reception before leaving.",
+    "distinction": "Both sentences use the same auxiliary, but the first is an inference: from not finding the keys the speaker concludes that they are in the pocket, and nothing obliges anyone. The second is an obligation imposed by the building's routine. The surrounding situation, not the auxiliary form, decides which reading applies."
+   },
+   "claim_ids": [
+    "personal-obligation",
+    "deduction",
+    "weak-duty"
+   ],
+   "uncertainty": "The deber / deber de division is a traditional analysis with documented exceptions, and regional usage differs. The implication that a simple-preterite tener que action was carried out holds in general, not in every tense or context. The advice value of debería is a bounded inference from two documented facts, not a statement that the conditional is always more polite."
+  },
+  {
+   "id": "modal.possibility",
+   "pattern": "poder + infinitive",
+   "function": "Poder + infinitive can express the subject's capacity or the circumstances enabling an action, authorization to do something, or the speaker's judgement that a state of affairs is possible. The construction does not by itself assert that the action happens.",
+   "usage": "Context decides among the readings. A sentence about a person's skill or a material's properties presents capacity; a sentence about rules, an authority or an explicit authorization presents permission, and a negated permission reading is a prohibition. A sentence with no agent able to act, such as a weather statement, presents epistemic possibility.\n\nThe same verb form can leave two readings open, and then the sentence is genuinely ambiguous rather than defective. A present-tense modal with a compound infinitive can concern an earlier event. Negative poder can deny a capacity or a permission.",
+   "example": {
+    "es": "Mi abuela puede caminar dos kilómetros sin cansarse.",
+    "en": "My grandmother can walk two kilometres without getting tired."
+   },
+   "contrast": {
+    "es": "Con este pase, puede entrar en cualquier sala del museo.",
+    "en": "With this pass, you can enter any room in the museum.",
+    "distinction": "The first sentence describes an ability; the second grants an authorization. Poder is the same verb in both, and the difference comes from the phrase about the pass and the setting, not from the verb form."
+   },
+   "claim_ids": [
+    "capacity",
+    "permission",
+    "possibility"
+   ],
+   "uncertainty": "Poder also covers requests and suggestions, which this article does not analyse. Where context does not favour one reading, the entry treats the sentence as ambiguous instead of choosing a reading for the learner."
+  }
+ ],
+ "cases": [
+  {
+   "id": "P10-C01",
+   "es": "Tengo que entregar el informe antes del viernes.",
+   "en": "I have to hand in the report before Friday.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 9,
+     "text": "Tengo que",
+     "topic": "modal.necessity",
+     "claim_ids": [
+      "personal-obligation"
+     ]
+    }
+   ],
+   "explanation": "Tener que presents a necessity the speaker cannot avoid, tied here to a deadline. The sentence does not say whether the report has already been handed in."
+  },
+  {
+   "id": "P10-C02",
+   "es": "Según el reglamento, debemos llevar casco.",
+   "en": "According to the regulations, we must wear a helmet.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 21,
+     "end": 41,
+     "text": "debemos llevar casco",
+     "topic": "modal.necessity",
+     "claim_ids": [
+      "personal-obligation"
+     ]
+    }
+   ],
+   "explanation": "Debemos expresses an obligation that comes from a rule, which fits the typical norm-related use of deber. It is a duty, not an inference about what is happening."
+  },
+  {
+   "id": "P10-C03",
+   "es": "Según las normas del edificio, los visitantes deben de dejar sus bicicletas afuera.",
+   "en": "According to the building rules, visitors must leave their bicycles outside.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 46,
+     "end": 82,
+     "text": "deben de dejar sus bicicletas afuera",
+     "topic": "modal.necessity",
+     "claim_ids": [
+      "personal-obligation"
+     ]
+    }
+   ],
+   "explanation": "Here deben de carries an obligation value, introduced by the reference to the building rules. The preposition de is the traditional conjecture marker, but obligation with deber de is documented, mostly in American Spanish, so the context decides the reading. This is a documented usage, not the recommended formal variant, and nothing about the speaker's nationality follows from it."
+  },
+  {
+   "id": "P10-C04",
+   "es": "Las luces están apagadas; deben de estar durmiendo.",
+   "en": "The lights are off; they must be sleeping.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 26,
+     "end": 50,
+     "text": "deben de estar durmiendo",
+     "topic": "modal.necessity",
+     "claim_ids": [
+      "deduction"
+     ]
+    }
+   ],
+   "explanation": "The first clause supplies evidence, and deben de expresses the speaker's inference from it. The sentence does not assert as a fact that anyone is asleep."
+  },
+  {
+   "id": "P10-C05",
+   "es": "Por el ruido, debe haber una obra cerca.",
+   "en": "From the noise, there must be construction work nearby.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 14,
+     "end": 39,
+     "text": "debe haber una obra cerca",
+     "topic": "modal.necessity",
+     "claim_ids": [
+      "deduction"
+     ]
+    }
+   ],
+   "explanation": "Debe here is an inference drawn from the noise, not a duty. The impersonal subject and the evidential first clause both favour the epistemic reading."
+  },
+  {
+   "id": "P10-C06",
+   "es": "Solo ella tiene la llave; tiene que ser Clara.",
+   "en": "Only she has the key; it has to be Clara.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 26,
+     "end": 45,
+     "text": "tiene que ser Clara",
+     "topic": "modal.necessity",
+     "claim_ids": [
+      "deduction"
+     ]
+    }
+   ],
+   "explanation": "Tiene que marks a firm conclusion from the evidence in the first clause. It expresses the speaker's conviction, not a logical proof of identity."
+  },
+  {
+   "id": "P10-C07",
+   "es": "Deberías descansar un poco.",
+   "en": "You should rest a little.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 18,
+     "text": "Deberías descansar",
+     "topic": "modal.necessity",
+     "claim_ids": [
+      "weak-duty"
+     ]
+    }
+   ],
+   "explanation": "Deberías offers advice in an attenuated form. The sentence does not say whether the addressee rests, and the conditional can carry other readings in other contexts."
+  },
+  {
+   "id": "P10-C08",
+   "es": "No tienes que venir si no quieres.",
+   "en": "You don't have to come if you don't want to.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 19,
+     "text": "No tienes que venir",
+     "topic": "modal.necessity",
+     "claim_ids": [
+      "personal-obligation"
+     ]
+    }
+   ],
+   "explanation": "Negated tener que removes an obligation rather than imposing one: it says there is no necessity to come. It is not a prohibition."
+  },
+  {
+   "id": "P10-C09",
+   "es": "No debes tocar el cuadro.",
+   "en": "You must not touch the painting.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 14,
+     "text": "No debes tocar",
+     "topic": "modal.necessity",
+     "claim_ids": [
+      "personal-obligation"
+     ]
+    }
+   ],
+   "explanation": "In its ordinary reading, negated deber states a prohibition: the obligation is not to touch the painting. Context decides this, since the same string can also deny that an obligation exists."
+  },
+  {
+   "id": "P10-C10",
+   "es": "Tuvo que cancelar la cita.",
+   "en": "They had to cancel the appointment.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 17,
+     "text": "Tuvo que cancelar",
+     "topic": "modal.necessity",
+     "claim_ids": [
+      "personal-obligation"
+     ]
+    }
+   ],
+   "explanation": "The simple preterite with tener que generally conveys that the action was carried out, so the appointment was cancelled. The form itself does not specify the subject's gender."
+  },
+  {
+   "id": "P10-C11",
+   "es": "Tenía que cancelar la cita, pero no lo hizo.",
+   "en": "They were supposed to cancel the appointment, but they didn't.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 18,
+     "text": "Tenía que cancelar",
+     "topic": "modal.necessity",
+     "claim_ids": [
+      "personal-obligation"
+     ]
+    }
+   ],
+   "explanation": "The imperfect does not imply that the action happened, and the second clause states explicitly that it did not. The sentence says nothing about what the subject usually does."
+  },
+  {
+   "id": "P10-C12",
+   "es": "Desde la operación, Marta puede leer sin gafas.",
+   "en": "Since the operation, Marta can read without glasses.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 26,
+     "end": 46,
+     "text": "puede leer sin gafas",
+     "topic": "modal.possibility",
+     "claim_ids": [
+      "capacity"
+     ]
+    }
+   ],
+   "explanation": "The time phrase and the mention of the operation set up an ability reading: Marta is able to read without glasses. The sentence describes a capacity, not an authorization."
+  },
+  {
+   "id": "P10-C13",
+   "es": "El director te autoriza: puedes consultar los expedientes.",
+   "en": "The director authorizes you: you may consult the files.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 25,
+     "end": 57,
+     "text": "puedes consultar los expedientes",
+     "topic": "modal.possibility",
+     "claim_ids": [
+      "permission"
+     ]
+    }
+   ],
+   "explanation": "The first clause names who grants authorization, so puedes expresses permission. The permission comes from the director, not from the addressee's ability."
+  },
+  {
+   "id": "P10-C14",
+   "es": "Puede llover esta tarde.",
+   "en": "It may rain this afternoon.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 12,
+     "text": "Puede llover",
+     "topic": "modal.possibility",
+     "claim_ids": [
+      "possibility"
+     ]
+    }
+   ],
+   "explanation": "With an impersonal weather verb there is no agent whose capacity or permission could be at issue, so puede presents the rain as possible. It does not say that it will rain."
+  },
+  {
+   "id": "P10-C15",
+   "es": "Puede haber olvidado la contraseña.",
+   "en": "They may have forgotten the password.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 20,
+     "text": "Puede haber olvidado",
+     "topic": "modal.possibility",
+     "claim_ids": [
+      "possibility"
+     ]
+    }
+   ],
+   "explanation": "The compound infinitive places the possible event before the moment of speaking: the speaker considers it possible that the password has already been forgotten. The sentence does not say that it was, and the form does not give the subject's gender."
+  },
+  {
+   "id": "P10-C16",
+   "es": "Puedes salir a las seis.",
+   "en": "You can leave at six.",
+   "status": "ambiguous",
+   "links": [
+    {
+     "start": 0,
+     "end": 12,
+     "text": "Puedes salir",
+     "topic": "modal.possibility",
+     "claim_ids": [
+      "capacity",
+      "permission"
+     ]
+    }
+   ],
+   "explanation": "Nothing in the sentence shows whether this is a permission granted by someone in authority or an ability or opportunity open to the addressee, so both readings remain. The sentence alone does not decide.",
+   "readings": [
+    "permission granted to the addressee",
+    "ability or opportunity open to the addressee"
+   ]
+  },
+  {
+   "id": "P10-C17",
+   "es": "Hay que limpiar la sala.",
+   "en": "The room has to be cleaned.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 7,
+     "text": "Hay que"
+    }
+   ],
+   "explanation": "Hay que belongs to the accepted impersonal necessity topic and is not one of the B10 targets. It is not a negative control for modal meaning, merely outside this batch."
+  },
+  {
+   "id": "P10-C18",
+   "es": "El poder del alcalde tiene límites.",
+   "en": "The mayor's power has limits.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 8,
+     "text": "El poder"
+    }
+   ],
+   "explanation": "Here poder is a noun, the subject of tiene, not a modal auxiliary. It falls outside both B10 topics."
+  },
+  {
+   "id": "P10-C19",
+   "es": "Tengo una bicicleta roja.",
+   "en": "I have a red bicycle.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 5,
+     "text": "Tengo"
+    }
+   ],
+   "explanation": "Tengo here means 'have, own' and carries no modal value. Non-modal tener is outside the batch."
+  }
+ ]
+}
