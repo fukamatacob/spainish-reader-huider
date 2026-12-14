@@ -31,3 +31,7 @@ relative.free	quantity-degree		Quantifier-like free relative can stand for a var
 determiner.identifiability	contracted-definite distribution indefinite-associative		Article contraction, co-occurrence and associated indefinite reference remain distinct recognition problems.
 nominal.proper-article	named-recategorization		Referent can shift from unique bearer to exemplar or artifact; retain bare-name baseline.
 relative.restrictive	relative-agreement coordination-attachment clausal-antecedent		Recognition needs cover agreement, shared versus separate attachment, and propositional rather than nominal antecedents.
+adverb.local-time	frequency		A frequency schedule or degree of repetition differs from a deictic time anchor.
+adverb.stance	viewpoint negated-necessity		Domain or viewpoint restriction and negated necessity each affect interpretation differently from manner.
+scope.only-even	salience		Proposal beyond the accepted B08 claims: selection for particular salience need not be exclusive or scalar.
+adverb.manner	event-quantity property-quantity scalar-evaluation		Quantifier scope may be on event extent or a property; low amounts differ pragmatically by orientation.

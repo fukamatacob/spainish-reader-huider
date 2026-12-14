@@ -25088,6 +25088,2596 @@
         "argument.governed-prep.adjective-governed",
         "clause.argument-content.prepositional-content"
       ]
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "passage-judgment",
+      "level": "A2",
+      "line": 1685,
+      "locator": "pcic:a1-a2:p81t:A2:51f28e54c04a94bfef03",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p81t",
+      "prior_disposition": "held",
+      "reason": "Organizational label or marker name without an independent assertion in the direct span; descendants retain addresses.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "passage-judgment",
+      "level": "A1",
+      "line": 1707,
+      "locator": "pcic:a1-a2:p82t:A1:67e631eeb07565d6593c",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p82t",
+      "prior_disposition": "held",
+      "reason": "Organizational label or marker name without an independent assertion in the direct span; descendants retain addresses.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 44,
+      "disposition": "excluded",
+      "evidence_role": "passage-judgment",
+      "level": "A1",
+      "line": 1709,
+      "locator": "pcic:a1-a2:p82t:A1:0baa22f0e252b6688856",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p82t",
+      "prior_disposition": "mapped",
+      "reason": "Organizational label or marker name without an independent assertion in the direct span; descendants retain addresses.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 44,
+      "disposition": "excluded",
+      "evidence_role": "passage-judgment",
+      "level": "A1",
+      "line": 1722,
+      "locator": "pcic:a1-a2:p82t:A1:08998fedcf9e3840e714",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p82t",
+      "prior_disposition": "mapped",
+      "reason": "Organizational label or marker name without an independent assertion in the direct span; descendants retain addresses.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 44,
+      "disposition": "excluded",
+      "evidence_role": "passage-judgment",
+      "level": "A1",
+      "line": 1735,
+      "locator": "pcic:a1-a2:p82t:A1:d00615d6202cd0ff557f",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p82t",
+      "prior_disposition": "held",
+      "reason": "Organizational label or marker name without an independent assertion in the direct span; descendants retain addresses.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "passage-judgment",
+      "level": "A1",
+      "line": 1755,
+      "locator": "pcic:a1-a2:p82t:A1:55268b71cf05665d1cfa",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p82t",
+      "prior_disposition": "held",
+      "reason": "Organizational label or marker name without an independent assertion in the direct span; descendants retain addresses.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 44,
+      "disposition": "excluded",
+      "evidence_role": "passage-judgment",
+      "level": "A1",
+      "line": 1757,
+      "locator": "pcic:a1-a2:p82t:A1:0d2f47018d04d229e4c6",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p82t",
+      "prior_disposition": "held",
+      "reason": "Organizational label or marker name without an independent assertion in the direct span; descendants retain addresses.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "passage-judgment",
+      "level": "A2",
+      "line": 1773,
+      "locator": "pcic:a1-a2:p82t:A2:c9a05bf1ad1c18a7482e",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p82t",
+      "prior_disposition": "held",
+      "reason": "Organizational label or marker name without an independent assertion in the direct span; descendants retain addresses.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 44,
+      "disposition": "excluded",
+      "evidence_role": "passage-judgment",
+      "level": "A2",
+      "line": 1775,
+      "locator": "pcic:a1-a2:p82t:A2:6a0c892023a8d5e726dd",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p82t",
+      "prior_disposition": "mapped",
+      "reason": "Organizational label or marker name without an independent assertion in the direct span; descendants retain addresses.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 44,
+      "disposition": "excluded",
+      "evidence_role": "passage-judgment",
+      "level": "A2",
+      "line": 1782,
+      "locator": "pcic:a1-a2:p82t:A2:8acd3d2cdebad024f428",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p82t",
+      "prior_disposition": "mapped",
+      "reason": "Organizational label or marker name without an independent assertion in the direct span; descendants retain addresses.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 44,
+      "disposition": "excluded",
+      "evidence_role": "passage-judgment",
+      "level": "A2",
+      "line": 1800,
+      "locator": "pcic:a1-a2:p82t:A2:eaf4ce299c246281901c",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p82t",
+      "prior_disposition": "held",
+      "reason": "Organizational label or marker name without an independent assertion in the direct span; descendants retain addresses.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "passage-judgment",
+      "level": "A2",
+      "line": 1849,
+      "locator": "pcic:a1-a2:p84t:A2:197f09675018635b3159",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p84t",
+      "prior_disposition": "mapped",
+      "reason": "Organizational label or marker name without an independent assertion in the direct span; descendants retain addresses.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 44,
+      "disposition": "excluded",
+      "evidence_role": "passage-judgment",
+      "level": "A2",
+      "line": 1851,
+      "locator": "pcic:a1-a2:p84t:A2:1f5a12bd25ae7b694750",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p84t",
+      "prior_disposition": "mapped",
+      "reason": "Organizational label or marker name without an independent assertion in the direct span; descendants retain addresses.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "passage-judgment",
+      "level": "B2",
+      "line": 1836,
+      "locator": "pcic:b1-b2:p81t:B2:afeadf59c7ca915533aa",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p81t",
+      "prior_disposition": "held",
+      "reason": "Organizational label or marker name without an independent assertion in the direct span; descendants retain addresses.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "passage-judgment",
+      "level": "B1",
+      "line": 1865,
+      "locator": "pcic:b1-b2:p82t:B1:023d6ac27446f1b01c5d",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p82t",
+      "prior_disposition": "held",
+      "reason": "Organizational label or marker name without an independent assertion in the direct span; descendants retain addresses.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 44,
+      "disposition": "excluded",
+      "evidence_role": "passage-judgment",
+      "level": "B1",
+      "line": 1867,
+      "locator": "pcic:b1-b2:p82t:B1:8526ddbc1c70ac2d1243",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p82t",
+      "prior_disposition": "mapped",
+      "reason": "Organizational label or marker name without an independent assertion in the direct span; descendants retain addresses.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 44,
+      "disposition": "excluded",
+      "evidence_role": "passage-judgment",
+      "level": "B1",
+      "line": 1887,
+      "locator": "pcic:b1-b2:p82t:B1:28012ccd6fdfeb547220",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p82t",
+      "prior_disposition": "held",
+      "reason": "Organizational label or marker name without an independent assertion in the direct span; descendants retain addresses.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 44,
+      "disposition": "excluded",
+      "evidence_role": "passage-judgment",
+      "level": "B1",
+      "line": 1897,
+      "locator": "pcic:b1-b2:p82t:B1:b20b671b864db63a61b2",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p82t",
+      "prior_disposition": "mapped",
+      "reason": "Organizational label or marker name without an independent assertion in the direct span; descendants retain addresses.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "passage-judgment",
+      "level": "B2",
+      "line": 1919,
+      "locator": "pcic:b1-b2:p82t:B2:766a4e0d3b2b05e959f5",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p82t",
+      "prior_disposition": "held",
+      "reason": "Organizational label or marker name without an independent assertion in the direct span; descendants retain addresses.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 44,
+      "disposition": "excluded",
+      "evidence_role": "passage-judgment",
+      "level": "B2",
+      "line": 1921,
+      "locator": "pcic:b1-b2:p82t:B2:8a4aeccbc72e4ad4ea62",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p82t",
+      "prior_disposition": "mapped",
+      "reason": "Organizational label or marker name without an independent assertion in the direct span; descendants retain addresses.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 44,
+      "disposition": "excluded",
+      "evidence_role": "passage-judgment",
+      "level": "B2",
+      "line": 1933,
+      "locator": "pcic:b1-b2:p82t:B2:b4b50caee0976a5c60e6",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p82t",
+      "prior_disposition": "mapped",
+      "reason": "Organizational label or marker name without an independent assertion in the direct span; descendants retain addresses.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 44,
+      "disposition": "excluded",
+      "evidence_role": "passage-judgment",
+      "level": "B2",
+      "line": 1958,
+      "locator": "pcic:b1-b2:p82t:B2:070694eecc32d5f89945",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p82t",
+      "prior_disposition": "mapped",
+      "reason": "Organizational label or marker name without an independent assertion in the direct span; descendants retain addresses.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "passage-judgment",
+      "level": "B2",
+      "line": 1989,
+      "locator": "pcic:b1-b2:p82t:B2:094ef09f12f53b0398e3",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p82t",
+      "prior_disposition": "held",
+      "reason": "Organizational label or marker name without an independent assertion in the direct span; descendants retain addresses.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "passage-judgment",
+      "level": "B2",
+      "line": 2045,
+      "locator": "pcic:b1-b2:p83t:B2:28035010341c55def0d8",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p83t",
+      "prior_disposition": "mapped",
+      "reason": "Organizational label or marker name without an independent assertion in the direct span; descendants retain addresses.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "passage-judgment",
+      "level": "B1",
+      "line": 2087,
+      "locator": "pcic:b1-b2:p84t:B1:f72bc0b5fb94708f7e3f",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p84t",
+      "prior_disposition": "mapped",
+      "reason": "Organizational label or marker name without an independent assertion in the direct span; descendants retain addresses.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 44,
+      "disposition": "excluded",
+      "evidence_role": "passage-judgment",
+      "level": "B1",
+      "line": 2092,
+      "locator": "pcic:b1-b2:p84t:B1:fd8e8a680fc4635d1762",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p84t",
+      "prior_disposition": "mapped",
+      "reason": "Organizational label or marker name without an independent assertion in the direct span; descendants retain addresses.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "passage-judgment",
+      "level": "B2",
+      "line": 2111,
+      "locator": "pcic:b1-b2:p84t:B2:907aabae750bf52b2da9",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p84t",
+      "prior_disposition": "mapped",
+      "reason": "Organizational label or marker name without an independent assertion in the direct span; descendants retain addresses.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "passage-judgment",
+      "level": "B2",
+      "line": 2122,
+      "locator": "pcic:b1-b2:p84t:B2:8821c022ea55c6af8dcd",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p84t",
+      "prior_disposition": "mapped",
+      "reason": "Organizational label or marker name without an independent assertion in the direct span; descendants retain addresses.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 44,
+      "disposition": "excluded",
+      "evidence_role": "passage-judgment",
+      "level": "B2",
+      "line": 2124,
+      "locator": "pcic:b1-b2:p84t:B2:f5afbe6623a06210bbd9",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p84t",
+      "prior_disposition": "mapped",
+      "reason": "Organizational label or marker name without an independent assertion in the direct span; descendants retain addresses.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "passage-judgment",
+      "level": "B2",
+      "line": 2300,
+      "locator": "pcic:b1-b2:p88t:B2:b8c01ea46c3b113ddda8",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p88t",
+      "prior_disposition": "held",
+      "reason": "Organizational label or marker name without an independent assertion in the direct span; descendants retain addresses.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "passage-judgment",
+      "level": "B2",
+      "line": 2313,
+      "locator": "pcic:b1-b2:p88t:B2:0cc952a20f43d6144ec0",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p88t",
+      "prior_disposition": "held",
+      "reason": "Organizational label or marker name without an independent assertion in the direct span; descendants retain addresses.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "passage-judgment",
+      "level": "C1",
+      "line": 1892,
+      "locator": "pcic:c1-c2:p82t:C1:649228d7736d46a84058",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p82t",
+      "prior_disposition": "held",
+      "reason": "Organizational label or marker name without an independent assertion in the direct span; descendants retain addresses.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 44,
+      "disposition": "excluded",
+      "evidence_role": "passage-judgment",
+      "level": "C1",
+      "line": 1901,
+      "locator": "pcic:c1-c2:p82t:C1:3113ea9afc2554c8aacc",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p82t",
+      "prior_disposition": "mapped",
+      "reason": "Organizational label or marker name without an independent assertion in the direct span; descendants retain addresses.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "passage-judgment",
+      "level": "C1",
+      "line": 1933,
+      "locator": "pcic:c1-c2:p82t:C1:1ba9e6ec3b492f55de4f",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p82t",
+      "prior_disposition": "held",
+      "reason": "Organizational label or marker name without an independent assertion in the direct span; descendants retain addresses.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "passage-judgment",
+      "level": "C1",
+      "line": 1940,
+      "locator": "pcic:c1-c2:p82t:C1:c67dabbe592cf5457097",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p82t",
+      "prior_disposition": "held",
+      "reason": "Organizational label or marker name without an independent assertion in the direct span; descendants retain addresses.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "passage-judgment",
+      "level": "C2",
+      "line": 1956,
+      "locator": "pcic:c1-c2:p82t:C2:61dffbb77f5787986c68",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p82t",
+      "prior_disposition": "held",
+      "reason": "Organizational label or marker name without an independent assertion in the direct span; descendants retain addresses.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 44,
+      "disposition": "excluded",
+      "evidence_role": "passage-judgment",
+      "level": "C2",
+      "line": 1958,
+      "locator": "pcic:c1-c2:p82t:C2:7d98a0c3854d16eaa8a1",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p82t",
+      "prior_disposition": "held",
+      "reason": "Organizational label or marker name without an independent assertion in the direct span; descendants retain addresses.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 44,
+      "disposition": "excluded",
+      "evidence_role": "passage-judgment",
+      "level": "C2",
+      "line": 1965,
+      "locator": "pcic:c1-c2:p82t:C2:2f526fdd247054bcbfc5",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p82t",
+      "prior_disposition": "mapped",
+      "reason": "Organizational label or marker name without an independent assertion in the direct span; descendants retain addresses.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "passage-judgment",
+      "level": "C2",
+      "line": 1982,
+      "locator": "pcic:c1-c2:p82t:C2:f6a04c82367e032a75c1",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p82t",
+      "prior_disposition": "held",
+      "reason": "Organizational label or marker name without an independent assertion in the direct span; descendants retain addresses.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "passage-judgment",
+      "level": "C1",
+      "line": 2011,
+      "locator": "pcic:c1-c2:p83t:C1:f7d826a364f4ae09314c",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p83t",
+      "prior_disposition": "mapped",
+      "reason": "Organizational label or marker name without an independent assertion in the direct span; descendants retain addresses.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "passage-judgment",
+      "level": "C1",
+      "line": 2056,
+      "locator": "pcic:c1-c2:p84t:C1:4e8a92e83a5c94783953",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p84t",
+      "prior_disposition": "mapped",
+      "reason": "Organizational label or marker name without an independent assertion in the direct span; descendants retain addresses.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "passage-judgment",
+      "level": "C1",
+      "line": 2072,
+      "locator": "pcic:c1-c2:p84t:C1:d9ec9652b6da95a0b7fd",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p84t",
+      "prior_disposition": "mapped",
+      "reason": "Organizational label or marker name without an independent assertion in the direct span; descendants retain addresses.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "passage-judgment",
+      "level": "C2",
+      "line": 2092,
+      "locator": "pcic:c1-c2:p84t:C2:0a711d4af19caf92132b",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p84t",
+      "prior_disposition": "mapped",
+      "reason": "Organizational label or marker name without an independent assertion in the direct span; descendants retain addresses.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 44,
+      "disposition": "excluded",
+      "evidence_role": "passage-judgment",
+      "level": "C2",
+      "line": 2094,
+      "locator": "pcic:c1-c2:p84t:C2:ecd996a700552fc59579",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p84t",
+      "prior_disposition": "mapped",
+      "reason": "Organizational label or marker name without an independent assertion in the direct span; descendants retain addresses.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 52,
+      "disposition": "excluded",
+      "evidence_role": "passage-judgment",
+      "level": "C2",
+      "line": 2096,
+      "locator": "pcic:c1-c2:p84t:C2:0e9474c08033d5e4f842",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p84t",
+      "prior_disposition": "held",
+      "reason": "Organizational label or marker name without an independent assertion in the direct span; descendants retain addresses.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "passage-judgment",
+      "level": "C2",
+      "line": 2109,
+      "locator": "pcic:c1-c2:p84t:C2:3134f112dc46e8cf1218",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p84t",
+      "prior_disposition": "mapped",
+      "reason": "Organizational label or marker name without an independent assertion in the direct span; descendants retain addresses.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 44,
+      "disposition": "excluded",
+      "evidence_role": "passage-judgment",
+      "level": "C2",
+      "line": 2111,
+      "locator": "pcic:c1-c2:p84t:C2:6dea149d8d8ebc07aea8",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p84t",
+      "prior_disposition": "mapped",
+      "reason": "Organizational label or marker name without an independent assertion in the direct span; descendants retain addresses.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "passage-judgment",
+      "level": "C1",
+      "line": 2282,
+      "locator": "pcic:c1-c2:p89t:C1:5a4e8be6cb0b7ff6c5de",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p89t",
+      "prior_disposition": "held",
+      "reason": "Organizational label or marker name without an independent assertion in the direct span; descendants retain addresses.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "A1",
+      "line": 1711,
+      "locator": "pcic:a1-a2:p82t:A1:dee7253afea17635e69c",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p82t",
+      "prior_disposition": "mapped",
+      "reason": "Contextual spatial point changes reference, with regional series and frame/focus behavior in the cited examples.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.local-time.here-there"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B2",
+      "line": 1923,
+      "locator": "pcic:b1-b2:p82t:B2:22ef1fdd562f25da24c8",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p82t",
+      "prior_disposition": "mapped",
+      "reason": "Contextual spatial point changes reference, with regional series and frame/focus behavior in the cited examples.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.local-time.here-there"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "C1",
+      "line": 1894,
+      "locator": "pcic:c1-c2:p82t:C1:6d9b5cd9f745b2069358",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p82t",
+      "prior_disposition": "mapped",
+      "reason": "Contextual spatial point changes reference, with regional series and frame/focus behavior in the cited examples.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.local-time.here-there"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "C1",
+      "line": 1942,
+      "locator": "pcic:c1-c2:p82t:C1:8cf693f97bd4dfff527a",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p82t",
+      "prior_disposition": "held",
+      "reason": "Contextual spatial point changes reference, with regional series and frame/focus behavior in the cited examples.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.local-time.here-there"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "A1",
+      "line": 1717,
+      "locator": "pcic:a1-a2:p82t:A1:3fc8f3844701b1f93f69",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p82t",
+      "prior_disposition": "mapped",
+      "reason": "Degree can modify some scales and adverbs but is incompatible with others; gradability is itself the contrast.",
+      "review_status": "adjudicated",
+      "variants": [
+        "degree.superlative.absolute-intensity"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B2",
+      "line": 1926,
+      "locator": "pcic:b1-b2:p82t:B2:6a2b8284ac446d8eeba9",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p82t",
+      "prior_disposition": "mapped",
+      "reason": "Degree can modify some scales and adverbs but is incompatible with others; gradability is itself the contrast.",
+      "review_status": "adjudicated",
+      "variants": [
+        "degree.superlative.absolute-intensity"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B2",
+      "line": 1953,
+      "locator": "pcic:b1-b2:p82t:B2:f9257e35c19ea8a5772a",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p82t",
+      "prior_disposition": "mapped",
+      "reason": "Degree can modify some scales and adverbs but is incompatible with others; gradability is itself the contrast.",
+      "review_status": "adjudicated",
+      "variants": [
+        "degree.superlative.absolute-intensity"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B2",
+      "line": 1977,
+      "locator": "pcic:b1-b2:p82t:B2:71205d6adffc1aac3702",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p82t",
+      "prior_disposition": "mapped",
+      "reason": "Degree can modify some scales and adverbs but is incompatible with others; gradability is itself the contrast.",
+      "review_status": "adjudicated",
+      "variants": [
+        "degree.superlative.absolute-intensity"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B2",
+      "line": 2028,
+      "locator": "pcic:b1-b2:p83t:B2:dd6dbbf2bece6286588a",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p83t",
+      "prior_disposition": "mapped",
+      "reason": "Degree can modify some scales and adverbs but is incompatible with others; gradability is itself the contrast.",
+      "review_status": "adjudicated",
+      "variants": [
+        "degree.superlative.absolute-intensity"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B2",
+      "line": 2040,
+      "locator": "pcic:b1-b2:p83t:B2:42df9e38cfe2271b6541",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p83t",
+      "prior_disposition": "mapped",
+      "reason": "Degree can modify some scales and adverbs but is incompatible with others; gradability is itself the contrast.",
+      "review_status": "adjudicated",
+      "variants": [
+        "degree.superlative.absolute-intensity"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "A1",
+      "line": 1724,
+      "locator": "pcic:a1-a2:p82t:A1:7a264faac37f88539105",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p82t",
+      "prior_disposition": "mapped",
+      "reason": "Temporal anchor can be speaker time or discourse time, and some locators specify temporal distance/complement selection.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.local-time.deictic-time"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "A2",
+      "line": 1790,
+      "locator": "pcic:a1-a2:p82t:A2:9cd1d38d0f4603eca858",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p82t",
+      "prior_disposition": "mapped",
+      "reason": "Temporal anchor can be speaker time or discourse time, and some locators specify temporal distance/complement selection.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.local-time.deictic-time"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B1",
+      "line": 1869,
+      "locator": "pcic:b1-b2:p82t:B1:33c55dcb974bc61a2719",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p82t",
+      "prior_disposition": "mapped",
+      "reason": "Temporal anchor can be speaker time or discourse time, and some locators specify temporal distance/complement selection.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.local-time.deictic-time"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B1",
+      "line": 1874,
+      "locator": "pcic:b1-b2:p82t:B1:6e3cf6e70e7eb9a87a6a",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p82t",
+      "prior_disposition": "mapped",
+      "reason": "Temporal anchor can be speaker time or discourse time, and some locators specify temporal distance/complement selection.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.local-time.deictic-time"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B2",
+      "line": 1950,
+      "locator": "pcic:b1-b2:p82t:B2:1b2b0d1a081f204d0e32",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p82t",
+      "prior_disposition": "mapped",
+      "reason": "Temporal anchor can be speaker time or discourse time, and some locators specify temporal distance/complement selection.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.local-time.deictic-time"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "A1",
+      "line": 1737,
+      "locator": "pcic:a1-a2:p82t:A1:a81e41ae033979d48c56",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p82t",
+      "prior_disposition": "held",
+      "reason": "Quantification modifies amount or extent of event; position can vary within the VP without adjective degree syntax.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.manner.event-quantity"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B1",
+      "line": 1889,
+      "locator": "pcic:b1-b2:p82t:B1:de11a2f45c3fa860cd05",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p82t",
+      "prior_disposition": "held",
+      "reason": "Quantification modifies amount or extent of event; position can vary within the VP without adjective degree syntax.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.manner.event-quantity"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "A1",
+      "line": 1742,
+      "locator": "pcic:a1-a2:p82t:A1:b0889ab0307ce45ebfb6",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p82t",
+      "prior_disposition": "held",
+      "reason": "Unit intensifies quality or comparative degree of property, with syntactic and register distinctions.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.manner.property-quantity"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B2",
+      "line": 2247,
+      "locator": "pcic:b1-b2:p87t:B2:f12d18b424ff2d30435b",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p87t",
+      "prior_disposition": "held",
+      "reason": "Unit intensifies quality or comparative degree of property, with syntactic and register distinctions.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.manner.property-quantity"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "C2",
+      "line": 2226,
+      "locator": "pcic:c1-c2:p87t:C2:80531611a5c64836acba",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p87t",
+      "prior_disposition": "held",
+      "reason": "Unit intensifies quality or comparative degree of property, with syntactic and register distinctions.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.manner.property-quantity"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "A1",
+      "line": 1746,
+      "locator": "pcic:a1-a2:p82t:A1:0446135df06877e42a67",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p82t",
+      "prior_disposition": "mapped",
+      "reason": "Adverb assesses how a result turned out or a selected manner, with position restrictions depending on construction.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.manner.result-reading"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B1",
+      "line": 1905,
+      "locator": "pcic:b1-b2:p82t:B1:0cbb7de54c846187409d",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p82t",
+      "prior_disposition": "mapped",
+      "reason": "Adverb assesses how a result turned out or a selected manner, with position restrictions depending on construction.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.manner.result-reading"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B2",
+      "line": 1966,
+      "locator": "pcic:b1-b2:p82t:B2:d80b00824a3692214b54",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p82t",
+      "prior_disposition": "mapped",
+      "reason": "Adverb assesses how a result turned out or a selected manner, with position restrictions depending on construction.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.manner.result-reading"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B2",
+      "line": 1991,
+      "locator": "pcic:b1-b2:p82t:B2:0fb67a4dae52debe6813",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p82t",
+      "prior_disposition": "held",
+      "reason": "Adverb assesses how a result turned out or a selected manner, with position restrictions depending on construction.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.manner.result-reading"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "C1",
+      "line": 1910,
+      "locator": "pcic:c1-c2:p82t:C1:8a557fd26e1dcf8ffe91",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p82t",
+      "prior_disposition": "mapped",
+      "reason": "Adverb assesses how a result turned out or a selected manner, with position restrictions depending on construction.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.manner.result-reading"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "A1",
+      "line": 1759,
+      "locator": "pcic:a1-a2:p82t:A1:f4ad765158723e435d1e",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p82t",
+      "prior_disposition": "held",
+      "reason": "Preverbal clausal no licenses negation, whereas preceding discourse response no does not count as a second clausal operator.",
+      "review_status": "adjudicated",
+      "variants": [
+        "scope.negative-concord.postverbal-negative"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "A1",
+      "line": 1763,
+      "locator": "pcic:a1-a2:p82t:A1:b9ca91058b969c7912a8",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p82t",
+      "prior_disposition": "held",
+      "reason": "Additive marking aligns with positive or negative polarity and may reinforce a second constituent.",
+      "review_status": "adjudicated",
+      "variants": [
+        "coordination.addition.emphatic-additive"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "A1",
+      "line": 1881,
+      "locator": "pcic:a1-a2:p85t:A1:2dd21d3605b9252a3588",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p85t",
+      "prior_disposition": "mapped",
+      "reason": "Additive marking aligns with positive or negative polarity and may reinforce a second constituent.",
+      "review_status": "adjudicated",
+      "variants": [
+        "coordination.addition.emphatic-additive"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B1",
+      "line": 2156,
+      "locator": "pcic:b1-b2:p85t:B1:d7d8811347f90bc035b4",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p85t",
+      "prior_disposition": "mapped",
+      "reason": "Additive marking aligns with positive or negative polarity and may reinforce a second constituent.",
+      "review_status": "adjudicated",
+      "variants": [
+        "coordination.addition.emphatic-additive"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "C1",
+      "line": 2156,
+      "locator": "pcic:c1-c2:p85t:C1:b33de522360c27694264",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p85t",
+      "prior_disposition": "mapped",
+      "reason": "Additive marking aligns with positive or negative polarity and may reinforce a second constituent.",
+      "review_status": "adjudicated",
+      "variants": [
+        "coordination.addition.emphatic-additive"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "A2",
+      "line": 1777,
+      "locator": "pcic:a1-a2:p82t:A2:d3957fac0b608a3b7b6b",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p82t",
+      "prior_disposition": "mapped",
+      "reason": "Adverb plus complement frames location relative to another entity; not automatically a productive endpoint or motion construction.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.local-time.here-there"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "A2",
+      "line": 1982,
+      "locator": "pcic:a1-a2:p89t:A2:3accefb18355ff2bba09",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p89t",
+      "prior_disposition": "mapped",
+      "reason": "Adverb plus complement frames location relative to another entity; not automatically a productive endpoint or motion construction.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.local-time.here-there"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "A2",
+      "line": 1784,
+      "locator": "pcic:a1-a2:p82t:A2:5d46cdc6a0f8a5e27b08",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p82t",
+      "prior_disposition": "mapped",
+      "reason": "Relative time or order is measured against another event; selection changes when a complement is stated.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.local-time.sequence-time"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "A2",
+      "line": 1787,
+      "locator": "pcic:a1-a2:p82t:A2:fff148b2f33fdf1f18ce",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p82t",
+      "prior_disposition": "mapped",
+      "reason": "Relative time or order is measured against another event; selection changes when a complement is stated.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.local-time.sequence-time"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "A2",
+      "line": 1793,
+      "locator": "pcic:a1-a2:p82t:A2:ce1d5496cfe91bab4ae8",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p82t",
+      "prior_disposition": "mapped",
+      "reason": "Negative adverb may supply licensor or participate with preverbal no; regional order of additional marker differs.",
+      "review_status": "adjudicated",
+      "variants": [
+        "scope.negative-concord.preverbal-licensor",
+        "scope.negative-concord.postverbal-negative"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B1",
+      "line": 1881,
+      "locator": "pcic:b1-b2:p82t:B1:0c548a05b18fb504c1bd",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p82t",
+      "prior_disposition": "mapped",
+      "reason": "Negative adverb may supply licensor or participate with preverbal no; regional order of additional marker differs.",
+      "review_status": "adjudicated",
+      "variants": [
+        "scope.negative-concord.preverbal-licensor",
+        "scope.negative-concord.postverbal-negative"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "A2",
+      "line": 1802,
+      "locator": "pcic:a1-a2:p82t:A2:86e6ebc7f902b0a037ea",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p82t",
+      "prior_disposition": "held",
+      "reason": "Postverbal negative quantity term occurs under clausal negative scope.",
+      "review_status": "adjudicated",
+      "variants": [
+        "scope.negative-concord.postverbal-negative"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "A2",
+      "line": 1853,
+      "locator": "pcic:a1-a2:p84t:A2:4f21839010fa6e87a1ad",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p84t",
+      "prior_disposition": "mapped",
+      "reason": "Enumeration organizes discourse rather than anchoring chronological time by itself.",
+      "review_status": "adjudicated",
+      "variants": [
+        "discourse.connectors.ordering"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "A1",
+      "line": 1942,
+      "locator": "pcic:a1-a2:p88t:A1:61b2f00f84788d7e43d5",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p88t",
+      "prior_disposition": "mapped",
+      "reason": "Question operator retrieves location, manner, time or cause; distinguish from unaccented subordinator and note governing predicate restrictions.",
+      "review_status": "adjudicated",
+      "variants": [
+        "interrogative.scope.circumstance"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "A2",
+      "line": 1951,
+      "locator": "pcic:a1-a2:p88t:A2:71a54c1aac263d10aec4",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p88t",
+      "prior_disposition": "mapped",
+      "reason": "Question operator retrieves location, manner, time or cause; distinguish from unaccented subordinator and note governing predicate restrictions.",
+      "review_status": "adjudicated",
+      "variants": [
+        "interrogative.scope.circumstance"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B1",
+      "line": 2280,
+      "locator": "pcic:b1-b2:p88t:B1:f38e7521598bc23f1a2e",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p88t",
+      "prior_disposition": "held",
+      "reason": "Question operator retrieves location, manner, time or cause; distinguish from unaccented subordinator and note governing predicate restrictions.",
+      "review_status": "adjudicated",
+      "variants": [
+        "interrogative.scope.circumstance"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B1",
+      "line": 2284,
+      "locator": "pcic:b1-b2:p88t:B1:b9c1a6b89fc2f0bcb029",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p88t",
+      "prior_disposition": "held",
+      "reason": "Question operator retrieves location, manner, time or cause; distinguish from unaccented subordinator and note governing predicate restrictions.",
+      "review_status": "adjudicated",
+      "variants": [
+        "interrogative.scope.circumstance"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B1",
+      "line": 2287,
+      "locator": "pcic:b1-b2:p88t:B1:b7963ed70de8d7fc3d39",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p88t",
+      "prior_disposition": "held",
+      "reason": "Question operator retrieves location, manner, time or cause; distinguish from unaccented subordinator and note governing predicate restrictions.",
+      "review_status": "adjudicated",
+      "variants": [
+        "interrogative.scope.circumstance"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B1",
+      "line": 2290,
+      "locator": "pcic:b1-b2:p88t:B1:d081d79f9507e60540a8",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p88t",
+      "prior_disposition": "held",
+      "reason": "Question operator retrieves location, manner, time or cause; distinguish from unaccented subordinator and note governing predicate restrictions.",
+      "review_status": "adjudicated",
+      "variants": [
+        "interrogative.scope.circumstance"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "C1",
+      "line": 2285,
+      "locator": "pcic:c1-c2:p89t:C1:12a0f7401765f84acac7",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p89t",
+      "prior_disposition": "held",
+      "reason": "Question operator retrieves location, manner, time or cause; distinguish from unaccented subordinator and note governing predicate restrictions.",
+      "review_status": "adjudicated",
+      "variants": [
+        "interrogative.scope.circumstance"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "A1",
+      "line": 1976,
+      "locator": "pcic:a1-a2:p89t:A1:7b8c51bc1f65e658fdf0",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_a1-a2.htm#p89t",
+      "prior_disposition": "held",
+      "reason": "Cause sought by an interrogative differs from causal reason supplied by subordinate connective.",
+      "review_status": "adjudicated",
+      "variants": [
+        "interrogative.scope.circumstance",
+        "clause.cause.event-cause"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "passage-judgment",
+      "level": "B1",
+      "line": 1828,
+      "locator": "pcic:b1-b2:p81t:B1:a8378da9fb1ec6095868",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p81t",
+      "prior_disposition": "held",
+      "reason": "Derivation, category exclusions or creative form inventory; does not by itself establish a distinct compositional reading.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 44,
+      "disposition": "excluded",
+      "evidence_role": "passage-judgment",
+      "level": "B2",
+      "line": 1838,
+      "locator": "pcic:b1-b2:p81t:B2:3e42eb925eb0c04c839c",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p81t",
+      "prior_disposition": "held",
+      "reason": "Derivation, category exclusions or creative form inventory; does not by itself establish a distinct compositional reading.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 44,
+      "disposition": "excluded",
+      "evidence_role": "passage-judgment",
+      "level": "B2",
+      "line": 1839,
+      "locator": "pcic:b1-b2:p81t:B2:44d532783eead24de623",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p81t",
+      "prior_disposition": "held",
+      "reason": "Derivation, category exclusions or creative form inventory; does not by itself establish a distinct compositional reading.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "passage-judgment",
+      "level": "C2",
+      "line": 1863,
+      "locator": "pcic:c1-c2:p81t:C2:513f238d16e494e08967",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p81t",
+      "prior_disposition": "held",
+      "reason": "Derivation, category exclusions or creative form inventory; does not by itself establish a distinct compositional reading.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 36,
+      "disposition": "excluded",
+      "evidence_role": "passage-judgment",
+      "level": "C2",
+      "line": 1869,
+      "locator": "pcic:c1-c2:p81t:C2:a750869d5ce717abdef6",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p81t",
+      "prior_disposition": "held",
+      "reason": "Derivation, category exclusions or creative form inventory; does not by itself establish a distinct compositional reading.",
+      "review_status": "adjudicated",
+      "variants": []
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B1",
+      "line": 1892,
+      "locator": "pcic:b1-b2:p82t:B1:9d331cec34e39d003ea1",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p82t",
+      "prior_disposition": "held",
+      "reason": "Small quantity can be presented as insufficient or as present to a modest extent, with different evaluative orientation.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.manner.scalar-evaluation"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B1",
+      "line": 1899,
+      "locator": "pcic:b1-b2:p82t:B1:55e8c0c63f5c18b5e51f",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p82t",
+      "prior_disposition": "mapped",
+      "reason": "Adverb targets how action is executed or characterizes its performer, not necessarily evidential stance toward the proposition. Specific restrictions cannot be generalized across all forms.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.manner.event-manner"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B1",
+      "line": 1902,
+      "locator": "pcic:b1-b2:p82t:B1:847ade2a98401692a88a",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p82t",
+      "prior_disposition": "mapped",
+      "reason": "Adverb targets how action is executed or characterizes its performer, not necessarily evidential stance toward the proposition. Specific restrictions cannot be generalized across all forms.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.manner.event-manner"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B1",
+      "line": 1908,
+      "locator": "pcic:b1-b2:p82t:B1:6ba2cc4fd8aae7b58791",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p82t",
+      "prior_disposition": "mapped",
+      "reason": "Adverb targets how action is executed or characterizes its performer, not necessarily evidential stance toward the proposition. Specific restrictions cannot be generalized across all forms.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.manner.event-manner"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B2",
+      "line": 1960,
+      "locator": "pcic:b1-b2:p82t:B2:0198a55844c5aa91744f",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p82t",
+      "prior_disposition": "mapped",
+      "reason": "Adverb targets how action is executed or characterizes its performer, not necessarily evidential stance toward the proposition. Specific restrictions cannot be generalized across all forms.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.manner.event-manner"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B2",
+      "line": 1963,
+      "locator": "pcic:b1-b2:p82t:B2:d64a19b802149408b777",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p82t",
+      "prior_disposition": "mapped",
+      "reason": "Adverb targets how action is executed or characterizes its performer, not necessarily evidential stance toward the proposition. Specific restrictions cannot be generalized across all forms.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.manner.event-manner"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B2",
+      "line": 1969,
+      "locator": "pcic:b1-b2:p82t:B2:7a1703e494a96c2a7866",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p82t",
+      "prior_disposition": "mapped",
+      "reason": "Adverb targets how action is executed or characterizes its performer, not necessarily evidential stance toward the proposition. Specific restrictions cannot be generalized across all forms.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.manner.event-manner"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "C1",
+      "line": 1853,
+      "locator": "pcic:c1-c2:p81t:C1:a703a9393f5718ea521a",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p81t",
+      "prior_disposition": "held",
+      "reason": "Adverb targets how action is executed or characterizes its performer, not necessarily evidential stance toward the proposition. Specific restrictions cannot be generalized across all forms.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.manner.event-manner"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "C1",
+      "line": 1903,
+      "locator": "pcic:c1-c2:p82t:C1:af7843120beb421c3353",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p82t",
+      "prior_disposition": "mapped",
+      "reason": "Adverb targets how action is executed or characterizes its performer, not necessarily evidential stance toward the proposition. Specific restrictions cannot be generalized across all forms.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.manner.event-manner"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "C1",
+      "line": 1906,
+      "locator": "pcic:c1-c2:p82t:C1:3e6ec8dcf4e7ae591c3c",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p82t",
+      "prior_disposition": "mapped",
+      "reason": "Adverb targets how action is executed or characterizes its performer, not necessarily evidential stance toward the proposition. Specific restrictions cannot be generalized across all forms.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.manner.event-manner"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "C1",
+      "line": 1913,
+      "locator": "pcic:c1-c2:p82t:C1:5f10b19d9cc52f6ff3d2",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p82t",
+      "prior_disposition": "mapped",
+      "reason": "Adverb targets how action is executed or characterizes its performer, not necessarily evidential stance toward the proposition. Specific restrictions cannot be generalized across all forms.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.manner.event-manner"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "C1",
+      "line": 1921,
+      "locator": "pcic:c1-c2:p82t:C1:e112a063c44f6618a53f",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p82t",
+      "prior_disposition": "mapped",
+      "reason": "Adverb targets how action is executed or characterizes its performer, not necessarily evidential stance toward the proposition. Specific restrictions cannot be generalized across all forms.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.manner.event-manner"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "C1",
+      "line": 1926,
+      "locator": "pcic:c1-c2:p82t:C1:abe41353ec439c5dc2af",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p82t",
+      "prior_disposition": "mapped",
+      "reason": "Adverb targets how action is executed or characterizes its performer, not necessarily evidential stance toward the proposition. Specific restrictions cannot be generalized across all forms.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.manner.event-manner"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "C2",
+      "line": 1967,
+      "locator": "pcic:c1-c2:p82t:C2:fc639bb703cb9f112ae1",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p82t",
+      "prior_disposition": "mapped",
+      "reason": "Adverb targets how action is executed or characterizes its performer, not necessarily evidential stance toward the proposition. Specific restrictions cannot be generalized across all forms.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.manner.event-manner"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "C2",
+      "line": 1970,
+      "locator": "pcic:c1-c2:p82t:C2:5c5d2c3872d1ed26be33",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p82t",
+      "prior_disposition": "mapped",
+      "reason": "Adverb targets how action is executed or characterizes its performer, not necessarily evidential stance toward the proposition. Specific restrictions cannot be generalized across all forms.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.manner.event-manner"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B2",
+      "line": 1935,
+      "locator": "pcic:b1-b2:p82t:B2:c6095ef2d0aca2870f93",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p82t",
+      "prior_disposition": "mapped",
+      "reason": "Markers can express simultaneity or immediate succession, a relation between times rather than time of speech alone.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.local-time.sequence-time",
+        "clause.time-order.immediate",
+        "clause.time-order.overlap"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "held",
+      "evidence_role": "passage-judgment",
+      "level": "B2",
+      "line": 1939,
+      "locator": "pcic:b1-b2:p82t:B2:20d57a96c500a7e66ff8",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p82t",
+      "prior_disposition": "mapped",
+      "reason": "Listed time adverbs distinguish several event shapes. No single aspectual reading can be assigned to the mixed span as a whole.",
+      "review_status": "adjudicated-hold",
+      "variants": [
+        "aspect.progressive.ongoing",
+        "aspect.repeat.repeated-event",
+        "aspect.phase-start.sudden-onset"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B2",
+      "line": 1972,
+      "locator": "pcic:b1-b2:p82t:B2:ec1b9d7eac4d553cd3da",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p82t",
+      "prior_disposition": "mapped",
+      "reason": "Forms point forward to an upcoming account rather than selecting literal location.",
+      "review_status": "adjudicated",
+      "variants": [
+        "discourse.demonstrative.cataphoric"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B2",
+      "line": 2021,
+      "locator": "pcic:b1-b2:p83t:B2:bdd6c1265a8c7d87914e",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p83t",
+      "prior_disposition": "mapped",
+      "reason": "Frequency locates repetition on a frequency scale or periodic schedule; different granularity constrains degree modification.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.local-time.frequency"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B2",
+      "line": 2025,
+      "locator": "pcic:b1-b2:p83t:B2:0f7c2845f7c2fcf31f6f",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p83t",
+      "prior_disposition": "mapped",
+      "reason": "Frequency locates repetition on a frequency scale or periodic schedule; different granularity constrains degree modification.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.local-time.frequency"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B2",
+      "line": 2033,
+      "locator": "pcic:b1-b2:p83t:B2:322f5c2e8cd95202397f",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p83t",
+      "prior_disposition": "mapped",
+      "reason": "Frequency locates repetition on a frequency scale or periodic schedule; different granularity constrains degree modification.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.local-time.frequency"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B2",
+      "line": 2037,
+      "locator": "pcic:b1-b2:p83t:B2:8059ed4781382bca6eea",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p83t",
+      "prior_disposition": "mapped",
+      "reason": "Frequency locates repetition on a frequency scale or periodic schedule; different granularity constrains degree modification.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.local-time.frequency"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B2",
+      "line": 2047,
+      "locator": "pcic:b1-b2:p83t:B2:55c332a71bcb71361836",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p83t",
+      "prior_disposition": "mapped",
+      "reason": "Operator qualifies necessity or degree of commitment; modality and mood differences require the specific predicate and connective.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.stance.epistemic"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B1",
+      "line": 2089,
+      "locator": "pcic:b1-b2:p84t:B1:513c3b371bb5e7322c0c",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p84t",
+      "prior_disposition": "mapped",
+      "reason": "Operator qualifies necessity or degree of commitment; modality and mood differences require the specific predicate and connective.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.stance.epistemic"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B1",
+      "line": 2097,
+      "locator": "pcic:b1-b2:p84t:B1:42cfa775bedef63d1c35",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p84t",
+      "prior_disposition": "held",
+      "reason": "Operator qualifies necessity or degree of commitment; modality and mood differences require the specific predicate and connective.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.stance.epistemic"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B1",
+      "line": 2102,
+      "locator": "pcic:b1-b2:p84t:B1:6c2de31b4fcd9f188a13",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p84t",
+      "prior_disposition": "mapped",
+      "reason": "Operator qualifies necessity or degree of commitment; modality and mood differences require the specific predicate and connective.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.stance.epistemic"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B2",
+      "line": 2113,
+      "locator": "pcic:b1-b2:p84t:B2:c300c3438aa63d1d41cd",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p84t",
+      "prior_disposition": "mapped",
+      "reason": "Operator qualifies necessity or degree of commitment; modality and mood differences require the specific predicate and connective.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.stance.epistemic"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B2",
+      "line": 2117,
+      "locator": "pcic:b1-b2:p84t:B2:6b2e6013bd8ecd835634",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p84t",
+      "prior_disposition": "mapped",
+      "reason": "Operator qualifies necessity or degree of commitment; modality and mood differences require the specific predicate and connective.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.stance.epistemic"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "C1",
+      "line": 2013,
+      "locator": "pcic:c1-c2:p83t:C1:2d5b4d8872522d4148de",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p83t",
+      "prior_disposition": "mapped",
+      "reason": "Operator qualifies necessity or degree of commitment; modality and mood differences require the specific predicate and connective.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.stance.epistemic"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "C1",
+      "line": 2058,
+      "locator": "pcic:c1-c2:p84t:C1:69733aafd49024bfdf4d",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p84t",
+      "prior_disposition": "mapped",
+      "reason": "Operator qualifies necessity or degree of commitment; modality and mood differences require the specific predicate and connective.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.stance.epistemic"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "C2",
+      "line": 2097,
+      "locator": "pcic:c1-c2:p84t:C2:ea0ac6abff4388cd0fca",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p84t",
+      "prior_disposition": "held",
+      "reason": "Operator qualifies necessity or degree of commitment; modality and mood differences require the specific predicate and connective.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.stance.epistemic"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "C2",
+      "line": 2100,
+      "locator": "pcic:c1-c2:p84t:C2:a71d35e3e0267164b1a4",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p84t",
+      "prior_disposition": "held",
+      "reason": "Operator qualifies necessity or degree of commitment; modality and mood differences require the specific predicate and connective.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.stance.epistemic"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B2",
+      "line": 2052,
+      "locator": "pcic:b1-b2:p83t:B2:d7861213a624a4432f60",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p83t",
+      "prior_disposition": "mapped",
+      "reason": "Modifier can evaluate event or participant rather than merely narrate the way action was performed.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.stance.speaker-evaluation"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B2",
+      "line": 2059,
+      "locator": "pcic:b1-b2:p83t:B2:159953b6a2e0af270329",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p83t",
+      "prior_disposition": "mapped",
+      "reason": "Modifier can evaluate event or participant rather than merely narrate the way action was performed.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.stance.speaker-evaluation"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "C1",
+      "line": 2019,
+      "locator": "pcic:c1-c2:p83t:C1:21ece1aef6406e785431",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p83t",
+      "prior_disposition": "mapped",
+      "reason": "Modifier can evaluate event or participant rather than merely narrate the way action was performed.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.stance.speaker-evaluation"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B2",
+      "line": 2064,
+      "locator": "pcic:b1-b2:p83t:B2:77e442fe7d9cccaa429b",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p83t",
+      "prior_disposition": "mapped",
+      "reason": "Modifier selects perspective, domain or person from which the proposition is assessed.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.stance.viewpoint"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "C1",
+      "line": 2008,
+      "locator": "pcic:c1-c2:p83t:C1:bbc197ab5577a662ca74",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p83t",
+      "prior_disposition": "mapped",
+      "reason": "Modifier selects perspective, domain or person from which the proposition is assessed.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.stance.viewpoint"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "C2",
+      "line": 2030,
+      "locator": "pcic:c1-c2:p83t:C2:969aba675da41cf4d67a",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p83t",
+      "prior_disposition": "mapped",
+      "reason": "Modifier selects perspective, domain or person from which the proposition is assessed.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.stance.viewpoint"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B2",
+      "line": 2126,
+      "locator": "pcic:b1-b2:p84t:B2:87806063342e1d69391b",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p84t",
+      "prior_disposition": "mapped",
+      "reason": "Rectifies, summarizes or explicitly quotes preceding material, independently of event manner.",
+      "review_status": "adjudicated",
+      "variants": [
+        "discourse.connectors.reformulation"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B2",
+      "line": 2130,
+      "locator": "pcic:b1-b2:p84t:B2:cf5766d37d2c8eb4873a",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p84t",
+      "prior_disposition": "mapped",
+      "reason": "Rectifies, summarizes or explicitly quotes preceding material, independently of event manner.",
+      "review_status": "adjudicated",
+      "variants": [
+        "discourse.connectors.reformulation"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "C1",
+      "line": 2074,
+      "locator": "pcic:c1-c2:p84t:C1:2f16a4eaa8d8d2443209",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p84t",
+      "prior_disposition": "mapped",
+      "reason": "Rectifies, summarizes or explicitly quotes preceding material, independently of event manner.",
+      "review_status": "adjudicated",
+      "variants": [
+        "discourse.connectors.reformulation"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "C2",
+      "line": 2113,
+      "locator": "pcic:c1-c2:p84t:C2:1223f4ac1feb5d4a5485",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p84t",
+      "prior_disposition": "mapped",
+      "reason": "Rectifies, summarizes or explicitly quotes preceding material, independently of event manner.",
+      "review_status": "adjudicated",
+      "variants": [
+        "discourse.connectors.reformulation"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "C2",
+      "line": 2116,
+      "locator": "pcic:c1-c2:p84t:C2:1cab43c660efb9c5e109",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p84t",
+      "prior_disposition": "mapped",
+      "reason": "Rectifies, summarizes or explicitly quotes preceding material, independently of event manner.",
+      "review_status": "adjudicated",
+      "variants": [
+        "discourse.connectors.reformulation"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B1",
+      "line": 2159,
+      "locator": "pcic:b1-b2:p85t:B1:d7f0a8a7e9d3669b3773",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p85t",
+      "prior_disposition": "mapped",
+      "reason": "Exceptive expression removes a member from otherwise claimed domain rather than negating each alternative.",
+      "review_status": "adjudicated",
+      "variants": [
+        "scope.only-even.exclusion"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B2",
+      "line": 2166,
+      "locator": "pcic:b1-b2:p85t:B2:a7ffc24bca514a7b2c5b",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p85t",
+      "prior_disposition": "mapped",
+      "reason": "Second assertion follows from or is justified by the first; moving the marker can force literal manner interpretation.",
+      "review_status": "adjudicated",
+      "variants": [
+        "discourse.connectors.inference-result"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "C1",
+      "line": 2145,
+      "locator": "pcic:c1-c2:p85t:C1:bfd99c0b56f16f6d5765",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p85t",
+      "prior_disposition": "mapped",
+      "reason": "Second assertion follows from or is justified by the first; moving the marker can force literal manner interpretation.",
+      "review_status": "adjudicated",
+      "variants": [
+        "discourse.connectors.inference-result"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B2",
+      "line": 2169,
+      "locator": "pcic:b1-b2:p85t:B2:5631a40c30438ec1c82a",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p85t",
+      "prior_disposition": "mapped",
+      "reason": "Introduces transition, aside or topical continuation rather than modifying truth of the predicate.",
+      "review_status": "adjudicated",
+      "variants": [
+        "discourse.connectors.ordering"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "C2",
+      "line": 2119,
+      "locator": "pcic:c1-c2:p84t:C2:d27b65a9e9b94cd26673",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p84t",
+      "prior_disposition": "mapped",
+      "reason": "Introduces transition, aside or topical continuation rather than modifying truth of the predicate.",
+      "review_status": "adjudicated",
+      "variants": [
+        "discourse.connectors.ordering"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "C1",
+      "line": 2159,
+      "locator": "pcic:c1-c2:p85t:C1:7036a7e00e4402c123b1",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p85t",
+      "prior_disposition": "mapped",
+      "reason": "Introduces transition, aside or topical continuation rather than modifying truth of the predicate.",
+      "review_status": "adjudicated",
+      "variants": [
+        "discourse.connectors.ordering"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B1",
+      "line": 2200,
+      "locator": "pcic:b1-b2:p86t:B1:f66103ec204a5bf2ed7f",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p86t",
+      "prior_disposition": "mapped",
+      "reason": "Restrictive reading eliminates other variants in the relevant domain.",
+      "review_status": "adjudicated",
+      "variants": [
+        "scope.only-even.exclusion"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "C2",
+      "line": 2166,
+      "locator": "pcic:c1-c2:p85t:C2:2e68b9b9eaf998df9428",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p85t",
+      "prior_disposition": "mapped",
+      "reason": "Restrictive reading eliminates other variants in the relevant domain.",
+      "review_status": "adjudicated",
+      "variants": [
+        "scope.only-even.exclusion"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "C1",
+      "line": 2188,
+      "locator": "pcic:c1-c2:p86t:C1:e2f11192ead791954d2a",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p86t",
+      "prior_disposition": "mapped",
+      "reason": "Restrictive reading eliminates other variants in the relevant domain.",
+      "review_status": "adjudicated",
+      "variants": [
+        "scope.only-even.exclusion"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "C2",
+      "line": 2200,
+      "locator": "pcic:c1-c2:p86t:C2:744c606eaa606ba95b39",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p86t",
+      "prior_disposition": "mapped",
+      "reason": "Restrictive reading eliminates other variants in the relevant domain.",
+      "review_status": "adjudicated",
+      "variants": [
+        "scope.only-even.exclusion"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B1",
+      "line": 2194,
+      "locator": "pcic:b1-b2:p86t:B1:041e71b4b07735f66f67",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p86t",
+      "prior_disposition": "mapped",
+      "reason": "Highlights one member of a set without guaranteed exclusivity or endpoint of a scale.",
+      "review_status": "adjudicated",
+      "variants": [
+        "scope.only-even.salience"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B2",
+      "line": 2209,
+      "locator": "pcic:b1-b2:p86t:B2:f1d0b9bbfd4ac1898c0f",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p86t",
+      "prior_disposition": "mapped",
+      "reason": "Highlights one member of a set without guaranteed exclusivity or endpoint of a scale.",
+      "review_status": "adjudicated",
+      "variants": [
+        "scope.only-even.salience"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B2",
+      "line": 2216,
+      "locator": "pcic:b1-b2:p86t:B2:2b49e2bbe225cc6b0eb1",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p86t",
+      "prior_disposition": "mapped",
+      "reason": "Highlights one member of a set without guaranteed exclusivity or endpoint of a scale.",
+      "review_status": "adjudicated",
+      "variants": [
+        "scope.only-even.salience"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "C2",
+      "line": 2195,
+      "locator": "pcic:c1-c2:p86t:C2:a84aa9073d773b2ce3bc",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p86t",
+      "prior_disposition": "mapped",
+      "reason": "Highlights one member of a set without guaranteed exclusivity or endpoint of a scale.",
+      "review_status": "adjudicated",
+      "variants": [
+        "scope.only-even.salience"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B1",
+      "line": 2240,
+      "locator": "pcic:b1-b2:p87t:B1:c96311ca2f6bef392158",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p87t",
+      "prior_disposition": "held",
+      "reason": "Ambiguity between veracity and intensity depends on scope of modifier.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.stance.epistemic",
+        "adverb.manner.property-quantity"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B1",
+      "line": 2269,
+      "locator": "pcic:b1-b2:p88t:B1:38f553668cfccd2c2065",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p88t",
+      "prior_disposition": "held",
+      "reason": "Identified or open manner is recovered through the related clause, with contextual mood contrast.",
+      "review_status": "adjudicated",
+      "variants": [
+        "clause.place-manner.manner"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B2",
+      "line": 2297,
+      "locator": "pcic:b1-b2:p88t:B2:32366316bf4cc98c3906",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p88t",
+      "prior_disposition": "held",
+      "reason": "Identified or open manner is recovered through the related clause, with contextual mood contrast.",
+      "review_status": "adjudicated",
+      "variants": [
+        "clause.place-manner.manner"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B1",
+      "line": 2272,
+      "locator": "pcic:b1-b2:p88t:B1:15139a8deaaba96d3c48",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p88t",
+      "prior_disposition": "held",
+      "reason": "Related temporal clause anchors the event; mode/tense reflect realized or projected reference.",
+      "review_status": "adjudicated",
+      "variants": [
+        "clause.time-order.overlap",
+        "clause.time-order.after"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B1",
+      "line": 2277,
+      "locator": "pcic:b1-b2:p88t:B1:65a5124a0471eb4fcf74",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p88t",
+      "prior_disposition": "mapped",
+      "reason": "Locative link identifies or describes a place, with overt or contextually inferred head and variable goal marking where present.",
+      "review_status": "adjudicated",
+      "variants": [
+        "clause.place-manner.location"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B2",
+      "line": 2302,
+      "locator": "pcic:b1-b2:p88t:B2:c1ca38990c9855ffd147",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p88t",
+      "prior_disposition": "held",
+      "reason": "Locative link identifies or describes a place, with overt or contextually inferred head and variable goal marking where present.",
+      "review_status": "adjudicated",
+      "variants": [
+        "clause.place-manner.location"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B2",
+      "line": 2305,
+      "locator": "pcic:b1-b2:p88t:B2:7f3e9f1bc011a427706d",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p88t",
+      "prior_disposition": "mapped",
+      "reason": "Locative link identifies or describes a place, with overt or contextually inferred head and variable goal marking where present.",
+      "review_status": "adjudicated",
+      "variants": [
+        "clause.place-manner.location"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B2",
+      "line": 2308,
+      "locator": "pcic:b1-b2:p88t:B2:6681b2911114d46b872e",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p88t",
+      "prior_disposition": "held",
+      "reason": "Locative link identifies or describes a place, with overt or contextually inferred head and variable goal marking where present.",
+      "review_status": "adjudicated",
+      "variants": [
+        "clause.place-manner.location"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "B2",
+      "line": 2315,
+      "locator": "pcic:b1-b2:p88t:B2:76b30404c95711190a9b",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p88t",
+      "prior_disposition": "held",
+      "reason": "Locative link identifies or describes a place, with overt or contextually inferred head and variable goal marking where present.",
+      "review_status": "adjudicated",
+      "variants": [
+        "clause.place-manner.location"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "held",
+      "evidence_role": "passage-judgment",
+      "level": "B2",
+      "line": 2343,
+      "locator": "pcic:b1-b2:p89t:B2:8d121ea0eafe215079c4",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_b1-b2.htm#p89t",
+      "prior_disposition": "held",
+      "reason": "Regional no más alternates among restriction, immediacy and emphatic directive; the latter two cannot be forced into exclusive reading.",
+      "review_status": "adjudicated-hold",
+      "variants": [
+        "scope.only-even.exclusion",
+        "scope.only-even.scalar-inclusion"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "C1",
+      "line": 1916,
+      "locator": "pcic:c1-c2:p82t:C1:d4cbc7ecdf63099cbdf2",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p82t",
+      "prior_disposition": "mapped",
+      "reason": "Adverb placement plus prosody changes which manner/degree is contrasted.",
+      "review_status": "adjudicated",
+      "variants": [
+        "sequence.order.contrastive-focus"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "C1",
+      "line": 1935,
+      "locator": "pcic:c1-c2:p82t:C1:7df35a1d694014704a5f",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p82t",
+      "prior_disposition": "held",
+      "reason": "Adverb placement plus prosody changes which manner/degree is contrasted.",
+      "review_status": "adjudicated",
+      "variants": [
+        "sequence.order.contrastive-focus"
+      ]
+    },
+    {
+      "column": 52,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "C2",
+      "line": 1960,
+      "locator": "pcic:c1-c2:p82t:C2:2f6a26688a5c12a9f52e",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p82t",
+      "prior_disposition": "held",
+      "reason": "Adverb placement plus prosody changes which manner/degree is contrasted.",
+      "review_status": "adjudicated",
+      "variants": [
+        "sequence.order.contrastive-focus"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "held",
+      "evidence_role": "passage-judgment",
+      "level": "C2",
+      "line": 1984,
+      "locator": "pcic:c1-c2:p82t:C2:0dd794098a56c2558aa5",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p82t",
+      "prior_disposition": "held",
+      "reason": "Bare predicative adverb can form an exhortation; separate optative or directive illocution before deciding article boundary.",
+      "review_status": "adjudicated-hold",
+      "variants": [
+        "clause.exclamative.expressive-wish"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "C1",
+      "line": 2016,
+      "locator": "pcic:c1-c2:p83t:C1:5d4a435e4d2650508581",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p83t",
+      "prior_disposition": "mapped",
+      "reason": "Speaker indicates perceived evidence, appearance or reported basis rather than simply stating event manner.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.stance.evidential"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "C1",
+      "line": 2065,
+      "locator": "pcic:c1-c2:p84t:C1:9f094a8c743f27d458ce",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p84t",
+      "prior_disposition": "mapped",
+      "reason": "Speaker indicates perceived evidence, appearance or reported basis rather than simply stating event manner.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.stance.evidential"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "C2",
+      "line": 2033,
+      "locator": "pcic:c1-c2:p83t:C2:7cb45beb4a8941d4f2de",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p83t",
+      "prior_disposition": "mapped",
+      "reason": "Denial can take scope over necessity; avoid the stronger opposite claim that there is a necessity not to act.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.stance.epistemic",
+        "adverb.stance.negated-necessity"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "C1",
+      "line": 2079,
+      "locator": "pcic:c1-c2:p84t:C1:ea30805d3827f9ca3063",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p84t",
+      "prior_disposition": "mapped",
+      "reason": "Evaluation targets speaker or addressee participation in the utterance rather than the described action.",
+      "review_status": "adjudicated",
+      "variants": [
+        "adverb.stance.speech-act"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "C1",
+      "line": 2148,
+      "locator": "pcic:c1-c2:p85t:C1:112d903facfea8401247",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p85t",
+      "prior_disposition": "mapped",
+      "reason": "Restrictive coordinator adds a compatible qualification to an earlier claim without explicitly replacing a rejected constituent.",
+      "review_status": "adjudicated",
+      "variants": [
+        "coordination.contrast.adversative"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "C1",
+      "line": 2153,
+      "locator": "pcic:c1-c2:p85t:C1:5ebc238d254c944d3714",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p85t",
+      "prior_disposition": "mapped",
+      "reason": "Introductory contrast sets up opposition to an expected or asserted view.",
+      "review_status": "adjudicated",
+      "variants": [
+        "discourse.connectors.concession"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "C1",
+      "line": 2248,
+      "locator": "pcic:c1-c2:p88t:C1:1a31cf3930fcbc248cbc",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p88t",
+      "prior_disposition": "held",
+      "reason": "Relative describes amount of input desired or allowed.",
+      "review_status": "adjudicated",
+      "variants": [
+        "relative.free.quantity-degree"
+      ]
+    },
+    {
+      "column": 36,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "C2",
+      "line": 2257,
+      "locator": "pcic:c1-c2:p88t:C2:7096f31db0d45d2e1a17",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p88t",
+      "prior_disposition": "held",
+      "reason": "Question-shaped expression can echo and challenge previously uttered content rather than ask about manner.",
+      "review_status": "adjudicated",
+      "variants": [
+        "clause.questions.echo"
+      ]
+    },
+    {
+      "column": 44,
+      "disposition": "mapped",
+      "evidence_role": "passage-judgment",
+      "level": "C1",
+      "line": 2290,
+      "locator": "pcic:c1-c2:p89t:C1:ace2344d26d22d2c43e5",
+      "pcic": "https://cvc.cervantes.es/ensenanza/biblioteca_ele/plan_curricular/niveles/02_gramatica_inventario_c1-c2.htm#p89t",
+      "prior_disposition": "held",
+      "reason": "Preposition governs an interrogative argument here rather than forming the causal question expression.",
+      "review_status": "adjudicated",
+      "variants": [
+        "interrogative.scope.selection"
+      ]
     }
   ],
   "version": 1
