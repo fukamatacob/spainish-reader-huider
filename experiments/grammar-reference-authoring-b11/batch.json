@@ -1,0 +1,292 @@
+{
+ "version": 1,
+ "batch_id": "B11",
+ "entries": [
+  {
+   "id": "condition.si",
+   "pattern": "si + clause, then a main clause stating the consequence",
+   "function": "A condition introduced by si states a requirement, and the main clause states what follows from it. The consequence may be a physical effect, an inference or an instruction. The form of the si-clause presents the condition as open, imagined or contrary to fact; it does not by itself assert that the condition holds.",
+   "usage": "A conditional sentence has two parts: the si-clause, which states the condition, and the main clause, which states the consequence. The condition is not automatically asserted as true. Si el museo abre a las diez, tenemos tiempo de desayunar antes does not say that the museum opens at ten; it says that if it does, there is time to eat first. Nor does si mean only if: the sentence leaves room for other ways of having time, and the 'only if' reading is an inference speakers often draw, not part of the meaning.\n\nThe consequence need not be a physical effect. It can be an inference the speaker draws, as in Si hay luz en la oficina, alguien ha vuelto, where the light is evidence rather than a cause, or an instruction, as in Si llegas tarde, avísame, where the main clause is a request rather than a prediction. Indicative forms are not a guarantee of fact, and subjunctive forms are not a statement of falsity: the mood signals how the speaker presents the condition, not whether the world happens to match it. The article gives no numerical probability and does not promise that a future consequence will occur.\n\nOpen conditions. With the indicative, the condition is presented as open or feasible. The present tense in the si-clause can refer to the present, to a habit, or to the future: Si trabajo desde casa, como a la una describes a routine, and Si la impresora falla otra vez, llamamos al técnico is about a future failure even though both verbs are present. The main clause can be present, future or imperative. A past indicative is also possible; it often works as a premise for an inference about another time, as in Si salió a las siete, ya debe de estar llegando, and it does not by itself assert that the condition happened. In ordinary contemporary standard Spanish the si-clause does not take the future indicative, the conditional, or the present or perfect subjunctive. The restriction applies to the si-clause only: the main clause takes futures and conditionals freely, and the si that introduces an indirect question ('whether') admits them, as in No sé si vendrá. Legal formulas keep a future subjunctive, as in Si el solicitante no hubiere presentado la solicitud. Conditional forms in the si-clause are documented in some regions of Spain and America; normative sources advise avoiding them, and hearing one tells you nothing about the speaker's nationality. The ban is therefore a norm for the si-clause, not a claim that every si-sequence is impossible.\n\nHypothetical conditions. Si with the imperfect subjunctive and a simple conditional in the main clause presents an imagined or less immediate scenario. It can still be feasible in the future: Si consiguiéramos entradas, iríamos al concierto del sábado is an option being weighed. The imperfect subjunctive here does not place the event in the past. There is no mechanical probability difference between this pattern and the open one, and the same pairing can describe a present situation known to be contrary to fact: No tengo bicicleta. Si tuviera una, iría pedaleando al trabajo. The consequence is presented as what would follow, not as something that happens.\n\nThe traditional labels real, potential and unreal are useful, but they are not a strict classification. Grammarians disagree about where the potential group ends and the unreal begins, and the same correlation can be read differently depending on the situation. In particular, when the context states that the outcome of a past event is unknown, si with the pluperfect subjunctive and a simple conditional can entertain a past possibility without denying it: La lista de admitidos se publica mañana. Si hubiera entregado la solicitud a tiempo, tendría plaza en el curso does not say whether the application was submitted in time. This is a documented exception to the default counterfactual reading, and it is the main clause and the surrounding context that signal it.\n\nCounterfactual conditions. The common retrospective pattern is si with the pluperfect subjunctive and, in the main clause, either the conditional perfect or the pluperfect subjunctive. Both the -ra and the -se forms are accepted in the main clause in standard usage, with -ra preferred; that is a preference, not a dialect rule. In an ordinary contrary-to-fact context the condition and the projected result are presented as not realized: Si hubiera estudiado más, habría aprobado el examen presents the extra study as not done and the pass as not achieved. That is the interpretation of such examples, not a logical entailment of every conditional; a false condition does not automatically make the consequence false in formal logic, and the article makes no such claim.\n\nOther counterfactual shapes exist. A present counterfactual can use the imperfect subjunctive with the conditional, as in Si estuviera en tu lugar, lo comentaría con el equipo. A past condition with a present consequence can use the pluperfect subjunctive with the simple conditional, as in Si hubiera aceptado el trabajo, ahora viviría en otra ciudad. In conversational speech, present with present can carry a retrospective counterfactual when the context supports it: Qué susto. Si no me agacho, me da la pelota looks back at a moment that has already passed rather than forward to a possible one. The pluperfect form alone is not proof of counterfactuality, as the unknown-outcome case shows, and the present counterfactual and the open hypothetical can share the same forms. No single tense pattern covers every counterfactual.",
+   "example": {
+    "es": "Si el tren sale a las ocho, llegamos a tiempo.",
+    "en": "If the train leaves at eight, we arrive on time."
+   },
+   "contrast": {
+    "es": "Si el tren saliera a las ocho, llegaríamos a tiempo.",
+    "en": "If the train left at eight, we would arrive on time.",
+    "distinction": "The first sentence leaves the departure time open: it may or may not be eight. The second presents the same arrival as dependent on an imagined or less immediate departure time; it does not say the train leaves at eight, and it does not place the departure in the past. Both sentences can be about a future trip, which is why the imperfect subjunctive here is not a past tense."
+   },
+   "claim_ids": [
+    "open-condition",
+    "hypothetical",
+    "counterfactual"
+   ],
+   "uncertainty": "The real, potential and unreal labels are traditional and not a strict classification; the same form can be read differently under different contexts, and the unknown-outcome case is a documented exception to the counterfactual reading. The ban on futures and conditionals in the si-clause is a norm for that clause, with documented regional and legal exceptions, not a claim about every si-sequence or about any speaker's origin."
+  }
+ ],
+ "cases": [
+  {
+   "id": "P11-C01",
+   "es": "Si mañana hace frío, encenderemos la calefacción.",
+   "en": "If it is cold tomorrow, we will turn on the heating.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 48,
+     "text": "Si mañana hace frío, encenderemos la calefacción",
+     "topic": "condition.si",
+     "claim_ids": [
+      "open-condition"
+     ]
+    }
+   ],
+   "explanation": "The condition is an open future possibility expressed with the present indicative, which is the ordinary way to refer to the future in a si-clause. The main clause carries the future. The sentence does not say that tomorrow will be cold."
+  },
+  {
+   "id": "P11-C02",
+   "es": "Si cierro tarde la tienda, vuelvo en taxi.",
+   "en": "If I close the shop late, I take a taxi back.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 41,
+     "text": "Si cierro tarde la tienda, vuelvo en taxi",
+     "topic": "condition.si",
+     "claim_ids": [
+      "open-condition"
+     ]
+    }
+   ],
+   "explanation": "Present with present here describes a habitual arrangement: when closing is late, the return is by taxi. The sentence does not say how often the shop actually closes late, and it can also be read as a decision about a particular occasion."
+  },
+  {
+   "id": "P11-C03",
+   "es": "Si perdió el último autobús, estará todavía en la terminal.",
+   "en": "If he missed the last bus, he will still be at the terminal.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 58,
+     "text": "Si perdió el último autobús, estará todavía en la terminal",
+     "topic": "condition.si",
+     "claim_ids": [
+      "open-condition"
+     ]
+    }
+   ],
+   "explanation": "A past indicative in the si-clause works as a premise, and the main clause draws an inference from it. The sentence does not assert that the bus was missed or that anyone is at the terminal. The Spanish form does not specify the subject's gender."
+  },
+  {
+   "id": "P11-C04",
+   "es": "Si necesitas otra manta, pídela en recepción.",
+   "en": "If you need another blanket, ask for one at reception.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 44,
+     "text": "Si necesitas otra manta, pídela en recepción",
+     "topic": "condition.si",
+     "claim_ids": [
+      "open-condition"
+     ]
+    }
+   ],
+   "explanation": "The condition is open and the main clause is an imperative, so the sentence gives an instruction rather than predicting an outcome. It does not say whether a blanket is needed."
+  },
+  {
+   "id": "P11-C05",
+   "es": "Si nos ofrecieran otro horario, podríamos cambiar la reserva.",
+   "en": "If they offered us another schedule, we could change the booking.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 60,
+     "text": "Si nos ofrecieran otro horario, podríamos cambiar la reserva",
+     "topic": "condition.si",
+     "claim_ids": [
+      "hypothetical"
+     ]
+    }
+   ],
+   "explanation": "The imperfect subjunctive with the conditional presents an imagined option that is still feasible: the other schedule has not been offered, but the sentence does not rule it out. It is not a statement about the past."
+  },
+  {
+   "id": "P11-C06",
+   "es": "No tengo coche. Si tuviera uno, te llevaría al aeropuerto.",
+   "en": "I don't have a car. If I had one, I would take you to the airport.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 57,
+     "text": "No tengo coche. Si tuviera uno, te llevaría al aeropuerto",
+     "topic": "condition.si",
+     "claim_ids": [
+      "hypothetical"
+     ]
+    }
+   ],
+   "explanation": "The first clause states the fact that makes the condition contrary to the present: there is no car. The second presents the imagined consequence without claiming that any ride took place. The pairing of forms is the same one used for feasible future options; context decides that this one is contrary to fact."
+  },
+  {
+   "id": "P11-C07",
+   "es": "Si el salón estuviera libre, celebraríamos allí la reunión.",
+   "en": "If the hall were free, we would hold the meeting there.",
+   "status": "ambiguous",
+   "links": [
+    {
+     "start": 0,
+     "end": 58,
+     "text": "Si el salón estuviera libre, celebraríamos allí la reunión",
+     "topic": "condition.si",
+     "claim_ids": [
+      "hypothetical",
+      "counterfactual"
+     ]
+    }
+   ],
+   "explanation": "The sentence can be read in two ways. It may be a potential scenario, with the question of the hall's availability still open. It may also be a present counterfactual, if the speaker knows the hall is taken. Nothing in the sentence decides, so both readings are recorded rather than choosing one.",
+   "readings": [
+    "a potential scenario in which the hall's availability is still open",
+    "a present counterfactual in which the hall is known to be unavailable"
+   ]
+  },
+  {
+   "id": "P11-C08",
+   "es": "Si me hubieras avisado antes, habría preparado otra habitación.",
+   "en": "If you had told me earlier, I would have prepared another room.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 62,
+     "text": "Si me hubieras avisado antes, habría preparado otra habitación",
+     "topic": "condition.si",
+     "claim_ids": [
+      "counterfactual"
+     ]
+    }
+   ],
+   "explanation": "In this ordinary retrospective pattern the condition is presented as not met and the preparation as not carried out. That is the reading of the sentence in its context; it is not a general logical law that a false condition always yields a false consequence."
+  },
+  {
+   "id": "P11-C09",
+   "es": "Si hubiesen revisado la dirección, no se hubieran perdido.",
+   "en": "If they had checked the address, they would not have got lost.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 57,
+     "text": "Si hubiesen revisado la dirección, no se hubieran perdido",
+     "topic": "condition.si",
+     "claim_ids": [
+      "counterfactual"
+     ]
+    }
+   ],
+   "explanation": "The -se form appears in the si-clause and the -ra form in the main clause, both standard. The sentence presents the check as not done and the loss as not avoided. It does not state any further fact about the outcome, and the form does not give the subject's gender."
+  },
+  {
+   "id": "P11-C10",
+   "es": "Si hubiéramos reservado ayer, hoy tendríamos mesa.",
+   "en": "If we had booked yesterday, we would have a table today.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 49,
+     "text": "Si hubiéramos reservado ayer, hoy tendríamos mesa",
+     "topic": "condition.si",
+     "claim_ids": [
+      "counterfactual"
+     ]
+    }
+   ],
+   "explanation": "A past condition is paired with a present consequence, so the result is located now rather than in the past. The sentence presents the booking as not made and today's table as not available; it does not follow that every consequence in such sentences is past."
+  },
+  {
+   "id": "P11-C11",
+   "es": "Todavía no han publicado los resultados. Si hubiera aprobado, podría solicitar la beca.",
+   "en": "They haven't published the results yet. If she had passed, she could apply for the scholarship.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 86,
+     "text": "Todavía no han publicado los resultados. Si hubiera aprobado, podría solicitar la beca",
+     "topic": "condition.si",
+     "claim_ids": [
+      "hypothetical"
+     ]
+    }
+   ],
+   "explanation": "The first sentence establishes that the outcome is unknown, which changes the default reading of the second: the pluperfect subjunctive with a simple conditional here entertains a past possibility without denying it. The sentence does not say whether the exam was passed. In isolation, hubiera and podría could also be first person."
+  },
+  {
+   "id": "P11-C12",
+   "es": "Menos mal que frené. Si sigo, choco con el muro.",
+   "en": "Good thing I braked. If I hadn't braked, I would have crashed into the wall.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 47,
+     "text": "Menos mal que frené. Si sigo, choco con el muro",
+     "topic": "condition.si",
+     "claim_ids": [
+      "counterfactual"
+     ]
+    }
+   ],
+   "explanation": "The first sentence fixes the situation as already past, so the present-with-present pattern is read retrospectively: it is about a moment that has gone, not a possible future. The translation makes that retrospective reading explicit."
+  },
+  {
+   "id": "P11-C13",
+   "es": "Me preguntó si vendría a cenar.",
+   "en": "She asked me whether I would come to dinner.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 30,
+     "text": "Me preguntó si vendría a cenar"
+    }
+   ],
+   "explanation": "Here si introduces an indirect question meaning 'whether', not a condition. That is why the conditional vendría is possible: the restriction on tenses applies to conditional si, not to interrogative si. The sentence falls outside this batch. Vendría can refer to more than one person, so the English rendering is one natural reading."
+  },
+  {
+   "id": "P11-C14",
+   "es": "Sí, mañana vuelvo.",
+   "en": "Yes, I'm coming back tomorrow.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 2,
+     "text": "Sí"
+    }
+   ],
+   "explanation": "Sí with an accent is the affirmative word, not the conditional conjunction si. The sentence contains no condition and falls outside this batch."
+  },
+  {
+   "id": "P11-C15",
+   "es": "De haber recibido tu mensaje, habría ido.",
+   "en": "Had I received your message, I would have gone.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 40,
+     "text": "De haber recibido tu mensaje, habría ido"
+    }
+   ],
+   "explanation": "This is a conditional expressed with de + infinitive rather than with si. It is conditionally meaningful, but the construction is outside the article's scope, so it is negative for this batch rather than negative for conditionality."
+  }
+ ]
+}
