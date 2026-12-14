@@ -23,7 +23,7 @@
    "url": "https://www.rae.es/gramática/sintaxis/adverbios-de-foco-ii-el-foco-de-la-negación",
    "section": "NGLE §40.6a-d, l-m",
    "access": "direct",
-   "supports": "The focus is the segment whose information is excluded, so the other elements within the scope are not affected (§40.6a). Absent prosodic or syntactic cues there is a tendency to read the final segment as focus, but non-final constituents can also be focused (§40.6b). A focus normally consists of one constituent, though several are possible (§40.6c). Corrective negation comes in variants where the negative word introduces the information to be corrected and the sino group or the main-clause focus supplies the correction (§40.6l-m).",
+   "supports": "The focus is the segment whose information is excluded, and the other elements within the scope are described as unaffected in that focused reading (§40.6a); this characterises the focused interpretation rather than automatically asserting every remaining positive element. Absent prosodic or syntactic cues there is a tendency to read the final segment as focus, but non-final constituents can also be focused (§40.6b). A focus normally consists of one constituent, though several are possible (§40.6c). Corrective negation comes in variants where the negative word introduces the information to be corrected and the sino group or the main-clause focus supplies the correction (§40.6l-m).",
    "limit": "Describes focus placement and corrective variants; it states tendencies rather than rules and gives no frequency data.",
    "access_date": "2026-12-14",
    "retrieved_url": "https://temporalweb.asale.org/gramática/sintaxis/adverbios-de-foco-ii-el-foco-de-la-negación"
@@ -42,7 +42,7 @@
    "section": "NGLE §28.6a-b, m",
    "access": "direct",
    "supports": "Modal periphrases split into a radical (personal) modality, which attributes capacity, obligation or similar to someone, and an epistemic modality, which presents a state of affairs as necessary or possible (§28.6a-b). A negated modal can therefore deny that someone had the capacity or that a possibility existed; the paragraph works through a negated poder example showing both readings (§28.6a). In the past, deber plus infinitive can receive a counterfactual reading, according to which the action did not take place (§28.6m).",
-   "limit": "Supports the distinction between the two modal readings and gives examples of negated modals; it does not tabulate the scope of negation for every modal verb, and the batch's operator contrast remains a compositional inference from this passage.",
+   "limit": "Supports the radical/epistemic distinction between modal readings and illustrates a particular counterfactual use of deber plus infinitive in the past (§28.6m); it does not state that the negated necessity sentences of this batch were complied with or violated. The operator-order contrast (not required P versus required not P) follows from composing negation with necessity, not from the radical/epistemic split itself.",
    "access_date": "2026-12-14",
    "retrieved_url": "https://temporalweb.asale.org/gramática/sintaxis/perífrasis-de-infinitivo-i-características-fundamentales-de-las-perífrasis-modales"
   }
@@ -59,7 +59,7 @@
       "ngle-48-4",
       "ngle-40-6"
      ],
-     "claim": "In a neutral declarative, a preverbal no rejects the affirmative proposition in the relevant context. That denial does not establish what happened at another time or what a different participant did. The same preverbal position can also support a narrower contrast, so the position alone does not fix the scope."
+     "claim": "In a neutral declarative, a preverbal no rejects the affirmative proposition in the relevant context. That denial does not establish what happened at another time or what a different participant did. The same preverbal position can also support a narrower contrast within the negated verbal group; the position alone does not determine the focus or whether the intended reading rejects the proposition as a whole."
     },
     {
      "id": "constituent-scope",
@@ -67,9 +67,10 @@
      "sources": [
       "ngle-48-2",
       "ngle-40-6",
-      "ngle-28-6"
+      "ngle-28-6",
+      "ngle-48-4"
      ],
-     "claim": "The negative word has a scope, the syntactic domain it affects, and often a focus, the constituent whose alternative is rejected. A corrective continuation can assert a positive alternative; an affirmative clause carrying a locally negated adjunct still asserts its event; and a question can present background as given without proving it. Negation of a necessity is not the same as a necessity of negation, and neither establishes that anything actually happened."
+     "claim": "The scope of negation is the domain affected by it; its focus is the segment singled out for contrast within that domain. Scope and focus can coincide in local negation, but a narrower focus does not necessarily narrow the syntactic scope. A corrective continuation can assert a positive alternative; an affirmative clause carrying a locally negated adjunct still asserts its event; and a question can present background as given without proving it. Denying that an action is required differs from requiring that it not occur; neither statement establishes whether the action actually occurred."
     }
    ],
    "operational_limit": "Ambiguous written sentences may leave the intended contrast open, and the batch defines no precedence and no universal focus inference. Negative concord, the not-all quantifier, additive no solo ... sino que también and modal necessity are boundary controls only."

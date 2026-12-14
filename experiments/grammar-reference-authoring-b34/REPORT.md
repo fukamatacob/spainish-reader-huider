@@ -1,7 +1,7 @@
 # GRAMMAR-REFERENCE-AUTHORING-B34 — REPORT
 
 Batch: B34. Topic: `scope.clausal-negation`. Base: `65bb04f7a1f01b747a98702405873d3259a9b3d4` (B33/FIX-01 accepted, TL comment 7710287599).
-Parent status: B34, first submission.
+Parent status: B34/FIX-01, changes requested by TL (comment 7711092232).
 Branch: `task/grammar-reference-authoring-b34`. Worktree: `ReaderHuider-grammar-reference-authoring-b34`.
 Files: `experiments/grammar-reference-authoring-b34/{batch.json,source-map.json,REPORT.md}`. No `holds.json`.
 No Codex, no paid API calls, no merge, no runtime change, no validator/schema/catalog/queue change, no edits to earlier materials.
@@ -37,7 +37,7 @@ illustrations were screened against the accepted prior corpus — **644** record
 | 2 reference records — exact / component / span | **0** each |
 | 9 learner illustrations — exact / component / span | **0** each |
 | Ratio scan ≥0.85 over ≥4 words, vs 644 records + 524 spans | **0** |
-| Source-exemplar screen: 451 `<em>` units from the five pages, exact and ≥0.72 ratio | **0** |
+| Source-exemplar screen: the five pages yielded 477 `<em>` runs, 451 distinct runs, and 490 distinct units after splitting at `;`/`~`; a separate runs-only extraction with the audit's boundary stripping gives 488. No candidate matched exactly or at ≥0.72 | **0** |
 | Highest ratio, full fixed record vs prior record | **0.400** (`No coloqué las etiquetas en la tapa.`) |
 | Highest ratio, any span vs any prior string | **0.667** (`No encontramos el recibo en todo el día` vs B26 `No guardes el recibo en el sobre`) |
 | Highest similarity to a source exemplar | **0** at ≥0.72 |
@@ -73,16 +73,17 @@ The prior corpus build reported **644 records / 526 spans (524 unique)**, matchi
 | P34-C10 | linked | constituent-scope | Era necesario no bloquear la salida |
 | P34-C11 | linked | constituent-scope | No coloqué las etiquetas en la tapa |
 | P34-C12 | linked | constituent-scope | No fijé el cartel en la puerta. Se rompió antes de que pudiera colocarlo |
-| P34-C13 | negative | — | No llamó nadie desde recepción |
-| P34-C14 | negative | — | Ningún huésped pidió otra almohada |
-| P34-C15 | negative | — | No todos los cajones estaban vacíos |
+| P34-C13 | negative | — | No llamó nadie |
+| P34-C14 | negative | — | Ningún huésped |
+| P34-C15 | negative | — | No todos los cajones |
 | P34-C16 | negative | — | Clara no solo reparó la bisagra, sino que también pulió el tirador |
 
 Span rules as the GO states them: C01–C05 take the full ES without its final period, and C04 drops the initial em dash
 while keeping the internal question mark and the second dash; C06–C12 also take the full ES without the final period,
-except C08, which drops the initial em dash and keeps its internal punctuation; C12 includes both sentences. C13–C16
-take the full ES without the final period and carry only `start`, `end` and `text`. All 16 spans are literal Unicode
-slices of the unchanged ES.
+except C08, which drops the initial em dash and keeps its internal punctuation; C12 includes both sentences. C13–C15 take
+the short phrases the GO specifies — `No llamó nadie`, `Ningún huésped`, `No todos los cajones` — and C16 takes the full
+ES without the final period; all four carry only `start`, `end` and `text`. All 16 spans are literal Unicode slices of the
+unchanged ES. FIX-01 corrected C13–C15, which the first submission had annotated as full sentences.
 
 ## 5. Reference pair
 
@@ -127,16 +128,17 @@ case or in the reference pair.
 | The same position can support a narrower contrast | §48.2a–c, §48.4a | correct; the batch does not treat position alone as decisive |
 | Scope is a syntactic domain; focus is the rejected alternative | §48.4a, §40.6a–c | correct |
 | A corrective continuation asserts a positive alternative | §48.2b, §40.6l–m | correct |
-| An affirmative clause with a negated adjunct still asserts its event | §40.6a (other elements in scope are unaffected), §40.6m | correct |
+| An affirmative clause with a negated adjunct still asserts its event | §40.6a (in the focused reading the other elements in scope are described as unaffected, which characterises that reading rather than automatically asserting every positive remainder), §40.6m | correct |
 | A question can present background as given without proving it | §48.2e (rejected content read as supposed or expected), C08 explanation | correct; the batch says the reply does not prove the event |
-| Absence of obligation differs from obligation not to do | §28.6a–b (radical vs epistemic readings of negated modals), §28.6m | correct; the batch keeps the two operators apart and states neither shows what happened |
+| Absence of obligation differs from obligation not to do | compositional: §28.6a–b give the radical/epistemic context only, and §28.6m illustrates a particular counterfactual use | correct, and the ledger `limit` now states that the operator-order contrast follows from composing negation with necessity, not from the radical/epistemic split |
 | A negated adjunct does not guarantee the event happened | §48.2b (a focus does not force a substitute), §40.6b | correct; C05 says exactly this |
 | Negative concord is one statement | §48.3a | correct; boundary only, one sentence in `usage` |
 
-**Source evidence versus inference.** §28.6a–b supports the radical/epistemic split of modal periphrases and shows a
-negated modal with two readings; it does not tabulate the scope of negation for every modal. The
-`not(required(P))` versus `required(not(P))` contrast in the batch is therefore an elementary compositional consequence
-of that split, and the ledger `limit` says so. No claim rests on a search snippet or a PCIC index, and no source is said
+**Source evidence versus inference.** §28.6a–b are contextual evidence only: they set out the radical/epistemic split of
+modal periphrases and show a negated modal with two readings, but they do not tabulate the scope of negation for every
+modal. §28.6m illustrates one counterfactual reading and is not evidence about whether the batch's necessity sentences
+were complied with. The `not(required(P))` versus `required(not(P))` contrast is an elementary compositional consequence
+of negating an expression of necessity, and the ledger `limit` says so explicitly. No claim rests on a search snippet or a PCIC index, and no source is said
 to discuss the batch's invented cases.
 
 ## 8. Tests actually run
@@ -173,7 +175,7 @@ to discuss the batch's invented cases.
 | 3 — annotated span | spans = prior record / prior span / prior component / source exemplar | **0 / 0 / 0 / 0** |
 | 3 — short spans | spans under three words | **0** |
 | Learner illustrations | 9 draft illustrations present verbatim; = prior record / prior span / source | **9 present; 0 / 0 / 0** |
-| Near-verbatim | substantive units vs 488 source units across five NGLE pages, leading-word deletion + containment + ratio ≥0.85 | **0** |
+| Near-verbatim | substantive units vs source units across five NGLE pages (488 by the audit's runs-only extraction), leading-word deletion + containment + ratio ≥0.85 | **0** |
 | Structure | IDs, strings, order, 12 linked / 4 negative, spans, allowlist, refs, no readings | **PASS** |
 | Source copy | ledger sentence level (≥6 words) vs source units | **0** |
 | English | no concatenated alternatives | **PASS** |
@@ -206,9 +208,9 @@ NGLE modal passage was located via the official page anchors and read directly. 
 
 ## 11. Boundaries observed
 
-C13 is negative concord (`No llamó nadie`); C14 has a preverbal negative expression (`Ningún huésped`); C15 is a
-universal-quantifier scope case (`No todos los cajones`); C16 is additive `no solo … sino que también`, which asserts both
-actions. The batch does not claim that C13 or C14 lack clausal negation, and it does not infer from C15 that some drawers
+C13 is negative concord; C14 has a preverbal negative expression; C15 is a universal-quantifier scope case; C16 is
+additive `no solo … sino que también`, which asserts both actions. These four are pedagogical boundary controls, not
+evidence that clausal negation is absent from them. The batch does not claim that C13 or C14 lack clausal negation, and it does not infer from C15 that some drawers
 were full. C05 is deliberately discussed as whole-proposition denial, not as a unique constituent reading; its
 explanation states that no exclusive priority is asserted. No global taxonomy, frequency, dialect or universal
 focus inference appears in the batch.
@@ -231,9 +233,9 @@ structure gates. No off-topic mechanical check was added.
 
 - The near-verbatim check is heuristic (containment, leading-word deletion, token ratio); it is a check, not proof of
   exhaustive originality.
-- Source-exemplar extraction covers emphasis-marked runs on the five NGLE pages only, so 488 substantive units is a floor.
-- The modal-operator contrast is a compositional reading of §28.6a–b and §28.6m, which describe the radical/epistemic
-  split and a counterfactual use but do not formalize negation scope for modals.
+- Source-exemplar extraction covers emphasis-marked runs on the five NGLE pages only. The page yielded 477 runs / 451 distinct runs, and 488 distinct units under the audit's extraction; both are floors, not an exhaustive inventory of source examples.
+- The modal-operator contrast is compositional: §28.6a–b give radical/epistemic context and §28.6m a counterfactual use,
+  but none of them formalizes negation scope for modals or speaks to compliance in these examples.
 - C05 tests scope overlap rather than a unique label; the batch reports it as whole-proposition denial without claiming
   that this is the only possible analysis.
 - The focus-placement observations in §40.6b are tendencies, not rules; the batch says no universal focus inference is

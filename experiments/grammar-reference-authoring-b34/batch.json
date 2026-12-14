@@ -5,7 +5,7 @@
   {
    "id": "scope.clausal-negation",
    "pattern": "clausal no and the focus of negation",
-   "function": "A preverbal no in a neutral declarative denies the affirmative proposition in the situation being described, and that denial does not by itself decide what happened at another time or who did something else. The negation may reach the whole clause or a single constituent, and the alternative it rejects may be stated, presented as given, suggested or left open. What a sentence does not assert should not be read in as established.",
+   "function": "A preverbal no in a neutral declarative denies the affirmative proposition in the situation being described, and that denial does not by itself decide what happened at another time or who did something else. Negation can reject a proposition or contrast a particular constituent; a constituent singled out for contrast may lie within a broader syntactic scope. An alternative may be asserted, suggested by context or left open. What a sentence does not assert should not be read in as established.",
    "usage": "Spanish often places no before the verb to deny a statement. In El ascensor no funcionó durante la inspección, the speaker denies that the lift worked in the situation being described. This does not tell us whether it worked on another occasion.\n\nThe same word order can leave more than one interpretation open. Consider No guardé las facturas en el archivador. Perhaps I did not file the invoices at all, or perhaps I filed them somewhere else. The sentence alone does not establish that I filed them. A question about their location or a contrasting continuation can make the intended reading clearer.\n\nIn No guardé las facturas en el archivador, sino en una carpeta azul, the continuation explicitly says where I filed them instead. The action is established by the correction, not simply by the negative word. In Pintó el marco con una brocha, no con un rodillo, the affirmative part already states that the frame was painted. The negative part rejects one instrument.\n\nA question may also supply background. If someone asks ¿Con qué abrió la caja? and receives No con una llave, the exchange treats the opening as given for the purposes of the conversation. The negative reply alone would not establish that the box was opened.\n\nPay attention to words expressing necessity. No es obligatorio entregar una copia means that handing in a copy is not required. Es obligatorio no divulgar los datos says that the information must not be disclosed. Neither statement tells us what anyone actually did.\n\nSpanish also allows no with a following negative expression, as in No recibimos ninguna respuesta. This is one negative statement, not two negatives cancelling each other. When a sentence contains a contrast or an expression of necessity, look beyond the position of no to see what the speaker is denying and what, if anything, the rest of the text establishes.",
    "example": {
     "es": "No archivó el contrato en la oficina.",
@@ -76,7 +76,7 @@
      ]
     }
    ],
-   "explanation": "The denial covers the whole working day and does not claim a failure for all time. It leaves open whether the receipt exists or is found later."
+   "explanation": "The denial covers the whole day named in the sentence, not all time. It leaves open whether the receipt is found later."
   },
   {
    "id": "P34-C04",
@@ -130,7 +130,7 @@
      ]
     }
    ],
-   "explanation": "The corrective continuation asserts the move to the attic. The painting move is established by the correction, not by the negative word on its own."
+   "explanation": "The corrective continuation asserts the move to the attic. The move of the paintings is established by the correction, not by the negative word on its own."
   },
   {
    "id": "P34-C07",
@@ -148,7 +148,7 @@
      ]
     }
    ],
-   "explanation": "The affirmative clause asserts the cutting, and the negative part rejects one instrument. The sentence does not suggest that nothing was cut."
+   "explanation": "The affirmative clause asserts the cutting, and the negative part rejects one instrument."
   },
   {
    "id": "P34-C08",
@@ -248,8 +248,8 @@
    "links": [
     {
      "start": 0,
-     "end": 30,
-     "text": "No llamó nadie desde recepción"
+     "end": 14,
+     "text": "No llamó nadie"
     }
    ],
    "explanation": "The negative indefinite after the verb is one negative statement together with no, not a second denial."
@@ -262,8 +262,8 @@
    "links": [
     {
      "start": 0,
-     "end": 34,
-     "text": "Ningún huésped pidió otra almohada"
+     "end": 14,
+     "text": "Ningún huésped"
     }
    ],
    "explanation": "A negative expression before the verb carries the negation here, without a separate no."
@@ -276,11 +276,11 @@
    "links": [
     {
      "start": 0,
-     "end": 35,
-     "text": "No todos los cajones estaban vacíos"
+     "end": 20,
+     "text": "No todos los cajones"
     }
    ],
-   "explanation": "The denial concerns a universal quantifier. It does not assert as a consequence that some drawers were full."
+   "explanation": "The negation rejects the claim that every drawer was empty. On the ordinary reading, at least one drawer was not empty; that does not mean any drawer was completely full, nor does it establish that any drawer was empty."
   },
   {
    "id": "P34-C16",
