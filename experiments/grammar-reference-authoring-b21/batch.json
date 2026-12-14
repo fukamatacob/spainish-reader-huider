@@ -1,0 +1,343 @@
+{
+ "version": 1,
+ "batch_id": "B21",
+ "entries": [
+  {
+   "id": "tense.present-frames",
+   "pattern": "present indicative form read through its temporal context",
+   "function": "The present indicative form covers several temporal readings. Time expressions, lexical meaning and discourse decide whether it points to the current period, a recurring practice, a planned future or a narrated past; the form alone does not fix the reading.",
+   "usage": "The Spanish present indicative does not always describe something happening at this exact instant. Look at the verb together with its time expressions and the surrounding text.\n\nA current reading may report an event as it happens: Te escucho desde el pasillo (I can hear you from the hallway). It can also describe a state or situation that extends over the present period: Durante esta temporada trabajo en el puerto (I am working at the port this season). The person need not be working at the moment of speaking. A present state need not be permanent. English may use a simple present or a progressive depending on the meaning; Spanish can also use estar with a gerund for an ongoing action, but the two constructions are not interchangeable everywhere.\n\nA habitual reading describes a recurring practice, not one particular occurrence: Los martes practico con el coro. Frequency expressions and the surrounding context help identify this reading; an explicit frequency expression is not required. A routine need not be occurring right now. A general property, such as El vidrio deja pasar la luz, is another use of the present and is not literally a repeated action.\n\nA future time expression or an established plan can give the same present morphology a prospective reading: El próximo lunes comienza la mudanza. The speaker presents a plan or expected event as future, not as already happening; this does not guarantee that the event will take place.\n\nIn a biography or past narrative, the present can refer to an earlier time: En 1932, el taller cambia de dueño. A date or a preceding passage can establish the past viewpoint, and a narrative may switch between past and present forms. English may retain the historical present or use the past. Neither reading changes the Spanish verb into past morphology.\n\nA bare present form can leave the distinction open. Other uses, including commands expressed with the indicative, are outside this article's four-way contrast.",
+   "example": {
+    "es": "En este instante, el técnico ajusta el microscopio.",
+    "en": "At this moment, the technician is adjusting the microscope."
+   },
+   "contrast": {
+    "es": "Mañana a esta hora, el técnico ajusta el microscopio.",
+    "en": "Tomorrow at this time, the technician will adjust the microscope.",
+    "distinction": "Both sentences have the same subject, the same predicate and the same present form. In the first, en este instante anchors the event at the moment of speaking. In the second, mañana a esta hora shifts the same form to a future time, so it is read as a plan or expectation, not as something already happening. The shape of the verb does not change."
+   },
+   "claim_ids": [
+    "current",
+    "habitual",
+    "scheduled",
+    "historical"
+   ],
+   "uncertainty": "A bare present form can stay open between readings, and generic or directive uses are neighbouring uses outside this four-way contrast. No reading implies that an event is certain or that it has already happened. The article does not claim a paradigm, frequency or dialect distribution."
+  }
+ ],
+ "cases": [
+  {
+   "id": "P21-C01",
+   "es": "En este momento oigo un zumbido detrás de la pared.",
+   "en": "Right now I hear a humming behind the wall.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 31,
+     "text": "En este momento oigo un zumbido",
+     "topic": "tense.present-frames",
+     "claim_ids": [
+      "current"
+     ]
+    }
+   ],
+   "explanation": "En este momento anchors the perception at the moment of speaking. The sentence does not say what causes the humming or where exactly it comes from."
+  },
+  {
+   "id": "P21-C02",
+   "es": "Mientras hablamos, la grúa levanta el contenedor.",
+   "en": "As we speak, the crane is lifting the container.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 48,
+     "text": "Mientras hablamos, la grúa levanta el contenedor",
+     "topic": "tense.present-frames",
+     "claim_ids": [
+      "current"
+     ]
+    }
+   ],
+   "explanation": "Mientras hablamos ties the lifting to the current exchange: the action is in progress as the speakers talk. It does not say the lift is finished."
+  },
+  {
+   "id": "P21-C03",
+   "es": "Este mes vivo en casa de mi hermana mientras arreglan mi piso.",
+   "en": "This month I am living at my sister's while they fix my flat.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 35,
+     "text": "Este mes vivo en casa de mi hermana",
+     "topic": "tense.present-frames",
+     "claim_ids": [
+      "current"
+     ]
+    }
+   ],
+   "explanation": "Este mes extends the situation over the current period, not a single instant. The while-clause explains the arrangement; the sentence does not give the exact moving date and makes no ownership claim."
+  },
+  {
+   "id": "P21-C04",
+   "es": "Ahora necesito una contraseña para entrar.",
+   "en": "Right now I need a password to get in.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 29,
+     "text": "Ahora necesito una contraseña",
+     "topic": "tense.present-frames",
+     "claim_ids": [
+      "current"
+     ]
+    }
+   ],
+   "explanation": "Ahora presents a current requirement; it need not be a mathematical instant. The sentence does not say the password was accepted or that access succeeded."
+  },
+  {
+   "id": "P21-C05",
+   "es": "Cada jueves, el panadero reparte los pedidos en bicicleta.",
+   "en": "Every Thursday, the baker delivers the orders by bicycle.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 44,
+     "text": "Cada jueves, el panadero reparte los pedidos",
+     "topic": "tense.present-frames",
+     "claim_ids": [
+      "habitual"
+     ]
+    }
+   ],
+   "explanation": "Cada jueves marks a weekly recurring practice. It does not say today's delivery has already taken place."
+  },
+  {
+   "id": "P21-C06",
+   "es": "Cuando llueve, mi abuelo guarda las macetas bajo techo.",
+   "en": "When it rains, my grandfather puts the flowerpots under cover.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 43,
+     "text": "Cuando llueve, mi abuelo guarda las macetas",
+     "topic": "tense.present-frames",
+     "claim_ids": [
+      "habitual"
+     ]
+    }
+   ],
+   "explanation": "Here cuando means whenever, and the pair forms a recurring pattern. The sentence does not say it is raining now."
+  },
+  {
+   "id": "P21-C07",
+   "es": "Normalmente reviso las facturas antes del desayuno.",
+   "en": "I usually check the invoices before breakfast.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 31,
+     "text": "Normalmente reviso las facturas",
+     "topic": "tense.present-frames",
+     "claim_ids": [
+      "habitual"
+     ]
+    }
+   ],
+   "explanation": "Normalmente marks a routine, not a universal rule: the speaker does not check the invoices every single time."
+  },
+  {
+   "id": "P21-C08",
+   "es": "Según el programa de mañana, la primera charla comienza a las nueve.",
+   "en": "According to tomorrow's programme, the first talk starts at nine.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 29,
+     "end": 67,
+     "text": "la primera charla comienza a las nueve",
+     "topic": "tense.present-frames",
+     "claim_ids": [
+      "scheduled"
+     ]
+    }
+   ],
+   "explanation": "The programme supplies the future anchor, so comienza is read as a scheduled event. It reports the programme, not a guarantee that the talk will begin on time."
+  },
+  {
+   "id": "P21-C09",
+   "es": "El próximo miércoles firmamos el contrato; ya tenemos cita.",
+   "en": "Next Wednesday we sign the contract; we already have an appointment.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 41,
+     "text": "El próximo miércoles firmamos el contrato",
+     "topic": "tense.present-frames",
+     "claim_ids": [
+      "scheduled"
+     ]
+    }
+   ],
+   "explanation": "Firmamos can be present or preterite in form, but el próximo miércoles selects the prospective present reading. Ya tenemos cita is a current state and is not the scheduled event itself."
+  },
+  {
+   "id": "P21-C10",
+   "es": "El mes que viene nos mudamos; ya está firmado el contrato de alquiler.",
+   "en": "Next month we are moving; the rental contract is already signed.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 28,
+     "text": "El mes que viene nos mudamos",
+     "topic": "tense.present-frames",
+     "claim_ids": [
+      "scheduled"
+     ]
+    }
+   ],
+   "explanation": "Mudamos is likewise a syncretic form, and el mes que viene selects the prospective reading. The signed contract is a separate current state; it does not prove the move has already happened."
+  },
+  {
+   "id": "P21-C11",
+   "es": "En 1924, la cooperativa abre su primera tienda y dos años después inaugura un almacén.",
+   "en": "In 1924, the cooperative opens its first shop and two years later opens a warehouse.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 85,
+     "text": "En 1924, la cooperativa abre su primera tienda y dos años después inaugura un almacén",
+     "topic": "tense.present-frames",
+     "claim_ids": [
+      "historical"
+     ]
+    }
+   ],
+   "explanation": "The dates place two events in the past, and the present forms narrate them as historical present. The sentence reports the account; it makes no independent historical verification."
+  },
+  {
+   "id": "P21-C12",
+   "es": "En 1987, la investigadora presenta el prototipo en una feria.",
+   "en": "In 1987, the researcher presented the prototype at a fair.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 47,
+     "text": "En 1987, la investigadora presenta el prototipo",
+     "topic": "tense.present-frames",
+     "claim_ids": [
+      "historical"
+     ]
+    }
+   ],
+   "explanation": "The date establishes the past viewpoint, so presenta is a historical present. This is a controlled example; the sentence does not say the prototype worked or succeeded."
+  },
+  {
+   "id": "P21-C13",
+   "es": "Ayer esperaba el ascensor cuando de pronto se apagan las luces.",
+   "en": "Yesterday I was waiting for the lift when suddenly the lights went out.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 33,
+     "end": 62,
+     "text": "de pronto se apagan las luces",
+     "topic": "tense.present-frames",
+     "claim_ids": [
+      "historical"
+     ]
+    }
+   ],
+   "explanation": "Ayer and esperaba set a past narrative, and de pronto plus the present se apagan marks a sudden turn inside it. It is narrative present, not a current outage or an imperfect; no cause is given."
+  },
+  {
+   "id": "P21-C14",
+   "es": "Riego las plantas.",
+   "en": "I water the plants.",
+   "status": "ambiguous",
+   "links": [
+    {
+     "start": 0,
+     "end": 17,
+     "text": "Riego las plantas",
+     "topic": "tense.present-frames",
+     "claim_ids": [
+      "current",
+      "habitual"
+     ]
+    }
+   ],
+   "explanation": "With no time expression or context, the bare present can mean I am watering the plants now or I water them regularly. Neither reading is forced. In context, 'I am watering the plants' renders the current reading; the English here keeps the open, unspecific sense.",
+   "readings": [
+    "watering the plants at this moment (current)",
+    "watering them as a regular practice (habitual)"
+   ]
+  },
+  {
+   "id": "P21-C15",
+   "es": "El viernes pasado revisé los inventarios.",
+   "en": "Last Friday I checked the inventories.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 18,
+     "end": 24,
+     "text": "revisé"
+    }
+   ],
+   "explanation": "Revisé is a past preterite form, not a present form, so it is outside this article's scope. It is grammatical; the sentence just does not illustrate a present reading."
+  },
+  {
+   "id": "P21-C16",
+   "es": "Mañana abrirán la sala de exposiciones.",
+   "en": "Tomorrow they will open the exhibition room.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 7,
+     "end": 14,
+     "text": "abrirán"
+    }
+   ],
+   "explanation": "Abrirán is a synthetic future form. Its meaning is prospective, but the morphology is future, so it is not a present-tense frame."
+  },
+  {
+   "id": "P21-C17",
+   "es": "Ojalá encuentres tus llaves.",
+   "en": "I hope you find your keys.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 6,
+     "end": 16,
+     "text": "encuentres"
+    }
+   ],
+   "explanation": "Encuentres is present subjunctive under ojalá, not indicative, so it is outside this article's topic."
+  },
+  {
+   "id": "P21-C18",
+   "es": "En este momento estoy ordenando los recibos.",
+   "en": "Right now I am sorting the receipts.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 16,
+     "end": 43,
+     "text": "estoy ordenando los recibos"
+    }
+   ],
+   "explanation": "Estar with a gerund is the progressive construction. Estoy is itself a present indicative form, but this sentence illustrates the progressive periphrasis, which the article treats as a neighbouring construction rather than one of its four target readings."
+  }
+ ]
+}

@@ -1,0 +1,76 @@
+{
+ "version": 1,
+ "sources": {
+  "ngle-23-5": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/el-presente-canto-i-caracterizaci%C3%B3n-de%C3%ADctica-los-presentes-generalizadores",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/el-presente-canto-i-caracterizaci%C3%B3n-de%C3%ADctica-los-presentes-generalizadores",
+   "section": "NGLE §23.5, §23.5a, §23.5d, §23.5e, §23.5f, §23.5g, §23.5h, §23.5i, §23.5j and §23.5k",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§23.5a states that the present expresses coincidence between the designated situation and the speech act in which it is uttered, but that this strict punctual reading is relatively uncommon because the point of utterance is an instant while the events or states expressed need not be momentary. §23.5d shows a present reporting a temporary episodic state that does not coincide exactly with the moment of speech; the speech moment is contained in an indeterminate interval. §23.5e describes the progressive present, used for situations in progress at the moment of utterance and alternating with canto ~ estoy cantando in appropriate frames. §23.5f notes that some state predicates accept estar plus gerund with a difference only of emphasis. §23.5g–h describe generalizing uses and note that quantificational adverbs like siempre or habitualmente induce event multiplication and may be understood though not expressed. §23.5i states that cuando means whenever or each time with an imperfective tense and induces a habitual reading. §23.5j–k describe characterizing or descriptive present uses for properties, and note that habits easily become properties.",
+   "limit": "§23.5 characterizes deictic and generalizing present uses; it does not give frequencies or dialect distribution and does not fix one analysis of the generic present's anchoring."
+  },
+  "ngle-23-6": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/el-presente-canto-ii-presentes-retrospectivos-y-prospectivos-otros-usos-del-presente",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/el-presente-canto-ii-presentes-retrospectivos-y-prospectivos-otros-usos-del-presente",
+   "section": "NGLE §23.6, §23.6a, §23.6b, §23.6c, §23.6d, §23.6l, §23.6n and §23.6o",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§23.6a recalls the current, property, habitual and extended-state readings and defines the historical present as the one that moves the point of speech to a past moment, characteristic of biographies and historiographic description. §23.6b states that the shift reorients dependent tenses, so they are anchored in the historical present rather than in the speech moment. §23.6c notes that the reorientation can be altered in conversation and that temporal anchoring can work without a historical present. §23.6d distinguishes present-tense captions describing past facts from the historical present. §23.6l distinguishes the narrative present from the historical present: it is compatible with past events it often follows, breaking the sequence, and is favoured by markers of a sudden turn such as de pronto plus present or cuando plus present after an imperfect. §23.6n defines the prospective present as referring to events later than the speech moment but, with few exceptions, needing a complement or context that places the action later; it is characteristic of commitments, firm statements, plans and programmed events whose occurrence is not doubted. §23.6o describes the directive present used for orders, instructions and requests.",
+   "limit": "§23.6 describes retrospective and prospective present uses; it explicitly allows rare exceptions to the need for a future anchor and does not claim frequencies or that every scheduled statement is objectively certain."
+  },
+  "gtg-presente": {
+   "url": "https://www.rae.es/gtg/presente-de-indicativo",
+   "retrieved_url": "https://temporalweb.asale.org/gtg/presente-de-indicativo",
+   "section": "GTG, presente de indicativo — definition and información complementaria",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "The entry defines the present indicative as an absolute tense of the indicative with imperfective aspect that expresses coincidence between the designated situation and the speech act, notes that the coincidence may be punctual or occupy a wider lapse containing the speech moment (the continuous present), and lists generic, progressive, historical, narrative and prospective uses. It notes that the progressive present alternates with estar plus gerund, that the historical and narrative present shift the point of speech to a past moment, and that the prospective present refers to later events and is characteristic of commitments, coming events taken as certain, threats and categorical instructions.",
+   "limit": "The entry is a terminological definition; it gives no frequencies or dialect claims and does not decide every borderline sentence."
+  }
+ },
+ "topics": [
+  {
+   "topic": "tense.present-frames",
+   "claims": [
+    {
+     "id": "current",
+     "claim": "A present indicative form can report a situation contemporaneous with the speech moment, either as an event in progress or as a state or situation extending over an indeterminate present period that contains the speech moment. The speaker or subject need not be doing the action at the exact instant, and the state need not be permanent. English may render this with a simple present or a progressive; Spanish also has estar plus gerund, and the two are not interchangeable in every frame.",
+     "status": "supported",
+     "sources": [
+      "ngle-23-5",
+      "gtg-presente"
+     ]
+    },
+    {
+     "id": "habitual",
+     "claim": "A present indicative form can describe a recurring practice rather than a single occurrence. Frequency expressions and context help identify the reading, and an explicit frequency word is not required; cuando can mean whenever and induce the habitual reading with an imperfective tense. The routine need not be happening now. Generic properties are a neighbouring use and are not literally repeated actions.",
+     "status": "supported",
+     "sources": [
+      "ngle-23-5",
+      "gtg-presente"
+     ]
+    },
+    {
+     "id": "scheduled",
+     "claim": "A present indicative form can refer to a planned or expected future situation, typically when a future time expression or the context supplies the later anchor; the prospective present generally needs such an anchor, though sources allow rare exceptions. It is characteristic of plans, programmes, commitments and scheduled events. The speaker presents the situation as future, which does not by itself guarantee that it will occur. (Canonical catalog equivalence: this local claim maps to tense.future-time.futurate-present.)",
+     "status": "supported",
+     "sources": [
+      "ngle-23-6",
+      "gtg-presente"
+     ]
+    },
+    {
+     "id": "historical",
+     "claim": "A present indicative form can refer to a past time, either as a historical present in biography and historiographic description, where the point of speech shifts to the past and dependent tenses follow it, or as a narrative present inside a past narration, often breaking the sequence and favoured by markers of a sudden turn. The form stays present; it does not become past morphology, and the reading depends on dates or surrounding discourse.",
+     "status": "supported",
+     "sources": [
+      "ngle-23-6",
+      "gtg-presente"
+     ]
+    }
+   ],
+   "operational_limit": "The map covers four contextual readings of the simple present indicative and a boundary against past, future and subjunctive morphology, the progressive periphrasis, and generic or directive uses. It does not treat the full tense system, aspect, frequency or dialect distribution."
+  }
+ ]
+}
