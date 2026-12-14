@@ -6,15 +6,15 @@
    "id": "se.reciprocal-reflexive",
    "pattern": "argumental clitic: reflexive (subject = object) or reciprocal (participants act on each other)",
    "function": "A reflexive clitic links the object to the subject, so one participant is both actor and affected; a reciprocal clitic links plural or coordinated participants that act on each other. The same forms and the same plural subjects can carry either reading, so the referents and the context decide.",
-   "usage": "A reflexive clitic says subject and affected participant are the same. El cocinero se quemó la mano: he is the one burned and the hand is his, with the body part as direct object and the affected person as indirect object. English often omits myself or himself: Marta se puso el abrigo means she put on her own coat, not that she dressed someone else.\n\nThe spelling me, te, se, nos, os does not decide; compare subject and object referents. Me is reflexive in Me miro en el espejo but not in Ella me peinó, where she is subject and I am object. Se covers both third-person numbers; usted or ustedes takes it with third-person agreement, and the subject can be unexpressed. A sí mismo, a sí misma or a sí mismos can make reflexivity explicit but is optional. Emphatic él mismo (he in person) is a different use, not a reflexive object. A reflexive clitic can also report something done at the subject's request, so personal execution is not implied.\n\nA reciprocal clitic says two or more participants act on one another. Las dos vecinas se prestaron un paraguas: each one lent to the other. Roles can be direct or indirect. The subject is normally plural or coordinated, though a singular collective can allow the reading. Nos, os and se are not special reciprocal forms. Cues like el uno al otro, unos a otros, entre sí and mutuamente can settle the reading and match the subject's person, though not required. Without one, context may decide or leave the sentence open; plural se alone does not prove reciprocity.\n\nOther uses share the form. Pelearse describes mutual conflict, but its se belongs to the verb, not to a reciprocal object. Passive se (Se vendieron dos bicicletas) and impersonal se (Se avisó a los bomberos) are separate readings, and a change-of-state like La puerta se abrió is neither reflexive nor reciprocal. Lexical and aspectual se also differ. Do not read the meaning from spelling alone.",
+   "usage": "A reflexive clitic refers back to the subject. In Me grabé durante el ensayo (I recorded myself during rehearsal), me is the direct object. In El cocinero se quemó la mano (the cook burned his hand), the hand is the direct object and se is the indirect object referring to the cook. English often omits a separate reflexive pronoun: Marta se puso el abrigo means she put on the coat.\n\nThe forms me, te, se, nos and os do not decide the reading by themselves: compare the subject and object referents. In Ella me peinó, she is the subject and I am the object, so me is not reflexive. Se serves both third-person numbers, including usted and ustedes with third-person agreement. The subject can be unexpressed. A sí mismo and corresponding forms such as a mí misma can clarify reflexivity but are not generally required. A reflexive construction may describe an action done at the subject's request; the explicit self-reinforcement in this reading is appropriate when the subject actually performs the action. Emphatic él mismo (he in person) is not a reflexive object.\n\nReciprocal clitics link participants who act on one another. Las dos vecinas se ofrecieron ayuda la una a la otra: each offered help to the other, with ayuda as direct object and se as indirect object. A plural or coordinated subject is usual; a singular collective can also allow reciprocity. Mutual action need not involve every possible pair or happen simultaneously. The same clitic forms can be reflexive. Cues include mutually (mutuamente), uno/otro expressions and entre phrases. Mutuamente is invariable; uno/otro expressions agree in number and, where appropriate, gender, with a preposition selected by the construction. Use entre nosotros for first-person plural and entre sí for third-person. Context can resolve the reading or leave it open.\n\nPelearse can convey mutual conflict without a reciprocal-object clitic. Passive, impersonal, change-of-state and aspectual se are other uses. The form alone does not determine the meaning.",
    "example": {
-    "es": "Los primos se saludaron a sí mismos en el vídeo.",
-    "en": "The cousins greeted themselves in the video."
+    "es": "Los dos ilustradores se retrataron a sí mismos con lápiz.",
+    "en": "The two illustrators drew portraits of themselves in pencil."
    },
    "contrast": {
-    "es": "Los primos se saludaron el uno al otro en la estación.",
-    "en": "The cousins greeted each other at the station.",
-    "distinction": "Both sentences have the same plural subject and the same verb, saludarse. In the first, the cue a sí mismos points to each cousin as both greeter and greeted: each one greeted himself. In the second, el uno al otro points to mutual action: each cousin greeted the other. Without the cue, the sentence would be open between the two readings."
+    "es": "Los dos ilustradores se retrataron el uno al otro con lápiz.",
+    "en": "The two illustrators drew portraits of each other in pencil.",
+    "distinction": "Both sentences have the same plural subject, the same verb and the same setting. In the first, a sí mismos makes each illustrator both the one portraying and the one portrayed: each portrayed himself. In the second, el uno al otro points to mutual action: each portrayed the other. In both, se is a direct-object clitic of retratar; only the explicit cue settles the reading, and without it the bare sentence can be ambiguous. Nothing establishes a medium beyond pencil."
    },
    "claim_ids": [
     "reflexive",
@@ -40,7 +40,7 @@
      ]
     }
    ],
-   "explanation": "Se is a direct object and a sí misma makes the reflexive reading explicit: Nuria is both photographer and subject. The sentence does not say whether she used a selfie pose or a particular device."
+   "explanation": "Se is a direct object and a sí misma makes the reflexive reading explicit: Nuria is both the person photographing and the person photographed. The sentence does not say whether she used a selfie pose or a particular device."
   },
   {
    "id": "P20-C02",
@@ -58,7 +58,7 @@
      ]
     }
    ],
-   "explanation": "Me is the reflexive indirect object and las uñas is the direct object. The nails are the speaker's ordinary reading. English does not need myself here."
+   "explanation": "Me is the reflexive indirect object and las uñas is the direct object. On the ordinary reading, the nails are the speaker's. English does not need myself here."
   },
   {
    "id": "P20-C03",
@@ -81,7 +81,7 @@
   {
    "id": "P20-C04",
    "es": "Cada participante se asignó a sí mismo una puntuación.",
-   "en": "Each participant gave himself a score.",
+   "en": "Each participant gave themselves a score.",
    "status": "linked",
    "links": [
     {
@@ -94,7 +94,7 @@
      ]
     }
    ],
-   "explanation": "Se is the indirect object and a sí mismo reinforces the reflexive reading; una puntuación is the direct object. The generic masculine cada participante does not establish the group's gender."
+   "explanation": "Se is the indirect object and a sí mismo reinforces the reflexive reading; una puntuación is the direct object. The generic masculine cada participante does not establish the group's gender or each referent's gender."
   },
   {
    "id": "P20-C05",
@@ -130,7 +130,7 @@
      ]
     }
    ],
-   "explanation": "Nos is the reciprocal indirect object, las facturas is the direct object, and unos a otros marks the mutual recipients. Nothing says every member sent one to every other, and nothing says the invoices were paid."
+   "explanation": "Nos is the reciprocal indirect object, las facturas is the direct object, and unos a otros marks the mutual recipients. Enviamos can be present or preterite, so the English past is one natural reading. Nothing says every member sent one to every other, and nothing says the invoices were paid."
   },
   {
    "id": "P20-C07",
@@ -207,7 +207,7 @@
      ]
     }
    ],
-   "explanation": "A sí mismos makes the reflexive reading explicit: each brother is drawer and subject of the drawing. The cue disambiguates what the bare se would have left open."
+   "explanation": "A sí mismos makes the reflexive reading explicit: each brother is both the person doing the drawing and the person depicted. The cue disambiguates what the bare se would have left open."
   },
   {
    "id": "P20-C11",
@@ -295,7 +295,7 @@
      "text": "se tomó todo el café"
     }
    ],
-   "explanation": "This is an aspectual use in a transitive frame: todo el café expresses quantity or completeness. The clitic is not a reflexive recipient, and the sentence does not settle a general analysis of aspectual se."
+   "explanation": "This is an aspectual use in a transitive frame: in this affirmative sentence todo el café expresses quantity or completeness. The clitic is not a reflexive recipient, and the sentence does not settle a general analysis of aspectual se."
   },
   {
    "id": "P20-C17",
