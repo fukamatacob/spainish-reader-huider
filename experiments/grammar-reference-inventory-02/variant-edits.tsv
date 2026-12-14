@@ -25,3 +25,8 @@ degree.comparison	ratio		Multiplicative or partitive comparison conveys a ratio 
 clause.time-order	averted-before		Preemption or preference can make the subordinate event unreal rather than merely later.
 clause.purpose	discourse-purpose frustrated-outcome		Separate purpose of speaking from ordinary intended outcome and from rhetorical anti-purpose.
 condition.alternatives	implicit-condition		An antecedent can be conveyed by noncanonical form without si.
+scope.distribution	domain-variety		A variety across a domain differs from a claim universally quantified over every item.
+scope.indefinite-specific	negative-domain		Negative person, thing or recoverable group reference differs independently of concord position.
+relative.free	quantity-degree		Quantifier-like free relative can stand for a variable amount.
+determiner.identifiability	contracted-definite distribution indefinite-associative		Article contraction, co-occurrence and associated indefinite reference remain distinct recognition problems.
+nominal.proper-article	named-recategorization		Referent can shift from unique bearer to exemplar or artifact; retain bare-name baseline.
