@@ -6,7 +6,7 @@
    "id": "se.lexical",
    "pattern": "pronominal verb frame: clitic + verb, often with a governed preposition",
    "function": "Some Spanish verbs carry an unstressed pronoun as part of their lexical frame. The pronoun agrees with the subject and does not name a separate participant; alternating verbs may use the same root in a pronominal and a nonpronominal frame with different meanings or argument structure.",
-   "usage": "Many Spanish verbs normally appear with an unstressed pronoun — me, te, se, nos, os, se, with se serving both third-person numbers — that agrees with the subject. Se arrepintió de su decisión; no se atreve a responder. In these verbs the pronoun belongs to the verb's own lexical frame; it does not name a separate participant done to, and it is not an independent direct or indirect object. It should not be translated mechanically as 'oneself'. Many of these verbs also select a fixed preposition, so the pattern to learn is the whole frame: arrepentirse de, atreverse a, jactarse de, quejarse de, abstenerse de. In an attached form such as abstenernos, the same pronoun and agreement are present.\n\nSome verbs have no ordinary modern form without the pronoun, such as arrepentirse, atreverse and jactarse; grammar calls these inherently pronominal. Not every pronominal verb is inherent, however. Many alternate with a plain form, and a few have rare, historical or regional counterparts without the pronoun. A missing plain form in everyday Spanish is therefore not proof that one never existed, and the label says little about meaning.\n\nOther verbs keep both frames with related but different meanings or argument structures. Acordar algo is to agree or decide something; acordarse de algo is to remember it. Despedir a alguien can mean to dismiss someone, for example from a job; despedirse de alguien means to say goodbye. Olvidar algo and olvidarse de algo both mean to forget, so here the pronoun changes the frame more than the core meaning, and olvidarse also has a transitive use with a direct object. A nonpronominal member of these pairs is a contrast partner, not an instance of lexical se. Deciding something does not mean it happened, and saying goodbye does not mean the separation is permanent.\n\nOther readings share the same shape. A reflexive object (se maquilló a sí misma), a reciprocal one (se prestaron libros), passive se (se repararon las persianas) and impersonal se (se entrevistó a los aspirantes) are not lexical pronominal verbs. Form alone does not decide; context does.",
+   "usage": "Many Spanish verbs take an unstressed pronoun — me, te, se, nos, os, se (se for both third-person numbers) — agreeing with the subject in person and number: Se arrepintió de su decisión. It belongs to the verb's lexical frame, not to a separate participant who receives the action or an independent object, and is not 'oneself'. Many select a preposition, with alternatives: arrepentirse de, atreverse a or con, quejarse de, abstenerse de (abstenernos).\n\nVerbs with no ordinary modern form without the pronoun in their usual sense — arrepentirse, atreverse, jactarse — are inherently pronominal. Not all pronominal verbs are inherent: many alternate with a plain form. Some have rare, archaic or regional counterparts: an old transitive atrever, and plain quejar is now rare. A missing plain form is no proof one never existed.\n\nOther verbs keep both frames with different meanings. Acordar algo is to agree or decide something; acordarse de algo is to remember it. Despedir a alguien can mean to dismiss someone from a job, but also to see someone off; despedirse de alguien means to say goodbye. Olvidar algo and olvidarse de algo both mean to forget: the pronoun changes the frame, not the meaning, and olvidarse can take a direct object. Nonpronominal members are contrast partners, not lexical se. Agreeing on a future action does not establish it was carried out; saying goodbye need not mean permanent separation, nor need forgetting.\n\nOther uses share these forms. In El fotógrafo se retrató a sí mismo, se refers back to the subject as a direct object. In Las vecinas se prestaron herramientas la una a la otra, it marks the reciprocal recipient. Se instalaron tres cámaras has a passive reading; Se atendió a los clientes por orden de llegada is impersonal. El barniz se agrietó illustrates a change of state, while Pablo se bebió toda la limonada illustrates an aspectual use in a transitive frame. Those last two patterns are outside this article's narrow scope, though they can also involve nonargumental clitics. Form alone does not distinguish the readings; context and the verb frame matter.",
    "example": {
     "es": "La comisión acordó adelantar la junta al martes.",
     "en": "The committee agreed to move the meeting up to Tuesday."
@@ -58,12 +58,12 @@
      ]
     }
    ],
-   "explanation": "Atreverse is pronominal and selects a. The clitic agrees with tú and is not the person dared. The question asks about daring; it does not say that anyone actually crossed."
+   "explanation": "Atreverse is pronominal and selects a. The clitic agrees with tú and is not a separate object. The question asks about daring; it does not say that anyone actually crossed."
   },
   {
    "id": "P19-C03",
    "es": "Se jactaban de conocer a todos los músicos del festival.",
-   "en": "They used to boast about knowing every musician at the festival.",
+   "en": "They boasted about knowing every musician at the festival.",
    "status": "linked",
    "links": [
     {
@@ -76,7 +76,7 @@
      ]
     }
    ],
-   "explanation": "Jactarse is pronominal and takes de. The clitic agrees with the third-person plural subject and is not a separate participant. The sentence reports a boast, not verified knowledge of every musician."
+   "explanation": "Jactarse is pronominal and takes de. The clitic agrees with the third-person plural subject and is not a separate participant. The English past tense is one possible reading of the imperfect and does not establish a repeated habit. The sentence reports a boast, not verified knowledge of every musician."
   },
   {
    "id": "P19-C04",
@@ -94,7 +94,7 @@
      ]
     }
    ],
-   "explanation": "Abstenerse is pronominal and takes de; in the attached form abstenernos the pronoun matches the first-person plural subject. The sentence states a preference, not that the group actually abstained."
+   "explanation": "Abstenerse is pronominal and takes de; in the attached form abstenernos the pronoun matches the first-person plural subject. Preferimos can be present or preterite, so the English present is one reading. The sentence states a preference, not that the group actually abstained."
   },
   {
    "id": "P19-C05",
@@ -148,7 +148,7 @@
      ]
     }
    ],
-   "explanation": "Acordarse de means to remember; the clitic agrees with the speaker and is part of the frame. Without the pronoun, acordar would mean to agree or decide, not to remember. Seeing the map triggered the memory; nothing here says the speaker decided anything."
+   "explanation": "Acordarse de means to remember; the clitic agrees with the speaker and is part of the frame. Without the pronoun, acordar would mean to agree or decide, not to remember. Al ver el mapa supplies temporal context and may suggest what prompted the memory, but it is not proof of cause. Nothing here says the speaker decided anything."
   },
   {
    "id": "P19-C08",
@@ -184,7 +184,7 @@
      ]
     }
    ],
-   "explanation": "Despedirse de means to say goodbye; the clitic agrees with the third-person singular subject and is part of the frame. It is not the nonpronominal despedir a alguien. Saying goodbye does not necessarily mean a permanent separation, and the sentence does not state that anyone boarded."
+   "explanation": "Despedirse de means to say goodbye; the clitic agrees with the third-person singular subject and is part of the frame. It is not the nonpronominal despedir a alguien. The natural reading is that the goodbye came before boarding, which can suggest actual boarding, but the goodbye alone does not establish it; the separation also need not be permanent, and the sentence does not identify the subject's gender."
   },
   {
    "id": "P19-C10",
@@ -202,7 +202,7 @@
      ]
     }
    ],
-   "explanation": "This is the nonpronominal frame: olvidar with a direct object, el código. It contrasts with olvidarse de, which expresses the same ordinary forgetting through a different frame. It does not mean the speaker forgot himself."
+   "explanation": "This is the nonpronominal frame: olvidar with a direct object, el código. It contrasts with olvidarse de, which expresses the same ordinary forgetting through a different frame. It does not mean forgetting oneself."
   },
   {
    "id": "P19-C11",
@@ -220,7 +220,7 @@
      ]
     }
    ],
-   "explanation": "This is the pronominal frame, olvidarse de, with the same everyday meaning of forgetting as C10. The pronoun changes the valency, not the core sense. Here de is required in this use; other uses of olvidarse can take a direct object, so the de is not a universal rule."
+   "explanation": "This is the pronominal frame, olvidarse de, with the same everyday meaning of forgetting as C10. The pronoun changes the valency, not the core sense. Here de belongs to this frame; other uses of olvidarse can take a direct object, so de is not a universal rule and this does not mean the loss is permanent."
   },
   {
    "id": "P19-C12",
@@ -248,7 +248,7 @@
      "text": "se enviaron regalos el uno al otro"
     }
    ],
-   "explanation": "Here se is reciprocal: el uno al otro makes each brother both sender and receiver. It is an argumental reciprocal pronoun, not part of a lexical verb frame."
+   "explanation": "Here se is a reciprocal indirect object: el uno al otro makes each brother both recipient and sender, while regalos is the direct object. It is an argumental reciprocal pronoun, not part of a lexical verb frame."
   },
   {
    "id": "P19-C14",
@@ -276,7 +276,7 @@
      "text": "Se entrevistó a los aspirantes"
     }
    ],
-   "explanation": "Here se is impersonal, with personal a before the object; the sentence reports an unspecified interviewer. It is not a lexical pronominal verb."
+   "explanation": "Here se is impersonal, with personal a before the object; the sentence reports an unspecified interviewer or interviewers and does not guarantee a single person. It is not a lexical pronominal verb."
   }
  ]
 }
