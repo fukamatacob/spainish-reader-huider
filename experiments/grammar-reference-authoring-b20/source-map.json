@@ -1,0 +1,78 @@
+{
+ "version": 1,
+ "sources": {
+  "dpd-se": {
+   "url": "https://www.rae.es/dpd/se",
+   "retrieved_url": "https://temporalweb.asale.org/dpd/se",
+   "section": "DPD, se — §1a, §1b, §1c, §1d, §2.1a and §2.1b",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§1b defines the third-person reflexive value (the subject performs the action, or has it performed, on itself) and the reciprocal value (several individuals perform it on one another), and states that in both the pronoun can be direct or indirect object; it notes that the tonic reinforcement a sí mismo may be added in the reflexive use only when the subject effectively performs the action. §1c describes a third-person expressive use of reflexive se with an indirect-object-like function that the verb does not require and that can often be omitted. §1d describes se as part of third-person forms of pronominal verbs, where it has no syntactic function, and mentions the traditional middle voice for events that happen to the subject without a known or relevant cause. §2.1a–b distinguish impersonal se with a third-person singular verb from passive-reflexive se, where the verb agrees with a nominal element functioning as subject. §1a covers the replacement of le(s) by se, a neighbouring distinction only.",
+   "limit": "The article describes uses and prescribes agreement; it does not give frequencies, dialect distribution, or a decision procedure for every ambiguous sentence."
+  },
+  "gtg-reflexivo": {
+   "url": "https://www.rae.es/gtg/pronombre-reflexivo",
+   "retrieved_url": "https://temporalweb.asale.org/gtg/pronombre-reflexivo",
+   "section": "GTG, pronombre reflexivo — definition and información complementaria",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "The entry defines a reflexive pronoun as a personal pronoun that agrees with its antecedent in a given syntactic environment, usually the clause, and whose antecedent is generally the subject and a co-argument of the same predicate; the reflexive can be accusative or dative, and a tonic reflexive need not always take the subject as antecedent. Its complementary information states that only the unstressed se and the tonic sí (with consigo) are inherently reflexive, so first and second person forms are reflexive in some uses and nonreflexive in others; the unstressed reflexives share the same form for accusative and dative; usted/ustedes uses the third-person clitic while agreeing in third person with the verb; tonic doubling with mismo can resolve the reflexive/reciprocal ambiguity; and the antecedent can be a tacit subject.",
+   "limit": "The entry is a terminological definition; it gives no frequency or dialect claims and does not settle every ambiguous sentence."
+  },
+  "gtg-reciproco": {
+   "url": "https://www.rae.es/gtg/pronombre-rec%C3%ADproco",
+   "retrieved_url": "https://temporalweb.asale.org/gtg/pronombre-rec%C3%ADproco",
+   "section": "GTG, pronombre recíproco — definition and información complementaria",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "The entry defines a reciprocal pronoun as a plural personal pronoun agreeing with its antecedent and expressing reciprocity, notes that the reflexive reading is equally possible for the same sentence and may be admitted or discarded by context, and states that Spanish has no tonic reciprocal pronouns, using expressions with el uno and el otro, the adverbs mutuamente and recíprocamente, or entre plus a plural pronoun instead. It states that nos, os and se are not exclusively reciprocal and may be reflexive or reciprocal by context, doubled with mismo in the first case and with the uno/otro expressions in the second. Its complementary information explicitly excludes the morphemes of pronominal verbs that acquire a contextual mutual sense (as se in pelearse) from reciprocal-pronoun analysis, noting that the morpheme is part of the verb and is unaffected when the arguments appear separately.",
+   "limit": "The entry defines the term and excludes lexical pronominal verbs; it does not classify every mutual-sounding predicate and gives no frequencies."
+  },
+  "ngle-16-5": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/los-pronombres-rec%C3%ADprocos",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/los-pronombres-rec%C3%ADprocos",
+   "section": "NGLE §16.5, §16.5a, §16.5b, §16.5c, §16.5d, §16.5e, §16.5f, §16.5g and §16.5h",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§16.5a contrasts a singular reflexive reading, where agent and patient coincide in one individual, with a reciprocal reading, where the process splits among participants so that each is agent with respect to others and patient when others act. §16.5b states that Spanish has no exclusively reciprocal unstressed pronouns, that nos, os and se admit reflexive and reciprocal uses, that tonic doubling disambiguates, that without it ambiguity may be resolved by situation or context, that the antecedent of tonic reciprocals is a plural or coordinated nominal group, and that unstressed se, lacking number features, can take a singular collective as antecedent in the reciprocal reading. §16.5c–d describe the two tonic patterns (entre plus plural pronoun; uno ... otro with an internal preposition) and require person and number agreement in the first. §16.5e–f describe the internal-preposition structure and its prepositional-group behaviour. §16.5g states that el uno al otro can duplicate the unstressed pronoun and make it more precise, since nos and os lack gender and se lacks both gender and number. §16.5h notes that the antecedent can be understood.",
+   "limit": "§16.5 describes reciprocal pronouns and their agreement; it does not give frequencies or dialect distribution and does not offer a general decision rule for every ambiguous plural sentence."
+  },
+  "ngle-16-4": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/los-pronombres-reflexivos",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/los-pronombres-reflexivos",
+   "section": "NGLE §16.4, §16.4b, §16.4c, §16.4n, §16.4o, §16.4p and §16.4q",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§16.4b states that the antecedent of a reflexive can be a tacit subject, sometimes identified by verbal person inflection and sometimes not, as with the understood subject of infinitives and gerunds. §16.4c states that the second group of reflexives, including mí and ti, does not mark reflexivity morphologically and takes the reflexive reading only in appropriate contexts. §16.4n states that mismo favours the reflexive reading of pronouns not inherently reflexive and that doubling with a tonic pronoun is available. §16.4o notes that tonic reflexives without mismo are less forced in emphatic constructions, and that él mismo can be emphatic rather than strictly reflexive, meaning 'he in person, not someone else'. §16.4p–q state that mismo is optional after inherently reflexive pronouns but obligatory in doubling constructions with the tonic reflexive.",
+   "limit": "§16.4 describes reflexive pronouns and the role of mismo; it does not give frequencies and does not prescribe a reading for every context."
+  }
+ },
+ "topics": [
+  {
+   "topic": "se.reciprocal-reflexive",
+   "claims": [
+    {
+     "id": "reflexive",
+     "claim": "A reflexive clitic marks coreference between the subject and the affected participant: the object may be direct (the thing or body part acted on) or indirect (the person affected or the recipient). The forms me, te, se, nos, os are not necessarily reflexive, so subject and object referents must be compared rather than the spelling; se covers both third-person numbers and usted/ustedes takes it with third-person agreement; the subject can be unexpressed; a sí mismo/a/os/as can clarify the reading but is not required in every reflexive sentence; emphatic él mismo is a different use. A reflexive clitic can also report an action performed at the subject's request, so personal execution is not implied.",
+     "status": "supported",
+     "sources": [
+      "dpd-se",
+      "gtg-reflexivo",
+      "ngle-16-4"
+     ]
+    },
+    {
+     "id": "reciprocal",
+     "claim": "A reciprocal clitic marks two or more participants acting on one another, with direct or indirect object roles. The subject is normally plural or coordinated, and a singular collective can allow the reading. Nos, os and se are not exclusively reciprocal; cues such as el uno al otro, unos a otros, entre sí and mutuamente can resolve the reading and match the person of the subject, but are not obligatory; without a cue, context may decide or leave it open, and plural se alone does not establish reciprocity. A lexically pronominal verb such as pelearse can convey a mutual relation without its clitic functioning as a reciprocal object, and mutual meaning alone is not sufficient.",
+     "status": "supported",
+     "sources": [
+      "dpd-se",
+      "gtg-reciproco",
+      "ngle-16-5"
+     ]
+    }
+   ],
+   "operational_limit": "The map covers argumental reflexive and reciprocal clitics and their cues, with a boundary against lexical, passive, impersonal, middle and aspectual se. It does not treat the full pronoun paradigm, clitic placement, dialect distribution, frequency, or an exhaustive taxonomy of se."
+  }
+ ]
+}

@@ -1,0 +1,315 @@
+{
+ "version": 1,
+ "batch_id": "B20",
+ "entries": [
+  {
+   "id": "se.reciprocal-reflexive",
+   "pattern": "argumental clitic: reflexive (subject = object) or reciprocal (participants act on each other)",
+   "function": "A reflexive clitic links the object to the subject, so one participant is both actor and affected; a reciprocal clitic links plural or coordinated participants that act on each other. The same forms and the same plural subjects can carry either reading, so the referents and the context decide.",
+   "usage": "A reflexive clitic says subject and affected participant are the same. El cocinero se quemó la mano: he is the one burned and the hand is his, with the body part as direct object and the affected person as indirect object. English often omits myself or himself: Marta se puso el abrigo means she put on her own coat, not that she dressed someone else.\n\nThe spelling me, te, se, nos, os does not decide; compare subject and object referents. Me is reflexive in Me miro en el espejo but not in Ella me peinó, where she is subject and I am object. Se covers both third-person numbers; usted or ustedes takes it with third-person agreement, and the subject can be unexpressed. A sí mismo, a sí misma or a sí mismos can make reflexivity explicit but is optional. Emphatic él mismo (he in person) is a different use, not a reflexive object. A reflexive clitic can also report something done at the subject's request, so personal execution is not implied.\n\nA reciprocal clitic says two or more participants act on one another. Las dos vecinas se prestaron un paraguas: each one lent to the other. Roles can be direct or indirect. The subject is normally plural or coordinated, though a singular collective can allow the reading. Nos, os and se are not special reciprocal forms. Cues like el uno al otro, unos a otros, entre sí and mutuamente can settle the reading and match the subject's person, though not required. Without one, context may decide or leave the sentence open; plural se alone does not prove reciprocity.\n\nOther uses share the form. Pelearse describes mutual conflict, but its se belongs to the verb, not to a reciprocal object. Passive se (Se vendieron dos bicicletas) and impersonal se (Se avisó a los bomberos) are separate readings, and a change-of-state like La puerta se abrió is neither reflexive nor reciprocal. Lexical and aspectual se also differ. Do not read the meaning from spelling alone.",
+   "example": {
+    "es": "Los primos se saludaron a sí mismos en el vídeo.",
+    "en": "The cousins greeted themselves in the video."
+   },
+   "contrast": {
+    "es": "Los primos se saludaron el uno al otro en la estación.",
+    "en": "The cousins greeted each other at the station.",
+    "distinction": "Both sentences have the same plural subject and the same verb, saludarse. In the first, the cue a sí mismos points to each cousin as both greeter and greeted: each one greeted himself. In the second, el uno al otro points to mutual action: each cousin greeted the other. Without the cue, the sentence would be open between the two readings."
+   },
+   "claim_ids": [
+    "reflexive",
+    "reciprocal"
+   ],
+   "uncertainty": "Plural se is not automatically reciprocal: the same form can be reflexive, lexical, passive, impersonal or middle. Reflexive and reciprocal readings can remain unresolved without a cue or context. The article does not cover the full pronoun paradigm, dialect distribution or frequency."
+  }
+ ],
+ "cases": [
+  {
+   "id": "P20-C01",
+   "es": "Antes del ensayo, Nuria se fotografió a sí misma.",
+   "en": "Before the rehearsal, Nuria photographed herself.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 24,
+     "end": 48,
+     "text": "se fotografió a sí misma",
+     "topic": "se.reciprocal-reflexive",
+     "claim_ids": [
+      "reflexive"
+     ]
+    }
+   ],
+   "explanation": "Se is a direct object and a sí misma makes the reflexive reading explicit: Nuria is both photographer and subject. The sentence does not say whether she used a selfie pose or a particular device."
+  },
+  {
+   "id": "P20-C02",
+   "es": "Me corté las uñas antes de salir.",
+   "en": "I trimmed my nails before going out.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 17,
+     "text": "Me corté las uñas",
+     "topic": "se.reciprocal-reflexive",
+     "claim_ids": [
+      "reflexive"
+     ]
+    }
+   ],
+   "explanation": "Me is the reflexive indirect object and las uñas is the direct object. The nails are the speaker's ordinary reading. English does not need myself here."
+  },
+  {
+   "id": "P20-C03",
+   "es": "El jardinero se aplicó una pomada en la mano.",
+   "en": "The gardener applied an ointment to his hand.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 13,
+     "end": 33,
+     "text": "se aplicó una pomada",
+     "topic": "se.reciprocal-reflexive",
+     "claim_ids": [
+      "reflexive"
+     ]
+    }
+   ],
+   "explanation": "Se is the indirect object: the gardener is the one affected, una pomada is the direct object and en la mano is the site. The sentence says nothing about a medical outcome."
+  },
+  {
+   "id": "P20-C04",
+   "es": "Cada participante se asignó a sí mismo una puntuación.",
+   "en": "Each participant gave himself a score.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 18,
+     "end": 38,
+     "text": "se asignó a sí mismo",
+     "topic": "se.reciprocal-reflexive",
+     "claim_ids": [
+      "reflexive"
+     ]
+    }
+   ],
+   "explanation": "Se is the indirect object and a sí mismo reinforces the reflexive reading; una puntuación is the direct object. The generic masculine cada participante does not establish the group's gender."
+  },
+  {
+   "id": "P20-C05",
+   "es": "Al terminar el debate, las dos portavoces se felicitaron la una a la otra.",
+   "en": "When the debate ended, the two spokeswomen congratulated each other.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 42,
+     "end": 73,
+     "text": "se felicitaron la una a la otra",
+     "topic": "se.reciprocal-reflexive",
+     "claim_ids": [
+      "reciprocal"
+     ]
+    }
+   ],
+   "explanation": "La una a la otra marks mutual action between two female referents; se is the direct object. It does not say their opinions agreed."
+  },
+  {
+   "id": "P20-C06",
+   "es": "Nos enviamos las facturas unos a otros.",
+   "en": "We sent one another the invoices.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 38,
+     "text": "Nos enviamos las facturas unos a otros",
+     "topic": "se.reciprocal-reflexive",
+     "claim_ids": [
+      "reciprocal"
+     ]
+    }
+   ],
+   "explanation": "Nos is the reciprocal indirect object, las facturas is the direct object, and unos a otros marks the mutual recipients. Nothing says every member sent one to every other, and nothing says the invoices were paid."
+  },
+  {
+   "id": "P20-C07",
+   "es": "Ustedes se hacen preguntas entre sí.",
+   "en": "You ask one another questions.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 8,
+     "end": 35,
+     "text": "se hacen preguntas entre sí",
+     "topic": "se.reciprocal-reflexive",
+     "claim_ids": [
+      "reciprocal"
+     ]
+    }
+   ],
+   "explanation": "Ustedes is a plural addressee with third-person verb agreement, and entre sí marks reciprocity; se is the indirect object and preguntas the direct object. Nothing says the questions were answered."
+  },
+  {
+   "id": "P20-C08",
+   "es": "Los vecinos se culparon mutuamente del apagón.",
+   "en": "The neighbours blamed each other for the power cut.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 12,
+     "end": 34,
+     "text": "se culparon mutuamente",
+     "topic": "se.reciprocal-reflexive",
+     "claim_ids": [
+      "reciprocal"
+     ]
+    }
+   ],
+   "explanation": "Mutuamente marks the reciprocal reading and se is the direct object. The sentence does not show who was responsible, nor that every possible pair blamed every other."
+  },
+  {
+   "id": "P20-C09",
+   "es": "Los dos hermanos se dibujaron.",
+   "en": "The two brothers drew each other.",
+   "status": "ambiguous",
+   "links": [
+    {
+     "start": 0,
+     "end": 29,
+     "text": "Los dos hermanos se dibujaron",
+     "topic": "se.reciprocal-reflexive",
+     "claim_ids": [
+      "reflexive",
+      "reciprocal"
+     ]
+    }
+   ],
+   "explanation": "The plural subject and se allow two ordinary readings: each brother drew the other (reciprocal) or each drew himself (reflexive). With no cue and no context, the sentence itself does not force one. The English here renders the reciprocal reading; 'The two brothers drew themselves' is the other.",
+   "readings": [
+    "each brother drew the other (reciprocal)",
+    "each brother drew himself (reflexive)"
+   ]
+  },
+  {
+   "id": "P20-C10",
+   "es": "Los dos hermanos se dibujaron a sí mismos.",
+   "en": "The two brothers drew themselves.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 17,
+     "end": 41,
+     "text": "se dibujaron a sí mismos",
+     "topic": "se.reciprocal-reflexive",
+     "claim_ids": [
+      "reflexive"
+     ]
+    }
+   ],
+   "explanation": "A sí mismos makes the reflexive reading explicit: each brother is drawer and subject of the drawing. The cue disambiguates what the bare se would have left open."
+  },
+  {
+   "id": "P20-C11",
+   "es": "Los dos hermanos se dibujaron el uno al otro.",
+   "en": "The two brothers drew each other.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 17,
+     "end": 44,
+     "text": "se dibujaron el uno al otro",
+     "topic": "se.reciprocal-reflexive",
+     "claim_ids": [
+      "reciprocal"
+     ]
+    }
+   ],
+   "explanation": "El uno al otro makes the reciprocal reading explicit: each brother drew the other. The cue disambiguates what the bare se would have left open."
+  },
+  {
+   "id": "P20-C12",
+   "es": "Los socios se pelearon por el alquiler.",
+   "en": "The partners fell out over the rent.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 11,
+     "end": 38,
+     "text": "se pelearon por el alquiler"
+    }
+   ],
+   "explanation": "Pelearse can describe a mutual quarrel, but its se is part of the verb, not a reciprocal object. The sentence makes no claim about a physical fight; it is outside the target topic."
+  },
+  {
+   "id": "P20-C13",
+   "es": "Se imprimieron cien invitaciones.",
+   "en": "A hundred invitations were printed.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 32,
+     "text": "Se imprimieron cien invitaciones"
+    }
+   ],
+   "explanation": "This is a passive reading with plural agreement: cien invitaciones is the subject and no agent is named. It is not a reflexive or reciprocal use."
+  },
+  {
+   "id": "P20-C14",
+   "es": "Se llamó a los finalistas por teléfono.",
+   "en": "The finalists were called by phone.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 25,
+     "text": "Se llamó a los finalistas"
+    }
+   ],
+   "explanation": "This is impersonal se with a third-person singular verb and personal a before the object; the caller or callers are unspecified. The sentence does not say the calls succeeded."
+  },
+  {
+   "id": "P20-C15",
+   "es": "La cremallera se atascó.",
+   "en": "The zip got stuck.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 23,
+     "text": "La cremallera se atascó"
+    }
+   ],
+   "explanation": "This is a change of state: the zip got stuck, and no cause is given. It is not an action performed on itself."
+  },
+  {
+   "id": "P20-C16",
+   "es": "El músico se tomó todo el café.",
+   "en": "The musician drank all the coffee.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 10,
+     "end": 30,
+     "text": "se tomó todo el café"
+    }
+   ],
+   "explanation": "This is an aspectual use in a transitive frame: todo el café expresses quantity or completeness. The clitic is not a reflexive recipient, and the sentence does not settle a general analysis of aspectual se."
+  },
+  {
+   "id": "P20-C17",
+   "es": "Mi tía me retrató con su cámara.",
+   "en": "My aunt photographed me with her camera.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 7,
+     "end": 17,
+     "text": "me retrató"
+    }
+   ],
+   "explanation": "Me is a nonreflexive direct object: the aunt is the subject and the speaker is the one photographed. Su has the natural reading 'her camera'; no ownership claim is made. It is outside the target topic."
+  }
+ ]
+}
