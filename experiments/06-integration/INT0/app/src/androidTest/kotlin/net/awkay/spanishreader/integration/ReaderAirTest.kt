@@ -1,6 +1,7 @@
 package net.awkay.spanishreader.integration
 
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -12,6 +13,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.runBlocking
+import net.awkay.spanishreader.integration.core.reader.ReaderToken
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -20,6 +22,82 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class ReaderAirTest {
     @get:Rule val compose = createEmptyComposeRule()
+
+    @Test fun bubbleWaitsForFinalContextAndIgnoresSupersededCompletions() {
+        val app = ApplicationProvider.getApplicationContext<IntegrationApplication>()
+        val originalProvider = ContextualTranslationSeam.provider
+        val container = AppContainer(app, "stable-bubble.db", "stable-bubble-draft.json")
+        val results = mutableListOf<(String, String?) -> Unit>()
+        app.deleteDatabase("stable-bubble.db")
+        app.installTestContainer(container)
+        ContextualTranslationSeam.install(object : ContextualTranslationSeam.Provider {
+            override val actionLabel = "Controlled context"
+            override fun isAvailable(tokenText: String) = true
+            override fun invalidate(sessionToken: String) = Unit
+            override fun request(
+                sessionToken: String, blockIndex: Int, tokenText: String, tokenStartUtf16: Int,
+                tokenEndUtf16: Int, tapUtf16: Int?, displayVersion: Int,
+                factory: LexicalLookupRequestFactory, paragraphId: String, paragraphText: String,
+                publish: (ContextualTranslationSeam.View) -> Unit,
+            ) {
+                results += { state, text ->
+                    publish(ContextualTranslationSeam.View(
+                        state = state, text = text, displayVersion = displayVersion,
+                        sourceStartUtf16 = tokenStartUtf16, sourceEndUtf16 = tokenEndUtf16,
+                    ))
+                }
+            }
+        })
+        try {
+            val share = android.content.Intent(app, MainActivity::class.java)
+                .setAction(android.content.Intent.ACTION_SEND).setType("text/plain")
+                .putExtra(android.content.Intent.EXTRA_TEXT, "El niño comió una manzana. Después abrió el libro.")
+            ActivityScenario.launch<MainActivity>(share).use { scenario ->
+                lateinit var vm: AppViewModel
+                scenario.onActivity { vm = ViewModelProvider(it)[AppViewModel::class.java] }
+                compose.waitUntil(20_000) { vm.importPreview is ImportPreview.Ready }
+                compose.onNodeWithTag("import-start-reading").performClick()
+                compose.waitUntil(20_000) { vm.reader?.readerDocument != null }
+                val reader = requireNotNull(vm.reader)
+                val tokens = requireNotNull(reader.readerDocument).tokens
+                val ate = tokens.single { it.text == "comió" }
+                val book = tokens.single { it.text == "libro" }
+                fun tap(token: ReaderToken, timestamp: Long) {
+                    compose.runOnIdle { reader.onTokenTap(token, timestamp, 500) }
+                    compose.waitUntil(20_000) { reader.lookup is LookupUi.Success }
+                    compose.onNodeWithTag("bubble-translation", useUnmergedTree = true).assertTextEquals("Looking up…")
+                }
+                tap(ate, 1000)
+                assertTrue(container.userRepository.history().isEmpty())
+                tap(book, 2000)
+                compose.runOnIdle { results[0]("OK", "superseded") }
+                compose.onNodeWithTag("bubble-translation", useUnmergedTree = true).assertTextEquals("Looking up…")
+                compose.runOnIdle { results[1]("OK", "volume in context") }
+                compose.onNodeWithTag("bubble-translation", useUnmergedTree = true).assertTextEquals("volume in context")
+                compose.runOnIdle { results[1]("ERROR", null) }
+                compose.onNodeWithTag("bubble-translation", useUnmergedTree = true).assertTextEquals("volume in context")
+                tap(ate, 3000)
+                val fallback = (reader.lookup as LookupUi.Success).entry.primary
+                compose.runOnIdle { results[2]("ABSTAIN", null) }
+                compose.onNodeWithTag("bubble-translation", useUnmergedTree = true).assertTextEquals(fallback)
+                tap(book, 4000)
+                val errorFallback = (reader.lookup as LookupUi.Success).entry.primary
+                compose.runOnIdle { results[3]("ERROR", null) }
+                compose.onNodeWithTag("bubble-translation", useUnmergedTree = true).assertTextEquals(errorFallback)
+                tap(ate, 5000)
+                compose.runOnIdle {
+                    reader.dismissSelection()
+                    results[4]("OK", "dismissed")
+                }
+                compose.onNodeWithTag("quick-popover").assertDoesNotExist()
+            }
+        } finally {
+            ContextualTranslationSeam.install(originalProvider)
+            app.restoreProductionContainer()
+            app.deleteDatabase("stable-bubble.db")
+            app.deleteFile("stable-bubble-draft.json")
+        }
+    }
 
     @Test fun tabsKeepResultsAndOnlyExplicitActionsCallCloud() = runBlocking {
         val app = ApplicationProvider.getApplicationContext<IntegrationApplication>()

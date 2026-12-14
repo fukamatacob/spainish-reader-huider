@@ -43,3 +43,10 @@ internal fun isAirDisplayAdmitted(display: Rect, viewport: Rect, body: Rect): Bo
     display.width > 0 && display.height > 0 &&
         display.left >= maxOf(viewport.left, body.left) && display.top >= maxOf(viewport.top, body.top) &&
         display.right <= minOf(viewport.right, body.right) && display.bottom <= minOf(viewport.bottom, body.bottom)
+
+/** The visible candidate set is final only after both admitted local lookups settle. */
+internal fun bubbleTranslationPending(
+    dictionaryPending: Boolean,
+    contextualEnabled: Boolean,
+    contextualState: String?,
+): Boolean = dictionaryPending || contextualEnabled && (contextualState == null || contextualState == "LOADING")

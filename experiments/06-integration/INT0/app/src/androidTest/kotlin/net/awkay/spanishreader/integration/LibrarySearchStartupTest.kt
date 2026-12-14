@@ -27,15 +27,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/**
- * A slow first Library snapshot must not replace the user's screen once they have
- * entered search mode.
- *
- * The initial read is held through the existing startup seam before the Activity
- * composes, the user presses the real search button (no typing is needed: entering
- * search already consumes the decision), and only then is the snapshot released. The
- * snapshot settles with matching results and must still not open a Reader.
- */
+/** A pending startup route does not expose Library navigation. */
 @RunWith(AndroidJUnit4::class)
 class LibrarySearchStartupTest {
     @get:Rule
@@ -63,20 +55,15 @@ class LibrarySearchStartupTest {
             it.moveToFirst(); it.getInt(0)
         }
 
-    /**
-     * Entering search consumes the startup decision before the snapshot settles; the
-     * settled snapshot then produces matching results instead of opening a Reader.
-     */
     @Test
-    fun enteringSearchBeforeASlowSnapshotSettlesDoesNotResume() {
-        // The seam is installed by @BeforeClass, so this is the ViewModel's own first
-        // read: the only one allowed to decide the resume.
+    fun slowStartupShowsNeutralContentBeforeReaderAndSearchWorksAfterReturn() {
         runBlocking { withTimeout(15_000) { HOLD_ENTRY.await() } }
-
-        // Enter search while the first snapshot is still in flight.
-        compose.waitUntil(20_000) {
-            compose.onAllNodesWithTag("library-search-open").fetchSemanticsNodes().isNotEmpty()
-        }
+        compose.onNodeWithTag("startup-route-loading").assertExists()
+        compose.onNodeWithTag("library-search-open").assertDoesNotExist()
+        HOLD_RELEASE.complete(Unit)
+        compose.waitUntil(20_000) { viewModel().screen is Screen.Reader }
+        compose.runOnIdle { viewModel().leaveReader() }
+        compose.waitUntil(20_000) { viewModel().screen == Screen.Library && !viewModel().libraryLoading }
         compose.onNodeWithTag("library-search-open").performClick()
         compose.waitUntil(20_000) {
             compose.onAllNodesWithTag("library-search-field").fetchSemanticsNodes().isNotEmpty()
@@ -86,12 +73,7 @@ class LibrarySearchStartupTest {
             viewModel().startupResumeDecided,
         )
 
-        // Release the held snapshot; it settles with the seeded candidate present.
-        HOLD_RELEASE.complete(Unit)
-        compose.waitUntil(20_000) { !viewModel().libraryLoading }
-        compose.waitForIdle()
-
-        // The delayed snapshot must not have taken over the screen.
+        // The one-shot automatic route cannot reopen the Reader after Back.
         assertTrue("the user must stay in search", viewModel().librarySearchOpen)
         assertTrue("no Reader may be opened", viewModel().screen is Screen.Library)
         assertNull(viewModel().reader)

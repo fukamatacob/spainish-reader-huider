@@ -35,7 +35,7 @@ class LlmCoordinator internal constructor(
 ) : Closeable {
     constructor(
         context: Context,
-        networkAvailable: () -> Boolean = { NetworkStatus.hasValidatedInternet(context.applicationContext) },
+        networkAvailable: () -> Boolean = { NetworkStatus.canAttemptInternet(context.applicationContext) },
     ) : this(AndroidKeystoreSecretStore(context), networkAvailable, LlmClient::create)
 
     val connection = LlmConnection(
@@ -121,7 +121,7 @@ class LlmCoordinator internal constructor(
 
     private fun <T> normalizeNetworkFailure(result: LlmResult<T>): LlmResult<T> {
         if (result is LlmResult.Failure && result.attempts > 0 &&
-            (result.error is LlmError.Network || result.error is LlmError.Timeout)
+            result.error is LlmError.Network
         ) {
             val normalized = NetworkFailurePolicy.normalize(result.error, networkAvailable())
             if (normalized !== result.error) {

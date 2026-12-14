@@ -121,6 +121,7 @@ class ReaderController(
     private val progressGate: ProgressWriteGate = ProgressWriteGate.None,
     /** Enabled by the experimental composition root for ordinary gestures. */
     private val autoContextTranslation: Boolean = false,
+    loadLexicalLookup: (() -> Pair<LexicalLookupBinding?, String?>)? = null,
 ) {
     var document: Document? by mutableStateOf(null)
         private set
@@ -259,7 +260,10 @@ class ReaderController(
      * supplied by the composition root and keeps a bounded cache for this Reader's
      * lifetime. There is no direct legacy-language-core call in the controller.
      */
-    private val lookupFlow: LexicalLookupFlow? = lexicalLookupBinding?.let { LexicalLookupFlow(it) }
+    private val lexicalLookupState by lazy {
+        val (binding, error) = loadLexicalLookup?.invoke() ?: (lexicalLookupBinding to lexicalLookupError)
+        binding?.let(::LexicalLookupFlow) to error
+    }
 
     private var requestFactory: LexicalLookupRequestFactory? = null
 
@@ -384,6 +388,8 @@ class ReaderController(
     suspend fun load(): Boolean {
         val loaded = try {
             withContext(Dispatchers.IO) { repository.loadDocument(documentId) }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
         } catch (error: Exception) {
             this.error = "Document load failed: ${error.message}"
             return false
@@ -394,7 +400,7 @@ class ReaderController(
         val (stored, blocks) = loaded
         // A context jump must never publish a soft-deleted source. Ordinary Library
         // entry already filters it out, but the race is checked explicitly here.
-        if (contextRequest != null && stored.deletedAt != null) {
+        if (stored.deletedAt != null) {
             error = "This document is no longer available."
             return false
         }
@@ -610,10 +616,18 @@ class ReaderController(
         lookup = LookupUi.Loading(token.text)
         lookupJob?.cancel()
         lookupJob = scope.launch {
-            val flow = lookupFlow
+            val (flow, bindingError) = try {
+                withContext(Dispatchers.IO) { lexicalLookupState }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                if (isCurrent(session)) lookup = LookupUi.Failure(LexicalLookupFlow.UNAVAILABLE_MESSAGE)
+                return@launch
+            }
+            if (!isCurrent(session)) return@launch
             if (flow == null) {
                 if (isCurrent(session)) {
-                    lookup = LookupUi.Failure(lexicalLookupError ?: LexicalLookupFlow.UNAVAILABLE_MESSAGE)
+                    lookup = LookupUi.Failure(bindingError ?: LexicalLookupFlow.UNAVAILABLE_MESSAGE)
                 }
                 return@launch
             }
@@ -690,10 +704,8 @@ class ReaderController(
                 LexicalLookupFlow.Outcome.Stale -> Unit
             }
         }
-        // The experimental build starts its own bounded request as part of the
-        // same gesture. It is asynchronous, so the legacy popover is never blocked
-        // by the cold start, and this is the only place a tap starts it: opening
-        // the card later never repeats the inference.
+        // A tap owns a single contextual request. The Bubble waits for its terminal
+        // result before it can expose or acknowledge a dictionary fallback.
         if (autoContextTranslation) requestContextualTranslation()
     }
 
@@ -1200,13 +1212,12 @@ class ReaderController(
         val provider = ContextualTranslationSeam.provider ?: return
         val session = activeSession ?: return
         if (departing || !isCurrent(session) || session.contextRequested) return
-        val token = session.token ?: return
-        val factory = requestFactory ?: return
-        val paragraph = readerDocument?.paragraphs?.getOrNull(token.blockIndex) ?: return
-        val request = tapRequest(token, session.tapUtf16)
-        val hint = request?.tokenHint
         session.contextRequested = true
-        if (request == null || hint == null) {
+        val token = session.token
+        val factory = requestFactory
+        val paragraph = token?.let { readerDocument?.paragraphs?.getOrNull(it.blockIndex) }
+        val hint = token?.let { tapRequest(it, session.tapUtf16)?.tokenHint }
+        if (token == null || factory == null || paragraph == null || hint == null) {
             contextualTranslation = ContextualTranslationSeam.View(
                 state = "ABSTAIN",
                 detail = "No valid context for this selection",
@@ -1221,26 +1232,35 @@ class ReaderController(
             requestId = null,
             displayVersion = session.displayVersion,
         )
-        provider.request(
-            sessionToken = session.id,
-            blockIndex = token.blockIndex,
-            tokenText = token.text,
-            tokenStartUtf16 = hint.startUtf16,
-            tokenEndUtf16 = hint.endUtf16,
-            tapUtf16 = session.tapUtf16,
-            displayVersion = session.displayVersion,
-            factory = factory,
-            paragraphId = paragraph.blockId,
-            paragraphText = paragraph.text,
-            publish = publish@ { view ->
-                if (departing || !isCurrent(session) ||
-                    contextualTranslation?.displayVersion != session.displayVersion ||
-                    view.displayVersion != session.displayVersion
-                ) return@publish
-                contextualTranslation = view
-                reconcileAirFocus()
-            },
-        )
+        try {
+            provider.request(
+                sessionToken = session.id,
+                blockIndex = token.blockIndex,
+                tokenText = token.text,
+                tokenStartUtf16 = hint.startUtf16,
+                tokenEndUtf16 = hint.endUtf16,
+                tapUtf16 = session.tapUtf16,
+                displayVersion = session.displayVersion,
+                factory = factory,
+                paragraphId = paragraph.blockId,
+                paragraphText = paragraph.text,
+                publish = publish@ { view ->
+                    if (departing || !isCurrent(session) ||
+                        contextualTranslation?.state != "LOADING" ||
+                        contextualTranslation?.displayVersion != session.displayVersion ||
+                        view.displayVersion != session.displayVersion
+                    ) return@publish
+                    contextualTranslation = view
+                    reconcileAirFocus()
+                },
+            )
+        } catch (_: Exception) {
+            if (isCurrent(session) && contextualTranslation?.state == "LOADING") {
+                contextualTranslation = ContextualTranslationSeam.View(
+                    state = "ERROR", displayVersion = session.displayVersion,
+                )
+            }
+        }
     }
 
     /** Drops the experimental view and invalidates this session's request. */

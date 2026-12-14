@@ -156,11 +156,11 @@ fun ImportScreen(
             Text(if (aiResult) "Review AI result" else "Prepare text",
                 Modifier.weight(1f), style = PrepareType.header)
             Box {
-                IconButton(onClick = { overflow = true }, enabled = !frozen && !preparing) {
+                IconButton(onClick = { overflow = true }, enabled = !saving && !persisting && !preparing) {
                     Icon(Icons.Outlined.MoreVert, contentDescription = "More options")
                 }
                 DropdownMenu(expanded = overflow, onDismissRequest = { overflow = false }) {
-                    if (text.isBlank() && !aiResult) {
+                    if (text.isBlank() && !aiResult && !adapting) {
                         DropdownMenuItem(text = { Text("Use sample text") }, onClick = {
                             overflow = false
                             onUseSample()
@@ -291,7 +291,7 @@ fun ImportScreen(
                 }
                 BasicTextField(
                     value = title, onValueChange = onTitleChange, singleLine = true,
-                    readOnly = adapting, enabled = !saving && !persisting && !preparing || adapting,
+                    readOnly = persisting && adapting, enabled = !saving && !preparing && (!persisting || adapting),
                     textStyle = PrepareType.title, cursorBrush = SolidColor(ReaderColors.burntOrange),
                     modifier = Modifier.fillMaxWidth().testTag("import-title")
                         .semantics { contentDescription = "Title" },
@@ -368,7 +368,7 @@ fun ImportScreen(
                             editorValue = next
                             if (next.text != text) onTextChange(next.text)
                         },
-                        readOnly = adapting, enabled = !saving && !persisting && !preparing || adapting,
+                        readOnly = persisting && adapting, enabled = !saving && !preparing && (!persisting || adapting),
                         textStyle = PrepareType.body,
                         shape = PrepareShape,
                         modifier = Modifier.fillMaxWidth()

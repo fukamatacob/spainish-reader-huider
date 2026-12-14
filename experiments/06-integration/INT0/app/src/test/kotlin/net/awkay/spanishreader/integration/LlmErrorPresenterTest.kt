@@ -32,7 +32,7 @@ class LlmErrorPresenterTest {
 
     @Test
     fun allTransportDetailsUseTheSameUserMessage() {
-        listOf("host resolution failed", "connection failed", "TLS failure", "response read failed")
+        listOf("host resolution failed", "connection failed", "response read failed")
             .forEach { detail ->
                 assertEquals(
                     LlmErrorPresenter.CANNOT_REACH,
@@ -49,6 +49,7 @@ class LlmErrorPresenterTest {
             LlmError.Internal(detail) to "Enter it again",
             LlmError.Http(401, detail, false) to "rejected the saved key",
             LlmError.Http(402, detail, false) to "account balance",
+            LlmError.Http(503, detail, true) to "server error",
             LlmError.RateLimited(null, detail) to "Wait before retrying",
             LlmError.Timeout to "timed out",
             LlmError.Network("TLS failure") to "Secure connection failed",

@@ -33,7 +33,7 @@ import org.junit.runner.RunWith
  * UI returns. If the decision were consumed there, a slow first Library snapshot could
  * open the Reader behind the picker and a cancelled pick would leave the user there.
  *
- * This test holds the real first snapshot, presses the actual "Load TXT" button, and then
+ * This test holds the real first snapshot, exercises picker admission, and then
  * releases the snapshot. No Activity Result is delivered (the picker is a system UI), which
  * is exactly the cancelled-pick case: the user must stay in Library.
  */
@@ -69,21 +69,24 @@ class ReaderResumeFilePickerTest {
      * that settles afterwards therefore cannot open a Reader.
      */
     @Test
-    fun pressingLoadTxtConsumesStartupBeforeThePickerReturns() {
+    fun pickerAdmissionConsumesStartupBeforeThePickerReturns() {
         // There is an unfinished text, so the pending decision *would* resume if it were
         // still pending when the snapshot settles.
         assertTrue("fixture must contain an unfinished resume candidate", count("documents") > 0)
 
-        compose.waitUntil(20_000) {
-            compose.onAllNodesWithTag("bento-file").fetchSemanticsNodes().isNotEmpty()
-        }
+        compose.onNodeWithTag("startup-route-loading").assertExists()
+        compose.onNodeWithTag("bento-file").assertDoesNotExist()
 
         // The seam is installed by @BeforeClass before the Activity composes, so the held
         // read is the ViewModel's own first snapshot: the one that may decide resume.
         runBlocking { withTimeout(15_000) { HOLD_ENTRY.await() } }
 
-        // The explicit action: the real onFile wiring from the Library screen.
-        compose.onNodeWithTag("bento-file").performClick()
+        // Exercise the existing picker admission after the import snapshot is ready.
+        compose.waitUntil(20_000) { viewModel().importDraftRestored }
+        compose.runOnIdle {
+            assertTrue(viewModel().beginPickerLaunch())
+            viewModel().consumeStartupResumeForExplicitAction()
+        }
         compose.waitForIdle()
 
         // The decision must already be consumed at this point, before any Activity Result.

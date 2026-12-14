@@ -39,6 +39,7 @@ internal class MockReaderCloud(
     @Volatile var lastRequestBody: String? = null
         private set
     @Volatile var online = initialOnline
+    @Volatile var transportOverride: (() -> LlmHttpResponse)? = null
     @Volatile var clock = 0L
     @Volatile var gate: CompletableDeferred<Unit>? = null
     val cancelled = AtomicInteger()
@@ -74,6 +75,7 @@ internal class MockReaderCloud(
                     withContext(NonCancellable) { pending?.await() }
                     lateResponses.incrementAndGet()
                 }
+                transportOverride?.let { return it() }
                 val grammar = this@MockReaderCloud.grammarResponse
                 if (grammar != null && request.body.contains("WORD_FORMATION")) {
                     val quoted = org.json.JSONObject.quote(grammar)

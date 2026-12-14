@@ -4,6 +4,17 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class AirGlossesTest {
+    @Test
+    fun bubbleDoesNotExposeAProvisionalDictionaryResult() {
+        org.junit.Assert.assertTrue(bubbleTranslationPending(false, true, null))
+        org.junit.Assert.assertTrue(bubbleTranslationPending(false, true, "LOADING"))
+        org.junit.Assert.assertTrue(bubbleTranslationPending(true, true, "OK"))
+        listOf("OK", "ABSTAIN", "UNAVAILABLE", "ERROR").forEach {
+            org.junit.Assert.assertFalse(bubbleTranslationPending(false, true, it))
+        }
+        org.junit.Assert.assertFalse(bubbleTranslationPending(false, false, null))
+    }
+
     @Test fun exactDedupPreservesOpaqueGlossesAndDifferentForms() {
         assertEquals(emptyList<String>(), airGlosses("reduction", listOf(" reduction "), true).secondary)
         assertEquals(listOf("scheme", "the establishment"),

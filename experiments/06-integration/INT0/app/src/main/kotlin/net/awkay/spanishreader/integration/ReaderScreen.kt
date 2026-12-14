@@ -197,7 +197,8 @@ fun ReaderScreen(
         readerViewport.translate(windowOrigin)
     }
     val lifecycleOwner = LocalLifecycleOwner.current
-    val anchorRect = selection?.let { selectionAnchor(document, layouts, origins, it, controller.contextualSourceSpan, readerViewport) }
+    // The popup stays attached to the original tap when the selected highlight expands to an expression.
+    val anchorRect = selection?.let { selectionAnchor(document, layouts, origins, it, readerViewport) }
 
     fun currentAnchor(): ReadingAnchor? {
         val visible = listState.layoutInfo.visibleItemsInfo
@@ -1077,7 +1078,12 @@ private fun QuickPopover(
         toScreen(popupBounds, popupOrigin)
     }
     val contextual = controller.contextualTranslation
-    val contextGloss = contextual?.text?.takeIf { contextual.state == "OK" && it.isNotBlank() }
+    val pending = bubbleTranslationPending(
+        dictionaryPending = lookup is LookupUi.Loading,
+        contextualEnabled = controller.contextualUiEnabled,
+        contextualState = contextual?.state,
+    )
+    val contextGloss = contextual?.text?.takeIf { !pending && contextual.state == "OK" && it.isNotBlank() }
     val resolved = lookup as? LookupUi.Success
     val candidates = when (lookup) {
         is LookupUi.Success -> lookup.entry.candidates
@@ -1088,17 +1094,18 @@ private fun QuickPopover(
     val glosses = candidates.map { it.gloss }.ifEmpty {
         resolved?.entry?.let { listOf(it.primary) + it.alternatives }.orEmpty()
     }.filter(String::isNotBlank)
-    val gloss = airGlosses(contextGloss, glosses, controller.airSameDictionaryScope())
+    val gloss = airGlosses(contextGloss, if (pending) emptyList() else glosses, controller.airSameDictionaryScope())
     val dictionary = gloss.dictionaryOnly
-    val primary = gloss.primary ?: when (lookup) {
-        is LookupUi.Loading -> "Looking up…"
-        is LookupUi.Failure -> "Translation unavailable"
+    val primary = gloss.primary ?: when {
+        pending -> "Looking up…"
+        lookup is LookupUi.Failure -> "Translation unavailable"
         else -> "No translation available"
     }
     val secondary = gloss.secondary
     val identity = lookup.sessionIdentity()
     val visible = when {
-        contextGloss != null && contextual != null ->
+        pending -> Modifier
+        contextGloss != null ->
             candidateVisibilityModifier(viewport, popupScreenBounds, contextual, popupOrigin) {
                 controller.acknowledgeContextDisplayed(contextual)
             }
@@ -1132,11 +1139,8 @@ private fun QuickPopover(
                     style = LibraryType.ui.copy(fontSize = 17.sp, lineHeight = 22.sp))
                 if (secondary.isNotEmpty()) Text(secondary.joinToString("; "),
                     style = LibraryType.meta.copy(fontSize = 13.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (lookup is LookupUi.Multiple && contextGloss == null) {
+                if (!pending && lookup is LookupUi.Multiple && contextGloss == null) {
                     Text("Several meanings", style = LibraryType.meta)
-                } else if (dictionary && controller.contextualUiEnabled &&
-                    (contextual == null || contextual.state == "LOADING")) {
-                    Text("Checking context…", style = LibraryType.meta)
                 }
             }
             Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, Modifier.size(16.dp),
@@ -1812,7 +1816,6 @@ private fun selectionAnchor(
     layouts: Map<Int, TextLayoutResult>,
     origins: Map<Int, Offset>,
     selection: Selection,
-    contextualRange: Pair<Int, Int>?,
     viewport: Rect,
 ): Rect? {
     val layout = layouts[selection.paragraphIndex] ?: return null
@@ -1820,8 +1823,7 @@ private fun selectionAnchor(
     val first = document.tokens[selection.firstToken]
     val last = document.tokens[selection.lastToken]
     return runCatching {
-        val (start, end) = contextualRange ?: (first.startUtf16 to last.endUtf16)
-        val boxes = (start until end).map { layout.getBoundingBox(it).translate(origin) }
+        val boxes = (first.startUtf16 until last.endUtf16).map { layout.getBoundingBox(it).translate(origin) }
             .filter { it.width > 0 && (viewport.isEmpty || it.overlaps(viewport)) }
         if (boxes.isEmpty()) return null
         Rect(boxes.minOf { it.left }, boxes.minOf { it.top }, boxes.maxOf { it.right }, boxes.maxOf { it.bottom })

@@ -7,9 +7,7 @@ package net.awkay.spanishreader.integration
  * otherwise hard to observe deterministically. Production leaves [beforeInitialLibraryRead]
  * null, so the startup path is unchanged outside instrumentation.
  *
- * This is deliberately one hook, not an injection framework: a test can hold the very
- * first read, perform an explicit user action, and then release it to prove that the
- * late snapshot cannot override the user's choice.
+ * Tests can hold the first snapshot or the subsequent Reader load independently.
  */
 class StartupResumeTestSeams {
     /** Runs inside the first Library read, before the snapshot is produced. */
@@ -23,7 +21,10 @@ class StartupResumeTestSeams {
      */
     var beforeEveryLibraryRead: (suspend () -> Unit)? = null
 
+    var beforeStartupReaderLoad: (suspend () -> Unit)? = null
+
     fun reset() {
+        beforeStartupReaderLoad = null
         beforeInitialLibraryRead = null
         beforeEveryLibraryRead = null
     }

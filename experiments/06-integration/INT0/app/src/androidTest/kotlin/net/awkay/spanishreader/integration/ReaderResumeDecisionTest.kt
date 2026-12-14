@@ -229,6 +229,46 @@ class ReaderResumeDecisionTest {
         }
     }
 
+    @Test
+    fun aShareTakesOverWhileAutomaticReaderLoadIsPending() {
+        seed(Seeded("En curso", "La casa estaba sola.", opened = 4_000, permille = 350))
+        val entered = CompletableDeferred<Unit>()
+        val hold = CompletableDeferred<Unit>()
+        application.startupResumeSeams.beforeStartupReaderLoad = {
+            entered.complete(Unit)
+            hold.await()
+        }
+        val vm = newViewModel()
+        runBlocking { withTimeout(10_000) { entered.await() } }
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            assertTrue(vm.startupResolving)
+            assertNull(vm.reader)
+            vm.onShareText(parseSharedText("android.intent.action.SEND", "text/plain", "https://example.com/article"))
+        }
+        hold.complete(Unit)
+        waitForDecision(vm)
+        assertEquals("https://example.com/article", vm.urlInput)
+        assertNull(vm.reader)
+    }
+
+    @Test
+    fun deletedBeforeAutomaticOpenReturnsToLibrary() {
+        seed(Seeded("En curso", "La casa estaba sola.", opened = 4_000, permille = 350))
+        val entered = CompletableDeferred<Unit>()
+        val hold = CompletableDeferred<Unit>()
+        application.startupResumeSeams.beforeStartupReaderLoad = {
+            entered.complete(Unit)
+            hold.await()
+        }
+        val vm = newViewModel()
+        runBlocking { withTimeout(10_000) { entered.await() } }
+        clearRows()
+        hold.complete(Unit)
+        waitForDecision(vm)
+        assertEquals(Screen.Library, vm.screen)
+        assertNull(vm.reader)
+    }
+
     private fun waitForDecision(vm: AppViewModel) {
         waitUntil(20_000) { vm.startupResumeDecided && !vm.libraryLoading }
     }

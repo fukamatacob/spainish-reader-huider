@@ -36,6 +36,15 @@ class OfflinePolicyTest {
     }
 
     @Test
+    fun unvalidatedOrUnknownRouteLetsTheExplicitRequestDetermineReachability() {
+        val missing = NetworkStatus.Snapshot(false, false, false, false, false, false, unknown = false)
+        val unvalidated = missing.copy(available = true, vpn = true)
+        assertTrue(unvalidated.canAttemptInternet)
+        assertTrue(missing.copy(unknown = true).canAttemptInternet)
+        assertTrue(!missing.canAttemptInternet)
+    }
+
+    @Test
     fun onlineRequestsPassThePreflight() {
         assertNull(OfflinePolicy.failure(networkAvailable = true, hasKey = true))
         assertNull(OfflinePolicy.failure(networkAvailable = true, hasKey = false))
@@ -59,7 +68,7 @@ class OfflinePolicyTest {
             NetworkFailurePolicy.normalize(LlmError.Network("host resolution failed"), networkAvailable = false),
         )
         assertEquals(
-            LlmError.Network("no internet connection"),
+            LlmError.Timeout,
             NetworkFailurePolicy.normalize(LlmError.Timeout, networkAvailable = false),
         )
     }

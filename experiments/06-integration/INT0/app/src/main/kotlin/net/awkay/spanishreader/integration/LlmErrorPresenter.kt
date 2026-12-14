@@ -9,13 +9,11 @@ object LlmErrorPresenter {
 
     fun userMessage(error: LlmError): String = when (error) {
         LlmError.NotConfigured -> "DeepSeek key is not configured. Open Settings to add it."
-        is LlmError.Http -> "DeepSeek HTTP ${error.status}"
-        LlmError.Timeout -> "DeepSeek request timed out. Retry."
-        is LlmError.Network -> if (error.detail == "no internet connection") {
-            NO_INTERNET
-        } else {
-            CANNOT_REACH
-        }
+        is LlmError.Http, is LlmError.RateLimited, LlmError.Timeout, is LlmError.Network,
+        is LlmError.Internal, is LlmError.InvalidConfig ->
+            connectionTestError(error)
+        is LlmError.MalformedResponse, is LlmError.EmptyResponse, is LlmError.ResponseTooLarge ->
+            "DeepSeek returned an invalid response. Retry."
         else -> error.message
     }
 
@@ -40,6 +38,7 @@ internal fun connectionTestError(error: LlmError): String = when (error) {
     is LlmError.Http -> when (error.status) {
         401, 403 -> "DeepSeek rejected the saved key. Replace it or check its permissions."
         402 -> "DeepSeek rejected the request. Check your account balance."
+        in 500..599 -> "DeepSeek is having a server error. Retry later."
         else -> "DeepSeek returned HTTP ${error.status}. Retry later."
     }
     is LlmError.RateLimited -> "DeepSeek rate limit reached. Wait before retrying."

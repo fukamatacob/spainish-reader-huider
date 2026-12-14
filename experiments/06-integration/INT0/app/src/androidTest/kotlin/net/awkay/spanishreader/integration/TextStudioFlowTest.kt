@@ -7,6 +7,7 @@ import android.os.Process
 import android.util.Log
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -21,6 +22,9 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.runBlocking
 import net.awkay.spanishreader.integration.core.userdb.DocumentSourceKind
+import net.awkay.spanishreader.poc05d.llm.LlmError
+import net.awkay.spanishreader.poc05d.llm.LlmHttpResponse
+import net.awkay.spanishreader.poc05d.llm.LlmTransportException
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
@@ -64,6 +68,73 @@ class TextStudioFlowTest {
             compose.waitUntil(20_000) { vm.importDraftRestored }
             assertEquals(original, vm.importDraft?.text)
             assertEquals(1, cloud.calls.get())
+        }
+    }
+
+    @Test fun clearLeavesResultReviewAndLateAdaptationCannotReplaceNewDraft() = withStudio { app, store, cloud ->
+        val original = "La estación abrió a las ocho. Ana compró una entrada."
+        val share = Intent(app, MainActivity::class.java).setAction(Intent.ACTION_SEND).setType("text/plain")
+            .putExtra(Intent.EXTRA_TEXT, original)
+        ActivityScenario.launch<MainActivity>(share).use { scenario ->
+            val vm = viewModel(scenario)
+            compose.waitUntil(20_000) { vm.importPreview is ImportPreview.Ready }
+            compose.onNodeWithTag("studio-adapt").performClick()
+            compose.waitUntil(20_000) { vm.studioResultEditing }
+            compose.onNodeWithContentDescription("More options").performClick()
+            compose.onNodeWithText("Clear").performClick()
+            compose.onNodeWithText("Clear").performClick()
+            assertFalse(vm.studioResultEditing)
+
+            val replacement = "La biblioteca abrió temprano. Los lectores buscaron novelas."
+            compose.onNodeWithTag("import-text").performTextReplacement(replacement)
+            compose.waitUntil(20_000) { vm.importPreview is ImportPreview.Ready }
+            val late = CompletableDeferred<Unit>()
+            cloud.gate = late
+            cloud.deliverLateResponse = true
+            compose.onNodeWithTag("studio-adapt").performClick()
+            compose.waitUntil(20_000) { cloud.calls.get() == 2 }
+            val newer = "En el jardín crecieron flores. La vecina regó las plantas."
+            compose.onNodeWithTag("import-text").performTextReplacement(newer)
+            compose.waitUntil(20_000) { cloud.cancelled.get() == 1 }
+            late.complete(Unit)
+            compose.waitUntil(20_000) { cloud.lateResponses.get() == 1 && vm.importPreview is ImportPreview.Ready }
+            assertEquals(newer, vm.importDraft?.text)
+            assertFalse(vm.studioResultEditing)
+            compose.onNodeWithTag("import-back").performClick()
+            compose.waitUntil(20_000) { vm.screen == Screen.Library && !vm.importBusy }
+            assertEquals(newer, (store.importDraftStore.load() as ImportDraftStore.LoadResult.Loaded).snapshot.text)
+        }
+    }
+
+    @Test fun providerFailuresKeepTheOriginalAndAnExplicitRetryCanRecover() = withStudio { app, store, cloud ->
+        val original = "La estación abrió a las ocho. Ana compró una entrada."
+        val share = Intent(app, MainActivity::class.java).setAction(Intent.ACTION_SEND).setType("text/plain")
+            .putExtra(Intent.EXTRA_TEXT, original)
+        ActivityScenario.launch<MainActivity>(share).use { scenario ->
+            val vm = viewModel(scenario)
+            compose.waitUntil(20_000) { vm.importPreview is ImportPreview.Ready }
+            cloud.online = false
+            compose.onNodeWithTag("studio-adapt").performClick()
+            compose.waitUntil(20_000) { vm.studioError?.contains("No internet") == true && !vm.studioRunning }
+            assertEquals(0, cloud.calls.get())
+            cloud.online = true
+            val responses = listOf(401 to "rejected the saved key", 429 to "rate limit",
+                503 to "server error", 200 to "invalid response")
+            for ((status, message) in responses) {
+                cloud.transportOverride = { LlmHttpResponse(status, "{", "application/json", null, null) }
+                compose.onNodeWithTag("studio-request").performClick()
+                compose.waitUntil(20_000) { vm.studioError?.contains(message) == true && !vm.studioRunning }
+                compose.onNodeWithText(vm.studioError!!).assertExists()
+                assertEquals(original, vm.importDraft?.text)
+            }
+            cloud.transportOverride = { throw LlmTransportException(LlmError.Timeout) }
+            compose.onNodeWithTag("studio-request").performClick()
+            compose.waitUntil(20_000) { vm.studioError?.contains("timed out") == true && !vm.studioRunning }
+            assertEquals(original, (store.importDraftStore.load() as ImportDraftStore.LoadResult.Loaded).snapshot.text)
+            cloud.transportOverride = null
+            compose.onNodeWithTag("studio-request").performClick()
+            compose.waitUntil(20_000) { vm.studioResultEditing }
+            assertEquals(6, cloud.calls.get())
         }
     }
 

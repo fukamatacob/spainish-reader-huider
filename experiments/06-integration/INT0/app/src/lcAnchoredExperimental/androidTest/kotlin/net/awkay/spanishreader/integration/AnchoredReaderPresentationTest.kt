@@ -6,6 +6,7 @@ import net.awkay.spanishreader.integration.core.userdb.HistoryDisplayPart
 import net.awkay.spanishreader.integration.core.userdb.LearningUnitRef
 import android.content.Context
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
@@ -127,7 +128,7 @@ class AnchoredReaderPresentationTest {
     }
 
     @Test
-    fun theDictionaryStaysVisibleWhileTheContextIsStillLoading() = runBlocking {
+    fun theBubbleWaitsForContextBeforeDisplayingOrAdmittingAnyTranslation() = runBlocking {
         val control = ControlledRuntime()
         install(control)
         val controller = controller("El niño comió pan.").also { it.load() }
@@ -137,26 +138,19 @@ class AnchoredReaderPresentationTest {
         composeRule.runOnIdle { controller.onTokenTap(token, 1_000L, 500L) }
         composeRule.waitUntil(TIMEOUT) { controller.lookup is LookupUi.Success }
         control.awaitStarted()
-        composeRule.waitForIdle()
 
-        // Legacy resolved; the contextual row is a compact indicator below it.
-        composeRule.onNodeWithTag("bubble-translation").assertExists()
-        composeRule.onNodeWithTag("bubble-context-loading").assertExists()
-        composeRule.onNodeWithTag("bubble-context-translation").assertDoesNotExist()
-        composeRule.onAllNodesWithTag("full-card").assertCountEquals(0)
+        val bubble = composeRule.onNodeWithTag("bubble-translation", useUnmergedTree = true)
+        bubble.assertTextEquals("Looking up…")
+        assertTrue(repository.history().isEmpty())
 
-        composeRule.waitUntil(TIMEOUT) { repository.history().singleOrNull()?.displays?.size == 1 }
-        val first = repository.history().single()
-        assertEquals(HistoryDisplayPart.DICTIONARY, first.displays.single().part)
         control.complete()
         composeRule.waitUntil(TIMEOUT) { controller.contextualTranslation?.state == "OK" }
-        composeRule.onNodeWithTag("bubble-context-translation").assertExists()
-        composeRule.onNodeWithTag("bubble-translation").assertExists()
-        composeRule.waitUntil(TIMEOUT) { repository.history().singleOrNull()?.displays?.size == 2 }
-        val combined = repository.history().single()
-        assertEquals(first.id, combined.id)
-        assertEquals(first.displays.single(), combined.displays.first())
-        assertEquals(HistoryDisplayPart.CONTEXTUAL, combined.displays.last().part)
+        val context = requireNotNull(controller.contextualTranslation?.text)
+        bubble.assertTextEquals(context)
+        composeRule.waitUntil(TIMEOUT) { repository.history().size == 1 }
+        val record = repository.history().single()
+        assertEquals(HistoryDisplayPart.CONTEXTUAL, record.displays.single().part)
+        assertEquals(context, record.displays.single().gloss)
         controller.close()
     }
 

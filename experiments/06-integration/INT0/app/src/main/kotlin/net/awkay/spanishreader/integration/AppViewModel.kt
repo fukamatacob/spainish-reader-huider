@@ -117,8 +117,12 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
      */
     private var startupResumePending: Boolean = true
 
-    /** True once the startup decision has been made or taken over by the user. */
-    val startupResumeDecided: Boolean get() = !startupResumePending
+    var startupResolving by mutableStateOf(true)
+        private set
+    private var startupReaderLoad: Job? = null
+
+    /** True once startup has a settled destination or an explicit action took over. */
+    val startupResumeDecided: Boolean get() = !startupResolving
 
     /**
      * Owns cancellation and the generation guard for Library reads, mirroring the
@@ -565,28 +569,48 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         state: LibraryLoader.ListState,
     ) {
         if (!startupResumePending) return
-        // The user already started something else; that choice wins permanently.
-        if (screen !is Screen.Library) return
-        if (state.error != null) {
-            // Remain in Library; never retry auto-resume on a later refresh.
-            startupResumePending = false
+        startupResumePending = false
+        val item = if (state.error == null && screen == Screen.Library) {
+            LibraryProjection.from(state.items).continueReading
+        } else null
+        if (item == null) {
+            startupResolving = false
             return
         }
-        val item = LibraryProjection.from(state.items).continueReading
-        // Consume before opening: a failure to open must not leave a pending retry loop.
-        startupResumePending = false
-        if (item == null) return
-        openDocument(item.document.id)
+        // Load behind the neutral startup surface. Keep this controller private so
+        // a Share can take over without leaving a half-open Reader behind it.
+        val controller = createReader(item.document.id)
+        val job = viewModelScope.launch(start = CoroutineStart.LAZY) {
+            val owner = coroutineContext[Job]
+            try {
+                startupTestSeams.beforeStartupReaderLoad?.invoke()
+                if (controller.load() && startupReaderLoad === owner && screen == Screen.Library) {
+                    reader = controller
+                    screen = Screen.Reader(item.document.id)
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // A failed automatic restore leaves the Library usable.
+            } finally {
+                if (reader !== controller) controller.close()
+                if (startupReaderLoad === owner) {
+                    startupReaderLoad = null
+                    startupResolving = false
+                }
+            }
+        }
+        startupReaderLoad = job
+        job.start()
     }
 
-    /**
-     * Marks the startup decision as taken by an explicit user action.
-     *
-     * Every explicit route out of Library calls this, so a slow initial snapshot that
-     * lands afterwards cannot override the user's choice.
-     */
+    /** Explicit navigation withdraws the unpublished automatic Reader route. */
     private fun consumeStartupResume() {
         startupResumePending = false
+        val previous = startupReaderLoad
+        startupReaderLoad = null
+        startupResolving = false
+        previous?.cancel()
     }
 
     /**
@@ -691,20 +715,25 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private fun openDocumentNow(documentId: String, generation: Int) {
-        if (generation != readerSessionGeneration) return
-        val controller = ReaderController(
+    private fun createReader(documentId: String, request: VocabularyContextRequest? = null) =
+        ReaderController(
             documentId = documentId,
             repository = container.userRepository,
             llm = container.llm,
             scope = viewModelScope,
-            lexicalLookupBinding = readerTestSeams.lookupBindingOverride
-                ?: container.lexicalLookupBinding,
-            lexicalLookupError = container.languageCoreError,
+            loadLexicalLookup = {
+                val binding = readerTestSeams.lookupBindingOverride ?: container.lexicalLookupBinding
+                binding to if (binding == null) container.languageCoreError else null
+            },
+            contextRequest = request,
             statusGate = readerTestSeams.statusGate,
             progressGate = readerTestSeams.progressGate,
             autoContextTranslation = ContextualTranslationSeam.provider != null,
         )
+
+    private fun openDocumentNow(documentId: String, generation: Int) {
+        if (generation != readerSessionGeneration) return
+        val controller = createReader(documentId)
         reader = controller
         screen = Screen.Reader(documentId)
         val job = viewModelScope.launch { controller.load() }
@@ -760,19 +789,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         if (generation != readerSessionGeneration) return
         settingsFromContextReader = false
         contextReturnUnitId = request.lexicalUnitId
-        val controller = ReaderController(
-            documentId = request.identity.documentId,
-            repository = container.userRepository,
-            llm = container.llm,
-            scope = viewModelScope,
-            lexicalLookupBinding = readerTestSeams.lookupBindingOverride
-                ?: container.lexicalLookupBinding,
-            lexicalLookupError = container.languageCoreError,
-            contextRequest = request,
-            statusGate = readerTestSeams.statusGate,
-            progressGate = readerTestSeams.progressGate,
-            autoContextTranslation = ContextualTranslationSeam.provider != null,
-        )
+        val controller = createReader(request.identity.documentId, request)
         reader = controller
         screen = Screen.Reader(request.identity.documentId)
         val job = viewModelScope.launch {
@@ -1852,26 +1869,49 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         importDraft?.let { preview(it) }
     }
 
+    private fun canEditImport(): Boolean =
+        urlInput == null && !importBusy && !importPreparing &&
+            (screen == Screen.Import || screen == Screen.TextStudio && studioMode == StudioMode.ADAPT)
+
+    private fun exitAdaptationForEdit() {
+        if (screen == Screen.TextStudio) screen = Screen.Import
+    }
+
     fun setImportTitle(title: String) {
-        if (urlInput != null || importBusy || screen == Screen.TextStudio) return
+        if (!canEditImport()) return
         val draft = importDraft ?: return
+        if (draft.title == title) return
+        exitAdaptationForEdit()
         importDraft = draft.copy(title = title, titleIsSuggested = false)
         schedulePreview()
     }
 
     fun setImportText(text: String) {
-        if (urlInput != null || importBusy || screen == Screen.TextStudio) return
+        if (!canEditImport()) return
         val draft = importDraft ?: return
+        if (draft.text == text) return
+        exitAdaptationForEdit()
         val title = if (draft.titleIsSuggested) suggestedPasteTitle(text) else draft.title
         importDraft = draft.copy(text = text, title = title)
         schedulePreview()
     }
 
     fun clearImportText() {
-        if (urlInput != null || importBusy || screen == Screen.TextStudio) return
+        if (!canEditImport()) return
         val draft = importDraft ?: return
+        exitAdaptationForEdit()
         val title = if (draft.titleIsSuggested) "" else draft.title
-        importDraft = draft.copy(text = "", title = title)
+        if (studioResultEditing) {
+            // Clear explicitly leaves result review. The previous original remains
+            // on disk until the ordinary draft save/commit replaces it.
+            studioEdit = null
+            confirmDiscardStudioResult = false
+            adaptedLevel = null
+            shortenAdaptation = false
+            importDraft = ImportDraft(DocumentSourceKind.PASTE, PASTE_SOURCE_NAME, "", "")
+        } else {
+            importDraft = draft.copy(text = "", title = title)
+        }
         schedulePreview()
     }
 
@@ -2996,7 +3036,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                 when (result) {
                     is LlmResult.Failure -> studioError = when (result.error) {
                         LlmError.Truncated -> "DeepSeek did not finish the text. Try a shorter length and retry."
-                        else -> connectionTestError(result.error)
+                        else -> LlmErrorPresenter.userMessage(result.error)
                     }
                     is LlmResult.Success -> {
                         val generated = result.value
@@ -3009,7 +3049,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                             titleIsSuggested = false,
                         )
                         when (val prepared = prepareHeavy(draft)) {
-                            is HeavyPreparation.Invalid -> studioError = "DeepSeek returned text that could not be imported. Retry."
+                            is HeavyPreparation.Invalid -> {
+                                if (studioRequest === self && screen == Screen.TextStudio) {
+                                    studioError = "DeepSeek returned text that could not be imported. Retry."
+                                }
+                            }
                             is HeavyPreparation.Ready -> {
                                 if (studioRequest !== self || screen != Screen.TextStudio ||
                                     !llm.isCurrentCredentialGeneration(credential)
