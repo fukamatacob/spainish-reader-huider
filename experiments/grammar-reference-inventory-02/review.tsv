@@ -171,3 +171,206 @@ pcic:c1-c2:p153t:C2:7655fe4dbf9140330f51	mapped	concession.alternatives.factual	
 pcic:c1-c2:p153t:C1:2226ac4fffb4de594ada	mapped	concession.alternatives.scalar	Even a high-barrier or extreme hypothetical alternative does not reverse the conclusion.
 pcic:c1-c2:p153t:C2:c1559a03dc0e1f8e78e7	mapped	concession.alternatives.scalar	Even a high-barrier or extreme hypothetical alternative does not reverse the conclusion.
 pcic:c1-c2:p153t:C2:c6669c85946d844eec74	held	concession.alternatives.scalar clause.cause.event-cause	The construction denies that a proposed reason suffices. Decide whether to retain a concessive scalar subtype or index under negated reason.
+pcic:a1-a2:p71t:A1:67b177ff159d51b36617	excluded		Standalone person, number or gender inventory; no separate reading established in these direct spans.
+pcic:a1-a2:p71t:A1:0aee948270e8c5b8c69f	excluded		Standalone person, number or gender inventory; no separate reading established in these direct spans.
+pcic:a1-a2:p71t:A1:dbf45f6560f9dfa31645	excluded		Standalone person, number or gender inventory; no separate reading established in these direct spans.
+pcic:a1-a2:p71t:A2:91a1313ac0917fa163ec	excluded		Standalone person, number or gender inventory; no separate reading established in these direct spans.
+pcic:a1-a2:p71t:A2:595fe1b23ac348e4fada	excluded		Standalone person, number or gender inventory; no separate reading established in these direct spans.
+pcic:a1-a2:p71t:A2:2f1b961ffdad5912d97b	excluded		Standalone person, number or gender inventory; no separate reading established in these direct spans.
+pcic:a1-a2:p71t:A2:3512078645854c88b0df	excluded		Standalone person, number or gender inventory; no separate reading established in these direct spans.
+pcic:a1-a2:p71t:A1:47cb0d8a10510677c11e	excluded		Organizational label or framing only; related examples have separate locators.
+pcic:a1-a2:p71t:A2:e1bc210d6348e3fd2a29	excluded		Organizational label or framing only; related examples have separate locators.
+pcic:a1-a2:p71t:A2:9f6f714c34e4ab7b2c98	excluded		Organizational label or framing only; related examples have separate locators.
+pcic:b1-b2:p71t:B1:d14d51c7de8ee46ea5c4	excluded		Organizational label or framing only; related examples have separate locators.
+pcic:b1-b2:p71t:B1:29b6a4658ad15e4ef9b7	excluded		Organizational label or framing only; related examples have separate locators.
+pcic:b1-b2:p71t:B1:1868fcbb00a13ca22b35	excluded		Organizational label or framing only; related examples have separate locators.
+pcic:b1-b2:p71t:B2:e1bfd115f0f0750292e6	excluded		Organizational label or framing only; related examples have separate locators.
+pcic:b1-b2:p71t:B2:004e6a74dc622282eb63	excluded		Organizational label or framing only; related examples have separate locators.
+pcic:b1-b2:p71t:B2:cf0a70b2cbccfe33898e	excluded		Organizational label or framing only; related examples have separate locators.
+pcic:c1-c2:p71t:C1:3520f536074b771d03cc	excluded		Organizational label or framing only; related examples have separate locators.
+pcic:c1-c2:p71t:C1:181e57122d1524250ebf	excluded		Organizational label or framing only; related examples have separate locators.
+pcic:c1-c2:p71t:C1:9947a8205d3eff6c8165	excluded		Organizational label or framing only; related examples have separate locators.
+pcic:c1-c2:p71t:C2:54a0c57b261e6b2ad99c	excluded		Organizational label or framing only; related examples have separate locators.
+pcic:c1-c2:p71t:C2:86c136c5e6e29cb2f60a	excluded		Organizational label or framing only; related examples have separate locators.
+pcic:c1-c2:p71t:C2:9a107f0bf68ed9645ca9	excluded		Organizational label or framing only; related examples have separate locators.
+pcic:c1-c2:p122t:C1:2280af48f0a40b41288a	excluded		Organizational label or framing only; related examples have separate locators.
+pcic:a1-a2:p71t:A1:747e7c15404ed79d1613	mapped	address.voseo.mixed-regional-pairing	Regional address can select vos as subject or prepositional form; account for coexistence with tuteo.
+pcic:a1-a2:p71t:A2:41d84d759ebc45cd07e2	mapped	address.voseo.mixed-regional-pairing	Regional address can select vos as subject or prepositional form; account for coexistence with tuteo.
+pcic:a1-a2:p71t:A1:076d1a151805f03e7de4	mapped	address.systems.familiar-address	Regional distribution excludes a familiar alternative in the specified varieties.
+pcic:a1-a2:p71t:A1:686efe737b070c9758c0	mapped	address.systems.familiar-address address.systems.deferential-address	Ustedes can cover plural familiar as well as deferential address where vosotros is absent.
+pcic:a1-a2:p71t:A1:3eaa46061c80c542e162	mapped	subject.omission.recoverable	Finite person and discourse license omission; regional overt-subject preference does not remove that information.
+pcic:a1-a2:p71t:A1:04f1b3306a05cda61517	mapped	subject.omission.contrastive-overt	Overt pronoun marks a contrasting participant or emphatic addressee, rather than a newly required argument.
+pcic:c1-c2:p71t:C2:99e1d427a2a1ea694c82	mapped	subject.omission.contrastive-overt	Overt pronoun marks a contrasting participant or emphatic addressee, rather than a newly required argument.
+pcic:c1-c2:p71t:C2:b873bb4f85297b18bfe4	mapped	subject.omission.contrastive-overt	Overt pronoun marks a contrasting participant or emphatic addressee, rather than a newly required argument.
+pcic:a1-a2:p71t:A1:7e765b9fe304fd1380bd	mapped	clause.existential.impersonal-haber	Existential haber can lack a lexical or expletive subject.
+pcic:a1-a2:p71t:A1:5e6cc3bc27ccbd2a453c	mapped	reference.deictic-distance.physical	Source contrasts demonstrative reference to a nearby thing with a constrained personal pronoun.
+pcic:a1-a2:p71t:A1:91c1ff38374b1a765006	excluded		Participant-role heading and conventional person inventory; the inclusive/exclusive interpretation is dealt with separately.
+pcic:a1-a2:p71t:A1:a78cbdf723f5a4cd64ae	excluded		Participant-role heading and conventional person inventory; the inclusive/exclusive interpretation is dealt with separately.
+pcic:a1-a2:p71t:A2:0bac2a96f993839dff75	excluded		Participant-role heading and conventional person inventory; the inclusive/exclusive interpretation is dealt with separately.
+pcic:a1-a2:p71t:A2:7438c3e0fbecfff8a57a	excluded		Participant-role heading and conventional person inventory; the inclusive/exclusive interpretation is dealt with separately.
+pcic:a1-a2:p71t:A1:a9ce83a134b7e4ce5443	held	address.systems.familiar-address	Group membership can include different sets of interlocutors; compare person reference and address without counting a new reading until both inclusive and exclusive evidence is consolidated.
+pcic:a1-a2:p71t:A1:50f10b463ba0a8a04df7	held	address.systems.familiar-address	Group membership can include different sets of interlocutors; compare person reference and address without counting a new reading until both inclusive and exclusive evidence is consolidated.
+pcic:a1-a2:p71t:A1:fea4c0d5e3ca65739bfb	mapped	clitic.object.zero-nonreferential	The object or pivot is not resumed as an identified referent; omission is structurally distinct from a definite antecedent resumed by accusative.
+pcic:a1-a2:p71t:A1:09585bc0aea80c02077d	mapped	clitic.object.zero-nonreferential	The object or pivot is not resumed as an identified referent; omission is structurally distinct from a definite antecedent resumed by accusative.
+pcic:b1-b2:p122t:B2:bc82c611eeb867aadc90	mapped	clitic.object.zero-nonreferential	The object or pivot is not resumed as an identified referent; omission is structurally distinct from a definite antecedent resumed by accusative.
+pcic:a1-a2:p71t:A1:3f6cfb8d9085725b4a9e	mapped	argument.experiencer.liking	The person indexed by the dative is affected by the liking, while the stimulus controls the subject relation.
+pcic:a1-a2:p71t:A1:2758f4dd7c4f0130c3fa	mapped	argument.experiencer.liking	The person indexed by the dative is affected by the liking, while the stimulus controls the subject relation.
+pcic:a1-a2:p122t:A1:d288517a903d540af21d	mapped	argument.experiencer.liking	The person indexed by the dative is affected by the liking, while the stimulus controls the subject relation.
+pcic:a1-a2:p71t:A1:4b0f8b553869adfe1137	mapped	se.reciprocal-reflexive.reflexive se.lexical.lexically-required	Block juxtaposes deliberate self-action and regional pronominal verb frames; do not extend the self-action analysis to all listed verbs.
+pcic:a1-a2:p71t:A2:3a82e0151b96bcfe24e7	mapped	subject.omission.underdetermined	Person morphology alone can leave more than one candidate; overt pronoun or discourse resolves reference.
+pcic:a1-a2:p71t:A2:94a1ddc1ecea1841262f	mapped	subject.omission.underdetermined	Person morphology alone can leave more than one candidate; overt pronoun or discourse resolves reference.
+pcic:b1-b2:p71t:B2:d096d55103ca8b85c309	mapped	subject.omission.underdetermined	Person morphology alone can leave more than one candidate; overt pronoun or discourse resolves reference.
+pcic:c1-c2:p71t:C1:4215b50840f81ec84d98	mapped	subject.omission.underdetermined	Person morphology alone can leave more than one candidate; overt pronoun or discourse resolves reference.
+pcic:a1-a2:p71t:A2:05ff6463cd241c98eeda	held	subject.omission.recoverable	Predicate ellipsis in an additive response is distinct from subject omission; evaluate a separate cross-link to ellipsis.
+pcic:a1-a2:p71t:A2:faf71d607cd295aa6df6	mapped	clause.impersonal.weather	No thematic subject or Spanish expletive is required here.
+pcic:a1-a2:p71t:A2:0db42f4d6fb0bc73de97	mapped	subject.omission.overt-context-reference	When overt, a person pronoun can recover an entity by deixis or discourse anaphora; not always added for contrast.
+pcic:a1-a2:p71t:A2:a3b2dde3b5b853a99bf9	mapped	subject.omission.overt-context-reference	When overt, a person pronoun can recover an entity by deixis or discourse anaphora; not always added for contrast.
+pcic:a1-a2:p71t:A2:f4436b1b0c08fff28077	mapped	clitic.object.direct-object	The weak form identifies the direct participant; a strong pronoun generally cannot simply replace it.
+pcic:a1-a2:p71t:A2:3ac848799e58e96984c3	mapped	clitic.object.direct-object	The weak form identifies the direct participant; a strong pronoun generally cannot simply replace it.
+pcic:a1-a2:p122t:A2:da3e6af37cb4f35b9757	mapped	clitic.object.direct-object	The weak form identifies the direct participant; a strong pronoun generally cannot simply replace it.
+pcic:a1-a2:p71t:A2:97ac9c9582dfc1929690	mapped	clitic.object.invariant-proform	Neuter accusative can recover content or a predicative property rather than agree with an antecedent noun; the regional fixed-expression contrast is subsidiary.
+pcic:b1-b2:p71t:B2:32fcfe3fdacdd10a700f	mapped	clitic.object.invariant-proform	Neuter accusative can recover content or a predicative property rather than agree with an antecedent noun; the regional fixed-expression contrast is subsidiary.
+pcic:b1-b2:p122t:B2:dd86a4f09a489a1f2511	mapped	clitic.object.invariant-proform	Neuter accusative can recover content or a predicative property rather than agree with an antecedent noun; the regional fixed-expression contrast is subsidiary.
+pcic:a1-a2:p71t:A2:311c65ffdcd407f066f8	mapped	clitic.placement.preverbal clitic.placement.attached	Same argument is expressed before a finite form or attached to the appropriate imperative/nonfinite forms.
+pcic:a1-a2:p71t:A2:c133172a19d9ea8e7d5c	mapped	clitic.placement.restricted-placement	Some verbal complexes permit either attachment site, but other frames or existing clitics constrain where the pronoun can go.
+pcic:a1-a2:p71t:A2:5d617feb848df63bd329	mapped	clitic.placement.restricted-placement	Some verbal complexes permit either attachment site, but other frames or existing clitics constrain where the pronoun can go.
+pcic:a1-a2:p71t:A2:67dbdccc71f66ee947fd	mapped	clitic.placement.restricted-placement	Some verbal complexes permit either attachment site, but other frames or existing clitics constrain where the pronoun can go.
+pcic:b1-b2:p71t:B1:835b0c826c187d4e117f	mapped	clitic.placement.restricted-placement	Some verbal complexes permit either attachment site, but other frames or existing clitics constrain where the pronoun can go.
+pcic:b1-b2:p71t:B2:f3f03b0ed1e3e8250cd9	mapped	clitic.placement.restricted-placement	Some verbal complexes permit either attachment site, but other frames or existing clitics constrain where the pronoun can go.
+pcic:a1-a2:p71t:A2:3de95bfa9f69d07f0c29	mapped	address.voseo.mixed-regional-pairing	Subject vos does not force a separate series of object pronouns.
+pcic:a1-a2:p71t:A2:76c216420aa04694c4b1	mapped	clitic.cluster.replacement-se	Third-person dative takes the se form before the third-person accusative; distinguish this from reflexive se.
+pcic:b1-b2:p71t:B1:6d741388a97d111acd12	mapped	clitic.cluster.replacement-se	Third-person dative takes the se form before the third-person accusative; distinguish this from reflexive se.
+pcic:a1-a2:p71t:A2:5cb522e8f3f0cef48245	mapped	clitic.doubling.dative-doubling	An indirect participant can be marked by both weak and overt expressions; compatibility and obligation depend on the noun phrase and the selecting frame.
+pcic:a1-a2:p71t:A2:9a46ade14e6545ff03b8	mapped	clitic.doubling.dative-doubling	An indirect participant can be marked by both weak and overt expressions; compatibility and obligation depend on the noun phrase and the selecting frame.
+pcic:a1-a2:p71t:A2:60aa6a42d8a5b474546d	mapped	clitic.doubling.dative-doubling	An indirect participant can be marked by both weak and overt expressions; compatibility and obligation depend on the noun phrase and the selecting frame.
+pcic:a1-a2:p71t:A2:fa1c41522a0df6cc8dbc	mapped	clitic.doubling.dative-doubling	An indirect participant can be marked by both weak and overt expressions; compatibility and obligation depend on the noun phrase and the selecting frame.
+pcic:a1-a2:p122t:A2:13fb2319005bc95f00f6	mapped	clitic.doubling.dative-doubling	An indirect participant can be marked by both weak and overt expressions; compatibility and obligation depend on the noun phrase and the selecting frame.
+pcic:b1-b2:p71t:B1:e73c7ef820a1b01be4dc	mapped	clitic.doubling.dative-doubling	An indirect participant can be marked by both weak and overt expressions; compatibility and obligation depend on the noun phrase and the selecting frame.
+pcic:b1-b2:p122t:B1:102620cf2598244b50a6	mapped	clitic.doubling.dative-doubling	An indirect participant can be marked by both weak and overt expressions; compatibility and obligation depend on the noun phrase and the selecting frame.
+pcic:c1-c2:p122t:C1:181a7db1195d5a4846b8	mapped	clitic.doubling.dative-doubling	An indirect participant can be marked by both weak and overt expressions; compatibility and obligation depend on the noun phrase and the selecting frame.
+pcic:a1-a2:p71t:A2:bb75ce80d65978853c5b	mapped	reference.prepositional-pronoun.con-combination	Selection after con can produce a fused strong form; regional pairing does not create another argument role.
+pcic:c1-c2:p71t:C1:e82a22b3f010a448e3f2	mapped	reference.prepositional-pronoun.con-combination	Selection after con can produce a fused strong form; regional pairing does not create another argument role.
+pcic:a1-a2:p71t:A2:664bb79e9a697b4b6ba1	mapped	reference.prepositional-pronoun.ordinary-strong	The preposition governs an overt strong pronoun referring back to a salient person.
+pcic:a1-a2:p71t:A2:5285c9e629c831eeecec	mapped	argument.experiencer.stimulus-vs-experiencer preposition.dative-like.recipient	The same surface marker can introduce an experiencer, recipient or contrasted participant.
+pcic:a1-a2:p122t:A1:64f5addf3d63ed0fdbab	mapped	argument.copula.identity-predication	The attributive constituent classifies or describes the subject, with agreement where adjectival.
+pcic:a1-a2:p122t:A1:0fea0dd13b18d67496d5	mapped	argument.copula.identity-predication	The attributive constituent classifies or describes the subject, with agreement where adjectival.
+pcic:a1-a2:p122t:A1:782e50f854f3d61f821f	mapped	argument.copula.identity-predication	The attributive constituent classifies or describes the subject, with agreement where adjectival.
+pcic:a1-a2:p122t:A1:1ef214eee4df01f1ee00	mapped	argument.human-object.interpretation-shift	Human referent alone does not force a; relation and individuating context affect the contrast.
+pcic:a1-a2:p122t:A1:1aa90ef4a1e804133b11	mapped	clause.argument-content.object-content	The embedded proposition is selected as the predicate's object.
+pcic:a1-a2:p122t:A2:0db5542827213f783cd4	mapped	clause.passive.result-state	Estar with an agreeing participle describes a resulting state here rather than reporting an agent's event.
+pcic:a1-a2:p122t:A2:5fc819f262a41276e831	mapped	argument.human-object.definite-human	An individuated person functions as direct object despite the same marker appearing in dative contexts.
+pcic:a1-a2:p122t:A2:1d5b7b0059b30d0f1f8f	mapped	preposition.dative-like.recipient	The prepositional expression marks the recipient of a transferred or communicated object.
+pcic:a1-a2:p122t:A2:ad63b6509a280f610ef4	mapped	preposition.dative-like.recipient	The prepositional expression marks the recipient of a transferred or communicated object.
+pcic:a1-a2:p122t:A2:cf1250616346a7b68ab1	excluded		Names the category and links elsewhere without offering another local interpretation.
+pcic:a1-a2:p122t:A2:9be96c670d9abbd70e6e	mapped	se.affected.affected-person	Dative identifies a person affected by loss, possession or involvement without equating it with a literal recipient.
+pcic:a1-a2:p122t:A2:cffa07f106dcc72d3666	mapped	se.affected.affected-person	Dative identifies a person affected by loss, possession or involvement without equating it with a literal recipient.
+pcic:c1-c2:p71t:C2:4fe671460f64f2548273	mapped	se.affected.affected-person	Dative identifies a person affected by loss, possession or involvement without equating it with a literal recipient.
+pcic:a1-a2:p122t:A2:3c7fde5defc33d399b85	held	sequence.order.theme-fronting	Adjunct co-occurrence and mobility do not alone establish topic fronting; compare order and adverbial attachment.
+pcic:a1-a2:p122t:A2:60b31391552659b6d795	held	sequence.order.theme-fronting	Adjunct co-occurrence and mobility do not alone establish topic fronting; compare order and adverbial attachment.
+pcic:b1-b2:p71t:B1:78bbcce4f77c33d70a57	mapped	subject.omission.underdetermined	Recover embedded referent via matrix roles and person marking; overt subjects can disambiguate.
+pcic:b1-b2:p71t:B2:a5522056b37198218f62	mapped	subject.omission.underdetermined	Recover embedded referent via matrix roles and person marking; overt subjects can disambiguate.
+pcic:b1-b2:p71t:B1:621d4729ce2aa6f32b1f	mapped	clause.impersonal.generic-third-plural	Plural form sets up unnamed human actor rather than an identifiable plural antecedent.
+pcic:b1-b2:p71t:B1:e7e0598f4d542428852b	mapped	nonfinite.infinitive.shared-subject nonfinite.infinitive.different-subject	The understood participant can match a matrix subject or a matrix object, according to the selecting construction.
+pcic:b1-b2:p71t:B1:c5d9eacdeb0a619df02a	mapped	clitic.object.direct-object	A previously introduced nondefinite noun can acquire a discourse referent resumable by a later clitic.
+pcic:b1-b2:p71t:B1:4ccf30ebbb44a03c3200	mapped	clitic.placement.restricted-placement	Placement depends on which predicate selects the argument and whether the complements form a verbal complex; the cited patterns include obligatory attachment and nonalternation.
+pcic:b1-b2:p71t:B1:38f257a6b47e10ca4e00	mapped	clitic.placement.restricted-placement	Placement depends on which predicate selects the argument and whether the complements form a verbal complex; the cited patterns include obligatory attachment and nonalternation.
+pcic:b1-b2:p71t:B1:5ab7f1f9942a0b862031	mapped	clitic.placement.restricted-placement	Placement depends on which predicate selects the argument and whether the complements form a verbal complex; the cited patterns include obligatory attachment and nonalternation.
+pcic:b1-b2:p71t:B2:7d6fa198169b603211e5	mapped	clitic.placement.restricted-placement	Placement depends on which predicate selects the argument and whether the complements form a verbal complex; the cited patterns include obligatory attachment and nonalternation.
+pcic:b1-b2:p71t:B2:91cd807a0d978f4b119d	mapped	clitic.placement.restricted-placement	Placement depends on which predicate selects the argument and whether the complements form a verbal complex; the cited patterns include obligatory attachment and nonalternation.
+pcic:b1-b2:p71t:B2:bc8bcb5f374bf1a5d287	mapped	clitic.placement.restricted-placement	Placement depends on which predicate selects the argument and whether the complements form a verbal complex; the cited patterns include obligatory attachment and nonalternation.
+pcic:b1-b2:p71t:B2:b720052b2ba72a90bf11	mapped	clitic.placement.restricted-placement	Placement depends on which predicate selects the argument and whether the complements form a verbal complex; the cited patterns include obligatory attachment and nonalternation.
+pcic:c1-c2:p71t:C1:e8e0220c43bf220edf36	mapped	clitic.placement.restricted-placement	Placement depends on which predicate selects the argument and whether the complements form a verbal complex; the cited patterns include obligatory attachment and nonalternation.
+pcic:b1-b2:p71t:B1:f8225d5cc9ba06866a43	held	clitic.object.indirect-object	Regional emphatic use may not contribute an object role; determine productive emphatic pattern versus fixed expression.
+pcic:b1-b2:p71t:B1:b2ce23a9ad95ec0f53f1	mapped	se.reciprocal-reflexive.reciprocal	Multiple participants act on one another, rather than each on themselves.
+pcic:b1-b2:p71t:B1:93aa7869128f7d953d73	mapped	se.passive.patient-agreement se.impersonal.intransitive-agent	Block compares patient agreement with an impersonal clause; human a-marked objects need a further constraint in the advanced example.
+pcic:c1-c2:p71t:C2:589c949f49692cc2666c	mapped	se.passive.patient-agreement se.impersonal.intransitive-agent	Block compares patient agreement with an impersonal clause; human a-marked objects need a further constraint in the advanced example.
+pcic:b1-b2:p71t:B1:3b5ed5954cdb5c61c580	mapped	clitic.cluster.object-order	A weak pronoun cluster remains contiguous and person ordering is not equivalent to direct-before-indirect ordering.
+pcic:b1-b2:p71t:B1:d2dbfc8946ceb75b1138	mapped	clitic.cluster.object-order	A weak pronoun cluster remains contiguous and person ordering is not equivalent to direct-before-indirect ordering.
+pcic:b1-b2:p71t:B1:7671f128e4a1f7249deb	mapped	clitic.cluster.object-order	A weak pronoun cluster remains contiguous and person ordering is not equivalent to direct-before-indirect ordering.
+pcic:b1-b2:p71t:B2:c979850e46c94aa0153d	mapped	clitic.cluster.object-order	A weak pronoun cluster remains contiguous and person ordering is not equivalent to direct-before-indirect ordering.
+pcic:c1-c2:p71t:C2:02c6d5da261a6d21bfa0	mapped	clitic.cluster.object-order	A weak pronoun cluster remains contiguous and person ordering is not equivalent to direct-before-indirect ordering.
+pcic:b1-b2:p71t:B1:2d0a6e3c4a4b048094e4	mapped	clitic.doubling.dative-doubling clitic.cluster.replacement-se	Realization of the dative together with overt recipient and another clitic exposes both doubling and replacement.
+pcic:b1-b2:p71t:B1:6067c30d52e75414dee4	mapped	reference.prepositional-pronoun.ordinary-strong	A small set of prepositions selects a subject-form pronoun instead of the usual prepositional series.
+pcic:b1-b2:p71t:B2:db07fb01b5c2c519d63d	mapped	clitic.regional.leismo	Documents or explicitly points to an accusative function expressed by a dative-shaped clitic; examples and editorial labels delimit regional/person scope when present.
+pcic:b1-b2:p122t:B2:de0cb126f13007132f28	mapped	clitic.regional.leismo	Documents or explicitly points to an accusative function expressed by a dative-shaped clitic; examples and editorial labels delimit regional/person scope when present.
+pcic:c1-c2:p71t:C1:145e20fa86b2f03d4b6f	mapped	clitic.regional.leismo	Documents or explicitly points to an accusative function expressed by a dative-shaped clitic; examples and editorial labels delimit regional/person scope when present.
+pcic:c1-c2:p122t:C1:dce3776c8d348da45595	mapped	clitic.regional.leismo	Documents or explicitly points to an accusative function expressed by a dative-shaped clitic; examples and editorial labels delimit regional/person scope when present.
+pcic:b1-b2:p71t:B2:b8ee3a775941b4fe5aef	mapped	clitic.doubling.dislocated-object-resumption	Topic or contrasted strong expression is accompanied by weak object marking; interrogative or focused order changes the analysis.
+pcic:b1-b2:p71t:B2:4a2ec8feb0d30f81a625	mapped	clitic.doubling.dislocated-object-resumption	Topic or contrasted strong expression is accompanied by weak object marking; interrogative or focused order changes the analysis.
+pcic:b1-b2:p122t:B2:a87c2f114fafe4a1b5de	mapped	clitic.doubling.dislocated-object-resumption	Topic or contrasted strong expression is accompanied by weak object marking; interrogative or focused order changes the analysis.
+pcic:b1-b2:p71t:B2:61afa9b15bcad908a859	mapped	sequence.order.contrastive-focus	The same preposed position does not guarantee resumption; focus or specificity can affect interpretation and clitic realization.
+pcic:c1-c2:p71t:C1:6b4ab9911aead2f26139	mapped	sequence.order.contrastive-focus	The same preposed position does not guarantee resumption; focus or specificity can affect interpretation and clitic realization.
+pcic:c1-c2:p71t:C1:210485c0acaad99179eb	mapped	sequence.order.contrastive-focus	The same preposed position does not guarantee resumption; focus or specificity can affect interpretation and clitic realization.
+pcic:c1-c2:p122t:C2:16365e16dac43a5335c1	mapped	sequence.order.contrastive-focus	The same preposed position does not guarantee resumption; focus or specificity can affect interpretation and clitic realization.
+pcic:c1-c2:p122t:C2:15b14f4a4a12729869be	mapped	sequence.order.contrastive-focus	The same preposed position does not guarantee resumption; focus or specificity can affect interpretation and clitic realization.
+pcic:c1-c2:p122t:C2:511403db2f68fc153c47	mapped	sequence.order.contrastive-focus	The same preposed position does not guarantee resumption; focus or specificity can affect interpretation and clitic realization.
+pcic:b1-b2:p71t:B2:311b7b50756dd02e4725	mapped	argument.experiencer.stimulus-vs-experiencer	Alternating predicate frames distinguish an actor from the dative participant to whom something falls.
+pcic:b1-b2:p71t:B2:3df7562ec8979aa9e7b5	mapped	se.lexical.meaning-alternation argument.governed-prep.verb-governed	Pronominal frame affects reading and can change the selected complement; departure example specifically contrasts origin with goal.
+pcic:c1-c2:p71t:C1:017a8251366721c6ca66	mapped	se.lexical.meaning-alternation argument.governed-prep.verb-governed	Pronominal frame affects reading and can change the selected complement; departure example specifically contrasts origin with goal.
+pcic:c1-c2:p122t:C1:d073dafac5fbc879e04f	mapped	se.lexical.meaning-alternation argument.governed-prep.verb-governed	Pronominal frame affects reading and can change the selected complement; departure example specifically contrasts origin with goal.
+pcic:b1-b2:p71t:B2:6939a3a9bd72cf06952a	mapped	se.change-state.agent-backgrounded se.affected.affected-person	Change is foregrounded without a named agent; accompanying dative can identify the affected person.
+pcic:c1-c2:p71t:C1:73862b964eb4a606e65d	mapped	se.change-state.agent-backgrounded se.affected.affected-person	Change is foregrounded without a named agent; accompanying dative can identify the affected person.
+pcic:b1-b2:p122t:B1:780a4563bb1096d07cfe	mapped	focus.cleft.pseudo-cleft	Relative-based subject/attribute construction presents the focal identification, with number effects where stated.
+pcic:b1-b2:p122t:B2:8cf0e309e0f2c169cbc5	mapped	focus.cleft.pseudo-cleft	Relative-based subject/attribute construction presents the focal identification, with number effects where stated.
+pcic:b1-b2:p122t:B1:afda10d6925b1d654dfb	mapped	clause.time-order.habitual clause.time-order.overlap	Temporal adjunct contrasts recurring actual time with a prospective temporal reference; the subordinate mood tracks that distinction.
+pcic:b1-b2:p122t:B1:8ca9c6fc42c1c63ac538	mapped	argument.governed-prep.verb-governed	Predicate selection guides how an accompanying PP or proposition is understood; superficially identical a can instead introduce an object.
+pcic:b1-b2:p122t:B1:8fa3c89dd578095de328	mapped	argument.governed-prep.verb-governed	Predicate selection guides how an accompanying PP or proposition is understood; superficially identical a can instead introduce an object.
+pcic:b1-b2:p122t:B2:2a3fba0d13989f6f49ce	mapped	argument.governed-prep.verb-governed	Predicate selection guides how an accompanying PP or proposition is understood; superficially identical a can instead introduce an object.
+pcic:b1-b2:p122t:B2:e1a1943a8663d184d393	mapped	argument.governed-prep.verb-governed	Predicate selection guides how an accompanying PP or proposition is understood; superficially identical a can instead introduce an object.
+pcic:b1-b2:p122t:B2:3980e865ad886e476cbb	mapped	argument.governed-prep.verb-governed	Predicate selection guides how an accompanying PP or proposition is understood; superficially identical a can instead introduce an object.
+pcic:b1-b2:p122t:B2:c8b858ffc9dd042ca7bd	mapped	argument.governed-prep.verb-governed	Predicate selection guides how an accompanying PP or proposition is understood; superficially identical a can instead introduce an object.
+pcic:c1-c2:p122t:C1:14be306c7c41d983fc39	mapped	argument.governed-prep.verb-governed	Predicate selection guides how an accompanying PP or proposition is understood; superficially identical a can instead introduce an object.
+pcic:c1-c2:p122t:C2:64a11a6a6b337e7ef8a0	mapped	argument.governed-prep.verb-governed	Predicate selection guides how an accompanying PP or proposition is understood; superficially identical a can instead introduce an object.
+pcic:b1-b2:p122t:B2:76a73a67179d09be4fce	mapped	clitic.object.invariant-proform argument.change-copula.becoming	Invariant proform replaces a property under certain copulas, with restriction under a change-of-state predicate.
+pcic:b1-b2:p122t:B2:643d3d614204702fa62a	mapped	nonfinite.infinitive.nominal-infinitive	Infinitive names the activity identified in the predicate.
+pcic:b1-b2:p122t:B2:2cafd6f006769b36d87f	mapped	relative.free.person-entity preposition.dative-like.recipient	A free relative denotes the transferred-to participant rather than modifying a stated head.
+pcic:b1-b2:p122t:B2:8b7ff751291ab88f1a21	mapped	clitic.object.indirect-object	Verb frame licenses dative rather than treating an affected person as a direct object.
+pcic:c1-c2:p122t:C1:a6c2fcb464ff57c70476	mapped	clitic.object.indirect-object	Verb frame licenses dative rather than treating an affected person as a direct object.
+pcic:b1-b2:p122t:B2:2c246bb0663462ee430d	mapped	argument.secondary-predicate.subject-depictive	Additional predicate attributes a property to a participant during the event or at its endpoint, beyond the finite verb's predication.
+pcic:c1-c2:p122t:C1:e5a141d95c5100269bc9	mapped	argument.secondary-predicate.subject-depictive	Additional predicate attributes a property to a participant during the event or at its endpoint, beyond the finite verb's predication.
+pcic:c1-c2:p122t:C2:d918c11cd8ee9f54d21e	mapped	argument.secondary-predicate.subject-depictive	Additional predicate attributes a property to a participant during the event or at its endpoint, beyond the finite verb's predication.
+pcic:b1-b2:p122t:B2:423dc90119d02cf68895	mapped	argument.secondary-predicate.object-depictive	A lexical item or reduced clause attributes content to the object rather than the speaker or main-clause subject.
+pcic:c1-c2:p122t:C1:6c5f653a0e21ba44c4b4	mapped	argument.secondary-predicate.object-depictive	A lexical item or reduced clause attributes content to the object rather than the speaker or main-clause subject.
+pcic:c1-c2:p122t:C1:8feb833284b2272f1b80	mapped	argument.secondary-predicate.object-depictive	A lexical item or reduced clause attributes content to the object rather than the speaker or main-clause subject.
+pcic:c1-c2:p122t:C2:165abb3928e962f63a63	mapped	argument.secondary-predicate.object-depictive	A lexical item or reduced clause attributes content to the object rather than the speaker or main-clause subject.
+pcic:c1-c2:p122t:C1:e129aa0213b0082e85b6	mapped	argument.secondary-predicate.subject-depictive argument.secondary-predicate.object-depictive	Gerund can predicate of either participant; preserve both readings.
+pcic:c1-c2:p71t:C1:f41a15dc62aecb90d7fb	mapped	subject.omission.overt-context-reference	Neuter strong pronoun can recover propositional/discourse content in a formal register rather than a person.
+pcic:c1-c2:p71t:C2:b9a05c00f5f74c029217	mapped	subject.omission.overt-context-reference	Neuter strong pronoun can recover propositional/discourse content in a formal register rather than a person.
+pcic:c1-c2:p71t:C1:16b73e217ef60583df18	mapped	nonfinite.infinitive.different-subject	Absolute nonfinite construction permits a subject distinct from the main clause participant.
+pcic:c1-c2:p71t:C1:e35aaa882f5ea6123068	held	subject.omission.contrastive-overt	Emphasis, parenthetical appraisal and autonomous participation are not equivalent; develop distinct recognition boundaries.
+pcic:c1-c2:p71t:C2:fddf292931637cfef207	held	subject.omission.contrastive-overt	Emphasis, parenthetical appraisal and autonomous participation are not equivalent; develop distinct recognition boundaries.
+pcic:c1-c2:p71t:C2:64a5ae6780736f2ed825	held	subject.omission.contrastive-overt	Emphasis, parenthetical appraisal and autonomous participation are not equivalent; develop distinct recognition boundaries.
+pcic:c1-c2:p71t:C2:72f359d36809d61ba661	held	subject.omission.contrastive-overt	Emphasis, parenthetical appraisal and autonomous participation are not equivalent; develop distinct recognition boundaries.
+pcic:c1-c2:p71t:C1:819dfd10e5bcdf0c76ba	mapped	subject.omission.overt-context-reference	Context licenses a nonhuman or personified antecedent; the beginner default cannot be generalized as a prohibition.
+pcic:c1-c2:p71t:C1:868ab95615499903fd8e	mapped	subject.omission.overt-context-reference	Context licenses a nonhuman or personified antecedent; the beginner default cannot be generalized as a prohibition.
+pcic:c1-c2:p71t:C1:9d48e937aa70aa866583	mapped	subject.omission.overt-context-reference	Context licenses a nonhuman or personified antecedent; the beginner default cannot be generalized as a prohibition.
+pcic:c1-c2:p71t:C1:352d5a516c75d9197d50	mapped	clitic.object.zero-nonreferential	Omission can affect part versus whole, yet some otherwise comparable frames permit either realization without changing meaning.
+pcic:c1-c2:p71t:C1:ec6e2f8fba8736024859	mapped	clitic.object.zero-nonreferential	Omission can affect part versus whole, yet some otherwise comparable frames permit either realization without changing meaning.
+pcic:c1-c2:p71t:C1:4e7f9ce2815bc274fc43	held	clitic.cluster.object-order	Frozen clitic expressions may need lexical routing; do not infer productive cluster reading from their surface.
+pcic:c1-c2:p71t:C2:2996981d02d39836b707	held	clitic.cluster.object-order	Frozen clitic expressions may need lexical routing; do not infer productive cluster reading from their surface.
+pcic:c1-c2:p71t:C1:0282c45be44d21b53783	mapped	argument.experiencer.stimulus-vs-experiencer	An experiential participant can occur in an impersonal frame or be left generic; no nominative-subject inference follows from dative.
+pcic:c1-c2:p71t:C1:74b00d7ea9223f409045	mapped	argument.experiencer.stimulus-vs-experiencer	An experiential participant can occur in an impersonal frame or be left generic; no nominative-subject inference follows from dative.
+pcic:c1-c2:p71t:C1:7fe59b071ed3ed259412	mapped	argument.experiencer.stimulus-vs-experiencer	An experiential participant can occur in an impersonal frame or be left generic; no nominative-subject inference follows from dative.
+pcic:c1-c2:p71t:C1:98aaf9b8898c04fc4b8e	held	clitic.regional.leismo	Number reassignment or failure to agree is not equivalent to changing accusative versus dative. Verify a separate regional number variant.
+pcic:c1-c2:p71t:C2:1d94550c2ca0711d5264	held	clitic.regional.leismo	Number reassignment or failure to agree is not equivalent to changing accusative versus dative. Verify a separate regional number variant.
+pcic:c1-c2:p71t:C1:be78493febf2dd5579b0	mapped	clitic.regional.laismo-loismo	Accusative-shaped clitic is used for a dative function in the illustrated pattern; keep regional and register limits.
+pcic:c1-c2:p122t:C1:e3783d923f95b343578a	mapped	clitic.regional.laismo-loismo	Accusative-shaped clitic is used for a dative function in the illustrated pattern; keep regional and register limits.
+pcic:c1-c2:p122t:C1:2639c770827c1d2f32d0	mapped	clitic.regional.laismo-loismo	Accusative-shaped clitic is used for a dative function in the illustrated pattern; keep regional and register limits.
+pcic:c1-c2:p71t:C1:ca7f4b16bafe9123b8e8	held	clitic.object.indirect-object	Datives with discourse, location and speaker affectedness are heterogeneous; split lexical formula, locative participant and ethical dative.
+pcic:c1-c2:p71t:C1:74232613f1dd6f6184c5	held	clitic.object.indirect-object	Datives with discourse, location and speaker affectedness are heterogeneous; split lexical formula, locative participant and ethical dative.
+pcic:c1-c2:p122t:C2:c5a7e966726557b9c556	held	clitic.object.indirect-object	Datives with discourse, location and speaker affectedness are heterogeneous; split lexical formula, locative participant and ethical dative.
+pcic:c1-c2:p71t:C1:dc54d3c38204e420fefa	mapped	se.impersonal.human-marked-object	Backgrounded human agent, dative-marked or a-marked participant and advanced passive overlap need explicit frame limits rather than patient agreement by default.
+pcic:c1-c2:p71t:C1:6810de0fb89ee5c49e89	held	se.impersonal.human-marked-object	Related impersonal frame, but this mixed subtype does not directly illustrate the same human marked direct object; define the separate dative or passive interaction first.
+pcic:c1-c2:p71t:C2:445d761b59b38af06958	held	se.impersonal.human-marked-object	Related impersonal frame, but this mixed subtype does not directly illustrate the same human marked direct object; define the separate dative or passive interaction first.
+pcic:c1-c2:p71t:C1:b24ecb8951f687d16db3	mapped	se.passive.patient-agreement	The plural patient determines verb agreement in the stated usage.
+pcic:c1-c2:p71t:C1:cc28143d75ecaf09d981	mapped	se.aspectual.bounded-event-reading	Pronominal variant selects a bounded object and changes event construal; no general claim for all pronominal predicates.
+pcic:c1-c2:p122t:C1:07cf5c05363a6ff6ae53	mapped	se.aspectual.bounded-event-reading	Pronominal variant selects a bounded object and changes event construal; no general claim for all pronominal predicates.
+pcic:c1-c2:p71t:C1:01e5a629a4eb4e721812	mapped	reference.prepositional-pronoun.reflexive-strong	Strong reflexive links to the local participant, with reinforcement or alternation conditioned by context.
+pcic:c1-c2:p71t:C1:b709c7df8e583f7bab19	mapped	reference.prepositional-pronoun.reflexive-strong	Strong reflexive links to the local participant, with reinforcement or alternation conditioned by context.
+pcic:c1-c2:p71t:C1:efec2d545c00face1a12	mapped	reference.prepositional-pronoun.reflexive-strong	Strong reflexive links to the local participant, with reinforcement or alternation conditioned by context.
+pcic:c1-c2:p71t:C2:07064dceaca74ccb0939	held	se.change-state.agent-backgrounded se.passive.patient-agreement	Dispositional middle and passive are not interchangeable; exact attachment and generic interpretation need reconciliation.
+pcic:c1-c2:p71t:C2:2c9ed429038b4c66b9cf	mapped	determiner.identifiability.inalienable-definite	Dative can license a definite expression in place of a possessive, whose overt realization adds contrast or emphasis.
+pcic:c1-c2:p71t:C2:2c659f8c6174b163ba1c	mapped	clitic.cluster.object-order	Impossible weak combinations can force an overt strong participant, beyond the default ordering rule.
+pcic:c1-c2:p71t:C2:7739c567c8c0d5d9be04	mapped	clitic.cluster.object-order	Impossible weak combinations can force an overt strong participant, beyond the default ordering rule.
+pcic:c1-c2:p71t:C2:56e01efed685e1fa656d	mapped	clitic.cluster.object-order	Impossible weak combinations can force an overt strong participant, beyond the default ordering rule.
+pcic:c1-c2:p71t:C2:3265d4eff0f00e5058eb	held	se.impersonal.human-marked-object clitic.regional.leismo	Form selection depends on impersonal construction and region; avoid universalizing one prohibition.

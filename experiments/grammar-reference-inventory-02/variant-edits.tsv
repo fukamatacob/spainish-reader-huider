@@ -10,3 +10,6 @@ argument.human-object	unmarked-inanimate		Use the unmarked inanimate case as a c
 possession.tonic	weak-vs-strong nominal-contrast possessor-role		Proposed targeted coverage of structural contrast, referent selection and the relation supplied by the noun; preserve the prior tonic forms.
 clause.existential	definiteness-restriction		The distribution of definite and indefinite pivots affects the reading of existence versus identified location.
 clause.exclamative		exclamative-force	Use exclamation.force for wh and evaluative exclamations. Retain the distinct optative reading.
+clitic.object	zero-nonreferential invariant-proform		Object omission can change referentiality; neuter proforms can recover propositions or properties.
+subject.omission	overt-context-reference		Overt noncontrastive deixis and anaphora prevent an incorrect overt-equals-contrast rule.
+argument.secondary-predicate	object-depictive		Distinguish a state contemporaneous with the event from a result brought about by the event.

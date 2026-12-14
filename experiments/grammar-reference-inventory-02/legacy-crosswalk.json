@@ -88,17 +88,21 @@
       "target": "scope.not-all"
     },
     {
+      "accepted_checkpoint": "af9bef818f32afa0c130159db8f394b9f1f58282",
+      "baseline_state": "in-flight",
       "decision": "keep",
       "prior_id": "scope.negative-concord",
       "reason": "Preserve the frozen scope and ID. Separate contrast topics have their own IDs.",
-      "state": "in-flight",
+      "state": "accepted-research",
       "target": "scope.negative-concord"
     },
     {
+      "accepted_checkpoint": "af9bef818f32afa0c130159db8f394b9f1f58282",
+      "baseline_state": "in-flight",
       "decision": "keep",
       "prior_id": "scope.only-even",
       "reason": "Preserve the frozen scope and ID. Separate contrast topics have their own IDs.",
-      "state": "in-flight",
+      "state": "accepted-research",
       "target": "scope.only-even"
     },
     {
@@ -304,17 +308,21 @@
       "target": "sequence.order"
     },
     {
+      "accepted_checkpoint": "af9bef818f32afa0c130159db8f394b9f1f58282",
+      "baseline_state": "in-flight",
       "decision": "keep",
       "prior_id": "coordination.ni",
       "reason": "Preserve the frozen scope and ID. Separate contrast topics have their own IDs.",
-      "state": "in-flight",
+      "state": "accepted-research",
       "target": "coordination.ni"
     },
     {
+      "accepted_checkpoint": "af9bef818f32afa0c130159db8f394b9f1f58282",
+      "baseline_state": "in-flight",
       "decision": "keep",
       "prior_id": "coordination.contrast",
       "reason": "Preserve the frozen scope and ID. Separate contrast topics have their own IDs.",
-      "state": "in-flight",
+      "state": "accepted-research",
       "target": "coordination.contrast"
     },
     {

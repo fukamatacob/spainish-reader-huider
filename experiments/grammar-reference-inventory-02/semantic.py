@@ -3,6 +3,7 @@ import argparse
 from collections import Counter
 import csv
 import hashlib
+import json
 import re
 from pathlib import Path
 import subprocess
@@ -13,6 +14,13 @@ import inventory as base
 
 HERE = Path(__file__).parent
 EXTRACTOR = "34b15c9024dba8a40d6143fcfdfb9ca4a1df0dda26a616d934905f6c8bb0eaad"
+B08_SHA = "af9bef818f32afa0c130159db8f394b9f1f58282"
+B08_FILES = {
+    "batch.json": "5f59366bd33c52f258a6b7d8532a1d2a31cae6b45075655d9dd2cc2b94ea114c",
+    "source-map.json": "97b152f8196e4eeb8f439cd679bfee6e248ff45572b146a290272e08c3773331",
+}
+B08_ROOT = "experiments/grammar-reference-authoring-b08"
+B08_REVIEW = "https://github.com/fukamatacob/spainish-reader-huider/issues/142#issuecomment-7682916206"
 VARIANT_ALIAS = {
     "tense.future-time.future-perfect-time": "tense.anterior.future-anterior",
     "tense.future-time.planned-prospective": "aspect.prospective.prospective",
@@ -149,6 +157,29 @@ def grouped_reviews(source, reviewed):
     return by_id, evidence
 
 
+def reconcile_b08(topics, crosswalk, queue):
+    files = {}
+    for name, digest in B08_FILES.items():
+        raw = subprocess.check_output(["git", "show", f"{B08_SHA}:{B08_ROOT}/{name}"], cwd=HERE)
+        base.need(hashlib.sha256(raw).hexdigest() == digest, f"B08 hash mismatch: {name}")
+        files[name] = json.loads(raw)
+    ids = {e["id"] for e in files["batch.json"]["entries"]}
+    source_ids = {t["topic"] for t in files["source-map.json"]["topics"]}
+    base.need(ids == source_ids == base.IN_FLIGHT and all(topics[t]["state"] == "in-flight" for t in ids),
+              "B08 overlay does not match frozen reservations")
+    for topic in ids:
+        topics[topic].update(state="accepted-research", accepted_checkpoint=B08_SHA,
+                             acceptance_decision=B08_REVIEW,
+                             b08_variant_coverage="accepted entry; verify individual variant coverage",
+                             accepted_source_map=f"{B08_SHA}:{B08_ROOT}/source-map.json")
+    for row in crosswalk:
+        if row["prior_id"] in ids:
+            row.update(baseline_state=row["state"], state="accepted-research", accepted_checkpoint=B08_SHA)
+    for row in queue["consolidation"]:
+        if row["id"] in ids:
+            row.update(disposition="accepted-research", accepted_checkpoint=B08_SHA)
+
+
 def build(prior, target, private):
     target.mkdir(parents=True, exist_ok=True)
     private.mkdir(parents=True, exist_ok=True)
@@ -168,6 +199,7 @@ def build(prior, target, private):
     frozen = {t["id"]:t for t in base.read(HERE.parents[1] / base.P1 / "catalog.json")["topics"]}
     topics, variants = revise(catalog, crosswalk, frozen, read_table("boundaries"),
                               read_table("variant-edits"), read_table("priorities"))
+    reconcile_b08(topics, crosswalk, previous_queue)
     decisions, evidence, reviewed = review(ledger, read_table("review"), variants)
     links = {}
     for d in evidence:

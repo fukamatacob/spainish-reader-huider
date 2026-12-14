@@ -21,13 +21,15 @@
       "id": "scope.not-all"
     },
     {
+      "accepted_checkpoint": "af9bef818f32afa0c130159db8f394b9f1f58282",
       "batch": "B08",
-      "disposition": "in-flight",
+      "disposition": "accepted-research",
       "id": "scope.negative-concord"
     },
     {
+      "accepted_checkpoint": "af9bef818f32afa0c130159db8f394b9f1f58282",
       "batch": "B08",
-      "disposition": "in-flight",
+      "disposition": "accepted-research",
       "id": "scope.only-even"
     },
     {
@@ -131,13 +133,15 @@
       "id": "ellipsis.nominal"
     },
     {
+      "accepted_checkpoint": "af9bef818f32afa0c130159db8f394b9f1f58282",
       "batch": "B08",
-      "disposition": "in-flight",
+      "disposition": "accepted-research",
       "id": "coordination.ni"
     },
     {
+      "accepted_checkpoint": "af9bef818f32afa0c130159db8f394b9f1f58282",
       "batch": "B08",
-      "disposition": "in-flight",
+      "disposition": "accepted-research",
       "id": "coordination.contrast"
     },
     {
