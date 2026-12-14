@@ -1,0 +1,300 @@
+{
+ "version": 1,
+ "batch_id": "B34",
+ "entries": [
+  {
+   "id": "scope.clausal-negation",
+   "pattern": "clausal no and the focus of negation",
+   "function": "A preverbal no in a neutral declarative denies the affirmative proposition in the situation being described, and that denial does not by itself decide what happened at another time or who did something else. The negation may reach the whole clause or a single constituent, and the alternative it rejects may be stated, presented as given, suggested or left open. What a sentence does not assert should not be read in as established.",
+   "usage": "Spanish often places no before the verb to deny a statement. In El ascensor no funcionó durante la inspección, the speaker denies that the lift worked in the situation being described. This does not tell us whether it worked on another occasion.\n\nThe same word order can leave more than one interpretation open. Consider No guardé las facturas en el archivador. Perhaps I did not file the invoices at all, or perhaps I filed them somewhere else. The sentence alone does not establish that I filed them. A question about their location or a contrasting continuation can make the intended reading clearer.\n\nIn No guardé las facturas en el archivador, sino en una carpeta azul, the continuation explicitly says where I filed them instead. The action is established by the correction, not simply by the negative word. In Pintó el marco con una brocha, no con un rodillo, the affirmative part already states that the frame was painted. The negative part rejects one instrument.\n\nA question may also supply background. If someone asks ¿Con qué abrió la caja? and receives No con una llave, the exchange treats the opening as given for the purposes of the conversation. The negative reply alone would not establish that the box was opened.\n\nPay attention to words expressing necessity. No es obligatorio entregar una copia means that handing in a copy is not required. Es obligatorio no divulgar los datos says that the information must not be disclosed. Neither statement tells us what anyone actually did.\n\nSpanish also allows no with a following negative expression, as in No recibimos ninguna respuesta. This is one negative statement, not two negatives cancelling each other. When a sentence contains a contrast or an expression of necessity, look beyond the position of no to see what the speaker is denying and what, if anything, the rest of the text establishes.",
+   "example": {
+    "es": "No archivó el contrato en la oficina.",
+    "en": "They didn't file the contract at the office."
+   },
+   "contrast": {
+    "es": "Archivó el contrato en casa, no en la oficina.",
+    "en": "They filed the contract at home, not at the office.",
+    "distinction": "The first sentence leaves filing elsewhere open; it does not necessarily deny the whole action of filing. The second asserts filing at home and rejects the office location. The pair does not claim that both sentences describe the same actual event, and neither sentence names who the person is."
+   },
+   "claim_ids": [
+    "clausal-no",
+    "constituent-scope"
+   ],
+   "uncertainty": "The position of no does not always determine the intended contrast. An alternative may be stated explicitly, treated as given in the conversation, suggested by context or left open. A negative expression by itself does not establish that the corresponding positive event happened."
+  }
+ ],
+ "cases": [
+  {
+   "id": "P34-C01",
+   "es": "El técnico no sustituyó el fusible.",
+   "en": "The technician didn't replace the fuse.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 34,
+     "text": "El técnico no sustituyó el fusible",
+     "topic": "scope.clausal-negation",
+     "claim_ids": [
+      "clausal-no"
+     ]
+    }
+   ],
+   "explanation": "The whole proposition is denied for the situation described. The sentence says nothing about a later replacement or about who else might have done something different."
+  },
+  {
+   "id": "P34-C02",
+   "es": "La alarma no sonó durante la prueba.",
+   "en": "The alarm didn't go off during the test.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 35,
+     "text": "La alarma no sonó durante la prueba",
+     "topic": "scope.clausal-negation",
+     "claim_ids": [
+      "clausal-no"
+     ]
+    }
+   ],
+   "explanation": "The denial covers the proposition within the period named. It does not establish what happened outside the test, and it does not say the alarm was faulty."
+  },
+  {
+   "id": "P34-C03",
+   "es": "No encontramos el recibo en todo el día.",
+   "en": "We didn't find the receipt all day.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 39,
+     "text": "No encontramos el recibo en todo el día",
+     "topic": "scope.clausal-negation",
+     "claim_ids": [
+      "clausal-no"
+     ]
+    }
+   ],
+   "explanation": "The denial covers the whole working day and does not claim a failure for all time. It leaves open whether the receipt exists or is found later."
+  },
+  {
+   "id": "P34-C04",
+   "es": "—¿Terminó Lucía el inventario? —No lo terminó.",
+   "en": "Did Lucía finish the inventory? —She didn't finish it.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 1,
+     "end": 45,
+     "text": "¿Terminó Lucía el inventario? —No lo terminó",
+     "topic": "scope.clausal-negation",
+     "claim_ids": [
+      "clausal-no"
+     ]
+    }
+   ],
+   "explanation": "The question presents the inventory as the topic, and the answer denies that the proposition holds. It does not say when or whether Lucía will finish later."
+  },
+  {
+   "id": "P34-C05",
+   "es": "El mensajero no entregó el sobre a tiempo.",
+   "en": "The courier didn't deliver the envelope on time.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 41,
+     "text": "El mensajero no entregó el sobre a tiempo",
+     "topic": "scope.clausal-negation",
+     "claim_ids": [
+      "clausal-no"
+     ]
+    }
+   ],
+   "explanation": "The whole proposition that the envelope was delivered on time is denied. A late delivery is possible, but the sentence does not establish that any delivery occurred."
+  },
+  {
+   "id": "P34-C06",
+   "es": "No trasladamos los cuadros al sótano, sino al desván.",
+   "en": "We didn't move the paintings to the basement, but to the attic.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 52,
+     "text": "No trasladamos los cuadros al sótano, sino al desván",
+     "topic": "scope.clausal-negation",
+     "claim_ids": [
+      "constituent-scope"
+     ]
+    }
+   ],
+   "explanation": "The corrective continuation asserts the move to the attic. The painting move is established by the correction, not by the negative word on its own."
+  },
+  {
+   "id": "P34-C07",
+   "es": "Ramón cortó la cuerda con unas tijeras, no con un cuchillo.",
+   "en": "Ramón cut the rope with scissors, not with a knife.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 58,
+     "text": "Ramón cortó la cuerda con unas tijeras, no con un cuchillo",
+     "topic": "scope.clausal-negation",
+     "claim_ids": [
+      "constituent-scope"
+     ]
+    }
+   ],
+   "explanation": "The affirmative clause asserts the cutting, and the negative part rejects one instrument. The sentence does not suggest that nothing was cut."
+  },
+  {
+   "id": "P34-C08",
+   "es": "—¿Con qué limpiaron la vitrina? —No con alcohol.",
+   "en": "What did they clean the display case with? —Not with alcohol.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 1,
+     "end": 47,
+     "text": "¿Con qué limpiaron la vitrina? —No con alcohol",
+     "topic": "scope.clausal-negation",
+     "claim_ids": [
+      "constituent-scope"
+     ]
+    }
+   ],
+   "explanation": "The question presents the cleaning as given for the purposes of the exchange. The answer rejects one means and does not by itself prove that the cleaning happened."
+  },
+  {
+   "id": "P34-C09",
+   "es": "No era necesario encender el generador.",
+   "en": "It wasn't necessary to turn on the generator.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 38,
+     "text": "No era necesario encender el generador",
+     "topic": "scope.clausal-negation",
+     "claim_ids": [
+      "constituent-scope"
+     ]
+    }
+   ],
+   "explanation": "The sentence denies that turning on the generator was required. It says nothing about whether the generator was turned on."
+  },
+  {
+   "id": "P34-C10",
+   "es": "Era necesario no bloquear la salida.",
+   "en": "It was necessary to keep the exit clear.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 35,
+     "text": "Era necesario no bloquear la salida",
+     "topic": "scope.clausal-negation",
+     "claim_ids": [
+      "constituent-scope"
+     ]
+    }
+   ],
+   "explanation": "Here the necessity applies to not blocking the exit: the obligation is not to block it. The sentence does not say whether anyone complied."
+  },
+  {
+   "id": "P34-C11",
+   "es": "No coloqué las etiquetas en la tapa.",
+   "en": "I didn't put the labels on the lid.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 35,
+     "text": "No coloqué las etiquetas en la tapa",
+     "topic": "scope.clausal-negation",
+     "claim_ids": [
+      "constituent-scope"
+     ]
+    }
+   ],
+   "explanation": "The sentence can deny putting the labels on the lid, with a possible contrast of location. It does not establish that the labels were placed anywhere."
+  },
+  {
+   "id": "P34-C12",
+   "es": "No fijé el cartel en la puerta. Se rompió antes de que pudiera colocarlo.",
+   "en": "I didn't attach the sign to the door. It broke before I could put it up.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 72,
+     "text": "No fijé el cartel en la puerta. Se rompió antes de que pudiera colocarlo",
+     "topic": "scope.clausal-negation",
+     "claim_ids": [
+      "constituent-scope"
+     ]
+    }
+   ],
+   "explanation": "The second sentence supports reading the first as a denial that the sign was put up anywhere: it broke beforehand. It does not claim that the sign was never attached in any later situation."
+  },
+  {
+   "id": "P34-C13",
+   "es": "No llamó nadie desde recepción.",
+   "en": "Nobody called from reception.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 30,
+     "text": "No llamó nadie desde recepción"
+    }
+   ],
+   "explanation": "The negative indefinite after the verb is one negative statement together with no, not a second denial."
+  },
+  {
+   "id": "P34-C14",
+   "es": "Ningún huésped pidió otra almohada.",
+   "en": "No guest asked for another pillow.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 34,
+     "text": "Ningún huésped pidió otra almohada"
+    }
+   ],
+   "explanation": "A negative expression before the verb carries the negation here, without a separate no."
+  },
+  {
+   "id": "P34-C15",
+   "es": "No todos los cajones estaban vacíos.",
+   "en": "Not all the drawers were empty.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 35,
+     "text": "No todos los cajones estaban vacíos"
+    }
+   ],
+   "explanation": "The denial concerns a universal quantifier. It does not assert as a consequence that some drawers were full."
+  },
+  {
+   "id": "P34-C16",
+   "es": "Clara no solo reparó la bisagra, sino que también pulió el tirador.",
+   "en": "Clara not only repaired the hinge but also polished the handle.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 66,
+     "text": "Clara no solo reparó la bisagra, sino que también pulió el tirador"
+    }
+   ],
+   "explanation": "The construction adds a second action; it does not deny that the hinge was repaired. Both actions are asserted."
+  }
+ ]
+}
