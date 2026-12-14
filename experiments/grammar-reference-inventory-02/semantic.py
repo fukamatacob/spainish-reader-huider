@@ -117,14 +117,17 @@ def review(rows, decisions, variants):
                   and state in base.DISPOSITIONS and (bool(v) == (state in {"mapped", "held"})),
                   f"bad review decision {loc}")
         old = by_id[loc]
+        role = ("illustrative-phase-mention" if "phase items are attestations" in d["reason"]
+                else d.get("evidence_role") or "passage-judgment")
+        base.need(role in {"illustrative-phase-mention", "source-list-mention", "passage-judgment"},
+                  f"bad evidence role {loc}")
         updates[loc] = d
         summary[old["disposition"]] += 1
         evidence.append({**d, "variants":v, "pcic":base.PCIC+old["page"]+".htm#"+old["table"],
                          "line":old["line"], "column":old["column"], "level":old["level"],
                          "prior_disposition":old["disposition"],
                          "review_status":"adjudicated-hold" if state=="held" else "adjudicated",
-                         "evidence_role":"illustrative-phase-mention" if "phase items are attestations" in d["reason"]
-                         else "direct-passage-judgment"})
+                         "evidence_role":role})
     return updates, evidence, summary
 
 
@@ -207,8 +210,8 @@ def build(prior, target, private):
             continue
         for v in d["variants"]:
             links.setdefault(v, []).append({"locator":d["locator"], "source":d["pcic"], "level":d["level"],
-                                           "role":d["evidence_role"] if v.startswith("adverb.endpoint.")
-                                           else "direct-passage-judgment"})
+                                           "role":"passage-judgment" if d["evidence_role"]=="illustrative-phase-mention"
+                                           and not v.startswith("adverb.endpoint.") else d["evidence_role"]})
     articles = [t for t in catalog if t["entry_kind"] == "article"]
     for topic in catalog:
         topic["variant_records"] = []

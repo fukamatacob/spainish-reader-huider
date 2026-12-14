@@ -13,3 +13,7 @@ clause.exclamative		exclamative-force	Use exclamation.force for wh and evaluativ
 clitic.object	zero-nonreferential invariant-proform		Object omission can change referentiality; neuter proforms can recover propositions or properties.
 subject.omission	overt-context-reference		Overt noncontrastive deixis and anaphora prevent an incorrect overt-equals-contrast rule.
 argument.secondary-predicate	object-depictive		Distinguish a state contemporaneous with the event from a result brought about by the event.
+mood.directives	mitigated-request nonimperative-directive		Speech-act recognition requires distinguishing mitigated and nonimperative commands from literal temporal anchoring.
+tense.epistemic	concessive-stance attenuated-assertion apprehensive-question		The same tense-shaped morphology supports different commitment, concession or apprehension readings.
+tense.imperfect-view	narrative-reporting		Journalistic or attributed bounded event differs from ordinary past background.
+clause.cause	rejected-cause		Negating the cause is distinct from denying the event while accepting its reason.
