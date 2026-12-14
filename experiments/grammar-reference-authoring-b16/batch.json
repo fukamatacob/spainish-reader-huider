@@ -1,0 +1,338 @@
+{
+ "version": 1,
+ "batch_id": "B16",
+ "entries": [
+  {
+   "id": "preposition.location-path",
+   "pattern": "en / por / a / hacia / hasta / de / desde + place",
+   "function": "These prepositions set a place in a spatial relation to the predicate: location at or within an area, movement along a path, an intended endpoint or direction, or an origin. The relation is built by the predicate and the preposition together.",
+   "usage": "Spatial meaning comes from predicate plus preposition, not the preposition alone. En normally locates something at or within a place: La bicicleta está en el cobertizo. It covers surface, interior or proximity, not 'inside' everywhere, and an activity can happen within an area without that area being a destination: Los niños juegan en el cobertizo. Por can also locate approximately without asserting transit: La farmacia queda por esa calle. Some a phrases are locative, as in Te espero a la entrada, and junto a or detrás de give relative position. En is not only stationary: entrar en la sala marks an endpoint, and entrar a la sala is also documented, so neither preposition owns arrival.\n\nPor marks the area, path or way used: Pasamos por el túnel. A través de and por entre also mark traversal, though por is often left out with pasar: La moneda rodó entre los libros. Nothing follows about crossing the whole area or reaching a destination; por plus a place may equally be approximate location, so context decides.\n\nA can mark an intended endpoint with suitable movement predicates: Llevó la caja al almacén. Hacia marks direction or orientation, not necessarily arrival, and it also marks approximation: Íbamos hacia el refugio, pero volvimos. Para names an intended destination, and hasta marks a spatial limit, not necessarily the end of a journey. Arrival depends on predicate, tense and context: Llegó a la aldea asserts reaching it in the ordinary affirmative reading, while iba hacia la aldea, a planned trip or an interrupted process do not assert arrival merely because the phrase is there.\n\nDe and desde mark origin or departure point but are not freely interchangeable. De states provenance: La carta llegó de Lisboa. Desde can also fix the point from which something is seen, with no movement at all: Desde la terraza se ve el puerto. Origin does not state a final destination, and de...a or desde...hasta can mark the limits of a span — La carretera va de la costa a la frontera — without any journey being involved.",
+   "example": {
+    "es": "La orquesta ensaya en la plaza.",
+    "en": "The orchestra rehearses in the square."
+   },
+   "contrast": {
+    "es": "La orquesta desfiló por la plaza.",
+    "en": "The orchestra marched through the square.",
+    "distinction": "Same place noun, different predicate and preposition. In the first the square is where the rehearsal happens; in the second it is the area the marching crosses. The second does not say that the square was crossed completely or that anyone arrived anywhere, and the first does not exclude movement inside the square."
+   },
+   "claim_ids": [
+    "location",
+    "route",
+    "destination",
+    "source"
+   ],
+   "uncertainty": "En locates but is not 'stationary', since entrar en marks an endpoint, and entrar a is equally documented. Por marks a path but also approximate location, and traversal can appear without por. Hacia marks direction but also approximation. Arrival is a matter of predicate, tense and context, not of the preposition alone. De and desde overlap without being interchangeable. Temporal and figurative uses are outside this article."
+  }
+ ],
+ "cases": [
+  {
+   "id": "P16-C01",
+   "es": "La bicicleta está en el patio.",
+   "en": "The bicycle is in the yard.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 29,
+     "text": "La bicicleta está en el patio",
+     "topic": "preposition.location-path",
+     "claim_ids": [
+      "location"
+     ]
+    }
+   ],
+   "explanation": "En locates the bicycle at a reference place with a verb of rest. The sentence says nothing about how the bicycle got there or about later movement."
+  },
+  {
+   "id": "P16-C02",
+   "es": "Los niños juegan en el patio.",
+   "en": "The children are playing in the yard.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 28,
+     "text": "Los niños juegan en el patio",
+     "topic": "preposition.location-path",
+     "claim_ids": [
+      "location"
+     ]
+    }
+   ],
+   "explanation": "The yard is where the activity happens, not a destination the children are reaching. Playing involves movement inside the area without making the yard an endpoint."
+  },
+  {
+   "id": "P16-C03",
+   "es": "La farmacia queda por esta zona.",
+   "en": "The pharmacy is somewhere around this area.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 31,
+     "text": "La farmacia queda por esta zona",
+     "topic": "preposition.location-path",
+     "claim_ids": [
+      "location"
+     ]
+    }
+   ],
+   "explanation": "Por marks approximate location with a verb of rest, not a route. No transit is asserted, and the sentence does not fix the pharmacy's exact spot."
+  },
+  {
+   "id": "P16-C04",
+   "es": "Te espero a la entrada del teatro.",
+   "en": "I'll wait for you at the entrance to the theatre.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 33,
+     "text": "Te espero a la entrada del teatro",
+     "topic": "preposition.location-path",
+     "claim_ids": [
+      "location"
+     ]
+    }
+   ],
+   "explanation": "Here a is locative, not directional: the entrance is where the waiting happens. The sentence does not describe anyone entering the theatre."
+  },
+  {
+   "id": "P16-C05",
+   "es": "Los ciclistas pasaron por el túnel.",
+   "en": "The cyclists went through the tunnel.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 34,
+     "text": "Los ciclistas pasaron por el túnel",
+     "topic": "preposition.location-path",
+     "claim_ids": [
+      "route"
+     ]
+    }
+   ],
+   "explanation": "Por marks the path the cyclists used. It does not say they crossed the whole tunnel or where the ride ended."
+  },
+  {
+   "id": "P16-C06",
+   "es": "La pelota pasó entre las sillas.",
+   "en": "The ball went between the chairs.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 31,
+     "text": "La pelota pasó entre las sillas",
+     "topic": "preposition.location-path",
+     "claim_ids": [
+      "route"
+     ]
+    }
+   ],
+   "explanation": "Traversal is expressed without por, since pasar accepts the bare group between the chairs. The sentence does not say where the ball came to rest."
+  },
+  {
+   "id": "P16-C07",
+   "es": "Llevó la bicicleta al patio.",
+   "en": "They took the bicycle to the yard.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 27,
+     "text": "Llevó la bicicleta al patio",
+     "topic": "preposition.location-path",
+     "claim_ids": [
+      "destination"
+     ]
+    }
+   ],
+   "explanation": "The affirmative preterite with llevar presents the bicycle as brought to the yard, so the ordinary reading includes arrival. The preposition alone does not create that: the predicate and the tense do most of the work."
+  },
+  {
+   "id": "P16-C08",
+   "es": "Íbamos hacia el refugio, pero tuvimos que volver.",
+   "en": "We were heading for the shelter, but we had to turn back.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 48,
+     "text": "Íbamos hacia el refugio, pero tuvimos que volver",
+     "topic": "preposition.location-path",
+     "claim_ids": [
+      "destination"
+     ]
+    }
+   ],
+   "explanation": "Hacia marks direction, and the continuation states that the movement was interrupted. The shelter was not necessarily reached, and the sentence says nothing about where the group ended up."
+  },
+  {
+   "id": "P16-C09",
+   "es": "Caminamos hasta la verja y seguimos por otro sendero.",
+   "en": "We walked as far as the gate and then took another path.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 52,
+     "text": "Caminamos hasta la verja y seguimos por otro sendero",
+     "topic": "preposition.location-path",
+     "claim_ids": [
+      "destination"
+     ]
+    }
+   ],
+   "explanation": "Hasta marks the spatial limit reached in this context, the gate. The second clause adds the route followed afterwards, so the gate is a boundary, not the end of the whole walk. Only the destination relation is recorded in the link."
+  },
+  {
+   "id": "P16-C10",
+   "es": "Entró en la galería.",
+   "en": "They went into the gallery.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 19,
+     "text": "Entró en la galería",
+     "topic": "preposition.location-path",
+     "claim_ids": [
+      "destination"
+     ]
+    }
+   ],
+   "explanation": "With entrar, en expresses an endpoint rather than a location of rest. Entrar a la galería is also documented, so the pattern is not tied to one preposition or one region."
+  },
+  {
+   "id": "P16-C11",
+   "es": "Sacó la bicicleta del patio.",
+   "en": "They took the bicycle out of the yard.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 27,
+     "text": "Sacó la bicicleta del patio",
+     "topic": "preposition.location-path",
+     "claim_ids": [
+      "source"
+     ]
+    }
+   ],
+   "explanation": "De marks the place the bicycle came out of. The sentence gives the starting point and says nothing about where the bicycle was taken."
+  },
+  {
+   "id": "P16-C12",
+   "es": "Salimos desde la plaza principal.",
+   "en": "We set off from the main square.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 32,
+     "text": "Salimos desde la plaza principal",
+     "topic": "preposition.location-path",
+     "claim_ids": [
+      "source"
+     ]
+    }
+   ],
+   "explanation": "Desde marks the departure point with a verb of motion. No destination is mentioned, and the sentence does not say where the group went."
+  },
+  {
+   "id": "P16-C13",
+   "es": "Desde el balcón se ve el río.",
+   "en": "From the balcony you can see the river.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 28,
+     "text": "Desde el balcón se ve el río",
+     "topic": "preposition.location-path",
+     "claim_ids": [
+      "source"
+     ]
+    }
+   ],
+   "explanation": "Desde fixes the point from which something is seen. There is no movement here: the balcony is a vantage point, not a place anyone leaves."
+  },
+  {
+   "id": "P16-C14",
+   "es": "Viajaron de Sevilla a Cádiz.",
+   "en": "They travelled from Seville to Cadiz.",
+   "status": "linked",
+   "links": [
+    {
+     "start": 0,
+     "end": 27,
+     "text": "Viajaron de Sevilla a Cádiz",
+     "topic": "preposition.location-path",
+     "claim_ids": [
+      "source"
+     ]
+    }
+   ],
+   "explanation": "The span runs from Seville, marked by de, to Cadiz, marked by a. The sentence names the two limits and does not add an itinerary beyond them. Only the source relation is recorded in the link."
+  },
+  {
+   "id": "P16-C15",
+   "es": "Llegamos a las nueve.",
+   "en": "We arrived at nine.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 20,
+     "text": "Llegamos a las nueve"
+    }
+   ],
+   "explanation": "A las nueve marks a time, not a place. The sentence is grammatical and its temporal use lies outside this topic."
+  },
+  {
+   "id": "P16-C16",
+   "es": "Viajamos en tren.",
+   "en": "We travelled by train.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 16,
+     "text": "Viajamos en tren"
+    }
+   ],
+   "explanation": "En marks the means of travel here, not a place. It is grammatical and outside the spatial relations in this article."
+  },
+  {
+   "id": "P16-C17",
+   "es": "La caja es de madera.",
+   "en": "The box is made of wood.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 20,
+     "text": "La caja es de madera"
+    }
+   ],
+   "explanation": "De marks material, not origin of movement. It is grammatical and outside this article's scope."
+  },
+  {
+   "id": "P16-C18",
+   "es": "Trabajo por la mañana.",
+   "en": "I work in the morning.",
+   "status": "negative",
+   "links": [
+    {
+     "start": 0,
+     "end": 21,
+     "text": "Trabajo por la mañana"
+    }
+   ],
+   "explanation": "Por marks a time of day, not a path or an approximate place. It is grammatical and outside this article's scope."
+  }
+ ]
+}

@@ -1,0 +1,88 @@
+{
+ "version": 1,
+ "sources": {
+  "ngle-29-6": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/aspectos-sem%C3%A1nticos-de-las-preposiciones-la-relaci%C3%B3n-entre-preposici%C3%B3n-y-t%C3%A9rmino",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/aspectos-sem%C3%A1nticos-de-las-preposiciones-la-relaci%C3%B3n-entre-preposici%C3%B3n-y-t%C3%A9rmino",
+   "section": "NGLE §29.6, §29.6b, §29.6c, §29.6e, §29.6f and §29.6h",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§29.6b states that many prepositions locate something by its orientation relative to the place named by the term — vertical, speaker-based and horizontal axes — and that en and entre introduce places not determined along those axes. It notes that a is now fairly restricted for expressing location, with a small set of established patterns, while taking part in many prepositional idioms of that value. §29.6c states that certain prepositions introduce the components of a process: an origin or starting point, an endpoint or destination, an intermediate place, or a direction, and that the apparent neutralisation of location and destination does not extend to provenance. §29.6e states that de, desde and a partir de express origin, that de introduces origin complements usually correlated with a, hacia and hasta, and that these are typically governed by verbs of movement or extension. §29.6f states that de and desde converge when the term fixes a starting point or the origin of a movement. §29.6h states that a and hasta express endpoint or limit, that the spatial limit of a is largely restricted to predicates that govern it as a regime complement, and that hasta sets the limit in many different ways over the extent of something.",
+   "limit": "§29.6b recognises that orientation axes are sometimes insufficient, since the reference object can impose its own orientation. §29.6h restricts a's spatial endpoint use to specific predicates; that supports the article's point that the preposition alone does not create arrival."
+  },
+  "ngle-29-7": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/usos-particulares-de-las-preposiciones-i-a-ante-bajo-con-contra-de-desde",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/usos-particulares-de-las-preposiciones-i-a-ante-bajo-con-contra-de-desde",
+   "section": "NGLE §29.7, §29.7b and §29.7o",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§29.7b states that a introduces destination and limit complements, that Spanish a and en lost the Latin distinction between closed and open places, and that a came to denote direction while en came to denote place where. It records that some locating uses of a persist, and that en alternates with a with entrar and penetrar; it also states that a + a place and en + the same place can carry very different meanings. §29.7o states that desde introduces the point of origin of a process or situation, and also marks the place from which a space is measured or from which something is perceived, with figurative extensions to angle, perspective and point of view.",
+   "limit": "§29.7b documents both the alternation entrar a ~ entrar en and the fact that a and en can differ sharply with the same place noun; it gives no regional preference. §29.7o's perception use is precisely the vantage-point sense, not movement."
+  },
+  "ngle-29-8": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/usos-particulares-de-las-preposiciones-ii-en-entre-hacia-hasta-para-por-sin-sobre-tras",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/usos-particulares-de-las-preposiciones-ii-en-entre-hacia-hasta-para-por-sin-sobre-tras",
+   "section": "NGLE §29.8, §29.8a, §29.8g, §29.8h, §29.8k and §29.8o",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§29.8a states that en is the preposition that most characteristically expresses location, covering surface and interior, with or without physical contact, and proximity; it also records that many en complements denote the end of a movement or the result of a process, as with entrar en, penetrar en, ingresar en or desembocar en. §29.8g states that hacia expresses direction or orientation towards a point, often interchangeable with a, and has a second sense presenting location as approximate in time or space. §29.8h states that hasta expresses the limit of an action, process or situation and can set the spatial limit in many ways. §29.8k states that para marks physical and figurative destination, including the limit of a movement. §29.8o states that por introduces place complements expressing the path or course of a movement and also approximate location, an inexact sense that extends to time.",
+   "limit": "§29.8a supports both the location reading and the endpoint reading of en, which is why the article says en is not 'stationary'. §29.8g explicitly acknowledges the approximate-location sense of hacia, so hacia is not uniformly motion."
+  },
+  "ngle-29-5": {
+   "url": "https://www.rae.es/gram%C3%A1tica/sintaxis/secuencias-de-preposiciones",
+   "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/secuencias-de-preposiciones",
+   "section": "NGLE §29.5, §29.5i, §29.5j, §29.5k, §29.5l and §29.5ñ",
+   "access": "direct",
+   "access_date": "2026-12-14",
+   "supports": "§29.5i states that in a via + location pattern por supplies the via component and the location is supplied by a multi-preposition group, and that en does not enter this pattern. §29.5j states that por expresses both via or path and imprecise location, with place complements. §29.5k states that two prepositions expressing the same meaning do not normally combine, and that destination and location uses can be distinguished by the predicate, as with a verb of rest versus a verb of motion plus the same adverb. §29.5l contrasts location groups and destination groups built with the same prepositions, and states that a is not added in front of those destination complements. §29.5ñ states that por is normally omitted in via complements and that the omission is usual today, with the verb pasar accepting the bare group; it notes that por entre is the exception where the preposition is more usual.",
+   "limit": "§29.5ñ supports the article's statement that traversal can be expressed without por, especially with pasar. §29.5l concerns stacking of prepositions and does not claim any semantic identity between location and destination uses."
+  }
+ },
+ "topics": [
+  {
+   "topic": "preposition.location-path",
+   "claims": [
+    {
+     "id": "location",
+     "claim": "En normally locates an entity or an event at or within a reference place, with surface, interior or proximity depending on the noun and the context; it does not mean 'inside' universally. Activity can happen within the located area without that area being a destination. Por can also locate approximately without asserting transit. Some a phrases are locative rather than directional, and other locative expressions mark relative position. En can additionally express an endpoint with verbs such as entrar, so en is not equivalent to stationary and a is not the only endpoint marker.",
+     "status": "supported",
+     "sources": [
+      "ngle-29-8",
+      "ngle-29-6",
+      "ngle-29-7"
+     ]
+    },
+    {
+     "id": "route",
+     "claim": "Por marks the area, path or way used; a través de and por entre can mark traversal. Nothing follows about covering the whole area or reaching a final destination. Por with a place can also mark approximate location, so context decides. Traversal can be expressed without por, notably with verbs such as pasar and groups such as entre plus a plural.",
+     "status": "supported",
+     "sources": [
+      "ngle-29-8",
+      "ngle-29-5",
+      "ngle-29-6"
+     ]
+    },
+    {
+     "id": "destination",
+     "claim": "A can specify an intended goal or endpoint with suitable movement predicates; hacia marks direction or orientation without necessarily arrival; para can specify an intended destination; hasta marks a spatial limit, not necessarily the end of a whole journey. Arrival depends on the predicate, the tense and the context: llegó a X asserts reaching X in the ordinary affirmative reading, while iba hacia X and interrupted or planned movement do not assert arrival merely because the phrase is present. Entrar en and entrar a are both documented, so there is no regional absolute. Hacia is not uniformly motion, since it also marks approximation.",
+     "status": "supported",
+     "sources": [
+      "ngle-29-6",
+      "ngle-29-7",
+      "ngle-29-8"
+     ]
+    },
+    {
+     "id": "source",
+     "claim": "De and desde can mark origin or departure point; they overlap with movement predicates but are not freely interchangeable in every construction. De with provenance can state where an entity comes from, while desde can identify the spatial point from which something is observed or measured, without movement. Origin does not state an ultimate destination. De...a and desde...hasta can mark the limits of a spatial path or extent, and a span so marked need not involve movement.",
+     "status": "supported",
+     "sources": [
+      "ngle-29-6",
+      "ngle-29-7"
+     ]
+    }
+   ],
+   "operational_limit": "The map covers en, por, a, hacia, hasta, de and desde in spatial relations of location, route, destination and origin. It does not treat temporal or figurative uses of these prepositions, the full inventory of locative prepositions and idioms, or the por/para cause, purpose and recipient contrasts already authored in B15."
+  }
+ ]
+}
