@@ -1,0 +1,551 @@
+{
+  "version": 1,
+  "sources": {
+    "soler": {
+      "section": "DPD soler §1",
+      "url": "https://www.rae.es/dpd/soler",
+      "access": "direct",
+      "supports": "Lists the customary meaning; states that present and imperfect, indicative and subjunctive, are the most used forms, that compound tenses are very rare with the present perfect the most used, and that soler is not used in the future, conditional or imperative.",
+      "limit": "Consult only §1, read from the ASALE mirror because www.rae.es returned HTTP 403 to the fetcher. The entry describes distribution and defectivity; it does not quantify usage or validate our examples.",
+      "access_date": "2026-12-15",
+      "retrieved_url": "https://temporalweb.asale.org/dpd/soler"
+    },
+    "gerund": {
+      "section": "NGLE §28.15a–f, l–p, w",
+      "url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/per%C3%ADfrasis-de-gerundio-iv-otras-per%C3%ADfrasis",
+      "access": "direct",
+      "supports": "Llevar + gerundio with a duration expression measures an interval up to a present, past or conditional reference point and, with telic predicates, suspends the final limit or gives an iterative reading (§28.15a–f). Seguir + gerundio presupposes that the situation held earlier and implies that it persists at the reference point (§28.15m), and seguir sin + infinitivo is treated as the periphrasis of a negated gerund (§28.15l, w).",
+      "limit": "Consult only the named subsections. The passages describe the constructions and do not give frequency data or validate our examples.",
+      "access_date": "2026-12-15",
+      "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/per%C3%ADfrasis-de-gerundio-iv-otras-per%C3%ADfrasis"
+    },
+    "gerund-alt": {
+      "section": "DPD gerundio §6.1",
+      "url": "https://temporalweb.asale.org/dpd/gerundio",
+      "access": "direct",
+      "supports": "Preceded by verbs such as estar, ir, andar, venir, llevar, tener or seguir, the gerund forms verbal periphrases that present actions or processes in development, or show that a state of affairs persists; both seguir and llevar are listed among these auxiliaries.",
+      "limit": "Consult only §6.1, read from the ASALE mirror because www.rae.es returned HTTP 403 to the fetcher. The entry lists periphrases and their general values without frequency or regional detail.",
+      "access_date": "2026-12-15",
+      "retrieved_url": "https://temporalweb.asale.org/dpd/gerundio"
+    },
+    "llevar": {
+      "section": "DPD llevar §3",
+      "url": "https://www.rae.es/dpd/llevar",
+      "access": "direct",
+      "supports": "§3 expresses being in the same situation or place during a period of time; for an action, the usual affirmative construction takes a gerund and the negative takes sin + infinitive; notes that in some American areas tener is used with this sense.",
+      "limit": "Consult only §3, read from the ASALE mirror because www.rae.es returned HTTP 403 to the fetcher. The entry mentions tener only as a regional alternative, gives no quantitative distribution and does not validate our examples.",
+      "access_date": "2026-12-15",
+      "retrieved_url": "https://temporalweb.asale.org/dpd/llevar"
+    },
+    "aunque": {
+      "section": "NGLE §47.13a–d",
+      "url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/tiempo-y-modo-en-las-oraciones-concesivas",
+      "access": "direct",
+      "supports": "Distinguishes hypothetical concessive protases, which are subjunctive, from factual protases, which describe an existing situation and admit both indicative and subjunctive (§47.13a, c); the information in factual concessive protases is given as certain (§47.13d).",
+      "limit": "Consult only §47.13a–d. The passages describe the constructions; they do not give frequency data or validate our examples.",
+      "access_date": "2026-12-15",
+      "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/tiempo-y-modo-en-las-oraciones-concesivas"
+    },
+    "aunque-info": {
+      "section": "NGLE §25.13i",
+      "url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/elecci%C3%B3n-del-modo-con-las-conjunciones-subordinantes",
+      "access": "direct",
+      "supports": "States that mood choice in concessive protases depends on information structure: the information introduced by aunque may be part of the background, what is given as known or experienced, and the subjunctive is described as thematic or presuppositional in these constructions.",
+      "limit": "Consult only §25.13i. The passage describes information structure; it does not claim that every factual subjunctive must already be known, give frequency data or validate our examples.",
+      "access_date": "2026-12-15",
+      "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/elecci%C3%B3n-del-modo-con-las-conjunciones-subordinantes"
+    },
+    "degree": {
+      "section": "NGLE §42.16n–r",
+      "url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/la-exclamaci%C3%B3n-iv-exclamaci%C3%B3n-y-ponderaci%C3%B3n-el-uso-enf%C3%A1tico-del-art%C3%ADculo-determinado",
+      "access": "direct",
+      "supports": "Degree reading, gradability and external agreement; contrasts referential lo.",
+      "limit": "Consult only the named section. The reference does not validate our examples or certify wider coverage."
+    },
+    "lo-neutral": {
+      "section": "NGLE §14.9",
+      "url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/el-art%C3%ADculo-neutro-lo-i-su-interpretaci%C3%B3n-sem%C3%A1ntica",
+      "access": "direct",
+      "supports": "Referential lo with an adjective or prepositional group has different interpretation.",
+      "limit": "Consult only the named section. The reference does not validate our examples or certify wider coverage."
+    },
+    "dative": {
+      "section": "NGLE §35.1e",
+      "url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/introducci%C3%B3n-caracter%C3%ADsticas-del-complemento-indirecto-sus-clases",
+      "access": "direct",
+      "supports": "§35.1e distinguishes dativos de interés (commodi o incommodi), which designate the individual benefited or harmed by the action or process, from dativos posesivos or simpatéticos, which relate to a person or thing to which something is attributed, often in a possession or inclusion relation, and from dativos éticos. It notes that simpatéticos are compatible with other interpretations of the indirect complement: the pronoun le in Le dolían las muelas can denote the experiencer (an argumental dative) while also allowing the molars to be understood as belonging to that individual.",
+      "limit": "Consult only §35.1e. The passage describes dative types and their compatibility; it does not assign a categorical dative subtype to every change-of-state construction, does not establish cause, accident or responsibility, gives no frequency data and does not validate our examples.",
+      "access_date": "2026-12-15",
+      "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/introducci%C3%B3n-caracter%C3%ADsticas-del-complemento-indirecto-sus-clases"
+    },
+    "change-state": {
+      "section": "NGLE §34.6e–f",
+      "url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/alternancias-de-transitividad-ii-verbos-causativos",
+      "access": "direct",
+      "supports": "§34.6e describes the causative alternation V1 [transitive] ~ V2 + se [intransitive], gives transitive and intransitive examples, states that most verbs fitting it denote changes of state though not all verbs conform to the pattern, and notes that a few causative transitives have an intransitive correlate not related morphologically. §34.6f notes wide historical and dialectal variation in the causative alternations.",
+      "limit": "Consult only §34.6e–f. The passage describes the transitive ~ pronominal intransitive alternation and its variation; it does not establish the interpretation of a separate dative, give frequency data or validate our examples. The dialectal notes are not used for any regional claim.",
+      "access_date": "2026-12-15",
+      "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/alternancias-de-transitividad-ii-verbos-causativos"
+    },
+    "past": {
+      "section": "NGLE §23.2ñ, p–t",
+      "url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/el-aspecto-verbal-sus-clases",
+      "access": "direct",
+      "supports": "§23.2p states that the perfective aspect focuses situations as a whole, from beginning to end, and presents them as complete or finished, whether they denote a punctual event or a state maintained over a long period. §23.2ñ, q, s and t distinguish grammatical viewpoint from lexical aspect: iterativity and habituality are not supplied by the perfective tense itself, and duration and telicity are independent lexical parameters compatible with both perfective and imperfective forms.",
+      "limit": "Consult only §23.2ñ and §23.2p–t. The passages define aspectual viewpoint and lexical aspect; they do not discuss the specific predicates buscar or practicar, give frequency or dialect data, or validate our examples. They do not state whether the imperfect implies completion (see the separate NGLE §23.10 record).",
+      "access_date": "2026-12-15",
+      "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/el-aspecto-verbal-sus-clases"
+    },
+    "relative": {
+      "section": "NGLE §25.10a–l",
+      "url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/el-modo-en-las-subordinadas-relativas-ii-interpretaci%C3%B3n-de-los-grupos-nominales-que-las-contienen",
+      "access": "direct",
+      "supports": "Describes the mood alternation in relative clauses: the indicative is compatible with an attributive reading and also with a referential one, the subjunctive favors the attributive or nonspecific reading, and the relationship between specificity, existence and speaker knowledge is only indirect, while the link between relative mood and the referential/attributive opposition is not direct (§25.10a–e, i–j). Indicative relatives can refer to unknown or nonexistent entities (§25.10d–e), and the attributive interpretation depends on the structure of the nominal and its relation to the main predicate (§25.10g).",
+      "limit": "Consult only §25.10a–l. The passages describe relative-clause mood alternation, including generic and habitual contexts (§25.10k–l); they do not cover later subsections, give frequency data or validate our examples.",
+      "access_date": "2026-12-15",
+      "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/el-modo-en-las-subordinadas-relativas-ii-interpretaci%C3%B3n-de-los-grupos-nominales-que-las-contienen"
+    },
+    "relative-alt": {
+      "section": "NGLE §15.9j",
+      "url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/especificidad-e-inespecificidad-i-factores-internos--al-grupo-nominal",
+      "access": "direct",
+      "supports": "States that nominal expressions containing a restrictive relative in the subjunctive receive a nonspecific interpretation, that the identity of the referent may not yet be established even if its existence is assumed, and that the indicative is compatible with both a specific and a nonspecific situation (§15.9j).",
+      "limit": "Consult only §15.9j. The passage describes restrictive relatives in subjunctive; it does not claim that mood mechanically determines existence, definiteness or speaker knowledge, give frequency data or validate our examples.",
+      "access_date": "2026-12-15",
+      "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/especificidad-e-inespecificidad-i-factores-internos--al-grupo-nominal"
+    },
+    "realize": {
+      "section": "DLE 24.ª ed., cuenta¹, darse cuenta de algo 1–2; tener en cuenta 1",
+      "url": "https://dle.rae.es/cuenta",
+      "access": "direct",
+      "supports": "TL evidence packet read 2026-12-15 from the official DLE 24th edition, cuenta¹: darse cuenta de algo sense 1 denotes noticing or becoming aware; sense 2 denotes understanding and is explicitly labelled colloquial; tener en cuenta sense 1 denotes bearing in mind or considering.",
+      "limit": "The colloquial label applies to sense 2 (understanding), not to the whole expression. The TL retrieved the official DLE page https://dle.rae.es/cuenta as project evidence; the executor received HTTP 403 and did not directly retrieve DLE. The reference does not validate our examples or certify wider coverage.",
+      "access_date": "2026-12-15",
+      "retrieved_url": "https://dle.rae.es/cuenta",
+      "provenance": "TL direct verification; packet in issue #142, P05/HOLD-RESOLUTION-01; executor access blocked (403)."
+    },
+    "realize-de": {
+      "section": "DPD 2.ª ed., queísmo §1f",
+      "url": "https://www.rae.es/dpd/que%C3%ADsmo",
+      "access": "direct",
+      "supports": "§1f lists darse cuenta de algo among verbal locutions that require de and gives Nos dimos cuenta de que era tarde (not Nos dimos cuenta que era tarde); it contrasts caer en la cuenta and darse cuenta, which require de, with tener en cuenta, which does not require the preposition (No tiene en cuenta que nos esforzamos, not No tiene en cuenta de que nos esforzamos). The article presents this as a normative recommendation for careful standard speech, not a claim that queísmo never occurs.",
+      "limit": "Consult only §1f. The article is a normative usage recommendation (avoiding queísmo in careful speech); it does not claim that queísmo never occurs, give frequency data or validate our examples. The canonical URL is recorded; retrieved_url is the official ASALE mirror actually read by the executor.",
+      "access_date": "2026-12-15",
+      "retrieved_url": "https://temporalweb.asale.org/dpd/que%C3%ADsmo"
+    },
+    "conditional": {
+      "section": "NGLE §26.11a",
+      "url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/el-infinitivo-en-las-oraciones-sustantivas",
+      "access": "direct",
+      "supports": "§26.11a classifies substantival infinitive clauses and notes that the preposition de with conditional value (de haberlo sabido yo) is considered conjunctive and is analyzed in §47.11l; category analysis is not the reader explanation.",
+      "limit": "Consult only §26.11a. The passage cross-references §47.11l; it does not itself describe anteriority, counterfactuality or the simple-infinitive pattern, give frequency data or validate our examples.",
+      "access_date": "2026-12-15",
+      "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/el-infinitivo-en-las-oraciones-sustantivas"
+    },
+    "conditional-alt": {
+      "section": "GTG, conjunción condicional",
+      "url": "https://temporalweb.asale.org/gtg/conjunci%C3%B3n-condicional",
+      "access": "direct",
+      "supports": "Defines the conditional conjunction and states that the construction < de + infinitivo> has conditional meaning, as in De venir Juan, vendrá el lunes; notes that it is controversial whether de is a preposition in these cases because the infinitive does not alternate with a finite que-clause, pronoun or nominal phrase; gives the simple-infinitive example and its future main clause.",
+      "limit": "Consult only the GTG entry 'conjunción condicional'. It discusses simple de + infinitive and the category controversy; it does not discuss compound infinitives, anteriority or counterfactuality, give frequency data or validate our examples.",
+      "access_date": "2026-12-15",
+      "retrieved_url": "https://temporalweb.asale.org/gtg/conjunci%C3%B3n-condicional"
+    },
+    "scope": {
+      "section": "NGLE §48.5b–c, i–k",
+      "url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/el-%C3%A1mbito-de-la-negaci%C3%B3n-ii-otros-cuantificadores",
+      "access": "direct",
+      "supports": "§48.5b states that in contiguous negation patterns no + quantificative expression the linear order gives the quantifier wider negation scope (no > todos). §48.5c describes the ordinary reading of no todos as equivalent to algunos or solo algunos, with an example of no todos pueden permitirse. §48.5i distinguishes denying the universal claim (No visitaron todos los museos, meaning some museums they did not visit) from the negative existential no visitaron ningún museo and from Nadie sabe, and notes that no ... todos does not suggest other scale elements. §48.5j–k discuss discontinuous or non-contiguous todos ... no, external or propositional negation, collective interpretation and exceptions.",
+      "limit": "Consult only §48.5b–c, i–k. The passages describe the ordinary partial reading of contiguous no todos and contrast it with negative existentials and discontinuous orders; they do not directly attest an explicit cancellation continuation or assert that a zero-positive continuation is natural, do not equate the ordinary interpretation with purely logical truth conditions, do not give frequency data or validate our examples.",
+      "access_date": "2026-12-15",
+      "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/el-%C3%A1mbito-de-la-negaci%C3%B3n-ii-otros-cuantificadores"
+    },
+    "voseo": {
+      "section": "DPD voseo §§2–3, regional modality and paradigms",
+      "url": "https://www.rae.es/dpd/voseo",
+      "access": "direct",
+      "supports": "Variation in pronoun and verb combinations, including Rioplatense and Central American patterns.",
+      "limit": "Consult only the named section. The reference does not validate our examples or certify wider coverage."
+    },
+    "past-imperfect": {
+      "section": "NGLE §23.10a, c",
+      "url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/el-pret%C3%A9rito-imperfecto-cantaba-i-informaci%C3%B3n-de%C3%ADctica-e-informaci%C3%B3n-aspectual",
+      "access": "direct",
+      "supports": "§23.10a states that the imperfect presents situations in their course, focusing their internal development without referring to their beginning or their end; an example of the butler coming down the stairs does not imply that he finished his descent, and the form requires linking its temporal denotation to another past situation or a temporal adjunct. §23.10c qualifies the formulation: states and properties have no internal course, and achievement predicates in the imperfect receive habitual, iterative or narrative readings rather than internal duration.",
+      "limit": "Consult only §23.10a and §23.10c. The passage describes the imperfect's aspectual and deictic properties; it does not give frequency or dialect data, does not cover every predicate type under 'situation in progress', and does not validate our examples.",
+      "access_date": "2026-12-15",
+      "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/el-pret%C3%A9rito-imperfecto-cantaba-i-informaci%C3%B3n-de%C3%ADctica-e-informaci%C3%B3n-aspectual"
+    },
+    "conditional-47-11l": {
+      "section": "NGLE §47.11l",
+      "url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/otras-construcciones-de-sentido-condicional",
+      "access": "direct",
+      "supports": "§47.11l states that the schemes de + infinitive, para + infinitive and a + infinitive form conditional protases placed before their apodoses; gives simple-infinitive examples such as De venir, vendría a las cinco and compound-infinitive examples such as De haberlo sabido, te habría avisado, and directs the de + infinitive pattern to §26.13ñ.",
+      "limit": "Consult only §47.11l. The passage lists conditional protasis patterns and examples; it does not state a general rule about anteriority or counterfactuality, give frequency data or validate our examples.",
+      "access_date": "2026-12-15",
+      "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/otras-construcciones-de-sentido-condicional"
+    },
+    "conditional-infinitive": {
+      "section": "NGLE §26.13ñ",
+      "url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/el-infinitivo-y-las-part%C3%ADculas",
+      "access": "direct",
+      "supports": "§26.13ñ states that the temporal interpretation of the conditional infinitive depends on the main clause and can be prospective (De enterarme, te avisaré) or retrospective (De seguir allí, nos habrían matado); that when de is constructed with a compound infinitive in this conditional pattern (de haberlo sabido yo), it acquires the irreal interpretation of counterfactual constructions, which presuppose the state of affairs contrary to what they express (si lo hubiera sabido implies 'No lo sabía'); and that the construction admits compound tenses, auxiliaries, negation, passives and other properties of full verb groups. It refers the de+infinitive conditional construction to §47.11l and notes the debate over whether de is a preposition or conjunction.",
+      "limit": "Consult only §26.13ñ. The passage describes the conditional de + infinitive construction, simple and compound; its counterfactual statement concerns de with the compound infinitive in this construction, not compound infinitives or de in other uses, and it does not give frequency data or validate our examples.",
+      "access_date": "2026-12-15",
+      "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/el-infinitivo-y-las-part%C3%ADculas"
+    }
+  },
+  "topics": [
+    {
+      "topic": "aspect.habit",
+      "claims": [
+        {
+          "id": "meaning",
+          "status": "supported",
+          "sources": [
+            "soler"
+          ],
+          "claim": "Soler presents a habitual or customary situation."
+        },
+        {
+          "id": "forms",
+          "status": "supported",
+          "sources": [
+            "soler"
+          ],
+          "claim": "Present and imperfect in indicative and subjunctive predominate; present perfect is documented but rare. DPD states that soler is not used in the future, conditional or imperative."
+        },
+        {
+          "id": "analysis",
+          "status": "unverified",
+          "sources": [],
+          "claim": "No claim fixing auxiliary versus complement analysis is needed.",
+          "hold_reason": "Analysis outside the demonstrated explanation. Keep out of worker text until supported and needed."
+        }
+      ],
+      "alternates": [],
+      "operational_limit": "Leave auxiliary classification open."
+    },
+    {
+      "topic": "aspect.continue",
+      "claims": [
+        {
+          "id": "meaning",
+          "status": "supported",
+          "sources": [
+            "gerund",
+            "gerund-alt"
+          ],
+          "claim": "The situation held earlier and still holds at the reference point."
+        },
+        {
+          "id": "interruption",
+          "status": "inference",
+          "sources": [
+            "gerund"
+          ],
+          "claim": "Continuity at the level of a regular activity does not entail no pauses between individual occurrences.",
+          "inference_step": "A continuing routine can consist of separate occasions; persistence of the routine does not require the activity at every instant."
+        },
+        {
+          "id": "absence",
+          "status": "supported",
+          "sources": [
+            "gerund"
+          ],
+          "claim": "Seguir sin + infinitive extends absence to the reference point; translate according to temporal frame."
+        }
+      ],
+      "alternates": [
+        "https://temporalweb.asale.org/dpd/gerundio"
+      ],
+      "operational_limit": "No claim that prior event never paused."
+    },
+    {
+      "topic": "aspect.elapsed",
+      "claims": [
+        {
+          "id": "duration",
+          "status": "supported",
+          "sources": [
+            "gerund",
+            "llevar"
+          ],
+          "claim": "Duration with llevar is measured up to a present or past reference point."
+        },
+        {
+          "id": "absence",
+          "status": "supported",
+          "sources": [
+            "llevar"
+          ],
+          "claim": "Sin + infinitive measures elapsed time without the action."
+        },
+        {
+          "id": "endpoint",
+          "status": "inference",
+          "sources": [
+            "gerund"
+          ],
+          "claim": "Elapsed time alone neither gives successful culmination nor an uninterrupted event at every instant.",
+          "inference_step": "The construction measures elapsed duration up to a reference point; duration by itself does not entail successful completion, and a repeated activity need not occur at every instant."
+        }
+      ],
+      "alternates": [],
+      "operational_limit": "Other models with tener need precise regional handling."
+    },
+    {
+      "topic": "concession.aunque",
+      "claims": [
+        {
+          "id": "function",
+          "status": "supported",
+          "sources": [
+            "aunque"
+          ],
+          "claim": "Although/even-if relationship relies on obstacle and outcome; factual concessions can use either mood."
+        },
+        {
+          "id": "background",
+          "status": "supported",
+          "sources": [
+            "aunque-info",
+            "aunque"
+          ],
+          "claim": "Indicative can present a factual obstacle as information, while subjunctive can present a fact as granted background. Subjunctive also occurs with hypothetical obstacles. Mood alone does not determine factuality."
+        },
+        {
+          "id": "resolution",
+          "status": "inference",
+          "sources": [
+            "aunque-info"
+          ],
+          "claim": "When no context settles factuality, retain two possible readings.",
+          "inference_step": "Because the subjunctive is compatible with both a granted fact and a hypothetical obstacle, a written example without context that settles factuality must allow both readings when each is coherent."
+        }
+      ],
+      "alternates": [],
+      "operational_limit": "Split nonclausal adversative use if needed."
+    },
+    {
+      "topic": "degree.lo-que",
+      "claims": [
+        {
+          "id": "degree",
+          "status": "supported",
+          "sources": [
+            "degree"
+          ],
+          "claim": "The construction foregrounds degree; literal measurement is not required."
+        },
+        {
+          "id": "agreement",
+          "status": "supported",
+          "sources": [
+            "degree",
+            "lo-neutral"
+          ],
+          "claim": "Lo does not change; a predicative adjective can take gender and number from its subject."
+        },
+        {
+          "id": "analysis",
+          "status": "unverified",
+          "sources": [],
+          "claim": "Do not fix a universal analysis of que or extend the rule to every lo construction.",
+          "hold_reason": "Analysis outside the demonstrated explanation. Keep out of worker text until supported and needed."
+        }
+      ],
+      "alternates": [],
+      "operational_limit": "Keep full syntactic classification open."
+    },
+    {
+      "topic": "se.affected",
+      "claims": [
+        {
+          "id": "dative",
+          "status": "supported",
+          "sources": [
+            "dative"
+          ],
+          "claim": "An affected-person dative and possession are distinct; a dative can be interpreted possessively in context."
+        },
+        {
+          "id": "se-role",
+          "status": "supported",
+          "sources": [
+            "change-state",
+            "dative"
+          ],
+          "claim": "Pronominal se and the affected-person clitic have different roles."
+        },
+        {
+          "id": "entailment",
+          "status": "inference",
+          "sources": [
+            "change-state",
+            "dative"
+          ],
+          "claim": "In the demonstrated change-of-state examples, affectedness does not establish ownership, accident, cause or responsibility.",
+          "inference_step": "The pronominal intransitive construction presents the changed entity as subject, while the separate dative adds an affected participant. Neither grammatical role specifies the relation of ownership or the circumstances causing the change in these examples."
+        }
+      ],
+      "alternates": [
+        "https://temporalweb.asale.org/gtg/verbo-causativo"
+      ],
+      "operational_limit": "Do not infer how the event happened."
+    },
+    {
+      "topic": "tense.perfective-view",
+      "claims": [
+        {
+          "id": "viewpoint",
+          "status": "supported",
+          "sources": [
+            "past"
+          ],
+          "claim": "Perfective forms present the situation as a whole; lexical aspect and viewpoint are separate."
+        },
+        {
+          "id": "achievement",
+          "status": "inference",
+          "sources": [
+            "past",
+            "past-imperfect"
+          ],
+          "claim": "Presenting a search or practice interval as a bounded whole does not by itself establish finding the object or mastering the material.",
+          "inference_step": "The perfective viewpoint presents the past situation as a whole; the lexical predicates buscar and practicar describe activities whose independent goals need not be achieved. The absence of a particular result in these examples comes from the predicate and surrounding text, not from an assertion of failure by the preterite itself."
+        }
+      ],
+      "alternates": [],
+      "operational_limit": "Scope limited to ordinary narrative viewpoint."
+    },
+    {
+      "topic": "relative.nonidentified",
+      "claims": [
+        {
+          "id": "mood",
+          "status": "supported",
+          "sources": [
+            "relative",
+            "relative-alt"
+          ],
+          "claim": "In restrictive relatives, the subjunctive can favor an attributive or nonspecific interpretation of the antecedent without excluding a referential interpretation. The indicative does not by itself require a specific referent known to the speaker."
+        },
+        {
+          "id": "limit",
+          "status": "inference",
+          "sources": [
+            "relative"
+          ],
+          "claim": "A search requirement does not establish whether a matching candidate exists. The indicative contrast in this entry reports a completed finding through its main clause; indicative morphology alone does not establish existence, specificity or speaker knowledge.",
+          "inference_step": "The contrast combines relative-clause mood with the search predicate and the report of a completed finding. The latter supplies the reported finding independently of the indicative morphology in the relative. The source permits indicative with unknown or nonexistent referents and does not exclude referential readings with subjunctive."
+        }
+      ],
+      "alternates": [
+        "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/especificidad-e-inespecificidad-i-factores-internos--al-grupo-nominal"
+      ],
+      "operational_limit": "Mood not sole diagnostic for all relatives."
+    },
+    {
+      "topic": "lex.realize",
+      "claims": [
+        {
+          "id": "sense",
+          "status": "supported",
+          "sources": [
+            "realize"
+          ],
+          "claim": "Darse cuenta denotes noticing or becoming aware; DLE also records a colloquial sense of understanding."
+        },
+        {
+          "id": "complement",
+          "status": "supported",
+          "sources": [
+            "realize-de"
+          ],
+          "claim": "De introduces the content of awareness, including before a finite que clause."
+        }
+      ],
+      "alternates": [],
+      "operational_limit": "No automatic tag from dar alone."
+    },
+    {
+      "topic": "condition.de-inf",
+      "claims": [
+        {
+          "id": "conditional",
+          "status": "supported",
+          "sources": [
+            "conditional",
+            "conditional-alt",
+            "conditional-infinitive",
+            "conditional-47-11l"
+          ],
+          "claim": "De with infinitive can introduce a nonfinite condition."
+        },
+        {
+          "id": "time",
+          "status": "inference",
+          "sources": [
+            "conditional",
+            "conditional-infinitive",
+            "conditional-47-11l"
+          ],
+          "claim": "In this conditional construction, the simple infinitive receives its temporal interpretation from the main clause and can be prospective or retrospective. NGLE §26.13ñ describes de with the compound infinitive as counterfactual, with the opposite of the condition taken as given.",
+          "inference_step": "NGLE §26.13ñ distinguishes the context-dependent temporal interpretation of the simple infinitive from the counterfactual interpretation of conditional de with compound infinitive. Applying that account to the existing pair and C12, avisaré supports an open future reading, while de haber visto and de haber olido with conditional-perfect main clauses present earlier counterfactual alternatives. This is a reading of the conditional, not independent evidence about actual events."
+        }
+      ],
+      "alternates": [
+        "https://temporalweb.asale.org/gtg/conjunci%C3%B3n-condicional"
+      ],
+      "operational_limit": "Hypothetical and counterfactual readings require context."
+    },
+    {
+      "topic": "scope.not-all",
+      "claims": [
+        {
+          "id": "scope",
+          "status": "supported",
+          "sources": [
+            "scope"
+          ],
+          "claim": "In the contiguous no todos or no todas pattern, negation takes scope over the universal quantifier; this differs from an explicit negative existential such as ninguno or ninguna."
+        },
+        {
+          "id": "implication",
+          "status": "inference",
+          "sources": [
+            "scope"
+          ],
+          "claim": "The ordinary interpretation suggests that some members satisfy the predicate, but negation of the universal proposition alone does not logically entail a positive instance.",
+          "inference_step": "NGLE §48.5b establishes wider negation scope and §48.5c describes the ordinary partial reading. For a nonempty group with a distributive predicate, not every member satisfying it entails at least one counterexample; it is logically compatible with zero satisfying members. This is a distinction between the logical content and ordinary interpretation, not a claim that NGLE attests a particular cancellation continuation."
+        }
+      ],
+      "alternates": [],
+      "operational_limit": "PCIC dedicated anchor unconfirmed; NGLE directly supports scope."
+    },
+    {
+      "topic": "address.voseo",
+      "claims": [
+        {
+          "id": "address",
+          "status": "supported",
+          "sources": [
+            "voseo"
+          ],
+          "claim": "Vos can be familiar singular; morphology varies by region and can mix with other address systems."
+        },
+        {
+          "id": "regional",
+          "status": "supported",
+          "sources": [
+            "voseo"
+          ],
+          "claim": "Rioplatense tenés and comparable forms are representative of a documented regional pattern, not a pan-American rule."
+        }
+      ],
+      "alternates": [],
+      "operational_limit": "Do not generalize Rioplatense endings."
+    }
+  ]
+}
