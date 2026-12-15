@@ -28,6 +28,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -141,262 +142,279 @@ fun ImportScreen(
         if (settings.adaptPinned && !adapting && !aiResult) studio.loadAdaptPinnedPreview()
     }
 
-    Column(
+    BoxWithConstraints(
         Modifier.fillMaxSize().background(ReaderColors.paper)
-            .safeDrawingPadding().imePadding().testTag("prepare-safe-area"),
+            .safeDrawingPadding().testTag("prepare-safe-area"),
     ) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = PrepareGutter - 12.dp).heightIn(min = 56.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            IconButton(onClick = onBack, enabled = !saving && (!persisting || adapting),
-                modifier = Modifier.testTag("import-back")) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-            }
-            Text(if (aiResult) "Review AI result" else "Prepare text",
-                Modifier.weight(1f), style = PrepareType.header)
-            Box {
-                IconButton(onClick = { overflow = true }, enabled = !saving && !persisting && !preparing) {
-                    Icon(Icons.Outlined.MoreVert, contentDescription = "More options")
-                }
-                DropdownMenu(expanded = overflow, onDismissRequest = { overflow = false }) {
-                    if (text.isBlank() && !aiResult && !adapting) {
-                        DropdownMenuItem(text = { Text("Use sample text") }, onClick = {
-                            overflow = false
-                            onUseSample()
-                        })
-                    }
-                    DropdownMenuItem(text = { Text("Clear") }, enabled = text.isNotEmpty(), onClick = {
-                        overflow = false
-                        confirmClear = true
-                    })
-                }
-            }
-        }
-        if (confirmClear) {
-            AlertDialog(onDismissRequest = { confirmClear = false },
-                title = { Text("Clear this text?") },
-                confirmButton = { TextButton(onClick = { confirmClear = false; onClear() }) { Text("Clear") } },
-                dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("Cancel") } })
-        }
-
-        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
-            val density = LocalDensity.current
-            val fontScale = density.fontScale
-            val keyboardVisible = WindowInsets.ime.getBottom(density) > 0
-            val scrollPage = keyboardVisible || maxHeight < (if (expanded) 610 else 490).dp ||
-                fontScale > 1.3f || recoveryError != null || cleanupPending ||
-                (expanded && settings.adaptPinned) || info || onImportSharedLink != null
-            // Keep the text field bounded inside the scrolling page while using
-            // more of the screen when the IME leaves additional space.
-            val editorHeight = (maxHeight * 0.55f).coerceIn(96.dp, 320.dp)
-            val pageScroll = rememberScrollState()
-            Column(
-                Modifier.fillMaxSize()
-                    .then(if (scrollPage) Modifier.verticalScroll(pageScroll) else Modifier)
-                    .padding(horizontal = PrepareGutter, vertical = 8.dp)
-                    .testTag("import-editor"),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-            // A saved draft that could not be read is surfaced with explicit choices.
-            // Until the user discards it, the stored bytes are never overwritten.
-            recoveryError?.let { reason ->
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(ReaderColors.orangeTint)
-                        .padding(12.dp)
-                        .testTag("import-recovery-banner"),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+        val density = LocalDensity.current
+        val keyboardVisible = WindowInsets.ime.getBottom(density) > 0
+        val editorViewport = with(density) { PrepareType.body.lineHeight.toDp() } * 3 + 32.dp
+        val criticalHeight = maxHeight < editorViewport + 120.dp
+        val compact = keyboardVisible || criticalHeight
+        var titleFocused by remember { mutableStateOf(false) }
+        Column(Modifier.fillMaxSize()) {
+            if (!criticalHeight) {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = PrepareGutter - 12.dp).heightIn(min = 56.dp),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(
-                        "A saved draft could not be restored.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = ReaderColors.ink,
-                    )
-                    Text(
-                        reason,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = ReaderColors.inkMuted,
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextButton(
-                            onClick = onRetryRecovery,
-                            enabled = !recovering && !persisting,
-                            modifier = Modifier.heightIn(min = 48.dp).testTag("import-recovery-retry"),
-                        ) { Text(if (recovering) "Retrying…" else "Retry") }
-                        TextButton(
-                            onClick = onDiscardRecovery,
-                            enabled = !recovering && !persisting,
-                            modifier = Modifier.heightIn(min = 48.dp).testTag("import-recovery-discard"),
-                        ) { Text("Discard") }
+                    IconButton(onClick = onBack, enabled = !saving && (!persisting || adapting),
+                        modifier = Modifier.testTag("import-back")) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                    }
+                    Text(if (aiResult) "Review AI result" else "Prepare text",
+                        Modifier.weight(1f), style = PrepareType.header)
+                    Box {
+                        IconButton(onClick = { overflow = true }, enabled = !saving && !persisting && !preparing) {
+                            Icon(Icons.Outlined.MoreVert, contentDescription = "More options")
+                        }
+                        DropdownMenu(expanded = overflow, onDismissRequest = { overflow = false }) {
+                            if (text.isBlank() && !aiResult && !adapting) {
+                                DropdownMenuItem(text = { Text("Use sample text") }, onClick = {
+                                    overflow = false
+                                    onUseSample()
+                                })
+                            }
+                            DropdownMenuItem(text = { Text("Clear") }, enabled = text.isNotEmpty(), onClick = {
+                                overflow = false
+                                confirmClear = true
+                            })
+                        }
                     }
                 }
             }
+            if (confirmClear) {
+                AlertDialog(onDismissRequest = { confirmClear = false },
+                    title = { Text("Clear this text?") },
+                    confirmButton = { TextButton(onClick = { confirmClear = false; onClear() }) { Text("Clear") } },
+                    dismissButton = { TextButton(onClick = { confirmClear = false }) { Text("Cancel") } })
+            }
 
-            // A committed import whose snapshot cleanup failed is retryable on its own.
-            if (cleanupPending) {
+            BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+                val bodyPadding = if (criticalHeight) 0.dp else 8.dp
+                val controlsGap = if (criticalHeight && !titleFocused) 0.dp else 12.dp
+                val controlsHeight = (maxHeight - editorViewport - bodyPadding * 2 - controlsGap)
+                    .coerceAtLeast(0.dp)
                 Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(ReaderColors.orangeTint)
-                        .padding(12.dp)
-                        .testTag("import-cleanup-banner"),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    Modifier.fillMaxSize().padding(horizontal = PrepareGutter, vertical = bodyPadding)
+                        .testTag("import-editor"),
+                    verticalArrangement = Arrangement.spacedBy(controlsGap),
                 ) {
-                    Text(
-                        "The document was saved, but its draft copy could not be removed.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = ReaderColors.ink,
-                    )
-                    TextButton(
-                        onClick = onRetryCleanup,
-                        enabled = !persisting,
-                        modifier = Modifier.heightIn(min = 48.dp).testTag("import-cleanup-retry"),
-                    ) { Text("Try again") }
-                }
-            }
-
-            sourceNote?.let { note ->
-                Text(
-                    note,
-                    modifier = Modifier.testTag("import-source-note"),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = ReaderColors.inkMuted,
-                )
-            }
-
-
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Text("Title", Modifier.weight(1f), style = PrepareType.label)
-                    val source = when {
-                        aiResult && studio.adaptedLevel != null -> "AI adapted · ${studio.adaptedLevel}"
-                        aiResult -> "AI generated"
-                        draft?.sourceName?.startsWith("Web · ") == true -> "Web article"
-                        sourceKind == SourceKind.MARKDOWN -> "Markdown"
-                        sourceKind == SourceKind.EPUB -> "EPUB"
-                        sourceKind == SourceKind.FB2 -> "FB2"
-                        draft?.sourceKind == DocumentSourceKind.TXT -> "Text file"
-                        draft?.sourceName == SHARED_SOURCE_NAME -> "Shared text"
-                        else -> "Pasted text"
-                    }
-                    Row(Modifier.clip(RoundedCornerShape(20.dp)).background(ReaderColors.clay).padding(horizontal = 10.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                        if (source == "Web article") Icon(Icons.Outlined.Link, null, Modifier.size(16.dp))
-                        Text(source, style = PrepareType.meta)
-                    }
-                }
-                BasicTextField(
-                    value = title, onValueChange = onTitleChange, singleLine = true,
-                    readOnly = persisting && adapting, enabled = !saving && !preparing && (!persisting || adapting),
-                    textStyle = PrepareType.title, cursorBrush = SolidColor(ReaderColors.burntOrange),
-                    modifier = Modifier.fillMaxWidth().testTag("import-title")
-                        .semantics { contentDescription = "Title" },
-                    decorationBox = { input ->
-                        Box(Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                            .border(1.dp, ReaderColors.outline, PrepareShape)
-                            .padding(horizontal = 12.dp, vertical = 8.dp), contentAlignment = Alignment.CenterStart) {
-                            input()
-                        }
-                    },
-                )
-                }
-                if (onImportSharedLink != null && !adapting) {
-                    TextButton(onClick = onImportSharedLink, enabled = canSave) { Text("Import shared link") }
-                }
-                if (aiResult) {
-                    Text("Edits to this AI result are kept for this session until saved.",
-                        style = MaterialTheme.typography.labelMedium, color = ReaderColors.inkMuted)
-                    if (hasOriginal) TextButton(onClick = onBack, enabled = !frozen) { Text("Use original draft") }
-                } else if (!book) {
-                    PrepareAdaptationCard(studio, expanded, { expanded = !expanded }, info, { info = !info },
-                        adapting, canSave, AdaptTextRequest.sourceSizeProblem(text))
-                }
-                Row(Modifier.fillMaxWidth().testTag("import-preview"), verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (aiResult) "Adapted text".takeIf { studio.adaptedLevel != null } ?: "Text" else "Text",
-                        Modifier.weight(1f), style = PrepareType.label)
-                    when (preview) {
-                        is ImportPreview.Ready -> Text("${preview.wordCount} words",
-                            Modifier.testTag("import-word-count"), style = PrepareType.meta)
-                        ImportPreview.Checking -> Text("Checking…", style = PrepareType.meta)
-                        else -> Unit
-                    }
-                }
-                if (sourceKind == SourceKind.MARKDOWN && ready != null) {
-                    TextButton(onClick = { showFormatted = !showFormatted }) {
-                        Text(if (showFormatted) "Edit source" else "Formatted preview")
-                    }
-                }
-                if ((book || showFormatted) && ready != null) {
-                    val formatted = ready.document
-                    val blocks = remember(formatted) { formatted.chapters.flatMap { it.blocks } }
-                    LazyColumn(Modifier.fillMaxWidth()
-                        .then(if (scrollPage) Modifier.height(180.dp) else Modifier.weight(1f))
-                        .testTag("import-formatted")) {
-                        if (book) {
-                            item {
-                                Text(formatted.metadata.authors.joinToString(", "), style = PrepareType.meta)
-                                Text("${formatted.chapters.size} chapters", style = PrepareType.meta)
+                    // Only the sibling controls scroll. The weighted editor is always
+                    // measured with the remaining finite height.
+                    Column(
+                        Modifier.fillMaxWidth().heightIn(max = controlsHeight)
+                            .verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        if (!compact) {
+                            // A saved draft that could not be read is surfaced with explicit choices.
+                            // Until the user discards it, the stored bytes are never overwritten.
+                            recoveryError?.let { reason ->
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(ReaderColors.orangeTint)
+                                        .padding(12.dp)
+                                        .testTag("import-recovery-banner"),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                                ) {
+                                    Text(
+                                        "A saved draft could not be restored.",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = ReaderColors.ink,
+                                    )
+                                    Text(
+                                        reason,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = ReaderColors.inkMuted,
+                                    )
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        TextButton(
+                                            onClick = onRetryRecovery,
+                                            enabled = !recovering && !persisting,
+                                            modifier = Modifier.heightIn(min = 48.dp).testTag("import-recovery-retry"),
+                                        ) { Text(if (recovering) "Retrying…" else "Retry") }
+                                        TextButton(
+                                            onClick = onDiscardRecovery,
+                                            enabled = !recovering && !persisting,
+                                            modifier = Modifier.heightIn(min = 48.dp).testTag("import-recovery-discard"),
+                                        ) { Text("Discard") }
+                                    }
+                                }
                             }
-                            items(formatted.toc, key = null) { entry ->
-                                Text(entry.title, style = PrepareType.label, modifier = Modifier.padding(vertical = 4.dp))
+
+                            // A committed import whose snapshot cleanup failed is retryable on its own.
+                            if (cleanupPending) {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(ReaderColors.orangeTint)
+                                        .padding(12.dp)
+                                        .testTag("import-cleanup-banner"),
+                                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                                ) {
+                                    Text(
+                                        "The document was saved, but its draft copy could not be removed.",
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = ReaderColors.ink,
+                                    )
+                                    TextButton(
+                                        onClick = onRetryCleanup,
+                                        enabled = !persisting,
+                                        modifier = Modifier.heightIn(min = 48.dp).testTag("import-cleanup-retry"),
+                                    ) { Text("Try again") }
+                                }
+                            }
+
+                            sourceNote?.let { note ->
+                                Text(
+                                    note,
+                                    modifier = Modifier.testTag("import-source-note"),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = ReaderColors.inkMuted,
+                                )
                             }
                         }
-                        items(blocks) { block ->
-                            RichReaderBlock(block) {
-                                Text(richText(block), style = richBlockStyle(block, PrepareType.body),
-                                    modifier = Modifier.padding(vertical = 5.dp))
+                        if (!criticalHeight || titleFocused) {
+                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                if (!compact) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                    Text("Title", Modifier.weight(1f), style = PrepareType.label)
+                                    val source = when {
+                                        aiResult && studio.adaptedLevel != null -> "AI adapted · ${studio.adaptedLevel}"
+                                        aiResult -> "AI generated"
+                                        draft?.sourceName?.startsWith("Web · ") == true -> "Web article"
+                                        sourceKind == SourceKind.MARKDOWN -> "Markdown"
+                                        sourceKind == SourceKind.EPUB -> "EPUB"
+                                        sourceKind == SourceKind.FB2 -> "FB2"
+                                        draft?.sourceKind == DocumentSourceKind.TXT -> "Text file"
+                                        draft?.sourceName == SHARED_SOURCE_NAME -> "Shared text"
+                                        else -> "Pasted text"
+                                    }
+                                    Row(Modifier.clip(RoundedCornerShape(20.dp)).background(ReaderColors.clay).padding(horizontal = 10.dp, vertical = 4.dp),
+                                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                                        if (source == "Web article") Icon(Icons.Outlined.Link, null, Modifier.size(16.dp))
+                                        Text(source, style = PrepareType.meta)
+                                    }
+                                }
+                                BasicTextField(
+                                    value = title, onValueChange = onTitleChange, singleLine = true,
+                                    readOnly = persisting && adapting, enabled = !saving && !preparing && (!persisting || adapting),
+                                    textStyle = PrepareType.title, cursorBrush = SolidColor(ReaderColors.burntOrange),
+                                    modifier = Modifier.fillMaxWidth().onFocusChanged { titleFocused = it.hasFocus }
+                                        .testTag("import-title")
+                                        .semantics { contentDescription = "Title" },
+                                    decorationBox = { input ->
+                                        Box(Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                                            .border(1.dp, ReaderColors.outline, PrepareShape)
+                                            .padding(horizontal = 12.dp, vertical = 8.dp), contentAlignment = Alignment.CenterStart) {
+                                            input()
+                                        }
+                                    },
+                                )
+                            }
+                        }
+                        if (!compact) {
+                            if (onImportSharedLink != null && !adapting) {
+                                TextButton(onClick = onImportSharedLink, enabled = canSave) { Text("Import shared link") }
+                            }
+                            if (aiResult) {
+                                Text("Edits to this AI result are kept for this session until saved.",
+                                    style = MaterialTheme.typography.labelMedium, color = ReaderColors.inkMuted)
+                                if (hasOriginal) TextButton(onClick = onBack, enabled = !frozen) { Text("Use original draft") }
+                            } else if (!book) {
+                                PrepareAdaptationCard(studio, expanded, { expanded = !expanded }, info, { info = !info },
+                                    adapting, canSave, AdaptTextRequest.sourceSizeProblem(text))
+                            }
+                            Row(Modifier.fillMaxWidth().testTag("import-preview"), verticalAlignment = Alignment.CenterVertically) {
+                                Text(if (aiResult) "Adapted text".takeIf { studio.adaptedLevel != null } ?: "Text" else "Text",
+                                    Modifier.weight(1f), style = PrepareType.label)
+                                when (preview) {
+                                    is ImportPreview.Ready -> Text("${preview.wordCount} words",
+                                        Modifier.testTag("import-word-count"), style = PrepareType.meta)
+                                    ImportPreview.Checking -> Text("Checking…", style = PrepareType.meta)
+                                    else -> Unit
+                                }
+                            }
+                            if (sourceKind == SourceKind.MARKDOWN && ready != null) {
+                                TextButton(onClick = { showFormatted = !showFormatted }) {
+                                    Text(if (showFormatted) "Edit source" else "Formatted preview")
+                                }
+                            }
+                            if (preparing) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                                    Text("Reading file…", Modifier.padding(start = 8.dp).weight(1f))
+                                    TextButton(onClick = onBack) { Text("Cancel") }
+                                }
+                            }
+                            (preview as? ImportPreview.Invalid)?.let {
+                                Text(it.message, Modifier.testTag("import-error"), color = ReaderColors.error)
                             }
                         }
                     }
-                } else {
-                    var editorValue by remember { mutableStateOf(TextFieldValue(text)) }
-                    LaunchedEffect(text) {
-                        if (editorValue.text != text) {
-                            val selection = editorValue.selection
-                            editorValue = TextFieldValue(text, TextRange(
-                                selection.start.coerceAtMost(text.length), selection.end.coerceAtMost(text.length),
-                            ))
+                    if ((book || showFormatted) && ready != null) {
+                        val formatted = ready.document
+                        val blocks = remember(formatted) { formatted.chapters.flatMap { it.blocks } }
+                        LazyColumn(Modifier.fillMaxWidth()
+                            .weight(1f)
+                            .testTag("import-formatted")) {
+                            if (book) {
+                                item {
+                                    Text(formatted.metadata.authors.joinToString(", "), style = PrepareType.meta)
+                                    Text("${formatted.chapters.size} chapters", style = PrepareType.meta)
+                                }
+                                items(formatted.toc, key = null) { entry ->
+                                    Text(entry.title, style = PrepareType.label, modifier = Modifier.padding(vertical = 4.dp))
+                                }
+                            }
+                            items(blocks) { block ->
+                                RichReaderBlock(block) {
+                                    Text(richText(block), style = richBlockStyle(block, PrepareType.body),
+                                        modifier = Modifier.padding(vertical = 5.dp))
+                                }
+                            }
                         }
+                    } else {
+                        var editorValue by remember { mutableStateOf(TextFieldValue(text)) }
+                        LaunchedEffect(text) {
+                            if (editorValue.text != text) {
+                                val selection = editorValue.selection
+                                editorValue = TextFieldValue(text, TextRange(
+                                    selection.start.coerceAtMost(text.length), selection.end.coerceAtMost(text.length),
+                                ))
+                            }
+                        }
+                        OutlinedTextField(
+                            value = editorValue,
+                            onValueChange = { next ->
+                                editorValue = next
+                                if (next.text != text) onTextChange(next.text)
+                            },
+                            readOnly = persisting && adapting, enabled = !saving && !preparing && (!persisting || adapting),
+                            textStyle = PrepareType.body,
+                            shape = PrepareShape,
+                            modifier = Modifier.fillMaxWidth()
+                                .weight(1f)
+                                .testTag("import-text").semantics { contentDescription = "Text" },
+                        )
                     }
-                    OutlinedTextField(
-                        value = editorValue,
-                        onValueChange = { next ->
-                            editorValue = next
-                            if (next.text != text) onTextChange(next.text)
-                        },
-                        readOnly = persisting && adapting, enabled = !saving && !preparing && (!persisting || adapting),
-                        textStyle = PrepareType.body,
-                        shape = PrepareShape,
-                        modifier = Modifier.fillMaxWidth()
-                            .then(if (scrollPage) Modifier.height(editorHeight) else Modifier.weight(1f))
-                            .testTag("import-text").semantics { contentDescription = "Text" },
-                    )
-                }
-                if (preparing) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                        Text("Reading file…", Modifier.padding(start = 8.dp).weight(1f))
-                        TextButton(onClick = onBack) { Text("Cancel") }
-                    }
-                }
-                (preview as? ImportPreview.Invalid)?.let {
-                    Text(it.message, Modifier.testTag("import-error"), color = ReaderColors.error)
                 }
             }
-        }
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = PrepareGutter, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            PrepareAction("Save for later", onSaveForLater, canSave,
-                Modifier.weight(1f).testTag("import-save-later"))
-            PrepareAction(if (saving) "Saving…" else "Start reading", onStartReading, canSave,
-                Modifier.weight(1f).testTag("import-start-reading"), filled = true,
-                icon = Icons.Outlined.MenuBook.takeIf { LocalDensity.current.fontScale <= 1.15f })
+            if (!criticalHeight) {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = PrepareGutter, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    PrepareAction("Save for later", onSaveForLater, canSave,
+                        Modifier.weight(1f).testTag("import-save-later"))
+                    PrepareAction(if (saving) "Saving…" else "Start reading", onStartReading, canSave,
+                        Modifier.weight(1f).testTag("import-start-reading"), filled = true,
+                        icon = Icons.Outlined.MenuBook.takeIf { LocalDensity.current.fontScale <= 1.15f })
+                }
+            }
         }
     }
 }
