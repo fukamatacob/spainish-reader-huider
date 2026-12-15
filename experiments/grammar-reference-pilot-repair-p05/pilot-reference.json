@@ -168,8 +168,8 @@
     {
       "id": "lex.realize",
       "pattern": "darse cuenta de + noun phrase or que-clause",
-      "function": "The fixed expression presents noticing or coming to understand. The phrase after de names the content of awareness.",
-      "usage": "Person in the pronominal expression tracks the experiencer. Keep de before a finite que clause in this construction.",
+      "function": "Darse cuenta de is a fixed expression meaning to notice or realize something. It can also mean to understand something in colloquial usage. Its complement identifies what the person becomes aware of.",
+      "usage": "The pronominal form varies with the subject, who is the person noticing or understanding. When the content is expressed, darse cuenta takes de before a noun phrase or a clause introduced by que. In careful standard usage, keep de before que. Tener en cuenta is a different expression meaning to take something into account; it does not take de before its que-clause.",
       "example": {
         "es": "Nos dimos cuenta de que el pasillo quedaba a oscuras.",
         "en": "We realized that the corridor was left dark."
@@ -183,7 +183,7 @@
         "sense",
         "complement"
       ],
-      "uncertainty": "Do not map other uses of dar or cuenta by surface resemblance."
+      "uncertainty": "The expression alone does not tell us how the person came to notice or understand something."
     },
     {
       "id": "condition.de-inf",

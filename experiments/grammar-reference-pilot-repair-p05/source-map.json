@@ -115,18 +115,23 @@
       "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/especificidad-e-inespecificidad-i-factores-internos--al-grupo-nominal"
     },
     "realize": {
-      "section": "DLE cuenta, darse cuenta de algo",
+      "section": "DLE 24.ª ed., cuenta¹, darse cuenta de algo 1–2; tener en cuenta 1",
       "url": "https://dle.rae.es/cuenta",
       "access": "direct",
-      "supports": "Lexical senses are coming to notice and understanding.",
-      "limit": "Consult only the named section. The reference does not validate our examples or certify wider coverage."
+      "supports": "TL evidence packet read 2026-12-15 from the official DLE 24th edition, cuenta¹: darse cuenta de algo sense 1 denotes noticing or becoming aware; sense 2 denotes understanding and is explicitly labelled colloquial; tener en cuenta sense 1 denotes bearing in mind or considering.",
+      "limit": "The colloquial label applies to sense 2 (understanding), not to the whole expression. The TL retrieved the official DLE page https://dle.rae.es/cuenta as project evidence; the executor received HTTP 403 and did not directly retrieve DLE. The reference does not validate our examples or certify wider coverage.",
+      "access_date": "2026-12-15",
+      "retrieved_url": "https://dle.rae.es/cuenta",
+      "provenance": "TL direct verification; packet in issue #142, P05/HOLD-RESOLUTION-01; executor access blocked (403)."
     },
     "realize-de": {
-      "section": "DPD queísmo, darse cuenta vs tener en cuenta",
+      "section": "DPD 2.ª ed., queísmo §1f",
       "url": "https://www.rae.es/dpd/que%C3%ADsmo",
       "access": "direct",
-      "supports": "Directly contrasts constructions with and without governed de.",
-      "limit": "Consult only the named section. The reference does not validate our examples or certify wider coverage."
+      "supports": "§1f lists darse cuenta de algo among verbal locutions that require de and gives Nos dimos cuenta de que era tarde (not Nos dimos cuenta que era tarde); it contrasts caer en la cuenta and darse cuenta, which require de, with tener en cuenta, which does not require the preposition (No tiene en cuenta que nos esforzamos, not No tiene en cuenta de que nos esforzamos). The article presents this as a normative recommendation for careful standard speech, not a claim that queísmo never occurs.",
+      "limit": "Consult only §1f. The article is a normative usage recommendation (avoiding queísmo in careful speech); it does not claim that queísmo never occurs, give frequency data or validate our examples. The canonical URL is recorded; retrieved_url is the official ASALE mirror actually read by the executor.",
+      "access_date": "2026-12-15",
+      "retrieved_url": "https://temporalweb.asale.org/dpd/que%C3%ADsmo"
     },
     "conditional": {
       "section": "NGLE §26.11a",
@@ -448,7 +453,7 @@
           "sources": [
             "realize"
           ],
-          "claim": "Darse cuenta expresses noticing or coming to understand."
+          "claim": "Darse cuenta denotes noticing or becoming aware; DLE also records a colloquial sense of understanding."
         },
         {
           "id": "complement",
