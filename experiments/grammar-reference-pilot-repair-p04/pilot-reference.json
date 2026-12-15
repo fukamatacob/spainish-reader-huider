@@ -188,8 +188,8 @@
     {
       "id": "condition.de-inf",
       "pattern": "de + infinitive; de haber + participle",
-      "function": "The nonfinite part can state what would have to hold for the main situation. The compound infinitive puts that condition earlier.",
-      "usage": "The relation with the following clause establishes the condition. De alone does not mean if, and a simple infinitive need not describe an unreal past.",
+      "function": "In a conditional construction, de + infinitive can express a condition on which the main clause depends. With de haber + participle, the construction can present a counterfactual alternative to what happened.",
+      "usage": "The conditional meaning comes from the construction, not from de in every use. A simple infinitive can introduce an open future condition or an unreal alternative, depending on the main clause and context. In the conditional pattern with de haber + participle illustrated here, the compound infinitive presents an earlier counterfactual condition: the speaker takes the opposite of that condition as given. The main clause describes the consequence under that alternative. Read both clauses together; do not infer that the consequence actually happened.",
       "example": {
         "es": "De haber visto el cartel, habría cerrado la ventana.",
         "en": "If I had seen the sign, I would have closed the window."
@@ -203,7 +203,7 @@
         "conditional",
         "time"
       ],
-      "uncertainty": "No need to classify de as conjunction or preposition in the reader entry."
+      "uncertainty": "A simple infinitive does not by itself distinguish an open condition from an unreal alternative. In the counterfactual pattern illustrated here, the opposite of the condition is taken as given, but the sentence does not independently verify events or establish the actual outcome."
     },
     {
       "id": "scope.not-all",

@@ -125,18 +125,22 @@
       "limit": "Consult only the named section. The reference does not validate our examples or certify wider coverage."
     },
     "conditional": {
-      "section": "NGLE §26.11a, reference to §47.11l",
+      "section": "NGLE §26.11a",
       "url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/el-infinitivo-en-las-oraciones-sustantivas",
       "access": "direct",
-      "supports": "Documents conditional de with compound infinitive; category analysis is not the reader explanation.",
-      "limit": "Consult only the named section. The reference does not validate our examples or certify wider coverage."
+      "supports": "§26.11a classifies substantival infinitive clauses and notes that the preposition de with conditional value (de haberlo sabido yo) is considered conjunctive and is analyzed in §47.11l; category analysis is not the reader explanation.",
+      "limit": "Consult only §26.11a. The passage cross-references §47.11l; it does not itself describe anteriority, counterfactuality or the simple-infinitive pattern, give frequency data or validate our examples.",
+      "access_date": "2026-12-15",
+      "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/el-infinitivo-en-las-oraciones-sustantivas"
     },
     "conditional-alt": {
-      "section": "GTG conjunción condicional",
+      "section": "GTG, conjunción condicional",
       "url": "https://temporalweb.asale.org/gtg/conjunci%C3%B3n-condicional",
       "access": "direct",
-      "supports": "Documents conditional de with simple infinitive and limits of substitution.",
-      "limit": "Consult only the named section. The reference does not validate our examples or certify wider coverage."
+      "supports": "Defines the conditional conjunction and states that the construction < de + infinitivo> has conditional meaning, as in De venir Juan, vendrá el lunes; notes that it is controversial whether de is a preposition in these cases because the infinitive does not alternate with a finite que-clause, pronoun or nominal phrase; gives the simple-infinitive example and its future main clause.",
+      "limit": "Consult only the GTG entry 'conjunción condicional'. It discusses simple de + infinitive and the category controversy; it does not discuss compound infinitives, anteriority or counterfactuality, give frequency data or validate our examples.",
+      "access_date": "2026-12-15",
+      "retrieved_url": "https://temporalweb.asale.org/gtg/conjunci%C3%B3n-condicional"
     },
     "scope": {
       "section": "NGLE §48.5c,j",
@@ -160,6 +164,24 @@
       "limit": "Consult only §23.10a and §23.10c. The passage describes the imperfect's aspectual and deictic properties; it does not give frequency or dialect data, does not cover every predicate type under 'situation in progress', and does not validate our examples.",
       "access_date": "2026-12-15",
       "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/el-pret%C3%A9rito-imperfecto-cantaba-i-informaci%C3%B3n-de%C3%ADctica-e-informaci%C3%B3n-aspectual"
+    },
+    "conditional-47-11l": {
+      "section": "NGLE §47.11l",
+      "url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/otras-construcciones-de-sentido-condicional",
+      "access": "direct",
+      "supports": "§47.11l states that the schemes de + infinitive, para + infinitive and a + infinitive form conditional protases placed before their apodoses; gives simple-infinitive examples such as De venir, vendría a las cinco and compound-infinitive examples such as De haberlo sabido, te habría avisado, and directs the de + infinitive pattern to §26.13ñ.",
+      "limit": "Consult only §47.11l. The passage lists conditional protasis patterns and examples; it does not state a general rule about anteriority or counterfactuality, give frequency data or validate our examples.",
+      "access_date": "2026-12-15",
+      "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/otras-construcciones-de-sentido-condicional"
+    },
+    "conditional-infinitive": {
+      "section": "NGLE §26.13ñ",
+      "url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/el-infinitivo-y-las-part%C3%ADculas",
+      "access": "direct",
+      "supports": "§26.13ñ states that the temporal interpretation of the conditional infinitive depends on the main clause and can be prospective (De enterarme, te avisaré) or retrospective (De seguir allí, nos habrían matado); that when de is constructed with a compound infinitive in this conditional pattern (de haberlo sabido yo), it acquires the irreal interpretation of counterfactual constructions, which presuppose the state of affairs contrary to what they express (si lo hubiera sabido implies 'No lo sabía'); and that the construction admits compound tenses, auxiliaries, negation, passives and other properties of full verb groups. It refers the de+infinitive conditional construction to §47.11l and notes the debate over whether de is a preposition or conjunction.",
+      "limit": "Consult only §26.13ñ. The passage describes the conditional de + infinitive construction, simple and compound; its counterfactual statement concerns de with the compound infinitive in this construction, not compound infinitives or de in other uses, and it does not give frequency data or validate our examples.",
+      "access_date": "2026-12-15",
+      "retrieved_url": "https://temporalweb.asale.org/gram%C3%A1tica/sintaxis/el-infinitivo-y-las-part%C3%ADculas"
     }
   },
   "topics": [
@@ -443,7 +465,9 @@
           "status": "supported",
           "sources": [
             "conditional",
-            "conditional-alt"
+            "conditional-alt",
+            "conditional-infinitive",
+            "conditional-47-11l"
           ],
           "claim": "De with infinitive can introduce a nonfinite condition."
         },
@@ -451,9 +475,12 @@
           "id": "time",
           "status": "inference",
           "sources": [
-            "conditional"
+            "conditional",
+            "conditional-infinitive",
+            "conditional-47-11l"
           ],
-          "claim": "A compound infinitive places the condition before its reference point; de alone does not force counterfactuality."
+          "claim": "In this conditional construction, the simple infinitive receives its temporal interpretation from the main clause and can be prospective or retrospective. NGLE §26.13ñ describes de with the compound infinitive as counterfactual, with the opposite of the condition taken as given.",
+          "inference_step": "NGLE §26.13ñ distinguishes the context-dependent temporal interpretation of the simple infinitive from the counterfactual interpretation of conditional de with compound infinitive. Applying that account to the existing pair and C12, avisaré supports an open future reading, while de haber visto and de haber olido with conditional-perfect main clauses present earlier counterfactual alternatives. This is a reading of the conditional, not independent evidence about actual events."
         }
       ],
       "alternates": [
